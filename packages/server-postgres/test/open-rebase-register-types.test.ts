@@ -1,5 +1,5 @@
 /**
- * After `rebase generate-sdk --register`, `openRebase()` is typed by the
+ * After `corabase generate-sdk --register`, `openRebase()` is typed by the
  * registered `Database`, with no type argument — as a function's
  * `rebase.dataAsAdmin` is.
  *
@@ -25,7 +25,7 @@ const REPO_ROOT = path.resolve(__dirname, "../../..");
  * expect-error directive: this source is a string, which no tsc program reads.)
  */
 const PROBE_BODY = `
-import { openRebase } from "@rebasepro/server-postgres";
+import { openRebase } from "@corabase/server-postgres";
 
 type Database = {
     posts: {
@@ -55,7 +55,7 @@ const REFUSED = PROBE_BODY.split("\n").flatMap((text, index) => {
 
 /** What the `--register` step writes. */
 const REGISTRATION = `
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         database: Database;
     }

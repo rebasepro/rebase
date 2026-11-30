@@ -1,5 +1,5 @@
 ---
-sourceHash: 293c14de9200de9f
+sourceHash: 5127612e4327ac4b
 title: Inferenza dei tipi
 sidebar_label: Inferenza dei tipi
 description: "InferRow, InferInsert e InferUpdate leggono le colonne e i modificatori di una tabella per tipizzare le righe restituite e le scritture accettate — negli hook, nel codice server e in un frontend che importa il tipo della tabella."
@@ -8,7 +8,7 @@ description: "InferRow, InferInsert e InferUpdate leggono le colonne e i modific
 I tipi TypeScript di una tabella vengono ricavati direttamente dalla sua dichiarazione. Nulla viene scritto due volte: modificando una colonna, ogni tipo da essa derivato cambierà di conseguenza.
 
 ```ts
-import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@rebasepro/server/schema";
+import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -58,7 +58,7 @@ Una colonna temporale accetta anche una `Date` in `InferInsert` e `InferUpdate`,
 Una foreign key `belongsTo` dichiarata in `columns` viene tipizzata esattamente lì. Una derivata dalla relazione viene aggiunta come chiave opzionale denominata come la sua colonna in camelCase — `author_id` diventa `authorId` — tipizzata come `string | number | null`. Dichiara la colonna quando desideri il suo tipo esatto; i tipi generati dall'SDK sono precisi in entrambi i casi.
 
 ```ts
-import { defineTable, col, rel, type InferRow } from "@rebasepro/server/schema";
+import { defineTable, col, rel, type InferRow } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const comments = defineTable("comments", {
@@ -78,10 +78,10 @@ type Comment = InferRow<typeof comments>;
 
 ## Chiavi di una tabella
 
-`ColumnKeyOf<typeof posts>` è l'unione delle chiavi di colonna di una tabella, e `RelationKeyOf<typeof posts>` l'unione dei nomi delle sue relazioni. Entrambi funzionano anche sulle viste. Usali per tipizzare il codice che accetta una colonna o una relazione per nome. Provengono da `@rebasepro/types`, dal momento che `@rebasepro/server/schema` non li riesporta:
+`ColumnKeyOf<typeof posts>` è l'unione delle chiavi di colonna di una tabella, e `RelationKeyOf<typeof posts>` l'unione dei nomi delle sue relazioni. Entrambi funzionano anche sulle viste. Usali per tipizzare il codice che accetta una colonna o una relazione per nome. Provengono da `@corabase/types`, dal momento che `@corabase/server/schema` non li riesporta:
 
 ```ts
-import type { ColumnKeyOf, RelationKeyOf } from "@rebasepro/types";
+import type { ColumnKeyOf, RelationKeyOf } from "@corabase/types";
 import type { posts } from "./posts";
 
 type PostColumn = ColumnKeyOf<typeof posts>;     // "id" | "title" | "status" | …
@@ -97,7 +97,7 @@ Gli [hook](/docs/collections/callbacks/) di una tabella sono tipizzati a partire
 Un frontend può importare il **tipo** di una tabella da `backend/schema`, mai il suo valore:
 
 ```ts
-import type { InferRow } from "@rebasepro/server/schema";
+import type { InferRow } from "@corabase/server/schema";
 import type { posts } from "../../backend/schema/posts";
 
 export function PostTitle({ post }: { post: InferRow<typeof posts> }) {

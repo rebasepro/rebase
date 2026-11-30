@@ -8,11 +8,11 @@
  * @module
  */
 
-import { resourceKeyOf } from "@rebasepro/types";
-import { serializeRegExp } from "@rebasepro/utils";
-import { isRelationalCollectionConfig, type Relation, type ArrayProperty, type BinaryProperty, type BooleanProperty, type DateProperty, type GeopointProperty, type MapProperty, type NumberProperty, type Properties, type Property, type ReferenceProperty, type RelationProperty, type StorageConfig, type StringProperty, type VectorProperty } from "@rebasepro/cms-types";
-import type { AdminPropertyOptions } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { resourceKeyOf } from "@corabase/types";
+import { serializeRegExp } from "@corabase/utils";
+import { isRelationalCollectionConfig, type Relation, type ArrayProperty, type BinaryProperty, type BooleanProperty, type DateProperty, type GeopointProperty, type MapProperty, type NumberProperty, type Properties, type Property, type ReferenceProperty, type RelationProperty, type StorageConfig, type StringProperty, type VectorProperty } from "@corabase/cms-types";
+import type { AdminPropertyOptions } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 import type {
     SerializableArrayProperty,

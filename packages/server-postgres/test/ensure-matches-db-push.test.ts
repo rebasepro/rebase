@@ -15,7 +15,7 @@
  * omission — they compare what ensure plans against what the generator writes.
  */
 import { PGlite } from "@electric-sql/pglite";
-import { LegacyCollectionConfig, LegacyPostgresProperty, LegacyProperties } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresProperty, LegacyProperties } from "@corabase/common/migrate";
 import { generatePostgresDdl } from "../src/schema/generate-postgres-ddl-logic";
 import {
     planTableSchemaEnsure,

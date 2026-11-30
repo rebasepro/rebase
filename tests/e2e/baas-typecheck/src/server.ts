@@ -9,8 +9,8 @@
 import { Hono } from "hono";
 import { createServer } from "node:http";
 
-import { initializeRebaseBackend, type HonoEnv } from "@rebasepro/server";
-import { createPostgresAdapter, createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend, type HonoEnv } from "@corabase/server";
+import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 
 const app = new Hono<HonoEnv>();
 const server = createServer();

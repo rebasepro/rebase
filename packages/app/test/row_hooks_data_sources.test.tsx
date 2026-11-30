@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { act, render, waitFor } from "@testing-library/react";
-import type { DataDriver, FindResult } from "@rebasepro/types";
-import type { AdminCollection, RebaseContext } from "@rebasepro/cms-types";
+import type { DataDriver, FindResult } from "@corabase/types";
+import type { AdminCollection, RebaseContext } from "@corabase/cms-types";
 import { Rebase } from "../src/core/Rebase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useRebaseContext } from "../src/hooks/useRebaseContext";

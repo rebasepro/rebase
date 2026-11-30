@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { mergeEntityActions } from "../../src/util/entity_actions";
-import type { EntityAction } from "@rebasepro/cms-types";
+import type { EntityAction } from "@corabase/cms-types";
 
 describe("mergeEntityActions", () => {
 

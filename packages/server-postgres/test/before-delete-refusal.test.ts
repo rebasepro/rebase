@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { DataService } from "../src/services/dataService";
-import type { LegacyBeforeDeleteProps, LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyBeforeDeleteProps, LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { transactionalDrizzle } from "./helpers/spg-a-db";
 import { quietRealtime, registryServing } from "./helpers/spg-a-driver";
 

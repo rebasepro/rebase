@@ -1,4 +1,4 @@
-import { ANONYMOUS_USER_ID, isAnonymousUid, PolicyCompareOperator, PolicyExpression, PolicyOperand } from "@rebasepro/types";
+import { ANONYMOUS_USER_ID, isAnonymousUid, PolicyCompareOperator, PolicyExpression, PolicyOperand } from "@corabase/types";
 
 /**
  * Result of evaluating a policy client-side. `"unknown"` means the expression

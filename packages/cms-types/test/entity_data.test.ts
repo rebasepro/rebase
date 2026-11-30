@@ -1,7 +1,7 @@
 import { buildRebaseData, wrapAsEntityData } from "../src/data/entity_data";
-import { buildSdkData, createAccessorSlugResolver } from "@rebasepro/common";
-import { DataDriver, FindParams, RebaseClientError, RebaseSdkData } from "@rebasepro/types";
-import { TableAccessor, Entity, RebaseData } from "@rebasepro/cms-types";
+import { buildSdkData, createAccessorSlugResolver } from "@corabase/common";
+import { DataDriver, FindParams, RebaseClientError, RebaseSdkData } from "@corabase/types";
+import { TableAccessor, Entity, RebaseData } from "@corabase/cms-types";
 import { sdkClient } from "./helpers/inert-driver";
 
 /**

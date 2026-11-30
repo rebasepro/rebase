@@ -1,5 +1,5 @@
 /**
- * `rebase cloud deploy` on the bundle path, with the control plane stood in.
+ * `corabase cloud deploy` on the bundle path, with the control plane stood in.
  *
  * What these hold: the source travels beside a backend bundle and is named in
  * the trigger; a source that cannot travel costs a warning and never the
@@ -48,7 +48,7 @@ vi.mock("./bundle-deploy", async (importOriginal) => {
     return { ...actual, uploadBundle: vi.fn(actual.uploadBundle) };
 });
 
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import * as context from "./context";
 import { fakeCloudClient, type InvokeAnswer } from "../../../test/helpers/cloud-client";
 import { deployCommand } from "./deploy";
@@ -121,8 +121,8 @@ beforeEach(() => {
     vi.clearAllMocks();
     project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-src-")));
     bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-bundle-")));
-    write(project, "rebase.json", JSON.stringify({
-        rebase: "^1",
+    write(project, "corabase.json", JSON.stringify({
+        corabase: "^1",
         apps: {
             backend: { type: "backend", runtime: "managed" },
             web: { type: "static", root: "frontend", output: "frontend/dist", path: "/" }
@@ -166,7 +166,7 @@ afterEach(() => {
 });
 
 function deploy(...flags: string[]): Promise<void> {
-    return deployCommand(["node", "rebase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-follow", ...flags], "shop");
+    return deployCommand(["node", "corabase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-follow", ...flags], "shop");
 }
 
 /** The body the deploy trigger was sent. */
@@ -254,7 +254,7 @@ describe("a backend bundle deploy", () => {
 
         await deploy("--no-source");
 
-        // Read from rebase.json at the root: from backend/ a synthesized
+        // Read from corabase.json at the root: from backend/ a synthesized
         // manifest would have declared nothing.
         expect(triggered().declaredApps).toEqual([
             { name: "backend", type: "backend" },
@@ -344,7 +344,7 @@ describe("a bundle refused as a downgrade", () => {
         const text = said.join("\n");
         expect(text).toContain("the project runs 0.21.0");
         expect(text).toContain("Rebuild it on 0.21.0 or later.");
-        expect(text).toContain("rebase upgrade");
+        expect(text).toContain("corabase upgrade");
         expect(text).toContain("--allow-downgrade");
     });
 
@@ -360,9 +360,9 @@ describe("a bundle refused as a downgrade", () => {
     it("exits 1 with a FRAMEWORK_DOWNGRADE error object when the real transport carries the refusal", async () => {
         bundle("backend");
         controlPlane();
-        const message = "This project runs @rebasepro 0.34.2: a platform upgrade rebuilt it from your last deploy's source. "
+        const message = "This project runs @corabase 0.34.2: a platform upgrade rebuilt it from your last deploy's source. "
             + "This bundle was built against 0.33.2, so deploying it would put the older admin panel and database driver back.";
-        const hint = "Run `rebase upgrade --to 0.34.2` and deploy again — or pass `--allow-downgrade` if going back is what you want.";
+        const hint = "Run `corabase upgrade --to 0.34.2` and deploy again — or pass `--allow-downgrade` if going back is what you want.";
         const wire = createRebaseClient({
             baseUrl: "https://cp.example",
             realtime: false,
@@ -390,7 +390,7 @@ describe("a bundle refused as a downgrade", () => {
         }
 
         expect(JSON.parse(stdout.join(""))).toMatchObject({
-            error: { code: "FRAMEWORK_DOWNGRADE", message, hint: expect.stringContaining("rebase upgrade --to 0.34.2") }
+            error: { code: "FRAMEWORK_DOWNGRADE", message, hint: expect.stringContaining("corabase upgrade --to 0.34.2") }
         });
     });
 });
@@ -412,7 +412,7 @@ describe("a deploy from a checkout the platform has moved past", () => {
         });
     }
 
-    it("is refused before the upload, naming the live version and `rebase upgrade --to` it", async () => {
+    it("is refused before the upload, naming the live version and `corabase upgrade --to` it", async () => {
         bundle("backend"); // built against 0.21.0
         controlPlane();
         rebuiltOn("0.34.2");
@@ -422,8 +422,8 @@ describe("a deploy from a checkout the platform has moved past", () => {
         expect(requests).toEqual([]);
         expect(invoke.mock.calls.filter(([name]) => name === "deploy")).toEqual([]);
         const text = said.join("\n");
-        expect(text).toContain("rebuilt this app on @rebasepro 0.34.2; this checkout is on 0.21.0");
-        expect(text).toContain("rebase upgrade --to 0.34.2");
+        expect(text).toContain("rebuilt this app on @corabase 0.34.2; this checkout is on 0.21.0");
+        expect(text).toContain("corabase upgrade --to 0.34.2");
     });
 
     it("refuses with the intake's own code in --json", async () => {
@@ -478,7 +478,7 @@ describe("a bundle deploy blocked by another deploy", () => {
 
         const text = said.join("\n");
         expect(text).toContain("Deployment 77 is already in progress");
-        expect(text).toContain("rebase cloud cancel 77");
+        expect(text).toContain("corabase cloud cancel 77");
     });
 
     it("sends a payment refusal to billing setup", async () => {
@@ -488,7 +488,7 @@ describe("a bundle deploy blocked by another deploy", () => {
 
         await expect(deploy("--no-source")).rejects.toMatchObject({ code: 1 });
 
-        expect(said.join("\n")).toContain("rebase cloud billing setup");
+        expect(said.join("\n")).toContain("corabase cloud billing setup");
     });
 
     it("surfaces 409 project_paused (pending billing) without misreporting deploy_in_progress", async () => {
@@ -503,7 +503,7 @@ describe("a bundle deploy blocked by another deploy", () => {
 
         const text = said.join("\n");
         expect(text).toContain("pending billing");
-        expect(text).toContain("rebase cloud billing checkout");
+        expect(text).toContain("corabase cloud billing checkout");
         expect(text).not.toContain("already in progress");
     });
 
@@ -518,7 +518,7 @@ describe("a bundle deploy blocked by another deploy", () => {
         await expect(deploy("--no-source")).rejects.toMatchObject({ code: 1 });
 
         const text = said.join("\n");
-        expect(text).toContain("rebase cloud start");
+        expect(text).toContain("corabase cloud start");
         expect(text).not.toContain("already in progress");
     });
 
@@ -538,7 +538,7 @@ describe("a bundle deploy blocked by another deploy", () => {
 
         const text = said.join("\n");
         expect(text).toContain("https://invoice.stripe.com/i/acct_1/test_3ds");
-        expect(text).not.toContain("rebase cloud billing setup");
+        expect(text).not.toContain("corabase cloud billing setup");
     });
 });
 
@@ -594,20 +594,20 @@ describe("a vendored bundle", () => {
 });
 
 /**
- * `rebase build` refused a project whose manifests declare ranges of one
- * dependency that no single version satisfies; `rebase cloud deploy` builds its
+ * `corabase build` refused a project whose manifests declare ranges of one
+ * dependency that no single version satisfies; `corabase cloud deploy` builds its
  * own bundle and shipped it, half the project compiled against a version the
  * runtime will never install.
  */
 describe("a deploy that builds its own bundle", () => {
     it("refuses dependency ranges no single version satisfies, before anything is uploaded", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
         write(project, "package.json", JSON.stringify({ dependencies: { dotenv: "^16.0.0" } }));
         write(project, "backend/package.json", JSON.stringify({ dependencies: { dotenv: "^17.4.2" } }));
         write(project, "backend/schema/index.ts", "export {};\n");
         controlPlane();
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--no-follow"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--no-follow"], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         expect(said.join("\n")).toMatch(/no single version satisfies[\s\S]*dotenv/);
@@ -617,7 +617,7 @@ describe("a deploy that builds its own bundle", () => {
 
     /**
      * A bundle that was not vendored deploys as cleanly as one that was, and
-     * only `rebase build` said so: a deploy went live, healthy, with every later
+     * only `corabase build` said so: a deploy went live, healthy, with every later
      * pod start a minute slower and nothing anywhere saying why.
      */
     describe("says when its dependencies were not bundled", () => {
@@ -633,7 +633,7 @@ describe("a deploy that builds its own bundle", () => {
             controlPlane();
         }
 
-        const buildingDeploy = () => deployCommand(["node", "rebase", "cloud", "deploy", "--no-static", "--no-source", "--no-follow"], "shop");
+        const buildingDeploy = () => deployCommand(["node", "corabase", "cloud", "deploy", "--no-static", "--no-source", "--no-follow"], "shop");
 
         it("naming the reason and the cost, and still deploys", async () => {
             built({ declared: { pg: "^8.22.0" } }, { vendored: false, skipped: "npm install failed: ECONNRESET" });
@@ -690,13 +690,13 @@ describe("a deploy that builds its own bundle", () => {
  * Two of the deploy's own remedies named flags it refused: a frontend that
  * failed to fold said "pass --no-static", and a schema that failed to
  * generate said "pass --skip-schema", and each answered "unknown or
- * unexpected option". They are `rebase build`'s flags, and a deploy builds
+ * unexpected option". They are `corabase build`'s flags, and a deploy builds
  * its own bundle.
  */
 describe("the build flags a deploy's remedies name", () => {
     function projectWithFailingFrontend(): void {
-        write(project, "rebase.json", JSON.stringify({
-            rebase: "^1",
+        write(project, "corabase.json", JSON.stringify({
+            corabase: "^1",
             apps: {
                 backend: { type: "backend", runtime: "managed" },
                 web: { type: "static", root: "frontend", build: "exit 7", output: "frontend/dist", path: "/" }
@@ -716,7 +716,7 @@ describe("the build flags a deploy's remedies name", () => {
         }));
         controlPlane();
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "--no-static", "--skip-schema", "--no-source", "--no-follow"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "--no-static", "--skip-schema", "--no-source", "--no-follow"], "shop");
 
         expect(vi.mocked(buildBundle).mock.calls[0][0]).toMatchObject({ skipSchema: true });
         // Left to the build's own default, which vendors: `false` here is the
@@ -730,7 +730,7 @@ describe("the build flags a deploy's remedies name", () => {
         projectWithFailingFrontend();
         controlPlane();
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "web", "--no-static", "--no-follow"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "web", "--no-static", "--no-follow"], "shop"))
             .rejects.toMatchObject({ code: 1 });
         expect(said.join("\n")).toContain("\"web\" is a static app");
         expect(requests).toEqual([]);
@@ -785,18 +785,18 @@ describe("the cli.deploy event", () => {
         controlPlane();
         deploymentEnds("failed");
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-source"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-source"], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         expect(recorded()).toEqual([expect.objectContaining({ followed: true, status: "failed" })]);
     });
 
     it("records a followed source deploy that failed", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
         controlPlane();
         deploymentEnds("failed");
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--source", "."], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--source", "."], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         expect(recorded()).toEqual([expect.objectContaining({ followed: true, status: "failed" })]);
@@ -815,7 +815,7 @@ describe("a --source deploy", () => {
     const uploadedContext = (): string[] => archiveEntries(contextArchive);
 
     function sourceDeploy(dir: string): Promise<void> {
-        return deployCommand(["node", "rebase", "cloud", "deploy", "--source", dir, "--no-follow"], "shop");
+        return deployCommand(["node", "corabase", "cloud", "deploy", "--source", dir, "--no-follow"], "shop");
     }
 
     it("carries no env file and nothing the ignore files name", async () => {
@@ -838,14 +838,22 @@ describe("a --source deploy", () => {
         await sourceDeploy(".");
 
         expect(uploadedContext()).toEqual([
+
             ".env.example",
+
             ".gitignore",
+
             ".rebaseignore",
+
             "Dockerfile",
+
             "backend/.gitignore",
+
             "backend/src/index.ts",
-            "docs/public.md",
-            "rebase.json"
+
+            "corabase.json",
+
+            "docs/public.md"
         ]);
         expect(triggered().source).toBe("gs://contexts/build-contexts/proj_1/c.tar.gz");
     });
@@ -871,8 +879,8 @@ describe("a --source deploy", () => {
  */
 describe("a static app deploy in JSON mode", () => {
     it("answers a failed build with the JSON error, and nothing else on stdout", async () => {
-        write(project, "rebase.json", JSON.stringify({
-            rebase: "^1",
+        write(project, "corabase.json", JSON.stringify({
+            corabase: "^1",
             apps: { web: { type: "static", root: "frontend", build: "exit 3", output: "frontend/dist", path: "/" } }
         }));
         controlPlane();
@@ -884,7 +892,7 @@ describe("a static app deploy in JSON mode", () => {
         }) as typeof process.stdout.write);
 
         try {
-            await expect(deployCommand(["node", "rebase", "cloud", "deploy", "web", "--no-follow"], "shop"))
+            await expect(deployCommand(["node", "corabase", "cloud", "deploy", "web", "--no-follow"], "shop"))
                 .rejects.toMatchObject({ code: 1 });
         } finally {
             context.setJsonModeForTest(false);
@@ -950,9 +958,9 @@ describe("a deploy whose session lapses before its uploads", () => {
     });
 
     it("sends a --source build context with a refreshed token", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "--source", ".", "--no-follow"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "--source", ".", "--no-follow"], "shop");
 
         expect(sentWith.get("/api/functions/deploy/upload")).toBe("Bearer token-refreshed");
         expect(triggered().source).toBe("gs://contexts/c.tar.gz");
@@ -998,22 +1006,22 @@ describe("a trigger refused because another deploy is running", () => {
     }
 
     it("refuses when the running deploy is the caller's own earlier one, and never follows it", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
         controlPlane();
         const findById = refusedBy(true);
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--source", "."], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--source", "."], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         const text = said.join("\n");
         expect(text).toContain("Deployment d-earlier is already in progress for this project, triggered by you");
-        expect(text).toContain("rebase cloud cancel d-earlier");
+        expect(text).toContain("corabase cloud cancel d-earlier");
         expect(text).not.toContain("following it");
         expect(findById.mock.calls.map(([id]) => id)).not.toContain("d-earlier");
     });
 
     it("answers with the deploy_in_progress code in JSON mode", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
         controlPlane();
         refusedBy(true);
         context.setJsonModeForTest(true);
@@ -1024,7 +1032,7 @@ describe("a trigger refused because another deploy is running", () => {
         }) as typeof process.stdout.write);
 
         try {
-            await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--source", "."], "shop"))
+            await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--source", "."], "shop"))
                 .rejects.toMatchObject({ code: 1 });
         } finally {
             context.setJsonModeForTest(false);
@@ -1059,11 +1067,11 @@ describe("a source deploy whose preflight cannot read the project", () => {
     }
 
     it("refuses before anything is uploaded, rather than risk ejecting a managed project", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
         controlPlane();
         projectUnreadable();
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--source", ".", "--no-follow"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--source", ".", "--no-follow"], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         expect(said.join("\n")).toContain("--eject");
@@ -1072,11 +1080,11 @@ describe("a source deploy whose preflight cannot read the project", () => {
     });
 
     it("goes ahead with --eject, which says leaving the managed runtime is meant", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
         controlPlane();
         projectUnreadable();
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "--source", ".", "--eject", "--no-follow"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "--source", ".", "--eject", "--no-follow"], "shop");
 
         expect(triggered().source).toBe("gs://contexts/build-contexts/proj_1/c.tar.gz");
     });
@@ -1084,7 +1092,7 @@ describe("a source deploy whose preflight cannot read the project", () => {
 
 /**
  * In JSON mode stdout carries one value, and three of the managed deploy's own
- * refusals were thrown past `fail`: a `rebase.json` that does not parse, a
+ * refusals were thrown past `fail`: a `corabase.json` that does not parse, a
  * problem in the declared resources, and a `--bundle-dir` with no manifest.
  * Each exited 1 with a line on stderr and nothing on stdout for a caller to read.
  */
@@ -1104,7 +1112,7 @@ describe("a managed deploy refused before anything is built, in JSON mode", () =
     afterEach(() => context.setJsonModeForTest(false));
 
     async function refusal(...args: string[]): Promise<{ message: string; code: string }> {
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--no-follow", ...args], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--no-follow", ...args], "shop"))
             .rejects.toMatchObject({ code: 1 });
         expect(requests).toEqual([]);
         return JSON.parse(stdout[0]).error;
@@ -1115,8 +1123,8 @@ describe("a managed deploy refused before anything is built, in JSON mode", () =
         expect(error).toMatchObject({ code: "invalid_bundle", message: expect.stringContaining("No manifest.json") });
     });
 
-    it("answers a rebase.json that does not parse", async () => {
-        write(project, "rebase.json", "{ not json");
+    it("answers a corabase.json that does not parse", async () => {
+        write(project, "corabase.json", "{ not json");
         const error = await refusal("--bundle");
         expect(error.code).toBe("invalid_manifest");
     });
@@ -1137,7 +1145,7 @@ describe("a managed deploy refused before anything is built, in JSON mode", () =
 describe("contradictory flags", () => {
     it("refuses --source with --no-source before anything is uploaded", async () => {
         controlPlane();
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--source", ".", "--no-source"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--source", ".", "--no-source"], "shop"))
             .rejects.toMatchObject({ code: 1 });
         expect(requests).toEqual([]);
     });
@@ -1179,7 +1187,7 @@ describe("a deploy that declares a hostname", () => {
         expect(out).toContain("admin.dadaki.com is registered on this project, but not served until its DNS is verified.");
         expect(out).toContain("CNAME  admin.dadaki.com  →  shop.rebase.app");
         expect(out).toContain("TXT  _rebase.admin.dadaki.com  →  rebase-verify=abc123");
-        expect(out).toContain("rebase cloud domains verify admin.dadaki.com");
+        expect(out).toContain("corabase cloud domains verify admin.dadaki.com");
         // A verified hostname is live; it is not a problem to report.
         expect(out).not.toContain("docs.dadaki.com is registered");
     });
@@ -1191,8 +1199,8 @@ describe("a deploy that declares a hostname", () => {
 
         await deploy();
 
-        expect(said.join("\n")).toContain("rebase cloud domains list");
-        expect(said.join("\n")).toContain("rebase cloud domains verify admin.dadaki.com");
+        expect(said.join("\n")).toContain("corabase cloud domains list");
+        expect(said.join("\n")).toContain("corabase cloud domains verify admin.dadaki.com");
     });
 
     it("passes the hostnames through in JSON mode", async () => {
@@ -1283,8 +1291,8 @@ describe("the syntax check before a static deploy", () => {
     const BROKEN = "export function connect() {\n    return fetch(\"/api\";\n}\n";
 
     function staticProject(withBackend = false): void {
-        write(project, "rebase.json", JSON.stringify({
-            rebase: "^1",
+        write(project, "corabase.json", JSON.stringify({
+            corabase: "^1",
             apps: {
                 ...(withBackend ? { backend: { type: "backend", runtime: "managed" } } : {}),
                 web: { type: "static", root: "web", build: "exit 0", output: "web", path: "/" }
@@ -1298,7 +1306,7 @@ describe("the syntax check before a static deploy", () => {
         write(project, "web/cloud.js", BROKEN);
         controlPlane();
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "web", "--no-follow"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "web", "--no-follow"], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         const out = said.join("\n");
@@ -1314,7 +1322,7 @@ describe("the syntax check before a static deploy", () => {
         write(project, "web/cloud.js", BROKEN);
         controlPlane();
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "web", "--no-verify", "--no-follow"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "web", "--no-verify", "--no-follow"], "shop");
 
         expect(triggered().bundleId).toBe("b1");
     });
@@ -1324,7 +1332,7 @@ describe("the syntax check before a static deploy", () => {
         write(project, "web/cloud.js", "export function connect() {\n    return fetch(\"/api\");\n}\n");
         controlPlane();
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "web", "--no-follow"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "web", "--no-follow"], "shop");
 
         expect(triggered().bundleId).toBe("b1");
         expect(said.join("\n")).toContain("Syntax-checked 1 script(s) in the static output.");
@@ -1342,7 +1350,7 @@ describe("the syntax check before a static deploy", () => {
         }) as typeof process.stdout.write);
 
         try {
-            await expect(deployCommand(["node", "rebase", "cloud", "deploy", "web", "--no-follow"], "shop"))
+            await expect(deployCommand(["node", "corabase", "cloud", "deploy", "web", "--no-follow"], "shop"))
                 .rejects.toMatchObject({ code: 1 });
         } finally {
             context.setJsonModeForTest(false);
@@ -1366,7 +1374,7 @@ describe("the syntax check before a static deploy", () => {
         }));
         controlPlane();
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--skip-schema", "--no-source", "--no-follow"], "shop"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--skip-schema", "--no-source", "--no-follow"], "shop"))
             .rejects.toMatchObject({ code: 1 });
 
         expect(said.join("\n")).toContain("web/cloud.js:2:24");
@@ -1392,9 +1400,9 @@ describe("the syntax check before a static deploy", () => {
         controlPlane();
         followedClient();
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-source"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-source"], "shop");
 
-        expect(said.join("\n")).toContain("`rebase cloud rollback` puts the previous deployment back");
+        expect(said.join("\n")).toContain("`corabase cloud rollback` puts the previous deployment back");
     });
 
     it("does not point a static app deployed on its own at a rollback it does not have", async () => {
@@ -1403,17 +1411,17 @@ describe("the syntax check before a static deploy", () => {
         controlPlane();
         followedClient();
 
-        await deployCommand(["node", "rebase", "cloud", "deploy", "web"], "shop");
+        await deployCommand(["node", "corabase", "cloud", "deploy", "web"], "shop");
 
         const out = said.join("\n");
         expect(out).toContain("cannot be rolled back yet");
-        expect(out).not.toContain("rebase cloud rollback");
+        expect(out).not.toContain("corabase cloud rollback");
     });
 });
 
 /**
- * A directory `rebase cloud init --claim` linked without a deploy, or whose
- * first deploy failed, has no `REBASE_API_TOKEN`: the app was not built yet
+ * A directory `corabase cloud init --claim` linked without a deploy, or whose
+ * first deploy failed, has no `CORABASE_API_TOKEN`: the app was not built yet
  * when `init` would have asked. The next deploy that succeeds asks for it.
  */
 describe("a successful deploy to an unclaimed project", () => {
@@ -1482,25 +1490,25 @@ describe("a successful deploy to an unclaimed project", () => {
         fs.rmSync(home, { recursive: true, force: true });
     });
 
-    const followed = () => deployCommand(["node", "rebase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-source"], "shop");
+    const followed = () => deployCommand(["node", "corabase", "cloud", "deploy", "--bundle", "--bundle-dir", bundleDir, "--no-source"], "shop");
     const dotenv = () => fs.readFileSync(path.join(project, ".env"), "utf-8");
 
     it("asks for the app's key with the project's token, writes it into .env, and prints it nowhere", async () => {
         await followed();
 
         expect(appKeyAsks).toEqual([{ authorization: `Bearer ${PROJECT_TOKEN}`, body: { projectId: "proj_1" } }]);
-        expect(dotenv()).toBe(`SECRET=never\nVITE_API_URL=http://localhost:3001\nREBASE_API_TOKEN=${APP_KEY}\n`);
+        expect(dotenv()).toBe(`SECRET=never\nVITE_API_URL=http://localhost:3001\nCORABASE_API_TOKEN=${APP_KEY}\n`);
         const result = JSON.parse(stdout.join(""));
         expect(result).toMatchObject({
             success: true,
             status: "success",
-            appKey: { ok: true, env: "REBASE_API_TOKEN", scopes: ["data:read", "data:write"], expiresAt: "2026-10-23T12:00:00.000Z" }
+            appKey: { ok: true, env: "CORABASE_API_TOKEN", scopes: ["data:read", "data:write"], expiresAt: "2026-10-23T12:00:00.000Z" }
         });
         expect([...stdout, ...said].join("\n")).not.toContain(APP_KEY);
     });
 
     it("asks nothing when .env already has a key", async () => {
-        fs.appendFileSync(path.join(project, ".env"), "REBASE_API_TOKEN=rk_live_made_by_hand\n");
+        fs.appendFileSync(path.join(project, ".env"), "CORABASE_API_TOKEN=rk_live_made_by_hand\n");
         await followed();
         expect(appKeyAsks).toEqual([]);
         expect("appKey" in JSON.parse(stdout.join(""))).toBe(false);
@@ -1538,7 +1546,7 @@ describe("a successful deploy to an unclaimed project", () => {
             success: true,
             appKey: { ok: false, error: { code: "upstream_error", message: "The project's app refused the platform's credential." } }
         });
-        expect(said.join("\n")).toContain("REBASE_API_TOKEN was not written");
-        expect(dotenv()).not.toContain("REBASE_API_TOKEN");
+        expect(said.join("\n")).toContain("CORABASE_API_TOKEN was not written");
+        expect(dotenv()).not.toContain("CORABASE_API_TOKEN");
     });
 });

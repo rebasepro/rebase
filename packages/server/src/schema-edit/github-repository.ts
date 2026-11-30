@@ -35,7 +35,7 @@
  * silent overwrite of somebody's commit.
  */
 import { createSign } from "node:crypto";
-import type { SchemaChangeFile } from "@rebasepro/types";
+import type { SchemaChangeFile } from "@corabase/types";
 import type { SchemaEditRepository } from "./apply-schema-change";
 
 const GITHUB_API = "https://api.github.com";

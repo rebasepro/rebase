@@ -1,5 +1,5 @@
 ---
-sourceHash: 16a76ee38e2288d4
+sourceHash: 9441dcfa11737103
 title: Speicher & Dateien
 sidebar_label: Speicher
 description: Dateien hochladen, herunterladen, auflisten und löschen mit dem Storage-Modul des typisierten Corabase SDKs.
@@ -89,7 +89,7 @@ Das SDK speichert signierte URLs im Cache, um redundante Serveraufrufe zu vermei
 Text, der eine Datei einbettet – wie Bilder in einem Markdown-Feld –, kann ebenfalls keine private URL enthalten, weshalb er stattdessen eine **Storage-Referenz** enthält: `rebase-storage:posts/cover.png`, mit `?storageId=media`, wenn sich die Datei in einer benannten Quelle befindet. Genau das schreibt der Markdown-Editor des Admin-Panels für ein hochgeladenes Bild. Tauschen Sie die Referenzen gegen URLs aus, wenn Sie den Text rendern:
 
 ```typescript
-import { resolveStorageReferences } from "@rebasepro/client";
+import { resolveStorageReferences } from "@corabase/client";
 
 const post = await client.data.table("posts").findById("post-1");
 const body = await resolveStorageReferences(String(post?.body ?? ""), client);

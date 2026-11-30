@@ -26,8 +26,8 @@ some clients never see, or a page that shows different logs on every refresh.
 
 | What | Per process by default | What shares it |
 | --- | --- | --- |
-| Signing secrets | Generated per process in development | `JWT_SECRET` and `REBASE_SERVICE_KEY`, set explicitly and **identical** everywhere |
-| Rate-limit counters | In memory | `REBASE_RATE_LIMIT_STORE=sql` |
+| Signing secrets | Generated per process in development | `JWT_SECRET` and `CORABASE_SERVICE_KEY`, set explicitly and **identical** everywhere |
+| Rate-limit counters | In memory | `CORABASE_RATE_LIMIT_STORE=sql` |
 | Client address behind a proxy | `TRUSTED_PROXY_HOPS=0` | The number of proxies in front, the same everywhere |
 | Table subscriptions | Shared through the database when CDC is on | `REALTIME_CDC=auto` (the default) |
 | Broadcast channels and presence | In memory | `REALTIME_CHANNEL_BUS=postgres` |
@@ -35,8 +35,8 @@ some clients never see, or a page that shows different logs on every refresh.
 | Resumable (TUS) uploads in progress | The instance's disk, at `STORAGE_PATH/.tus-uploads` | One shared volume at `STORAGE_PATH`, or sticky sessions |
 | Image transforms | An in-process cache | `STORAGE_RENDITION_CACHE=true` |
 | Studio's Logs view | A ring of the last 10,000 lines | Nothing — ship stdout to a log aggregator |
-| Cron timers | Every process that runs the scheduler | Claimed in the database: one run per slot. `REBASE_CRON_SCHEDULER` picks where timers live |
-| Scheduled RLS audit | Every process that owns it | `REBASE_RLS_AUDIT=false` on all but one |
+| Cron timers | Every process that runs the scheduler | Claimed in the database: one run per slot. `CORABASE_CRON_SCHEDULER` picks where timers live |
+| Scheduled RLS audit | Every process that owns it | `CORABASE_RLS_AUDIT=false` on all but one |
 | A static app's `index.html` | Read once per process | Restart every instance when the build changes |
 | `/metrics` | Each process counts its own | Scrape every instance |
 
@@ -44,10 +44,10 @@ The sections below say what each one does when it is left per process.
 
 ## Signing secrets
 
-`JWT_SECRET` signs every session and `REBASE_SERVICE_KEY` authenticates
+`JWT_SECRET` signs every session and `CORABASE_SERVICE_KEY` authenticates
 server-to-server calls. In development each process generates its own when they
 are unset, so a token one process issued is refused by the next. Production
-already refuses to boot without `JWT_SECRET` (without `REBASE_SERVICE_KEY` it boots
+already refuses to boot without `JWT_SECRET` (without `CORABASE_SERVICE_KEY` it boots
 with no service key at all); what matters with several processes is
 that every one gets the **same** values — from one secret, not one per replica.
 
@@ -57,8 +57,8 @@ The rate limiters — the per-caller budget on the data, storage and functions
 APIs, and the auth limiters on sign-in, password reset, one-time codes and MFA
 attempts — count in memory by default. A process cannot see how many peers it
 has, so three replicas on the default enforce three times every limit. Set
-`REBASE_RATE_LIMIT_STORE=sql` and the counters live in the database instead.
-Until its table exists (a backend with `REBASE_PROVISION=false` before a
+`CORABASE_RATE_LIMIT_STORE=sql` and the counters live in the database instead.
+Until its table exists (a backend with `CORABASE_PROVISION=false` before a
 provisioning run, or a database role that cannot create it), or when a count
 cannot be read, each process counts in its own memory, as on the default, and
 logs that it does.
@@ -133,22 +133,22 @@ Every process that runs the cron scheduler arms its own timers, and the run is
 claimed in the database first, so a slot runs **once** however many processes
 fire for it. Pausing a job, and the lease that keeps a manual trigger off a run
 in progress, are shared the same way. Nothing to set, as long as the database
-is Postgres. `REBASE_CRON_SCHEDULER` and `REBASE_JOB_WORKERS` decide which
+is Postgres. `CORABASE_CRON_SCHEDULER` and `CORABASE_JOB_WORKERS` decide which
 processes run timers and workers at all — see
 [Split processes](/docs/deployment/split-processes/).
 
 The scheduled RLS audit is the exception: it is not claimed, so every process
 that owns it scans on its own timer. That is redundant rather than unsafe; set
-`REBASE_RLS_AUDIT=false` everywhere but one.
+`CORABASE_RLS_AUDIT=false` everywhere but one.
 
 ## Static apps
 
-A process that serves the frontend or the CMS (`REBASE_SERVE_STATIC`, on by
+A process that serves the frontend or the CMS (`CORABASE_SERVE_STATIC`, on by
 default) reads each app's `index.html` once and keeps it. Replacing the build
 on a shared volume does not reach a running process: it keeps serving the old
 document, which names chunks that may no longer exist. Ship a new build by
 restarting or rolling every instance — which a new image or bundle does anyway.
-With a CDN in front and `REBASE_SERVE_STATIC=false`, this does not apply.
+With a CDN in front and `CORABASE_SERVE_STATIC=false`, this does not apply.
 
 ## Metrics
 
@@ -159,7 +159,7 @@ balancer — and sum in the query.
 ## Boot provisioning
 
 Every instance runs the additive schema pass at boot
-(`REBASE_MIGRATE_ON_BOOT=ensure`). Instances of the same role may run it at the
+(`CORABASE_MIGRATE_ON_BOOT=ensure`). Instances of the same role may run it at the
 same time: it is written to tolerate a peer creating the same table a moment
 earlier. In a split deployment, exactly one role provisions and every other sets
 `none` — see [Split processes](/docs/deployment/split-processes/).

@@ -1,5 +1,5 @@
 /**
- * `rebase cloud metrics` shows what each instance's realtime side is carrying,
+ * `corabase cloud metrics` shows what each instance's realtime side is carrying,
  * and stays useful when it can't be asked: the CPU and memory beside it come
  * from a different read.
  */
@@ -48,11 +48,11 @@ async function jsonOutput(run: () => Promise<void>): Promise<Record<string, unkn
 beforeEach(() => setJsonModeForTest(true));
 afterEach(() => setJsonModeForTest(false));
 
-describe("rebase cloud metrics, realtime", () => {
+describe("corabase cloud metrics, realtime", () => {
     it("asks the control plane for each instance's counts and passes them through in --json", async () => {
         const invoke = useControlPlane(async (path) => (path === "proj_1/realtime" ? realtime : { status: "running" }));
 
-        const output = await jsonOutput(() => metricsCommand(["node", "rebase", "cloud", "metrics", "--json"]));
+        const output = await jsonOutput(() => metricsCommand(["node", "corabase", "cloud", "metrics", "--json"]));
 
         expect(invoke).toHaveBeenCalledWith("metrics", undefined, { method: "GET", path: "proj_1/realtime" });
         expect(output.status).toBe("running");
@@ -65,7 +65,7 @@ describe("rebase cloud metrics, realtime", () => {
             return { status: "running" };
         });
 
-        const output = await jsonOutput(() => metricsCommand(["node", "rebase", "cloud", "metrics", "--json"]));
+        const output = await jsonOutput(() => metricsCommand(["node", "corabase", "cloud", "metrics", "--json"]));
 
         expect(output.status).toBe("running");
         expect(output.realtime).toBeNull();

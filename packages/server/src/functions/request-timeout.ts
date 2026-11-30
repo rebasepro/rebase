@@ -14,7 +14,7 @@ export const DEFAULT_FUNCTIONS_MAX_TIMEOUT_MS = 300_000;
 
 /**
  * The server-wide timeout of a function request, and where it was set: the
- * built-in default, `REBASE_FUNCTIONS_TIMEOUT_MS`, or the `functionsTimeoutMs`
+ * built-in default, `CORABASE_FUNCTIONS_TIMEOUT_MS`, or the `functionsTimeoutMs`
  * option. The 504 names it, so the caller knows what to raise.
  */
 export interface FunctionsTimeout {
@@ -22,7 +22,7 @@ export interface FunctionsTimeout {
     source: "default" | "env" | "option";
 }
 
-/** The cap on a function's own timeout, and whether `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` set it. */
+/** The cap on a function's own timeout, and whether `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS` set it. */
 export interface FunctionsMaxTimeout {
     ms: number;
     source: "default" | "env";
@@ -50,13 +50,13 @@ export function resolveFunctionsTimeout(configured?: number): FunctionsTimeout {
     }
     // Blank means unset, not zero. `Number("")` and `Number(" ")` are both 0,
     // and 0 here means "no ceiling" — so a compose file with
-    // `REBASE_FUNCTIONS_TIMEOUT_MS=${SOMETHING}` and `SOMETHING` undefined, or
+    // `CORABASE_FUNCTIONS_TIMEOUT_MS=${SOMETHING}` and `SOMETHING` undefined, or
     // a `.env` line with the name and no value, silently switched off the one
     // bound on how long code the framework did not write may hold a socket.
     // Declaring a variable without setting it is the ordinary way to write
     // both of those files, and the failure is invisible: nothing logs, and the
     // deployment behaves exactly as it did before the ceiling existed.
-    const raw = process.env.REBASE_FUNCTIONS_TIMEOUT_MS?.trim();
+    const raw = process.env.CORABASE_FUNCTIONS_TIMEOUT_MS?.trim();
     if (raw) {
         const fromEnv = Number(raw);
         if (Number.isFinite(fromEnv) && fromEnv >= 0) {
@@ -73,7 +73,7 @@ export function resolveFunctionsTimeoutMs(configured?: number): number {
 
 /**
  * The most a function may declare as its own timeout:
- * `REBASE_FUNCTIONS_MAX_TIMEOUT_MS`, else {@link DEFAULT_FUNCTIONS_MAX_TIMEOUT_MS}.
+ * `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS`, else {@link DEFAULT_FUNCTIONS_MAX_TIMEOUT_MS}.
  *
  * A function file is project code, and a timeout it declares is a promise to
  * hold a socket that long. The cap is the server's answer to how long that may
@@ -81,7 +81,7 @@ export function resolveFunctionsTimeoutMs(configured?: number): number {
  * or non-numeric value reads as unset.
  */
 export function resolveFunctionsMaxTimeout(): FunctionsMaxTimeout {
-    const raw = process.env.REBASE_FUNCTIONS_MAX_TIMEOUT_MS?.trim();
+    const raw = process.env.CORABASE_FUNCTIONS_MAX_TIMEOUT_MS?.trim();
     if (raw) {
         const fromEnv = Number(raw);
         if (Number.isFinite(fromEnv) && fromEnv >= 1) {
@@ -98,20 +98,20 @@ const DECLARE_HINT = "`defineFunction(…, { timeoutMs })`";
 function timeoutMessage(applied: AppliedTimeout): string {
     const after = `Function timed out after ${applied.ms}ms`;
     if (applied.kind === "function") {
-        const maxSetting = `REBASE_FUNCTIONS_MAX_TIMEOUT_MS${applied.max.source === "default" ? ", by default" : ""}`;
+        const maxSetting = `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS${applied.max.source === "default" ? ", by default" : ""}`;
         if (applied.declaredMs > applied.ms) {
-            return `${after}: the function declares \`timeoutMs: ${applied.declaredMs}\`, and this server caps a function's own timeout at ${applied.ms}ms (${maxSetting}). Raise REBASE_FUNCTIONS_MAX_TIMEOUT_MS, or move the work to a job.`;
+            return `${after}: the function declares \`timeoutMs: ${applied.declaredMs}\`, and this server caps a function's own timeout at ${applied.ms}ms (${maxSetting}). Raise CORABASE_FUNCTIONS_MAX_TIMEOUT_MS, or move the work to a job.`;
         }
         return `${after}, the timeout the function declares (\`timeoutMs: ${applied.declaredMs}\`). Raise it there, up to this server's cap of ${applied.max.ms}ms (${maxSetting}).`;
     }
     const orDeclare = `Declare a longer one on the function, ${DECLARE_HINT}`;
     if (applied.source === "option") {
-        return `${after}, the timeout the \`functionsTimeoutMs\` option sets (it wins over REBASE_FUNCTIONS_TIMEOUT_MS). ${orDeclare}, or raise \`functionsTimeoutMs\` for every function.`;
+        return `${after}, the timeout the \`functionsTimeoutMs\` option sets (it wins over CORABASE_FUNCTIONS_TIMEOUT_MS). ${orDeclare}, or raise \`functionsTimeoutMs\` for every function.`;
     }
     if (applied.source === "env") {
-        return `${after}, the timeout REBASE_FUNCTIONS_TIMEOUT_MS sets. ${orDeclare}, or raise REBASE_FUNCTIONS_TIMEOUT_MS for every function.`;
+        return `${after}, the timeout CORABASE_FUNCTIONS_TIMEOUT_MS sets. ${orDeclare}, or raise CORABASE_FUNCTIONS_TIMEOUT_MS for every function.`;
     }
-    return `${after}, the default timeout. ${orDeclare}, or raise REBASE_FUNCTIONS_TIMEOUT_MS (or \`functionsTimeoutMs\`) for every function.`;
+    return `${after}, the default timeout. ${orDeclare}, or raise CORABASE_FUNCTIONS_TIMEOUT_MS (or \`functionsTimeoutMs\`) for every function.`;
 }
 
 /** The 504's `details`: the limit, where it came from, and what the function asked for. */
@@ -144,7 +144,7 @@ function timeoutDetails(applied: AppliedTimeout): Record<string, unknown> {
  * A function may set its own: `defineFunction(…, { timeoutMs })` reaches this
  * middleware through `c.get("functionTimeout")` and replaces the server-wide
  * timeout for its request, counted from the moment the request arrived here —
- * shorter or longer, but never past `max` (`REBASE_FUNCTIONS_MAX_TIMEOUT_MS`).
+ * shorter or longer, but never past `max` (`CORABASE_FUNCTIONS_MAX_TIMEOUT_MS`).
  * That also holds where the server-wide timeout is off (`0`): the function's
  * own still applies. The 504 says which limit it hit and where it was set.
  *

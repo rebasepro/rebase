@@ -1,5 +1,5 @@
-import { toSnakeCase } from "@rebasepro/utils";
-import type { TableDescriptor } from "@rebasepro/types";
+import { toSnakeCase } from "@corabase/utils";
+import type { TableDescriptor } from "@corabase/types";
 
 /**
  * A table as the JS editor offers it: in the sidebar, in the script's

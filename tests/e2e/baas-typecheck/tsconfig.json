@@ -1,5 +1,5 @@
 {
-    "//": "BaaS-only typecheck. Resolves @rebasepro/* to SOURCE so it needs no build, and maps react onto a stub standing in for its absence. `jsx` is deliberately unset so real JSX anywhere in the BaaS graph fails. skipLibCheck stays true: the core packages are program files here and fully checked either way, while false only adds noise from optional third-party dialects (drizzle's gel/mysql). The published-.d.ts angle is covered by tooling/scripts/headless-guard/check-types.mjs. Run via `pnpm check:baas-types`. See README.md.",
+    "//": "BaaS-only typecheck. Resolves @corabase/* to SOURCE so it needs no build, and maps react onto a stub standing in for its absence. `jsx` is deliberately unset so real JSX anywhere in the BaaS graph fails. skipLibCheck stays true: the core packages are program files here and fully checked either way, while false only adds noise from optional third-party dialects (drizzle's gel/mysql). The published-.d.ts angle is covered by tooling/scripts/headless-guard/check-types.mjs. Run via `pnpm check:baas-types`. See README.md.",
     "compilerOptions": {
         "noEmit": true,
         "module": "ESNext",
@@ -32,35 +32,35 @@
             "react-dom/*": [
                 "./stubs/react-absent.d.ts"
             ],
-            "@rebasepro/types": [
+            "@corabase/types": [
                 "../../../packages/types/src"
             ],
-            "@rebasepro/utils": [
+            "@corabase/utils": [
                 "../../../packages/utils/src"
             ],
-            "@rebasepro/common": [
+            "@corabase/common": [
                 "../../../packages/common/src"
             ],
-            "@rebasepro/common/migrate": [
+            "@corabase/common/migrate": [
                 "../../../packages/common/src/migrate"
             ],
-            "@rebasepro/client": [
+            "@corabase/client": [
                 "../../../packages/client/src"
             ],
-            "@rebasepro/codegen": [
+            "@corabase/codegen": [
                 "../../../packages/codegen/src"
             ],
-            "@rebasepro/server": [
+            "@corabase/server": [
                 "../../../packages/server/src"
             ],
-            "@rebasepro/server-postgres": [
+            "@corabase/server-postgres": [
                 "../../../packages/server-postgres/src"
             ],
-            "@rebasepro/mcp-apps": [
+            "@corabase/mcp-apps": [
                 "../../../packages/mcp-apps/src"
             ],
             // The Database view's security advisor: the server inlines rls-check.
-            "@rebasepro/rls-check": [
+            "@corabase/rls-check": [
                 "../../../packages/rls-check/src"
             ],
             // Mapped explicitly, not via a "*" catch-all: a catch-all resolves
@@ -83,7 +83,7 @@
     "include": [
         "src",
         "stubs",
-        // the server imports @rebasepro/mcp-apps, whose view is text from a build
+        // the server imports @corabase/mcp-apps, whose view is text from a build
         "../../../packages/mcp-apps/src/raw.d.ts"
     ]
 }

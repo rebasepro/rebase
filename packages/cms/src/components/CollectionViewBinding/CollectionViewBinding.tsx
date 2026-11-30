@@ -1,9 +1,9 @@
-import type { AdminCollection, ViewMode } from "@rebasepro/cms-types";
+import type { AdminCollection, ViewMode } from "@corabase/cms-types";
 import React, { useCallback, useRef } from "react";
 
 import { deepEqual as equal } from "fast-equals"
-import { CollectionScopeProvider } from "@rebasepro/app";
-import { Alert, cls } from "@rebasepro/ui";
+import { CollectionScopeProvider } from "@corabase/app";
+import { Alert, cls } from "@corabase/ui";
 import { SplitListView } from "./SplitListView";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useCollectionViewState } from "./useCollectionViewState";

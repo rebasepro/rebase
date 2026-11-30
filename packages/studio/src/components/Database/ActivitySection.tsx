@@ -18,8 +18,8 @@ import {
     Tooltip,
     Typography,
     XCircleIcon
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asNullableString, asNumber, asString, isRecord, useAdminFetch } from "../../utils/adminFetch";
 import { useSourcePath } from "./source";
 import { formatDuration } from "./format";

@@ -15,7 +15,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { AdminCollection, CollectionCustomView } from "@rebasepro/cms-types";
+import type { AdminCollection, CollectionCustomView } from "@corabase/cms-types";
 
 const priceMap: CollectionCustomView = { key: "price-map", name: "Price map", openEntityMode: "full_screen", Builder: () => null };
 const registered: CollectionCustomView = { key: "calendar", name: "Calendar", openEntityMode: "full_screen", Builder: () => null };
@@ -27,7 +27,7 @@ const products = {
     customViews: [priceMap, "calendar"]
 } as AdminCollection<Record<string, unknown>>;
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useUserConfigurationPersistence: () => undefined,
         useCustomizationController: () => ({ collectionViews: [registered] }),
@@ -39,7 +39,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/components/lazy_record_views", () => ({

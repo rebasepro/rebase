@@ -3,7 +3,7 @@
 // the framework contract for exactly this, so module init order never matters.
 // fallow-ignore-next-line circular-dependency
 
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 
 export const authors = defineTable("authors", {

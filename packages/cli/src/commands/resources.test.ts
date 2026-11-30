@@ -1,5 +1,5 @@
 /**
- * `rebase resources --check` is a CI gate, so it has to fail on drift in every
+ * `corabase resources --check` is a CI gate, so it has to fail on drift in every
  * output mode.
  *
  * With `--json` it did not: the JSON branch printed the graph and returned
@@ -9,7 +9,7 @@
  * always passed.
  *
  * Fixtures live under the package root for the reason `resources/derive.test.ts`
- * gives: `@rebasepro/types` has to resolve from them.
+ * gives: `@corabase/types` has to resolve from them.
  */
 import fs from "fs";
 import path from "path";
@@ -38,8 +38,8 @@ let declared = 0;
 beforeEach(() => {
     root = fs.mkdtempSync(path.join(PACKAGE_ROOT, ".tmp-resources-cmd-"));
     fs.mkdirSync(path.join(root, "backend"), { recursive: true });
-    fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify({
-        rebase: "^1",
+    fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({
+        corabase: "^1",
         apps: { backend: { type: "backend", runtime: "managed" } }
     }));
     cwd = process.cwd();
@@ -74,7 +74,7 @@ function declareBucket(): string {
     declared++;
     const key = `media_${process.pid}_${declared}`;
     fs.writeFileSync(path.join(root, "backend", "resources.ts"), `
-        import { bucket } from "@rebasepro/types";
+        import { bucket } from "@corabase/types";
         export const media = bucket("${key}");
     `);
     return serializeResourceGraph({
@@ -87,7 +87,7 @@ const graphFile = () => path.join(root, "rebase.resources.json");
 
 /** Run the command and return its exit code, however it exited. */
 async function run(...flags: string[]): Promise<number> {
-    const line = ["node", "rebase", "resources", ...flags];
+    const line = ["node", "corabase", "resources", ...flags];
     process.argv = line;
     process.exitCode = 0;
     try {
@@ -101,7 +101,7 @@ async function run(...flags: string[]): Promise<number> {
 
 const json = (): Record<string, any> => JSON.parse(stdout.join("\n"));
 
-describe("rebase resources --check", () => {
+describe("corabase resources --check", () => {
     it.each([[[]], [["--json"]]])("fails when the graph file is missing (%j)", async (extra) => {
         declareBucket();
 
@@ -109,7 +109,7 @@ describe("rebase resources --check", () => {
 
         if (extra.includes("--json")) {
             expect(json().error.code).toBe("resource_graph_missing");
-            expect(json().error.hint).toContain("rebase resources --write");
+            expect(json().error.hint).toContain("corabase resources --write");
         } else {
             expect(stderr.join("\n")).toContain("is missing");
         }
@@ -146,7 +146,7 @@ describe("rebase resources --check", () => {
     });
 });
 
-describe("rebase resources --write --json", () => {
+describe("corabase resources --write --json", () => {
     it("writes the file and says so", async () => {
         const expected = declareBucket();
 

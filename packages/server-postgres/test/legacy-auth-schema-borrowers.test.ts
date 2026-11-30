@@ -35,7 +35,7 @@ import {
 type Row = Record<string, unknown>;
 
 /** The `auth` schema as a pre-1.0 Corabase left it. */
-const REBASE_HELPERS: Row[] = [
+const CORABASE_HELPERS: Row[] = [
     { object: "function auth.jwt()", helper: "ours" },
     { object: "function auth.roles()", helper: "ours" },
     { object: "function auth.uid()", helper: "ours" }
@@ -59,7 +59,7 @@ function fakeRunner(answers: {
     const run = async (sql: string): Promise<Row[]> => {
         asked.push(sql);
         if (sql === LEGACY_AUTH_SCHEMA_CONTENTS_SQL) {
-            return dropRan ? answers.after ?? [] : answers.before ?? REBASE_HELPERS;
+            return dropRan ? answers.after ?? [] : answers.before ?? CORABASE_HELPERS;
         }
         if (sql === LEGACY_RLS_DEPENDENTS_SQL) return answers.policies ?? [];
         if (sql === LEGACY_RLS_FUNCTION_DEPENDENTS_SQL) return answers.functions ?? [];
@@ -232,7 +232,7 @@ describe("dropLegacyAuthSchema reports a schema the drop left standing", () => {
 
     it("reports a drop that failed, with the object Postgres names in DETAIL", async () => {
         const { run } = fakeRunner({
-            after: REBASE_HELPERS,
+            after: CORABASE_HELPERS,
             onDrop: () => {
                 throw Object.assign(
                     new Error("cannot drop function auth.uid() because other objects depend on it"),

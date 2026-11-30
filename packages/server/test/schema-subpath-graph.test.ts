@@ -6,10 +6,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 /**
- * `@rebasepro/server/schema` evaluates no server module.
+ * `@corabase/server/schema` evaluates no server module.
  *
  * It is what every `backend/schema/*.ts` file imports, so it is loaded by
- * `rebase db generate` and type-imported by frontends: an import of it that
+ * `corabase db generate` and type-imported by frontends: an import of it that
  * dragged in the server — its drivers, its Hono routes, its process state —
  * would make generating a schema boot half a backend, and put server code in
  * a browser bundle. The line is easy to cross by accident (one re-export from
@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
  * module graph: the entry is imported in a fresh Node process under a loader
  * hook that records every module that resolves.
  *
- * `@rebasepro/types` is pointed at its source, as the build inlines it.
+ * `@corabase/types` is pointed at its source, as the build inlines it.
  */
 
 const SERVER_ROOT = path.resolve(__dirname, "..");
@@ -38,7 +38,7 @@ function loadedModules(): { status: number | null; stderr: string; urls: string[
     fs.writeFileSync(hook, `
 import { appendFileSync } from "node:fs";
 export async function resolve(specifier, context, next) {
-    const result = specifier === "@rebasepro/types"
+    const result = specifier === "@corabase/types"
         ? { url: ${JSON.stringify(pathToFileURL(TYPES_SOURCE).href)}, shortCircuit: true }
         : await next(specifier, context);
     appendFileSync(${JSON.stringify(log)}, result.url + "\\n");
@@ -67,7 +67,7 @@ const mod = await import(${JSON.stringify(pathToFileURL(ENTRY).href)});
     return { status: result.status, stderr: result.stderr, urls, exported };
 }
 
-describe("@rebasepro/server/schema", () => {
+describe("@corabase/server/schema", () => {
     const loaded = loadedModules();
 
     it("imports cleanly in a fresh process", () => {
@@ -81,7 +81,7 @@ describe("@rebasepro/server/schema", () => {
         expect(server).toEqual([]);
     });
 
-    it("reaches nothing but @rebasepro/types and Node built-ins", () => {
+    it("reaches nothing but @corabase/types and Node built-ins", () => {
         const typesSource = pathToFileURL(path.join(PACKAGES, "types", "src")).href + "/";
         const elsewhere = loaded.urls.filter(url =>
             url !== pathToFileURL(ENTRY).href && !url.startsWith(typesSource) && !url.startsWith("node:"));

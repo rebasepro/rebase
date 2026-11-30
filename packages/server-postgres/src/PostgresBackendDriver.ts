@@ -48,11 +48,11 @@ import {
     type BranchDiff,
     type BranchDiffOptions,
     type BranchMergeOptions
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { sql as drizzleSql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Client, DatabaseError, Pool, type PoolClient } from "pg";
-import { sqlRows, anonymousWriteRefusedBy, applyCreateDefaults, applyStamps, createStampKeys, hasColumnAccessRules, buildSdkData, callbackRefusal, createAccessorSlugResolver, classifyTable, detectJunctionTables, isSoftDeleteRestore, requireCallbackClient, resolveTenantWrite, stampModifier, tenantOf, toCallbackError, updateStampKeys } from "@rebasepro/common";
+import { sqlRows, anonymousWriteRefusedBy, applyCreateDefaults, applyStamps, createStampKeys, hasColumnAccessRules, buildSdkData, callbackRefusal, createAccessorSlugResolver, classifyTable, detectJunctionTables, isSoftDeleteRestore, requireCallbackClient, resolveTenantWrite, stampModifier, tenantOf, toCallbackError, updateStampKeys } from "@corabase/common";
 import { PostgresTableRegistry } from "./model/PostgresTableRegistry";
 import { deriveRowAddress, getPrimaryKeys, parseIdValues, tableKeys } from "./services/collection-helpers";
 import { isJunctionBackedRelation, isNestedPath, resolveNestedPath, splitPathSegments } from "./services/nested-path";
@@ -63,7 +63,7 @@ import { currentWriteDepth, inWriteFrame, type WriteFrame } from "./services/wri
 import { afterDelete, afterReadOnRow, afterReadOnRows, afterSave, afterSaveError, beforeDeleteVetoes, beforeSave, declaresAnyHook, hasAfterRead, hasBeforeQueryHook, hasBeforeSave, hasRowHook, requireHookTable, resolveTableHooks, type TableHookSet } from "./services/table-hooks";
 import { stripUnreadable } from "./services/row-pipeline";
 import { HistoryService } from "./history/HistoryService";
-import { ApiError, logger, resolveBatchRefs } from "@rebasepro/server";
+import { ApiError, logger, resolveBatchRefs } from "@corabase/server";
 import { extractPgError, isRoleSwitchingPermissionError, reachedDatabase } from "./utils/pg-error-utils";
 import { rowsOfResult, withInstantsAsRfc3339 } from "./utils/result-rows";
 import { applyAuthContext, authContextStatement } from "./security/rls-enforcement";
@@ -108,14 +108,14 @@ export function isRoleSwitchingOptedOut(): boolean {
 /**
  * The main database, when this process serves a branch of it.
  *
- * `rebase dev` on a checkout switched to a branch connects to the branch, and
- * names the database it was branched from in `REBASE_BRANCH_PARENT_DATABASE`.
+ * `corabase dev` on a checkout switched to a branch connects to the branch, and
+ * names the database it was branched from in `CORABASE_BRANCH_PARENT_DATABASE`.
  * Branches are kept there — the registry, and the default source of a new
  * one — as they are when the main database itself is served: a branch's own
  * `rebase.branches` is a snapshot, taken before its row was written.
  */
 export function branchParentDatabase(): string | undefined {
-    return process.env.REBASE_BRANCH_PARENT_DATABASE?.trim() || undefined;
+    return process.env.CORABASE_BRANCH_PARENT_DATABASE?.trim() || undefined;
 }
 
 /**
@@ -1651,7 +1651,7 @@ export class PostgresBackendDriver implements DataDriver {
         // never from the body, so a caller (or a `beforeSave`) cannot attribute
         // a row to another tenant. The database enforces the same rule through
         // the restrictive tenancy policy — this only reaches the same answer
-        // one layer earlier, with the field named. See `@rebasepro/common`'s
+        // one layer earlier, with the field named. See `@corabase/common`'s
         // `resolveTenantWrite`.
         updatedValues = await this.applyTenantScope(
             runtime,
@@ -3062,7 +3062,7 @@ export class PostgresBackendDriver implements DataDriver {
             throw new ApiError(501, "SQL_EXPORT_UNSUPPORTED",
                 "Downloading a whole result reads it through a cursor on a connection of its own, and the " +
                 "in-process development database has one connection. Point DATABASE_URL at a Postgres of your " +
-                "own (`rebase dev --docker` starts one), or add a LIMIT and export the rows on screen.");
+                "own (`corabase dev --docker` starts one), or add a LIMIT and export the rows on screen.");
         }
         const role = options?.role;
         try {
@@ -3513,7 +3513,7 @@ interface TransactionOptions {
 
 /**
  * The uid `dataAsAdmin`, crons and jobs act as (`SERVICE_IDENTITY` in
- * `@rebasepro/server`). Its reads stay on the primary.
+ * `@corabase/server`). Its reads stay on the primary.
  */
 const SERVICE_PRINCIPAL = "service";
 
@@ -3645,7 +3645,7 @@ export class AuthenticatedPostgresBackendDriver implements DataDriver {
      * full, or cancelled the read to replay WAL — see
      * `isReplicaFallbackError`) runs again on the primary; anything else it
      * answered is the answer. A write pins this caller to the primary for
-     * `REBASE_READ_STICKY_MS`, from when it starts until that long after it
+     * `CORABASE_READ_STICKY_MS`, from when it starts until that long after it
      * ends, so the caller's next list shows what it just saved.
      */
     private async withTransaction<T>(

@@ -15,11 +15,11 @@ import path from "path";
  *
  * Nothing waits on the network. The answer is read from
  * `~/.rebase/release-check.json`; when that is a day old, a detached process
- * asks the registry for `@rebasepro/cli`'s dist-tags and rewrites it, and the
+ * asks the registry for `@corabase/cli`'s dist-tags and rewrites it, and the
  * line shows from the next command on. The request carries nothing about the
  * project or the person: it is the same GET `npm view` makes.
  *
- * Off in CI, and with `REBASE_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER` (the
+ * Off in CI, and with `CORABASE_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER` (the
  * variable npm's own notifier reads).
  */
 
@@ -27,7 +27,7 @@ import path from "path";
 export const RELEASE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /** Set for the CLIs a command runs for itself, so the line is printed once. */
-export const RELEASE_NOTICE_SHOWN_ENV = "REBASE_RELEASE_NOTICE_SHOWN";
+export const RELEASE_NOTICE_SHOWN_ENV = "CORABASE_RELEASE_NOTICE_SHOWN";
 
 export function releaseCheckPath(home: string = os.homedir()): string {
     return path.join(home, ".rebase", "release-check.json");
@@ -66,7 +66,7 @@ function flagSet(value: string | undefined): boolean {
  */
 export function releaseNoticeEnabled(env: NodeJS.ProcessEnv, command: string | undefined): boolean {
     if (command === undefined || command === "upgrade" || command === "telemetry") return false;
-    if (flagSet(env.CI) || flagSet(env.REBASE_NO_UPDATE_CHECK) || env.NO_UPDATE_NOTIFIER !== undefined) return false;
+    if (flagSet(env.CI) || flagSet(env.CORABASE_NO_UPDATE_CHECK) || env.NO_UPDATE_NOTIFIER !== undefined) return false;
     return !flagSet(env[RELEASE_NOTICE_SHOWN_ENV]);
 }
 
@@ -104,7 +104,7 @@ export function compareVersions(a: string, b: string): number {
 /**
  * The release this CLI should move to, or `null` when it is current.
  *
- * As `rebase upgrade` chooses: `latest`, or — for a CLI on a prerelease — its
+ * As `corabase upgrade` chooses: `latest`, or — for a CLI on a prerelease — its
  * channel's tag when that is ahead of `latest`. A canary build is not told
  * about a stable release older than itself, and a stable one is never pointed
  * at a canary. A version this cannot read (a source checkout's) is told
@@ -129,12 +129,12 @@ export function releaseNoticeLines(current: string, newer: string, inProject: bo
     const head = `Corabase ${newer} is out; this CLI is ${current}.`;
     return inProject
         ? [
-            `${head} \`rebase upgrade\` moves this project to it and refreshes its agent skills.`,
-            "Read the changelog first: https://corabase.dev/docs/changelog/. (REBASE_NO_UPDATE_CHECK=1 hides this.)"
+            `${head} \`corabase upgrade\` moves this project to it and refreshes its agent skills.`,
+            "Read the changelog first: https://corabase.dev/docs/changelog/. (CORABASE_NO_UPDATE_CHECK=1 hides this.)"
         ]
         : [
-            `${head} Update it with \`npm install -g @rebasepro/cli@${newer}\` (or your package manager's equivalent).`,
-            "(REBASE_NO_UPDATE_CHECK=1 hides this.)"
+            `${head} Update it with \`npm install -g @corabase/cli@${newer}\` (or your package manager's equivalent).`,
+            "(CORABASE_NO_UPDATE_CHECK=1 hides this.)"
         ];
 }
 
@@ -172,10 +172,10 @@ fetch(url, { signal: AbortSignal.timeout(10000), headers: { accept: "application
     .catch(() => write(previous));
 `;
 
-/** Where `@rebasepro/cli`'s dist-tags are asked for: the configured npm registry, or npm's. */
+/** Where `@corabase/cli`'s dist-tags are asked for: the configured npm registry, or npm's. */
 export function distTagsUrl(env: NodeJS.ProcessEnv): string {
     const registry = (env.npm_config_registry || "https://registry.npmjs.org/").replace(/\/+$/, "");
-    return `${registry}/-/package/@rebasepro%2fcli/dist-tags`;
+    return `${registry}/-/package/@corabase%2fcli/dist-tags`;
 }
 
 /** Start the background check. Never waits, never throws. */

@@ -10,7 +10,7 @@
  *
  * Both halves broke from that one stale string:
  *
- *  - `@rebasepro/agent-skills` was never bumped and never published. It sat at
+ *  - `@corabase/agent-skills` was never bumped and never published. It sat at
  *    0.16.0 on npm through 0.17.0, 0.17.1 and 0.17.2.
  *  - Worse, and less visible: `packages/cli` depends on it as `workspace:*`,
  *    which pnpm resolves at publish time against *that package's own manifest*.
@@ -29,7 +29,7 @@
  *  2. **No hand-written enumeration** in `publish.yml` — it must derive the set
  *     from `publishable-packages.mjs`, or the mechanism regresses and invariant
  *     1 starts catching things a release late.
- *  3. **Nothing publishable outside the workspace.** A new `@rebasepro/*`
+ *  3. **Nothing publishable outside the workspace.** A new `@corabase/*`
  *     package under a directory no workspace glob covers is invisible to the
  *     release, to `pnpm -r test`, and to every other check here.
  *  4. **A new package is publishable-shaped** — scoped, versioned, explicit
@@ -253,13 +253,13 @@ export function checkPublishableSet({ root = ROOT, sources } = {}) {
             continue;   // other gates read these; a parse error is not this one's finding
         }
         if (pkg?.private === true) continue;
-        if (typeof pkg?.name !== "string" || !pkg.name.startsWith("@rebasepro/")) continue;
+        if (typeof pkg?.name !== "string" || !pkg.name.startsWith("@corabase/")) continue;
         strays.push(`${pkg.name}  (${dir})`);
     }
 
     if (strays.length > 0) {
         fail(
-            `${strays.length} publishable @rebasepro package(s) are not workspace members.`,
+            `${strays.length} publishable @corabase package(s) are not workspace members.`,
             strays.join("\n      ")
             + "\n\n      A package no `packages:` glob in pnpm-workspace.yaml covers is invisible"
             + "\n      to the release, to `pnpm -r test`, and to every gate here. Add it to the"
@@ -270,7 +270,7 @@ export function checkPublishableSet({ root = ROOT, sources } = {}) {
     /* ── 4 + 5. A new package is publishable-shaped ────────────────── */
 
     for (const pkg of publishable) {
-        if (!pkg.name.startsWith("@rebasepro/")) {
+        if (!pkg.name.startsWith("@corabase/")) {
             fail(`${pkg.name} is publishable but unscoped`,
                 `${pkg.dir} — an unscoped name publishes to a global npm name.`);
         }
@@ -326,7 +326,7 @@ export function checkPublishableSet({ root = ROOT, sources } = {}) {
         // proof the MCP Registry reads out of the published npm tarball. A
         // package that declares one and ships no `server.json` has claimed a
         // registry identity that nothing ever publishes — which is the state
-        // `@rebasepro/mcp` sat in from the day the field was added.
+        // `@corabase/mcp` sat in from the day the field was added.
         const registryFile = path.join(root, pkg.dir, "server.json");
         const hasRegistryFile = fs.existsSync(registryFile);
 

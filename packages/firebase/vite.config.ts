@@ -41,13 +41,13 @@ export default defineConfig(() => ({
     },
     resolve: {
         alias: {
-            "@rebasepro/common": path.resolve(__dirname, "../common/src"),
-            "@rebasepro/app": path.resolve(__dirname, "../app/src"),
-            "@rebasepro/plugin-ai": path.resolve(__dirname, "../plugin-ai/src"),
-            "@rebasepro/inference": path.resolve(__dirname, "../inference/src"),
-            "@rebasepro/studio": path.resolve(__dirname, "../studio/src"),
-            "@rebasepro/types": path.resolve(__dirname, "../types/src"),
-            "@rebasepro/ui": path.resolve(__dirname, "../ui/src")
+            "@corabase/common": path.resolve(__dirname, "../common/src"),
+            "@corabase/app": path.resolve(__dirname, "../app/src"),
+            "@corabase/plugin-ai": path.resolve(__dirname, "../plugin-ai/src"),
+            "@corabase/inference": path.resolve(__dirname, "../inference/src"),
+            "@corabase/studio": path.resolve(__dirname, "../studio/src"),
+            "@corabase/types": path.resolve(__dirname, "../types/src"),
+            "@corabase/ui": path.resolve(__dirname, "../ui/src")
         }
     },
     plugins: [

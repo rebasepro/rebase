@@ -1,9 +1,9 @@
 /**
  * Do the migration files still describe the declared tables?
  *
- * `rebase db generate` asks Atlas, which needs a dev database to replay the
+ * `corabase db generate` asks Atlas, which needs a dev database to replay the
  * migrations into — seconds of Docker, or the managed PGlite, before it can say
- * a word. `rebase verify` runs after every edit an agent makes to a table
+ * a word. `corabase verify` runs after every edit an agent makes to a table
  * file and in CI, where neither is acceptable, so this answers the narrower
  * question offline: replay the `CREATE TABLE` / `ALTER TABLE` / `DROP TABLE`
  * statements the migrations contain, and compare the tables and columns that
@@ -19,7 +19,7 @@
  * Policies are not compared: the runtime applies a table's policies at
  * boot whether or not a migration carries them.
  */
-import type { CompiledTable } from "@rebasepro/types";
+import type { CompiledTable } from "@corabase/types";
 import { planSchema } from "./plan/plan-schema";
 
 /** One difference between the declared tables and what the migrations build. */

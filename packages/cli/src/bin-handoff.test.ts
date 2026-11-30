@@ -2,8 +2,8 @@
  * `bin/rebase.js`, run from a checkout, hands off to the CLI the project pinned.
  *
  * The global `rebase` on a CLI developer's machine is linked to the checkout,
- * so a bare `rebase cloud deploy` in a customer project ran the checkout's
- * `dist/` — 280h older than its source — and not the `@rebasepro/cli` 0.25.1
+ * so a bare `corabase cloud deploy` in a customer project ran the checkout's
+ * `dist/` — 280h older than its source — and not the `@corabase/cli` 0.25.1
  * the project had installed.
  *
  * Driven the way `bin-stale-build.test.ts` is: copies of the shipped bin in
@@ -38,7 +38,7 @@ function plantCli(dir: string, label: string, { version = "0.0.0", code = 0 } = 
     fs.mkdirSync(path.join(dir, "bin"), { recursive: true });
     fs.copyFileSync(realBin, path.join(dir, "bin", "rebase.js"));
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({
-        name: "@rebasepro/cli",
+        name: "@corabase/cli",
         version,
         type: "module",
         bin: { rebase: "bin/rebase.js" }
@@ -71,13 +71,13 @@ private: true }));
     return project;
 }
 
-/** `@rebasepro/cli` installed the way pnpm does it: a link into `.pnpm`. */
+/** `@corabase/cli` installed the way pnpm does it: a link into `.pnpm`. */
 function installInto(project: string, { code = 0 } = {}) {
-    const store = path.join(project, "node_modules", ".pnpm", "@rebasepro+cli@0.25.1", "node_modules", "@rebasepro", "cli");
+    const store = path.join(project, "node_modules", ".pnpm", "@corabase+cli@0.25.1", "node_modules", "@corabase", "cli");
     plantCli(store, "pinned", { version: "0.25.1",
 code });
-    fs.mkdirSync(path.join(project, "node_modules", "@rebasepro"), { recursive: true });
-    fs.symlinkSync(store, path.join(project, "node_modules", "@rebasepro", "cli"), "dir");
+    fs.mkdirSync(path.join(project, "node_modules", "@corabase"), { recursive: true });
+    fs.symlinkSync(store, path.join(project, "node_modules", "@corabase", "cli"), "dir");
 }
 
 /** Run `bin` from `cwd` and report what ran, whatever it exited with. */
@@ -85,8 +85,8 @@ async function runBin(bin: string, cwd: string, args: string[], env: NodeJS.Proc
     const childEnv: NodeJS.ProcessEnv = { ...process.env,
 NO_COLOR: "1",
 ...env };
-    if (!("REBASE_CLI_DEV" in env)) delete childEnv.REBASE_CLI_DEV;
-    if (!("REBASE_DEBUG" in env)) delete childEnv.REBASE_DEBUG;
+    if (!("CORABASE_CLI_DEV" in env)) delete childEnv.CORABASE_CLI_DEV;
+    if (!("CORABASE_DEBUG" in env)) delete childEnv.CORABASE_DEBUG;
     try {
         const { stdout, stderr } = await run(process.execPath, [bin, ...args], { cwd,
 env: childEnv });
@@ -101,7 +101,7 @@ code: failed.code };
     }
 }
 
-describe("a checkout's bin in a project that installed @rebasepro/cli", () => {
+describe("a checkout's bin in a project that installed @corabase/cli", () => {
     it("runs the project's CLI with the same arguments and its exit code", async () => {
         const { bin } = plantCheckout();
         const project = plantProject();
@@ -127,7 +127,7 @@ describe("a checkout's bin in a project that installed @rebasepro/cli", () => {
     it("finds an npm-style install, a plain directory in node_modules", async () => {
         const { bin } = plantCheckout();
         const project = plantProject();
-        plantCli(path.join(project, "node_modules", "@rebasepro", "cli"), "pinned");
+        plantCli(path.join(project, "node_modules", "@corabase", "cli"), "pinned");
 
         expect((await runBin(bin, project, ["status"])).stdout).toBe("ran pinned: status\n");
     });
@@ -139,34 +139,34 @@ describe("a checkout's bin in a project that installed @rebasepro/cli", () => {
 
         const { stdout, stderr } = await runBin(bin, project, ["status", "--debug"]);
         expect(stdout).toBe("ran pinned: status --debug\n");
-        expect(stderr).toContain("@rebasepro/cli 0.25.1");
+        expect(stderr).toContain("@corabase/cli 0.25.1");
         expect(stderr).toContain(path.join("rebase", "packages", "cli"));
     });
 
-    it("runs the checkout when REBASE_CLI_DEV asks for it", async () => {
+    it("runs the checkout when CORABASE_CLI_DEV asks for it", async () => {
         const { bin } = plantCheckout();
         const project = plantProject();
         installInto(project);
 
-        const result = await runBin(bin, project, ["status"], { REBASE_CLI_DEV: "1" });
+        const result = await runBin(bin, project, ["status"], { CORABASE_CLI_DEV: "1" });
         expect(result.stdout).toBe("ran checkout: status\n");
         expect(result.code).toBe(0);
     });
 });
 
 describe("the checkout runs itself", () => {
-    it("in a project with no @rebasepro/cli installed", async () => {
+    it("in a project with no @corabase/cli installed", async () => {
         const { bin } = plantCheckout();
         expect((await runBin(bin, plantProject(), ["status"])).stdout).toBe("ran checkout: status\n");
     });
 
-    it("in a project whose @rebasepro/cli links back to a checkout", async () => {
+    it("in a project whose @corabase/cli links back to a checkout", async () => {
         // This repo's own apps and end-to-end projects: a workspace or `link:`
         // dependency is the build they asked for.
         const { root, bin } = plantCheckout();
         const project = plantProject();
-        fs.mkdirSync(path.join(project, "node_modules", "@rebasepro"), { recursive: true });
-        fs.symlinkSync(path.join(root, "packages", "cli"), path.join(project, "node_modules", "@rebasepro", "cli"), "dir");
+        fs.mkdirSync(path.join(project, "node_modules", "@corabase"), { recursive: true });
+        fs.symlinkSync(path.join(root, "packages", "cli"), path.join(project, "node_modules", "@corabase", "cli"), "dir");
 
         expect((await runBin(bin, project, ["status"])).stdout).toBe("ran checkout: status\n");
     });
@@ -174,7 +174,7 @@ describe("the checkout runs itself", () => {
 
 describe("an installed CLI", () => {
     it("runs itself even when the project installed another, so a handoff cannot loop", async () => {
-        const globalBin = plantCli(path.join(scratch, "global", "node_modules", "@rebasepro", "cli"), "global");
+        const globalBin = plantCli(path.join(scratch, "global", "node_modules", "@corabase", "cli"), "global");
         const project = plantProject();
         installInto(project);
 

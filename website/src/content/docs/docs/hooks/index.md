@@ -13,7 +13,7 @@ Corabase provides React hooks to access framework functionality from any compone
 The master hook — access everything:
 
 ```typescript
-import { useRebaseContext } from "@rebasepro/app";
+import { useRebaseContext } from "@corabase/app";
 
 function MyComponent() {
     const context = useRebaseContext();
@@ -41,7 +41,7 @@ action's `onClick`, a callback, a collection builder.
 Access authentication state and capabilities:
 
 ```typescript
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 
 function UserMenu() {
     const auth = useAuthController();
@@ -63,7 +63,7 @@ Read and write a collection's rows in the shape the server sends them: dates as 
 Each collection's rows come from the data source it declares (`dataSource`, see [Multiple data sources](/docs/backend/multiple-sources)), and any other collection's from the app's default data source. With a `client`, the default is `client.data`, and aggregates go over HTTP. Without one, it is the default data source's driver (a Firebase driver, for example). Where the data source can subscribe, the rows stay live. Where it cannot, every hook of a collection reads again after each write to it inside the same `<Rebase>` (through `useRowWrites`, `context.data`, a record form or a collection view) and after each change the data source's driver announces. So do the admin's collection views. Options are compared by value, so an inline object does not trigger a new read on every render. `error` is a message string, and a write that fails also rejects.
 
 ```typescript
-import { useRowWrites, useRows } from "@rebasepro/app";
+import { useRowWrites, useRows } from "@corabase/app";
 type Order = { id: number; status: string; total: number; created_at: string };
 function PendingOrders() {
     const { rows, hasMore, loadMore } = useRows<Order>("orders", {
@@ -96,8 +96,8 @@ Hook to evaluate roles and permissions for the current user. It abstracts away t
 
 ```tsx
 import React from "react";
-import { usePermissions } from "@rebasepro/app";
-import { useCollectionRegistryController } from "@rebasepro/cms";
+import { usePermissions } from "@corabase/app";
+import { useCollectionRegistryController } from "@corabase/cms";
 
 function CreateProductButton() {
     const { canCreate } = usePermissions();
@@ -136,7 +136,7 @@ Utility hook to copy or cut text to the clipboard, with automatic support for fa
 > Note the exact spelling of `isCoppied` (with two `p`s) in the return payload.
 
 ```typescript
-import { useClipboard } from "@rebasepro/app";
+import { useClipboard } from "@corabase/app";
 
 function CopyButton({ text }) {
     const { copy, isCoppied } = useClipboard({ copiedDuration: 2000 });
@@ -173,7 +173,7 @@ function CopyButton({ text }) {
 Programmatically open entities in a side panel:
 
 ```typescript
-import { useSidePanel } from "@rebasepro/cms";
+import { useSidePanel } from "@corabase/cms";
 
 function OpenProductButton({ productId }) {
     const sidePanel = useSidePanel();
@@ -205,7 +205,7 @@ Methods:
 Show toast notifications:
 
 ```typescript
-import { useSnackbarController } from "@rebasepro/app";
+import { useSnackbarController } from "@corabase/app";
 
 function SaveButton() {
     const snackbar = useSnackbarController();
@@ -253,7 +253,7 @@ from each.
 Access file storage operations:
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 function FileUploader() {
     const storage = useStorageSource();
@@ -274,7 +274,7 @@ function FileUploader() {
 Control light/dark theme:
 
 ```typescript
-import { useModeController } from "@rebasepro/app";
+import { useModeController } from "@corabase/app";
 
 function ThemeToggle() {
     const mode = useModeController();
@@ -294,7 +294,7 @@ you as the server sends them, the shape `useRows` returns, and their ids
 beside them — the strings `selectedIds` and `useSidePanel().open` take:
 
 ```typescript
-import { useSelectionDialog } from "@rebasepro/cms";
+import { useSelectionDialog } from "@corabase/cms";
 
 function SelectProduct() {
     const selectionDialog = useSelectionDialog({
@@ -321,8 +321,8 @@ A selection of a collection's rows that you hold: hand it to a view as
 `collectionOverrides`) and read what the person ticks there:
 
 ```tsx
-import { CollectionPanel, useSelectionController } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel, useSelectionController } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 function ShipOrders() {
     const selection = useSelectionController(ordersCollection);
@@ -347,7 +347,7 @@ collection })` reads a query selection's rows, and hands `{ rows, ids }` in eith
 Access navigation state and resolved collections:
 
 ```typescript
-import { useNavigationStateController } from "@rebasepro/cms";
+import { useNavigationStateController } from "@corabase/cms";
 
 function MyComponent() {
     const navigation = useNavigationStateController();
@@ -363,7 +363,7 @@ function MyComponent() {
 Retrieve the backing typed SDK instance (`RebaseClient`) from the React context. This is useful for invoking raw SDK operations (like calling custom endpoints or manual uploads) within your components.
 
 ```typescript
-import { useRebaseClient } from "@rebasepro/app";
+import { useRebaseClient } from "@corabase/app";
 
 function CustomAction() {
     const client = useRebaseClient();
@@ -382,7 +382,7 @@ function CustomAction() {
 Prevent navigation or page unload when form data has unsaved changes. It asks before a reload or a closed tab (`beforeunload`) and, inside the admin under a React Router data router (`createBrowserRouter`), before in-app navigation too, via `useBlocker`. Under any other router, such as a plain `<BrowserRouter>`, only the browser-level prompt applies.
 
 ```typescript
-import { useUnsavedChangesDialog } from "@rebasepro/app";
+import { useUnsavedChangesDialog } from "@corabase/app";
 import { useState } from "react";
 
 function EditForm() {
@@ -424,7 +424,7 @@ that built one to pass as `effectiveRoleController`, is deprecated in favour of
 Simulate access and warns once when called.
 
 ```typescript
-import { useEffectiveRoleController } from "@rebasepro/app";
+import { useEffectiveRoleController } from "@corabase/app";
 
 function RoleSwitcher() {
     const { effectiveRole, setEffectiveRole } = useEffectiveRoleController();
@@ -445,7 +445,7 @@ function RoleSwitcher() {
 Switch the admin layout view modes within the admin panel.
 
 ```typescript
-import { useAdminModeController } from "@rebasepro/app";
+import { useAdminModeController } from "@corabase/app";
 
 function ModeToggle() {
     const { mode, setMode } = useAdminModeController(); // mode is "cms" | "studio"
@@ -459,7 +459,7 @@ function ModeToggle() {
 Open dialog screens imperatively from anywhere in the component tree.
 
 ```typescript
-import { useDialogsController } from "@rebasepro/app";
+import { useDialogsController } from "@corabase/app";
 import { MyCustomDialog } from "./MyCustomDialog";
 
 function OpenModalButton() {
@@ -482,7 +482,7 @@ function OpenModalButton() {
 Capture CMS UI actions and user events globally.
 
 ```typescript
-import { useAnalyticsController } from "@rebasepro/app";
+import { useAnalyticsController } from "@corabase/app";
 import { useEffect } from "react";
 
 function AnalyticsLogger() {

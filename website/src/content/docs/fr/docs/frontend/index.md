@@ -1,5 +1,5 @@
 ---
-sourceHash: 86ffc6780d2084ee
+sourceHash: 7725ba232afcd895
 title: Vue d'ensemble du Frontend
 sidebar_label: Frontend
 description: "Construisez et personnalisez le panneau d'administration — Corabase CMS et Corabase Studio — avec React : contrôleurs, scaffold, routage et vues."
@@ -20,10 +20,10 @@ seul provider :
 
 ```tsx
 import React from "react";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
 const client = createRebaseClient({
@@ -54,10 +54,10 @@ d'importance, et ajouter une fonctionnalité revient à ajouter un composant, sa
 
 | Composant | Package | Enregistre |
 |---|---|---|
-| `<RebaseAuth>` | `@rebasepro/app` | l'écran de connexion (`loginView`) |
-| `<RebaseCMS>` | `@rebasepro/cms` | les tables servies avec leurs personnalisations, les collections externes, les vues personnalisées, la page d'accueil |
-| `<RebaseStudio>` | `@rebasepro/studio` | les outils de développement (SQL, RLS, logs, sauvegardes…) |
-| `<RebaseShell>` | `@rebasepro/cms` | rien — effectue le rendu de l'administration à partir de tout ce qui précède |
+| `<RebaseAuth>` | `@corabase/app` | l'écran de connexion (`loginView`) |
+| `<RebaseCMS>` | `@corabase/cms` | les tables servies avec leurs personnalisations, les collections externes, les vues personnalisées, la page d'accueil |
+| `<RebaseStudio>` | `@corabase/studio` | les outils de développement (SQL, RLS, logs, sauvegardes…) |
+| `<RebaseShell>` | `@corabase/cms` | rien — effectue le rendu de l'administration à partir de tout ce qui précède |
 
 Supprimez `<RebaseStudio>` et vous obtenez un CMS dédié uniquement au contenu ; supprimez `<RebaseCMS>` et
 vous n'avez que les outils de développement. Pour agencer le shell manuellement, consultez
@@ -184,7 +184,7 @@ rows[0].title;
 L'administration elle-même effectue le rendu d'un view model `Entity` — le wrapper `id` / `path` / `values`
 à partir duquel ses vues de collections et ses formulaires effectuent leur affichage, avec les dates sous forme d'objets `Date` et une
 relation sous forme d'`EntityRelation` (les classes de valeurs `EntityRelation`, `EntityReference`,
-`GeoPoint` et `Vector` proviennent de `@rebasepro/cms-types`). Avant chaque écriture et
+`GeoPoint` et `Vector` proviennent de `@corabase/cms-types`). Avant chaque écriture et
 chaque filtre, l'administration le convertit en valeurs réseau dans le navigateur — les relations sous forme de
 clés, les vecteurs sous forme de listes de nombres, les points sous forme de `{ latitude, longitude }`, les dates sous forme de texte ISO — afin que le serveur voie ce que n'importe quel autre client envoie. Cette couche est propre à l'administration et ne fait pas partie de
 la surface publique : une action d'entité, un résolveur d'affichage, le `tableController.rows` d'un
@@ -370,7 +370,7 @@ Ajoutez des vues de navigation de premier niveau pour des tableaux de bord, des 
 bloc `admin` imbriqué :
 
 ```tsx
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 
 const views: AppView[] = [
     {
@@ -450,7 +450,7 @@ appelle sa fonction `setMode` depuis son propre sélecteur de thème, et ne touc
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, type ModeController } from "@rebasepro/app";
+import { Rebase, type ModeController } from "@corabase/app";
 
 export function App() {
     const [mode, setMode] = useState<"light" | "dark">("light");

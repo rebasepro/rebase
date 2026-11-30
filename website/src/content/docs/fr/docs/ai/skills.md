@@ -1,17 +1,17 @@
 ---
-sourceHash: df425136d4ce7e07
+sourceHash: 8de66035d4418434
 title: Compétences d'agent
 sidebar_label: Compétences d'agent
-description: rebase skills install écrit 24 compétences de référence Corabase dans votre dépôt, selon la structure attendue par votre assistant IA — Cursor, Claude Code, Windsurf, Gemini CLI et Antigravity.
+description: corabase skills install écrit 24 compétences de référence Corabase dans votre dépôt, selon la structure attendue par votre assistant IA — Cursor, Claude Code, Windsurf, Gemini CLI et Antigravity.
 ---
 
 Un assistant IA ayant lu la documentation de Corabase écrit du meilleur code Corabase
-qu'un assistant qui essaie de deviner d'après la forme de l'API. `rebase skills install` copie 24
+qu'un assistant qui essaie de deviner d'après la forme de l'API. `corabase skills install` copie 24
 fichiers de compétences Markdown dans votre dépôt, quelle que soit la structure
 attendue par votre assistant :
 
 ```bash
-rebase skills install
+corabase skills install
 ```
 
 Les compétences sont **du matériel de référence, pas des outils**. Elles indiquent
@@ -31,9 +31,9 @@ associées à la version exacte exécutée par le projet.
 Votre propre application peut également fournir des compétences aux personnes qui l'utilisent : voir
 [le point de terminaison MCP distant](/docs/ai/remote-mcp/#skills).
 
-## Configuration via `rebase init`
+## Configuration via `corabase init`
 
-Un nouveau projet n'a pas besoin de cette commande. `rebase init` vous demande
+Un nouveau projet n'a pas besoin de cette commande. `corabase init` vous demande
 s'il faut configurer vos agents de codage IA, puis liste ceux qu'il trouve sur la
 machine :
 
@@ -55,19 +55,19 @@ et enregistre le [serveur MCP](/docs/ai/mcp) dans la configuration de projet de 
 avant le premier commit du projet. En CI, ou avec `--yes`, spécifiez-les :
 
 ```bash
-rebase init my-app --yes --agent claude,cursor
+corabase init my-app --yes --agent claude,cursor
 ```
 
 ## Un projet existant
 
-`rebase init` refuse un répertoire qui contient déjà un projet, de sorte qu'un projet
+`corabase init` refuse un répertoire qui contient déjà un projet, de sorte qu'un projet
 créé avant l'existence de la configuration des agents — ou dont l'auteur a refusé l'invite —
-bénéficie de la même configuration grâce à `rebase skills install --mcp` : les compétences, et le
+bénéficie de la même configuration grâce à `corabase skills install --mcp` : les compétences, et le
 [serveur MCP](/docs/ai/mcp) enregistré dans la configuration de projet de chaque agent. Les serveurs
 déjà présents dans le fichier sont conservés, et une réexécution laisse l'entrée Corabase telle quelle.
 
 ```bash
-rebase skills install --agent cursor --mcp
+corabase skills install --agent cursor --mcp
 ```
 
 Sans `--mcp`, la commande écrit uniquement les compétences et mentionne les agents dont la
@@ -78,12 +78,12 @@ configuration ne contient pas encore le serveur.
 La commande accepte `--agent` (ou `-a`), répétable et séparé par des virgules :
 
 ```bash
-rebase skills install --agent claude
-rebase skills install --agent claude,cursor
-rebase skills install --agent all
+corabase skills install --agent claude
+corabase skills install --agent claude,cursor
+corabase skills install --agent all
 ```
 
-Sept cibles sont prises en charge — une pour chaque fichier de référence écrit par `rebase init` :
+Sept cibles sont prises en charge — une pour chaque fichier de référence écrit par `corabase init` :
 
 | `--agent` | Assistant | Écrit dans |
 |---|---|---|
@@ -116,12 +116,12 @@ recherchant `.cursor/`, `.claude/skills/`, `.windsurf/`, `.agents/`, `.codex/` e
 sur la machine déjà pré-cochés.
 
 **GitHub Copilot n'est jamais détecté.** Son répertoire serait `.github/`, et
-`.github/` ne prouve pas que quelqu'un utilise Copilot : `rebase init` écrit
+`.github/` ne prouve pas que quelqu'un utilise Copilot : `corabase init` écrit
 `.github/copilot-instructions.md` dans chaque squelette de projet, et la plupart des dépôts possèdent
 un dossier `.github/` pour les workflows. Installez-le avec `--agent copilot`.
 
 :::note[Un projet fraîchement initialisé affiche toujours l'invite]
-`rebase init` écrit `CLAUDE.md`, `.cursorrules` et consorts, mais aucun des
+`corabase init` écrit `CLAUDE.md`, `.cursorrules` et consorts, mais aucun des
 *répertoires* que la détection recherche. Ainsi, la première exécution dans un nouveau projet renvoie
 à l'invite — et dans un environnement de CI sans TTY, elle se termine par une erreur.
 Spécifiez `--agent` explicitement dans tout contexte non interactif.
@@ -130,7 +130,7 @@ Spécifiez `--agent` explicitement dans tout contexte non interactif.
 ## Local au projet, et destiné à être commité
 
 Les compétences sont écrites **relativement à la racine de votre projet** — le répertoire parent le plus proche
-contenant `rebase.json` — et non dans votre répertoire personnel ou le répertoire de travail actuel. Rien n'est installé globalement.
+contenant `corabase.json` — et non dans votre répertoire personnel ou le répertoire de travail actuel. Rien n'est installé globalement.
 
 Commitez-les. Elles font partie du dépôt au même titre qu'une configuration de linter : l'assistant
 de chaque contributeur travaille ainsi à partir de la même compréhension du code source,
@@ -138,21 +138,21 @@ y compris les contributeurs qui n'ont jamais exécuté la commande.
 
 ## Mettre à jour les compétences
 
-**`rebase upgrade` les met à jour.** Les compétences sont intégrées à `@rebasepro/cli`, donc
-après avoir installé la nouvelle version, [`rebase upgrade`](/docs/cli/#rebase-upgrade)
-exécute le `rebase skills install` du nouveau CLI pour chaque assistant dont le répertoire de compétences
+**`corabase upgrade` les met à jour.** Les compétences sont intégrées à `@corabase/cli`, donc
+après avoir installé la nouvelle version, [`corabase upgrade`](/docs/cli/#corabase-upgrade)
+exécute le `corabase skills install` du nouveau CLI pour chaque assistant dont le répertoire de compétences
 a été écrit par une installation, tout en conservant les fichiers que vous avez modifiés. Un projet déjà à jour
 est également rafraîchi. Un rafraîchissement qui échoue ne fait jamais échouer la mise à niveau. Avec
 `--json`, la propriété `skills` du document indique ce qui s'est passé : `{ agents, refreshed }`, avec
 une `reason` lorsqu'il ne l'a pas fait (`dry_run`, `not_installed` après `--no-install`,
-`no_project_cli` lorsque le projet n'installe pas `@rebasepro/cli` lui-même,
+`no_project_cli` lorsque le projet n'installe pas `@corabase/cli` lui-même,
 `failed`), ou `null` si aucune compétence n'est installée.
 
 Si vous avez mis à jour les versions fixées d'une autre manière (un bot de dépendances, une modification manuelle), lancez
-tout de même `rebase upgrade`, ou lancez l'installation vous-même :
+tout de même `corabase upgrade`, ou lancez l'installation vous-même :
 
 ```bash
-rebase skills install
+corabase skills install
 ```
 
 Sans `--agent`, elle rafraîchit les assistants dont les répertoires existent déjà
@@ -196,9 +196,9 @@ de travail — ce qui est utile pour un dépôt frontend distinct qui communique
 | `rebase-entity-history` | Gestion des versions d'entités, suivi des modifications, journaux d'audit, restauration |
 | `rebase-admin` | Navigation dans le panneau d'administration, tiroirs latéraux, URLs, intégration de panneaux de collections |
 | `rebase-customize-admin` | Personnalisation de l'administration avec des composants React — singletons, pages de paramètres, actions groupées, modes de vue, champs personnalisés, remplacement d'éléments intégrés |
-| `rebase-custom-views` | Écrans personnalisés dans l'administration — `rebase generate view`, vues de premier niveau, onglets d'enregistrements, widgets de champs |
-| `rebase-dashboards` | KPIs, graphiques et tableaux de bord — indicateurs calculés en SQL, tracés avec `@rebasepro/ui`, placés dans des emplacements ou sur une page |
-| `rebase-ui-components` | La bibliothèque de composants `@rebasepro/ui` |
+| `rebase-custom-views` | Écrans personnalisés dans l'administration — `corabase generate view`, vues de premier niveau, onglets d'enregistrements, widgets de champs |
+| `rebase-dashboards` | KPIs, graphiques et tableaux de bord — indicateurs calculés en SQL, tracés avec `@corabase/ui`, placés dans des emplacements ou sur une page |
+| `rebase-ui-components` | La bibliothèque de composants `@corabase/ui` |
 | `rebase-design-language` | Le langage de conception de l'interface utilisateur : tokens, couleur, typographie, espacement, anti-patterns |
 | `rebase-studio` | La couche d'outils de développement Studio — SQL, RLS, stockage, cron, visualiseur de schéma, journaux |
 | `rebase-cloud` | Déploiement et exploitation sur Corabase Cloud — projets, bases de données gérées, variables d'environnement, domaines, journaux, retours en arrière |
@@ -219,5 +219,5 @@ base de code.
   ✓ Claude Code — 24 skills installed (+ 8 reference files) to .claude/skills
 ```
 
-Les compétences proviennent du paquet `@rebasepro/agent-skills`, dont dépend le CLI,
+Les compétences proviennent du paquet `@corabase/agent-skills`, dont dépend le CLI,
 de sorte que l'ensemble obtenu correspond à la version du CLI que vous avez installée.

@@ -11,7 +11,7 @@ const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
  * non-interactive path — and invisible to typecheck, because the options are
  * cast on the way into `inquirer.prompt`.
  *
- * `rebase cloud link` shipped with two of them and `cloud databases` with a
+ * `corabase cloud link` shipped with two of them and `cloud databases` with a
  * third. Running link interactively died with
  * `Prompt type "list" is not registered`, so linking a project — the first thing
  * anyone does with the cloud CLI — was broken from a fresh checkout while CI

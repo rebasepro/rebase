@@ -47,7 +47,7 @@
  * reason, and the next boot plans the index again.
  */
 import type { Pool, QueryConfig, QueryResultRow } from "pg";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { assertSafeIdentifier, type DeferredIndexBuild } from "./plan/diff-plan";
 import { quoteSqlLiteral } from "./plan/plan-schema";
 import { extractPgError } from "../utils/pg-error-utils";

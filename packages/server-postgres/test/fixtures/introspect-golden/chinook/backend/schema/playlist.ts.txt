@@ -1,4 +1,4 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { track } from "./track";
 
 // Introspected as a lookup: a 18-row code list: referenced by 1 table(s), references none, 3 or fewer simple columns.

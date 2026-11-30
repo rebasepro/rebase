@@ -156,7 +156,7 @@ to `main` still run the full gate — that is `ci.yml`, which calls the same
 
 Install the latest canary:
 ```bash
-pnpm add @rebasepro/app@canary
+pnpm add @corabase/app@canary
 ```
 
 ## Pre-releases
@@ -195,7 +195,7 @@ For the workflow:
   federation (`GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_RELEASE_SERVICE_ACCOUNT`;
   `./tooling/scripts/setup-release-wif.sh` creates it). The stable job checks
   for them before it publishes anything
-- Optionally `REBASE_CONTROL_PLANE_ADMIN_KEY`, to register the fleet image
+- Optionally `CORABASE_CONTROL_PLANE_ADMIN_KEY`, to register the fleet image
   immediately rather than within 15 minutes
 
 ## Dry Run

@@ -33,7 +33,7 @@ exception carrying its reason — so a fourth still fails.
   `check:rls` because that name is printed on the docs site in six locales, in
   `docs/compatibility.md` and in the audit notes — and the right change for
   those readers is not a different script name. It is to stop pointing them at a
-  monorepo script at all and give them `npx @rebasepro/rls-check`, the published
+  monorepo script at all and give them `npx @corabase/rls-check`, the published
   binary. Renaming first would leave twelve translated pages naming a command
   that no longer exists.
 
@@ -73,16 +73,16 @@ this list, in this order.
 
 | Script | What it protects | Bank / fix |
 |---|---|---|
-| `typecheck` | The authoritative type gate: the monorepo and `tsconfig.tests.json`, resolving `@rebasepro/*` to source, so a stale `dist` cannot make it pass. | — |
-| `check:core-types` | The core packages with `@rebasepro/cms-types` absent, which the gate above structurally cannot check. | — |
-| `check:headless` | The backend never *executes* React or a UI package: every `backend/schema` module (the demo's, the template's and each preset's that `rebase init` copies into a project), the `resources`/`storage`/`hooks` modules beside them, and the kernel and server packages (`types`, `common`, `server` and its `/schema` entry, `server-postgres`, `client`, the review plugin's backend halves), each imported under a rejecting loader hook. | — |
+| `typecheck` | The authoritative type gate: the monorepo and `tsconfig.tests.json`, resolving `@corabase/*` to source, so a stale `dist` cannot make it pass. | — |
+| `check:core-types` | The core packages with `@corabase/cms-types` absent, which the gate above structurally cannot check. | — |
+| `check:headless` | The backend never *executes* React or a UI package: every `backend/schema` module (the demo's, the template's and each preset's that `corabase init` copies into a project), the `resources`/`storage`/`hooks` modules beside them, and the kernel and server packages (`types`, `common`, `server` and its `/schema` entry, `server-postgres`, `client`, the review plugin's backend halves), each imported under a rejecting loader hook. | — |
 | `check:frontend-backend-imports` | Code under a `frontend/` imports its sibling `backend/` as types only — `import type { posts } from "…/backend/schema/posts"`, which the compiler erases. A value import puts the table, its hooks and the server modules they reach into the browser bundle; this rule replaced the Vite collections plugin that used to strip them. The demo, every example, and the template and preset sources (`check:templates` runs the same rule over each materialised scaffold). | Make it `import type` |
 | `check:types-headless` | The type-level counterpart, source half: core sources and manifests, where `@types/react` as a devDependency satisfied the monorepo and no consumer. Specifiers are read with TypeScript's pre-processor, so every module position counts (`import type`, `import("x").T`, `require`, `declare module`) and a string a code generator emits does not. | — |
 | `check:browser-deps` | The other direction: a browser-facing package pulling a server framework into `node_modules` through an auto-installed peer, which neither headless guard sees. | — |
 | `check:baas-types` | A real BaaS project typechecked with `react` mapped to a stub: a React type reached through an alias. A second program registers a generated `Database` on `Register`: server-side data (`context.data`, `rebase.dataAsAdmin`, a function's or cron's `ctx.rebase`) that stops being typed from it, or an unregistered project's data that stops being untyped. | — |
 | `check:ts-expect-error-coverage` | Every file carrying a `@ts-expect-error` is in a tsc program. A directive in a file no program reads is a comment, and the file usually claims the opposite. | Add the file to `tsconfig.tests.json` |
 | `check:runtime-image` | Every container image the shipped files name has a workflow that publishes it, and the runtime image's `pg_dump` (`PG_CLIENT_MAJOR`) is at least as new as every Postgres those files run. | — |
-| `check:published-schema` | Every shipped `rebase.json` names a `$schema` this repo actually publishes. A moved or renamed schema file 404s, and an editor given a 404 validates nothing and looks fine. | — |
+| `check:published-schema` | Every shipped `corabase.json` names a `$schema` this repo actually publishes. A moved or renamed schema file 404s, and an editor given a 404 validates nothing and looks fine. | — |
 | `check:runtime-deps` | The packages the runtime image promises to supply are installed there, at a compatible version, with their own dependencies and peers. | — |
 | `check:chart` | The Helm chart lints, renders its three documented topologies, and every refusal in `_validate.tpl` is still reachable. Needs Helm. | — |
 | `check:runtime-image:boots` | The image actually starts, both ways a bundle can arrive, can `pg_dump` the Postgres beside it, and still refuses when given neither. Needs Docker. | — |
@@ -98,9 +98,9 @@ this list, in this order.
 | `check:casts` | A ratchet over `as any`, `as never` and `as unknown as` in every package — its `src` and, counted apart, its tests — and in `app/` and `examples/`. ESLint enforces `no-explicit-any` in three packages; elsewhere `as never` grew 60 → 74 in a month with nothing counting it. | `pnpm check:casts --update` |
 | `check:icon-button-names` | Every `IconButton` in package source has an accessible name: an `aria-label` (translated, in the admin), forwarded props, or a `Tooltip` with a `title` directly around it. The admin had about 60 that a screen reader announced as "button". `packages/firebase` is not read yet (two back buttons). | Name the button |
 | `check:auth-sql-tests` | Every module under a package's `src/**/auth/` that issues SQL (drizzle, a `sql` template, `execute`) is imported by a test that builds a real database — PGlite or a `pg` Pool/Client, itself or through a local helper. The MFA counters' only tests mocked drizzle, so a read-then-write rewrite of the 5-guess cap passed them all. | Add a PGlite test that imports the module, as `server-postgres/test/mfa-counters-pglite.test.ts` does |
-| `check:test-resolution` | Every jest and vitest config a package's `test*` scripts run maps each `workspace:` dependency with a `src/index.ts` to that source, or to a mock. An unmapped one tests the last build: the CLI e2e passed locally against a `dist` older than the commit it failed on in CI. | Map it: jest `"^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"`, vitest `workspaceSourceAliases()` as in `packages/cli/vitest.config.ts` |
+| `check:test-resolution` | Every jest and vitest config a package's `test*` scripts run maps each `workspace:` dependency with a `src/index.ts` to that source, or to a mock. An unmapped one tests the last build: the CLI e2e passed locally against a `dist` older than the commit it failed on in CI. | Map it: jest `"^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"`, vitest `workspaceSourceAliases()` as in `packages/cli/vitest.config.ts` |
 | `check:control-chars` | A literal NUL in a source file, which makes grep classify it as binary and skip it in silence. | — |
-| `check:entry-guards` | No "am I the entry point" check compares `import.meta.url` (a percent-encoded URL, `file:///C:/…` on Windows) with a plain path. The driver CLI's did, so in a project whose path had a space every `rebase db`, `schema` and `doctor` command exited 0 having run nothing. | Use `isProcessEntry(import.meta.url)` in package code, `path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)` in a script |
+| `check:entry-guards` | No "am I the entry point" check compares `import.meta.url` (a percent-encoded URL, `file:///C:/…` on Windows) with a plain path. The driver CLI's did, so in a project whose path had a space every `corabase db`, `schema` and `doctor` command exited 0 having run nothing. | Use `isProcessEntry(import.meta.url)` in package code, `path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)` in a script |
 | `check:legacy-api-paths` | A first-party client (the panel or the SDK) calling an admin surface by the legacy alias `deprecatedAlias` keeps for old callers, and an alias mounted or removed without its "moved … aliased" row in `docs/api-conventions.md`. The panel called `/api/schema-editor` and `/api/logs` and the SDK `/api/cron`, set to break when the aliases are removed. | — |
 | `check:doc-links` | Every relative link in `docs/**`, `.agent/**`, `.github/**` and the two root markdown files resolves to a file. 62 of them did not, all off by one directory level. | — |
 | `check:doc-examples` | Every table example in the English docs and the agent skills, run with the real builders and handed to `compileTables` — the compiler `db generate`, `db push` and boot run — and every `customizeTable` example run through the real `customizeTable`. A fence can typecheck and still be a schema the compiler refuses: no primary key, `rls: []`, a `belongsTo` bound to a column of the other type, a feature the planner does not support yet. (Its first version did the same for collections: three examples with a panel key at the top level, which typechecked and refused to boot.) | `<!-- doc-examples: fragment -->` above a fence that is genuinely not runnable |
@@ -125,7 +125,7 @@ this list, in this order.
 | `verify:docs:strict` | Every documented snippet compiles against workspace source, in every locale. A changelog section or upgrade page for a version before a breaking release is held to the API of its version: it may use exactly the names that release removed, as listed in `docs-verify/removed-in-<release>.json` (generated from the banked API-surface diff). | `node tooling/scripts/docs-verify/removed-names.mjs --write` after banking the surface |
 | `check:derived-names` | The identifiers this framework writes into a customer's database — columns, constraints, policies, junction tables — which outlive every release after them. | `pnpm write:derived-names` |
 | `check:portable-core` | A ratchet on what the request path needs Node for. May shrink, may never grow. | `pnpm check:portable-core --write` |
-| `check:schema-fresh` | The checked-in `schema.generated.ts` still describes the schema this release derives. | `rebase db generate`, or `rebase dev` |
+| `check:schema-fresh` | The checked-in `schema.generated.ts` still describes the schema this release derives. | `corabase db generate`, or `corabase dev` |
 
 ## After the build
 
@@ -137,19 +137,19 @@ this list, in this order.
 | `check:api-surface` | The public export surface of the runtime-provided packages, as a committed contract. A removed export or a lost member fails; an addition passes and the check writes it into the baseline, so it shows in the diff beside the export — commit it. The stable release banks whatever is left before its bump check; the canary runs `--strict`, which refuses an unbanked addition. | `pnpm write:api-surface` |
 | `check:types-headless:dts` | The same guard's declaration half: the built `.d.ts`, where thirteen shipped files began with `import React`. Refuses to run when a core package has no `dist`, rather than scanning nothing and passing. | — |
 | `check:dts` | Published `.d.ts` resolve under `nodenext`, where they were silently `any`. | — |
-| `check:templates` | Every scaffold `rebase init` writes compiles, once per preset and for `--headless`, laid out as `rebase init` lays it out — tables, resources, storage, functions, and every `customizeTable` against its table — and starts from the invariants a project must have: every table states its `rls`, the frontend imports the backend as types only, a headless scaffold installs no React. | — |
+| `check:templates` | Every scaffold `corabase init` writes compiles, once per preset and for `--headless`, laid out as `corabase init` lays it out — tables, resources, storage, functions, and every `customizeTable` against its table — and starts from the invariants a project must have: every table states its `rls`, the frontend imports the backend as types only, a headless scaffold installs no React. | — |
 | `check:eject` | An ejected project typechecks against built output. | — |
 | `check:examples` | `examples/*` compile against built output, like a real user. | — |
 | `check:resource-graphs` | The resource graph a project declares matches what the runtime reads. | — |
-| `check:bundle` | The eager-JS budget of the admin bundle, both directions: growth, and a shrink that means the baseline is stale. Also `sdk-minimal`, a one-query client app bundled against the built packages, which fails if `object-hash` or `json-logic-js` are in it. Lane `cli` runs the forbidden-module half (`--dist`) on the admin a scaffold builds, after its `rebase build`. | `pnpm check:bundle --update` |
+| `check:bundle` | The eager-JS budget of the admin bundle, both directions: growth, and a shrink that means the baseline is stale. Also `sdk-minimal`, a one-query client app bundled against the built packages, which fails if `object-hash` or `json-logic-js` are in it. Lane `cli` runs the forbidden-module half (`--dist`) on the admin a scaffold builds, after its `corabase build`. | `pnpm check:bundle --update` |
 | `check:docs-imports` | Every identifier the docs import exists in the API-surface baseline. | `pnpm write:api-surface` |
 | `check:legacy-rls` | Whether the legacy RLS path is finally removable, so it does not outlive its reason. | — |
 | `check:generated` | `llms.txt`, `sitemap.md` and the per-locale changelog mirrors are current. | `pnpm -C website generate-all` |
 | `check:llms-coverage` | Every English docs page is *in* those mirrors — the direction the regenerate-and-diff above cannot see. Runs inside `check:generated`. | — |
 | `check:package-contents` | What each published tarball actually contains — tests shipped by accident (a build's `.test.d.ts` included), sources shipped on purpose. Reads `dist`, so it runs after the build. | — |
 | `test:gates` | The gate scripts' own unit tests. | — |
-| `check:stock-bundle` | The stock bundle a new Corabase Cloud project runs before its first deploy (`infra/stock-bundle`): admin panel plus an introspected backend, built with the real `rebase build` and read back by the runtime's manifest reader. The control-plane image builds it, so this catches a stock bundle that no longer builds on the change that broke it. Without vendoring; the image build vendors. | `pnpm build:stock-bundle` |
-| `check:config-paths` | Every alias target in every loadable `vite.config.*` exists. Four pointed at nothing: three at a `packages/ui/index.css` that never existed, one at a package deleted from the repo. A dead alias resolves through nothing until a reorder makes it first, and then it is a dev server that will not start. `website/astro.config.mjs` is the known gap — Vite's loader cannot read it. After the build, not in the static job: it loads each config for real, and `app/frontend/vite.config.ts` imports `@rebasepro/app/dist/vitePlugin.js`. | Delete the entry; it is dead, not broken |
+| `check:stock-bundle` | The stock bundle a new Corabase Cloud project runs before its first deploy (`infra/stock-bundle`): admin panel plus an introspected backend, built with the real `corabase build` and read back by the runtime's manifest reader. The control-plane image builds it, so this catches a stock bundle that no longer builds on the change that broke it. Without vendoring; the image build vendors. | `pnpm build:stock-bundle` |
+| `check:config-paths` | Every alias target in every loadable `vite.config.*` exists. Four pointed at nothing: three at a `packages/ui/index.css` that never existed, one at a package deleted from the repo. A dead alias resolves through nothing until a reorder makes it first, and then it is a dev server that will not start. `website/astro.config.mjs` is the known gap — Vite's loader cannot read it. After the build, not in the static job: it loads each config for real, and `app/frontend/vite.config.ts` imports `@corabase/app/dist/vitePlugin.js`. | Delete the entry; it is dead, not broken |
 
 ## Tests
 
@@ -158,7 +158,7 @@ this list, in this order.
 | `test:unit` | Every package's unit suite except server-postgres's, serialized (`--workspace-concurrency=1`) and `--no-bail`, so every package reports. CI runs it under `TZ=America/Los_Angeles`: a timezone test that runs in the machine's own zone cannot fail in UTC, the runner's zone, and developer machines are east of Greenwich. A test that needs one zone pins it per file — `tooling/scripts/jest/zone-environment.cjs`. | — |
 | `test:unit:postgres` | server-postgres's unit suite, on its own CI runner with two jest workers, each restarted once it holds 1.5 GB: run after every other package's suite in one job, its workers' PGlite and Postgres instances shut the 16 GB runner down for memory (2026-10-13). `pnpm test` still runs both, serialized, for a local run. | — |
 | `test:harness` | The agent harness's own tests. | — |
-| `test:saas-console` | The Cloud console's suite, run from **this** repository. The console resolves `@rebasepro/*` to this checkout, so a change here can break it — and did: a hook that grew an `i18n` member turned the control plane's CI red for three runs, from a commit made here. Needs `saas/` checked out beside this repo (it is part of this workspace); CI skips the step when it has no credential for that repository. | — |
+| `test:saas-console` | The Cloud console's suite, run from **this** repository. The console resolves `@corabase/*` to this checkout, so a change here can break it — and did: a hook that grew an `i18n` member turned the control plane's CI red for three runs, from a commit made here. Needs `saas/` checked out beside this repo (it is part of this workspace); CI skips the step when it has no credential for that repository. | — |
 
 ## End to end
 
@@ -171,7 +171,7 @@ The root scripts among them:
 
 | Script | What it protects | Bank / fix |
 |---|---|---|
-| `check:contributor-setup:live` | CONTRIBUTING, `app/.env.example` and the compose file, executed: compose is started and the documented URL has to reach *that* container, which a native Postgres on the same port silently prevents. Lane `cli`. | `REBASE_DB_PORT` moves the port |
+| `check:contributor-setup:live` | CONTRIBUTING, `app/.env.example` and the compose file, executed: compose is started and the documented URL has to reach *that* container, which a native Postgres on the same port silently prevents. Lane `cli`. | `CORABASE_DB_PORT` moves the port |
 | `verify:selfhost` | A self-hosted deploy, built and booted from the repository. Lane `selfhost`. | — |
 | `verify:selfhost:docker` | The same, through the shipped compose file and image. Lane `selfhost`. | — |
 | `verify:corpus` | A corpus of bundles still loads under the current runtime contract — and a bundle built before tables (formats 1 and 2, `config/collections`) is refused at manifest read with the codemod named, never booted into a different API. Fails while the corpus has no bootable format-3 backend fixture for the version-skew pass. Lane `selfhost`. | Record a fixture under `tests/fixtures/bundles/` |
@@ -179,10 +179,10 @@ The root scripts among them:
 
 And the suites that are not root scripts:
 
-- lane `vitest`: `pnpm --filter @rebasepro/server-postgres test:e2e` (RLS enforcement, policy agreement, CDC, cron, channels),
-  `pnpm --filter @rebasepro/rls-check test:e2e` (each check fires on its trap and on nothing secure),
-  `pnpm --filter @rebasepro/cli test:e2e` (the CLI against a real database),
-  `pnpm --filter @rebasepro/cli test:integration` (`rebase dev`'s managed PGlite database, RLS enforced on it);
+- lane `vitest`: `pnpm --filter @corabase/server-postgres test:e2e` (RLS enforcement, policy agreement, CDC, cron, channels),
+  `pnpm --filter @corabase/rls-check test:e2e` (each check fires on its trap and on nothing secure),
+  `pnpm --filter @corabase/cli test:e2e` (the CLI against a real database),
+  `pnpm --filter @corabase/cli test:integration` (`corabase dev`'s managed PGlite database, RLS enforced on it);
 - lane `cli`: `tests/e2e/tests/cli-init-e2e.ts`, `tests/e2e/tests/cli-init-baas-e2e.ts`, `tests/e2e/tests/client-sdk-e2e.ts`;
 - lane `admin`: `db push` and the seed into a fresh database, then the Playwright suite (`pnpm e2e`).
 
@@ -193,25 +193,25 @@ A package's own test-shaped scripts (`test:*`, `typecheck*`, `smoke*`,
 has one line saying where it runs, or that nothing does and why;
 `check:gates-doc` fails on a script with no line and a line with no script.
 
-- `@rebasepro/server-postgres` `test:e2e` — lane `vitest` of `ci:e2e`.
-- `@rebasepro/plugin-review` `test:e2e` — lane `vitest` of `ci:e2e`.
-- `@rebasepro/rls-check` `test:e2e` — lane `vitest` of `ci:e2e`.
-- `@rebasepro/cli` `test:e2e` — lane `vitest` of `ci:e2e`.
-- `@rebasepro/cli` `test:integration` — lane `vitest` of `ci:e2e`.
-- `@rebasepro/cli` `typecheck:test` — the same files are in `tsconfig.tests.json`, which `typecheck` (static job) runs.
-- `@rebasepro/rls-check` `typecheck` — its `src` is in `tsconfig.typecheck.json`, which `typecheck` (static job) runs.
-- `@rebasepro/mcp-apps` `typecheck` — its `src` and `views` are in `tsconfig.typecheck.json` and its `test` in `tsconfig.tests.json`, which `typecheck` (static job) runs.
-- `@rebasepro/server-postgres` `smoke:baas` — **runs in no pipeline.** BaaS mode end to end against a Docker Postgres, run by hand as the root `pnpm smoke:baas`.
-- `@rebasepro/app` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/client` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/cms` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/cms-types` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/common` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/server` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/server-postgres` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/types` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/ui` `test:lint` — `check:lint` (static job) lints the same files.
-- `@rebasepro/utils` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/server-postgres` `test:e2e` — lane `vitest` of `ci:e2e`.
+- `@corabase/plugin-review` `test:e2e` — lane `vitest` of `ci:e2e`.
+- `@corabase/rls-check` `test:e2e` — lane `vitest` of `ci:e2e`.
+- `@corabase/cli` `test:e2e` — lane `vitest` of `ci:e2e`.
+- `@corabase/cli` `test:integration` — lane `vitest` of `ci:e2e`.
+- `@corabase/cli` `typecheck:test` — the same files are in `tsconfig.tests.json`, which `typecheck` (static job) runs.
+- `@corabase/rls-check` `typecheck` — its `src` is in `tsconfig.typecheck.json`, which `typecheck` (static job) runs.
+- `@corabase/mcp-apps` `typecheck` — its `src` and `views` are in `tsconfig.typecheck.json` and its `test` in `tsconfig.tests.json`, which `typecheck` (static job) runs.
+- `@corabase/server-postgres` `smoke:baas` — **runs in no pipeline.** BaaS mode end to end against a Docker Postgres, run by hand as the root `pnpm smoke:baas`.
+- `@corabase/app` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/client` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/cms` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/cms-types` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/common` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/server` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/server-postgres` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/types` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/ui` `test:lint` — `check:lint` (static job) lints the same files.
+- `@corabase/utils` `test:lint` — `check:lint` (static job) lints the same files.
 
 ## Release only
 
@@ -220,9 +220,9 @@ Run by `publish.yml` and `release.sh`, not on a pull request.
 | Script | What it protects | Bank / fix |
 |---|---|---|
 | `check:release-bump` | The bump you asked for matches what `## [Unreleased]` says changed, and the templates this release ships name only what it publishes. | Edit the changelog |
-| `check:template-pins` | Both halves of the above, standalone: every `@rebasepro` symbol the templates import, and every `${VAR:?}` the scaffold's compose file requires, exists in the version `rebase init` pins. `check:templates` runs the import half on every PR. An import taken out until a release exports it is listed in `AWAITING_RELEASE`, and the release that exports it refuses until the template has it back. | Fix the template, or bump the version |
+| `check:template-pins` | Both halves of the above, standalone: every `@corabase` symbol the templates import, and every `${VAR:?}` the scaffold's compose file requires, exists in the version `corabase init` pins. `check:templates` runs the import half on every PR. An import taken out until a release exports it is listed in `AWAITING_RELEASE`, and the release that exports it refuses until the template has it back. | Fix the template, or bump the version |
 | `check:version-pins` | Version numbers written into the docs match the release. Also runs inside `verify:docs`. | `pnpm fix:version-pins` |
 | `check:runtime-image:live` | The published image tag actually answers, which the hermetic check deliberately does not ask. | — |
-| `check:published-schema:live` | corabase.dev is serving the schema this repo has. Until the website deploys, every editor validates `rebase.json` against the older one — which reports a field the CLI accepts as an error. | `website/scripts/scheduled-publish.sh` |
+| `check:published-schema:live` | corabase.dev is serving the schema this repo has. Until the website deploys, every editor validates `corabase.json` against the older one — which reports a field the CLI accepts as an error. | `website/scripts/scheduled-publish.sh` |
 | `verify:docs` | The non-strict form, for working locally before `verify:docs:strict` gates the PR. | — |
 | `test` | Every package's unit suite, serialized and `--no-bail`: `release.sh` runs it before a local publish. CI runs the same suites split in two, `test:unit` and `test:unit:postgres`. | — |

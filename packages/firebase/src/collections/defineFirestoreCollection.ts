@@ -2,13 +2,13 @@ import "../capabilities";
 import type {
     ResourceRef,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     AnyCollectionConfig,
     FirebaseCollectionConfig,
     StrictProperties
-} from "@rebasepro/cms-types";
-import { resolveResourceRefs, resourceKeyOf } from "@rebasepro/types";
+} from "@corabase/cms-types";
+import { resolveResourceRefs, resourceKeyOf } from "@corabase/types";
 import {
     FirestoreDocumentOf,
     FirestoreField,

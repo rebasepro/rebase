@@ -4,7 +4,7 @@
  *
  * @module
  */
-import type { PrimaryKeyInfo } from "@rebasepro/common";
+import type { PrimaryKeyInfo } from "@corabase/common";
 
 /**
  * The primary keys of a collection, as declared by its properties.

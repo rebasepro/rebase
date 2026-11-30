@@ -1,8 +1,8 @@
 /**
- * Repoint imports of admin-only types from @rebasepro/types to @rebasepro/cms-types.
+ * Repoint imports of admin-only types from @corabase/types to @corabase/cms-types.
  *
  * Most import statements are mixed — `import { CollectionConfig, EntityAction }
- * from "@rebasepro/types"` names one type from each half — so this cannot be a
+ * from "@corabase/types"` names one type from each half — so this cannot be a
  * find-and-replace on the specifier. It parses the brace list, partitions the
  * symbols against the set that actually moved, and emits one statement per half.
  *
@@ -14,8 +14,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const CORE = "@rebasepro/types";
-const ADMIN = "@rebasepro/cms-types";
+const CORE = "@corabase/types";
+const ADMIN = "@corabase/cms-types";
 
 const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
 const args = process.argv.slice(2);
@@ -55,7 +55,7 @@ function parseSpecifiers(list) {
 }
 
 function rewrite(source) {
-    // `import [type] { … } from "@rebasepro/types"` and the `export … from` form.
+    // `import [type] { … } from "@corabase/types"` and the `export … from` form.
     const re = new RegExp(
         String.raw`(^[ \t]*)(import|export)(\s+type)?\s*\{([^}]*)\}\s*from\s*["']` +
             CORE.replace("/", "\\/") +

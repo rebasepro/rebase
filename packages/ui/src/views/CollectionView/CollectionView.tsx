@@ -18,7 +18,7 @@ import type {
 } from "./CollectionViewTypes";
 
 /**
- * Once per page load. The kit cannot depend on `@rebasepro/common`, whose
+ * Once per page load. The kit cannot depend on `@corabase/common`, whose
  * `warnDeprecated` the rest of Corabase uses; this prints the same message the
  * same way.
  */
@@ -27,7 +27,7 @@ let warnedDeprecated = false;
 function warnCollectionViewDeprecated(): void {
     if (warnedDeprecated) return;
     warnedDeprecated = true;
-    console.warn("[Corabase] Deprecated: `CollectionView` from @rebasepro/ui is deprecated; use `CollectionPanel` from @rebasepro/cms instead.");
+    console.warn("[Corabase] Deprecated: `CollectionView` from @corabase/ui is deprecated; use `CollectionPanel` from @corabase/cms instead.");
 }
 
 /**
@@ -38,7 +38,7 @@ function warnCollectionViewDeprecated(): void {
  * or data layer.
  *
  * @group Collection View
- * @deprecated `CollectionView` is deprecated; use `CollectionPanel` from `@rebasepro/cms`.
+ * @deprecated `CollectionView` is deprecated; use `CollectionPanel` from `@corabase/cms`.
  */
 export interface CollectionViewProps<T = Record<string, unknown>> {
     // ── Data ──────────────────────────────────────────────────────────
@@ -205,11 +205,11 @@ const DEFAULT_ENABLED_VIEWS: CollectionViewMode[] = ["list", "table", "cards", "
  * list, and kanban views — driven entirely by props.
  *
  * Zero imports from any entity or data layer. This component lives in
- * `@rebasepro/ui` and can be used with any data source.
+ * `@corabase/ui` and can be used with any data source.
  *
  * @example
  * ```tsx
- * import { CollectionView } from "@rebasepro/ui";
+ * import { CollectionView } from "@corabase/ui";
  *
  * <CollectionView
  *     dataController={{ data: myRows, loading: false, noMoreToLoad: true }}
@@ -223,7 +223,7 @@ const DEFAULT_ENABLED_VIEWS: CollectionViewMode[] = ["list", "table", "cards", "
  * ```
  *
  * @group Collection View
- * @deprecated Use `CollectionPanel` from `@rebasepro/cms` instead: the same
+ * @deprecated Use `CollectionPanel` from `@corabase/cms` instead: the same
  * table, cards, list and kanban, with the collection's permissions, actions,
  * overrides, realtime updates and saved view state. Will be removed in a
  * future release.

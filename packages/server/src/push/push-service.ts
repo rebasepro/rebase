@@ -5,7 +5,7 @@ import type {
     PushSendResult,
     PushService,
     PushSubscriptionInfo
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { logger } from "../utils/logger";
 import type { PushStore, StoredPushSubscription } from "./push-store";
 import { isValidTopic } from "./subscription-input";

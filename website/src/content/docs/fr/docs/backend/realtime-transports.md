@@ -1,5 +1,5 @@
 ---
-sourceHash: 94bbd2e48f24d766
+sourceHash: ceade128ed04a7e8
 title: Le temps réel entre instances
 sidebar_label: Temps réel entre instances
 description: "Comment les canaux de diffusion et la présence fonctionnent à travers plusieurs processus serveur : le bus LISTEN/NOTIFY, les responsabilités de chaque instance et l'écriture de votre propre transport."
@@ -94,7 +94,7 @@ Si vous continuez à pousser la limite après cela, limitez la fréquence (throt
 
 ### Observer l'activité du bus
 
-Avec `REBASE_METRICS=true`, chaque instance rapporte ce qu'elle transporte sur `/metrics` :
+Avec `CORABASE_METRICS=true`, chaque instance rapporte ce qu'elle transporte sur `/metrics` :
 
 | Métrique | Type | Signification |
 |--------|------|---------|
@@ -113,7 +113,7 @@ Chaque ouverture et fermeture de socket est aussi une ligne info : `[WebSocket S
 
 Les compteurs partent de zéro au démarrage d'une instance, et comptent les frames, le bus pouvant en regrouper plusieurs au sein d'une seule notification. Les messages persistés (retained) voyagent toujours, ils ne sont donc jamais ignorés. Sur le bus `memory` par défaut, les deux restent à zéro.
 
-Effectuez le scraping sur chaque instance plutôt que sur un équilibreur de charge placé devant elles : les chiffres sont par processus. Un groupe qui reste sur une seule instance se traduira par une hausse de `skipped` tandis que `broadcast` et `presence_diff` restent stables, et les sockets sont répartis entre les instances. Des diffusions qui augmentent sur chaque instance signifient que les canaux s'étendent sur celles-ci. Sur Corabase Cloud, `rebase cloud metrics` affiche les mêmes totaux par instance.
+Effectuez le scraping sur chaque instance plutôt que sur un équilibreur de charge placé devant elles : les chiffres sont par processus. Un groupe qui reste sur une seule instance se traduira par une hausse de `skipped` tandis que `broadcast` et `presence_diff` restent stables, et les sockets sont répartis entre les instances. Des diffusions qui augmentent sur chaque instance signifient que les canaux s'étendent sur celles-ci. Sur Corabase Cloud, `corabase cloud metrics` affiche les mêmes totaux par instance.
 
 ### Fusion (Coalescing)
 
@@ -140,10 +140,10 @@ Une note sur le déploiement : un lot voyage sous une forme réseau différente 
 
 ## Écrire votre propre transport
 
-`realtime.bus` accepte tout objet implémentant l'interface `ChannelBus`, ce qui permet de distribuer un transport sous la forme de son propre package — `@rebasepro/types` déclare le contrat, et rien d'autre n'est requis pour l'implémenter :
+`realtime.bus` accepte tout objet implémentant l'interface `ChannelBus`, ce qui permet de distribuer un transport sous la forme de son propre package — `@corabase/types` déclare le contrat, et rien d'autre n'est requis pour l'implémenter :
 
 ```typescript
-import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@rebasepro/types";
+import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@corabase/types";
 
 export class MyChannelBus implements ChannelBus {
     readonly kind = "my-transport";

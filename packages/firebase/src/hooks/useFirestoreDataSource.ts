@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { FirebaseApp } from "firebase/app";
-import type { DataSourceDefinition } from "@rebasepro/types";
+import type { DataSourceDefinition } from "@corabase/types";
 import { registerFirestoreCapabilities } from "../capabilities";
 import { FirestoreDataDriver, FirestoreIndexesBuilder, useFirestoreDriver } from "./useFirestoreDriver";
 import type { FirestoreTextSearchControllerBuilder } from "../types/text_search";

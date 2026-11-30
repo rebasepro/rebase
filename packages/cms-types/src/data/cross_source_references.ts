@@ -1,5 +1,5 @@
 import { EntityReference } from "../types/entity_values";
-import { resolveDataSource } from "@rebasepro/common";
+import { resolveDataSource } from "@corabase/common";
 
 /**
  * References between data sources: a Firestore document pointing at a

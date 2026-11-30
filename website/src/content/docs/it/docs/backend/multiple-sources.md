@@ -1,5 +1,5 @@
 ---
-sourceHash: da80d083b797a5bd
+sourceHash: 58a3ddf76ac74843
 title: Database e bucket multipli
 sidebar_label: Più sorgenti
 description: Instrada le tabelle verso diversi database e le colonne di archiviazione verso diversi bucket, e configura ciascuno di essi dall'ambiente.
@@ -23,7 +23,7 @@ qualcosa da importare — ma è la dichiarazione che le registra.
 
 ```ts
 // backend/resources.ts
-import { bucket, database, queue, topic } from "@rebasepro/types";
+import { bucket, database, queue, topic } from "@corabase/types";
 
 /** The project's database. Reads DATABASE_URL, as it always did. */
 export const main = database();
@@ -49,7 +49,7 @@ Poi punta una tabella a una di esse, tramite handle — lo stesso nome, scritto 
 
 ```ts
 // backend/schema/page_views.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { analytics, media } from "../resources";
 
 export const pageViews = defineTable("page_views", {
@@ -72,7 +72,7 @@ l'handle è quello seguito dalla ridenominazione e su cui atterra il comando "va
 In una funzione, gli stessi handle raggiungono la risorsa:
 
 ```ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 import { analytics, media } from "../resources";
 
 export default defineFunction((app, { rebase }) => {
@@ -93,9 +93,9 @@ rifiutata con un errore che elenca quelle esistenti.
 ### Visualizzare ciò che hai dichiarato
 
 ```bash
-rebase resources            # list them
-rebase resources --write    # regenerate rebase.resources.json
-rebase resources --check    # fail if that file is stale
+corabase resources            # list them
+corabase resources --write    # regenerate rebase.resources.json
+corabase resources --check    # fail if that file is stale
 ```
 
 `rebase.resources.json` viene **generato** e salvato nel commit. È ciò che un host legge
@@ -109,7 +109,7 @@ database, `column:posts.cover` su un bucket, `function:report` su qualsiasi cosa
 la funzione importi da `resources.ts`. Questa è la mappa di cui una console ha bisogno per
 rispondere alla domanda "cosa si rompe se rimuovo questo".
 
-`rebase status` fa un passo ulteriore: per ogni dichiarazione indica se
+`corabase status` fa un passo ulteriore: per ogni dichiarazione indica se
 l'ambiente la collega (effettua il bind), utilizzando gli stessi resolver usati dall'avvio, quindi non può
 rassicurarti su un deployment che sta per rifiutarsi di avviarsi.
 
@@ -127,7 +127,7 @@ export const objects = bucket("objects", { engine: "custom:minio" });
 
 Per gli autori di driver. La definizione registrata di un kind di risorsa è **congelata** una volta che
 il pacchetto che la contiene è stato pubblicato: ogni driver pubblicato incorpora la propria
-copia di `@rebasepro/types`, e la copia confronta la voce del registro condiviso
+copia di `@corabase/types`, e la copia confronta la voce del registro condiviso
 con il proprio valore letterale e genera un errore a fronte di qualsiasi differenza. Modificare il letterale,
 quindi, distrugge al caricamento del driver ogni bundle creato con un driver precedente.
 
@@ -135,7 +135,7 @@ quindi, distrugge al caricamento del driver ogni bundle creato con un driver pre
 chiavi di opzione — senza toccare il letterale confrontato da qualsiasi copia precedente:
 
 ```ts
-import { amendResourceKind } from "@rebasepro/types";
+import { amendResourceKind } from "@corabase/types";
 
 amendResourceKind("database", {
     envBases: ["DATABASE_URL", "DATABASE_READ_URL", "ADMIN_CONNECTION_STRING"]
@@ -186,18 +186,18 @@ DATABASE_URL__ANALYTICS=postgres://warehouse.internal/analytics
 
 # Optional, per source:
 DB_POOL_MAX__ANALYTICS=5
-REBASE_DRIVER__ANALYTICS=@rebasepro/server-postgres
+CORABASE_DRIVER__ANALYTICS=@corabase/server-postgres
 ```
 
 Il driver viene scelto in base all'`engine` dichiarato — `postgres` è quello per cui Corabase
 fornisce un driver server, ed è l'unico verso cui una tabella può essere instradata — e
-`REBASE_DRIVER__<KEY>` ne esegue l'override per un driver personalizzato. Un database Firestore
+`CORABASE_DRIVER__<KEY>` ne esegue l'override per un driver personalizzato. Un database Firestore
 non è una risorsa di backend: il CMS lo legge dal browser, tramite
 [`defineFirestoreCollection`](/docs/frontend/firebase/).
-`REBASE_DB_POOL_MAX` è un limite per l'intero processo, non un binding per singola sorgente, quindi
+`CORABASE_DB_POOL_MAX` è un limite per l'intero processo, non un binding per singola sorgente, quindi
 non accetta alcun suffisso.
 
-In fase di sviluppo non devi impostare nulla di tutto questo: `rebase dev` serve ogni database
+In fase di sviluppo non devi impostare nulla di tutto questo: `corabase dev` serve ogni database
 dichiarato dal suo Postgres gestito — una seconda istanza per `analytics`, avviata
 su richiesta — ed esporta direttamente `DATABASE_URL__ANALYTICS`. Una variabile impostata
 manualmente non viene mai sovrascritta.
@@ -238,7 +238,7 @@ export const media = bucket("media", { engine: "s3", default: true });
 
 Il predefinito a quel punto *è* `media`. I file precedentemente contenuti nel predefinito rimangono dove
 sono e non vengono più serviti tramite esso, quindi copiali prima:
-`rebase storage move --from "(default)" --to media`.
+`corabase storage move --from "(default)" --to media`.
 
 Due sorgenti non possono condividere la stessa posizione. Se un bucket con nome dovesse risolversi nella
 directory del predefinito (o in una al suo interno), o nello stesso bucket dell'object store
@@ -358,7 +358,7 @@ da `backend/storage.ts` — una funzione, poiché nessuna variabile d'ambiente p
 
 ```ts
 // backend/storage.ts
-import type { StorageAuthorize } from "@rebasepro/types";
+import type { StorageAuthorize } from "@corabase/types";
 
 export const storageAuthorize: StorageAuthorize = async ({ key, user, operation }) => {
     if (!user) return false;
@@ -386,7 +386,7 @@ Quel volume deve contenere ogni bucket locale, non solo quello predefinito. La d
 di un bucket locale con nome si trova accanto a quella del predefinito, `<STORAGE_PATH>__<key>`.
 Con `STORAGE_PATH=/storage/uploads`, `bucket("media", { engine: "local" })`
 scrive su `/storage/uploads__media`. Monta il volume sul loro elemento genitore,
-`/storage`, come fa il file compose generato da `rebase init`, e non su
+`/storage`, come fa il file compose generato da `corabase init`, e non su
 `STORAGE_PATH` stesso. `STORAGE_PATH__MEDIA` imposta esplicitamente la directory di un singolo bucket.
 Consulta [Self-hosting](/docs/deployment/self-hosting/#file-storage).
 
@@ -400,7 +400,7 @@ una volta sola, indicando entrambe le soluzioni: collegalo (`STORAGE_TYPE=s3` e 
 
 In fase di sviluppo, un bucket dichiarato a cui nulla effettua il bind è una directory locale —
 `uploads__media` accanto al predefinito `uploads` — qualunque sia l'engine dichiarato, quindi
-`bucket("media", { engine: "s3" })` insieme a `rebase dev` è sufficiente per caricare un
+`bucket("media", { engine: "s3" })` insieme a `corabase dev` è sufficiente per caricare un
 file. L'avvio indica per quale engine la directory funge da sostituto, e `rebase
 status` lo mostra in giallo accanto al segno di spunta. Questo non accade mai in produzione,
 o sul runtime gestito: un bucket inventato lì scriverebbe i caricamenti nel filesystem
@@ -426,17 +426,17 @@ backend self-hosted.
   fanno crescere il disco, e il disco viene fatturato in base alle dimensioni.
   Dimensiona il server per tutti i database in **Compute**.
 - **Backup e ripristino.** Sono inclusi nei backup del server e lo seguono in un point-in-time
-  recovery. `rebase cloud db backup create --database analytics` crea un dump di uno di essi, e il
+  recovery. `corabase cloud db backup create --database analytics` crea un dump di uno di essi, e il
   ripristino di quel dump riscrive nello stesso database.
-- **Connessione.** `rebase cloud db list` li mostra, e `db info`, `db connect`
+- **Connessione.** `corabase cloud db list` li mostra, e `db info`, `db connect`
   e `db query` accettano `--database <key>`:
 
   ```bash
-  rebase cloud db connect --database analytics
+  corabase cloud db connect --database analytics
   ```
 
 - **Rimozione.** Un deploy non elimina mai un database. Un database che il tuo codice smette di
-  dichiarare rimane sul server finché non esegui `rebase cloud resources prune database analytics`.
+  dichiarare rimane sul server finché non esegui `corabase cloud resources prune database analytics`.
 
 Una variabile impostata da te ha la precedenza: con la tua `DATABASE_URL__ANALYTICS` nell'ambiente
 del progetto, la piattaforma non crea nulla per quella chiave. Su un progetto che porta un proprio
@@ -447,4 +447,4 @@ I bucket funzionano allo stesso modo. Una volta che il bucket predefinito del pr
 [Corabase Storage](/docs/deployment/rebase-storage/), ogni `bucket("media")` ottiene un bucket e una chiave
 dedicati al deploy successivo, associati come `S3_BUCKET__MEDIA` e le altre variabili `__MEDIA`. I byte
 archiviati vengono misurati per progetto, sommando tutti i suoi bucket. Con bucket propri, collega
-ciascuno con `rebase cloud storage attach --source <key>`.
+ciascuno con `corabase cloud storage attach --source <key>`.

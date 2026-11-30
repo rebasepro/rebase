@@ -9,9 +9,9 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, render, renderHook, waitFor } from "@testing-library/react";
-import type { AuthController } from "@rebasepro/cms-types";
-import { RebaseApiError } from "@rebasepro/types";
-import type { SchemaAPI, TableDescriptor, User } from "@rebasepro/types";
+import type { AuthController } from "@corabase/cms-types";
+import { RebaseApiError } from "@corabase/types";
+import type { SchemaAPI, TableDescriptor, User } from "@corabase/types";
 import { AuthControllerContext } from "../../src/contexts/AuthControllerContext";
 import { RebaseClientInstanceContext } from "../../src/contexts/RebaseClientInstanceContext";
 import { useTableDescriptors } from "../../src/hooks/useTableDescriptors";
@@ -257,7 +257,7 @@ describe("useTableDescriptors", () => {
 
 describe("useTableDescriptors after the backend comes back", () => {
     it("asks again when the socket reconnects, and shows the table that appeared", async () => {
-        // `rebase dev` restarts the backend after a table file changes; the page
+        // `corabase dev` restarts the backend after a table file changes; the page
         // showed the new table only after a manual reload.
         const { schema, tables } = fakeSchema(async call => call === 1 ? [table("posts")] : [table("posts"), table("comments")]);
         const reconnectHandlers = new Set<(...args: unknown[]) => void>();

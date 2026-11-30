@@ -67,7 +67,7 @@ spec:
               value: {{ $root.Values.service.port | quote }}
             - name: NODE_ENV
               value: production
-            - name: REBASE_BUNDLE
+            - name: CORABASE_BUNDLE
               value: {{ default $root.Values.bundle.path $app.bundlePath | quote }}
             {{- range $key, $value := (default dict $app.env) }}
             - name: {{ $key }}

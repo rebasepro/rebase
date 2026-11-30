@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono, type MiddlewareHandler } from "hono";
-import { col, defineTable, defineView, policy, rel, type TableDescriptor } from "@rebasepro/types";
+import { col, defineTable, defineView, policy, rel, type TableDescriptor } from "@corabase/types";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 import { TableRegistry } from "../src/schema/table-registry";
 import { errorHandler } from "../src/api/errors";

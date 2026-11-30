@@ -19,8 +19,8 @@ import {
     Tooltip,
     Typography,
     ZapIcon
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { asBoolean, asString, asStringArray, isRecord } from "../../utils/adminFetch";
 import { sqlDraftLink, tableLink } from "./links";
 import { EmptyState, LoadingRow, SectionHeader, SectionLoadFailure } from "./shared";

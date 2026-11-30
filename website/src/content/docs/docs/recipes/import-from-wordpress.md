@@ -17,7 +17,7 @@ page builds in `backend/scripts/tables.ts`:
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@rebasepro/server-postgres";
+import { openRebase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -59,7 +59,7 @@ await rebase.close();
 ```
 
 Run it from `backend/` with
-`DATABASE_URL="$(pnpm exec rebase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
+`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
 `WP_APP_PASSWORD` is the base64 of `user:application-password`, which WordPress
 needs to return drafts. Images can follow the same way: download each one, upload
 it with the SDK's [storage](/docs/sdk/storage/) and create its `media` row.

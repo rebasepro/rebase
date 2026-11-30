@@ -9,7 +9,7 @@ import { logger } from "../src/utils/logger";
 /**
  * The request log in development says what is worth reading.
  *
- * `rebase dev` wrote an INFO line for every request, several per page load, so
+ * `corabase dev` wrote an INFO line for every request, several per page load, so
  * the ready box and every real warning scrolled out of the terminal within a
  * few clicks. Outside production a routine answer — a success, or a refusal
  * the handler marked expected such as `NO_SESSION` — is logged at debug,

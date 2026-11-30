@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
-import type { CollectionConfig, Entity } from "@rebasepro/cms-types";
-import { RebaseContext } from "@rebasepro/cms-types";
+import type { CollectionConfig, Entity } from "@corabase/cms-types";
+import { RebaseContext } from "@corabase/cms-types";
 import { resolveAdditionalExportValues } from "../../src/data_export/export/additional_fields";
 import { getEntityCSVExportableData } from "../../src/data_export/export/export";
 

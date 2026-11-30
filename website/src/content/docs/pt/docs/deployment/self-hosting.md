@@ -1,5 +1,5 @@
 ---
-sourceHash: f48905f948e57794
+sourceHash: ec01956d64532ef5
 title: Auto-hospedagem
 sidebar_label: Auto-hospedagem
 description: Execute o Corabase em qualquer lugar com a imagem oficial de runtime e o bundle do seu projeto — Docker Compose, Fly, Railway ou uma VPS comum.
@@ -17,14 +17,14 @@ entender por que ele é dividido dessa forma.
 
 ## Docker Compose
 
-**Se o seu projeto veio do `rebase init`, use o seu próprio `docker-compose.yml`.**
+**Se o seu projeto veio do `corabase init`, use o seu próprio `docker-compose.yml`.**
 Ele está no seu repositório, o `init` preencheu seus segredos, sua primeira conta de administrador
 e sua versão fixada do runtime, e é o arquivo que
 [Implantação](/docs/getting-started/deployment/#docker-compose-recommended)
 descreve:
 
 ```bash
-rebase build
+corabase build
 docker compose up -d
 ```
 
@@ -40,11 +40,11 @@ realmente funciona.
 Os dois concordam em todas as variáveis de ambiente, exceto a senha do banco de dados, e
 isso acontece porque cada um foi escrito para o seu próprio criador: este lê
 `POSTGRES_PASSWORD`, que o `quickstart.sh` gera; o gerado lê
-`DATABASE_PASSWORD`, que o `rebase init` também embute na `DATABASE_URL` gravada
+`DATABASE_PASSWORD`, que o `corabase init` também embute na `DATABASE_URL` gravada
 no seu `.env`.
 
 ```bash
-rebase build                    # produces ./dist-bundle
+corabase build                    # produces ./dist-bundle
 ./infra/docker/quickstart.sh    # writes infra/docker/.env if absent, then brings it up
 ```
 
@@ -67,10 +67,10 @@ O `quickstart.sh` gera isso para você. Para escrever o `.env` você mesmo:
 cat > infra/docker/.env <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 JWT_SECRET=$(openssl rand -hex 32)
-REBASE_SERVICE_KEY=$(openssl rand -hex 32)
+CORABASE_SERVICE_KEY=$(openssl rand -hex 32)
 CORS_ORIGINS=https://app.example.com
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=$(openssl rand -hex 16)
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=$(openssl rand -hex 16)
 EOF
 ```
 
@@ -79,14 +79,14 @@ Três segredos, um fato e a conta com a qual você faz login:
 - **`POSTGRES_PASSWORD`** — a senha do banco de dados. Alterá-la mais tarde significa
   alterá-la no volume também, portanto escolha-a uma única vez.
 - **`JWT_SECRET`** — assina todas as sessões. Rotacioná-lo desconecta todos os usuários.
-- **`REBASE_SERVICE_KEY`** — a credencial que ignora a segurança em nível de linha (RLS) para
+- **`CORABASE_SERVICE_KEY`** — a credencial que ignora a segurança em nível de linha (RLS) para
   chamadas servidor-a-servidor. Trate-a como uma senha de root: qualquer coisa que a possua pode
   ler todas as linhas.
 - **`CORS_ORIGINS`** — as origens a partir das quais o seu frontend é servido, separadas por vírgula.
   Não é um segredo e não é opcional: o runtime se recusa a iniciar em produção
   sem isso em vez de tentar adivinhar, porque uma API que adivinha suas origens permitidas
   eventualmente permite a origem errada.
-- **`REBASE_ADMIN_EMAIL`** / **`REBASE_ADMIN_PASSWORD`** — o primeiro
+- **`CORABASE_ADMIN_EMAIL`** / **`CORABASE_ADMIN_PASSWORD`** — o primeiro
   administrador. Um banco de dados novo não tem usuários e, fora de produção, a
   política de registro aceita o primeiro cadastro e o promove a administrador —
   caso contrário, um banco de dados vazio seria um beco sem saída, pois inicializar um administrador
@@ -95,7 +95,7 @@ Três segredos, um fato e a conta com a qual você faz login:
   a janela é fechada e a conta é definida aqui. O runtime a cria uma única vez,
   enquanto a tabela de usuários estiver vazia, e não faz nada em todas as inicializações subsequentes.
 
-`JWT_SECRET` e `REBASE_SERVICE_KEY` devem ter pelo menos 32 caracteres cada, e
+`JWT_SECRET` e `CORABASE_SERVICE_KEY` devem ter pelo menos 32 caracteres cada, e
 a senha do administrador pelo menos 12. Use um endereço com um ponto em seu domínio:
 `POST /auth/login` analisa seu corpo com `z.string().email()`, portanto o runtime
 se recusa a criar `admin@localhost` — uma conta na qual ninguém conseguiria fazer login — e registra
@@ -109,7 +109,7 @@ arquivo no host.
 
 ## Dependências
 
-O `rebase build` **instala as dependências do seu projeto dentro do bundle** por
+O `corabase build` **instala as dependências do seu projeto dentro do bundle** por
 padrão, de modo que o `dist-bundle` já vem com um `node_modules` e um `package-lock.json`
 ao lado do seu `package.json`. Um bundle com dependências embutidas (vendored) inicia em cerca de cinco segundos.
 
@@ -122,7 +122,7 @@ próxima reinicialização:
       - ./dist-bundle:/bundle:ro
 ```
 
-`rebase build --no-vendor` desativa isso e produz um bundle que instala suas
+`corabase build --no-vendor` desativa isso e produz um bundle que instala suas
 dependências na primeira inicialização, o que leva de 40 a 60 segundos por inicialização e
 requer que a montagem tenha permissão de escrita.
 
@@ -137,7 +137,7 @@ COPY dist-bundle /bundle
 ## Criando o schema
 
 **O runtime cria tabelas ausentes na inicialização, incluindo as que `backend/schema` declara.**
-`REBASE_MIGRATE_ON_BOOT` tem como padrão `ensure`, que é aditivo em todo o
+`CORABASE_MIGRATE_ON_BOOT` tem como padrão `ensure`, que é aditivo em todo o
 schema: ele cria tabelas, colunas e tipos enum ausentes, e aplica a
 segurança em nível de linha (RLS) correspondente. Uma primeira inicialização em um banco de dados vazio já sobe
 servindo suas tabelas, sem nenhuma etapa separada.
@@ -147,12 +147,12 @@ não altera o tipo de uma coluna, não exclui uma tabela ou coluna e não
 edita os rótulos de um enum existente — porque a reinicialização de um contêiner não deve ser capaz de
 remodelar um schema como efeito colateral de um deploy.
 
-Portanto, ainda vale a pena executar `rebase db push` para o que a inicialização não altera —
+Portanto, ainda vale a pena executar `corabase db push` para o que a inicialização não altera —
 qualquer modificação que não seja puramente aditiva: uma coluna renomeada, um tipo mais restrito,
 um campo removido.
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Execute-o a partir de um checkout local ou de um job de CI, apontado para o banco de dados da implantação. Ele
@@ -161,22 +161,22 @@ e pode fazer um backup antes de aplicar. O banco de dados expõe uma
 porta no arquivo compose para que este comando possa alcançá-lo a partir do host; remova esse mapeamento
 assim que o schema estiver configurado, caso o banco de dados não deva ser acessível externamente.
 
-`REBASE_MIGRATE_ON_BOOT` aceita `ensure` e `none`, e nada mais — a imagem
+`CORABASE_MIGRATE_ON_BOOT` aceita `ensure` e `none`, e nada mais — a imagem
 **se recusa a inicializar** com `push`, pelo motivo citado acima.
 
 ## Quando apenas o seu processo de mudanças puder alterar o banco de dados
 
-`REBASE_MIGRATE_ON_BOOT=none` não altera suas tabelas. Mas não deixa
+`CORABASE_MIGRATE_ON_BOOT=none` não altera suas tabelas. Mas não deixa
 o banco de dados completamente intocado: as tabelas do próprio framework (autenticação, chaves de API, jobs, cron)
 ainda são criadas e mantidas atualizadas a cada inicialização. Quando o banco de dados só puder ser alterado
-por meio de um processo de mudanças revisado, defina `REBASE_PROVISION=false` em todos os processos
+por meio de um processo de mudanças revisado, defina `CORABASE_PROVISION=false` em todos os processos
 que atendem requisições:
 
 | Configuração | Tabelas e políticas declaradas | Tabelas do framework |
 |---|---|---|
-| padrão (`REBASE_MIGRATE_ON_BOOT=ensure`) | criadas e mantidas atualizadas na inicialização | criadas e mantidas atualizadas |
-| `REBASE_MIGRATE_ON_BOOT=none` | intocadas | criadas e mantidas atualizadas |
-| `REBASE_PROVISION=false` | intocadas | intocadas; o que estiver ausente será listado no log |
+| padrão (`CORABASE_MIGRATE_ON_BOOT=ensure`) | criadas e mantidas atualizadas na inicialização | criadas e mantidas atualizadas |
+| `CORABASE_MIGRATE_ON_BOOT=none` | intocadas | criadas e mantidas atualizadas |
+| `CORABASE_PROVISION=false` | intocadas | intocadas; o que estiver ausente será listado no log |
 
 Com o provisionamento desativado, o runtime não cria nem altera nada: nenhuma tabela, coluna,
 índice, função, trigger, política, role ou permissão (grant). Isso se aplica na inicialização e posteriormente,
@@ -197,24 +197,24 @@ apenas lê o que já existe:
   desativada, nenhuma das políticas declaradas presente ou uma política restritiva
   declarada ausente: essa tabela não é servida (uma política permissiva ausente
   ainda é servida, com um aviso na inicialização indicando-a). Uma requisição para ela responde com `503 TABLE_WITHHELD`, e o log de inicialização
-  indica o SQL que a protege (ou `rebase db push`). As outras tabelas são
+  indica o SQL que a protege (ou `corabase db push`). As outras tabelas são
   servidas e a inicialização continua. Uma tabela de junção muitos-para-muitos é verificada da mesma
   forma: se o banco de dados não a proteger, as tabelas cujas relações a utilizam são retidas, e `TABLE_WITHHELD` nomeia a junção. Uma tabela cuja relação `via`
   passe por uma tabela retida também é retida, e a mensagem indica a
-  relação. Isso também é válido com `REBASE_MIGRATE_ON_BOOT=none` e em uma atualização de schema em tempo real.
+  relação. Isso também é válido com `CORABASE_MIGRATE_ON_BOOT=none` e em uma atualização de schema em tempo real.
   Uma tabela cujo controle de acesso é aplicado pela própria aplicação deve definir `rlsRequired: false` para ser servida mesmo assim ([como fazer](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)).
 
 As linhas ainda são alteradas, como ocorreria em qualquer banco de dados: logins, sessões, uso de chaves de API,
 chaves de idempotência, reivindicações de cron. A primeira conta de administrador
-(`REBASE_ADMIN_EMAIL`) é criada pela execução de provisionamento, não pelos processos que atendem
+(`CORABASE_ADMIN_EMAIL`) é criada pela execução de provisionamento, não pelos processos que atendem
 requisições. A [edição de schema em tempo real](/docs/backend/live-schema-editing) ainda pode
 realizar commit de uma alteração no código-fonte, mas se recusa a aplicá-la ao banco de dados.
 
 ### A execução de provisionamento
 
 O schema vem de uma execução controlada pelo seu processo de mudanças. Use a mesma imagem e
-bundle do servidor, com `REBASE_PROVISION_ONLY=true`, conectado como uma role que
-possa criar no banco de dados. `REBASE_PROVISION_SQL_OUT` salva todas as alterações de schema
+bundle do servidor, com `CORABASE_PROVISION_ONLY=true`, conectado como uma role que
+possa criar no banco de dados. `CORABASE_PROVISION_SQL_OUT` salva todas as alterações de schema
 feitas pela execução como um script SQL:
 
 ```bash
@@ -222,11 +222,11 @@ docker run --rm \
   -e DATABASE_URL="postgres://admin:…@scratch-db:5432/app" \
   -e JWT_SECRET="…" \
   -e CORS_ORIGINS="https://app.example.com" \
-  -e REBASE_PROVISION_ONLY=true \
-  -e REBASE_PROVISION_SQL_OUT=/out/rebase.sql \
+  -e CORABASE_PROVISION_ONLY=true \
+  -e CORABASE_PROVISION_SQL_OUT=/out/rebase.sql \
   -v "$PWD/out:/out" \
   -v "$PWD/dist-bundle:/bundle" \
-  "rebasepro/server:$REBASE_VERSION"
+  "rebasepro/server:$CORABASE_VERSION"
 ```
 
 A imagem é executada com `NODE_ENV=production`, portanto esta execução é submetida às mesmas
@@ -247,7 +247,7 @@ nova versão pode adicionar uma tabela ou coluna, e um processo sem permissão p
 informará sua ausência em vez de gerá-la.
 
 Um servidor que você mesmo compilar segue a mesma regra: `initializeRebaseBackend` lê
-`REBASE_PROVISION`, e `createRebaseBackend` aceita
+`CORABASE_PROVISION`, e `createRebaseBackend` aceita
 [`provision: false`](/docs/backend/custom-server#what-creating-a-backend-may-change-provision).
 
 ## Armazenamento de arquivos
@@ -293,7 +293,7 @@ pois o bucket padrão listaria, serviria e excluiria seus arquivos.
 A imagem cria
 `/storage` para o usuário sem privilégios `node` com o qual ela é executada, e é por isso que o volume
 vai para lá. Um volume montado onde a imagem não possui um diretório pertencerá ao root,
-e todo upload falhará com `EACCES`. O arquivo compose gerado pelo `rebase init`
+e todo upload falhará com `EACCES`. O arquivo compose gerado pelo `corabase init`
 o monta dessa maneira.
 
 ### O armazenamento precisa de um modelo de controle de acesso
@@ -327,7 +327,7 @@ armazenados serão criptografados com `JWT_SECRET` — portanto, rotacioná-lo d
 O runtime é um contêiner comum que escuta em `$PORT`, portanto qualquer plataforma que execute
 contêineres funciona. Duas coisas que você deve configurar corretamente em qualquer lugar:
 
-1. O bundle deve estar presente em `/bundle` (ou onde quer que `REBASE_BUNDLE` aponte),
+1. O bundle deve estar presente em `/bundle` (ou onde quer que `CORABASE_BUNDLE` aponte),
    com suas dependências instaladas ao lado dele — consulte [Dependências](#dependências).
 2. Defina `CORS_ORIGINS`, `JWT_SECRET` e `DATABASE_URL`. O runtime se recusa a
    iniciar em produção sem eles em vez de tentar adivinhar.
@@ -356,7 +356,7 @@ o caminho do health check para `/livez`.
 ### Uma VPS comum
 
 ```bash
-npm install -g @rebasepro/server @rebasepro/server-postgres
+npm install -g @corabase/server @corabase/server-postgres
 rebase-server /srv/myapp/dist-bundle
 ```
 
@@ -370,17 +370,17 @@ Environment=NODE_ENV=production
 Environment=DATABASE_URL=postgresql://rebase:...@127.0.0.1:5432/rebase
 Environment=ALLOW_LOCALHOST_IN_PRODUCTION=true
 Environment=JWT_SECRET=...
-Environment=REBASE_SERVICE_KEY=...
+Environment=CORABASE_SERVICE_KEY=...
 Environment=CORS_ORIGINS=https://app.example.com
 Environment=DISABLE_SELF_REGISTRATION=true
-Environment=REBASE_ADMIN_EMAIL=you@example.com
-Environment=REBASE_ADMIN_PASSWORD=...
+Environment=CORABASE_ADMIN_EMAIL=you@example.com
+Environment=CORABASE_ADMIN_PASSWORD=...
 ```
 
 `NODE_ENV=production` não é mero detalhe. Se não for definido, o processo será executado em
 modo de desenvolvimento: ele reflete origens de localhost, serve a especificação OpenAPI e
 **deixa a janela do primeiro administrador aberta** — assim, o primeiro estranho que encontrar o
-formulário de cadastro se tornará o administrador. As duas linhas `REBASE_ADMIN_*` são o que
+formulário de cadastro se tornará o administrador. As duas linhas `CORABASE_ADMIN_*` são o que
 substituem essa janela; consulte [Seu primeiro
 administrador](/docs/getting-started/deployment/#your-first-admin).
 
@@ -415,8 +415,8 @@ do seu propósito.
 ## Métricas
 
 ```bash
-REBASE_METRICS=true
-REBASE_METRICS_TOKEN=<random string>
+CORABASE_METRICS=true
+CORABASE_METRICS_TOKEN=<random string>
 ```
 
 Expõe métricas do Prometheus em `/metrics`: contagem de requisições e histogramas de latência
@@ -457,7 +457,7 @@ nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` e `Strict-Transport
 navegadores a recusar HTTP simples em todos os subdomínios do seu domínio, inclusive naqueles
 com os quais este servidor não tem nenhuma relação, e o navegador mantém essa regra pelo período indicado no
 cabeçalho.
-Defina `REBASE_HSTS_INCLUDE_SUBDOMAINS=true` quando todos os subdomínios forem estritamente HTTPS.
+Defina `CORABASE_HSTS_INCLUDE_SUBDOMAINS=true` quando todos os subdomínios forem estritamente HTTPS.
 
 `strict-origin-when-cross-origin` é o próprio padrão dos navegadores: uma requisição para
 outro site envia a sua origem e nunca o caminho ou a query da página. Não é utilizado
@@ -482,7 +482,7 @@ Para qualquer regra mais restrita, configure a política no proxy reverso à fre
 `frame-ancestors 'self'` significa que apenas uma página na própria origem da aplicação pode colocá-la
 em um iframe. Um CMS em `admin.example.com` que visualiza previamente o site em
 `www.example.com` precisa que o site permita isso, configurando `frameAncestors` na
-aplicação do site em `rebase.json`:
+aplicação do site em `corabase.json`:
 
 ```jsonc
 "site": {
@@ -517,7 +517,7 @@ Um único comando adiciona este servidor ao [Corabase connector](/docs/ai/rebase
 o conector MCP unificado que acessa todos os seus projetos a partir do Claude:
 
 ```bash
-rebase cloud connect https://your-app.com
+corabase cloud connect https://your-app.com
 ```
 
 Defina as duas variáveis exibidas neste servidor e reinicie-o. O servidor deve

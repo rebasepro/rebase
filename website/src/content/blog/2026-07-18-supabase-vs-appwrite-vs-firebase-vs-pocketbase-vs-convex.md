@@ -37,7 +37,7 @@ Two things deserve scrutiny.
 
 **RLS is opt-in.** Supabase's authorization model — Postgres Row-Level Security — is the right one. But it's your job to remember to enable it, and "anon key + table without RLS" data leaks are practically a genre of postmortem by now.
 
-This is the comparison where Corabase is most direct: Corabase is npm packages inside your own Node app (one process plus your database), backups are first-class *locally* (`rebase db backup`, scheduled uploads, retention pruning), Studio ships fully in self-host — and **tables without RLS aren't served, period**. Policies for the common cases (ownership, junction tables, auth collections) are derived for you. What Supabase clearly wins today: managed-cloud maturity, enterprise auth (MFA, SAML), vector/AI storage, and ecosystem size. Full breakdown: [Corabase vs Supabase](/rebase-vs-supabase).
+This is the comparison where Corabase is most direct: Corabase is npm packages inside your own Node app (one process plus your database), backups are first-class *locally* (`corabase db backup`, scheduled uploads, retention pruning), Studio ships fully in self-host — and **tables without RLS aren't served, period**. Policies for the common cases (ownership, junction tables, auth collections) are derived for you. What Supabase clearly wins today: managed-cloud maturity, enterprise auth (MFA, SAML), vector/AI storage, and ecosystem size. Full breakdown: [Corabase vs Supabase](/rebase-vs-supabase).
 
 ## Appwrite: broad, polished, but the database is abstracted
 
@@ -101,6 +101,6 @@ Payload clearly wins today on deep editorial features: blocks, drafts and versio
 - **It's a prototype or small internal tool, forever** → PocketBase.
 - **You're a TypeScript team whose product is realtime collaboration, and you're fine with a proprietary data engine** → Convex.
 - **You're building a content-heavy site on Next.js** → Payload.
-- **You want real Postgres you own, authorization enforced by the database instead of by discipline, realtime that catches every write path, and an admin panel your team can actually use — in one Node process, MIT-licensed** → that's [Corabase](/product). Point it at a database and see: `pnpm dlx @rebasepro/cli init`.
+- **You want real Postgres you own, authorization enforced by the database instead of by discipline, realtime that catches every write path, and an admin panel your team can actually use — in one Node process, MIT-licensed** → that's [Corabase](/product). Point it at a database and see: `pnpm dlx @corabase/cli init`.
 
 And to be honest about our own gaps as of July 2026: Corabase's managed cloud is young, our auth doesn't yet cover MFA/SAML, our client SDK is TypeScript-only, and our community is a fraction of Supabase's. If those are your blockers today, we'd rather you pick the right tool — and check back, because every one of them is on the roadmap.

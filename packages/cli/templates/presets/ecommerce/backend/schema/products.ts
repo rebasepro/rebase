@@ -1,4 +1,4 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { categories } from "./categories";
 
 export const products = defineTable("products", {

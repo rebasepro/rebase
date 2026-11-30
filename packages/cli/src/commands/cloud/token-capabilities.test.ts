@@ -2,13 +2,13 @@
  * Each token capability covers what its commands actually call.
  *
  * The map in `token-capabilities.ts` is a claim about the control plane's
- * traffic: that `--can deploy` is enough for `rebase cloud deploy`, and so on.
+ * traffic: that `--can deploy` is enough for `corabase cloud deploy`, and so on.
  * Written from reading the commands, it is wrong the day a command grows a
  * request — a new collection read, a second function — and the first to find
  * out is a CI job, refused halfway through a deploy.
  *
  * So the commands are run here, for real: the dispatcher, the SDK client built
- * from `REBASE_TOKEN`, the raw uploads, the build follow. Only `fetch` is
+ * from `CORABASE_TOKEN`, the raw uploads, the build follow. Only `fetch` is
  * stood in, by a control plane that records every request, works out the
  * scope each one needs (`GET /api/data/<slug>` is `data:read:<slug>`,
  * `/api/functions/<name>/…` is `functions:invoke:<name>`), and — on the
@@ -57,7 +57,7 @@ class Exited extends Error {
 const PROJECT_ID = "proj_1";
 
 /**
- * The project's own app. `rebase cloud cron` reads it directly, with a token
+ * The project's own app. `corabase cloud cron` reads it directly, with a token
  * the control plane mints — so those requests are not control-plane traffic,
  * need no scope of the CLI's token, and must not carry it.
  */
@@ -321,7 +321,7 @@ beforeEach(() => {
     project_ = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-cap-")));
     bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-cap-bundle-")));
     home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-token-cap-home-")));
-    write(project_, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
+    write(project_, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
     write(project_, "backend/src/index.ts", "export {};\n");
     write(bundleDir, "manifest.json", JSON.stringify({
         bundleFormat: 3,
@@ -337,12 +337,12 @@ beforeEach(() => {
 
     cwd = process.cwd();
     process.chdir(project_);
-    savedEnv = { HOME: process.env.HOME, REBASE_TOKEN: process.env.REBASE_TOKEN, REBASE_JSON: process.env.REBASE_JSON };
+    savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
-    process.env.REBASE_TOKEN = "rk_live_token";
+    process.env.CORABASE_TOKEN = "rk_live_token";
     // A person's terminal, so the human paths run — the deploy follow reads the
     // project's URL only when it is printing.
-    process.env.REBASE_JSON = "0";
+    process.env.CORABASE_JSON = "0";
 
     sent = [];
     held = [];
@@ -370,7 +370,7 @@ afterEach(() => {
 });
 
 /**
- * Run one `rebase cloud …` line against a fresh control-plane URL — fresh,
+ * Run one `corabase cloud …` line against a fresh control-plane URL — fresh,
  * because `platform-config` is cached per host for the process.
  */
 async function run(line: string[], capability: TokenCapability, enforced: boolean): Promise<Sent[]> {
@@ -379,10 +379,10 @@ async function run(line: string[], capability: TokenCapability, enforced: boolea
     held = scopesForCapabilities(PROJECT_ID, [capability]);
     enforce = enforced;
     try {
-        await cloudCommand(line[0], ["node", "rebase", "cloud", ...line, "--project", "shop", "--url", cp]);
+        await cloudCommand(line[0], ["node", "corabase", "cloud", ...line, "--project", "shop", "--url", cp]);
     } catch (e) {
         // What the command said is the reason it stopped.
-        throw new Error(`rebase cloud ${line.join(" ")}: ${String(e)}\n${said.join("\n")}`);
+        throw new Error(`corabase cloud ${line.join(" ")}: ${String(e)}\n${said.join("\n")}`);
     }
     return sent;
 }
@@ -464,7 +464,7 @@ function prepare(line: readonly string[]): string[] {
 }
 
 describe("each capability covers its commands", () => {
-    it.each(cases)("%s covers `rebase cloud %s`", async (capability, _label, line) => {
+    it.each(cases)("%s covers `corabase cloud %s`", async (capability, _label, line) => {
         const requests = await run(prepare(line), capability, false);
 
         expect(requests.length, "the command made no request, so this proves nothing").toBeGreaterThan(0);
@@ -478,7 +478,7 @@ describe("each capability covers its commands", () => {
         expect(gaps, `--can ${capability} does not cover what the command calls`).toEqual([]);
     });
 
-    it.each(cases)("%s alone completes `rebase cloud %s`", async (capability, _label, line) => {
+    it.each(cases)("%s alone completes `corabase cloud %s`", async (capability, _label, line) => {
         // The enforced run: what the token does not hold is refused, and the
         // command still finishes — `process.exit` would have thrown here.
         const requests = await run(prepare(line), capability, true);
@@ -530,7 +530,7 @@ const ORG_COMMANDS: Record<OrgCapability, string[][]> = {
     ]
 };
 
-/** One `rebase cloud …` line under a token holding nothing but `capability` on the organization. */
+/** One `corabase cloud …` line under a token holding nothing but `capability` on the organization. */
 async function runOrg(line: string[], capability: OrgCapability, enforced: boolean): Promise<Sent[]> {
     cp = `https://cp-${++runs}.example`;
     sent = [];
@@ -538,9 +538,9 @@ async function runOrg(line: string[], capability: OrgCapability, enforced: boole
     enforce = enforced;
     context.setContextOrg(cp, ORG_ID);
     try {
-        await cloudCommand(line[0], ["node", "rebase", "cloud", ...line, "--project", "shop", "--url", cp]);
+        await cloudCommand(line[0], ["node", "corabase", "cloud", ...line, "--project", "shop", "--url", cp]);
     } catch (e) {
-        throw new Error(`rebase cloud ${line.join(" ")}: ${String(e)}\n${said.join("\n")}`);
+        throw new Error(`corabase cloud ${line.join(" ")}: ${String(e)}\n${said.join("\n")}`);
     }
     return sent;
 }
@@ -549,7 +549,7 @@ const orgCases = ORG_CAPABILITY_NAMES.flatMap(capability =>
     ORG_COMMANDS[capability].map(line => [capability, line.join(" "), line] as const));
 
 describe("each organization capability covers its commands", () => {
-    it.each(orgCases)("%s covers `rebase cloud %s`", async (capability, _label, line) => {
+    it.each(orgCases)("%s covers `corabase cloud %s`", async (capability, _label, line) => {
         const requests = await runOrg([...line], capability, false);
         expect(requests.length, "the command made no request, so this proves nothing").toBeGreaterThan(0);
         const gaps = requests
@@ -559,7 +559,7 @@ describe("each organization capability covers its commands", () => {
         expect(gaps, `--can ${capability} does not cover what the command calls`).toEqual([]);
     });
 
-    it.each(orgCases)("%s alone completes `rebase cloud %s`", async (capability, _label, line) => {
+    it.each(orgCases)("%s alone completes `corabase cloud %s`", async (capability, _label, line) => {
         const requests = await runOrg([...line], capability, true);
         const refused = requests
             .filter(request => !request.scope.startsWith("public:") && !grants(held, request.scope))

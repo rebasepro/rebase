@@ -10,13 +10,13 @@ import { generatedSpecifier, projectSpecifierStyle } from "./modules";
 
 describe("projectSpecifierStyle", () => {
     it("is js when the relative specifiers carry a JavaScript extension", () => {
-        expect(projectSpecifierStyle(["@rebasepro/types", "./users.js", "../lib/text.js"])).toBe("js");
+        expect(projectSpecifierStyle(["@corabase/types", "./users.js", "../lib/text.js"])).toBe("js");
         expect(projectSpecifierStyle(["./users.mjs", "./Field.jsx"])).toBe("js");
     });
 
     it("is extensionless for extensionless specifiers, and for none at all", () => {
         expect(projectSpecifierStyle(["./users", "../lib/text"])).toBe("extensionless");
-        expect(projectSpecifierStyle(["@rebasepro/types", "react"])).toBe("extensionless");
+        expect(projectSpecifierStyle(["@corabase/types", "react"])).toBe("extensionless");
         expect(projectSpecifierStyle([])).toBe("extensionless");
     });
 

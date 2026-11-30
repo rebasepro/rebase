@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * The JSON Schema a `rebase.json` points at is a published artifact, and the
+ * The JSON Schema a `corabase.json` points at is a published artifact, and the
  * repository is not where a developer's editor reads it.
  *
- * Every manifest this project ships — `app/rebase.json`, the `rebase init`
+ * Every manifest this project ships — `app/corabase.json`, the `corabase init`
  * template, the headless overlay — opens with
- * `"$schema": "https://corabase.dev/schemas/rebase.json"`. That URL is served by
+ * `"$schema": "https://corabase.dev/schemas/corabase.json"`. That URL is served by
  * Firebase Hosting from `website/public/schemas/`, which reaches the live site
  * only when someone deploys the website. So a field can be added to the type,
  * to the CLI validator, to the schema file, pass every gate in this repository,
@@ -58,13 +58,13 @@ const NC = "\x1b[0m";
  * Manifests a developer receives from this project, rather than writes.
  *
  * These are the files whose `$schema` is a promise we make: the demo everyone
- * is pointed at, what `rebase init` scaffolds, and the overlay it applies for a
+ * is pointed at, what `corabase init` scaffolds, and the overlay it applies for a
  * headless project.
  */
 const SHIPPED_MANIFESTS = [
-    "app/rebase.json",
-    "packages/cli/templates/template/rebase.json",
-    "packages/cli/templates/overlays/baas/rebase.json"
+    "app/corabase.json",
+    "packages/cli/templates/template/corabase.json",
+    "packages/cli/templates/overlays/baas/corabase.json"
 ];
 
 /** Where Firebase Hosting serves the site's static files from. */
@@ -233,7 +233,7 @@ for (const url of declaredUrls) {
 
 if (stale) {
     console.error(
-        `${DIM}Every editor opening a rebase.json reads the live URL, not this repo. Until the\n` +
+        `${DIM}Every editor opening a corabase.json reads the live URL, not this repo. Until the\n` +
         `site is deployed they are validating against the older schema — which reports a\n` +
         `field the CLI accepts as an error, on a line that need not be the one at fault.\n\n` +
         `  website/scripts/scheduled-publish.sh   ${DIM}# publishes committed origin/main${NC}${DIM}\n` +

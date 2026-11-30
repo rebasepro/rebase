@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
  * Tailwind entry for design-sync.
  *
- * @rebasepro/ui ships NO compiled CSS: dist/index.css is Tailwind *source*
+ * @corabase/ui ships NO compiled CSS: dist/index.css is Tailwind *source*
  * (@theme tokens + @apply-built .typography-* rules) and every component styles
  * itself with utility classes that consumers are expected to generate. So the
  * sync compiles them here and points cfg.cssEntry at the output.

@@ -684,7 +684,7 @@ describe("Channel bus — configuration", () => {
     });
 
     it("recognises an instance structurally, so a separately-versioned package still works", () => {
-        // A transport package carries its own copy of @rebasepro/types; an
+        // A transport package carries its own copy of @corabase/types; an
         // `instanceof` check against ours would reject it. Duck-typing is the
         // point, not a shortcut.
         const foreign = {

@@ -1,14 +1,14 @@
 /**
  * The Claude Code guardrail: the PostToolUse hook every scaffold ships, which
- * runs `rebase verify --quiet` after an edit under `backend/schema/` or
+ * runs `corabase verify --quiet` after an edit under `backend/schema/` or
  * `frontend/src/cms/`.
  *
- * Two halves. `installAgentHooks` — what `rebase skills --hooks` does to a
+ * Two halves. `installAgentHooks` — what `corabase skills --hooks` does to a
  * project that predates the hook — must add the hook without disturbing a
  * settings file the developer already has. And the script itself, run the way
  * Claude Code runs it: the tool call as JSON on stdin, `CLAUDE_PROJECT_DIR` in
  * the environment, exit 2 with the problems on stderr when the agent has
- * something to fix. A stand-in `node_modules/.bin/rebase` plays the CLI, so this
+ * something to fix. A stand-in `node_modules/.bin/corabase` plays the CLI, so this
  * tests the script's contract rather than the verifier (`verify.test.ts` does
  * that).
  */
@@ -87,7 +87,7 @@ describe("installAgentHooks", () => {
     });
 
     it("replaces a copy this CLI shipped earlier instead of calling it edited", () => {
-        // The hook exactly as `rebase init` wrote it on 2026-10-20 (4451138e43),
+        // The hook exactly as `corabase init` wrote it on 2026-10-20 (4451138e43),
         // before the Windows, predates-verify and not-installed fixes.
         installAgentHooks(project);
         fs.writeFileSync(
@@ -122,7 +122,7 @@ describe("post-edit-collection.sh", () => {
         const bin = path.join(project, "node_modules", ".bin");
         fs.mkdirSync(bin, { recursive: true });
         fs.writeFileSync(path.join(project, "output.txt"), output);
-        fs.writeFileSync(path.join(bin, "rebase"), [
+        fs.writeFileSync(path.join(bin, "corabase"), [
             "#!/usr/bin/env bash",
             `echo "$@" > "${path.join(project, "ran")}"`,
             `cat "${path.join(project, "output.txt")}"`,
@@ -145,7 +145,7 @@ describe("post-edit-collection.sh", () => {
         expect(fs.existsSync(path.join(project, "ran"))).toBe(false);
     });
 
-    it("runs `rebase verify --quiet` after a table edit and stays silent when it passes", () => {
+    it("runs `corabase verify --quiet` after a table edit and stays silent when it passes", () => {
         fakeRebase(0, "");
         const result = runHook(path.join(project, "backend", "schema", "posts.ts"));
         expect(result.status).toBe(0);
@@ -158,7 +158,7 @@ describe("post-edit-collection.sh", () => {
         fakeRebase(1, finding);
         const result = runHook(path.join(project, "backend", "schema", "posts.ts"));
         expect(result.status).toBe(2);
-        expect(result.stderr).toContain("rebase verify failed after editing backend/schema/posts.ts");
+        expect(result.stderr).toContain("corabase verify failed after editing backend/schema/posts.ts");
         expect(result.stderr).toContain(finding);
         expect(result.stderr).toContain("Fix them in backend/schema/ or frontend/src/cms/");
     });
@@ -170,17 +170,17 @@ describe("post-edit-collection.sh", () => {
         expect(fs.readFileSync(path.join(project, "ran"), "utf-8").trim()).toBe("verify --quiet");
     });
 
-    it("does not block the edit when the project's CLI predates `rebase verify`", () => {
-        fakeRebase(1, "✗ Unknown command \"verify\" — did you mean `version`? Run `rebase --help` for the rest.");
+    it("does not block the edit when the project's CLI predates `corabase verify`", () => {
+        fakeRebase(1, "✗ Unknown command \"verify\" — did you mean `version`? Run `corabase --help` for the rest.");
         const result = runHook(path.join(project, "backend", "schema", "posts.ts"));
         expect(result.status).toBe(0);
-        expect(result.stderr).toContain("predates `rebase verify`");
+        expect(result.stderr).toContain("predates `corabase verify`");
         expect(result.stderr).not.toContain("Fix them in");
     });
 
-    it("checks the tables where rebase.json moved them", () => {
-        fs.writeFileSync(path.join(project, "rebase.json"), JSON.stringify({
-            rebase: "^1", apps: { backend: { type: "backend", runtime: "managed", tables: "./db/tables/" } }
+    it("checks the tables where corabase.json moved them", () => {
+        fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify({
+            corabase: "^1", apps: { backend: { type: "backend", runtime: "managed", tables: "./db/tables/" } }
         }));
         fakeRebase(1, "✗ db/tables/posts.ts → posts.rls  missing.");
         const result = runHook(path.join(project, "db", "tables", "posts.ts"));
@@ -194,7 +194,7 @@ describe("post-edit-collection.sh", () => {
     });
 
     it("does not block the edit in a project whose dependencies are not installed yet", () => {
-        // What `rebase init --yes` leaves: no node_modules at all. A stand-in
+        // What `corabase init --yes` leaves: no node_modules at all. A stand-in
         // `npx` on PATH that fails the way npm does proves nothing reaches it.
         const bin = path.join(project, "fake-bin");
         fs.mkdirSync(bin);

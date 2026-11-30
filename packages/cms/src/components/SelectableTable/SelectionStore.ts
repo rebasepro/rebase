@@ -1,10 +1,10 @@
 import { useSyncExternalStore, useCallback, useRef } from "react";
-import { SelectedCellProps } from "@rebasepro/cms-types";
+import { SelectedCellProps } from "@corabase/cms-types";
 import {
     createVirtualTableSelectionStore,
     VirtualTableSelectionStore,
     SelectedCell
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export interface AdminSelectedCell extends SelectedCell {
     entityPath: string;

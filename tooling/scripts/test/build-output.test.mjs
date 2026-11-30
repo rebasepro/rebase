@@ -24,7 +24,7 @@ const SCRIPT = path.join(ROOT, "tooling", "scripts", "assert-build-output.mjs");
 function stage(files) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "build-output-"));
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({
-        name: "@rebasepro/fixture",
+        name: "@corabase/fixture",
         type: "module",
         main: "./dist/index.js"
     }));

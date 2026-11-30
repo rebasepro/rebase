@@ -1,5 +1,5 @@
 ---
-sourceHash: a53f0ac69b862168
+sourceHash: 4fee2a2483a13fd4
 title: Descripción general del Backend
 sidebar_label: Backend
 description: El backend de Corabase proporciona un servidor completo con API REST, autenticación, almacenamiento, tiempo real mediante WebSockets e historial de entidades — todo inicializado con una única llamada a función.
@@ -34,8 +34,8 @@ la línea que debe escribir en `backend/resources.ts`.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 import path from "node:path";
 import { env } from "./env";
 
@@ -70,17 +70,17 @@ Esa llamada corresponde a la estructura **ejected** — la que usted mismo escri
 eject`, o en un servidor personalizado. Un proyecto generado automáticamente (scaffolded) no la tiene: el
 runtime publicado inicia el proyecto, y cada opción se suministra como una variable
 de entorno en `.env`, una exportación desde `backend/storage.ts` o `backend/hooks.ts`,
-o un directorio declarado por el bundle en `rebase.json`.
+o un directorio declarado por el bundle en `corabase.json`.
 
 Ambas vías desembocan en el mismo `RebaseBackendConfig`. Este es el mapa completo:
 
 | Opción | Runtime administrado |
 |---|---|
-| `basePath` | `REBASE_BASE_PATH` (por defecto `/api`) |
-| `tables`, `schemaDir`, `defaultRls` | el directorio `backend/schema/` (la clave `tables` de `rebase.json`): las tablas y el `defaultRls` que exporta su `index.ts` |
+| `basePath` | `CORABASE_BASE_PATH` (por defecto `/api`) |
+| `tables`, `schemaDir`, `defaultRls` | el directorio `backend/schema/` (la clave `tables` de `corabase.json`): las tablas y el `defaultRls` que exporta su `index.ts` |
 | `rpc` | las declaraciones `defineRpc` que exporta `backend/schema/index.ts` — consulte [Funciones SQL como RPC](/docs/backend/rpc/) |
 | `functions`, `functionsDir` | `backend/functions/` |
-| `functionsTimeoutMs` | `REBASE_FUNCTIONS_TIMEOUT_MS` |
+| `functionsTimeoutMs` | `CORABASE_FUNCTIONS_TIMEOUT_MS` |
 | `crons`, `cronsDir` | `backend/crons/` |
 | `bootstrappers`, `database` | `DATABASE_URL`, más una declaración `database("<key>")` en `backend/resources.ts` para cada base de datos adicional a la predeterminada |
 | `auth` | `JWT_SECRET`, las variables `OAUTH_*`, y la tabla que `backend/schema` declara con `defineAuthTable` |
@@ -92,15 +92,15 @@ Ambas vías desembocan en el mismo `RebaseBackendConfig`. Este es el mapa comple
 | `storageInsecureAllowAnyAuthenticated` | `STORAGE_ALLOW_ANY_AUTHENTICATED` |
 | `storageDownloadTokenTtl` | `STORAGE_DOWNLOAD_TOKEN_TTL` |
 | `hooks` | `export const hooks` desde `backend/hooks.ts` — hooks globales de tabla |
-| `history` | `REBASE_HISTORY` (activado por defecto) — solo en forma booleana |
-| `push` | `REBASE_PUSH`, con `REBASE_VAPID_*` para las claves — solo en forma booleana |
-| `enableSwagger` | `REBASE_ENABLE_SWAGGER`; sin definir sirve `/api/docs` a la audiencia del endpoint de schema, `true` lo publica con Swagger UI, `false` lo mantiene protegido para administradores |
-| `compression` | `REBASE_COMPRESSION` |
-| `maxBodySize` | `REBASE_MAX_BODY_SIZE` |
+| `history` | `CORABASE_HISTORY` (activado por defecto) — solo en forma booleana |
+| `push` | `CORABASE_PUSH`, con `CORABASE_VAPID_*` para las claves — solo en forma booleana |
+| `enableSwagger` | `CORABASE_ENABLE_SWAGGER`; sin definir sirve `/api/docs` a la audiencia del endpoint de schema, `true` lo publica con Swagger UI, `false` lo mantiene protegido para administradores |
+| `compression` | `CORABASE_COMPRESSION` |
+| `maxBodySize` | `CORABASE_MAX_BODY_SIZE` |
 | `logging` | `LOG_LEVEL` |
-| `liveSchema` | `REBASE_LIVE_SCHEMA_REPOSITORY` y sus credenciales `REBASE_LIVE_SCHEMA_*` — solo en forma de repositorio |
-| `rlsAudit` | `REBASE_RLS_AUDIT` |
-| `provisionSchema`, `surfaces`, `ownership`, `functionsSelection`, `functionsUpstream` | `REBASE_ROLE` — consulte [Procesos divididos](/docs/deployment/split-processes/) |
+| `liveSchema` | `CORABASE_LIVE_SCHEMA_REPOSITORY` y sus credenciales `CORABASE_LIVE_SCHEMA_*` — solo en forma de repositorio |
+| `rlsAudit` | `CORABASE_RLS_AUDIT` |
+| `provisionSchema`, `surfaces`, `ownership`, `functionsSelection`, `functionsUpstream` | `CORABASE_ROLE` — consulte [Procesos divididos](/docs/deployment/split-processes/) |
 | `corsHandled` | El runtime configura CORS a partir de `CORS_ORIGINS` |
 | `schemaVersion`, `runtimeVersion` | el build estampa ambos valores en el bundle |
 | `app`, `server`, `provisioningDriverResult` | el runtime los crea automáticamente |
@@ -108,7 +108,7 @@ Ambas vías desembocan en el mismo `RebaseBackendConfig`. Este es el mapa comple
 ### Opciones sin ruta administrada
 
 Estas no disponen de variable de entorno ni de exportación de módulo. Solo se puede
-acceder a ellas mediante una llamada manual a `initializeRebaseBackend` — a través de `rebase eject` o en un
+acceder a ellas mediante una llamada manual a `initializeRebaseBackend` — a través de `corabase eject` o en un
 [servidor personalizado](/docs/backend/custom-server/):
 
 `rateLimit` · `jobs` · `csrf` · `cronPersistence` ·
@@ -276,8 +276,8 @@ modo solo podría inferirse:
 
 | Clave | Valor por defecto | Qué hace |
 |---|---|---|
-| `compression` | `true` | Compresión gzip/deflate en respuestas de API, negociada mediante `Accept-Encoding`. Los cuerpos ya comprimidos, en streaming y con directiva `no-transform` no se modifican, al igual que los cuerpos menores a 1 KB (gzip consume más de lo que ahorra en esos casos), por lo que es seguro mantenerlo activo — una lista JSON extensa suele reducirse unas ~20 veces. Establezca `false` si un proxy intermedio como nginx o Cloudflare ya aplica compresión, para evitar duplicar el proceso. Variable: `REBASE_COMPRESSION`. |
-| `maxBodySize` | `10485760` (10MB) | Límite para cuerpos de petición en rutas de API; `0` lo desactiva. Las subidas a Storage utilizan el límite propio de su configuración `maxFileSize` (50MB), que prevalece en dichas rutas. Variable: `REBASE_MAX_BODY_SIZE`. |
+| `compression` | `true` | Compresión gzip/deflate en respuestas de API, negociada mediante `Accept-Encoding`. Los cuerpos ya comprimidos, en streaming y con directiva `no-transform` no se modifican, al igual que los cuerpos menores a 1 KB (gzip consume más de lo que ahorra en esos casos), por lo que es seguro mantenerlo activo — una lista JSON extensa suele reducirse unas ~20 veces. Establezca `false` si un proxy intermedio como nginx o Cloudflare ya aplica compresión, para evitar duplicar el proceso. Variable: `CORABASE_COMPRESSION`. |
+| `maxBodySize` | `10485760` (10MB) | Límite para cuerpos de petición en rutas de API; `0` lo desactiva. Las subidas a Storage utilizan el límite propio de su configuración `maxFileSize` (50MB), que prevalece en dichas rutas. Variable: `CORABASE_MAX_BODY_SIZE`. |
 | `csrf` | desactivado | **Opcional (Opt-in).** Una API BaaS recibe peticiones desde aplicaciones móviles, SPAs en otros dominios y herramientas CLI, ninguna de las cuales envía un encabezado `Origin` compatible con una lista estática — por ello no está activo por defecto. Actívelo especificando los orígenes que emplean sus clientes web. Sin variable de entorno: requiere modo eject para configurarlo. |
 | `cronPersistence` | `true` | Determina si los registros de ejecución se guardan en `rebase.cron_logs`. Con `false`, las tareas se siguen ejecutando pero el historial reside solo en memoria, perdiéndose en el panel de Studio tras un reinicio. |
 | `schemaEditor` | activo fuera de producción cuando `schemaDir` está configurado | Fuerza la activación o desactivación de las rutas del editor de schema. El editor modifica los *archivos fuente* en `backend/schema`, por lo que necesita un directorio donde escribir — y un bundle compilado carece de él, motivo por el cual nunca está disponible en despliegues. |
@@ -319,7 +319,7 @@ de rutas como sub-aplicaciones Hono, `services`, sus propias claves JWT, modelo 
 limitadores de tasa (rate limiters), además de `verifyCredential(token)`; consulte
 [Integración de servidor personalizado](/docs/backend/custom-server/).
 
-> **Nota:** Aunque la instancia expone estos servicios internos, el código de la aplicación (como funciones personalizadas y tareas cron) debe utilizar el singleton `rebase` de `@rebasepro/server` para interactuar con la API del backend. Dentro de una petición, ejecución cron o tarea, `rebase` representa al backend que lo atiende; en otros contextos es el predeterminado del proceso, establecido por `initializeRebaseBackend`.
+> **Nota:** Aunque la instancia expone estos servicios internos, el código de la aplicación (como funciones personalizadas y tareas cron) debe utilizar el singleton `rebase` de `@corabase/server` para interactuar con la API del backend. Dentro de una petición, ejecución cron o tarea, `rebase` representa al backend que lo atiende; en otros contextos es el predeterminado del proceso, establecido por `initializeRebaseBackend`.
 
 ## API REST
 

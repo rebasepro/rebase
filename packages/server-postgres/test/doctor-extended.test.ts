@@ -8,7 +8,7 @@
  * `validation.integer` — one by one; turning those into column types is the
  * lift's job now, tested with the lift.)
  */
-import type { ColumnType } from "@rebasepro/types";
+import type { ColumnType } from "@corabase/types";
 import { expectedDataType } from "../src/schema/doctor";
 
 const CASES: Array<[string, ColumnType, string | null]> = [

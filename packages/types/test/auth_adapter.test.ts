@@ -5,10 +5,10 @@ import type { MountableRouter } from "../src/types/auth_adapter";
  * `MountableRouter` is what `AuthAdapter.createAuthRoutes()` and
  * `createAdminRoutes()` return. It used to be `Hono<any, any, any>`, and that
  * single `import type { Hono } from "hono"` was the whole reason
- * `@rebasepro/types` peer-depended on hono.
+ * `@corabase/types` peer-depended on hono.
  *
  * npm ≥7 and pnpm ≥8 auto-install peers, so **every browser app that installed
- * `@rebasepro/client` got a 2.8 MB server framework** in its `node_modules`,
+ * `@corabase/client` got a 2.8 MB server framework** in its `node_modules`,
  * its lockfile and its security scanners — for a type used by two optional
  * methods a browser can never call. Removing the peer without loosening the
  * type was not an option either: the peer was load-bearing for typechecking,

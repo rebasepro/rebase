@@ -32,7 +32,7 @@ import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
 import { PostgresAuthRepository } from "../../src/auth/services.js";
 
 // Imported by relative path, not by package name, and deliberately: inside a git
-// worktree `@rebasepro/server` resolves through node_modules into the PRIMARY
+// worktree `@corabase/server` resolves through node_modules into the PRIMARY
 // checkout, so a package-name import would quietly verify code that is not the
 // code under test. `scripts/verify-selfhost.mts` does the same, for the same
 // reason.

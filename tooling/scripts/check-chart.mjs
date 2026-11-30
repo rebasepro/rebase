@@ -122,8 +122,8 @@ if (!single.ok) {
     check("unsplit", namesOf(single.out, "Deployment").length === 1,
         `expected one Deployment, got ${namesOf(single.out, "Deployment").join(", ")}`);
     const env = envOf(single.out, "rebase-rebase-api") ?? {};
-    check("unsplit", !("REBASE_ROLE" in env),
-        "REBASE_ROLE is set on the single-process deployment — the unsplit shape must be byte-identical to what compose runs");
+    check("unsplit", !("CORABASE_ROLE" in env),
+        "CORABASE_ROLE is set on the single-process deployment — the unsplit shape must be byte-identical to what compose runs");
 }
 
 // 2b. Split, all three units.
@@ -139,16 +139,16 @@ if (!split.ok) {
     check("split", deployments.length === 3, `expected three Deployments, got ${deployments.join(", ")}`);
 
     const roles = Object.fromEntries(
-        deployments.map(d => [d, envOf(split.out, d)?.REBASE_ROLE])
+        deployments.map(d => [d, envOf(split.out, d)?.CORABASE_ROLE])
     );
-    check("split", roles["rebase-rebase-api"] === "api", `api unit has REBASE_ROLE=${roles["rebase-rebase-api"]}`);
-    check("split", roles["rebase-rebase-functions"] === "functions", `functions unit has REBASE_ROLE=${roles["rebase-rebase-functions"]}`);
-    check("split", roles["rebase-rebase-worker"] === "worker", `worker unit has REBASE_ROLE=${roles["rebase-rebase-worker"]}`);
+    check("split", roles["rebase-rebase-api"] === "api", `api unit has CORABASE_ROLE=${roles["rebase-rebase-api"]}`);
+    check("split", roles["rebase-rebase-functions"] === "functions", `functions unit has CORABASE_ROLE=${roles["rebase-rebase-functions"]}`);
+    check("split", roles["rebase-rebase-worker"] === "worker", `worker unit has CORABASE_ROLE=${roles["rebase-rebase-worker"]}`);
 
     // Exactly one owner of the schema. This is the refusal the runtime enforces
     // at boot, so a chart that renders two provisioners produces a crash loop on
     // one pod — recoverable, but only after someone reads the log.
-    const provisioning = deployments.filter(d => (envOf(split.out, d)?.REBASE_MIGRATE_ON_BOOT ?? "ensure") !== "none");
+    const provisioning = deployments.filter(d => (envOf(split.out, d)?.CORABASE_MIGRATE_ON_BOOT ?? "ensure") !== "none");
     check("split", provisioning.length === 0,
         `with the migration Job enabled no pod should provision, but ${provisioning.join(", ")} does`);
     check("split", namesOf(split.out, "Job").length === 1,
@@ -163,11 +163,11 @@ if (!split.ok) {
     // proxy — two hops means one rate-limit bucket for every caller.
     check("split", /rebase-rebase-functions/.test(split.out.split(/^---$/m).find(d => /^kind:\s*Ingress/m.test(d)) ?? ""),
         "the ingress does not route anything to the functions Service");
-    check("split", !("REBASE_FUNCTIONS_UPSTREAM" in (envOf(split.out, "rebase-rebase-api") ?? {})),
+    check("split", !("CORABASE_FUNCTIONS_UPSTREAM" in (envOf(split.out, "rebase-rebase-api") ?? {})),
         "the api forwards to the functions unit as well as the ingress routing there — that is two hops");
 
     // More than one HTTP process, so the rate limit must not be per-process.
-    check("split", (envOf(split.out, "rebase-rebase-api") ?? {}).REBASE_RATE_LIMIT_STORE === "sql",
+    check("split", (envOf(split.out, "rebase-rebase-api") ?? {}).CORABASE_RATE_LIMIT_STORE === "sql",
         "a multi-process topology did not force the shared rate-limit store");
 }
 
@@ -181,28 +181,28 @@ if (!noFunctions.ok) {
 } else {
     const api = envOf(noFunctions.out, "rebase-rebase-api") ?? {};
     // With no functions unit and no upstream, the api is the only process that
-    // can serve /api/functions. REBASE_ROLE=api mounts no functions at all, so
+    // can serve /api/functions. CORABASE_ROLE=api mounts no functions at all, so
     // every call would 404 while every probe passes.
-    check("api+worker", api.REBASE_ROLE === "all",
-        `the api is the only HTTP unit and has REBASE_ROLE=${api.REBASE_ROLE}, which serves no functions`);
+    check("api+worker", api.CORABASE_ROLE === "all",
+        `the api is the only HTTP unit and has CORABASE_ROLE=${api.CORABASE_ROLE}, which serves no functions`);
     // A worker exists, so cron and the job queue move off the request path —
     // whether or not a functions unit exists beside them.
-    check("api+worker", api.REBASE_CRON_SCHEDULER === "false" && api.REBASE_JOB_WORKERS === "false",
+    check("api+worker", api.CORABASE_CRON_SCHEDULER === "false" && api.CORABASE_JOB_WORKERS === "false",
         "a worker exists but the api still runs cron and the job queue");
 }
 // And the three-unit split takes them off the api too.
 if (split.ok) {
     const api = envOf(split.out, "rebase-rebase-api") ?? {};
-    check("split", api.REBASE_CRON_SCHEDULER === "false" && api.REBASE_JOB_WORKERS === "false",
+    check("split", api.CORABASE_CRON_SCHEDULER === "false" && api.CORABASE_JOB_WORKERS === "false",
         "a worker exists but the api still runs cron and the job queue");
 }
 // Without a worker they stay on the api, which is what makes a two-unit split complete.
 const apiAndFunctions = render(["--set", "split=true", "--set", "functions.enabled=true"]);
 if (apiAndFunctions.ok) {
     const api = envOf(apiAndFunctions.out, "rebase-rebase-api") ?? {};
-    check("api+functions", !("REBASE_CRON_SCHEDULER" in api) && !("REBASE_JOB_WORKERS" in api),
+    check("api+functions", !("CORABASE_CRON_SCHEDULER" in api) && !("CORABASE_JOB_WORKERS" in api),
         "with no worker the api must keep cron and the job queue, or nothing runs them");
-    check("api+functions", api.REBASE_ROLE === "api", `api unit has REBASE_ROLE=${api.REBASE_ROLE}`);
+    check("api+functions", api.CORABASE_ROLE === "api", `api unit has CORABASE_ROLE=${api.CORABASE_ROLE}`);
 }
 
 // 2b2. A database only the operator's change process changes.
@@ -219,13 +219,13 @@ if (!external.ok) {
     // DDL the setting exists to remove, and it would pass every probe.
     for (const deployment of namesOf(external.out, "Deployment")) {
         const env = envOf(external.out, deployment) ?? {};
-        check("provision", env.REBASE_PROVISION === "false",
-            `${deployment} boots without REBASE_PROVISION=false, so it still changes the database`);
-        check("provision", env.REBASE_MIGRATE_ON_BOOT === "none",
-            `${deployment} has REBASE_MIGRATE_ON_BOOT=${env.REBASE_MIGRATE_ON_BOOT}; nothing in this release provisions`);
+        check("provision", env.CORABASE_PROVISION === "false",
+            `${deployment} boots without CORABASE_PROVISION=false, so it still changes the database`);
+        check("provision", env.CORABASE_MIGRATE_ON_BOOT === "none",
+            `${deployment} has CORABASE_MIGRATE_ON_BOOT=${env.CORABASE_MIGRATE_ON_BOOT}; nothing in this release provisions`);
     }
     // The Job would be a provisioning run, which the runtime refuses beside
-    // REBASE_PROVISION=false — and the provisioning step is the operator's here.
+    // CORABASE_PROVISION=false — and the provisioning step is the operator's here.
     check("provision", namesOf(external.out, "Job").length === 0,
         "provision=false still renders the migration Job");
 }
@@ -289,8 +289,8 @@ if (!strict.ok) {
     problems.push(`the strict-schema topology does not render:\n${strict.out}`);
 } else {
     for (const unit of ["api", "functions", "worker"]) {
-        check("strict", (envOf(strict.out, `rebase-rebase-${unit}`) ?? {}).REBASE_REQUIRE_SCHEMA_MATCH === "true",
-            `${unit} did not get REBASE_REQUIRE_SCHEMA_MATCH — a unit that does not check is a unit that cannot refuse`);
+        check("strict", (envOf(strict.out, `rebase-rebase-${unit}`) ?? {}).CORABASE_REQUIRE_SCHEMA_MATCH === "true",
+            `${unit} did not get CORABASE_REQUIRE_SCHEMA_MATCH — a unit that does not check is a unit that cannot refuse`);
     }
 }
 
@@ -311,21 +311,21 @@ if (!urlMode.ok) {
     problems.push(`the url-bundle topology does not render:\n${urlMode.out}`);
 } else {
     const env = envOf(urlMode.out, "rebase-rebase-api") ?? {};
-    check("bundle url", env.REBASE_BUNDLE_URL === "https://control-plane.example/bundles/p1",
-        "REBASE_BUNDLE_URL is not set, so the runtime has no bundle to fetch");
-    check("bundle url", !("REBASE_BUNDLE" in env),
-        "REBASE_BUNDLE is set alongside a URL — it means \"already on disk\" and wins, " +
+    check("bundle url", env.CORABASE_BUNDLE_URL === "https://control-plane.example/bundles/p1",
+        "CORABASE_BUNDLE_URL is not set, so the runtime has no bundle to fetch");
+    check("bundle url", !("CORABASE_BUNDLE" in env),
+        "CORABASE_BUNDLE is set alongside a URL — it means \"already on disk\" and wins, " +
         "so the fetch would be skipped and the runtime would boot against an empty directory");
-    check("bundle url", Boolean(env.REBASE_BUNDLE_FETCH_DIR),
-        "REBASE_BUNDLE_FETCH_DIR is not set, so the bundle unpacks into the container's " +
+    check("bundle url", Boolean(env.CORABASE_BUNDLE_FETCH_DIR),
+        "CORABASE_BUNDLE_FETCH_DIR is not set, so the bundle unpacks into the container's " +
         "writable layer instead of the volume sized for it");
 
     const doc = urlMode.out.split(/^---$/m).find(d =>
         /^kind:\s*Deployment\s*$/m.test(d) && /name:\s*rebase-rebase-api\s*$/m.test(d)) ?? "";
     const mount = doc.match(/- name: bundle-scratch\n\s+mountPath: "?([^"\n]+)"?/)?.[1];
-    check("bundle url", mount === env.REBASE_BUNDLE_FETCH_DIR,
+    check("bundle url", mount === env.CORABASE_BUNDLE_FETCH_DIR,
         `the bundle volume is mounted at ${mount ?? "(nowhere)"} but the runtime is told to ` +
-        `unpack into ${env.REBASE_BUNDLE_FETCH_DIR} — the install would land on the ` +
+        `unpack into ${env.CORABASE_BUNDLE_FETCH_DIR} — the install would land on the ` +
         "container's writable layer and exhaust it");
     check("bundle url", /emptyDir: \{\}|emptyDir:\n\s+sizeLimit:/.test(doc),
         "the bundle volume renders `emptyDir:` with nothing under it, which parses as null " +
@@ -339,10 +339,10 @@ if (!urlMode.ok) {
 const imageMode = render([]);
 if (imageMode.ok) {
     const env = envOf(imageMode.out, "rebase-rebase-api") ?? {};
-    check("bundle image", !env.REBASE_BUNDLE_URL && !env.REBASE_BUNDLE_FETCH_DIR,
+    check("bundle image", !env.CORABASE_BUNDLE_URL && !env.CORABASE_BUNDLE_FETCH_DIR,
         "a baked-image bundle is being told to fetch one");
-    check("bundle image", Boolean(env.REBASE_BUNDLE),
-        "REBASE_BUNDLE is not set, so the runtime would look for a bundle in its working directory");
+    check("bundle image", Boolean(env.CORABASE_BUNDLE),
+        "CORABASE_BUNDLE is not set, so the runtime would look for a bundle in its working directory");
     check("bundle image", !/bundle-scratch/.test(imageMode.out),
         "a scratch volume is mounted for a bundle that is already in the image");
 }
@@ -650,8 +650,8 @@ if (documented && documented.length > 0) {
         `      Update ${path.relative(ROOT, K8S_DOC)} — a guide whose first command is refused ` +
         "is a guide nobody gets past.");
     if (fromDocs.ok) {
-        check("docs", /REBASE_ADMIN_EMAIL:/.test(fromDocs.out),
-            "the documented command renders no REBASE_ADMIN_EMAIL, so the release it installs " +
+        check("docs", /CORABASE_ADMIN_EMAIL:/.test(fromDocs.out),
+            "the documented command renders no CORABASE_ADMIN_EMAIL, so the release it installs " +
             "has an empty user table, self-registration off, and no way to sign in");
     }
 }
@@ -661,7 +661,7 @@ if (documented && documented.length > 0) {
  * The runtime decides what a unit is, not the chart. Every assertion above
  * reads a manifest, and a manifest that is right by every rule written here can
  * still be a process the runtime refuses: the migration Job ran as
- * `REBASE_ROLE=worker` with `REBASE_MIGRATE_ON_BOOT=ensure` from the day it was
+ * `CORABASE_ROLE=worker` with `CORABASE_MIGRATE_ON_BOOT=ensure` from the day it was
  * written, `resolveRole` refuses exactly that pair, and so every default install
  * stopped at its pre-install hook. Nothing in this file could have said so.
  *
@@ -736,7 +736,7 @@ for (const { label, args, owner } of schemaOwnershipCases) {
         // A refused Job is reported above; what it would have done is moot.
         if (job && !job.refused) {
             check(`roles (${label})`, job.provisionOnly,
-                `${jobs[0]} would boot and keep serving instead of provisioning and exiting (REBASE_PROVISION_ONLY)`);
+                `${jobs[0]} would boot and keep serving instead of provisioning and exiting (CORABASE_PROVISION_ONLY)`);
             check(`roles (${label})`, owners.length === 1 && owners[0] === jobs[0],
                 `the Job must be the one unit that creates the collection schema; the runtime says ${owners.join(", ") || "no unit"} does`);
         }
@@ -817,9 +817,9 @@ const REFUSAL_CASES = [
     // rather than at the sign-in form.
     ["no admin and no self-registration", ["--set", "config.adminEmail="]],
     ["an admin password too short to be created", ["--set", "config.adminPassword=short"]],
-    ["topology variable in config.env", ["--set", "config.env.REBASE_ROLE=worker"]],
+    ["topology variable in config.env", ["--set", "config.env.CORABASE_ROLE=worker"]],
     // Every pod a Deployment runs would provision, exit 0 and be restarted.
-    ["provision-only in config.env", ["--set-string", "config.env.REBASE_PROVISION_ONLY=true"]],
+    ["provision-only in config.env", ["--set-string", "config.env.CORABASE_PROVISION_ONLY=true"]],
     ["static app with no name", ["--set-json", 'staticApps=[{"path":"/x","image":{"repository":"e/x"}}]']],
     ["static app with no path", ["--set-json", 'staticApps=[{"name":"x","image":{"repository":"e/x"}}]']],
     ["static app path without a slash", ["--set-json", 'staticApps=[{"name":"x","path":"x","image":{"repository":"e/x"}}]']],

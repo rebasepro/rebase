@@ -1,6 +1,6 @@
 ---
 name: rebase-dashboards
-description: How to add KPIs, charts and dashboards to a Corabase admin — headline figures with their change on the previous period, revenue over time, counts by status, top-N rankings — the same way in every project. Covers the SQL route that computes each number, `useInsightData`, the `KpiTile` / `TimeSeriesChart` / `BarChart` blocks from `@rebasepro/ui`, where to put them (home page, above a collection, a page of its own), and linking a chart to the records it counts. Use it whenever someone asks for metrics, analytics, a chart or a dashboard in the admin.
+description: How to add KPIs, charts and dashboards to a Corabase admin — headline figures with their change on the previous period, revenue over time, counts by status, top-N rankings — the same way in every project. Covers the SQL route that computes each number, `useInsightData`, the `KpiTile` / `TimeSeriesChart` / `BarChart` blocks from `@corabase/ui`, where to put them (home page, above a collection, a page of its own), and linking a chart to the records it counts. Use it whenever someone asks for metrics, analytics, a chart or a dashboard in the admin.
 ---
 
 # Dashboards in the Corabase admin
@@ -11,8 +11,8 @@ way:
 1. **A route that computes the numbers** — SQL in a backend function, run as
    the signed-in user. One route per figure record or per series.
 2. **A component that loads the route and draws it**: `useInsightData` from
-   `@rebasepro/plugin-insights` loads it, and the metric blocks from
-   `@rebasepro/ui` draw it — `KpiTile`, `KpiReadout`, `KpiGrid`, `ChartCard`,
+   `@corabase/plugin-insights` loads it, and the metric blocks from
+   `@corabase/ui` draw it — `KpiTile`, `KpiReadout`, `KpiGrid`, `ChartCard`,
    `TimeSeriesChart`, `BarChart`.
 3. **A place** for the component: `<Rebase slots>` or a page in
    `<RebaseCMS views>`.
@@ -20,8 +20,8 @@ way:
 There is no configuration object and no chart library to choose. Read the
 installed packages for the props — they match the version in the project,
 this skill may not: `useInsightData` in
-`node_modules/@rebasepro/plugin-insights/README.md`, the blocks' props in their
-types under `node_modules/@rebasepro/ui` (the "Metrics and charts" section of
+`node_modules/@corabase/plugin-insights/README.md`, the blocks' props in their
+types under `node_modules/@corabase/ui` (the "Metrics and charts" section of
 the UI reference shows each one).
 
 The Corabase repository's demo app is the complete reference: its
@@ -33,7 +33,7 @@ The Corabase repository's demo app is the complete reference: its
 Never pull rows into the browser to count them: a page of rows is not the
 table, and the number is wrong past it. Write a backend function (see the
 `rebase-custom-functions` skill) with `defineFunction` and `requireAuth` from
-`@rebasepro/server/functions`, and answer each request with exactly what a
+`@corabase/server/functions`, and answer each request with exactly what a
 block draws:
 
 - **A KPI record** — `{ revenue, previousRevenue, orders, previousOrders }`.
@@ -58,9 +58,9 @@ with `Number(…)` before answering.
 ## 2. Load once, draw with the blocks
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type DailyRow = { day: string; revenue: number };
@@ -100,8 +100,8 @@ Pick the block by the job the number does:
 | Two measures of different scale | Two charts. Never a second y-axis. |
 | More than eight series | Fold the tail into "Other", or a table |
 
-Import the blocks from `@rebasepro/ui`:
-`import { BarChart, ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";`.
+Import the blocks from `@corabase/ui`:
+`import { BarChart, ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";`.
 Wrap each chart in a `ChartCard` with a short title. Pass `loading` and
 `error` from `useInsightData` to every block: they draw their own pulse, error
 and "no data" states, so nothing jumps when the numbers land. Pass number

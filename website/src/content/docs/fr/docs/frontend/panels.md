@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae915920069971c
+sourceHash: 09903b2d132b9a13
 title: Des panneaux dans votre propre page
 sidebar_label: Panneaux dans vos propres pages
 description: "Affichez une table, le formulaire d'un enregistrement, un enregistrement ou une valeur dans votre propre page : CollectionPanel, RecordForm, RecordDetail, FieldValue et CollectionsProvider, sans shell d'administration autour d'eux."
@@ -10,8 +10,8 @@ une table via son slug et fonctionne n'importe où sous `<Rebase>` et un routeur
 React Router, sans `<RebaseCMS>`, `<RebaseNavigation>` ni `<RebaseShell>` :
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { CollectionPanel } from "@rebasepro/cms";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { CollectionPanel } from "@corabase/cms";
 // Plus BrowserRouter, or any other router, from "react-router".
 
 export function App() {
@@ -45,8 +45,8 @@ le serveur, avec les éventuels `customizeTable` que vous avez enregistrés. Ces
 votre page a besoin ; aucune d'entre elles ne modifie la page propre de la table dans l'admin.
 
 ```tsx
-import { CollectionPanel } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 <CollectionPanel
     collection="orders"
@@ -167,7 +167,7 @@ remplacent les champs générés par votre propre JSX, dans lequel
 attribue le formulaire généré :
 
 ```tsx
-import { RecordForm, FormField } from "@rebasepro/cms";
+import { RecordForm, FormField } from "@corabase/cms";
 
 <RecordForm collection="orders" id={orderId}>
     <div className="grid grid-cols-2 gap-4">
@@ -203,7 +203,7 @@ le formulaire omet : ceux qu'une règle `conditions.hidden` masque pour cet enre
 ceux que l'utilisateur connecté n'est pas autorisé à lire.
 
 ```tsx
-import { RecordDetail } from "@rebasepro/cms";
+import { RecordDetail } from "@corabase/cms";
 
 <RecordDetail
     collection="orders"
@@ -220,8 +220,8 @@ produit le même résultat. Il nécessite que la table soit connue en amont, par
 le précisant.
 
 ```tsx
-import { useRows } from "@rebasepro/app";
-import { FieldValue } from "@rebasepro/cms";
+import { useRows } from "@corabase/app";
+import { FieldValue } from "@corabase/cms";
 
 function OrderList() {
     const { rows } = useRows("orders", { limit: 20 });
@@ -243,7 +243,7 @@ plusieurs panneaux, ou pour utiliser les éléments de plus bas niveau (`Collect
 `useSidePanel`) en dessous. Il accepte les mêmes paramètres que `<RebaseCMS>` :
 
 ```tsx
-import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
+import { CollectionPanel, CollectionsProvider } from "@corabase/cms";
 import { postsCms } from "./cms/posts";
 
 const tableCustomizations = [postsCms];

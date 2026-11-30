@@ -7,7 +7,7 @@
  *
  * ## Why every form here is core Postgres
  *
- * `rebase db push` runs `atlas schema apply`, which materialises the desired
+ * `corabase db push` runs `atlas schema apply`, which materialises the desired
  * state in a bare scratch database to plan against. `--exclude` does not
  * suppress that replay, and `CREATE EXTENSION` cannot go in the file. So an
  * index wanting `gin_trgm_ops` or `vector_cosine_ops` would parse, plan, and
@@ -36,9 +36,9 @@ import type {
     TableIndex,
     TableIndexKey,
     TableIndexPredicate
-} from "@rebasepro/types";
-import { columnByKey, columnNameOf } from "@rebasepro/common";
-import { sha1Hex, truncateToBytes } from "@rebasepro/utils";
+} from "@corabase/types";
+import { columnByKey, columnNameOf } from "@corabase/common";
+import { sha1Hex, truncateToBytes } from "@corabase/utils";
 
 export type IndexMethod = "btree" | "gin" | "brin";
 

@@ -16,14 +16,14 @@
  *
  * Both halves of the release then broke, from that one stale string:
  *
- *  - `@rebasepro/agent-skills` was never version-bumped and never published. It
+ *  - `@corabase/agent-skills` was never version-bumped and never published. It
  *    sat at 0.16.0 on npm through 0.17.0, 0.17.1 and 0.17.2.
  *  - Worse, and less obvious: `packages/cli` depends on it as `workspace:*`, and
  *    pnpm resolves that at publish time to *whatever version that package's own
  *    package.json holds*. So the published CLI carried a hard
- *    `"@rebasepro/agent-skills": "0.16.0"` — a pin nobody wrote, pointing four
+ *    `"@corabase/agent-skills": "0.16.0"` — a pin nobody wrote, pointing four
  *    versions back. Every skill written or edited since that date reached no
- *    user at all, and `rebase skills install` kept writing the old set.
+ *    user at all, and `corabase skills install` kept writing the old set.
  *
  * The lesson is not "fix the path". It is that **a release must not enumerate
  * its own contents**: any hand-written list drifts from the workspace the moment
@@ -87,7 +87,7 @@ export function workspaceGlobs(root = ROOT) {
  * Every workspace member, private ones included.
  *
  * A glob that starts with `!` takes its matches out, as pnpm reads it — that
- * is how `app/*` leaves `rebase build`'s output (`app/dist-bundle`) alone.
+ * is how `app/*` leaves `corabase build`'s output (`app/dist-bundle`) alone.
  */
 export function workspacePackages(root = ROOT) {
     const seen = new Map();
@@ -141,7 +141,7 @@ export function publishablePackages(root = ROOT) {
  * which restates the npm version twice: once as the server's version and once
  * on the package entry pointing at the tarball. The registry refuses a manifest
  * whose version is not on npm, so a stale one does not go quiet the way
- * `@rebasepro/agent-skills` did: it fails the release at its last step, after
+ * `@corabase/agent-skills` did: it fails the release at its last step, after
  * npm has already been written to and cannot be taken back. The bump reaches it
  * here, and `check-publishable-set` holds the two together on every PR.
  *
@@ -215,7 +215,7 @@ function setRegistryVersion(file, packageName, version) {
 /**
  * Move the version in a Claude Code plugin manifest, when a package has one.
  *
- * `@rebasepro/agent-skills` is also a plugin in the Claude plugin directory,
+ * `@corabase/agent-skills` is also a plugin in the Claude plugin directory,
  * which reads its skills straight from this repo. Claude Code caches an
  * installed plugin by its `version`: a manifest left behind keeps every install
  * on the skills it first fetched, however far the package moves on.

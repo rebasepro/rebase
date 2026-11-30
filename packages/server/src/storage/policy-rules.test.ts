@@ -1,4 +1,4 @@
-import type { StorageAuthorizeContext, StorageOperation, StorageRule } from "@rebasepro/types";
+import type { StorageAuthorizeContext, StorageOperation, StorageRule } from "@corabase/types";
 import { compileStoragePolicies } from "./policies";
 import { storagePoliciesFromEnv, storagePoliciesFromRules, storageRuleProblems } from "./policy-rules";
 

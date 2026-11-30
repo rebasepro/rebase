@@ -17,8 +17,8 @@ Corabase provides ready-to-use React components and hooks for authentication:
 The `useRebaseAuthController` hook is the core of frontend authentication. It manages the current user, tokens, and session:
 
 ```typescript
-import { useRebaseAuthController } from "@rebasepro/app";
-import { createRebaseClient } from "@rebasepro/client";
+import { useRebaseAuthController } from "@corabase/app";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
@@ -48,7 +48,7 @@ client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(nul
 ```
 
 The `authController` beside it then reports your provider's signed-in user
-(an `AuthController` from `@rebasepro/cms-types`) instead of wrapping
+(an `AuthController` from `@corabase/cms-types`) instead of wrapping
 `client.auth`. The backend has to accept the token too: see
 [Custom auth adapters](/docs/backend/auth-adapters), and
 [Your Own Auth Provider](/docs/sdk/your-own-auth-provider/)
@@ -59,7 +59,7 @@ for the client side in full.
 The `LoginView` component provides a complete login and registration form:
 
 ```tsx
-import { LoginView } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
 
 function App() {
     if (!authController.user) {

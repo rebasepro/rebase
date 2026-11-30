@@ -1,21 +1,21 @@
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
-import { getTitlePropertyKey, getTitlePropertyKeyForValues } from "@rebasepro/app";
-import { isPropertyBuilder } from "@rebasepro/cms-types";
+import type { AdminCollection, Property } from "@corabase/cms-types";
+import { getTitlePropertyKey, getTitlePropertyKeyForValues } from "@corabase/app";
+import { isPropertyBuilder } from "@corabase/cms-types";
 
 /**
  * Which properties fill a preview surface, best first.
  *
- * The implementation lives in `@rebasepro/app` so that the admin package and
+ * The implementation lives in `@corabase/app` so that the admin package and
  * the app package cannot disagree about what a record looks like in a card —
  * they had drifted, and only one of the two copies had learned to keep
  * relations out of the list.
  */
-export { getEntityPreviewKeys } from "@rebasepro/app";
+export { getEntityPreviewKeys } from "@corabase/app";
 
 /**
  * The property that fills the title slot for a collection.
  *
- * Ranking lives in `@rebasepro/common` so every surface (list rows, cards,
+ * Ranking lives in `@corabase/common` so every surface (list rows, cards,
  * board cards, detail header, relation chips) agrees on what an entity is
  * called. Identifiers are excluded from the property *schema* — primary keys,
  * foreign keys, UUID columns — not from the key name.

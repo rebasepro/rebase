@@ -1,5 +1,5 @@
 ---
-sourceHash: 1e294bbc007eb5c7
+sourceHash: 9e8f9be94b3e611f
 title: Corabase auf Hetzner Cloud bereitstellen
 description: Stellen Sie ein Corabase-Projekt auf einem einzelnen Hetzner-Cloud-Server mit eigener Docker-Compose-Datei und Caddy für HTTPS bereit oder provisionieren Sie es mit Terraform für Hosting in der EU.
 sidebar_label: Hetzner Cloud
@@ -7,16 +7,16 @@ sidebar_label: Hetzner Cloud
 
 Hetzner Cloud bietet ein außergewöhnlich gutes Preis-Leistungs-Verhältnis und ist mit Rechenzentren in Nürnberg, Falkenstein und Helsinki eine hervorragende Wahl für Projekte, die europäische Datensouveränität erfordern.
 
-An Ihrem Projekt ist hier nichts Hetzner-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und auf einer Hetzner-Instanz. Der Wechsel zwischen ihnen ist eine Änderung der Infrastruktur, nicht der Anwendung.
+An Ihrem Projekt ist hier nichts Hetzner-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `corabase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, in Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und auf einer Hetzner-Instanz. Der Wechsel zwischen ihnen ist eine Änderung der Infrastruktur, nicht der Anwendung.
 
 Zwei Wege dorthin:
 
-- **[Ein Server, direkt aus Ihrem Projekt](#ein-server-direkt-aus-ihrem-projekt):** die `docker-compose.yml`, die `rebase init` erstellt hat, auf einem manuell angelegten Server. Datei-Uploads verbleiben auf der Festplatte des Servers.
+- **[Ein Server, direkt aus Ihrem Projekt](#ein-server-direkt-aus-ihrem-projekt):** die `docker-compose.yml`, die `corabase init` erstellt hat, auf einem manuell angelegten Server. Datei-Uploads verbleiben auf der Festplatte des Servers.
 - **[Terraform](#terraform):** ein Modul, das den Server, die Firewall, die IP, TLS und ein Volume provisioniert, welches den Host überdauert.
 
 ## Ein Server, direkt aus Ihrem Projekt
 
-Ein Projekt aus `rebase init` enthält bereits das Deployment: eine `docker-compose.yml`, die Postgres und die veröffentlichte Runtime mit Ihrem gemounteten Bundle ausführt, das Admin-Panel unter `/` sowie die API unter `/api` aus einem Container bereitstellt und Uploads auf einem Volume speichert. Dieser Abschnitt platziert diese Datei auf einem Server und schaltet Caddy für HTTPS davor.
+Ein Projekt aus `corabase init` enthält bereits das Deployment: eine `docker-compose.yml`, die Postgres und die veröffentlichte Runtime mit Ihrem gemounteten Bundle ausführt, das Admin-Panel unter `/` sowie die API unter `/api` aus einem Container bereitstellt und Uploads auf einem Volume speichert. Dieser Abschnitt platziert diese Datei auf einem Server und schaltet Caddy für HTTPS davor.
 
 ### 1. Server erstellen
 
@@ -42,26 +42,26 @@ mkdir -p /opt/my-app
 Aus Ihrem Projekt auf Ihrem Rechner:
 
 ```bash
-rebase build
+corabase build
 rsync -a docker-compose.yml .env dist-bundle root@<server-ip>:/opt/my-app/
 ```
 
-`rebase build` kompiliert Ihre Tabellen, Funktionen und Cronjobs zusammen mit ihren Abhängigkeiten und dem fertig gebauten Admin-Panel nach `dist-bundle/`. Es muss kein Anwendungs-Image gebaut werden: Der Server führt das veröffentlichte Runtime-Image aus, in das dieses Verzeichnis gemountet ist.
+`corabase build` kompiliert Ihre Tabellen, Funktionen und Cronjobs zusammen mit ihren Abhängigkeiten und dem fertig gebauten Admin-Panel nach `dist-bundle/`. Es muss kein Anwendungs-Image gebaut werden: Der Server führt das veröffentlichte Runtime-Image aus, in das dieses Verzeichnis gemountet ist.
 
 ### 4. Konfiguration für die Produktion anpassen
 
-Bearbeiten Sie auf dem Server die Datei `/opt/my-app/.env`. `rebase init` hat sie für Ihren Laptop ausgefüllt. Ändern Sie die folgenden Zeilen:
+Bearbeiten Sie auf dem Server die Datei `/opt/my-app/.env`. `corabase init` hat sie für Ihren Laptop ausgefüllt. Ändern Sie die folgenden Zeilen:
 
 ```env
 CORS_ORIGINS=https://app.example.com
-REBASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_EMAIL=you@example.com
 ```
 
-Behalten Sie die generierten Werte für `DATABASE_PASSWORD`, `JWT_SECRET`, `REBASE_SERVICE_KEY` und `REBASE_ADMIN_PASSWORD` bei oder ersetzen Sie sie durch neue Werte aus `openssl rand -hex 32`. Die Compose-Datei liest sie von hier ein und stoppt mit einer Meldung, falls ein Wert fehlt.
+Behalten Sie die generierten Werte für `DATABASE_PASSWORD`, `JWT_SECRET`, `CORABASE_SERVICE_KEY` und `CORABASE_ADMIN_PASSWORD` bei oder ersetzen Sie sie durch neue Werte aus `openssl rand -hex 32`. Die Compose-Datei liest sie von hier ein und stoppt mit einer Meldung, falls ein Wert fehlt.
 
 Die Datei übergibt dem `api`-Dienst nur die dort genannten Variablen, sodass der Rest der `.env` – darunter auch `NODE_ENV=development` – die Runtime nicht erreicht. Der Dienst läuft mit `NODE_ENV=production`. Eine Variable, die in der Datei nicht aufgeführt ist, gehört in den `environment:`-Block des Dienstes.
 
-`REBASE_ADMIN_EMAIL` und `REBASE_ADMIN_PASSWORD` bilden den ersten Administrator. In der Produktion wird das erste registrierte Konto nicht hochgestuft; stattdessen erstellt die Runtime dieses Administratorkonto beim ersten Start, solange die Benutzertabelle noch leer ist. Melden Sie sich damit an und ändern Sie das Passwort. Siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin).
+`CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD` bilden den ersten Administrator. In der Produktion wird das erste registrierte Konto nicht hochgestuft; stattdessen erstellt die Runtime dieses Administratorkonto beim ersten Start, solange die Benutzertabelle noch leer ist. Melden Sie sich damit an und ändern Sie das Passwort. Siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin).
 
 Binden Sie anschließend in `/opt/my-app/docker-compose.yml` beide veröffentlichten Ports an das Loopback-Interface:
 
@@ -106,7 +106,7 @@ Caddy fordert automatisch ein Let's-Encrypt-Zertifikat für die Domain an und er
 Erneut bauen, Bundle kopieren, Runtime neu starten:
 
 ```bash
-rebase build
+corabase build
 rsync -a --delete dist-bundle/ root@<server-ip>:/opt/my-app/dist-bundle/
 ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 ```
@@ -114,7 +114,7 @@ ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 Das manuelle Kopieren eines Verzeichnisses auf einen Server ist für eine einzelne Instanz völlig in Ordnung. Darüber hinaus sollten Sie Ansätze wählen, die ohne diesen Schritt auskommen:
 
 - **In ein Image packen:** `FROM rebasepro/server:0.38.1`, danach `COPY --chown=node:node dist-bundle /bundle`, und die Bereitstellung über das Ändern eines Tags durchführen.
-- **Über HTTP bereitstellen:** Setzen Sie `REBASE_BUNDLE_URL`, und die Runtime lädt das Bundle bei jedem Start herunter und entpackt es. Das unten stehende Terraform-Modul verfährt so, und das Helm-Chart nutzt denselben Mechanismus.
+- **Über HTTP bereitstellen:** Setzen Sie `CORABASE_BUNDLE_URL`, und die Runtime lädt das Bundle bei jedem Start herunter und entpackt es. Das unten stehende Terraform-Modul verfährt so, und das Helm-Chart nutzt denselben Mechanismus.
 
 ## Terraform
 
@@ -167,15 +167,15 @@ Das Terraform-Modul bietet dieselbe Wahlmöglichkeit über Variablen: einen S3-B
 
 ## Was der Boot-Vorgang mit Ihrem Schema macht
 
-Wenn `REBASE_MIGRATE_ON_BOOT` auf dem Standardwert `ensure` steht, provisioniert die Runtime beim Booten Ihre Tabellen **und deren Row-Level-Security-Richtlinien** additiv. Eine neue Tabelle ist beim nächsten Deploy sofort aktiv, ohne dass zuvor ein Schema-Schritt ausgeführt werden muss.
+Wenn `CORABASE_MIGRATE_ON_BOOT` auf dem Standardwert `ensure` steht, provisioniert die Runtime beim Booten Ihre Tabellen **und deren Row-Level-Security-Richtlinien** additiv. Eine neue Tabelle ist beim nächsten Deploy sofort aktiv, ohne dass zuvor ein Schema-Schritt ausgeführt werden muss.
 
 Was der Boot-Vorgang ganz bewusst niemals tut, sind destruktive Änderungen: Er ändert weder Spaltentypen noch löscht er Spalten oder bearbeitet bestehende Enum-Werte. Ein Container-Neustart darf niemals das Schema als Nebeneffekt verändern.
 
-Für eines wird daher weiterhin [`rebase db push`](/docs/architecture/schema-as-code) benötigt: jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Datentyp oder ein entferntes Feld. Führen Sie den Befehl aus Ihrem lokalen Repository über einen SSH-Tunnel zum Loopback-Port aus:
+Für eines wird daher weiterhin [`corabase db push`](/docs/architecture/schema-as-code) benötigt: jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Datentyp oder ein entferntes Feld. Führen Sie den Befehl aus Ihrem lokalen Repository über einen SSH-Tunnel zum Loopback-Port aus:
 
 ```bash
 ssh -N -L 5490:127.0.0.1:5490 root@<server-ip>
-pnpm exec rebase db push --dry-run \
+pnpm exec corabase db push --dry-run \
   --database-url 'postgresql://rebase_app:<DATABASE_PASSWORD>@localhost:5490/rebase?sslmode=disable'
 ```
 
@@ -185,7 +185,7 @@ Ein für das Internet offener Datenbank-Port führt dazu, dass Zeilen in einem C
 
 ## Upgrade
 
-Ändern Sie `REBASE_VERSION` in der `.env` und erstellen Sie die Runtime neu:
+Ändern Sie `CORABASE_VERSION` in der `.env` und erstellen Sie die Runtime neu:
 
 ```bash
 docker compose pull api && docker compose up -d api
@@ -196,9 +196,9 @@ Ihr Bundle bleibt dabei unberührt.
 Die Ausnahme ist die Postgres-Hauptversion (Major Version): Postgres verweigert den Start mit einem Datenverzeichnis, das von einer älteren Hauptversion geschrieben wurde. Daher erfordert dieses Upgrade immer einen Dump und Restore, niemals ein In-Place-Upgrade.
 
 ```bash
-rebase db backup --out ./backups
+corabase db backup --out ./backups
 # recreate the volume on the new major
-rebase db restore ./backups/<file>.dump
+corabase db restore ./backups/<file>.dump
 ```
 
 ## Nächste Schritte

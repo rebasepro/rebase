@@ -1,8 +1,8 @@
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { checkTablesVsSchema, checkTablesVsSdk, expectedDataType, renderReport, runDoctor } from "../src/schema/doctor";
-import { generateTypedefs } from "@rebasepro/codegen";
-import { compileTables } from "@rebasepro/common";
-import { collectionsToTableDefs, LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { generateTypedefs } from "@corabase/codegen";
+import { compileTables } from "@corabase/common";
+import { collectionsToTableDefs, LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { loadTableSchema } from "../src/schema/load-tables";
 import * as fs from "fs";
 import * as path from "path";
@@ -264,7 +264,7 @@ errors: 0 });
 
         it("does not mark a deliberately skipped phase as blocked", async () => {
             // No DATABASE_URL is a local situation somebody may be content
-            // with. Failing the command over it would make `rebase doctor`
+            // with. Failing the command over it would make `corabase doctor`
             // useless anywhere the database is not to hand.
             const dir = fs.mkdtempSync(path.join(tmpdir(), "doctor-no-url-"));
             const schemaPath = path.join(dir, "schema.generated.ts");
@@ -353,7 +353,7 @@ errors: 0 }
         });
     });
 
-    // `rebase schema generate` and `rebase generate-sdk` write their files from
+    // `corabase schema generate` and `corabase generate-sdk` write their files from
     // collections sorted by slug. The doctor regenerates in memory from whatever
     // order `readdirSync` returned, so on any project whose filename order
     // differs from its slug order both staleness checks fired on a file that was
@@ -378,7 +378,7 @@ errors: 0 }
         it("does not report the generated schema as stale on a filename/slug inversion", async () => {
             const dir = fs.mkdtempSync(path.join(tmpdir(), "doctor-order-schema-"));
             const schemaPath = path.join(dir, "schema.generated.ts");
-            // Written the way `rebase schema generate` writes it: sorted by slug.
+            // Written the way `corabase schema generate` writes it: sorted by slug.
             fs.writeFileSync(schemaPath, await generateSchema(compileSet([articles, authors])), "utf-8");
 
             try {

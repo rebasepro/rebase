@@ -4,16 +4,16 @@
  * view's module registry and the server's compiler both read.
  *
  * - Every module the example imports is served, and every name it imports
- *   from `@rebasepro/cms` or `@rebasepro/app` is one of theirs.
+ *   from `@corabase/cms` or `@corabase/app` is one of theirs.
  * - Every hook the guide names is a served one.
- * - Every name served from `@rebasepro/cms` and `@rebasepro/app` is in the
+ * - Every name served from `@corabase/cms` and `@corabase/app` is in the
  *   guide, so an export added to the view is taught too.
  *
  * The UI kit is served whole; that the guide's kit names exist is checked
- * against the kit itself, in `@rebasepro/mcp-apps`' suite.
+ * against the kit itself, in `@corabase/mcp-apps`' suite.
  */
 import { describe, expect, it } from "@jest/globals";
-import { MCP_APP_MODULES, type McpAppModule } from "@rebasepro/types";
+import { MCP_APP_MODULES, type McpAppModule } from "@corabase/types";
 import { MCP_TOOLS, SHOW_APP_CODE_GUIDE, SHOW_APP_ESSENTIALS, showAppArtifactGuide } from "../src/mcp/mcp-tools";
 
 const GUIDE = SHOW_APP_CODE_GUIDE;
@@ -42,7 +42,7 @@ function servedNames(module: McpAppModule): readonly string[] {
 describe("show_app's guide", () => {
     it("imports, in its example, only modules and names the view serves", () => {
         const imports = exampleImports();
-        expect([...imports.keys()].sort()).toEqual(["@rebasepro/app", "@rebasepro/cms", "@rebasepro/ui", "react"]);
+        expect([...imports.keys()].sort()).toEqual(["@corabase/app", "@corabase/cms", "@corabase/ui", "react"]);
         for (const [module, names] of imports) {
             expect(isServedModule(module)).toBe(true);
             if (!isServedModule(module) || MCP_APP_MODULES[module] === "*") continue;
@@ -51,15 +51,15 @@ describe("show_app's guide", () => {
     });
 
     it("names only hooks the view serves", () => {
-        const served = new Set([...servedNames("@rebasepro/app"), ...servedNames("@rebasepro/cms")]);
+        const served = new Set([...servedNames("@corabase/app"), ...servedNames("@corabase/cms")]);
         // React's own hooks are React's.
         const hooks = [...new Set([...GUIDE.matchAll(/\b(use[A-Z]\w*)\(/g)].map(match => match[1]))]
             .filter(hook => !["useState", "useEffect", "useMemo", "useCallback", "useRef", "useReducer"].includes(hook));
         expect(hooks.filter(hook => !served.has(hook))).toEqual([]);
     });
 
-    it("teaches every name the view serves from @rebasepro/cms and @rebasepro/app", () => {
-        for (const module of ["@rebasepro/cms", "@rebasepro/app"] as const) {
+    it("teaches every name the view serves from @corabase/cms and @corabase/app", () => {
+        for (const module of ["@corabase/cms", "@corabase/app"] as const) {
             expect(servedNames(module).filter(name => !new RegExp(`\\b${name}\\b`).test(GUIDE))).toEqual([]);
         }
     });
@@ -77,7 +77,7 @@ describe("show_app's guide", () => {
         for (const module of Object.keys(MCP_APP_MODULES).filter(name => name !== "react/jsx-runtime")) {
             expect(GUIDE).toContain(`"${module}"`);
         }
-        expect(GUIDE).not.toMatch(/@rebasepro\/(mcp-apps|plugin-insights)/);
+        expect(GUIDE).not.toMatch(/@corabase\/(mcp-apps|plugin-insights)/);
     });
 });
 
@@ -91,7 +91,7 @@ describe("show_app's description", () => {
     });
 
     it("names, from the packages served in part, only what they serve, and only what the guide teaches", () => {
-        const served = new Set([...servedNames("@rebasepro/app"), ...servedNames("@rebasepro/cms")]);
+        const served = new Set([...servedNames("@corabase/app"), ...servedNames("@corabase/cms")]);
         const taught = (name: string) => new RegExp(`\\b${name}\\b`).test(GUIDE);
         const named = [...new Set([...SHOW_APP_ESSENTIALS.matchAll(/\b([A-Z][A-Za-z]+|use[A-Z]\w*)\b/g)].map(match => match[1]))]
             .filter(name => /^use[A-Z]/.test(name) || /^(Collection|Record|Form|Field|Split|Kpi|Chart|Bar|TimeSeries|Card|Button|Tabs)/.test(name));
@@ -106,7 +106,7 @@ describe("show_app's artifact guide", () => {
 
     it("loads the kit from where the server says it is, in the page the kit reads", () => {
         expect(guide).toContain('<script type="module" src="https://cdn.example/kit.js"></script>');
-        // The ids `readPageApp` in @rebasepro/mcp-apps' artifact entry reads.
+        // The ids `readPageApp` in @corabase/mcp-apps' artifact entry reads.
         for (const id of ['id="rebase-app"', 'id="rebase-app-code"', 'id="root"']) expect(guide).toContain(id);
     });
 

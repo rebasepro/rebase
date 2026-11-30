@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import type { StorageSourceDefinition } from "@rebasepro/types";
+import type { StorageSourceDefinition } from "@corabase/types";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -89,7 +89,7 @@ describe("files a named local bucket left behind", () => {
             path.join(scratch, "bundle", "uploads")
         )).not.toContain("now keeps its files");
 
-        // `rebase dev` runs in the project root, where `./uploads` is the
+        // `corabase dev` runs in the project root, where `./uploads` is the
         // default base path spelled relatively: nothing moved.
         fs.writeFileSync(path.join(scratch, "bundle", "uploads__media", "cover.png"), "png");
         const cwd = process.cwd();

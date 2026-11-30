@@ -11,7 +11,7 @@
  * @module
  */
 
-import { DEFAULT_STORAGE_SOURCE_KEY, isBuiltInScope, type ScopeSummary } from "@rebasepro/types";
+import { DEFAULT_STORAGE_SOURCE_KEY, isBuiltInScope, type ScopeSummary } from "@corabase/types";
 
 import type { HeldScope, KeyErrorCode, ScopePlane } from "./scopes";
 

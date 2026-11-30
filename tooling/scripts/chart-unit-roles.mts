@@ -6,7 +6,7 @@
  * `check-chart.mjs` renders the chart and asserts on the manifests, which is
  * everything a renderer can see. It could not see that the migration Job it had
  * rendered since the chart existed was a process the runtime refused to start:
- * `REBASE_ROLE=worker` beside `REBASE_MIGRATE_ON_BOOT=ensure` is a refusal in
+ * `CORABASE_ROLE=worker` beside `CORABASE_MIGRATE_ON_BOOT=ensure` is a refusal in
  * `resolveRole`, so every install stopped at its pre-install hook, and the
  * manifest was correct by every rule written down in the chart. The rules that
  * mattered were in the runtime.
@@ -14,13 +14,13 @@
  * So the chart check hands each unit's env to this, and this answers with the
  * runtime's own code: the boot environment's schema, `resolveRole`,
  * `resolveProvisionOnly`. Nothing here restates a rule; what it adds is the one
- * line boot.ts applies on top of the role (`REBASE_PROVISION`, then
- * `REBASE_MIGRATE_ON_BOOT=none`), to say whether the collection schema is this
+ * line boot.ts applies on top of the role (`CORABASE_PROVISION`, then
+ * `CORABASE_MIGRATE_ON_BOOT=none`), to say whether the collection schema is this
  * unit's to create.
  *
  * Input on stdin, output on stdout, both JSON:
  *
- *     [{ "unit": "rebase-rebase-migrate", "env": { "REBASE_ROLE": "all", … } }]
+ *     [{ "unit": "rebase-rebase-migrate", "env": { "CORABASE_ROLE": "all", … } }]
  *     [{ "unit": "rebase-rebase-migrate", "role": "all", "provisionOnly": true, "provisionsCollections": true }]
  *
  *     TSX_TSCONFIG_PATH=tsconfig.typecheck.json node --import tsx tooling/scripts/chart-unit-roles.mts < units.json
@@ -47,15 +47,15 @@ function verdict({ unit, env }: UnitInput): UnitVerdict {
     }
     try {
         const role = resolveRole(parsed.data);
-        const migrate = parsed.data.REBASE_MIGRATE_ON_BOOT || "ensure";
+        const migrate = parsed.data.CORABASE_MIGRATE_ON_BOOT || "ensure";
         return {
             unit,
             role: role.role,
             provisionOnly: resolveProvisionOnly(env),
             // As bootFromBundle decides it: nothing at all under
-            // REBASE_PROVISION=false, the collection schema only for a role that
-            // owns it, and not when REBASE_MIGRATE_ON_BOOT=none turns it off.
-            provisionsCollections: parsed.data.REBASE_PROVISION && role.provisionSchema && migrate !== "none"
+            // CORABASE_PROVISION=false, the collection schema only for a role that
+            // owns it, and not when CORABASE_MIGRATE_ON_BOOT=none turns it off.
+            provisionsCollections: parsed.data.CORABASE_PROVISION && role.provisionSchema && migrate !== "none"
         };
     } catch (err) {
         if (err instanceof RoleConfigurationError) {

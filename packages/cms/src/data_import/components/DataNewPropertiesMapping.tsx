@@ -1,6 +1,6 @@
 
 import { getPropertyInPath } from "../../util";
-import { Properties, Property } from "@rebasepro/cms-types";
+import { Properties, Property } from "@corabase/cms-types";
 import {
     BooleanSwitchWithLabel,
     ChevronRightIcon,
@@ -15,9 +15,9 @@ import {
     TableRow,
     TextField,
     Typography
-} from "@rebasepro/ui";
-import { getIn, setIn } from "@rebasepro/forms";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { getIn, setIn } from "@corabase/forms";
+import { useTranslation } from "@corabase/app";
 import { ImportConfig } from "../types";
 
 export interface DataPropertyMappingProps {

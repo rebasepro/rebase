@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { gpxFileTags } from "../../../backend/schema/gpx_file_tags";
 
 export const gpxFileTagsCms = customizeTable<typeof gpxFileTags>("gpx_file_tags", {

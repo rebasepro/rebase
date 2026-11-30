@@ -1,5 +1,5 @@
 ---
-sourceHash: 98493666577f1e06
+sourceHash: 59a1cf1812cff3e2
 title: Windows
 sidebar_label: Windows
 description: "Instala y ejecuta un proyecto Corabase en Windows: qué funciona de forma nativa, la única herramienta (Atlas) que necesita su propio binario de Windows para db push, db generate y db migrate, y cuándo usar WSL2 en su lugar."
@@ -10,8 +10,8 @@ Un proyecto de Corabase se instala y ejecuta en Windows. Una herramienta requier
 npm, `@ariga/atlas`, solo incluye compilaciones para Linux y macOS, por lo que en Windows
 debes instalar el binario propio de Atlas para Windows en su lugar.
 
-Solo tres comandos utilizan Atlas: [`rebase db push`, `rebase db generate` y
-`rebase db migrate`](/docs/cli/database/#commands). Ejecutar la aplicación no lo necesita. `rebase dev` crea las
+Solo tres comandos utilizan Atlas: [`corabase db push`, `corabase db generate` y
+`corabase db migrate`](/docs/cli/database/#commands). Ejecutar la aplicación no lo necesita. `corabase dev` crea las
 tablas y columnas faltantes al iniciar sin él, por lo que puedes comenzar a construir antes de
 instalarlo.
 
@@ -26,7 +26,7 @@ exactamente con un servidor Linux, usa [WSL2](#alternativa-wsl2) en su lugar.
 ## 2. Crear el proyecto
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 ```
 
 La instalación muestra un `preinstall` fallido para `@ariga/atlas`, con
@@ -72,12 +72,12 @@ por lo que una vez que `atlas.exe` está en el `PATH`, los tres comandos lo enco
 pnpm run db:push
 ```
 
-[`rebase doctor`](/docs/cli/#rebase-doctor) también lo comprueba. Hasta que `atlas.exe` esté en el `PATH`, mostrará
+[`corabase doctor`](/docs/cli/#corabase-doctor) también lo comprueba. Hasta que `atlas.exe` esté en el `PATH`, mostrará
 una advertencia y enlazará a esta página.
 
 ## Un proyecto creado con anterioridad
 
-Un proyecto generado con una versión anterior de `@rebasepro/cli` declara `@ariga/atlas` en
+Un proyecto generado con una versión anterior de `@corabase/cli` declara `@ariga/atlas` en
 `dependencies`, y su instalación falla en Windows con
 `ELIFECYCLE Command failed with exit code 1`. Muévelo a `optionalDependencies`
 en `backend/package.json`:

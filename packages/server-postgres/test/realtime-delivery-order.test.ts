@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { RealtimeService } from "../src/services/realtimeService";
 import { FixtureTableRegistry } from "./helpers/tables";

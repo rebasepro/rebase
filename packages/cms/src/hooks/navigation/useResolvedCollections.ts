@@ -1,10 +1,10 @@
 
-import type { RebasePlugin, AdminCollection } from "@rebasepro/cms-types";
+import type { RebasePlugin, AdminCollection } from "@corabase/cms-types";
 import { useRef, useMemo } from "react";
 
-import { RebaseSdkData, User } from "@rebasepro/types";
-import { AuthController, CollectionRegistryController, CollectionRegistry } from "@rebasepro/cms-types";
-import type { CollectionConfigsBuilder } from "@rebasepro/cms-types";
+import { RebaseSdkData, User } from "@corabase/types";
+import { AuthController, CollectionRegistryController, CollectionRegistry } from "@corabase/cms-types";
+import type { CollectionConfigsBuilder } from "@corabase/cms-types";
 
 import { resolveCollections } from "./useNavigationResolution";
 import { areCollectionListsEqual } from "./utils";

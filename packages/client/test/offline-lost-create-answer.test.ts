@@ -11,7 +11,7 @@
  * `replayBatchSize` run had the same hole for every member.
  */
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { OfflineManager } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";
 import { restoreNavigator, setNavigatorOnLine } from "./support/offline-fake-server";

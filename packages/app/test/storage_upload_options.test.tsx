@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
-import type { StorageSource, UploadFileProps } from "@rebasepro/types";
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { StorageSource, UploadFileProps } from "@corabase/types";
+import type { StringProperty } from "@corabase/cms-types";
 import { useStorageUploadController } from "../src/util/useStorageUploadController";
 
 /**

@@ -3,8 +3,8 @@
  */
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { useBuildNavigationStateController } from "../../src/hooks/navigation/useBuildNavigationStateController";
-import { RebaseSdkData } from "@rebasepro/types";
-import { AuthController, UrlController, CollectionRegistryController, CollectionRegistry, CollectionConfig, type AdminCollection } from "@rebasepro/cms-types";
+import { RebaseSdkData } from "@corabase/types";
+import { AuthController, UrlController, CollectionRegistryController, CollectionRegistry, CollectionConfig, type AdminCollection } from "@corabase/cms-types";
 import { jest } from "@jest/globals";
 import { fakeAuthController, fakeCollectionRegistry, fakeSdkData, fakeUrlController, fakeUser } from "../helpers/fakes";
 

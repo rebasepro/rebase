@@ -18,7 +18,7 @@
  */
 
 import fc from "fast-check";
-import type { SecurityOperation, SecurityRule } from "@rebasepro/types";
+import type { SecurityOperation, SecurityRule } from "@corabase/types";
 import {
     getPolicyNameHash,
     getPolicyNamesForRule,

@@ -19,12 +19,12 @@ export type MigrationPostProcessOutcome =
  *
  * Atlas's own file creates the tables and nothing else: no `ENABLE ROW LEVEL
  * SECURITY`, no policy. Those arrive in the append. A failure here used to be a
- * yellow warning followed by "You can now run rebase db migrate", and when it
+ * yellow warning followed by "You can now run corabase db migrate", and when it
  * struck before the file was rewritten the checksum still matched — so the
  * migration applied cleanly and created every new table with RLS off while
  * the schema's default privileges handed `rebase_user` full DML on it. On a
  * deployment that runs migrations and never provisions at boot
- * (`REBASE_MIGRATE_ON_BOOT=none`), nothing closed it again.
+ * (`CORABASE_MIGRATE_ON_BOOT=none`), nothing closed it again.
  *
  * Deleting the file is safe because it is the one this run created: running
  * `db generate` again, once the cause is fixed, writes the same diff.

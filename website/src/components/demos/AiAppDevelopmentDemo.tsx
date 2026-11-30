@@ -124,7 +124,7 @@ export default function AiAppDevelopmentDemo() {
               
               {activeMode === "recipes" ? (
                 <div className="flex items-center gap-2 font-mono text-[10px] text-slate-500 bg-[#09090b] island-dark px-3 py-1 rounded border border-hairline">
-                  <span className="text-primary font-semibold">$</span> rebase skills install --agent claude
+                  <span className="text-primary font-semibold">$</span> corabase skills install --agent claude
                 </div>
               ) : (
                 <span className="text-[10px] font-mono text-slate-500">Corabase Studio · Webhook Designer</span>
@@ -164,7 +164,7 @@ export default function AiAppDevelopmentDemo() {
                     <div className="space-y-1">
                       <div><span className="text-slate-500">{"// backend/schema/feedbacks.ts"}</span></div>
                       <div>
-                        <span className="text-sky-400">import</span> {"{"} defineTable, col {"}"} <span className="text-sky-400">from</span> <span className="text-emerald-400">"@rebasepro/server/schema"</span>;
+                        <span className="text-sky-400">import</span> {"{"} defineTable, col {"}"} <span className="text-sky-400">from</span> <span className="text-emerald-400">"@corabase/server/schema"</span>;
                       </div>
                       <div>
                         <span className="text-sky-400">import</span> OpenAI <span className="text-sky-400">from</span> <span className="text-emerald-400">"openai"</span>;

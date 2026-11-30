@@ -1,4 +1,4 @@
-import type { AnyTableDef, BuiltInTableSpec, CompiledTable, DefaultRls, TableDescriptor } from "@rebasepro/types";
+import type { AnyTableDef, BuiltInTableSpec, CompiledTable, DefaultRls, TableDescriptor } from "@corabase/types";
 import { compileSchemaDefs } from "./load-schema";
 
 /**
@@ -105,6 +105,6 @@ export function builtInUsersTable(table: CompiledTable): BuiltInTable {
         table,
         noun: "Users",
         remedy: "Sign-in still works. To manage users as a collection, declare the auth table yourself with a slug of " +
-            "your choice: `rebase schema introspect --users` writes backend/schema/users.ts, then set its `slug`."
+            "your choice: `corabase schema introspect --users` writes backend/schema/users.ts, then set its `slug`."
     };
 }

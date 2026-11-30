@@ -1,6 +1,6 @@
-import type { TableHooks } from "@rebasepro/types";
-import { col, computeSchemaVersion, defineTable, rel } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import type { TableHooks } from "@corabase/types";
+import { col, computeSchemaVersion, defineTable, rel } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 describe("schema version — computed from the compiled tables", () => {
     const authors = defineTable("authors", {

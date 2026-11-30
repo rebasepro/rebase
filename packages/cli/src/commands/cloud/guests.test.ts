@@ -1,5 +1,5 @@
 /**
- * `rebase cloud guests`: what the command sends and prints. Pinned: the service
+ * `corabase cloud guests`: what the command sends and prints. Pinned: the service
  * key goes to the project's own address and nowhere else, and is never printed;
  * `prune` deletes nothing without `--yes`; a bad line is refused before the key
  * is read; an older runtime is told so. Which rows can go is the app's decision,
@@ -38,7 +38,7 @@ function argv(...words: string[]): string[] {
     return ["/usr/bin/node", "/x/y/rebase.js", "cloud", "guests", ...words];
 }
 
-const invoke = vi.fn(async () => ({ key: "REBASE_SERVICE_KEY", value: SERVICE_KEY }));
+const invoke = vi.fn(async () => ({ key: "CORABASE_SERVICE_KEY", value: SERVICE_KEY }));
 
 interface Call { method: string; url: URL; authorization: string | null }
 let calls: Call[];
@@ -110,10 +110,10 @@ describe("parseAge", () => {
     });
 });
 
-describe("rebase cloud guests", () => {
+describe("corabase cloud guests", () => {
     it("lists through the console's Studio proxy, never holding the app's service key", async () => {
         // The control plane attaches the key on its own side; this used to
-        // reveal REBASE_SERVICE_KEY into the CLI's memory.
+        // reveal CORABASE_SERVICE_KEY into the CLI's memory.
         const { out, exited } = await run();
 
         expect(exited).toBe(false);
@@ -177,7 +177,7 @@ describe("rebase cloud guests", () => {
     });
 });
 
-describe("rebase cloud guests delete", () => {
+describe("corabase cloud guests delete", () => {
     it("asks first, and reads no key where it cannot ask", async () => {
         const { out, exited } = await run("delete", GUEST.uid);
 
@@ -205,7 +205,7 @@ describe("rebase cloud guests delete", () => {
     });
 });
 
-describe("rebase cloud guests prune", () => {
+describe("corabase cloud guests prune", () => {
     it("is a dry run without --yes: it counts, and deletes nothing", async () => {
         answer = () => json({ guests: [GUEST], total: 12, limit: 1, offset: 0 });
 

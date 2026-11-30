@@ -1,5 +1,5 @@
 /**
- * `rebase doctor` names a junction table no collection declares.
+ * `corabase doctor` names a junction table no collection declares.
  *
  * Renaming a many-to-many, or removing one, leaves its junction behind: push
  * and boot only create, so the old table stays with every link row in it and
@@ -10,7 +10,7 @@
  * `pg.Pool` the doctor opens.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTables } from "../src/schema/ensure-tables";
 import { checkTablesVsDatabase } from "../src/schema/doctor";
 import { compileSet } from "./helpers/plan-tables";

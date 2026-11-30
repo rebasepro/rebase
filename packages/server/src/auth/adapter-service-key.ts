@@ -20,7 +20,7 @@
  * `this` as the instance; a method of one that reads `this.serviceKey` sees the
  * value the caller configured on it.
  */
-import type { AuthAdapter } from "@rebasepro/types";
+import type { AuthAdapter } from "@corabase/types";
 
 export function withBackendServiceKey(adapter: AuthAdapter, serviceKey: string): AuthAdapter {
     let key = serviceKey;

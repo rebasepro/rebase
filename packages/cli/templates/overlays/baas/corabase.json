@@ -1,6 +1,6 @@
 {
-    "$schema": "https://corabase.dev/schemas/rebase.json",
-    "rebase": "^1",
+    "$schema": "https://corabase.dev/schemas/corabase.json",
+    "corabase": "^1",
     "apps": {
         "backend": {
             "type": "backend",

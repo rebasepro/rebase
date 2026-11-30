@@ -1,4 +1,4 @@
-import type { AdminCollection, PostgresProperties, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, PostgresProperties, Property } from "@corabase/cms-types";
 import {
     isIdPropertyEditable,
     pairCompactFields,

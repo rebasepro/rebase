@@ -1,4 +1,4 @@
-import { isPrototypePollutingKey } from "@rebasepro/utils";
+import { isPrototypePollutingKey } from "@corabase/utils";
 
 /**
  * The header row of a spreadsheet, as a column index → name map.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 137350d3f13ed7f5
+sourceHash: 69138d0bd579d4ac
 title: Tâches d'arrière-plan
 sidebar_label: Tâches d'arrière-plan
 description: "Exécuter du travail après la réponse d'une fonction personnalisée : waitUntil, ce que l'hôte en fait à l'arrêt, et ce qui est perdu sans lui."
@@ -8,7 +8,7 @@ description: "Exécuter du travail après la réponse d'une fonction personnalis
 Le travail qui doit survivre à la réponse s'effectue dans `waitUntil` :
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -34,7 +34,7 @@ Un rejet est consigné dans les logs plutôt que d'être laissé au gestionnaire
 Le code qui s'exécute en dehors de toute requête n'a pas de `c` à transmettre : un initialiseur au niveau du module, un helper partagé entre routes et crons, ou du travail qu'une exécution de cron démarre sans l'attendre. Passez uniquement le travail à `waitUntil` :
 
 ```typescript no-verify
-import { waitUntil } from "@rebasepro/server/functions";
+import { waitUntil } from "@corabase/server/functions";
 
 let ready: Promise<void> | undefined;
 

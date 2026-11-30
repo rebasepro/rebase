@@ -1,7 +1,7 @@
 import React, { memo } from "react";
 import { BaseEdge, getSmoothStepPath, EdgeLabelRenderer } from "@xyflow/react";
 import type { EdgeProps } from "@xyflow/react";
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 import type { RelationEdgeData } from "./schema-visualizer.utils";
 
 /**

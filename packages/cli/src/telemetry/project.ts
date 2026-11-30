@@ -1,14 +1,14 @@
 import fs from "fs";
 import path from "path";
 
-import { findProjectRoot, MANIFEST_FILENAME } from "../utils/project";
+import { findProjectRoot, manifestFileIn } from "../utils/project";
 
 /**
  * A repository's own policy on usage sharing.
  *
  * ## Why this is deliberately one-directional
  *
- * `rebase.json` is committed, so whatever it says applies to everyone who
+ * `corabase.json` is committed, so whatever it says applies to everyone who
  * clones the repository — including people who have never seen our prompt. That
  * makes it the right place for exactly one of the two answers:
  *
@@ -42,8 +42,8 @@ export function readProjectPolicy(startDir: string = process.cwd()): ProjectTele
         const root = findProjectRoot(startDir);
         if (!root) return "unset";
 
-        const file = path.join(root, MANIFEST_FILENAME);
-        if (!fs.existsSync(file)) return "unset";
+        const file = manifestFileIn(root);
+        if (!file) return "unset";
 
         // A regex rather than JSON.parse: a manifest with a trailing comma or a
         // half-finished edit still parses badly but reads clearly, and "your

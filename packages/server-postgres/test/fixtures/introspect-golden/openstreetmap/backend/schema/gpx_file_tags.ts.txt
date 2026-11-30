@@ -1,8 +1,8 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { gpxFiles } from "./gpx_files";
 
 // Introspected as an owned-child: belongs to gpx_files (its only NOT NULL foreign key) and nothing else references it.
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "tag" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const gpxFileTags = defineTable("gpx_file_tags", {
     columns: {

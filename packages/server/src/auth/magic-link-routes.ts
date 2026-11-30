@@ -19,7 +19,7 @@ import { z } from "zod";
 import { logger } from "../utils/logger";
 import { redactRefreshToken } from "./cookie-utils";
 import { apiKeysOf, confirmAddressOwnership } from "./address-ownership";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 
 /**
  * Magic link token expiry (15 minutes from now)

@@ -7,8 +7,8 @@
  * from it once, at mount, so a new one used to change nothing.
  */
 import { act, renderHook } from "@testing-library/react";
-import type { FilterValues } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { FilterValues } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 const mockLocation = { pathname: "/my-page", search: "", hash: "", state: null, key: "k" };
 jest.mock("react-router", () => ({ useLocation: () => mockLocation }));

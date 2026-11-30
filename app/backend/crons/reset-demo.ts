@@ -1,4 +1,4 @@
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 /**
  * Periodically wipes and reseeds every demo collection so the public
@@ -23,7 +23,7 @@ export default defineCron({
     async handler({ log }) {
         // Imported here, not at module scope. A cron file is read twice: once
         // by the scheduler, which has the deployment's environment, and once by
-        // `rebase resources`, which is a build step and has none. The seeder
+        // `corabase resources`, which is a build step and has none. The seeder
         // reaches `env.ts`, which validates `DATABASE_URL` at import — so a
         // top-level import made the graph underivable on any machine without a
         // `.env`, CI included. It also kept the whole seeder and its Postgres

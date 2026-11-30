@@ -1,5 +1,5 @@
 ---
-sourceHash: 362b02517a300411
+sourceHash: 5b70161d5798c4d7
 title: Cron entre instâncias
 sidebar_label: Cron entre instâncias
 description: "Como os cron jobs se comportam com mais de um processo de servidor: uma execução por slot, um slot perdido por reinicialização, uma pausa que todas as réplicas respeitam e execuções que nunca se sobrepõem."
@@ -17,7 +17,7 @@ As tabelas estão listadas sob o
 [Database Persistence Schema](/docs/backend/cron-jobs/#database-persistence-schema).
 Com `cronPersistence: false`, nada coordena os processos:
 cada um deles executa todos os jobs; portanto, ative o agendador em apenas um deles
-(`REBASE_CRON_SCHEDULER`).
+(`CORABASE_CRON_SCHEDULER`).
 
 ## Recuperando Slots Perdidos
 
@@ -63,7 +63,7 @@ o worker, quando a requisição foi atendida por um processo `api` que não exec
 Ela também sobrevive a reinicializações e novos deploys: um job pausado no Studio permanece pausado.
 
 `$TOKEN` é um token de acesso de administrador e `$API_URL` é o endereço exibido
-pelo `rebase dev` — consulte a [REST API](/docs/backend/cron-jobs-api/).
+pelo `corabase dev` — consulte a [REST API](/docs/backend/cron-jobs-api/).
 
 ```bash
 # Pause, for every process, until someone resumes it

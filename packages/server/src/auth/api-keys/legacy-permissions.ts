@@ -20,7 +20,7 @@
  * @module
  */
 
-import type { AdminScope } from "@rebasepro/types";
+import type { AdminScope } from "@corabase/types";
 
 /** One stored permission entry, as the old column held it. */
 export interface StoredPermission {

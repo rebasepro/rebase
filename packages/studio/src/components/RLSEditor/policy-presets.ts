@@ -6,8 +6,8 @@
  * with the *server*, not with the UI — and the ways they can silently disagree
  * are the reason this file has tests.
  */
-import { policy as policyExpr } from "@rebasepro/types";
-import { compilePolicyExpression, REBASE_USER_ROLE } from "@rebasepro/common";
+import { policy as policyExpr } from "@corabase/types";
+import { compilePolicyExpression, CORABASE_USER_ROLE } from "@corabase/common";
 
 export type PolicyCommand = "ALL" | "SELECT" | "INSERT" | "UPDATE" | "DELETE";
 
@@ -27,7 +27,7 @@ export const COMMAND_OPTIONS: PolicyCommand[] = ["ALL", "SELECT", "INSERT", "UPD
  * `admin` was the more dangerous entry, because it is a plausible *application*
  * role. Had one existed as a database role too, the policy would have been
  * created successfully and then matched nothing at all: requests run as
- * {@link REBASE_USER_ROLE} after a `SET LOCAL ROLE`, and a `TO` list naming a
+ * {@link CORABASE_USER_ROLE} after a `SET LOCAL ROLE`, and a `TO` list naming a
  * role the request never assumes filters every row without erroring.
  *
  * So: `public` (what the framework's own generator emits) and the role requests
@@ -35,7 +35,7 @@ export const COMMAND_OPTIONS: PolicyCommand[] = ["ALL", "SELECT", "INSERT", "UPD
  * are conditions over `rebase.uid()` and `rebase.roles()`, which is what the
  * presets below now compile to.
  */
-export const FALLBACK_ROLE_OPTIONS = ["public", REBASE_USER_ROLE];
+export const FALLBACK_ROLE_OPTIONS = ["public", CORABASE_USER_ROLE];
 
 /**
  * The `TO` list the editor offers, given what the database reported and what

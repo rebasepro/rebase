@@ -1,5 +1,5 @@
 /**
- * One `rebase build` builds each static app once.
+ * One `corabase build` builds each static app once.
  *
  * A static app has two consumers in one build: the backend bundle folds it in
  * (so one runtime serves the site and the API), and the app's own static
@@ -61,8 +61,8 @@ const COUNTING_BUILD = "node -e \"const fs=require('fs');fs.appendFileSync('buil
     "fs.mkdirSync('admin-dist',{recursive:true});fs.writeFileSync('admin-dist/index.html','<html></html>')\"";
 
 function scaffoldShape(): void {
-    fs.writeFileSync(path.join(projectRoot, "rebase.json"), JSON.stringify({
-        rebase: "^1",
+    fs.writeFileSync(path.join(projectRoot, "corabase.json"), JSON.stringify({
+        corabase: "^1",
         apps: {
             backend: { type: "backend", runtime: "managed" },
             admin: { type: "static", root: "frontend", path: "/", build: COUNTING_BUILD, output: "admin-dist" }
@@ -73,10 +73,10 @@ function scaffoldShape(): void {
 
 const runs = () => fs.readFileSync(path.join(projectRoot, "builds.log"), "utf8").split("\n").filter(Boolean).length;
 
-describe("rebase build", () => {
+describe("corabase build", () => {
     it("runs a static app's build once, and both consumers get its output", async () => {
         scaffoldShape();
-        await buildCommand(["node", "rebase", "build"]);
+        await buildCommand(["node", "corabase", "build"]);
 
         expect(runs()).toBe(1);
         // Folded into the backend bundle…
@@ -87,7 +87,7 @@ describe("rebase build", () => {
 
     it("still builds the app when only the static bundle is asked for", async () => {
         scaffoldShape();
-        await buildCommand(["node", "rebase", "build", "admin"]);
+        await buildCommand(["node", "corabase", "build", "admin"]);
         expect(runs()).toBe(1);
     });
 });

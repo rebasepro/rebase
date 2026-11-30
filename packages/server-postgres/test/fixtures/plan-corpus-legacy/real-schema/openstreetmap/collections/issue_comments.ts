@@ -4,7 +4,7 @@ import type { AnyCollectionConfig } from "../../../legacy-model";
 import issuesCollection from "./issues";
 import usersCollection from "./users";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 

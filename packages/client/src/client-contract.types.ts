@@ -14,7 +14,7 @@
  * Cloud console among them — stopped compiling. Nothing in this repo passes a
  * typed client anywhere that wants a `RebaseClient`, so nothing here noticed.
  */
-import type { RebaseClient } from "@rebasepro/types";
+import type { RebaseClient } from "@corabase/types";
 import type { CreateRebaseClientResult } from "./index";
 
 /**

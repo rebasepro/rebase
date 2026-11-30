@@ -1,5 +1,5 @@
-import { CollectionRegistry, CollectionConfig } from "@rebasepro/cms-types";
-import { createDataSourceRegistry } from "@rebasepro/common";
+import { CollectionRegistry, CollectionConfig } from "@corabase/cms-types";
+import { createDataSourceRegistry } from "@corabase/common";
 
 describe("CollectionRegistry — data source resolution stamping", () => {
 

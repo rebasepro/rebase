@@ -10,12 +10,12 @@
     "base": "v0.30.1",
     "generated": {
         "exports": {
-            "@rebasepro/client": [
+            "@corabase/client": [
                 "CollectionClient",
                 "FindResponse",
                 "SDKCollectionClient"
             ],
-            "@rebasepro/common": [
+            "@corabase/common": [
                 "AuthContext",
                 "COLLECTION_PATH_SEPARATOR",
                 "CheckOperationOptions",
@@ -137,7 +137,7 @@
                 "wrapAsEntityData",
                 "wrapAsSdkData"
             ],
-            "@rebasepro/server": [
+            "@corabase/server": [
                 "BundleConfigExports",
                 "CollectionConfigError",
                 "CollectionDefaults",
@@ -164,7 +164,7 @@
                 "unknownKeyPolicyFromEnv",
                 "versionProperty"
             ],
-            "@rebasepro/types": [
+            "@corabase/types": [
                 "ADMIN_COLLECTION_KEYS",
                 "ADMIN_PROPERTY_KEYS",
                 "AdminCollectionKey",
@@ -321,7 +321,7 @@
             ]
         },
         "members": {
-            "@rebasepro/client": {
+            "@corabase/client": {
                 "CreateRebaseClientOptions": [
                     "collections"
                 ],
@@ -330,7 +330,7 @@
                     "maxCachedRowsPerCollection"
                 ]
             },
-            "@rebasepro/common": {
+            "@corabase/common": {
                 "PolicyCompileOptions": [
                     "resolveCollection"
                 ],
@@ -341,7 +341,7 @@
                     "resolveCollection"
                 ]
             },
-            "@rebasepro/server": {
+            "@corabase/server": {
                 "BackendInstance": [
                     "collectionRegistry"
                 ],
@@ -395,7 +395,7 @@
                     "collection"
                 ]
             },
-            "@rebasepro/types": {
+            "@corabase/types": {
                 "BackendBootstrapper": [
                     "ensureCollectionPolicies",
                     "ensureCollectionSchema",
@@ -504,16 +504,16 @@
     },
     "reviewed": [
         {
-            "package": "@rebasepro/client",
+            "package": "@corabase/client",
             "name": "collection",
             "export": false,
             "reason": "The data layer's by-slug accessor, `client.data.collection(slug)` (and `rebase.data.collection(slug)` on the server), renamed `table(slug)` in 0.31. The data layer is a type alias, which the API surface records without members, so the diff cannot see it."
         },
         {
-            "package": "@rebasepro/cms-types",
+            "package": "@corabase/cms-types",
             "name": "defineCollection",
             "export": true,
-            "reason": "0.30's collection authoring helper, removed in 0.31 (moved-symbols.json: defineTable + customizeTable; defineLegacyCollection from @rebasepro/common/migrate for 0.30 fixtures). @rebasepro/cms-types is not a runtime-provided package, so the API surface does not track it and the diff cannot see the removal."
+            "reason": "0.30's collection authoring helper, removed in 0.31 (moved-symbols.json: defineTable + customizeTable; defineLegacyCollection from @corabase/common/migrate for 0.30 fixtures). @corabase/cms-types is not a runtime-provided package, so the API surface does not track it and the diff cannot see the removal."
         }
     ]
 }

@@ -6,7 +6,7 @@
  * container image executes, and what a self-hosted deployment runs directly:
  *
  *     rebase-server ./dist-bundle
- *     REBASE_BUNDLE=/bundle rebase-server
+ *     CORABASE_BUNDLE=/bundle rebase-server
  *
  * The bundle is the project; this process is the engine. Keeping them separate
  * is what allows the engine to be upgraded — a security patch, a performance
@@ -24,7 +24,7 @@ Usage:
   rebase-server [bundle-dir]
 
 Arguments:
-  bundle-dir            Path to the bundle. Defaults to $REBASE_BUNDLE, then ./dist-bundle
+  bundle-dir            Path to the bundle. Defaults to $CORABASE_BUNDLE, then ./dist-bundle
 
 Key environment variables:
   NODE_ENV              "production" for a deployment. It closes the first-admin
@@ -35,21 +35,21 @@ Key environment variables:
                         service a variable names) runs on this same machine.
                         Production refuses localhost addresses without it
   JWT_SECRET            Signing secret, >=32 chars (required in production)
-  REBASE_SERVICE_KEY    Server-to-server credential that bypasses row-level
+  CORABASE_SERVICE_KEY    Server-to-server credential that bypasses row-level
                         security. Treat it like a database superuser password
   PORT                  Port to bind (default 3001)
   CORS_ORIGINS          Comma-separated allowed origins (required in production)
-  REBASE_ADMIN_EMAIL    The first admin account, created once while the user
-  REBASE_ADMIN_PASSWORD table is empty (>=12 chars). In production the first
+  CORABASE_ADMIN_EMAIL    The first admin account, created once while the user
+  CORABASE_ADMIN_PASSWORD table is empty (>=12 chars). In production the first
                         account to register is NOT promoted, so without these
                         a fresh deployment has no way in
   DISABLE_SELF_REGISTRATION  "true" to refuse sign-ups outright
-  REBASE_METRICS        "true" to expose Prometheus metrics at /metrics
-  REBASE_MIGRATE_ON_BOOT  none | ensure (default). "ensure" creates missing
+  CORABASE_METRICS        "true" to expose Prometheus metrics at /metrics
+  CORABASE_MIGRATE_ON_BOOT  none | ensure (default). "ensure" creates missing
                         tables and columns at boot, INCLUDING your schema's,
                         additively, and applies their row-level security. It
                         never alters, drops or narrows: those go through
-                        'rebase db push' from a checkout
+                        'corabase db push' from a checkout
 
 Additional databases and buckets are configured by suffixing the variable with
 the source key, e.g. DATABASE_URL__ANALYTICS or S3_BUCKET__MEDIA.

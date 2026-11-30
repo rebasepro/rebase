@@ -1,5 +1,5 @@
 import React from "react";
-import { Autocomplete, AutocompleteItem, TextField } from "@rebasepro/ui";
+import { Autocomplete, AutocompleteItem, TextField } from "@corabase/ui";
 
 // Autocomplete is a controlled dropdown surface (`open`/`setOpen`) meant to
 // sit directly under a text input, positioned via its own

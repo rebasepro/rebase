@@ -23,49 +23,49 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "paths": {
-      "@rebasepro/app": [
+      "@corabase/app": [
         "../../packages/app/src"
       ],
-      "@rebasepro/firebase": [
+      "@corabase/firebase": [
         "../../packages/firebase/src"
       ],
-      "@rebasepro/types": [
+      "@corabase/types": [
         "../../packages/types/src"
       ],
-      "@rebasepro/ui": [
+      "@corabase/ui": [
         "../../packages/ui/src"
       ],
-      "@rebasepro/utils": [
+      "@corabase/utils": [
         "../../packages/utils/src"
       ],
 
-      "@rebasepro/plugin-ai": [
+      "@corabase/plugin-ai": [
         "../../packages/plugin-ai/src"
       ],
 
-      "@rebasepro/plugin-insights": [
+      "@corabase/plugin-insights": [
         "../../packages/plugin-insights/src"
       ],
 
-      "@rebasepro/studio": [
+      "@corabase/studio": [
         "../../packages/studio/src"
       ],
-      "@rebasepro/common": [
+      "@corabase/common": [
         "../../packages/common/src"
       ],
-      "@rebasepro/common/migrate": [
+      "@corabase/common/migrate": [
         "../../packages/common/src/migrate"
       ],
-      "@rebasepro/cms": [
+      "@corabase/cms": [
         "../../packages/cms/src"
       ],
-      "@rebasepro/client": [
+      "@corabase/client": [
         "../../packages/client/src"
       ],
-      "@rebasepro/forms": [
+      "@corabase/forms": [
         "../../packages/forms/src"
       ],
-      "@rebasepro/inference": [
+      "@corabase/inference": [
         "../../packages/inference/src"
       ]
     }

@@ -4,8 +4,8 @@ import path from "node:path";
 /**
  * `WhereFilterOp` is declared twice, on purpose.
  *
- * `@rebasepro/ui` is a standalone component library — it does not depend on
- * `@rebasepro/types`, and giving it one to share a string union would couple a
+ * `@corabase/ui` is a standalone component library — it does not depend on
+ * `@corabase/types`, and giving it one to share a string union would couple a
  * presentational package to the data layer for no benefit. So `VirtualTable`
  * carries its own copy.
  *
@@ -29,7 +29,7 @@ function operatorsIn(relPath: string): string[] {
     return [...decl[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 }
 
-describe("WhereFilterOp is duplicated in @rebasepro/ui and must not drift", () => {
+describe("WhereFilterOp is duplicated in @corabase/ui and must not drift", () => {
     it("declares the same operators in both packages", () => {
         const inTypes = operatorsIn(SOURCES.types);
         const inUi = operatorsIn(SOURCES.ui);

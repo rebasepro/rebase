@@ -1,7 +1,7 @@
 import { Navigate } from "react-router";
 import React, { Suspense, useLayoutEffect, useMemo } from "react";
-import { useRebaseEmbedHost, useRebaseRegistryDispatch, useTranslation, type AppView, type RebaseStudioConfig } from "@rebasepro/app";
-import { CircularProgressCenter, lazyChunk } from "@rebasepro/ui";
+import { useRebaseEmbedHost, useRebaseRegistryDispatch, useTranslation, type AppView, type RebaseStudioConfig } from "@corabase/app";
+import { CircularProgressCenter, lazyChunk } from "@corabase/ui";
 
 // Lazy-loaded studio tools — each fetched only when its route is visited.
 // This keeps Monaco, @xyflow/react, dagre, pgsql-ast-parser etc. out of the initial bundle.
@@ -33,7 +33,7 @@ const DEFAULT_HOME_PAGE = <StudioHomePage/>;
 /**
  * Studio: the developer tools, registered beside the admin.
  *
- * Not in an embedding (an MCP App view, `embed_host.ts` in `@rebasepro/app`):
+ * Not in an embedding (an MCP App view, `embed_host.ts` in `@corabase/app`):
  * there the app is shown to the person it runs as, and Studio's tools change
  * the project.
  */

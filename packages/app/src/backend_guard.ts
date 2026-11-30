@@ -59,7 +59,7 @@ import fs from "fs";
 import path from "path";
 import type { Plugin, ResolvedConfig } from "vite";
 
-/** The name the guard registers under; `rebase build` and `rebase verify` look for it. */
+/** The name the guard registers under; `corabase build` and `corabase verify` look for it. */
 export const BACKEND_GUARD_PLUGIN_NAME = "rebase-backend-guard";
 
 /** Options of {@link rebaseBackendGuard}. */
@@ -68,8 +68,8 @@ export interface RebaseBackendGuardOptions {
      * The directory no module of the frontend may resolve into, absolute or
      * relative to the Vite root. Default: `backend/` of the project the Vite
      * root belongs to — the nearest directory above it that holds a
-     * `rebase.json`, or a `package.json` beside a `backend/` directory (how
-     * the `rebase` CLI finds the project).
+     * `corabase.json`, or a `package.json` beside a `backend/` directory (how
+     * the `corabase` CLI finds the project).
      */
     backendDir?: string;
 }
@@ -77,14 +77,14 @@ export interface RebaseBackendGuardOptions {
 /**
  * The project's `backend/` directory for a Vite root, found the way the CLI
  * finds the project: walking up from `root`, the first directory that holds a
- * `rebase.json`, or a `package.json` beside a `backend/` directory. Undefined
+ * `corabase.json`, or a `package.json` beside a `backend/` directory. Undefined
  * when there is no such project, or it has no `backend/`.
  */
 export function findProjectBackendDir(root: string): string | undefined {
     let dir = path.resolve(root);
     for (;;) {
         const backend = path.join(dir, "backend");
-        const isProject = fs.existsSync(path.join(dir, "rebase.json")) ||
+        const isProject = (fs.existsSync(path.join(dir, "corabase.json")) || fs.existsSync(path.join(dir, "rebase.json"))) ||
             (fs.existsSync(path.join(dir, "package.json")) && isDirectory(backend));
         if (isProject) return isDirectory(backend) ? backend : undefined;
         const parent = path.dirname(dir);
@@ -304,13 +304,13 @@ export function htmlReferencedPaths(html: string): string[] {
  * module of the frontend's graph resolves to a file under the project's
  * `backend/` directory.
  *
- * Every Corabase frontend's `vite.config.ts` lists it; `rebase build` refuses a
- * project whose Vite config does not, and `rebase verify` reports it
+ * Every Corabase frontend's `vite.config.ts` lists it; `corabase build` refuses a
+ * project whose Vite config does not, and `corabase verify` reports it
  * (`cms-backend-guard-missing`).
  *
  * @example
  * ```ts
- * import { rebaseBackendGuard } from "@rebasepro/app/vitePlugin";
+ * import { rebaseBackendGuard } from "@corabase/app/vitePlugin";
  *
  * export default defineConfig({
  *     plugins: [react(), rebaseBackendGuard()]

@@ -1,4 +1,4 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import type { PanelCollection } from "./compose_collections";
 
 /**
@@ -11,7 +11,7 @@ import type { PanelCollection } from "./compose_collections";
  * `referenceTo` makes of a column holding another collection's ids. The
  * registry, the row codec and every view already handle a reference on a
  * Postgres collection; the type says otherwise until the view-model types move
- * to `@rebasepro/cms-types`. This is the one place that is bridged.
+ * to `@corabase/cms-types`. This is the one place that is bridged.
  */
 export function registeredCollection(collection: PanelCollection): AdminCollection {
     return collection as AdminCollection;

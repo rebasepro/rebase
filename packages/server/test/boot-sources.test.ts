@@ -1,4 +1,4 @@
-import type { DataSourceDefinition, StorageSourceDefinition } from "@rebasepro/types";
+import type { DataSourceDefinition, StorageSourceDefinition } from "@corabase/types";
 import {
     envSuffixForKey,
     resolveDataSources,
@@ -42,7 +42,7 @@ describe("resolveDataSources", () => {
         expect(resolved).toHaveLength(1);
         expect(resolved[0].key).toBe("(default)");
         expect(resolved[0].isDefault).toBe(true);
-        expect(resolved[0].driverPackage).toBe("@rebasepro/server-postgres");
+        expect(resolved[0].driverPackage).toBe("@corabase/server-postgres");
     });
 
     it("resolves a second database from a suffixed variable", () => {
@@ -69,13 +69,13 @@ describe("resolveDataSources", () => {
             { DATABASE_URL: "postgres://localhost/app", DATABASE_URL__EVENTS: "postgres://localhost/events" },
             [{ key: "(default)", engine: "postgres" }, { key: "events", engine: "postgresql" }]
         );
-        expect(resolved.map(r => r.driverPackage)).toEqual(["@rebasepro/server-postgres", "@rebasepro/server-postgres"]);
+        expect(resolved.map(r => r.driverPackage)).toEqual(["@corabase/server-postgres", "@corabase/server-postgres"]);
 
         const overridden = resolveDataSources(
             {
                 DATABASE_URL: "postgres://localhost/app",
                 DATABASE_URL__EVENTS: "postgres://localhost/events",
-                REBASE_DRIVER__EVENTS: "@acme/server-postgres-fork"
+                CORABASE_DRIVER__EVENTS: "@acme/server-postgres-fork"
             },
             [{ key: "(default)", engine: "postgres" }, { key: "events", engine: "postgres" }]
         );
@@ -84,7 +84,7 @@ describe("resolveDataSources", () => {
 
     it("refuses a MongoDB source, naming it and saying the engine was removed", () => {
         // The `database` kind still lists "mongodb" — that literal is compared
-        // by every published copy of `@rebasepro/types` and cannot change — so
+        // by every published copy of `@corabase/types` and cannot change — so
         // the declaration passes and this is where it has to stop.
         const env = { DATABASE_URL: "postgres://localhost/app", DATABASE_URL__EVENTS: "mongodb://localhost/events" };
         const definitions: DataSourceDefinition[] = [{ key: "(default)", engine: "postgres" }, { key: "events", engine: "mongodb" }];
@@ -94,13 +94,13 @@ describe("resolveDataSources", () => {
     });
 
     it("refuses any other server engine, even with a driver package named for it", () => {
-        // `REBASE_DRIVER` overrides the package, not the engine: there is one
+        // `CORABASE_DRIVER` overrides the package, not the engine: there is one
         // server engine, and a custom one does not get in through the env.
         expect(() => resolveDataSources(
             {
                 DATABASE_URL: "postgres://localhost/app",
                 DATABASE_URL__EVENTS: "x://y",
-                REBASE_DRIVER__EVENTS: "@acme/driver"
+                CORABASE_DRIVER__EVENTS: "@acme/driver"
             },
             [{ key: "(default)", engine: "postgres" }, { key: "events", engine: "custom" }]
         )).toThrow(/Data source "events" declares engine "custom", but Postgres is the only server engine/);
@@ -326,7 +326,7 @@ describe("resolveStorageSources", () => {
 
 describe("a key whose uppercase is not letter-for-letter", () => {
     /**
-     * The CLI (`rebase dev`) and the control plane name a database's variable
+     * The CLI (`corabase dev`) and the control plane name a database's variable
      * with `resourceEnvSuffix` — uppercase, then drop what is not A–Z or 0–9 —
      * so `straße` is written as `DATABASE_URL__STRASSE`. The runtime read it
      * with `storageEnvSuffix`, which drops first and uppercases after, and asked

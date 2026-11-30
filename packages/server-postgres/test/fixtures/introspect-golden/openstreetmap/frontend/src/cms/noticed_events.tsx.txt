@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { noticedEvents } from "../../../backend/schema/noticed_events";
 
 export const noticedEventsCms = customizeTable<typeof noticedEvents>("noticed_events", {

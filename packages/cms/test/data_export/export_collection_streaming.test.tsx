@@ -11,7 +11,7 @@
  * and one page. JSON still builds in memory: it is one `JSON.stringify`.
  */
 import React from "react";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
@@ -36,7 +36,7 @@ const mockAccessor = {
     })
 };
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useData: () => ({ table: () => mockAccessor }),
         useRebaseContext: () => ({}),
@@ -47,7 +47,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
@@ -55,7 +55,7 @@ jest.mock("../../src/hooks/useAdminContext", () => ({
     useAdminContext: () => ({})
 }));
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { ExportCollectionAction } from "../../src/data_export/export/ExportCollectionAction";
 import { downloadEntitiesExport } from "../../src/data_export/export/export";
 import { fakeRebaseContext, fakeSelectionController, fakeTableController } from "../helpers/fakes";

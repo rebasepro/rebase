@@ -1,7 +1,7 @@
 ---
-sourceHash: 63904aeeb439df61
-title: rebase cloud
-sidebar_label: rebase cloud
+sourceHash: cf152e08b6008a74
+title: corabase cloud
+sidebar_label: corabase cloud
 description: Los grupos de comandos para Corabase Cloud en la CLI — autenticación, enlace de proyectos, despliegues, notificaciones, configuración, organizaciones, bases de datos, recursos, cómputo, almacenamiento, clústeres, facturación y uso.
 ---
 
@@ -14,21 +14,21 @@ actúan sobre el proyecto vinculado en `.rebase/cloud.json`; `--project <id>` op
 uno sin necesidad de vincularlo.
 
 Tres opciones se aplican en todas partes: `--json` para una salida legible por máquinas (también es
-la opción predeterminada cuando se usa una tubería, excepto para `deploy`, o con `REBASE_JSON=1`), `--url <origin>` para apuntar a un
-plano de control específico (o `REBASE_CLOUD_URL`), y `--project, -p <id>`.
+la opción predeterminada cuando se usa una tubería, excepto para `deploy`, o con `CORABASE_JSON=1`), `--url <origin>` para apuntar a un
+plano de control específico (o `CORABASE_CLOUD_URL`), y `--project, -p <id>`.
 
 ## Auth
 
 ```bash
-rebase cloud login      # sign in through the browser: a link and a code, approved in the console
-rebase cloud login --no-browser   # print the link instead of opening it, e.g. over SSH
-rebase cloud login --email me@example.com   # with your password instead
-rebase cloud login --code   # with an emailed 6-digit code: accounts made with Google, GitHub or LinkedIn
-rebase cloud logout     # sign out
-rebase cloud whoami     # the current session, or what REBASE_TOKEN may do
-rebase cloud access-token   # the bearer the CLI would send now, refreshed first; for scripts and the MCP server
-rebase cloud tokens create --can deploy,logs   # a token for CI, shown once
-rebase cloud tokens create --can billing --org <id>   # a token for an organization's billing
+corabase cloud login      # sign in through the browser: a link and a code, approved in the console
+corabase cloud login --no-browser   # print the link instead of opening it, e.g. over SSH
+corabase cloud login --email me@example.com   # with your password instead
+corabase cloud login --code   # with an emailed 6-digit code: accounts made with Google, GitHub or LinkedIn
+corabase cloud logout     # sign out
+corabase cloud whoami     # the current session, or what CORABASE_TOKEN may do
+corabase cloud access-token   # the bearer the CLI would send now, refreshed first; for scripts and the MCP server
+corabase cloud tokens create --can deploy,logs   # a token for CI, shown once
+corabase cloud tokens create --can billing --org <id>   # a token for an organization's billing
 ```
 
 `--can` admite `deploy`, `logs`, `env`, `database` y `backups` en un proyecto
@@ -54,18 +54,18 @@ Con `--email`, `login` pregunta si deseas usar tu contraseña o un código que e
 te envía por correo electrónico. Con la autenticación de dos factores activada, luego solicita tu
 código de autenticación (o un código de recuperación); a través del navegador, aprueba desde una
 sesión de consola que lo haya utilizado. Sin una terminal no se puede escribir ninguno de los dos códigos: establece
-`REBASE_TOKEN` con un token de acceso creado en la consola en Settings → Access
+`CORABASE_TOKEN` con un token de acceso creado en la consola en Settings → Access
 tokens. Consulta [Corabase Cloud](/docs/deployment/cloud#link-a-project).
 
 ## Project link
 
 ```bash
-rebase cloud link         # link this directory to a cloud project (picked from a list)
-rebase cloud link <slug>  # link the project with that slug or id, as --project <slug> does
-rebase cloud link [url]   # or straight at a backend: no control plane, no login, and the rest of the family refuses until you unlink
-rebase cloud unlink       # remove the link
-rebase cloud use [org]    # select the active organization
-rebase cloud open         # open the dashboard in a browser
+corabase cloud link         # link this directory to a cloud project (picked from a list)
+corabase cloud link <slug>  # link the project with that slug or id, as --project <slug> does
+corabase cloud link [url]   # or straight at a backend: no control plane, no login, and the rest of the family refuses until you unlink
+corabase cloud unlink       # remove the link
+corabase cloud use [org]    # select the active organization
+corabase cloud open         # open the dashboard in a browser
 ```
 
 Los comandos de organización (`orgs`, `billing`, `usage org`, `activity`,
@@ -77,14 +77,14 @@ enlace: necesita `--org` o una organización seleccionada.
 ### Connect a self-hosted instance to Claude
 
 ```bash
-rebase cloud connect https://your-app.com      # add it to your account; prints two variables, waits until it answers
-rebase cloud connect --list                    # the instances you added, and whether each is connected
-rebase cloud connect --remove https://your-app.com
+corabase cloud connect https://your-app.com      # add it to your account; prints two variables, waits until it answers
+corabase cloud connect --list                    # the instances you added, and whether each is connected
+corabase cloud connect --remove https://your-app.com
 ```
 
 El [conector de Corabase](/docs/ai/rebase-connector/) (`https://app.corabase.dev/mcp`)
 podrá acceder a ella junto a tus proyectos de Cloud. `connect` imprime
-`REBASE_PLATFORM_TOKEN_KEY` y `REBASE_PLATFORM_TOKEN_AUDIENCE`; establécelos en
+`CORABASE_PLATFORM_TOKEN_KEY` y `CORABASE_PLATFORM_TOKEN_AUDIENCE`; establécelos en
 el servidor y reinícialo. En la carpeta del proyecto ofrece escribirlos en
 `.env`. Volver a ejecutarlo es seguro. `--name` nombra la instancia, `--org` elige la
 organización, `--no-wait` regresa sin esperar. Solo para propietarios y administradores.
@@ -92,14 +92,14 @@ organización, `--no-wait` regresa sin esperar. Solo para propietarios y adminis
 ## Projects
 
 ```bash
-rebase cloud init --claim [--name <name>]   # a live backend with no account, and a link to claim it within 72 hours
-rebase cloud claim [--open]                 # that link again, and how long is left
-rebase cloud projects list
-rebase cloud projects list --all-orgs   # every organization you belong to
-rebase cloud projects create [--link]
-rebase cloud projects info [id]
-rebase cloud projects transfer [id] --to-org <id|slug>
-rebase cloud projects delete [id]
+corabase cloud init --claim [--name <name>]   # a live backend with no account, and a link to claim it within 72 hours
+corabase cloud claim [--open]                 # that link again, and how long is left
+corabase cloud projects list
+corabase cloud projects list --all-orgs   # every organization you belong to
+corabase cloud projects create [--link]
+corabase cloud projects info [id]
+corabase cloud projects transfer [id] --to-org <id|slug>
+corabase cloud projects delete [id]
 ```
 
 `claim` imprime el enlace de reclamación del proyecto que `init --claim` aprovisionó en este
@@ -111,13 +111,13 @@ consulta al plano de control si el token propio del proyecto sigue funcionando. 
 revoca ese token, por lo que una vez que alguien ha reclamado el proyecto, `claim` lo rechaza
 con `already_claimed` en lugar de imprimir un enlace inactivo. También lo rechaza una vez que la
 ventana de tiempo ha finalizado (`claim_expired`), y en un directorio sin enlace de reclamación
-(`no_claim_link`). `rebase cloud status` y `rebase cloud whoami` muestran el mismo
+(`no_claim_link`). `corabase cloud status` y `corabase cloud whoami` muestran el mismo
 enlace mientras el proyecto no haya sido reclamado.
 
 `projects transfer` traslada un proyecto a otra organización, sin cambios: el
 mismo id, dirección, dominios personalizados, base de datos, almacenamiento, variables de entorno y
 despliegues. Solo cambian quién es el propietario, quién puede verlo y quién lo paga.
-Debes ser propietario o administrador de ambas organizaciones y haber iniciado sesión con `rebase cloud login`;
+Debes ser propietario o administrador de ambas organizaciones y haber iniciado sesión con `corabase cloud login`;
 un token de acceso no puede trasladar un proyecto. El destino se factura a partir de ese momento,
 por lo que uno sin una tarjeta registrada (y no facturado internamente) rechazará el traslado y
 nada cambiará. Un proyecto que aún esté esperando ser reclamado se traslada mediante su enlace de reclamación en su
@@ -127,18 +127,18 @@ zona de peligro.
 ## Deploy and observe
 
 ```bash
-rebase cloud deploy [app] [--source .]   # deploy an app and stream build logs
-rebase cloud deploy [app] --preview [--preview-name <name>]  # its own address; production untouched
-rebase cloud previews [list|delete <name>]
-rebase cloud logs [--runtime] [-f] [--preview [name]]  # build log, or what the app prints
-rebase cloud deployments list [--limit N|--all]
-rebase cloud rollback [id] [-y]          # back to a successful deploy
-rebase cloud cancel [-y]                 # cancel the in-flight build
-rebase cloud start | stop | restart [-y] # stop and restart need -y
-rebase cloud sleep [status|on|off|wake]  # sleep when idle; `on --after 15m|30m|1h|4h`
-rebase cloud status                      # one-glance project status
-rebase cloud metrics                     # live CPU / memory / disk, realtime per instance
-rebase cloud debug [health|logs|…]       # diagnose a deployment, read-only
+corabase cloud deploy [app] [--source .]   # deploy an app and stream build logs
+corabase cloud deploy [app] --preview [--preview-name <name>]  # its own address; production untouched
+corabase cloud previews [list|delete <name>]
+corabase cloud logs [--runtime] [-f] [--preview [name]]  # build log, or what the app prints
+corabase cloud deployments list [--limit N|--all]
+corabase cloud rollback [id] [-y]          # back to a successful deploy
+corabase cloud cancel [-y]                 # cancel the in-flight build
+corabase cloud start | stop | restart [-y] # stop and restart need -y
+corabase cloud sleep [status|on|off|wake]  # sleep when idle; `on --after 15m|30m|1h|4h`
+corabase cloud status                      # one-glance project status
+corabase cloud metrics                     # live CPU / memory / disk, realtime per instance
+corabase cloud debug [health|logs|…]       # diagnose a deployment, read-only
 ```
 
 `deploy` sin nombre de aplicación despliega el backend. Un despliegue de paquete de
@@ -146,10 +146,10 @@ backend también sube el código fuente del proyecto —lo que git rastrea, nunc
 actualización de la plataforma pueda reconstruirlo; `--no-source` omite esto una vez, y `cloud settings set
 --platform-rebuilds off` lo detiene y elimina la copia almacenada. `--allow-downgrade` despliega una versión anterior.
 
-Una actualización de la plataforma puede reconstruir una aplicación gestionada en una versión de `@rebasepro`
+Una actualización de la plataforma puede reconstruir una aplicación gestionada en una versión de `@corabase`
 más reciente de la que fija tu repositorio local. Un despliegue desde ese checkout restablecería el panel de administración
 y el controlador antiguos, por lo que se rechaza antes de compilar nada, indicando
-el comando que lo soluciona (`rebase upgrade --to <version>`). `rebase cloud status`
+el comando que lo soluciona (`corabase upgrade --to <version>`). `corabase cloud status`
 informa lo mismo previamente: una línea `Rebuilt on`, y en `--json`,
 `runtime.platformRebuiltVersion` y `frameworkDrift`.
 
@@ -158,7 +158,7 @@ id del despliegue, cuánto tiempo tomó y si la nueva versión responde allí. E
 hasta `--live-timeout` segundos (por defecto 60; `0` omite la comprobación) a que respondan
 el `/health` del backend y la dirección de cada aplicación estática. Un despliegue fallido
 termina con una sola línea que nombra la aplicación y el motivo, y finaliza con un código distinto de cero. El resumen
-se imprime incluso cuando se redirige la salida por tubería; `--json` (o `REBASE_JSON=1`) imprime un objeto en su lugar,
+se imprime incluso cuando se redirige la salida por tubería; `--json` (o `CORABASE_JSON=1`) imprime un objeto en su lugar,
 con `apps`, `hosts`, `live`, `liveChecks` y `durationMs`. Un host cuyo
 certificado HTTPS aún no se haya emitido se reporta como no activo, indicando ese motivo.
 
@@ -166,19 +166,19 @@ Antes de subirlo, `deploy` analiza el JavaScript de cada aplicación estática q
 los archivos `.js`/`.mjs`/`.cjs` en su `output` y los bloques `<script>` en línea en
 su HTML. Un error de sintaxis detiene el despliegue indicando `file:line:column` (código
 `syntax_error` bajo `--json`), y `--no-verify` omite la comprobación. Un despliegue
-exitoso finaliza mostrando el camino de retorno, `rebase cloud rollback`. Una aplicación estática desplegada
+exitoso finaliza mostrando el camino de retorno, `corabase cloud rollback`. Una aplicación estática desplegada
 por sí sola aún no se puede revertir; consulta
 [Revertir](/docs/deployment/cloud#roll-back).
 
 `--preview` sirve la compilación en `https://<project>--<name>.rebase.website` y
 deja la producción intacta. Una vista previa (preview) del backend ejecuta su propio backend, en una
 base de datos vacía propia, con sus aplicaciones estáticas integradas. Una aplicación estática aún no se puede
-previsualizar por sí sola en Corabase Cloud: `rebase cloud deploy <app> --preview`
+previsualizar por sí sola en Corabase Cloud: `corabase cloud deploy <app> --preview`
 se rechaza con `PREVIEW_STATIC_UNSERVED` y no publica nada. Una vista previa del backend
 se factura como una unidad de aplicación adicional en el tamaño predeterminado mientras exista, y
 el despliegue indica a cuánto equivale al mes, según la cotización del propio plano de control
 (`cost` bajo `--json`; solo la regla y este enlace cuando el plano de control no puede
-cotizarlo); `rebase cloud previews delete <name>` la detiene. `rebase cloud previews`
+cotizarlo); `corabase cloud previews delete <name>` la detiene. `corabase cloud previews`
 muestra una vista previa que la plataforma pausó (su base de datos superó el límite de vista previa) como
 `paused`, con el motivo (`statusMessage` bajo `--json`). Una nueva dirección de vista previa
 puede ser rechazada con `preview_cert_budget` cuando se agota el presupuesto semanal de
@@ -187,16 +187,16 @@ Consulta [Previsualizar un cambio](/docs/deployment/cloud/#preview-a-change).
 
 ### Logs
 
-`rebase cloud logs` imprime el registro (log) de compilación más reciente, y `-f` sigue en tiempo real una compilación que
+`corabase cloud logs` imprime el registro (log) de compilación más reciente, y `-f` sigue en tiempo real una compilación que
 aún se está ejecutando. `--runtime` lee en su lugar lo que imprime la aplicación desde cada pod
 detrás de ella, indicando en cada línea el pod correspondiente cuando escribe más de uno:
 
 ```bash
-rebase cloud logs --runtime -f                    # follow until Ctrl-C (exits 0)
-rebase cloud logs --runtime --since 15m --grep timeout
-rebase cloud logs --runtime -f --level error      # errors only
-rebase cloud logs --runtime --previous            # a restarted container's last run
-rebase cloud logs --runtime --raw                 # the lines exactly as the pods wrote them
+corabase cloud logs --runtime -f                    # follow until Ctrl-C (exits 0)
+corabase cloud logs --runtime --since 15m --grep timeout
+corabase cloud logs --runtime -f --level error      # errors only
+corabase cloud logs --runtime --previous            # a restarted container's last run
+corabase cloud logs --runtime --raw                 # the lines exactly as the pods wrote them
 ```
 
 - `--since` toma una duración (`30s`, `5m`, `1h`) o una marca temporal RFC3339.
@@ -229,17 +229,17 @@ registro de tiempo de ejecución (runtime), ya que no ejecuta ningún servidor.
 ## Config
 
 ```bash
-rebase cloud env list | set | unset | reveal | pull
-rebase cloud domains list | add <domain> | verify [domain] | remove <domain>
-rebase cloud extensions list | enable | disable
-rebase cloud settings show | set        # name, branch, repo, subdomain, rebuilds
-rebase cloud app-key [rotate]           # the app key init --claim wrote; owners and admins
-rebase cloud service-key [rotate]       # REBASE_SERVICE_KEY; owners and admins
-rebase cloud service-key [rotate] --preview <name>  # a backend preview's own key
+corabase cloud env list | set | unset | reveal | pull
+corabase cloud domains list | add <domain> | verify [domain] | remove <domain>
+corabase cloud extensions list | enable | disable
+corabase cloud settings show | set        # name, branch, repo, subdomain, rebuilds
+corabase cloud app-key [rotate]           # the app key init --claim wrote; owners and admins
+corabase cloud service-key [rotate]       # CORABASE_SERVICE_KEY; owners and admins
+corabase cloud service-key [rotate] --preview <name>  # a backend preview's own key
 ```
 
 `domains add` para un host que el proyecto ya tiene, como uno que un despliegue
-registró desde `rebase.json`, imprime los registros DNS y el estado de ese host como lo
+registró desde `corabase.json`, imprime los registros DNS y el estado de ese host como lo
 hace una adición nueva; `--json` agrega `alreadyRegistered: true`. Un host verificado se
 sirve a través de HTTPS una vez que se emite su certificado, unos minutos después de la
 verificación. Hasta entonces, el ingress responde con un certificado provisional,
@@ -249,18 +249,18 @@ un protocolo de enlace TLS con cada host verificado; `--json` lo transmite como 
 (`ready`, `pending` o `unreachable`, con un `reason`).
 
 `app-key` lista la
-clave que `rebase cloud init --claim` generó en la aplicación y escribió en `.env` como
-`REBASE_API_TOKEN`, mediante su prefijo y nunca su valor. Reclamar el proyecto
+clave que `corabase cloud init --claim` generó en la aplicación y escribió en `.env` como
+`CORABASE_API_TOKEN`, mediante su prefijo y nunca su valor. Reclamar el proyecto
 transfiere esa clave y deja de caducar. `app-key rotate` genera una nueva y
 revoca todas las claves de agente anteriores al mismo tiempo. Escribe la nueva clave en un `.env`
-que ya define `REBASE_API_TOKEN` y la excluye de `--json` allí. En
+que ya define `CORABASE_API_TOKEN` y la excluye de `--json` allí. En
 cualquier otro directorio, imprime la clave una sola vez. Las claves creadas en el panel de administración
 de la aplicación no se tocan. Se ejecuta con tu inicio de sesión: ninguna capacidad de token lo otorga.
 
 `service-key`
-imprime la generación del `REBASE_SERVICE_KEY` del proyecto, cuándo se rotó por
+imprime la generación del `CORABASE_SERVICE_KEY` del proyecto, cuándo se rotó por
 última vez y si la aplicación todavía se está reiniciando con la más reciente. Nunca
-imprime la clave: eso es `env reveal REBASE_SERVICE_KEY`. `service-key rotate`
+imprime la clave: eso es `env reveal CORABASE_SERVICE_KEY`. `service-key rotate`
 emite una nueva clave y reinicia la aplicación en ella. La clave anterior funciona hasta que el
 reinicio haya terminado, y no después. Se rechaza mientras se ejecuta un despliegue
 y se ejecuta con tu inicio de sesión. Reclamar un proyecto también rota su clave de
@@ -269,7 +269,7 @@ servicio.
 Una vista previa del backend tiene su propia clave de servicio. Su primer despliegue la crea,
 los redespliegues la mantienen y la clave de producción responde 401 en la vista previa.
 `service-key --preview <name>` la imprime, al igual que `env reveal
-REBASE_SERVICE_KEY --preview <name>`. `service-key rotate --preview <name>`
+CORABASE_SERVICE_KEY --preview <name>`. `service-key rotate --preview <name>`
 escribe una nueva y reinicia solo el pod de esa vista previa; la clave anterior funciona hasta que
 el nuevo pod esté listo. Pregunta primero, y `--yes` omite la pregunta. Ambas solicitan
 lo que pide `env reveal`: el rol de propietario o administrador de la organización, y para un
@@ -287,7 +287,7 @@ línea de comandos, donde `ps` y el historial de tu shell lo mostrarían:
 
 ```bash
 read -rs STRIPE_KEY   # paste the value; nothing is echoed
-printf %s "$STRIPE_KEY" | rebase cloud env set STRIPE_KEY --stdin --secret
+printf %s "$STRIPE_KEY" | corabase cloud env set STRIPE_KEY --stdin --secret
 ```
 
 Se descarta un salto de línea final. La función `rebase_cloud_env_set` del servidor MCP
@@ -302,10 +302,10 @@ a `--stdin`.
 ## Organizations
 
 ```bash
-rebase cloud orgs list | create
-rebase cloud orgs members [list] | invite <email> [--role admin|member] | remove <email|uid> | role <email|uid> <role>
-rebase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
-rebase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
+corabase cloud orgs list | create
+corabase cloud orgs members [list] | invite <email> [--role admin|member] | remove <email|uid> | role <email|uid> <role>
+corabase cloud orgs invites [list] | revoke <id|email> | resend <id|email>
+corabase cloud activity [--project <id|slug>] [--action <area|action>] [--actor <email>] [--limit N] [--before <cursor>]
 ```
 
 `members invite <email>` añade a alguien que ya tiene una cuenta de Corabase con una
@@ -318,8 +318,8 @@ días, aceptado solo por una cuenta que haya verificado esa dirección); `invite
 lista, revoca y reenvía esas invitaciones, y responde `not_served` en cualquier otro caso.
 `--role` es `admin` o `member` (por defecto). Nadie se añade como `owner`: añádelos
 como admin y un propietario los promociona con `members role <email> owner`.
-Añadir miembros e `invites` requiere una sesión de `rebase cloud login`;
-`REBASE_TOKEN` es rechazado. Ambos requieren el rol de propietario o administrador; a un miembro se le
+Añadir miembros e `invites` requiere una sesión de `corabase cloud login`;
+`CORABASE_TOKEN` es rechazado. Ambos requieren el rol de propietario o administrador; a un miembro se le
 notificará esto.
 `members remove` pide confirmación primero (`--yes` la omite); eliminar o degradar a un propietario
 requiere ser propietario, y el último propietario permanece. `--org <id>` selecciona una organización
@@ -328,11 +328,11 @@ distinta de la seleccionada.
 ### Project access
 
 ```bash
-rebase cloud access [list]
-rebase cloud access invite <email> [--role admin|developer|viewer]
-rebase cloud access role <email|uid> <admin|developer|viewer>
-rebase cloud access remove <email|uid>
-rebase cloud access invites [list] | revoke <id|email> | resend <id|email>
+corabase cloud access [list]
+corabase cloud access invite <email> [--role admin|developer|viewer]
+corabase cloud access role <email|uid> <admin|developer|viewer>
+corabase cloud access remove <email|uid>
+corabase cloud access invites [list] | revoke <id|email> | resend <id|email>
 ```
 
 `access` administra quién puede acceder a un proyecto, al vinculado o a `--project`. Los
@@ -350,7 +350,7 @@ propio del proyecto y piden confirmación primero (`--yes` la omite); a alguien 
 proyecto a través de la organización se le elimina con `orgs members remove`.
 Perder `admin` en un proyecto también revoca el rol de `admin` que **Open admin
 panel** le otorgó a esa persona dentro de la aplicación y finaliza sus sesiones allí. Cada
-cambio requiere una sesión de `rebase cloud login` y permisos de `admin` en el proyecto; un
+cambio requiere una sesión de `corabase cloud login` y permisos de `admin` en el proyecto; un
 plano de control sin acceso a proyectos responde `not_served`.
 
 `activity` es el registro de auditoría de la organización seleccionada, ordenado de más reciente a más antiguo: quién
@@ -364,16 +364,16 @@ como `env.set`. Una página contiene hasta 100 entradas (`--limit`, 50 por defec
 salida imprime el cursor `--before` para la siguiente. `--json` devuelve un único valor,
 `{ org, events, nextCursor }`. Requiere el rol de propietario o administrador de la organización.
 Un token solo lo lee con la capacidad `audit` en la organización
-(`rebase cloud tokens create --can audit`). La página **Activity** de la consola
+(`corabase cloud tokens create --can audit`). La página **Activity** de la consola
 muestra el mismo registro.
 
 ## Databases
 
 ```bash
-rebase cloud db list | create | info | connect | test
-rebase cloud db query [sql] [--file <path>]
-rebase cloud db backup list | create | restore | status | download
-rebase cloud db pitr status | restore | cutover | discard
+corabase cloud db list | create | info | connect | test
+corabase cloud db query [sql] [--file <path>]
+corabase cloud db backup list | create | restore | status | download
+corabase cloud db pitr status | restore | cutover | discard
 ```
 
 `db connect` abre un puerto local que *es* la base de datos gestionada (sin endpoint
@@ -397,11 +397,11 @@ en los usuarios del proyecto. Estos comandos cuentan esas filas y las eliminan, 
 que nadie tenga que recorrerlas una por una.
 
 ```bash
-rebase cloud guests                              # how many, and the ones last seen longest ago
-rebase cloud guests --older-than 30d --limit 100 # the ones not seen for 30 days
-rebase cloud guests delete <id>                  # one guest; asks first
-rebase cloud guests prune --older-than 30d       # dry run: how many would go
-rebase cloud guests prune --older-than 30d --yes # deletes them
+corabase cloud guests                              # how many, and the ones last seen longest ago
+corabase cloud guests --older-than 30d --limit 100 # the ones not seen for 30 days
+corabase cloud guests delete <id>                  # one guest; asks first
+corabase cloud guests prune --older-than 30d       # dry run: how many would go
+corabase cloud guests prune --older-than 30d --yes # deletes them
 ```
 
 `prune` toma una antigüedad con una unidad: `45m`, `12h`, `30d` o `2w`. Sin `--yes`
@@ -431,16 +431,16 @@ Comprueba cuáles de tus enlaces se propagan en cascada antes de pasar `--yes`: 
 
 El comando pasa a través del proxy de Studio de la consola, que almacena la clave de la aplicación, por lo que la clave nunca llega a tu
 máquina. Requiere ser propietario o administrador de la organización, en un proyecto cuyo acceso a Studio esté habilitado
-(`rebase cloud settings set --studio on`). A un proyecto en un runtime más antiguo se le notificará que necesita uno más reciente.
-`rebase users guests --project <slug>` es el mismo comando dentro de la familia de proyectos.
+(`corabase cloud settings set --studio on`). A un proyecto en un runtime más antiguo se le notificará que necesita uno más reciente.
+`corabase users guests --project <slug>` es el mismo comando dentro de la familia de proyectos.
 
 ## Resources
 
 Lo que la plataforma mantiene para el proyecto frente a lo que declara su código.
 
 ```bash
-rebase cloud resources                       # each database and bucket: declared? provisioned?
-rebase cloud resources prune database <key>  # remove one the code no longer declares
+corabase cloud resources                       # each database and bucket: declared? provisioned?
+corabase cloud resources prune database <key>  # remove one the code no longer declares
 ```
 
 Un despliegue nunca elimina una base de datos aprovisionada cuando desaparece su declaración;
@@ -452,8 +452,8 @@ la elimine (prune) por su nombre.
 Lo que el proyecto reserva y lo que cuesta.
 
 ```bash
-rebase cloud compute            # the current reservation and its monthly cost
-rebase cloud compute set        # change it
+corabase cloud compute            # the current reservation and its monthly cost
+corabase cloud compute set        # change it
 ```
 
 `compute set` admite `--cpu`, `--memory`, `--replicas`, `--spot`,
@@ -467,18 +467,18 @@ planes: todo tiene un precio por recurso. Consulta
 ## Storage, notifications, clusters, billing and usage
 
 ```bash
-rebase cloud storage             # list storage buckets
-rebase cloud storage create      # provision platform-managed storage
-rebase cloud storage attach      # attach your own S3-compatible bucket
-rebase cloud notifications [list] | add <url> | test <id> | remove <id>   # deploy, backup, billing and usage events to Slack, Discord or any URL
-rebase cloud clusters list | add | verify | registry | open | close   # the clusters tenants run on; `add` registers one from a kubeconfig
-rebase cloud billing             # the billing account and card on file
-rebase cloud billing setup       # attach a card, one-time, opens a browser
-rebase cloud billing checkout    # a Stripe session for one project
-rebase cloud billing invoices [--limit N]   # issued invoices, newest first, with Stripe's hosted page
-rebase cloud billing upcoming    # a preview of each subscription's next invoice
-rebase cloud usage [--month YYYY-MM]   # requests used this month against the allowance, and the overage so far
-rebase cloud usage org           # every project of the selected organization, with the total
+corabase cloud storage             # list storage buckets
+corabase cloud storage create      # provision platform-managed storage
+corabase cloud storage attach      # attach your own S3-compatible bucket
+corabase cloud notifications [list] | add <url> | test <id> | remove <id>   # deploy, backup, billing and usage events to Slack, Discord or any URL
+corabase cloud clusters list | add | verify | registry | open | close   # the clusters tenants run on; `add` registers one from a kubeconfig
+corabase cloud billing             # the billing account and card on file
+corabase cloud billing setup       # attach a card, one-time, opens a browser
+corabase cloud billing checkout    # a Stripe session for one project
+corabase cloud billing invoices [--limit N]   # issued invoices, newest first, with Stripe's hosted page
+corabase cloud billing upcoming    # a preview of each subscription's next invoice
+corabase cloud usage [--month YYYY-MM]   # requests used this month against the allowance, and the overage so far
+corabase cloud usage org           # every project of the selected organization, with the total
 ```
 
 `notifications add <url>` envía los eventos del proyecto vinculado a una URL. `--events`
@@ -531,7 +531,7 @@ natural, en UTC: solicitudes frente al límite incluido, errores 5xx, el exceso
 hasta el momento en euros y, para el mes en curso, hacia dónde se dirige a este
 ritmo (una estimación). El exceso es el cálculo propio del informe de excesos, el
 que indica a Stripe qué facturar, y aparece en la factura del mes siguiente.
-`usage org` enumera todos los proyectos de la organización seleccionada con `rebase cloud
+`usage org` enumera todos los proyectos de la organización seleccionada con `corabase cloud
 use`, junto con el total. Cualquier miembro de la organización puede consultarlo. Un token lo lee
 con la capacidad `logs` en el proyecto; `usage org` lista los proyectos sobre los cuales el
 token tiene dicha capacidad.
@@ -547,18 +547,18 @@ los cobra). La respuesta de un proyecto con autoescalado también incluye `autos
 ## Deploy hooks, alerts and the rest
 
 ```bash
-rebase cloud deploy-hooks [list] | create [--name <name>] [--branch <branch>] | revoke <id>   # secret URLs a git host or CI calls to deploy
-rebase cloud alerts [list] [--all] | ack <id> | snooze <id> --hours <1-168>   # the project's incidents
-rebase cloud deploy --git [<branch>]     # build on the control plane from the connected repository
-rebase cloud metrics --runtime           # requests, errors and latency, per surface
-rebase cloud metrics --history [--series cpu_millicores|memory_bytes|event_loop_delay_ms|requests_<surface>|errors_<surface>] [--minutes <n>]
-rebase cloud domains primary <domain>    # make a verified domain the canonical one
-rebase cloud domains redirect <domain> [--off]   # answer it with a 308 to the primary, path and query kept
-rebase cloud settings set --studio on|off
-rebase cloud orgs rename <name> [--slug <slug>]
-rebase cloud orgs delete                 # refused while the organization has projects
-rebase cloud billing email <address>     # where invoices go
-rebase cloud clusters baseline <id> [--install]   # platform admins
+corabase cloud deploy-hooks [list] | create [--name <name>] [--branch <branch>] | revoke <id>   # secret URLs a git host or CI calls to deploy
+corabase cloud alerts [list] [--all] | ack <id> | snooze <id> --hours <1-168>   # the project's incidents
+corabase cloud deploy --git [<branch>]     # build on the control plane from the connected repository
+corabase cloud metrics --runtime           # requests, errors and latency, per surface
+corabase cloud metrics --history [--series cpu_millicores|memory_bytes|event_loop_delay_ms|requests_<surface>|errors_<surface>] [--minutes <n>]
+corabase cloud domains primary <domain>    # make a verified domain the canonical one
+corabase cloud domains redirect <domain> [--off]   # answer it with a 308 to the primary, path and query kept
+corabase cloud settings set --studio on|off
+corabase cloud orgs rename <name> [--slug <slug>]
+corabase cloud orgs delete                 # refused while the organization has projects
+corabase cloud billing email <address>     # where invoices go
+corabase cloud clusters baseline <id> [--install]   # platform admins
 ```
 
-`domains redirect` se configura por dominio y está desactivado de forma predeterminada, de modo que un proyecto que sirva un host `api.` junto a su sitio conserva ambos; surte efecto cuando el dominio está verificado y otro es el principal, y nunca se aplica a un dominio en el que se sirve una aplicación. `deploy-hooks create` imprime la URL del hook una sola vez. `deploy --git` no se puede combinar con los indicadores de una compilación local, y en el entorno de ejecución gestionado requiere `--eject`, ya que el plano de control compila a partir del código fuente. `settings set --studio` es el conmutador que los comandos del proyecto (`rebase data`, `rebase users`, …) necesitan activo para `--project`: acceden a la aplicación a través del proxy de Studio de la consola. Un comando cuya ruta en el plano de control aún no esté desplegada responde `not_served` y la especifica. Los comandos destructivos solicitan confirmación primero y fallan con `confirmation_required` cuando nadie puede responder: pasa `--yes`.
+`domains redirect` se configura por dominio y está desactivado de forma predeterminada, de modo que un proyecto que sirva un host `api.` junto a su sitio conserva ambos; surte efecto cuando el dominio está verificado y otro es el principal, y nunca se aplica a un dominio en el que se sirve una aplicación. `deploy-hooks create` imprime la URL del hook una sola vez. `deploy --git` no se puede combinar con los indicadores de una compilación local, y en el entorno de ejecución gestionado requiere `--eject`, ya que el plano de control compila a partir del código fuente. `settings set --studio` es el conmutador que los comandos del proyecto (`corabase data`, `corabase users`, …) necesitan activo para `--project`: acceden a la aplicación a través del proxy de Studio de la consola. Un comando cuya ruta en el plano de control aún no esté desplegada responde `not_served` y la especifica. Los comandos destructivos solicitan confirmación primero y fallan con `confirmation_required` cuando nadie puede responder: pasa `--yes`.

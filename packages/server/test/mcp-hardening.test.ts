@@ -11,8 +11,8 @@
  * there is nothing asserting that a correct request succeeds — that is the
  * other file's job — and everything asserting that something does not happen.
  */
-import { DEFAULT_LIST_LIMIT, RebaseApiError } from "@rebasepro/types";
-import { type LegacyCollectionConfig, type LegacyPostgresProperty } from "@rebasepro/common/migrate";
+import { DEFAULT_LIST_LIMIT, RebaseApiError } from "@corabase/types";
+import { type LegacyCollectionConfig, type LegacyPostgresProperty } from "@corabase/common/migrate";
 import { ApiError } from "../src/api/errors";
 import { parseQueryOptions } from "../src/api/rest/query-parser";
 import { MCP_TOOLS } from "../src/mcp/mcp-tools";
@@ -1433,7 +1433,7 @@ describe("list_tables names the tables; describe_table gives one's schema", () =
 
     it("names the actual property type, not `unknown`", async () => {
         // The bug this pins: the code read `property.dataType`, a key no
-        // property in `@rebasepro/types` has ever had, so every field came back
+        // property in `@corabase/types` has ever had, so every field came back
         // as "unknown" — a schema that tells a model nothing about what it may
         // send. The fixtures used the same wrong key, so the tests agreed with
         // the bug; it surfaced only when a real `CollectionConfig` went through

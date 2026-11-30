@@ -1,6 +1,6 @@
 import { describe, it, expect } from "@jest/globals";
-import { col, defineAuthTable, defineTable, rel, type TableDescriptor } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineAuthTable, defineTable, rel, type TableDescriptor } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { ColumnOrigins, withoutUnreadableColumns, type ResultField } from "../src/security/caller-sql-columns";
 
 /**

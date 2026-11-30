@@ -24,10 +24,10 @@
  *   to the server.
  */
 import { describe, expect, it, vi } from "vitest";
-import { col, defineTable, rel, type FetchCollectionProps } from "@rebasepro/types";
-import { type CollectionConfig, EntityRelation } from "@rebasepro/cms-types";
-import { buildSdkData, compileTables } from "@rebasepro/common";
-import type { ToolResult } from "@rebasepro/cms/mcp-view";
+import { col, defineTable, rel, type FetchCollectionProps } from "@corabase/types";
+import { type CollectionConfig, EntityRelation } from "@corabase/cms-types";
+import { buildSdkData, compileTables } from "@corabase/common";
+import type { ToolResult } from "@corabase/cms/mcp-view";
 import {
     DEFAULT_ACTIONS,
     SaveCancelledError,
@@ -44,7 +44,7 @@ import {
     type WriteFailure,
     type WriteIntent,
     type WritePlan
-} from "@rebasepro/cms/mcp-view";
+} from "@corabase/cms/mcp-view";
 
 const customers: CollectionConfig = {
     slug: "customers",

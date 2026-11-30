@@ -1,5 +1,5 @@
 ---
-sourceHash: b95e3733ef1e2cda
+sourceHash: b808cbce236bf9b5
 slug: fr/docs/upgrading/0-23-to-0-24
 title: Mise à niveau de 0.23 vers 0.24
 sidebar_label: 0.23 → 0.24
@@ -25,7 +25,7 @@ et 67 les images dans les champs markdown.
 
 ## 41. `db push` et `db generate` écrivent leur SQL dans `.rebase/sql/`
 
-`rebase db push` et `rebase db generate` rendent vos collections en cinq fichiers SQL :
+`corabase db push` et `corabase db generate` rendent vos collections en cinq fichiers SQL :
 `schema.sql`, `policies.sql`, `search.sql`, `vector.sql` et
 `triggers.sql`. Ils étaient écrits dans `drizzle/`, à côté des migrations, et
 versionnés. Les deux commandes régénèrent les cinq avant d'en lire aucun, si bien que la
@@ -40,31 +40,31 @@ que vous y avez écrit reste, tout comme les migrations de `drizzle/migrations/`
 
 **Ce qu'il faut changer :** validez (commit) la suppression que rapporte la première exécution. Si un script ou une
 étape de CI lit l'un de ces fichiers, pointez-le vers `.rebase/sql/` et exécutez
-`rebase db push` ou `rebase db generate` avant lui : un checkout neuf n'a plus
+`corabase db push` ou `corabase db generate` avant lui : un checkout neuf n'a plus
 le fichier.
 
 ```bash
 grep -rnE "drizzle/(schema|policies|search|vector|triggers)\.sql" --exclude-dir=node_modules .
 ```
 
-## 42. `rebase dev` n'accepte plus `--generate`
+## 42. `corabase dev` n'accepte plus `--generate`
 
-Ce que le drapeau activait est désormais ce que `rebase dev` fait toujours. Au démarrage et à
+Ce que le drapeau activait est désormais ce que `corabase dev` fait toujours. Au démarrage et à
 chaque enregistrement sous `config/collections/`, il régénère les types du SDK dans
 `generated/sdk/`, comme il le faisait déjà pour le schéma Drizzle. Auparavant, le SDK n'était
 régénéré qu'avec le drapeau : un clone neuf n'avait donc aucun type de SDK tant que quelqu'un n'avait pas
-exécuté `rebase generate-sdk`. Passer `--generate` ou `-g` s'arrête avec un message
-vous demandant de l'abandonner, et `REBASE_AUTO_GENERATE` et `REBASE_GENERATE` ne sont plus
+exécuté `corabase generate-sdk`. Passer `--generate` ou `-g` s'arrête avec un message
+vous demandant de l'abandonner, et `CORABASE_AUTO_GENERATE` et `CORABASE_GENERATE` ne sont plus
 lus.
 
 **Ce qu'il faut changer :** retirez `--generate` et `-g` de chaque script qui lance
-`rebase dev`, et supprimez `REBASE_AUTO_GENERATE` et `REBASE_GENERATE` de vos fichiers
-`.env`. `rebase generate-sdk` est inchangé : gardez-le en CI, dans un dépôt de frontend
-qui n'a pas de collections (`--from link`), et partout où `rebase dev` ne
+`corabase dev`, et supprimez `CORABASE_AUTO_GENERATE` et `CORABASE_GENERATE` de vos fichiers
+`.env`. `corabase generate-sdk` est inchangé : gardez-le en CI, dans un dépôt de frontend
+qui n'a pas de collections (`--from link`), et partout où `corabase dev` ne
 tourne pas.
 
 ```bash
-grep -rnE "rebase dev.*(--generate|-g)|REBASE_(AUTO_)?GENERATE" --exclude-dir=node_modules .
+grep -rnE "corabase dev.*(--generate|-g)|REBASE_(AUTO_)?GENERATE" --exclude-dir=node_modules .
 ```
 
 ## 43. Un chemin `--collections` relatif est lu depuis l'endroit où vous exécutez la commande
@@ -83,15 +83,15 @@ la valeur par défaut, ou écrivez le chemin depuis l'endroit où la commande s'
 aussi `--collections` ; `--collections-dir` fonctionne toujours.
 
 ```diff lang="json"
-- "db:push": "rebase db push --collections ../config/collections"
-+ "db:push": "rebase db push"
+- "db:push": "corabase db push --collections ../config/collections"
++ "db:push": "corabase db push"
 ```
 
 ```bash
 grep -rnE -- "(--collections|-c) \.\./" --exclude-dir=node_modules .
 ```
 
-## 44. `rebase generate-sdk` s'arrête sur un fichier de collection qui ne se charge pas
+## 44. `corabase generate-sdk` s'arrête sur un fichier de collection qui ne se charge pas
 
 `generate-sdk` lisait le barrel `index.ts` de `config/collections/` et ignorait,
 avec un avertissement, un fichier dont le chargement échouait. Il charge désormais chaque fichier de collection de premier niveau du
@@ -101,39 +101,39 @@ charge pas fait échouer la commande, comme il faisait déjà échouer le démar
 navigation et contient `defaultSecurityRules` ; ce n'est pas un registre.
 
 **Ce qu'il faut changer :** rien, si votre backend démarre. Si `generate-sdk` (ou
-`rebase dev`, qui l'exécute) s'arrête désormais, corrigez le fichier qu'il nomme : le
+`corabase dev`, qui l'exécute) s'arrête désormais, corrigez le fichier qu'il nomme : le
 backend le refuserait aussi. Une collection absente du barrel apparaît désormais dans
 le type `Database` généré, si bien qu'un client typé gagne son accesseur.
 
-## 45. Les agents démarrent le `@rebasepro/mcp` propre au projet
+## 45. Les agents démarrent le `@corabase/mcp` propre au projet
 
-Le `.mcp.json` généré par `rebase init` exécutait `npx -y @rebasepro/mcp` : la
+Le `.mcp.json` généré par `corabase init` exécutait `npx -y @corabase/mcp` : la
 version la plus récente du registre, quelle que soit la version de la CLI du projet.
-`rebase init`, et le nouveau `rebase skills install --mcp`, ajoutent désormais
-`@rebasepro/mcp` comme devDependency épinglée avec la CLI et démarrent cette copie :
-`pnpm exec rebase-mcp`, ou `npx --no rebase-mcp` dans un projet npm. Un projet
+`corabase init`, et le nouveau `corabase skills install --mcp`, ajoutent désormais
+`@corabase/mcp` comme devDependency épinglée avec la CLI et démarrent cette copie :
+`pnpm exec corabase-mcp`, ou `npx --no corabase-mcp` dans un projet npm. Un projet
 créé avant cela reçoit la devDependency, avec un message demandant de l'installer, la prochaine
 fois que `skills install --mcp` s'exécute.
 
-**Ce qu'il faut changer :** ajoutez la devDependency, avec `rebase skills install --mcp` ou
-`pnpm add -D @rebasepro/mcp`, et pointez le serveur `rebase` de `.mcp.json` (et
+**Ce qu'il faut changer :** ajoutez la devDependency, avec `corabase skills install --mcp` ou
+`pnpm add -D @corabase/mcp`, et pointez le serveur `rebase` de `.mcp.json` (et
 toute autre configuration d'agent écrite à la main) vers le binaire local :
 
 ```diff lang="json"
-- "command": "npx", "args": ["-y", "@rebasepro/mcp"]
-+ "command": "pnpm", "args": ["exec", "rebase-mcp"]
+- "command": "npx", "args": ["-y", "@corabase/mcp"]
++ "command": "pnpm", "args": ["exec", "corabase-mcp"]
 ```
 
-Mettez à niveau `@rebasepro/mcp` avec la CLI à partir de là, puisque les deux sont épinglés
+Mettez à niveau `@corabase/mcp` avec la CLI à partir de là, puisque les deux sont épinglés
 ensemble. Voir [Connecter un client](/docs/ai/mcp/#connecting-a-client).
 
-## 46. `rebase api-keys create` accepte des portées
+## 46. `corabase api-keys create` accepte des portées
 
 `--scopes` nomme ce que la clé peut faire, séparé par des virgules ou répété :
 `--scopes data:read:posts,logs:read`. `--roles` donne les rôles RLS sous lesquels elle s'exécute
 à côté de `service`, et `--expires-in <days>` ou `--expires-at <date>` dit quand
 elle s'arrête. `--full-access` désigne toutes les portées que détient la clé de service, sauf
-`keys:read` et `keys:write`, qu'aucune clé ne peut détenir. `rebase api-keys scopes`
+`keys:read` et `keys:write`, qu'aucune clé ne peut détenir. `corabase api-keys scopes`
 liste toutes les portées que connaît le backend.
 
 `--permissions`, `--admin` et `--expires` sont supprimés. Chacun arrête la
@@ -169,7 +169,7 @@ construit un `SchemaCommitPaths` — abandonnez alors `ddlFile`, `policiesFile`,
 `vectorFile` et `triggersFile`, que TypeScript signale désormais. Si une modification en direct
 a validé ces fichiers dans un répertoire `drizzle/` à la racine de votre projet, rien
 ne les lit : supprimez-les. Un projet qui conserve des migrations versionnées exécute toujours
-`rebase db generate` après une modification en direct, et elle écrit la migration à partir de la
+`corabase db generate` après une modification en direct, et elle écrit la migration à partir de la
 collection validée.
 
 ## 48. Un upsert dans une ligne de la corbeille est refusé avec `409 ROW_IN_TRASH`
@@ -215,7 +215,7 @@ pour forcer HTTPS sur ses sous-domaines. Définissez alors la variable pour cons
 en-tête :
 
 ```bash
-REBASE_HSTS_INCLUDE_SUBDOMAINS=true
+CORABASE_HSTS_INCLUDE_SUBDOMAINS=true
 ```
 
 Voir [En-têtes de sécurité](/docs/deployment/self-hosting/#security-headers).
@@ -295,7 +295,7 @@ portées. Le driver MongoDB ne crée plus de collection `rebase_roles`.
 les portées qu'il doit avoir :
 
 ```typescript
-import { defineCollection } from "@rebasepro/cms-types";
+import { defineCollection } from "@corabase/cms-types";
 
 export const usersCollection = defineCollection({
     slug: "users",
@@ -579,7 +579,7 @@ markdown résout les références avant le rendu, sans quoi les images pointent 
 URL `rebase-storage:` qu'un navigateur ne peut pas ouvrir :
 
 ```typescript
-import { resolveStorageReferences } from "@rebasepro/client";
+import { resolveStorageReferences } from "@corabase/client";
 
 const body = await resolveStorageReferences(String(post.body ?? ""), client);
 ```

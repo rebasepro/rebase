@@ -124,7 +124,7 @@ export interface FilmSpec {
      *  are the film's own. None by default. */
     layer?: React.FC;
     /** The command under the address on the end card. Undefined keeps the
-     *  series' `pnpm dlx @rebasepro/cli init`; null leaves the line out. */
+     *  series' `pnpm dlx @corabase/cli init`; null leaves the line out. */
     endCommand?: string | null;
     /** The backdrop. "glow" (the default) is the smooth glow field under the
      *  drafting grid, banking per scene, with chroma grounds where a scene
@@ -759,7 +759,7 @@ const EndCard: React.FC = () => {
     const fade = ramp(frame, at - 20, 36);
     const url = ramp(frame, at + 22, 24);
     const cmd = ramp(frame, at + 40, 22);
-    const command = series.spec.endCommand === undefined ? "pnpm dlx @rebasepro/cli init" : series.spec.endCommand;
+    const command = series.spec.endCommand === undefined ? "pnpm dlx @corabase/cli init" : series.spec.endCommand;
     const plan = { ...PRESENTER[format], ...(series.spec.presenter?.[format] ?? {}) };
     const tall = format === "tall";
     const inset = railInset(width);

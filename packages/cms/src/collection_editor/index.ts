@@ -1,10 +1,10 @@
-// Collection Editor — moved from @rebasepro/studio
+// Collection Editor — moved from @corabase/studio
 // This module provides the visual schema/collection editor for the admin.
 //
 // IMPORTANT: Heavy UI components (CollectionEditorDialog, CollectionStudioView,
 // CollectionsStudioView, PropertyForm, PropertyFormDialog) are NOT re-exported
 // here to keep the main admin bundle lean. Import them from
-// "@rebasepro/cms/collection_editor_ui" instead — they live in a separate chunk
+// "@corabase/cms/collection_editor_ui" instead — they live in a separate chunk
 // that is loaded on demand.
 
 

@@ -19,8 +19,8 @@ else elsewhere in the industry.
   behind a toggle.
 - **Managed runtime** — the published `rebasepro/server` image boots your
   project. You write no server file, and you get runtime upgrades without a
-  rebuild. The alternative is `rebase eject`, below.
-- **Bundle** — what `rebase build` produces: your tables, functions and crons,
+  rebuild. The alternative is `corabase eject`, below.
+- **Bundle** — what `corabase build` produces: your tables, functions and crons,
   compiled, with a manifest saying where each one is. It is what the managed
   runtime boots.
 - **Resource** — something the project needs from wherever it runs: a database,
@@ -28,7 +28,7 @@ else elsewhere in the industry.
   variables.
 :::
 
-`rebase init` scaffolds one of two layouts. Both have the same `backend/`; the
+`corabase init` scaffolds one of two layouts. Both have the same `backend/`; the
 difference is whether the project has the admin panel.
 
 **With the admin panel** (the default):
@@ -36,7 +36,7 @@ difference is whether the project has the admin panel.
 ```
 my-app/
 ├── .env                    # Generated for you: JWT_SECRET, a database password, a free port
-├── rebase.json             # Which apps this repository contains, and how each is built
+├── corabase.json             # Which apps this repository contains, and how each is built
 ├── package.json            # Root workspace config
 ├── tsconfig.json           # Typechecks scripts/; each workspace typechecks on its own
 ├── docker-compose.yml      # Self-hosting: Postgres + the published runtime image
@@ -64,7 +64,7 @@ my-app/
     └── vite.config.ts
 ```
 
-**Backend only** (`rebase init --headless`): the same `backend/`, with no
+**Backend only** (`corabase init --headless`): the same `backend/`, with no
 `frontend/` — and no `backend/schema/` either. The server reads the database's
 own tables at boot and serves each one that has row-level security enabled. See
 [Backend only](/docs/getting-started/headless/).
@@ -72,7 +72,7 @@ own tables at boot and serves each one that has row-level security enabled. See
 ```
 my-api/
 ├── .env
-├── rebase.json
+├── corabase.json
 ├── package.json
 └── backend/
     ├── storage.ts
@@ -82,28 +82,28 @@ my-api/
 Two more files appear when you want them, and the runtime reads both:
 `backend/hooks.ts`, whose `hooks` export runs for every table
 ([Global hooks](/docs/backend/hooks/)), and `backend/crons/`, for scheduled
-jobs. `rebase generate-sdk --register` adds `backend/generated/`.
+jobs. `corabase generate-sdk --register` adds `backend/generated/`.
 
 `tsc --noEmit` at the root checks `scripts/`; in `backend/` or `frontend/` it
 checks that workspace. There is no separate `config/` package: the frontend
 imports a table from `backend/schema` as a type only (`import type`). A value
 import of anything under `backend/` would ship server code — hooks, and the
 secrets they read — to the browser, so `rebaseBackendGuard()` from
-`@rebasepro/app/vitePlugin`, in the scaffold's `frontend/vite.config.ts`, fails
+`@corabase/app/vitePlugin`, in the scaffold's `frontend/vite.config.ts`, fails
 `vite build` and `vite dev` when anything resolves into `backend/`, naming the
-importer, the import and the file. `rebase build` refuses a frontend without
+importer, the import and the file. `corabase build` refuses a frontend without
 it. To add it to an existing project, import it and add `rebaseBackendGuard()`
 to `plugins` in `frontend/vite.config.ts`.
 
 :::note[There is no `backend/src/index.ts`]
 And no `Dockerfile`. A scaffolded project declares `runtime: "managed"` in
-`rebase.json`, which means the **published `rebasepro/server` image boots your
+`corabase.json`, which means the **published `rebasepro/server` image boots your
 project as a bundle** — the same artifact whether you self-host it or deploy it
-to Corabase Cloud. You configure the server through `rebase.json`, the files in
+to Corabase Cloud. You configure the server through `corabase.json`, the files in
 `backend/` and environment variables rather than by writing an entry point.
 
 If you want to own the process — your own middleware, your own routes, your own
-auth wiring — `rebase eject` writes the entry point, a Dockerfile and a compose
+auth wiring — `corabase eject` writes the entry point, a Dockerfile and a compose
 file that builds them. See [Custom Server Integration](/docs/backend/custom-server).
 :::
 
@@ -112,7 +112,7 @@ file that builds them. See [Custom Server Integration](/docs/backend/custom-serv
 Tables are the **single source of truth** for your data model:
 
 ```typescript title="backend/schema/products.ts"
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -139,11 +139,11 @@ import "@fontsource/jetbrains-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { ErrorBoundary } from "@corabase/ui";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { postsCms } from "./cms/posts";
 import { authorsCms } from "./cms/authors";
 import { tagsCms } from "./cms/tags";
@@ -151,7 +151,7 @@ import { usersCms } from "./cms/users";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";
 
-// `rebase dev` injects VITE_API_URL with the port it actually bound, and that
+// `corabase dev` injects VITE_API_URL with the port it actually bound, and that
 // port is derived from this project's path rather than fixed — so a
 // `http://localhost:3001` fallback here names a port nothing is listening on.
 // A deployed build serves the admin from the same origin as the API, where an
@@ -197,8 +197,8 @@ export function App() {
 ```
 
 `main.tsx` mounts it under a `react-router` `basename` taken from
-`import.meta.env.BASE_URL`, which `rebase build` sets from the `path` this app
-declares in `rebase.json` — so the assets, the router and the server agree on
+`import.meta.env.BASE_URL`, which `corabase build` sets from the `path` this app
+declares in `corabase.json` — so the assets, the router and the server agree on
 one value without it being written down three times.
 
 ### Key Concepts
@@ -219,7 +219,7 @@ your project. What `backend/` holds is the code the runtime picks up:
 | `backend/resources.ts`, `backend/storage.ts`, `backend/hooks.ts` | Declared resources, `storageAuthorize`, and global table hooks |
 | `backend/functions/` | Custom routes, auto-mounted at `/api/functions/<filename>` |
 | `backend/crons/` | Scheduled jobs, discovered the same way (create it when you want one) |
-| `backend/src/schema.generated.ts` | The Drizzle schema of your tables: written by `rebase init`, and regenerated on every `rebase dev` and `rebase build` |
+| `backend/src/schema.generated.ts` | The Drizzle schema of your tables: written by `corabase init`, and regenerated on every `corabase dev` and `corabase build` |
 
 The runtime sets up:
 
@@ -229,10 +229,10 @@ The runtime sets up:
 - **WebSocket** — realtime sync over Postgres LISTEN/NOTIFY
 - **Your functions and crons**, from the directories above
 
-Configuration comes from `rebase.json`, the files in `backend/` and environment
+Configuration comes from `corabase.json`, the files in `backend/` and environment
 variables. See [Environment & Configuration](/docs/getting-started/configuration).
 
-`rebase build` turns all of it into a **bundle** — the compiled tables,
+`corabase build` turns all of it into a **bundle** — the compiled tables,
 functions and crons plus a manifest — which the managed runtime boots. Nothing
 about the bundle is written by hand; if you want to see one,
 [Runtime & Bundles](/docs/architecture/runtime-and-bundles/) is what is in it.
@@ -242,7 +242,7 @@ the SQL console, the RLS policy browser, the schema diagram — and it is behind
 the toggle in the drawer, not a separate deployment. See [Studio](/docs/studio/).
 
 To take ownership of the process instead — your own middleware, routes and auth
-wiring — run `rebase eject`. **Everything below this paragraph is ejected-only**:
+wiring — run `corabase eject`. **Everything below this paragraph is ejected-only**:
 a scaffolded project has none of those files, and nothing in it calls
 `initializeRebaseBackend`. It writes an entry point that calls
 `initializeRebaseBackend` directly, plus a Dockerfile and a compose file that
@@ -255,16 +255,16 @@ longer reach the project. That surface is documented in
 1. **You declare** tables in `backend/schema/`
 2. **The backend** compiles them, creates the tables and policies, and mounts REST, realtime and MCP routes
 3. **The admin panel** reads them from `GET /api/schema/tables` and renders a view for each, changed by the files in `frontend/src/cms/`
-4. **The CLI** reads them to generate the Drizzle schema (`rebase schema generate`), the SDK types (`rebase generate-sdk`) and, from that schema, migration files (`rebase db generate`)
+4. **The CLI** reads them to generate the Drizzle schema (`corabase schema generate`), the SDK types (`corabase generate-sdk`) and, from that schema, migration files (`corabase db generate`)
 
-While `rebase dev` is running, saving a file under `backend/schema/`
+While `corabase dev` is running, saving a file under `backend/schema/`
 regenerates `backend/src/schema.generated.ts` and the SDK types in
 `generated/sdk/`, restarts the backend, and boot creates the tables and columns
-that are missing. Outside `rebase dev` the same steps are `rebase schema generate`
-and `rebase generate-sdk`.
+that are missing. Outside `corabase dev` the same steps are `corabase schema generate`
+and `corabase generate-sdk`.
 
 A project from before 0.31 has a `config/collections/` directory instead. Every
-command refuses it and names `rebase migrate collections-to-tables`, which moves
+command refuses it and names `corabase migrate collections-to-tables`, which moves
 it — see [the upgrade guide](/docs/upgrading/0-30-to-0-31/).
 
 ## Next Steps

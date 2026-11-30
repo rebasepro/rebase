@@ -60,9 +60,9 @@ describe("releaseNoticeEnabled", () => {
 
     it("is off in CI, when switched off, and inside a CLI run by another", () => {
         expect(releaseNoticeEnabled({ CI: "true" }, "status")).toBe(false);
-        expect(releaseNoticeEnabled({ REBASE_NO_UPDATE_CHECK: "1" }, "status")).toBe(false);
+        expect(releaseNoticeEnabled({ CORABASE_NO_UPDATE_CHECK: "1" }, "status")).toBe(false);
         expect(releaseNoticeEnabled({ NO_UPDATE_NOTIFIER: "" }, "status")).toBe(false);
-        expect(releaseNoticeEnabled({ REBASE_RELEASE_NOTICE_SHOWN: "1" }, "status")).toBe(false);
+        expect(releaseNoticeEnabled({ CORABASE_RELEASE_NOTICE_SHOWN: "1" }, "status")).toBe(false);
     });
 
     it("is off for `upgrade`, which is the remedy, and with no command", () => {
@@ -76,16 +76,16 @@ describe("releaseNoticeEnabled", () => {
 });
 
 describe("releaseNoticeLines", () => {
-    it("in a project, names `rebase upgrade` and the skills it refreshes", () => {
+    it("in a project, names `corabase upgrade` and the skills it refreshes", () => {
         const text = releaseNoticeLines("0.34.2", "0.35.0", true).join("\n");
         expect(text).toContain("Corabase 0.35.0 is out; this CLI is 0.34.2.");
-        expect(text).toContain("`rebase upgrade`");
+        expect(text).toContain("`corabase upgrade`");
         expect(text).toContain("agent skills");
-        expect(text).toContain("REBASE_NO_UPDATE_CHECK=1");
+        expect(text).toContain("CORABASE_NO_UPDATE_CHECK=1");
     });
 
     it("outside one, names how to update the CLI itself", () => {
-        expect(releaseNoticeLines("0.34.2", "0.35.0", false).join("\n")).toContain("@rebasepro/cli@0.35.0");
+        expect(releaseNoticeLines("0.34.2", "0.35.0", false).join("\n")).toContain("@corabase/cli@0.35.0");
     });
 });
 
@@ -117,8 +117,8 @@ describe("the release check file", () => {
     });
 
     it("asks the configured registry", () => {
-        expect(distTagsUrl({})).toBe("https://registry.npmjs.org/-/package/@rebasepro%2fcli/dist-tags");
-        expect(distTagsUrl({ npm_config_registry: "http://localhost:4873/" })).toBe("http://localhost:4873/-/package/@rebasepro%2fcli/dist-tags");
+        expect(distTagsUrl({})).toBe("https://registry.npmjs.org/-/package/@corabase%2fcli/dist-tags");
+        expect(distTagsUrl({ npm_config_registry: "http://localhost:4873/" })).toBe("http://localhost:4873/-/package/@corabase%2fcli/dist-tags");
     });
 
     /** A registry that answers the dist-tags request, or fails it. */
@@ -155,7 +155,7 @@ describe("the release check file", () => {
             refreshReleaseCheckInBackground(file, { ...process.env, npm_config_registry: server.url });
             const check = await waitForFile(file, () => true);
             expect(check?.distTags).toEqual({ latest: "0.35.0", canary: "0.36.0-canary.g1" });
-            expect(server.requests).toEqual(["/-/package/@rebasepro%2fcli/dist-tags"]);
+            expect(server.requests).toEqual(["/-/package/@corabase%2fcli/dist-tags"]);
         } finally {
             await server.close();
         }

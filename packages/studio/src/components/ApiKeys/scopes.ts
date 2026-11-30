@@ -4,7 +4,7 @@
  * the server mints.
  *
  * The vocabulary itself — what a scope is, which ones take a target, which
- * plane each belongs to — is `@rebasepro/types`' `scopes.ts`, the same module
+ * plane each belongs to — is `@corabase/types`' `scopes.ts`, the same module
  * the server enforces with. Nothing here re-derives it; this file only shapes
  * it for the screen, so it can be tested without rendering one.
  *
@@ -21,7 +21,7 @@ import {
     scopeTargets,
     summarizeScopes,
     type ScopeSummary
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** Which plane a scope belongs to, as `GET /auth/scopes` names it. */
 export type ScopePlane = ScopeSummary["plane"];

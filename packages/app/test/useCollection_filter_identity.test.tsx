@@ -1,9 +1,9 @@
 import React from "react";
 import { render, act } from "@testing-library/react";
-import type { FilterValues } from "@rebasepro/types";
+import type { FilterValues } from "@corabase/types";
 import { useCollection } from "../src/hooks/data/useCollection";
 import { useRelationSelector } from "../src/hooks/data/useRelationSelector";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * `filterValues` was an effect dependency by identity, and the documented way

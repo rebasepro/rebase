@@ -40,7 +40,7 @@ and credit beside it:
 
 ```ts
 // backend/schema/media.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const media = defineTable("media", {
     columns: {
@@ -65,7 +65,7 @@ your [storage authorization](/docs/backend/storage-authorization/).
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel, json, policy } from "@rebasepro/server/schema";
+import { defineTable, col, rel, json, policy } from "@corabase/server/schema";
 import { media } from "./media";
 
 export const posts = defineTable("posts", {
@@ -129,7 +129,7 @@ And how the panel shows them — a board by status, two buttons, and two tabs:
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import PostPreview from "../editorial/PostPreview";
 import EditorialNotes from "../editorial/EditorialNotes";
@@ -212,7 +212,7 @@ ones whose `unpublishAt` has passed:
 
 ```typescript
 // backend/crons/publish-scheduled.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 type Post = { id: string; status: string; publishAt: string | null; unpublishAt: string | null };
 
@@ -250,7 +250,7 @@ them in a second table with the same columns:
 
 ```ts
 // backend/schema/post_drafts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { posts } from "./posts";
 
 export const postDrafts = defineTable("post_drafts", {
@@ -267,7 +267,7 @@ export const postDrafts = defineTable("post_drafts", {
 
 ```tsx
 // frontend/src/cms/post_drafts.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { postDrafts } from "../../../backend/schema/post_drafts";
 
 export const postDraftsCms = customizeTable<typeof postDrafts>("post_drafts", {
@@ -295,7 +295,7 @@ Then give `posts` an action that starts a draft from a published post, and add
 `draftChanges` to the `entityActions` of `postsCms`:
 
 ```typescript
-import type { TableEntityAction } from "@rebasepro/cms-types";
+import type { TableEntityAction } from "@corabase/cms-types";
 
 export const draftChanges: TableEntityAction = {
     key: "draft-changes",
@@ -322,8 +322,8 @@ shows the post as it will read before anyone saves it:
 
 ```tsx
 // frontend/src/editorial/PostPreview.tsx
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
-import { Container, Typography } from "@rebasepro/ui";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
+import { Container, Typography } from "@corabase/ui";
 
 type Block = { type: string; value?: Record<string, unknown> };
 
@@ -360,7 +360,7 @@ Notes between writer and editor are rows of their own, shown on the post:
 
 ```ts
 // backend/schema/post_notes.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const postNotes = defineTable("post_notes", {
     columns: {
@@ -382,9 +382,9 @@ Keep it out of the drawer with `hideFromNavigation: true` in its
 ```tsx
 // frontend/src/editorial/EditorialNotes.tsx
 import { useState } from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
-import { useRowWrites, useRows } from "@rebasepro/app";
-import { Button, Container, TextField, Typography } from "@rebasepro/ui";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
+import { useRowWrites, useRows } from "@corabase/app";
+import { Button, Container, TextField, Typography } from "@corabase/ui";
 
 type Note = { id: number; postId: string; body: string; createdBy: string; createdAt: string };
 
@@ -424,7 +424,7 @@ published posts itself:
 
 ```typescript
 // backend/functions/site.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 type Post = {
     id: string;

@@ -1,5 +1,5 @@
 /**
- * Three-variable math-derived theme engine for `@rebasepro/ui`.
+ * Three-variable math-derived theme engine for `@corabase/ui`.
  *
  * Instead of exposing dozens of brittle CSS tokens for white-labeling, a consumer
  * provides at most three inputs:

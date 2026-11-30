@@ -21,7 +21,7 @@
  * (`ui.hideFromCollection`, an array's `sortable`). Only the *top level* of the
  * collection object may be touched.
  *
- * The key list comes from `@rebasepro/types` so it cannot drift from the type.
+ * The key list comes from `@corabase/types` so it cannot drift from the type.
  *
  * Run:
  *   node tooling/scripts/codemod/collections-admin-block.mjs [--dry] <dir-or-file>...
@@ -43,7 +43,7 @@ const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
 function loadAdminKeys() {
     const candidates = [
         path.join(repoRoot, "packages/cms-types/src/admin_block.ts"),
-        path.join(repoRoot, "node_modules/@rebasepro/cms-types/src/admin_block.ts")
+        path.join(repoRoot, "node_modules/@corabase/cms-types/src/admin_block.ts")
     ];
     for (const file of candidates) {
         if (!fs.existsSync(file)) continue;
@@ -52,7 +52,7 @@ function loadAdminKeys() {
         const keys = [...block.matchAll(/^\s{4}"(\w+)",?$/gm)].map((m) => m[1]);
         if (keys.length > 0) return keys;
     }
-    throw new Error("Could not locate ADMIN_COLLECTION_KEYS — is @rebasepro/cms-types installed?");
+    throw new Error("Could not locate ADMIN_COLLECTION_KEYS — is @corabase/cms-types installed?");
 }
 
 const ADMIN_KEYS = new Set(loadAdminKeys());
@@ -66,7 +66,7 @@ if (targets.length === 0) {
     process.exit(2);
 }
 
-/** Collection files, mirroring the loader's filter in @rebasepro/server. */
+/** Collection files, mirroring the loader's filter in @corabase/server. */
 function collectionFiles(target) {
     const abs = path.resolve(target);
     if (!fs.existsSync(abs)) return [];

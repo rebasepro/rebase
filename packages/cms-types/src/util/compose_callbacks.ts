@@ -1,6 +1,6 @@
-import type { FilterValues, QueryNarrowing, User } from "@rebasepro/types";
+import type { FilterValues, QueryNarrowing, User } from "@corabase/types";
 import type { CollectionCallbacks } from "../types/entity_callbacks";
-import { toFilterTuples } from "@rebasepro/common";
+import { toFilterTuples } from "@corabase/common";
 
 /**
  * Combine several sets of collection callbacks into one set, run in the order
@@ -10,7 +10,7 @@ import { toFilterTuples } from "@rebasepro/common";
  * pieces of behaviour belong on the same collection, this makes them one set,
  * so neither has to know about the other:
  * `callbacks: composeCallbacks(auditTrail, slugFromTitle)`. (A table's own
- * hooks compose with `composeTableHooks` from `@rebasepro/common`.)
+ * hooks compose with `composeTableHooks` from `@corabase/common`.)
  *
  * Each hook combines exactly as the backend combines its own tiers — global,
  * then collection, then property — so composing two sets into the collection's

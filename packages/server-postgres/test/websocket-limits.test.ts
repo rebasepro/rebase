@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach, jest } from "@jest/globals";
 import http from "http";
 import WebSocket from "ws";
-import type { AuthAdapter, AuthenticatedUser } from "@rebasepro/types";
-import { RUNTIME_DEFAULT_MAX_BODY_SIZE } from "@rebasepro/server";
+import type { AuthAdapter, AuthenticatedUser } from "@corabase/types";
+import { RUNTIME_DEFAULT_MAX_BODY_SIZE } from "@corabase/server";
 import { createDataRateLimitCheck } from "../../server/src/auth/rate-limiter";
 import { MemoryRateLimitStore } from "../../server/src/auth/rate-limit-store";
 import { createPostgresWebSocket } from "../src/websocket";

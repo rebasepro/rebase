@@ -665,7 +665,7 @@ test("release-ci recognises the commands that publish a release, and not prose a
         "gh run list --workflow publish.yml",
         "git push origin main",
         "git commit -m \"gh workflow run publish.yml stays manual\"",
-        "npm view @rebasepro/cli version",
+        "npm view @corabase/cli version",
     ]) assert.equal(releaseCi.isReleaseShaped(command), false, command);
     assert.equal(releaseCi.releaseRef("gh workflow run publish.yml -f channel=stable"), "main");
     assert.equal(releaseCi.releaseRef("gh workflow run publish.yml --ref release/0.28 -f channel=stable"), "release/0.28");

@@ -1,7 +1,7 @@
 import { RealtimeService } from "../src/services/realtimeService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { WebSocket } from "ws";
 import { recordingDb } from "./helpers/spg-c-db";
 import { fakeRealtimeSocket, type FakeRealtimeSocket } from "./helpers/spg-c-socket";

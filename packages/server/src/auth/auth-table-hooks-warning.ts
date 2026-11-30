@@ -1,4 +1,4 @@
-import type { TableHooks } from "@rebasepro/types";
+import type { TableHooks } from "@corabase/types";
 import { logger } from "../utils/logger";
 
 /** The table hooks the auth write path does not run. */

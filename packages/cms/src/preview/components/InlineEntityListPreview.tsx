@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 
 /**
  * How many links a nested list shows before collapsing the rest into a count.

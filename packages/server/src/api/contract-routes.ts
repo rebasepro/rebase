@@ -3,7 +3,7 @@ import {
     RUNTIME_CONTRACT_VERSION,
     SCHEMA_VERSION_HEADER,
     type RebaseProjectContract
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "./types";
 import { logger } from "../utils/logger";
 import { ADMIN_SCHEMA_VIEW } from "./schema-tables";

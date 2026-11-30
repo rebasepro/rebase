@@ -1,9 +1,9 @@
 /**
- * The commands that act on a running app — `rebase api`, `data`, `users`,
+ * The commands that act on a running app — `corabase api`, `data`, `users`,
  * `cron`, `logs`, `functions`, `schema show --remote`, `auth login|whoami|
  * emails`, `rls simulate`, `storage ls|cp|rm|url|stat`, `api-keys update` —
- * against a real one: the documented first run (`rebase init`, then
- * `rebase dev` on the managed database), driven only through the CLI.
+ * against a real one: the documented first run (`corabase init`, then
+ * `corabase dev` on the managed database), driven only through the CLI.
  *
  * Every other test of these commands answers their requests with a fake
  * `fetch`. That pins what they send; it cannot say a route takes it. This
@@ -34,7 +34,7 @@ let env: Record<string, string>;
 
 /** Run the CLI in the project, JSON out, and parse what it printed. */
 async function rebase(...args: string[]): Promise<{ exitCode: number; stdout: string; stderr: string; json: unknown }> {
-    const run = await execa("node", [cliBin, ...args], { cwd: projectDir, env: { ...env, REBASE_JSON: "1" }, reject: false });
+    const run = await execa("node", [cliBin, ...args], { cwd: projectDir, env: { ...env, CORABASE_JSON: "1" }, reject: false });
     let json: unknown;
     try {
         json = JSON.parse(run.stdout);
@@ -53,8 +53,8 @@ beforeAll(async () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-commands-e2e-"));
     env = {
         ...getCleanEnv(),
-        // Sessions `rebase auth login` stores, kept out of the home directory.
-        REBASE_SESSIONS_FILE: path.join(tempDir, "sessions.json")
+        // Sessions `corabase auth login` stores, kept out of the home directory.
+        CORABASE_SESSIONS_FILE: path.join(tempDir, "sessions.json")
     };
     await execa("node", [cliBin, "init", "myapp", "--yes", "--template", "blog"], { cwd: tempDir, env });
     projectDir = path.join(tempDir, "myapp");
@@ -70,7 +70,7 @@ afterAll(async () => {
     if (tempDir && fs.existsSync(tempDir)) fs.rmSync(tempDir, { recursive: true, force: true });
 }, 120_000);
 
-describe("rebase data, through the running server", () => {
+describe("corabase data, through the running server", () => {
     let id: string;
 
     it("inserts a row and answers it", async () => {
@@ -126,7 +126,7 @@ describe("rebase data, through the running server", () => {
     });
 });
 
-describe("rebase schema show --remote", () => {
+describe("corabase schema show --remote", () => {
     it("lists the tables the server describes, and one table's columns", async () => {
         const all = await rebase("schema", "show", "--remote");
         expect(all.exitCode, all.stderr).toBe(0);
@@ -139,7 +139,7 @@ describe("rebase schema show --remote", () => {
     });
 });
 
-describe("rebase users", () => {
+describe("corabase users", () => {
     it("creates, finds, updates and deletes an account", async () => {
         const created = await rebase("users", "create", "reader@example.test", "--name", "Reader");
         expect(created.exitCode, created.stderr).toBe(0);
@@ -167,7 +167,7 @@ describe("rebase users", () => {
     });
 });
 
-describe("rebase api, functions, cron and logs", () => {
+describe("corabase api, functions, cron and logs", () => {
     it("sends any request with the project's credential", async () => {
         const run = await rebase("api", "data/posts", "-f", "limit=1");
         expect(run.exitCode, run.stderr).toBe(0);
@@ -220,7 +220,7 @@ describe("a person's session: auth login, whoami, rls simulate", () => {
     });
 });
 
-describe("rebase storage ls, cp, stat, url and rm", () => {
+describe("corabase storage ls, cp, stat, url and rm", () => {
     it("uploads a file, lists it, signs a link to it, downloads it and deletes it", async () => {
         const local = path.join(tempDir, "hello.txt");
         fs.writeFileSync(local, "hello from the CLI\n");
@@ -251,7 +251,7 @@ describe("rebase storage ls, cp, stat, url and rm", () => {
     });
 });
 
-describe("rebase api-keys update", () => {
+describe("corabase api-keys update", () => {
     it("mints, changes and revokes a key through the shared target", async () => {
         const created = await execa("node", [cliBin, "api-keys", "create", "--name", "e2e", "--scopes", "data:read:posts"], { cwd: projectDir, env, reject: false });
         expect(created.exitCode, created.stderr).toBe(0);

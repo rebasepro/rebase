@@ -34,7 +34,7 @@
  * `--live` starts the compose service, connects on the URL `app/.env.example`
  * documents, and asserts the server it reached reports the marker the compose
  * file starts it with (`cluster_name=rebase-compose`). It runs in the `e2e-cli`
- * job, which already has Docker; `REBASE_DB_PORT` moves the published port, and
+ * job, which already has Docker; `CORABASE_DB_PORT` moves the published port, and
  * the check follows it.
  */
 import fs from "node:fs";
@@ -62,7 +62,7 @@ const MARKER_SETTING = "cluster_name";
 const MARKER_VALUE = "rebase-compose";
 
 /** The variable the compose file publishes the database port through. */
-const PORT_VAR = "REBASE_DB_PORT";
+const PORT_VAR = "CORABASE_DB_PORT";
 
 const COMPOSE_FILE = "app/backend/docker-compose.yml";
 const ENV_EXAMPLE = "app/.env.example";
@@ -92,7 +92,7 @@ const database = composeValue("POSTGRES_DB");
 
 // The published host port, which must be overridable: 5432 is the port a
 // contributor is most likely to already be serving, and the failure when they
-// are is silent. `- "${REBASE_DB_PORT:-5432}:5432"`.
+// are is silent. `- "${CORABASE_DB_PORT:-5432}:5432"`.
 const portLine = compose.match(/^\s+-\s+"([^"]+):5432"\s*$/m);
 const portSpec = portLine ? portLine[1] : null;
 const port = portSpec ? expansionDefault(portSpec) : null;

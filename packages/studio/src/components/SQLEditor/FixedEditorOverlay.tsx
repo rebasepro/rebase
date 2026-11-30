@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { TextareaAutosize } from "@rebasepro/ui";
+import { TextareaAutosize } from "@corabase/ui";
 
 /**
  * The box a result cell is edited in. It closes once: Enter saves, Escape

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9ea449365d522286
+sourceHash: 2d7f7c072cde01bb
 title: Ruoli e scope
 sidebar_label: Ruoli e scope
 description: "Cosa può fare un chiamante: il data plane posseduto da ogni persona, l'admin plane concesso dai ruoli, gli scope che un'app dichiara per se stessa e come ogni credenziale li trasporta."
@@ -84,7 +84,7 @@ I ruoli vengono dichiarati nella [tabella utenti](/docs/schema/auth-table/), sot
 possono verificare, unitamente a un elenco di scope dell'admin plane e dell'app.
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -171,7 +171,7 @@ nessuno ha definito resta un nome che la row-level security può riconoscere.
 Un'app può definire le proprie operazioni come scope, sotto `auth.scopes`:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -204,7 +204,7 @@ essere limitata a quella sola azione. Anche un ruolo può elencare scope dell'ap
 È possibile verificarne uno in una [funzione personalizzata](/docs/backend/custom-functions/) con `requireScope`:
 
 ```typescript
-import { defineFunction, requireAuth, requireScope, getUserId } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, getUserId } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post(
@@ -282,7 +282,7 @@ rifiutato con `400 INVALID_ROLE` ovunque venga scritto un ruolo (utenti, tabella
 | [Service key](/docs/backend/api-keys/#service-keys) `rk_live_…` | `api-key:<id>`, con i ruoli RLS `service` più i propri `roles` | esattamente i propri scope |
 | [Personal key](/docs/backend/api-keys/#personal-keys) `rk_live_…` | il suo proprietario, con i ruoli del proprietario aggiornati a ciascuna richiesta | i propri scope, limitati a quanto posseduto dal proprietario in quel momento |
 | [Token MCP](/docs/ai/remote-mcp/) | la persona che lo ha collegato | `data:read`, `data:write`, `data:delete` in base a quanto concesso, facoltativamente per tabella |
-| `REBASE_SERVICE_KEY` | `service`, con il ruolo `admin` | tutto |
+| `CORABASE_SERVICE_KEY` | `service`, con il ruolo `admin` | tutto |
 
 Una chiave o un token non aggirano mai la row-level security. I loro scope rappresentano un limite
 massimo, e le policy del database per l'identità con cui agiscono ne rappresentano un altro.

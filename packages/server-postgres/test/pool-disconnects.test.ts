@@ -2,7 +2,7 @@
  * The server ending a pool's idle connections is one line, not one per
  * connection.
  *
- * Fifteen `rebase db branch create --force` runs beside a running `rebase dev`
+ * Fifteen `corabase db branch create --force` runs beside a running `corabase dev`
  * printed 220 `❌ [ERROR] [pg-pool] Unexpected pool error
  * {"detail":"terminating connection due to administrator command"}` lines: one
  * per idle connection, from every pool. The pool replaces them on the next
@@ -56,7 +56,7 @@ describe("reportPoolError", () => {
         expect(lines[0].message).toBe(
             "[pg-pool] The database ended this server's idle connections " +
             "(terminating connection due to administrator command, 57P01). New ones open on the next query. " +
-            "A database restart does this, and so does `rebase db branch create --force`, which closes the database it copies."
+            "A database restart does this, and so does `corabase db branch create --force`, which closes the database it copies."
         );
         expect(lines.slice(1).every(line => line.level === "debug")).toBe(true);
     });

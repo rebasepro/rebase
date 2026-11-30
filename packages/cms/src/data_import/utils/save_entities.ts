@@ -1,4 +1,4 @@
-import type { CollectionConfig, TableAccessor, Entity } from "@rebasepro/cms-types";
+import type { CollectionConfig, TableAccessor, Entity } from "@corabase/cms-types";
 import { findEntitiesByIds } from "../../util/find_entities_by_ids";
 
 /**

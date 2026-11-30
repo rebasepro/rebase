@@ -19,7 +19,7 @@
  */
 import { describe, expect, it } from "@jest/globals";
 
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 import { numericAggregateAliases } from "../src/services/FetchService";
 import { runtimeTableOfDef } from "./helpers/codec-columns";
 

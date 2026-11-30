@@ -1,6 +1,6 @@
-import type { ResolvedFormField, ResolvedFormSection } from "@rebasepro/app";
+import type { ResolvedFormField, ResolvedFormSection } from "@corabase/app";
 import React from "react";
-import { ChevronDownIcon, cls, defaultBorderMixin, iconSize, Typography } from "@rebasepro/ui";
+import { ChevronDownIcon, cls, defaultBorderMixin, iconSize, Typography } from "@corabase/ui";
 import { sectionDomId, useFormDomScope } from "../form_dom_ids";
 import { useFormFieldsContext } from "../FormFieldsContext";
 

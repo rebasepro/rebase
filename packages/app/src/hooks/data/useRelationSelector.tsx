@@ -1,12 +1,12 @@
 
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { useData } from "./useData";
-import { FilterValues } from "@rebasepro/types";
-import { EntityRelation, Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { EntityRelation, Entity } from "@corabase/cms-types";
 import { getRelationIncludeParams } from "../../util/previews";
 import { CollectionWindow } from "./collectionWindow";
 import { useStableFilterValues } from "./useStableFilterValues";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 export interface RelationItem {
     id: string | number;
     label: string;

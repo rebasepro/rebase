@@ -1,5 +1,5 @@
 /**
- * `rebase cloud activity`: the selected organization's audit log — who
+ * `corabase cloud activity`: the selected organization's audit log — who
  * deployed, set or deleted an env var (by name, never by value), added or
  * removed a domain, restored a backup, changed a member's role, minted a
  * token, deleted a project.
@@ -27,7 +27,7 @@ import { requireOrg } from "./org-scope";
 /** What `activity` says on a control plane that has no `audit` function yet. */
 const AUDIT_UNSERVED: Unserved = {
     what: "the activity log",
-    hint: "`rebase cloud deployments` lists each project's deploys, with who triggered them."
+    hint: "`corabase cloud deployments` lists each project's deploys, with who triggered them."
 };
 
 
@@ -113,7 +113,7 @@ function print(org: string, events: CliAuditEvent[], nextCursor: string | null, 
     console.log("");
     if (nextCursor) {
         noteBlank();
-        note(chalk.gray(`More: rebase cloud activity --before ${nextCursor}` + " (with the same filters)"));
+        note(chalk.gray(`More: corabase cloud activity --before ${nextCursor}` + " (with the same filters)"));
     }
 }
 

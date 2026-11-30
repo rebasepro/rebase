@@ -9,7 +9,7 @@ import {
   IconButton,
   Tooltip,
   Trash2Icon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 const COLLECTIONS = [
   { id: "c1", name: "users", rows: "128,442", rls: true },

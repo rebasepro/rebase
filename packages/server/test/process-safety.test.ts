@@ -18,7 +18,7 @@ describe("installUnhandledRejectionHandler", () => {
 
     afterEach(() => {
         while (uninstallers.length) uninstallers.pop()!();
-        delete process.env.REBASE_EXIT_ON_UNHANDLED_REJECTION;
+        delete process.env.CORABASE_EXIT_ON_UNHANDLED_REJECTION;
     });
 
     it("registers a listener, so Node's terminate-by-default does not apply", () => {
@@ -43,7 +43,7 @@ describe("installUnhandledRejectionHandler", () => {
     });
 
     it("stays out of the way when the operator wants Node's default", () => {
-        process.env.REBASE_EXIT_ON_UNHANDLED_REJECTION = "1";
+        process.env.CORABASE_EXIT_ON_UNHANDLED_REJECTION = "1";
         const before = process.listenerCount("unhandledRejection");
 
         expect(installUnhandledRejectionHandler()).toBeUndefined();

@@ -1,5 +1,5 @@
-import { getChildViewDeclaringProperties, getChildViewRelationPropertyKeys, CollectionRegistry, getEntityChildViews } from "@rebasepro/cms-types";
-import type { CollectionConfig, PostgresCollectionConfig, PostgresProperties } from "@rebasepro/cms-types";
+import { getChildViewDeclaringProperties, getChildViewRelationPropertyKeys, CollectionRegistry, getEntityChildViews } from "@corabase/cms-types";
+import type { CollectionConfig, PostgresCollectionConfig, PostgresProperties } from "@corabase/cms-types";
 
 /**
  * A many-relation is declared once and surfaced once.

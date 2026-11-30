@@ -14,11 +14,11 @@
  * collection config (the runtime's own `ensureTables`, so the SQL
  * types are the ones a real boot produces), writes one row, reads it back
  * through the REST read path, and compares `typeof` — after the JSON trip a
- * client's response makes — against the TypeScript type `@rebasepro/codegen`
+ * client's response makes — against the TypeScript type `@corabase/codegen`
  * emits for the same property.
  *
  * The table is deliberately named `wire_types` (snake case) and registered in
- * the drizzle schema under `wireTypes` — that is what `rebase schema generate`
+ * the drizzle schema under `wireTypes` — that is what `corabase schema generate`
  * emits, and it is why the REST renderer's own numeric coercion never ran on
  * the collection the sweep found: drizzle's relational query builder is keyed by
  * the export name, so a snake-case table takes the `select` fallback, which does
@@ -31,10 +31,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { generateTypedefs } from "@rebasepro/codegen";
-import { compileTables } from "@rebasepro/common";
-import { collectionsToTableDefs } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { generateTypedefs } from "@corabase/codegen";
+import { compileTables } from "@corabase/common";
+import { collectionsToTableDefs } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { ensureTables, type Queryable } from "../../src/schema/ensure-tables.js";

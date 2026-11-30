@@ -14,11 +14,11 @@ import {
     BranchInfo,
     RebaseApiError,
     type RealtimeConnectionState
-} from "@rebasepro/types";
-import { buildCompositeId, COMPOSITE_ID_SEPARATOR, warnDeprecated, withETag, type PrimaryKeyInfo } from "@rebasepro/common";
-import { unref } from "@rebasepro/utils";
+} from "@corabase/types";
+import { buildCompositeId, COMPOSITE_ID_SEPARATOR, warnDeprecated, withETag, type PrimaryKeyInfo } from "@corabase/common";
+import { unref } from "@corabase/utils";
 import { readSqlScriptResult } from "./sql-script";
-import type { SqlScriptResult } from "@rebasepro/types";
+import type { SqlScriptResult } from "@corabase/types";
 
 
 
@@ -394,10 +394,10 @@ const CHANNEL_FRAME_TYPES = new Set([
  *
  * @internal Not a stable app-facing API. `createRebaseClient()` constructs and
  * manages this internally (exposed as `client.ws`, typed by the minimal
- * `RebaseWebSocket` contract in `@rebasepro/types`). It stays exported from the
+ * `RebaseWebSocket` contract in `@corabase/types`). It stays exported from the
  * package root for the same reason it always was — a data-source driver may
  * instantiate it directly — but nothing in this repo does since
- * `@rebasepro/client-postgres` was removed; its surface may change without a
+ * `@corabase/client-postgres` was removed; its surface may change without a
  * major bump.
  */
 /**
@@ -1693,7 +1693,7 @@ export class RebaseWebSocketClient {
             // the union does not discriminate on its own and both reads went
             // through a double cast of `message` to `{ … }`: a second, local
             // declaration of two wire fields, free to drift from the one in
-            // `@rebasepro/types` that describes them.
+            // `@corabase/types` that describes them.
             const collectionUpdate = message;
             const subscriptionKey = this.backendToCollectionKey.get(subscriptionId);
             if (subscriptionKey) {
@@ -1754,7 +1754,7 @@ export class RebaseWebSocketClient {
         // `collection_patch` was handled here. Nothing sends it any more: the
         // server's immediate row patch was replaced by a scoped refetch, which
         // is the only delivery on any path — `realtime-patch-pks.test.ts` in
-        // `@rebasepro/server-postgres` asserts zero patch frames, and says so.
+        // `@corabase/server-postgres` asserts zero patch frames, and says so.
         //
         // A branch for a message that cannot arrive is not harmless. It carried
         // its own copy of the cache-merge rules — insert-vs-update by derived

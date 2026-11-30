@@ -1,4 +1,4 @@
-import type { UploadFileResult } from "@rebasepro/types";
+import type { UploadFileResult } from "@corabase/types";
 import { RESUMABLE_UPLOAD_THRESHOLD } from "./resumable-upload-threshold";
 
 /** One response, as the resumable upload reads it. */

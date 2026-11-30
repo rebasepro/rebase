@@ -1,4 +1,4 @@
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     schema: "rebase",

@@ -97,7 +97,7 @@ export function rebaseManualChunks(id: string): string | undefined {
  * project's own, drawing the tables a tool result carries with the CMS's
  * zero-config defaults. This builds the project's: its `App` component (the
  * one `src/main.tsx` renders under its router) and its stylesheet, mounted
- * inside the view (`startMcpView` in `@rebasepro/cms/mcp-view`). That `App`
+ * inside the view (`startMcpView` in `@corabase/cms/mcp-view`). That `App`
  * is the hand-off: the `tableCustomizations` it passes to `<RebaseCMS>` are
  * applied to the descriptors the result carries, exactly as on the app's own
  * page, and its custom views, entity views, fields, previews, actions,

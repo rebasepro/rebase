@@ -1,5 +1,5 @@
-import { col } from "@rebasepro/types";
-import { LegacyCollectionConfig, LegacyPostgresProperty } from "@rebasepro/common/migrate";
+import { col } from "@corabase/types";
+import { LegacyCollectionConfig, LegacyPostgresProperty } from "@corabase/common/migrate";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { generatePostgresDdl } from "../src/schema/generate-postgres-ddl-logic";
 import { planSchema } from "../src/schema/plan/plan-schema";

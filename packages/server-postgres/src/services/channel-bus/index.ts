@@ -11,12 +11,12 @@
  * Two transports ship, and neither adds a service to a deployment. A third is
  * not a code change here: `realtime.bus` also accepts an already-constructed
  * {@link ChannelBus}, so a transport published as its own package plugs in
- * without this file learning about it. See `@rebasepro/types` →
+ * without this file learning about it. See `@corabase/types` →
  * `types/channel_bus.ts` for the contract such a package implements.
  */
 
-import { isChannelBusInstance, type ChannelBus, type ChannelBusConfig, type ChannelBusSetting } from "@rebasepro/types";
-import { logger } from "@rebasepro/server";
+import { isChannelBusInstance, type ChannelBus, type ChannelBusConfig, type ChannelBusSetting } from "@corabase/types";
+import { logger } from "@corabase/server";
 import { MemoryChannelBus } from "./ChannelBus";
 import { PostgresChannelBus } from "./PostgresChannelBus";
 import type { PgSqlDatabase } from "../../interfaces";

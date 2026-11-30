@@ -1,6 +1,6 @@
 import React from "react";
-import { CenteredView, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { CenteredView, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 /** What a record panel draws for a collection or record that is not there. */
 export function PanelNotFound({ className }: { className?: string }) {

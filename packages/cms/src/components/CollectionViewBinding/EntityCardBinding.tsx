@@ -1,20 +1,20 @@
 
 import React, { useMemo } from "react";
-import { CollectionSize, AdminCollection, Entity } from "@rebasepro/cms-types";
+import { CollectionSize, AdminCollection, Entity } from "@corabase/cms-types";
 import {
     Card,
     Checkbox,
     Chip,
     cls,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { PropertyPreview } from "../../preview";
 import {
     useAuthController,
     useCustomizationController
-} from "@rebasepro/app";
-import { useAnalyticsController, useTranslation } from "@rebasepro/app";
-import { IconForView } from "@rebasepro/app";
+} from "@corabase/app";
+import { useAnalyticsController, useTranslation } from "@corabase/app";
+import { IconForView } from "@corabase/app";
 import { useCollectionSlotKeys, useEntitySlots, useImagePlace } from "./usePreviewSlots";
 import { Highlighted } from "./SearchHighlight";
 import { useSearchExplanation, MatchExplanation, fieldLabel } from "./SearchExplanation";

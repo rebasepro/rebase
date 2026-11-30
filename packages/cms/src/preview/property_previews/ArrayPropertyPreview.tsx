@@ -1,12 +1,12 @@
-import type { ArrayProperty, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, Property } from "@corabase/cms-types";
 import React from "react";
 
 import type { PropertyPreviewProps, PreviewSize } from "../../types/components/PropertyPreviewProps";
-import { useAuthController, useCustomizationController } from "@rebasepro/app";
+import { useAuthController, useCustomizationController } from "@corabase/app";
 import { PropertyPreview } from "../PropertyPreview";
-import { cls, defaultBorderMixin } from "@rebasepro/ui";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { resolveArrayProperties } from "@rebasepro/cms-types";
+import { cls, defaultBorderMixin } from "@corabase/ui";
+import { ErrorBoundary } from "@corabase/ui";
+import { resolveArrayProperties } from "@corabase/cms-types";
 import { DocumentSummaryLine } from "./MapPropertyPreview";
 
 /**

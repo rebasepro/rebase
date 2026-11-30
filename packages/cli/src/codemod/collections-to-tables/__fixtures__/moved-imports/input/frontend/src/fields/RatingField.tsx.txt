@@ -1,7 +1,7 @@
 // A custom field: the stars of a rating column, with the condition context the form evaluates.
 import React from "react";
-import type { ConditionContext, TableDescriptor } from "@rebasepro/types";
-import { resolveProperty, normalizeEmail, type ResolvePropertyProps } from "@rebasepro/common";
+import type { ConditionContext, TableDescriptor } from "@corabase/types";
+import { resolveProperty, normalizeEmail, type ResolvePropertyProps } from "@corabase/common";
 
 export interface RatingFieldProps {
     table: TableDescriptor;

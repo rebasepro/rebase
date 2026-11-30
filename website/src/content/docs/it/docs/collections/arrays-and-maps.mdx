@@ -1,5 +1,5 @@
 ---
-sourceHash: 963af8e4b34aac80
+sourceHash: 8db4a89e8a1c3bfa
 title: Array e campi JSON
 sidebar_label: Array e JSON
 description: "Come il CMS renderizza colonne array e jsonb — liste ripetibili, selezioni multiple, gruppi strutturati, editor a blocchi e documenti chiave/valore liberi — e come customizeTable personalizza i loro elementi e chiavi annidate."
@@ -14,7 +14,7 @@ non lo fa.
 
 ```ts
 // backend/schema/pages.ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -81,7 +81,7 @@ quando il CMS deve visualizzare un modulo per essa.
 
 ```tsx
 // frontend/src/cms/pages.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { pages } from "../../../backend/schema/pages";
 
 export const pagesCms = customizeTable<typeof pages>("pages", {

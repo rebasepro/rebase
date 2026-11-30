@@ -1,5 +1,5 @@
-import { RebaseSdkData, SDKTableClient } from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+import { RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 /**
  * What can be routed: anything with the SDK's `.table(slug)` accessor — a

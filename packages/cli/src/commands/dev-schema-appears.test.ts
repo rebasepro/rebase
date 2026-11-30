@@ -1,5 +1,5 @@
 /**
- * `rebase schema introspect` while a headless `rebase dev` runs.
+ * `corabase schema introspect` while a headless `corabase dev` runs.
  *
  * A headless project has no `backend/schema` until one is written,
  * and dev only watched that directory when it existed at start — so the

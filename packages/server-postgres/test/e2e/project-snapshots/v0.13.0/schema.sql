@@ -1,4 +1,4 @@
--- Recorded by scripts/record-project-snapshot.mts from @rebasepro/server-postgres v0.13.0.
+-- Recorded by scripts/record-project-snapshot.mts from @corabase/server-postgres v0.13.0.
 -- Do not hand-edit: this is a record of a database that shipped, and editing it to make
 -- a test pass un-tests every upgrade path through it.
 

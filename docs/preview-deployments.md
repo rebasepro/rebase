@@ -6,8 +6,8 @@ served before. The owner can see a change on the real platform, and share it,
 before anyone using the app gets it.
 
 Both halves have shipped. The CLI half is in this repository:
-`rebase cloud deploy --preview`, `--preview-name`, `rebase cloud previews`,
-`rebase cloud logs --preview` and `rebase cloud env … --preview`. The control
+`corabase cloud deploy --preview`, `--preview-name`, `corabase cloud previews`,
+`corabase cloud logs --preview` and `corabase cloud env … --preview`. The control
 plane's half is in `saas`: `backend/functions/previews.ts`,
 `backend/src/previews/` and `backend/crons/preview-reaper.ts`. What it needs
 outside the code before it works on a cluster (the CNPG `databases` grant,
@@ -18,11 +18,11 @@ refuses `--preview` with `previews_unavailable` and deploys nothing.
 ## What the user sees
 
 ```bash
-rebase cloud deploy --preview                 # the backend, with its folded static apps
-rebase cloud deploy --preview-name new-quiz   # a stable name: the same address on every deploy
-rebase cloud previews                         # name, address, app, backend, expiry
-rebase cloud logs --preview new-quiz          # its build log; --runtime for what its backend prints
-rebase cloud previews delete new-quiz --yes
+corabase cloud deploy --preview                 # the backend, with its folded static apps
+corabase cloud deploy --preview-name new-quiz   # a stable name: the same address on every deploy
+corabase cloud previews                         # name, address, app, backend, expiry
+corabase cloud logs --preview new-quiz          # its build log; --runtime for what its backend prints
+corabase cloud previews delete new-quiz --yes
 ```
 
 On success the deploy prints the preview's address, says which backend its
@@ -40,7 +40,7 @@ it). In JSON mode the result carries
 | A static app by name (`deploy game --preview`) | `production` | Production's backend, with `/api` forwarded from the preview's host |
 
 **Static previews are not served on Corabase Cloud yet.** They need the static
-front door, which is not running in production (no `REBASE_STATIC_BUCKET`), so
+front door, which is not running in production (no `CORABASE_STATIC_BUCKET`), so
 the control plane refuses them with `PREVIEW_STATIC_UNSERVED` before
 publishing anything, and the CLI says so. Preview the backend instead: the
 preview pod serves the static apps folded into it.
@@ -54,7 +54,7 @@ price is that a sign-in there is a real production session, and writes are
 production writes; `backend: "production"` is how the CLI says so.
 
 **Why a backend preview never uses production's database.** A managed pod
-boots with `REBASE_MIGRATE_ON_BOOT=ensure`
+boots with `CORABASE_MIGRATE_ON_BOOT=ensure`
 (`packages/server/src/boot/provision.ts`). Pointed at production's database it
 would add the preview's tables there, `ensureCollectionPolicies` would rewrite
 production's RLS policies to the preview's rules, and its crons would run
@@ -154,7 +154,7 @@ Paths are relative to `saas/backend`.
   cannot take a preview's host.
 - `<subdomain>--<name>` must fit one 63-character DNS label
   (`PREVIEW_NAME_TOO_LONG`). The CLI caps names at 24 characters.
-- With `REBASE_WILDCARD_TLS` off, every preview host costs one HTTP-01
+- With `CORABASE_WILDCARD_TLS` off, every preview host costs one HTTP-01
   certificate from `rebase.website`'s 50-per-week budget, and the address can
   answer a minute after the pod is ready — which is what the CLI's live check
   waits for.
@@ -173,17 +173,17 @@ In the project's namespace, none reusing a production name
 - **Its own database**, a CNPG `Database` resource on the project's cluster,
   owned by a managed role of its own (`spec.managed.roles`), dropped with the
   resource (`databaseReclaimPolicy: delete`) and capped at 10 connections, with
-  the pod's pools held under it (`REBASE_DB_POOL_MAX=4`). It starts empty;
+  the pod's pools held under it (`CORABASE_DB_POOL_MAX=4`). It starts empty;
   boot's `ensure` builds the schema. It shares production's Postgres instance
   and disk, which is not capped — see the rollout doc. New clusters revoke
   `CONNECT` on production's database from `PUBLIC`, so a preview role cannot
   open it. Bring-your-own-database projects are refused
   (`PREVIEW_NEEDS_MANAGED_DB`).
 - **Its own Secrets**: `-platform` (database URLs, a fresh `JWT_SECRET` and
-  `REBASE_SERVICE_KEY`, kept across redeploys) and `-env` (production's env,
+  `CORABASE_SERVICE_KEY`, kept across redeploys) and `-env` (production's env,
   minus storage configuration, plus the `env … --preview` overrides). Live
   third-party keys are copied unless overridden, and the build log says so.
-- **Pinned env**: `REBASE_PREVIEW=<name>`; `CORS_ORIGINS` = the preview's host
+- **Pinned env**: `CORABASE_PREVIEW=<name>`; `CORS_ORIGINS` = the preview's host
   plus the project's own `CORS_ORIGINS` (or the preview override of it);
   crons and job workers off.
 - **Storage**: each declared server source is a directory in a 1Gi emptyDir,
@@ -221,7 +221,7 @@ In the project's namespace, none reusing a production name
 
 ## Not built
 
-- **`rebase cloud previews promote <name>`**, shipping a preview's bundle to
+- **`corabase cloud previews promote <name>`**, shipping a preview's bundle to
   production — a production bundle deploy by id, the path rollback has.
 - **Previews from git pushes.** Deploy hooks already filter by branch.
 - **A Previews panel in the console.**

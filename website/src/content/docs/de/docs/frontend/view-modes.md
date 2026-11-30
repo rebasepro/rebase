@@ -1,5 +1,5 @@
 ---
-sourceHash: 68aa6b76fbe1dd6b
+sourceHash: 52407f0e8683b639
 title: Ansichtsmodi
 sidebar_label: Ansichtsmodi
 description: "Zeigen Sie die Zeilen einer Tabelle als Liste, Tabellenblatt, Karten oder Kanban-Board an; wählen Sie, was Titel, Bild, Status und Datum jedes Datensatzes befüllt; und legen Sie Standardsortierung, Filter und 1-Klick-Filter-Presets fest."
@@ -22,7 +22,7 @@ Karte, eine Galerie) bereitstellen, die von derselben Toolbar gesteuert werden: 
 
 ```ts
 // backend/schema/tasks.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -39,7 +39,7 @@ export const tasks = defineTable("tasks", {
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -160,7 +160,7 @@ Das CMS füllt einige Slots aus den Spalten der Tabelle (siehe
 an, als Feldpfad oder als Funktion:
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -215,7 +215,7 @@ zugehörigen Zeile (mit Fallback auf deren ID).
 ## Filter, Presets und Sortierung
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {

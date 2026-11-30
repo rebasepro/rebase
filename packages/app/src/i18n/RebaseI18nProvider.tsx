@@ -1,13 +1,13 @@
 import React, { createContext, PropsWithChildren, useContext, useEffect, useMemo, useRef } from "react";
 import i18next, { BackendModule, i18n } from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
-import { loadChunk, UiLabelsProvider, type UiLabelsProviderProps } from "@rebasepro/ui";
+import { loadChunk, UiLabelsProvider, type UiLabelsProviderProps } from "@corabase/ui";
 import { en } from "../locales/en";
-import { RebaseTranslations } from "@rebasepro/cms-types";
+import { RebaseTranslations } from "@corabase/cms-types";
 import { readStoredString, writeStoredString } from "../util/local_storage";
 import { useTranslation } from "../hooks/useTranslation";
 
-const REBASE_NS = "rebase_core";
+const CORABASE_NS = "rebase_core";
 
 /**
  * The translations Corabase ships besides English, each its own chunk.
@@ -39,7 +39,7 @@ const LOCALE_LOADERS: Partial<Record<string, () => Promise<RebaseTranslations>>>
  */
 const loadedTables: Record<string, RebaseTranslations> = { en };
 
-export const REBASE_LOCALE_STORAGE_KEY = "rebase_locale";
+export const CORABASE_LOCALE_STORAGE_KEY = "rebase_locale";
 
 /**
  * Every language the admin can be shown in: English, the ones Corabase ships,
@@ -117,7 +117,7 @@ export function RebaseI18nProvider({
         const instance = i18next.createInstance();
 
         let initialLocale = locale;
-        const stored = readStoredString(REBASE_LOCALE_STORAGE_KEY);
+        const stored = readStoredString(CORABASE_LOCALE_STORAGE_KEY);
         if (stored) initialLocale = stored;
         // The first language is the prop's (or the stored one), not a choice
         // the user made now. A language that has to be fetched announces
@@ -132,7 +132,7 @@ export function RebaseI18nProvider({
         const englishOverrides = overridesFor(translations, "en");
         if (englishOverrides instanceof Promise) {
             englishOverrides.then(
-                table => instance.addResourceBundle("en", REBASE_NS, table ?? {}, true, true),
+                table => instance.addResourceBundle("en", CORABASE_NS, table ?? {}, true, true),
                 () => { /* English as shipped */ }
             );
         }
@@ -143,8 +143,8 @@ export function RebaseI18nProvider({
             .init({
                 lng: initialLocale,
                 fallbackLng: "en",
-                ns: [REBASE_NS],
-                defaultNS: REBASE_NS,
+                ns: [CORABASE_NS],
+                defaultNS: CORABASE_NS,
                 // English and any language Corabase does not ship are in from
                 // the start; a shipped one is asked of the backend above.
                 resources: buildInitialResources(translations),
@@ -170,7 +170,7 @@ export function RebaseI18nProvider({
             propLanguageRef.current = null;
             if (fromProp) return;
             if (typeof window !== "undefined") {
-                writeStoredString(REBASE_LOCALE_STORAGE_KEY, lng);
+                writeStoredString(CORABASE_LOCALE_STORAGE_KEY, lng);
             }
         });
 
@@ -181,7 +181,7 @@ export function RebaseI18nProvider({
     // ONLY if the user hasn't explicitly set a preference
     useEffect(() => {
         if (i18nRef.current && i18nRef.current.language !== locale) {
-            const hasUserPreference = Boolean(readStoredString(REBASE_LOCALE_STORAGE_KEY));
+            const hasUserPreference = Boolean(readStoredString(CORABASE_LOCALE_STORAGE_KEY));
             if (!hasUserPreference) {
                 propLanguageRef.current = locale;
                 i18nRef.current.changeLanguage(locale);
@@ -208,12 +208,12 @@ export function RebaseI18nProvider({
             // merges the current overrides when it loads. Adding a bundle here
             // would make i18next think it is loaded and never fetch it.
             if (!table && LOCALE_LOADERS[lang]) continue;
-            if (table && lang !== "en" && !instance.hasResourceBundle(lang, REBASE_NS)) continue;
+            if (table && lang !== "en" && !instance.hasResourceBundle(lang, CORABASE_NS)) continue;
             // The same for a language only the app has, given as a loader.
-            if (!table && typeof current?.[lang] === "function" && !instance.hasResourceBundle(lang, REBASE_NS)) continue;
+            if (!table && typeof current?.[lang] === "function" && !instance.hasResourceBundle(lang, CORABASE_NS)) continue;
             const apply = (overrides: TranslationTable | undefined) => instance.addResourceBundle(
                 lang,
-                REBASE_NS,
+                CORABASE_NS,
                 { ...(table ?? en), ...overrides },
                 true, // deep merge
                 true // overwrite existing keys
@@ -302,13 +302,13 @@ function overridesNow(translations: TranslationOverrides | undefined, language: 
  */
 function buildInitialResources(translations?: TranslationOverrides): Record<string, Record<string, object>> {
     const resources: Record<string, Record<string, object>> = {
-        en: { [REBASE_NS]: { ...en, ...overridesNow(translations, "en") } }
+        en: { [CORABASE_NS]: { ...en, ...overridesNow(translations, "en") } }
     };
     for (const [lang, overrides] of Object.entries(translations ?? {})) {
         if (lang === "en" || LOCALE_LOADERS[lang]) continue;
         // A loader is the backend's to call, when the language is shown.
         if (typeof overrides === "function") continue;
-        resources[lang] = { [REBASE_NS]: { ...en, ...overrides } };
+        resources[lang] = { [CORABASE_NS]: { ...en, ...overrides } };
     }
     return resources;
 }
@@ -331,7 +331,7 @@ function createLocaleBackend(getOverrides: () => TranslationOverrides | undefine
             // nothing to configure
         },
         read(language, namespace, callback) {
-            if (namespace !== REBASE_NS) {
+            if (namespace !== CORABASE_NS) {
                 callback(null, {});
                 return;
             }
@@ -362,7 +362,7 @@ function createLocaleBackend(getOverrides: () => TranslationOverrides | undefine
 }
 
 /**
- * The UI kit's own words (`@rebasepro/ui`'s list and card notices, the table's
+ * The UI kit's own words (`@corabase/ui`'s list and card notices, the table's
  * error title, the search bar's names, the split view's back button and
  * divider, relative dates, the metric blocks' phrases and the language they
  * write numbers in) in the admin language.

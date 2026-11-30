@@ -1,4 +1,4 @@
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { RelationService } from "../src/services/RelationService";
 import { FetchService } from "../src/services/FetchService";
 import { toRestRow } from "../src/services/row-pipeline";
@@ -163,7 +163,7 @@ describe("read-shape parity across the entry points", () => {
      * consumer is actually handed.
      *
      * The panel builds its own view model now (`toViewModelValues` in
-     * `@rebasepro/common`), so these assert the only thing the wire owes it: one
+     * `@corabase/common`), so these assert the only thing the wire owes it: one
      * rendering, and values a browser can parse.
      */
     describe("one rendering, and the types the spec promises", () => {

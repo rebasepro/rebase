@@ -1,7 +1,7 @@
-import { cls, defaultBorderMixin } from "@rebasepro/ui";
+import { cls, defaultBorderMixin } from "@corabase/ui";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
 import { EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { isStorageReference, storageTargetOfDownloadUrl } from "@rebasepro/types";
+import { isStorageReference, storageTargetOfDownloadUrl } from "@corabase/types";
 
 export type UploadFn = (image: File) => Promise<string>;
 

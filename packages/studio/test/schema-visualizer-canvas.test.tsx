@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { TableDescriptorsState } from "@rebasepro/app";
+import type { TableDescriptorsState } from "@corabase/app";
 import { chainSchema } from "./helpers/schemaFixtures";
 import { readyTables } from "./helpers/tableDescriptors";
 
@@ -20,7 +20,7 @@ import { readyTables } from "./helpers/tableDescriptors";
 
 let tables: TableDescriptorsState = readyTables([]);
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string, params?: Record<string, unknown>) =>
             (en[key as keyof typeof en] ?? key).replace(/\{\{(\w+)\}\}/g, (_: string, name: string) => String(params?.[name] ?? "")),

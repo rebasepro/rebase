@@ -13,7 +13,7 @@
 
 /** backend/schema/products.ts — the only file written by hand; the admin panel derives its defaults from it. */
 export const COLLECTION_CODE_HTML = `<span class="text-primary-light">import</span> { <span class="text-tone-max">defineTable</span>, <span class="text-tone-max">col</span> }
-  <span class="text-primary-light">from</span> <span class="text-green-400">"@rebasepro/server/schema"</span>;
+  <span class="text-primary-light">from</span> <span class="text-green-400">"@corabase/server/schema"</span>;
 
 <span class="text-primary-light">export const</span> <span class="text-tone-max">products</span> = <span class="text-blue-300">defineTable</span>(<span class="text-green-400">"products"</span>, {
   <span class="text-blue-300">columns</span>: {
@@ -34,7 +34,7 @@ export const COLLECTION_CODE_HTML = `<span class="text-primary-light">import</sp
   ],
 });`;
 
-/** What `rebase db push` writes for it. */
+/** What `corabase db push` writes for it. */
 export const SQL_HTML = `<span class="text-primary-light">CREATE TABLE</span> <span class="text-tone-max">"products"</span> (
   <span class="text-blue-300">"id"</span>         <span class="text-tone-max">uuid PRIMARY KEY</span>
                  <span class="text-tone-max">DEFAULT gen_random_uuid()</span>,
@@ -50,7 +50,7 @@ export const SQL_HTML = `<span class="text-primary-light">CREATE TABLE</span> <s
 <span class="text-tone-500">-- plus RLS on, and one policy per rule</span>`;
 
 /** The typed client, against the same table. */
-export const SDK_HTML = `<span class="text-primary-light">import</span> <span class="text-tone-max">{ createRebaseClient }</span> <span class="text-primary-light">from</span> <span class="text-green-400">"@rebasepro/client"</span>;
+export const SDK_HTML = `<span class="text-primary-light">import</span> <span class="text-tone-max">{ createRebaseClient }</span> <span class="text-primary-light">from</span> <span class="text-green-400">"@corabase/client"</span>;
 <span class="text-primary-light">import</span> <span class="text-tone-max">{ tablesDictionary, type Database }</span> <span class="text-primary-light">from</span> <span class="text-green-400">"./generated/sdk/database.types"</span>;
 
 <span class="text-primary-light">const</span> <span class="text-tone-max">client</span> <span class="text-primary-light">=</span> <span class="text-blue-300">createRebaseClient</span>&lt;Database&gt;({

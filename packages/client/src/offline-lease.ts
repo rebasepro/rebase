@@ -25,7 +25,7 @@
  * one write in flight, not the whole queue.
  */
 
-import { unref } from "@rebasepro/utils";
+import { unref } from "@corabase/utils";
 
 /** The part of `Storage` the lease uses — `localStorage`, or a test double. */
 export interface LeaseStorage {

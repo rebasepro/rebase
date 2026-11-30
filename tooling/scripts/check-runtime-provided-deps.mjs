@@ -15,17 +15,17 @@
  * line, and a hand-written mirror of somebody else's `dependencies` drifts the
  * moment that package gains one.
  *
- * It had drifted three times. `@rebasepro/common` declares `json-logic-js` and
- * `fast-equals`; `@rebasepro/utils` declares `object-hash`; none was installed.
+ * It had drifted three times. `@corabase/common` declares `json-logic-js` and
+ * `fast-equals`; `@corabase/utils` declares `object-hash`; none was installed.
  * On 2026-08-26 that took down a project being promoted to the managed runtime:
  *
  *     Could not load 12 collection file(s) from /bundle/config/collections:
  *       • leads.js: Cannot find package 'json-logic-js'
- *                   imported from /app/node_modules/@rebasepro/common/dist/index.es.js
+ *                   imported from /app/node_modules/@corabase/common/dist/index.es.js
  *
  * ## Why it stayed hidden
  *
- * Older bundles vendored `@rebasepro/common` themselves — it joined
+ * Older bundles vendored `@corabase/common` themselves — it joined
  * `RUNTIME_PROVIDED` later — so their `/bundle/node_modules` carried a complete
  * copy and resolution never reached the image's broken one. Every tenant built
  * before that change is immune; every bundle built after it is not. The fleet
@@ -43,7 +43,7 @@
  *    supplies this". Inside the image, the image IS the consumer. `hono` is one
  *    today and happens to be installed; nothing was checking that.
  *  - **A version range that does not overlap.** The image installed
- *    `nodemailer@^6.9.0` while `@rebasepro/server` declares `^9.0.0` — present,
+ *    `nodemailer@^6.9.0` while `@corabase/server` declares `^9.0.0` — present,
  *    so the presence check passed, and three majors behind the API the code is
  *    written against. `nodemailer` is imported lazily, so it does not fail at
  *    boot: it fails the first time a tenant sends an email, which is the worst
@@ -77,12 +77,12 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (p) => readFileSync(path.join(root, p), "utf8");
 
-/** The `@rebasepro/*` packages the image promises to supply, from the source of truth. */
+/** The `@corabase/*` packages the image promises to supply, from the source of truth. */
 function runtimeProvided() {
     const src = read("packages/cli/src/bundle.ts");
     const block = /const RUNTIME_PROVIDED = new Set\(\[([\s\S]*?)\]\)/.exec(src);
     if (!block) throw new Error("could not find RUNTIME_PROVIDED in packages/cli/src/bundle.ts");
-    return [...block[1].matchAll(/"(@rebasepro\/[^"]+)"/g)].map((m) => m[1].replace("@rebasepro/", ""));
+    return [...block[1].matchAll(/"(@corabase\/[^"]+)"/g)].map((m) => m[1].replace("@corabase/", ""));
 }
 
 /** Third-party packages a Dockerfile installs, mapped to the range it installs. */
@@ -176,7 +176,7 @@ export function audit(dockerfile, packages) {
 
     for (const { owner, pkg } of packages) {
         for (const req of requirements(pkg, owner)) {
-            // A workspace dependency is another @rebasepro package, copied in wholesale.
+            // A workspace dependency is another @corabase package, copied in wholesale.
             if (String(req.version).startsWith("workspace:")) continue;
             if (req.optional && req.peer) optionalPeers.add(req.dep);
             const have = installed.get(req.dep);
@@ -207,7 +207,7 @@ export function providedPackages() {
     const packages = [];
     for (const name of runtimeProvided()) {
         try {
-            packages.push({ owner: `@rebasepro/${name}`, pkg: JSON.parse(read(`packages/${name}/package.json`)) });
+            packages.push({ owner: `@corabase/${name}`, pkg: JSON.parse(read(`packages/${name}/package.json`)) });
         } catch {
             // a provided name with no package here (hono, tsx) is third-party already
         }

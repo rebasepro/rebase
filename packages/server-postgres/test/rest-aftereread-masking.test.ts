@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { registryOf } from "./helpers/spg-c-registry";
 import { unusedDb } from "./helpers/spg-c-db";
 

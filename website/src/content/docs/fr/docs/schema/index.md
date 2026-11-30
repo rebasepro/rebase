@@ -1,5 +1,5 @@
 ---
-sourceHash: 9cb7e5e254f5f30c
+sourceHash: 77da137d04b2b261
 title: Tables
 sidebar_label: Tables
 description: "Déclarez des tables Postgres dans backend/schema avec defineTable : colonnes, relations et posture de sécurité au niveau des lignes obligatoire. Chaque table devient du SQL, des politiques, des routes REST, temps réel et MCP, ainsi que des types SDK."
@@ -12,7 +12,7 @@ expose la table via REST, temps réel et MCP, et type le SDK.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const posts = defineTable("posts", {
@@ -70,7 +70,7 @@ et rien d'autre.
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { users } from "./users";
 export { posts } from "./posts";
@@ -85,7 +85,7 @@ export const defaultRls: DefaultRls = [
 `defaultRls` est optionnel. Il n'est lu que par les tables qui indiquent
 `rls: "inherit"` ; un projet qui n'écrit jamais `"inherit"` n'en a pas besoin.
 
-Le répertoire est `backend/schema`, sauf si `rebase.json` en désigne un autre via
+Le répertoire est `backend/schema`, sauf si `corabase.json` en désigne un autre via
 la clé `tables`. La clé `schema` conserve son ancienne signification : le module
 Drizzle généré.
 
@@ -106,7 +106,7 @@ lit alors les tables depuis la base de données active au démarrage et ne sert 
 celles dont la sécurité au niveau des lignes est activée. Voir [Backend uniquement](/docs/getting-started/headless/).
 
 Les fichiers de schéma sont du TypeScript pur sans dépendances serveur :
-`@rebasepro/server/schema` ne charge rien du serveur. Un frontend peut faire
+`@corabase/server/schema` ne charge rien du serveur. Un frontend peut faire
 `import type { posts } from "../../backend/schema/posts"` pour typer son propre code
 par rapport à une table, sans intégrer de code backend dans le bundle du navigateur.
 
@@ -114,7 +114,7 @@ par rapport à une table, sans intégrer de code backend dans le bundle du navig
 
 | À partir de la déclaration | Corabase génère |
 |---|---|
-| `columns`, `relations`, `indexes` | le `CREATE TABLE`, les clés étrangères, les tables de jonction et les index, écrits dans `schema.sql` par `rebase db push` et `rebase db generate` |
+| `columns`, `relations`, `indexes` | le `CREATE TABLE`, les clés étrangères, les tables de jonction et les index, écrits dans `schema.sql` par `corabase db push` et `corabase db generate` |
 | `rls`, `tenant`, la table d'authentification | `ENABLE ROW LEVEL SECURITY` et un `CREATE POLICY` par règle et opération, dans `policies.sql` |
 | `search`, colonnes vectorielles | la colonne générée `tsvector` ainsi que les index GIN et ANN |
 | le slug | les routes REST sous `/api/data/<slug>`, les abonnements en temps réel, les outils MCP et le document OpenAPI |
@@ -190,7 +190,7 @@ Il n'y a pas de colonne `id` implicite. Chaque table marque au moins une colonne
 avec `.primaryKey()` :
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {
@@ -228,8 +228,8 @@ base de données. Il est refusé à trois niveaux :
    une colonne qui n'est pas un builder `col.*`, une relation qui n'est pas le résultat d'un
    `rel.*`, une relation ayant la même clé qu'une colonne, ou une absence de `rls` utilisable. Cela
    intercepte également le code JavaScript et les transtypages (casts) invisibles pour les types.
-3. **Lors de la compilation du schéma.** `rebase db generate`, `rebase db push`,
-   `rebase doctor` et le démarrage du serveur compilent chaque table ensemble et s'arrêtent avec
+3. **Lors de la compilation du schéma.** `corabase db generate`, `corabase db push`,
+   `corabase doctor` et le démarrage du serveur compilent chaque table ensemble et s'arrêtent avec
    une erreur `SchemaDefinitionError` qui liste chaque problème, chacun avec la table, la
    colonne ou la relation concernée, et ce qu'il faut écrire à la place :
 

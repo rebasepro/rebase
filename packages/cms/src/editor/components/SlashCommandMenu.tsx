@@ -20,7 +20,7 @@ import {
     TableIcon,
     TypeIcon,
     Wand2Icon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { setBlockType, wrapIn } from "prosemirror-commands";
 import { wrapInList } from "prosemirror-schema-list";
 import { schema } from "../schema";

@@ -1,6 +1,6 @@
-import type { RelationDescriptor } from "@rebasepro/types";
+import type { RelationDescriptor } from "@corabase/types";
 import { namesHiddenFromCaller } from "./field-viewer";
-import { ApiError } from "@rebasepro/server";
+import { ApiError } from "@corabase/server";
 
 import { requireTableAt } from "./collection-helpers";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";

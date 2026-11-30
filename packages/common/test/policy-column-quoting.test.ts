@@ -16,13 +16,13 @@
  * deploy logs a policy applied successfully.
  *
  * These names are not exotic. `columnName` is used verbatim and
- * `rebase schema introspect` populates it from the live database, so any
+ * `corabase schema introspect` populates it from the live database, so any
  * camelCase table adopted from an existing project arrives spelled this way.
  */
 import { describe, it, expect } from "@jest/globals";
 import { policyToPostgres } from "./helpers/legacy-policies";
-import { policy } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { policy } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 /** A collection introspected from a camelCase database, plus two keyword columns. */
 const legacyDocs: LegacyCollectionConfig = {

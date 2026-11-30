@@ -9,7 +9,7 @@ columns it returns, and the column or columns that identify a row:
 
 ```ts
 // backend/schema/artist-stats.ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const artistStats = defineView("artist_stats", {
     query: `SELECT lower(artist) AS artist, count(*)::int AS songs, max(fame) AS fame
@@ -27,7 +27,7 @@ table — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-se
 `listen`, the REST routes, MCP and the CMS — and it is never written: every
 write is a `405 TABLE_READ_ONLY`. Write to the tables the view reads.
 
-`rebase db push` creates the view after the tables, `rebase db generate`
+`corabase db push` creates the view after the tables, `corabase db generate`
 appends it to the migration, and a managed boot creates it in its schema step.
 A view whose query has not changed is left alone; one whose query changed is
 dropped and created again, together with any of your views that read it.
@@ -70,7 +70,7 @@ tables underneath.
 `materialized: true` stores the rows, so a read does not run the query:
 
 ```ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const langs = defineView("langs", {
     query: "SELECT lang, count(*)::int AS songs FROM songs GROUP BY lang",

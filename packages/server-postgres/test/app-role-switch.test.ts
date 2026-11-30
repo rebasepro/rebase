@@ -18,7 +18,7 @@
  */
 import { PGlite } from "@electric-sql/pglite";
 import { DrizzleQueryError } from "drizzle-orm/errors";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import {
     AppRoleSetupError,
     appRoleSetupInstructions,

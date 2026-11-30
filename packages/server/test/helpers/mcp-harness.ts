@@ -16,10 +16,10 @@
  */
 import type { McpAppCompilerSource as McpRouteConfigAppCompiler } from "../../src/mcp/mcp-apps";
 import { Hono } from "hono";
-import type { AuthAdapter, DataDriver, TableDescriptor } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { compileTables, type AnySchemaDef } from "@rebasepro/common";
-import { collectionsToTableDefs } from "@rebasepro/common/migrate";
+import type { AuthAdapter, DataDriver, TableDescriptor } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { compileTables, type AnySchemaDef } from "@corabase/common";
+import { collectionsToTableDefs } from "@corabase/common/migrate";
 import { generateAccessToken } from "../../src/auth/jwt";
 import { createOAuthRoutes } from "../../src/mcp/oauth-routes";
 import { createMcpRoutes, createMcpWellKnownRoutes, type McpRoutesConfig } from "../../src/mcp/mcp-routes";
@@ -225,9 +225,9 @@ export function unscopableDriver(): DataDriver {
 }
 
 export interface HarnessOptions {
-    /** The deployment's other public origins (`REBASE_PUBLIC_URL_ALIASES`). */
+    /** The deployment's other public origins (`CORABASE_PUBLIC_URL_ALIASES`). */
     publicUrlAliases?: string[];
-    /** show_app's compiler, as `@rebasepro/mcp-apps` gives it. */
+    /** show_app's compiler, as `@corabase/mcp-apps` gives it. */
     appCompiler?: McpRouteConfigAppCompiler;
     allowDynamicRegistration?: boolean;
     driver?: DataDriver;

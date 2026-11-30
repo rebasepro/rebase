@@ -15,7 +15,7 @@ import type {
     ColumnValidation,
     JsonShape,
     VectorMetric
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     ArrayProperty,
     DateProperty,
@@ -33,9 +33,9 @@ import type {
     VectorDistance,
     VectorIndexConfig,
     VectorProperty
-} from "@rebasepro/cms-types";
-import { CHIP_COLORS, CHIP_SEED_KEYS, getColorSchemeForSeed } from "@rebasepro/ui";
-import { enumValueLabel, labelFromIdentifier } from "@rebasepro/utils";
+} from "@corabase/cms-types";
+import { CHIP_COLORS, CHIP_SEED_KEYS, getColorSchemeForSeed } from "@corabase/ui";
+import { enumValueLabel, labelFromIdentifier } from "@corabase/utils";
 
 /**
  * What a column's projection needs to know about the table around it.

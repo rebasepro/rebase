@@ -94,7 +94,7 @@ describe("POST /bootstrap", () => {
             expect(setUserRoles).not.toHaveBeenCalled();
             const body = await res.json() as { error?: { code?: string; message?: string } };
             expect(body.error?.code).toBe("SETUP_REQUIRED");
-            expect(body.error?.message).toContain("REBASE_ADMIN_EMAIL");
+            expect(body.error?.message).toContain("CORABASE_ADMIN_EMAIL");
         } finally {
             process.env.NODE_ENV = previous;
         }

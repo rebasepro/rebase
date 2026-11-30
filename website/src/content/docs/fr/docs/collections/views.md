@@ -1,5 +1,5 @@
 ---
-sourceHash: d7d60763f8e00f1b
+sourceHash: ce7eaec093069d4b
 title: Vues
 sidebar_label: Vues
 description: "Servez une vue SQL ou une vue matérialisée en lecture seule avec defineView : des vues security_invoker régies par les tables qu'elles lisent, des vues matérialisées filtrées par rôles, rafraîchies à la demande, créées par db push."
@@ -9,7 +9,7 @@ description: "Servez une vue SQL ou une vue matérialisée en lecture seule avec
 
 ```ts
 // backend/schema/artist-stats.ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const artistStats = defineView("artist_stats", {
     query: `SELECT lower(artist) AS artist, count(*)::int AS songs, max(fame) AS fame
@@ -24,7 +24,7 @@ export const artistStats = defineView("artist_stats", {
 
 Exportez-la depuis `backend/schema/index.ts` comme une table. Elle se lit comme n'importe quelle table — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-search/), `listen`, les routes REST, MCP et le CMS — et elle n'est jamais modifiée : chaque écriture renvoie une erreur `405 TABLE_READ_ONLY`. Écrivez dans les tables que la vue lit.
 
-`rebase db push` crée la vue après les tables, `rebase db generate` l'ajoute à la migration, et un démarrage géré (managed boot) la crée lors de son étape de schéma. Une vue dont la requête n'a pas changé est laissée intacte ; celle dont la requête a changé est supprimée puis recréée, en même temps que toutes vos vues qui la lisent. Corabase refuse de remplacer une table, ou une vue qu'il n'a pas créée, portant déjà ce nom.
+`corabase db push` crée la vue après les tables, `corabase db generate` l'ajoute à la migration, et un démarrage géré (managed boot) la crée lors de son étape de schéma. Une vue dont la requête n'a pas changé est laissée intacte ; celle dont la requête a changé est supprimée puis recréée, en même temps que toutes vos vues qui la lisent. Corabase refuse de remplacer une table, ou une vue qu'il n'a pas créée, portant déjà ce nom.
 
 ## Options
 
@@ -55,7 +55,7 @@ Une vue standard est créée `WITH (security_invoker = true)`, elle s'exécute d
 `materialized: true` stocke les lignes, ainsi une lecture n'exécute pas la requête :
 
 ```ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const langs = defineView("langs", {
     query: "SELECT lang, count(*)::int AS songs FROM songs GROUP BY lang",

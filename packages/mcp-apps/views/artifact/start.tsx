@@ -27,7 +27,7 @@
  */
 import React from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Alert, CircularProgress } from "@rebasepro/ui";
+import { Alert, CircularProgress } from "@corabase/ui";
 import { startGenericView } from "../app/main";
 import { ArtifactBridge, documentTheme, type ArtifactMcp } from "./artifact_bridge";
 

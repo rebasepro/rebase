@@ -5,18 +5,18 @@
  * to a collection's own; for a projected table they must not add them again.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { col, defineAuthTable, defineTable } from "@rebasepro/types";
-import type { SecurityRule } from "@rebasepro/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { col, defineAuthTable, defineTable } from "@corabase/types";
+import type { SecurityRule } from "@corabase/types";
 import {
     compileTables
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     getEffectiveSecurityRules,
     getEffectiveSecurityRulesOnce,
     getGeneratedPolicyNames,
     getGeneratedPolicyNamesOnce
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { composeCollections } from "../../src/hooks/navigation/compose_collections";
 import { registeredCollection } from "../../src/hooks/navigation/registered_collection";
 

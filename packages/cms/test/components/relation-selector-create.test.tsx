@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type Relation, type CollectionConfig, type PostgresProperty, EntityRelation } from "@rebasepro/cms-types";
+import { type Relation, type CollectionConfig, type PostgresProperty, EntityRelation } from "@corabase/cms-types";
 
 /**
  * Pointing a relation at a row that does not exist yet.
@@ -41,7 +41,7 @@ jest.mock("../../src/components/EntityPreviewBinding", () => ({
     EntityPreviewContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 }));
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useData: () => ({
         table: () => ({
             find: async () => ({ data: [],

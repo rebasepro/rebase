@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { hasEntityId } from "../util/identity";
-import { useApiBase, useApiConfig, useRlsSimulation } from "@rebasepro/app";
-import { simulationHeaders } from "@rebasepro/types";
-import type { EntityHistoryEntry } from "@rebasepro/types";
+import { useApiBase, useApiConfig, useRlsSimulation } from "@corabase/app";
+import { simulationHeaders } from "@corabase/types";
+import type { EntityHistoryEntry } from "@corabase/types";
 
 /**
  * What the history REST endpoint returns. The fourth declaration of this shape
  * — the two drivers had one each and disagreed on `updated_at` — now an alias
- * of the one in `@rebasepro/types`.
+ * of the one in `@corabase/types`.
  */
 export type HistoryEntryData = EntityHistoryEntry;
 

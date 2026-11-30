@@ -11,7 +11,7 @@ traps, which is what the code cannot carry on its own.
 Postgres-first model (`docs/plans/POSTGRES-FIRST.md`): the backend serves the
 tables `backend/schema/index.ts` exports (`defineTable`), there is no config
 package (`backend/resources.ts`, `backend/storage.ts`, `backend/hooks.ts`
-replace it), `rebase.json`'s `config` and `usersCollection` are replaced by
+replace it), `corabase.json`'s `config` and `usersCollection` are replaced by
 `tables`, bundles are format 3 with `entry.tables` / `resources` / `storage` /
 `hooks` (format 2 is refused), and the admin panel renders the tables the
 server serves at `GET /api/schema/tables` — which is what finally gives a
@@ -28,7 +28,7 @@ in the vocabulary of their day ("collections"). Checked, not assumed:
 | D6 manifest `kind` | `kind: "backend" \| "static"` |
 | D8 `runtime` → `rebase` | `rebase: string` on the project manifest |
 | D9 "CMS" out of the exported API | the last three — `firestoreToCMSModel`, `cmsToFirestoreModel`, `toCmsRow` — are now `firestoreToRebaseModel`, `rebaseToFirestoreModel`, `toFlatRow` |
-| D11 `rebase eject` | `packages/cli/src/commands/eject.ts`, plus its template |
+| D11 `corabase eject` | `packages/cli/src/commands/eject.ts`, plus its template |
 
 A plan that still says "proposal" after it has shipped is worse than no status
 line at all: it is what a reader trusts when deciding whether the work is still
@@ -73,8 +73,8 @@ Rules for the implementer:
 | D7 | Static apps declare a `path`. Several are served from one process. |
 | D8 | The top-level version key is renamed `runtime` → `rebase`. |
 | D9 | The name "CMS" is removed from the product, including exported API and every locale. Deferred once, done later — see §4.7. |
-| D10 | `rebase init` scaffolds one app. Multi-app is taught by a preset. |
-| D11 | `rebase eject` is the supported route from `managed` to `custom`. |
+| D10 | `corabase init` scaffolds one app. Multi-app is taught by a preset. |
+| D11 | `corabase eject` is the supported route from `managed` to `custom`. |
 
 Resulting app types: **`backend` and `static`.** That is the whole list.
 
@@ -103,7 +103,7 @@ Four axes, one field name, and a vocabulary (`hosted`, `managed`, `bundled`,
 A platform-built admin therefore cannot know a tenant's collections. This is not
 "unimplemented"; it is precluded by the component's interface:
 
-- `rebase build` prints `hosted admin panel — nothing to build`
+- `corabase build` prints `hosted admin panel — nothing to build`
   (`packages/cli/src/commands/build.ts:209`).
 - `saas/backend/src/managed/apps-registry.ts` registers an app of type `admin`
   and nothing serves it.
@@ -122,11 +122,11 @@ and still runs its admin in your process, from your installed apps.
 
 ### 2.3 The template contradicts itself
 
-`packages/cli/templates/template/rebase.json` declares `"backend": { "type":
+`packages/cli/templates/template/corabase.json` declares `"backend": { "type":
 "backend" }` — a managed backend, whose entrypoint is the platform runtime. The
 same template also scaffolds `backend/src/index.ts`: ~190 lines configuring CORS,
 auth, cookies, storage and history, which the managed runtime never loads.
-`rebase build` says so out loud:
+`corabase build` says so out loud:
 
 > `backend/src/index.ts` is not the bundle's entry point — it is not compiled or shipped.
 
@@ -141,7 +141,7 @@ where a framework package linked to a local checkout does not resolve at all.
 
 `managed` versus `custom` is *derived* by `assessManagedCompatibility` from
 whether some app declares `type: "custom"`. Nobody writes it. The only place it
-surfaces is the footer of `rebase apps list` — while the platform has modelled it
+surfaces is the footer of `corabase apps list` — while the platform has modelled it
 as a first-class column all along (`projects_runtime_mode` pgEnum,
 `saas/backend/src/schema.generated.ts:25`).
 
@@ -159,14 +159,14 @@ code does not exist. It is a dropdown entry.
 
 Two axes. Conflating them is the source of the confusion.
 
-### Axis 1 — who owns the backend's code (authored, in `rebase.json`)
+### Axis 1 — who owns the backend's code (authored, in `corabase.json`)
 
 - **`managed`** — the platform's runtime image runs your bundle. You supply
   tables, functions, crons and schema; Corabase supplies the server.
 - **`custom`** — you supply the server: a Dockerfile and an entrypoint. The
   escape hatch, with no managed-runtime guarantees.
 
-### Axis 2 — where it runs (**not** in `rebase.json`)
+### Axis 2 — where it runs (**not** in `corabase.json`)
 
 Corabase Cloud, your Kubernetes, your Docker host, a laptop. A property of the
 *destination*, and already solved: `RebaseProjectLink.project` accepts "a Corabase
@@ -215,12 +215,12 @@ therefore: *infer what is structural, author what is consequential.*
 
 ## 4. Specification
 
-### 4.1 `rebase.json` — target schema
+### 4.1 `corabase.json` — target schema
 
 ```jsonc
 {
-    "$schema": "https://corabase.dev/schemas/rebase.json",
-    "rebase": "^1",
+    "$schema": "https://corabase.dev/schemas/corabase.json",
+    "corabase": "^1",
     "apps": {
         "backend": { "type": "backend", "runtime": "managed" },
         "admin":   { "type": "static", "root": "admin",    "output": "admin/dist",    "path": "/admin" },
@@ -338,19 +338,19 @@ loads and every asset 404s: a blank page with no server error.
 
 `path` therefore reaches **three** places:
 
-**(a) Vite `base`, at build time.** `rebase build` sets environment variables for
+**(a) Vite `base`, at build time.** `corabase build` sets environment variables for
 each static app's build command:
 
 ```
-REBASE_APP_PATH=/admin      # normalized, no trailing slash ("/" for root)
-REBASE_APP_BASE=/admin/     # Vite `base` convention: always trailing slash
+CORABASE_APP_PATH=/admin      # normalized, no trailing slash ("/" for root)
+CORABASE_APP_BASE=/admin/     # Vite `base` convention: always trailing slash
 ```
 
 The template's `frontend/vite.config.ts` consumes it:
 
 ```ts
 export default defineConfig({
-    base: process.env.REBASE_APP_BASE ?? "/",
+    base: process.env.CORABASE_APP_BASE ?? "/",
     // …
 });
 ```
@@ -366,7 +366,7 @@ const router = createBrowserRouter(routes, { basename });
 **(c) Mount and exclusions, at serve time.** See §4.4.
 
 **Build-time assertion (required, not optional).** After a static app's build,
-`rebase build` must verify the emitted `index.html` actually references the
+`corabase build` must verify the emitted `index.html` actually references the
 declared path, and fail loudly if not:
 
 1. Read `<output>/index.html`.
@@ -377,7 +377,7 @@ declared path, and fail loudly if not:
 ```
 ✗ "admin" is declared at /admin but its build emitted assets rooted at /.
     index.html references: /assets/index-a1b2c3.js
-    The app would load a blank page. Set `base` from REBASE_APP_BASE in its
+    The app would load a blank page. Set `base` from CORABASE_APP_BASE in its
     build config — see docs/apps-and-runtimes.md §4.2.
 ```
 
@@ -505,7 +505,7 @@ Required behaviour:
 Caller (`packages/server/src/boot/boot.ts`, replacing `:288-299`):
 
 ```ts
-if (env.REBASE_SERVE_STATIC) {
+if (env.CORABASE_SERVE_STATIC) {
     const apps = [...(bundle.manifest.entry?.static ?? [])]
         // Longest path first; "/" last.
         .sort((a, b) => b.path.length - a.path.length);
@@ -515,7 +515,7 @@ if (env.REBASE_SERVE_STATIC) {
         serveSPA(app, {
             frontendPath: path.resolve(bundle.dir, staticApp.dir),
             basePath: staticApp.path,
-            apiBasePath: env.REBASE_BASE_PATH,
+            apiBasePath: env.CORABASE_BASE_PATH,
             excludePaths: ["/health", "/livez", "/metrics", ...siblings],
             spa: staticApp.spa
         });
@@ -551,13 +551,13 @@ overwriting it (`:991` currently writes `static: "static"`).
 `entry.static` of `[{ path: "/", dir: "static", spa: true }]` — a standalone
 static app owns its origin. See the constraint in §4.2.
 
-### 4.6 `rebase eject`
+### 4.6 `corabase eject`
 
 The supported route from `managed` to `custom`. Without it, `custom` is a mode
 users can only reach by hand-writing an entrypoint they have never seen.
 
 ```
-rebase eject [app]        # default: the backend app
+corabase eject [app]        # default: the backend app
 ```
 
 Behaviour:
@@ -568,12 +568,12 @@ Behaviour:
    `packages/cli/templates/template/backend/src/index.ts` holds today. It stops
    being scaffolded by default (§4.8) and lives on as the eject payload (now at
    `packages/cli/templates/eject/`). If that file already exists, exit 1 rather
-   than replace it: a managed backend never loads it, but `rebase dev` does, so
+   than replace it: a managed backend never loads it, but `corabase dev` does, so
    it is often a server someone is running. `--force` replaces it and keeps the
    old contents as `backend/src/index.ts.bak`.
 4. Write `Dockerfile` at the repository root, unless one exists — never
    overwrite.
-5. Rewrite `rebase.json`: `runtime: "custom"`, `dockerfile`, `port: 8080`.
+5. Rewrite `corabase.json`: `runtime: "custom"`, `dockerfile`, `port: 8080`.
 6. Print what changed and what is now the user's responsibility:
 
 ```
@@ -581,7 +581,7 @@ Behaviour:
 
   backend/src/index.ts   your entrypoint — the runtime no longer boots the bundle
   Dockerfile             your image
-  rebase.json            runtime: custom
+  corabase.json            runtime: custom
 
   You now own CORS, auth wiring, storage and shutdown. Platform runtime
   upgrades no longer reach this project.
@@ -589,7 +589,7 @@ Behaviour:
 
 `--dry-run` prints the file list and changes nothing.
 
-There is no `rebase uneject`. Going back is deleting two files and editing one
+There is no `corabase uneject`. Going back is deleting two files and editing one
 line, and a command that silently discarded a user's server code would be worse
 than its absence.
 
@@ -635,7 +635,7 @@ What stays "CMS" on purpose is prose about the product *category* — "like
 Payload/Directus", the `blog-cms` recipe. That is a thing to be compared to, not
 a thing this codebase builds.
 
-### 4.8 `rebase init` and the templates
+### 4.8 `corabase init` and the templates
 
 **Scaffold one app.** `frontend/` in the template already *is* the admin — it
 renders `RebaseCMS` — so declare it honestly and delete the entry that did
@@ -644,12 +644,12 @@ comparable tool does (`rails new`, `create-next-app`, `create-strapi-app`,
 Payload), while Firebase and Supabase hand you config and keep starters in a
 separate examples repository.
 
-`packages/cli/templates/template/rebase.json` becomes:
+`packages/cli/templates/template/corabase.json` becomes:
 
 ```json
 {
-    "$schema": "https://corabase.dev/schemas/rebase.json",
-    "rebase": "^1",
+    "$schema": "https://corabase.dev/schemas/corabase.json",
+    "corabase": "^1",
     "apps": {
         "backend": { "type": "backend", "runtime": "managed" },
         "admin": {
@@ -671,8 +671,8 @@ separate examples repository.
 pair has nothing left to name:
 
 ```
-rebase init my-app              # backend + admin
-rebase init my-api --headless   # backend only, no backend/schema: tables introspected
+corabase init my-app              # backend + admin
+corabase init my-api --headless   # backend only, no backend/schema: tables introspected
 ```
 
 `TemplateFlavor` (`packages/cli/src/commands/init.ts:60`) is deleted; the overlay
@@ -696,11 +696,11 @@ It accepts both formats now and normalizes to `kind`, and
 `SUPPORTED_BUNDLE_FORMAT` goes to 2. The raw document is copied rather than
 mutated: it is stored on the deployment row as the record of what was shipped.
 
-**`rebase cloud deploy` honours the declared runtime.** This is the payoff of
+**`corabase cloud deploy` honours the declared runtime.** This is the payoff of
 §2.4 — the reason to author the field rather than infer it:
 
-- Before: a bare `rebase cloud deploy` on a managed project was *refused*, with
-  "redeploy it with `rebase cloud deploy --bundle`". Forgetting the flag meant
+- Before: a bare `corabase cloud deploy` on a managed project was *refused*, with
+  "redeploy it with `corabase cloud deploy --bundle`". Forgetting the flag meant
   the command tried to build a container image and eject the project, so the
   refusal had to exist.
 - After: the backend declares `runtime: "managed"`, so the bare command builds
@@ -719,7 +719,7 @@ reads the field. It was emitted and ignored, so it is gone from both
 `/api/meta/contract` and `/api/meta/schema-version`. Under Rule 1 (§4.11) a
 reader that ignored it is unaffected, and there was no reader that did not.
 
-### 4.10 What `rebase init` scaffolds for self-hosting
+### 4.10 What `corabase init` scaffolds for self-hosting
 
 Self-hosting is the *first* thing that has to be right — for a while it was the
 only option — and the scaffold was contradicting the manifest it wrote.
@@ -736,16 +736,16 @@ The scaffolded compose runs the managed shape instead — Postgres, plus
 `rebasepro/server` with `./dist-bundle` mounted at `/bundle`:
 
 ```
-rebase build              # produces ./dist-bundle
+corabase build              # produces ./dist-bundle
 docker compose up -d db
 docker compose up         # boot creates the tables it is missing
 ```
 
-Boot provisions the declared tables itself (`REBASE_MIGRATE_ON_BOOT=ensure`,
-additive only, row-level security included); `rebase db push` remains the step
+Boot provisions the declared tables itself (`CORABASE_MIGRATE_ON_BOOT=ensure`,
+additive only, row-level security included); `corabase db push` remains the step
 for what it deliberately leaves alone — any change that is not purely additive.
 The scaffold has no `backend/src/index.ts`: `backend/` holds the functions and the
-generated schema, and an entrypoint exists only once `rebase eject` writes one.
+generated schema, and an entrypoint exists only once `corabase eject` writes one.
 
 One container, serving the API at `/api` and the admin at `/`. Same origin, so
 there is no CORS between them and no second web server. No application image is
@@ -757,10 +757,10 @@ moves between them — the destination lives in `.rebase/cloud.json`, which is n
 committed — so "works self-hosted" and "works on Cloud" stop being two things
 that can drift apart.
 
-The image-building path moves behind `rebase eject`, which now writes
+The image-building path moves behind `corabase eject`, which now writes
 `Dockerfile` **and** `docker-compose.custom.yml` together, and deliberately does
 not touch the scaffolded `docker-compose.yml`: going back should stay a one-line
-change in `rebase.json` rather than a restore from git.
+change in `corabase.json` rather than a restore from git.
 
 Two things the scaffold must keep getting right, both of which have their own
 test:
@@ -790,10 +790,10 @@ and threw the declared collections away. That state cannot be expressed now.
   only contribute collections when it was asked to describe the schema; it can
   no longer inject whatever the database happens to contain into a project that
   declared its own.
-- `REBASE_DEV_MODE` — deleted. `createSourceBundle` already drops a config
+- `CORABASE_DEV_MODE` — deleted. `createSourceBundle` already drops a config
   directory that does not exist, so the env var said it a second time, and a
   second place to say it is a second place for it to disagree.
-- `rebase init --flavor cms|baas` → `--headless` (§4.8, finally implemented).
+- `corabase init --flavor cms|baas` → `--headless` (§4.8, finally implemented).
   Neither word survived what it described: "cms" is a product category rather
   than a thing this tool builds, and "baas" was the manifest value that is now
   derived.
@@ -804,7 +804,7 @@ forever (§4.3).
 
 ---
 
-### 4.10b Can a custom self-hosted project ignore `rebase.json`?
+### 4.10b Can a custom self-hosted project ignore `corabase.json`?
 
 Yes — and that already works, because a missing manifest is never an error.
 `loadManifest` synthesizes one from the directory layout, and
@@ -823,10 +823,10 @@ What the manifest is actually *for*, per consumer:
 | `db`, `schema`, `generate-sdk` | **nothing — they never read it** | No |
 
 So for a custom, self-hosted project the manifest earns exactly one thing:
-directory overrides for `rebase dev`. Everything else it declares is about
+directory overrides for `corabase dev`. Everything else it declares is about
 building a bundle, and that project does not build one.
 
-**The bug this question surfaced.** `rebase build` had no `runtime` check, so an
+**The bug this question surfaced.** `corabase build` had no `runtime` check, so an
 ejected project still got a `dist-bundle/` built for it — one it never deploys.
 That is worse than doing nothing: it looks like the thing that ships. A custom
 backend is now skipped, with the two commands that *do* build it named
@@ -885,11 +885,11 @@ that step 1 cannot be skipped by someone who did not know it existed.
 ### What is deliberately not guarded, and why
 
 - **The control plane's hand-copied `BundleManifest`.** It cannot import
-  `@rebasepro/types` — that is the point of the copy, and no test on either side
+  `@corabase/types` — that is the point of the copy, and no test on either side
   can see the other. Rule 1 is what makes the copy safe to be stale: it only has
   to understand the fields it uses. Its header now says so, instead of promising
   a drift test that was never written.
-- **Unknown fields in `rebase.json` warn rather than fail.** A typo (`pathh`)
+- **Unknown fields in `corabase.json` warn rather than fail.** A typo (`pathh`)
   would otherwise be silently dropped — the app builds for `/`, mounts at `/`,
   and the only symptom is that it is not where you put it. But an unknown field
   is also what an *older* CLI sees in a newer manifest, so failing would make
@@ -916,8 +916,8 @@ publish, since another agent's push carries it).
 |---|---|---|
 | 0 — CMS rename | dropped | §4.7 |
 | 1 — manifest schema | done | CLI 416 tests green |
-| 2 — template + `rebase eject` | done | new `eject` command and `templates/eject/` payload |
-| 3 — `path` build contract | done | `REBASE_APP_BASE`, router basename, build assertion |
+| 2 — template + `corabase eject` | done | new `eject` command and `templates/eject/` payload |
+| 3 — `path` build contract | done | `CORABASE_APP_BASE`, router basename, build assertion |
 | 4 — `serveSPA` and boot | done | new `serve-spa.test.ts`; server 1099 tests green |
 | 5 — folding + bundle manifest | done | plus `bundleFormat` 2 and format-1 compat (§4.3) |
 | 6 — `saas` | done, unmerged | §4.9; migration 0032; saas backend 1504 tests green |
@@ -926,7 +926,7 @@ publish, since another agent's push carries it).
 (`tooling/scripts/verify-selfhost.mts`). Docker was unavailable, so it runs everything
 the compose file runs except the container: a real bundle built from the
 reference app's 11 collections, two static apps folded in at `/` and `/admin`, a
-real `rebase db push` into Postgres, a real `bootFromBundle`, and real requests
+real `corabase db push` into Postgres, a real `bootFromBundle`, and real requests
 through the booted app — including `/api/data/posts` returning rows from the
 tables the push created, out of the same process serving the SPAs.
 
@@ -978,28 +978,28 @@ the one thing the original audit got wrong.
 - `packages/cli/src/commands/build.ts:209` — delete the hosted-admin branch.
 - `packages/cli/src/bundle.ts:745`, `:864` — replace mode checks with
   `hasCollections`.
-- Update `website/public/schemas/rebase.json`.
+- Update `website/public/schemas/corabase.json`.
 
 **Verify:** extend `packages/cli/src/manifest.test.ts` with a case per validation
-rule in §4.1, including each rejection message. `rebase apps list` on the
+rule in §4.1, including each rejection message. `corabase apps list` on the
 reference app (`app/`) prints two apps.
 
 Note that `app/` is **`runtime: "custom"`**, not managed, and that is correct: it
 has its own 177-line `backend/src/index.ts` and `backend/Dockerfile`, built by
 `cloudbuild.yaml` and run on Cloud Run. It was briefly mislabelled `managed`
-during this work, which — once `rebase cloud deploy` started honouring the
+during this work, which — once `corabase cloud deploy` started honouring the
 declared runtime (§4.9) — would have quietly switched the demo from its image to
 a bundle. Migrating the demo to the managed runtime is worth doing, and is its
 own deliberate change rather than a side effect of a manifest edit.
 
-### Phase 2 — the template contradiction and `rebase eject`
+### Phase 2 — the template contradiction and `corabase eject`
 
 **Ordering note.** This was Phase 1 in an earlier draft, on the grounds that it
-was independent of the manifest schema. It is not: `rebase eject` writes
-`runtime: "custom"` into `rebase.json`, and `synthesizeManifest` must *infer*
+was independent of the manifest schema. It is not: `corabase eject` writes
+`runtime: "custom"` into `corabase.json`, and `synthesizeManifest` must *infer*
 that same field — neither exists before Phase 1. Schema first.
 
-- Implement §4.6 (`rebase eject`) including the new command registration and
+- Implement §4.6 (`corabase eject`) including the new command registration and
   help entry.
 - Move `templates/template/backend/src/index.ts` to the eject payload; remove it
   and the `baas` overlay copy from the scaffold.
@@ -1010,12 +1010,12 @@ that same field — neither exists before Phase 1. Schema first.
 
 ```
 ⚠ backend/src/index.ts exists but this project's backend is managed — it is
-    never loaded. Delete it, or run `rebase eject` to make it the entrypoint.
+    never loaded. Delete it, or run `corabase eject` to make it the entrypoint.
 ```
 
-**Verify:** `rebase init` in a temp dir produces no `backend/src/index.ts`;
-`rebase build` in it emits no "not the bundle's entry point" warning;
-`rebase eject` then produces the entrypoint, a Dockerfile and
+**Verify:** `corabase init` in a temp dir produces no `backend/src/index.ts`;
+`corabase build` in it emits no "not the bundle's entry point" warning;
+`corabase eject` then produces the entrypoint, a Dockerfile and
 `runtime: "custom"`. Extend `packages/cli/src/commands/init.test.ts` and add
 `packages/cli/src/commands/eject.test.ts`.
 
@@ -1024,13 +1024,13 @@ that same field — neither exists before Phase 1. Schema first.
 - Implement §4.2 (a), (b) and the build-time assertion in
   `packages/cli/src/commands/build.ts` and `fold-static.ts`.
 - Update `app/frontend/vite.config.ts` and the template's to read
-  `REBASE_APP_BASE`.
+  `CORABASE_APP_BASE`.
 - Update the template's router to derive `basename` from
   `import.meta.env.BASE_URL`.
 
 **Verify:** build a two-app project with the admin at `/admin`; assert
 `admin/dist/index.html` references `/admin/assets/…`. Then deliberately remove
-`base` from its vite config and assert `rebase build` **fails** with the §4.2
+`base` from its vite config and assert `corabase build` **fails** with the §4.2
 message. That negative test is the point of the phase — add it to
 `packages/cli/src/bundle.test.ts`.
 
@@ -1061,9 +1061,9 @@ swallowed.
 land in the bundle, with correct `entry.static`. Then end-to-end:
 
 ```
-cd app && rebase build
+cd app && corabase build
 docker compose -f ../infra/docker/docker-compose.selfhost.yml up -d db
-rebase db push
+corabase db push
 docker compose -f ../infra/docker/docker-compose.selfhost.yml up
 ```
 
@@ -1134,11 +1134,11 @@ this codebase.
    schema** (`bundle.ts:740-751`). Files reachable by import are emitted too, but
    only if they are under the project root. Anything a cron imports from
    `backend/src/` ships; anything outside does not.
-7. **`rebase build`'s "not the bundle's entry point" warning is the only signal**
+7. **`corabase build`'s "not the bundle's entry point" warning is the only signal**
    that a stranded entrypoint exists. Phase 1 removes the cause; do not also
    remove the warning.
-8. **`pnpm --filter @rebasepro/cli run build` is required before the CLI reflects
-   source changes.** The installed `rebase` binary runs `dist/`. A change that
+8. **`pnpm --filter @corabase/cli run build` is required before the CLI reflects
+   source changes.** The installed `corabase` binary runs `dist/`. A change that
    "does nothing" is usually an unbuilt CLI.
 9. **A manifest shape change has two compatibility directions, and the format
    version only protects one of them for free.** New-bundle-on-old-runtime is
@@ -1148,7 +1148,7 @@ this codebase.
    case: old-*client*-on-new-*platform*, where a strict parser rejects the new
    shape and blames the user's manifest. See §4.3 and §4.9.
 10. **In a `.claude/worktrees/*` worktree, `tsc` does not see cross-package type
-    edits.** `packages/<x>/node_modules/@rebasepro/types` is a relative symlink
+    edits.** `packages/<x>/node_modules/@corabase/types` is a relative symlink
     inside the *primary* checkout's `node_modules`, so it resolves to the primary
     `packages/types` — editing types in the worktree and typechecking a consumer
     silently checks against the old ones and reports nothing. A throwaway
@@ -1168,8 +1168,8 @@ reversal.
    registration is on the roadmap, keep the type and this document is otherwise
    unaffected.
 2. **The top-level key is `rebase`, not `runtime`** (D8). `runtime` is needed for
-   `managed | custom`, and `"rebase": "^1"` inside `rebase.json` reads like
+   `managed | custom`, and `"corabase": "^1"` inside `corabase.json` reads like
    `engines` in a `package.json` — which is exactly what it is.
 3. **`--flavor` becomes `--headless`** (§4.8). A boolean, because after D5 the
    two shapes no longer need names.
-4. **No `rebase uneject`** (§4.6).
+4. **No `corabase uneject`** (§4.6).

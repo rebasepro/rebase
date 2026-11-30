@@ -1,4 +1,4 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export type ModifyCollectionProps = {
     collection: AdminCollection,

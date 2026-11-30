@@ -22,7 +22,7 @@ import {
     Tab,
     Tabs,
     Tooltip
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export default function ClientUIComponentsTeaser() {
 

@@ -2,10 +2,10 @@
  * Tests for the MCP block `docs-verify/check-ai-instructions.mjs` holds the
  * scaffold's `.mcp.json` to.
  *
- * The scaffold starts the project's own `@rebasepro/mcp` — a devDependency
+ * The scaffold starts the project's own `@corabase/mcp` — a devDependency
  * pinned with the CLI — by its binary, `pnpm exec rebase-mcp` (or
  * `npx --no rebase-mcp` in an npm project). The check only knew the package
- * name, so it reported the correct block as "does not run @rebasepro/mcp". It
+ * name, so it reported the correct block as "does not run @corabase/mcp". It
  * must still refuse a runner that can fetch `rebase-mcp` from npm, where the
  * name belongs to somebody else.
  *
@@ -42,7 +42,7 @@ test("a runner that can fetch the binary's name from npm is refused", () => {
 });
 
 test("the package name is still accepted, and anything else is not", () => {
-    assert.equal(mcpLaunchKind({ command: "npx", args: ["-y", "@rebasepro/mcp"] }, BINS), "package");
+    assert.equal(mcpLaunchKind({ command: "npx", args: ["-y", "@corabase/mcp"] }, BINS), "package");
     assert.equal(mcpLaunchKind({ command: "pnpm", args: ["exec", "some-other-bin"] }, BINS), null);
     assert.equal(mcpLaunchKind(undefined, BINS), null);
 });

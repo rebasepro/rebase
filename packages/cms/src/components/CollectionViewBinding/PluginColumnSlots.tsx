@@ -1,6 +1,6 @@
-import type { AdminCollection, SlotContribution, TableController, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, SlotContribution, TableController, Property } from "@corabase/cms-types";
 import React from "react";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 export const EMPTY_ARRAY: never[] = [];
 

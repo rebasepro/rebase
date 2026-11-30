@@ -1,4 +1,4 @@
-import type { AuthControllerExtended, MfaFactorSummary } from "@rebasepro/cms-types";
+import type { AuthControllerExtended, MfaFactorSummary } from "@corabase/cms-types";
 
 /**
  * A sign-in that is waiting for its second factor.

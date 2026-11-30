@@ -10,7 +10,7 @@ import {
     OrderByTuple,
     RebaseSdkData,
     SDKTableClient
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * `iterate()` / `findAll()` on the **in-process** accessor — `rebase.data.*`

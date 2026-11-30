@@ -1,4 +1,4 @@
-import { defineFirestoreCollection } from "@rebasepro/firebase";
+import { defineFirestoreCollection } from "@corabase/firebase";
 
 // This is a demo collection with many of the available properties
 export const demoCollection = defineFirestoreCollection({

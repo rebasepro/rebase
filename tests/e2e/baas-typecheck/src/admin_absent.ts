@@ -9,9 +9,9 @@
  * `@ts-expect-error` is the assertion: it fails the build if the line it guards ever
  * *stops* being an error. So this file passing means the admin layer is genuinely
  * absent, not merely unused. Presentation lives in `frontend/src/cms` through
- * `customizeTable` from `@rebasepro/cms-types`, which a BaaS project does not install.
+ * `customizeTable` from `@corabase/cms-types`, which a BaaS project does not install.
  */
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 // A table has no `admin`.
 export const posts = defineTable("posts", {
@@ -20,7 +20,7 @@ export const posts = defineTable("posts", {
         title: col.text()
     },
     rls: "admin-only",
-    // @ts-expect-error — presentation is `customizeTable` in @rebasepro/cms-types,
+    // @ts-expect-error — presentation is `customizeTable` in @corabase/cms-types,
     // which a BaaS project does not install. Writing it on the table must not compile.
     admin: { icon: "FileText" }
 });
@@ -30,14 +30,14 @@ export const posts = defineTable("posts", {
 export const title = col.text().admin({ multiline: true });
 
 // And the CMS layer itself is not reachable from core.
-// @ts-expect-error — customizeTable lives in @rebasepro/cms-types.
-import { customizeTable } from "@rebasepro/types";
+// @ts-expect-error — customizeTable lives in @corabase/cms-types.
+import { customizeTable } from "@corabase/types";
 
-// @ts-expect-error — AdminPropertyOptions lives in @rebasepro/cms-types.
-import type { AdminPropertyOptions } from "@rebasepro/types";
+// @ts-expect-error — AdminPropertyOptions lives in @corabase/cms-types.
+import type { AdminPropertyOptions } from "@corabase/types";
 
 // @ts-expect-error — as does AdminCollectionOptions.
-import type { AdminCollectionOptions } from "@rebasepro/types";
+import type { AdminCollectionOptions } from "@corabase/types";
 
 export type { AdminPropertyOptions, AdminCollectionOptions };
 export { customizeTable };

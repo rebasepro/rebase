@@ -1,9 +1,9 @@
 import { and, eq, getTableColumns, inArray, lte, or, sql, SQL } from "drizzle-orm";
 import { alias, AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 import { DrizzleClient } from "../interfaces";
-import type { FilterValues, OrderByTuple, RelationDescriptor } from "@rebasepro/types";
-import { joinConditions, type JoinStep } from "@rebasepro/types";
-import type { RelationOfKind } from "@rebasepro/common";
+import type { FilterValues, OrderByTuple, RelationDescriptor } from "@corabase/types";
+import { joinConditions, type JoinStep } from "@corabase/types";
+import type { RelationOfKind } from "@corabase/common";
 import { DrizzleConditionBuilder, joinColumn } from "../utils/drizzle-conditions";
 import {
     requireTableAt,

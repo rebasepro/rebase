@@ -1,29 +1,29 @@
 ---
 name: rebase-ui-components
-description: Guide for using the @rebasepro/ui component library. Use this skill when building UI with Corabase, creating custom views, or needing to know which components are available.
+description: Guide for using the @corabase/ui component library. Use this skill when building UI with Corabase, creating custom views, or needing to know which components are available.
 ---
 
 # Corabase UI Component Library
 
-`@rebasepro/ui` is Corabase's standalone, production-ready component library built on **Tailwind CSS v4** and **Radix UI**. It's fully typed, accessible, and can be used in any React project.
+`@corabase/ui` is Corabase's standalone, production-ready component library built on **Tailwind CSS v4** and **Radix UI**. It's fully typed, accessible, and can be used in any React project.
 
-> **IMPORTANT FOR AGENTS:** Always import components, hooks, utilities, icons, and style mixins from `@rebasepro/ui`. **Never** add direct `@radix-ui/*` or `lucide-react` dependencies — the UI package re-exports everything you need.
+> **IMPORTANT FOR AGENTS:** Always import components, hooks, utilities, icons, and style mixins from `@corabase/ui`. **Never** add direct `@radix-ui/*` or `lucide-react` dependencies — the UI package re-exports everything you need.
 
-> **This skill covers component APIs — not how to compose them into a view.** Before building an admin view, page, or dashboard, read the **`rebase-design-language`** skill: it holds the design rules and copy-paste whole-view skeletons, and points at the UI reference — `UIReferenceView`, from the `@rebasepro/app/debug` subpath — and how to read and mount it. Knowing the props is not enough to make a view that looks right.
+> **This skill covers component APIs — not how to compose them into a view.** Before building an admin view, page, or dashboard, read the **`rebase-design-language`** skill: it holds the design rules and copy-paste whole-view skeletons, and points at the UI reference — `UIReferenceView`, from the `@corabase/app/debug` subpath — and how to read and mount it. Knowing the props is not enough to make a view that looks right.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/ui
+pnpm add @corabase/ui
 ```
 
 ## Core Rules
 
-1. **Always use `@rebasepro/ui`** for all UI components. Check this skill before creating custom ones.
+1. **Always use `@corabase/ui`** for all UI components. Check this skill before creating custom ones.
 2. **Never use `as any`** — use proper types or `unknown`.
 3. **Use `cls()`** for conditional class merging — not template literals.
 4. **Use `Typography`** for all text — never raw `<h1>`, `<p>`, `<span>`.
-5. **Icons come from `lucide-react` via `@rebasepro/ui`** — there are no `ArrowForwardIcon` or `AddIcon` exports. Use real lucide names like `ArrowRightIcon`, `PlusIcon`.
+5. **Icons come from `lucide-react` via `@corabase/ui`** — there are no `ArrowForwardIcon` or `AddIcon` exports. Use real lucide names like `ArrowRightIcon`, `PlusIcon`.
 
 ## Package Exports
 
@@ -41,7 +41,7 @@ export * from "./styles";      // Tailwind style mixin strings
 //   useOutsideAlerter, useDebouncedCallback, useDebounceCallback, useDebounceValue,
 //   useIsDarkMode, useInjectStyles, PortalContainerProvider, usePortalContainer,
 //   UiLabelsProvider, useUiLabels, defaultUiLabels
-// Not exported: keyToIconComponent. (hashString comes from @rebasepro/utils.)
+// Not exported: keyToIconComponent. (hashString comes from @corabase/utils.)
 ```
 
 ---
@@ -65,8 +65,8 @@ Polymorphic button with multiple variants and colors.
 | `onClick` | `MouseEventHandler` | — | Click handler |
 
 ```tsx
-import { Button } from "@rebasepro/ui";
-import { PlusIcon } from "@rebasepro/ui";
+import { Button } from "@corabase/ui";
+import { PlusIcon } from "@corabase/ui";
 
 <Button variant="filled" color="primary" size="large" startIcon={<PlusIcon size={20} />}>
     Create Item
@@ -97,8 +97,8 @@ Icon-only button with ghost or filled background.
 | `aria-label` | `string` | — | Required for accessibility |
 
 ```tsx
-import { IconButton } from "@rebasepro/ui";
-import { SettingsIcon } from "@rebasepro/ui";
+import { IconButton } from "@corabase/ui";
+import { SettingsIcon } from "@corabase/ui";
 
 <IconButton aria-label="Settings" onClick={openSettings}>
     <SettingsIcon size={20} />
@@ -115,7 +115,7 @@ Extends `Button` with a loading spinner. Automatically disables when loading.
 | _...all ButtonProps_ | | | Inherits all Button props |
 
 ```tsx
-import { LoadingButton } from "@rebasepro/ui";
+import { LoadingButton } from "@corabase/ui";
 
 <LoadingButton loading={isSaving} variant="filled" color="primary" onClick={handleSave}>
     Save Changes
@@ -153,7 +153,7 @@ Renders text with semantic HTML elements and consistent styling.
 | `stat` | `<span>` | `typography-stat` — a dashboard figure |
 
 ```tsx
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 
 <Typography variant="h4" gutterBottom>Page Title</Typography>
 <Typography variant="body1">Regular text content</Typography>
@@ -173,7 +173,7 @@ Centered max-width container with responsive padding.
 | `style` | `CSSProperties` | — | Inline styles |
 
 ```tsx
-import { Container } from "@rebasepro/ui";
+import { Container } from "@corabase/ui";
 
 <Container maxWidth="4xl">
     {/* Content limited to max-w-4xl with mx-auto px-3 md:px-4 lg:px-6 */}
@@ -194,7 +194,7 @@ Bordered card with optional click behavior. Automatically adds keyboard support 
 > **IMPORTANT FOR AGENTS:** Card does NOT include padding. Always add `className="p-4"` or similar.
 
 ```tsx
-import { Card, Typography } from "@rebasepro/ui";
+import { Card, Typography } from "@corabase/ui";
 
 {/* Static card */}
 <Card className="p-6">
@@ -213,7 +213,7 @@ import { Card, Typography } from "@rebasepro/ui";
 Minimal bordered container. Uses `paperMixin` styling: `bg-surface-card`, `rounded-lg`, `border-hairline-strong`. A floating surface sits *over* unknown content and keeps a definite edge — a `Card` in the document flow gets a hairline instead.
 
 ```tsx
-import { Paper } from "@rebasepro/ui";
+import { Paper } from "@corabase/ui";
 <Paper className="p-4">Content</Paper>
 ```
 
@@ -222,7 +222,7 @@ import { Paper } from "@rebasepro/ui";
 Centers content vertically and horizontally within a full-height container.
 
 ```tsx
-import { CenteredView } from "@rebasepro/ui";
+import { CenteredView } from "@corabase/ui";
 <CenteredView>
     <Typography>Centered content</Typography>
 </CenteredView>
@@ -243,7 +243,7 @@ Contextual alert banner: a leading icon, a low-alpha tint of the alert's hue and
 | `style` | `CSSProperties` | — | Inline styles |
 
 ```tsx
-import { Alert, Button } from "@rebasepro/ui";
+import { Alert, Button } from "@corabase/ui";
 
 <Alert color="error" onDismiss={() => setShow(false)}>
     Something went wrong. Please try again.
@@ -276,7 +276,7 @@ Colored label/tag with optional icon.
 **ChipColorKey values:** a hue — `"blue"`, `"teal"`, `"yellow"`, `"pink"`, `"purple"`, `"cyan"`, `"orange"`, `"green"`, `"red"`, `"gray"`, `"indigo"`, `"violet"`, `"fuchsia"`, `"rose"`, `"emerald"` (`CHIP_HUES`) — optionally followed by a tone: `Lighter`, `Light`, `Dark` or `Darker` (`"blueDark"`, `"redDarker"`). A bare hue is the `Lighter` tone.
 
 ```tsx
-import { Chip } from "@rebasepro/ui";
+import { Chip } from "@corabase/ui";
 
 <Chip colorScheme="blue" size="medium">Active</Chip>
 <Chip colorScheme="red" outlined>Urgent</Chip>
@@ -297,7 +297,7 @@ Toggle chip for view and filter presets. It takes the row grammar, not the chip 
 | `onClick` | handler | — | Click handler |
 
 ```tsx
-import { FilterChip } from "@rebasepro/ui";
+import { FilterChip } from "@corabase/ui";
 
 <FilterChip active={filter === "active"} onClick={() => setFilter("active")}>
     Active
@@ -346,7 +346,7 @@ Modal dialog built on Radix Dialog.
 | `translucent` | `boolean` | `true` | Backdrop blur effect |
 
 ```tsx
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@rebasepro/ui";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@corabase/ui";
 
 function ConfirmDialog({ open, onClose, onConfirm }) {
     return (
@@ -389,7 +389,7 @@ Radix-based single-value select dropdown.
 | `dataType` | `"string" \| "number" \| "boolean"` | `"string"` | Type coercion for value |
 
 ```tsx
-import { Select, SelectItem, SelectGroup } from "@rebasepro/ui";
+import { Select, SelectItem, SelectGroup } from "@corabase/ui";
 
 <Select
     value={status}
@@ -426,7 +426,7 @@ Multi-value select with search, chips, select-all, and clear.
 | `disabled`, `error`, `invisible` | `boolean` | — | State flags |
 
 ```tsx
-import { MultiSelect, MultiSelectItem } from "@rebasepro/ui";
+import { MultiSelect, MultiSelectItem } from "@corabase/ui";
 
 <MultiSelect
     value={selectedTags}
@@ -460,7 +460,7 @@ Single-line or multiline text input with floating label.
 | `autoFocus` | `boolean` | — | Auto focus |
 
 ```tsx
-import { TextField } from "@rebasepro/ui";
+import { TextField } from "@corabase/ui";
 
 <TextField
     label="Email"
@@ -485,7 +485,7 @@ import { TextField } from "@rebasepro/ui";
 Wraps `TextField` with 150ms debounce. Flushes on blur. Same props as `TextField`.
 
 ```tsx
-import { DebouncedTextField } from "@rebasepro/ui";
+import { DebouncedTextField } from "@corabase/ui";
 
 <DebouncedTextField
     label="Search"
@@ -517,7 +517,7 @@ Tabbed navigation with three visual variants.
 | `className` | `string` | — | Extra classes |
 
 ```tsx
-import { Tabs, Tab } from "@rebasepro/ui";
+import { Tabs, Tab } from "@corabase/ui";
 
 <Tabs value={activeTab} onValueChange={setActiveTab} variant="standard">
     <Tab value="general">General</Tab>
@@ -555,7 +555,7 @@ Slide-in panel overlay (side drawer) built on Radix Dialog.
 | `overlayClassName` | `string` | — | Overlay class |
 
 ```tsx
-import { Sheet, Typography, Button } from "@rebasepro/ui";
+import { Sheet, Typography, Button } from "@corabase/ui";
 
 <Sheet open={isOpen} onOpenChange={setIsOpen} side="right">
     <div className="p-6 w-[400px]">
@@ -583,7 +583,7 @@ Positioned popover built on Radix Popover.
 | `modal` | `boolean` | `false` | Modal behavior |
 
 ```tsx
-import { Popover, Button, Typography } from "@rebasepro/ui";
+import { Popover, Button, Typography } from "@corabase/ui";
 
 <Popover
     trigger={<Button variant="outlined">Options</Button>}
@@ -613,7 +613,7 @@ Collapsible panel with animated open/close.
 | `titleClassName` | `string` | — | Trigger header class |
 
 ```tsx
-import { ExpandablePanel, Typography } from "@rebasepro/ui";
+import { ExpandablePanel, Typography } from "@corabase/ui";
 
 <ExpandablePanel title={<Typography variant="subtitle2">Advanced Options</Typography>}>
     <div className="p-4">
@@ -659,7 +659,7 @@ Toggle switch with a label. Wraps `BooleanSwitch`.
 | _...all BooleanSwitchProps_ | | | |
 
 ```tsx
-import { BooleanSwitchWithLabel } from "@rebasepro/ui";
+import { BooleanSwitchWithLabel } from "@corabase/ui";
 
 <BooleanSwitchWithLabel
     value={isEnabled}
@@ -685,7 +685,7 @@ Radio button group built on Radix RadioGroup.
 | `loop` | `boolean` | `false` | Keyboard navigation loops |
 
 ```tsx
-import { RadioGroup, RadioGroupItem } from "@rebasepro/ui";
+import { RadioGroup, RadioGroupItem } from "@corabase/ui";
 
 <RadioGroup value={plan} onValueChange={setPlan}>
     <div className="flex items-center gap-2">
@@ -715,7 +715,7 @@ Range slider with tooltip, built on Radix Slider.
 | `size` | `"small" \| "regular"` | `"regular"` | Track/thumb size |
 
 ```tsx
-import { Slider } from "@rebasepro/ui";
+import { Slider } from "@corabase/ui";
 
 <Slider
     value={[volume]}
@@ -743,7 +743,7 @@ Date/datetime picker using native `<input type="date|datetime-local">`.
 | `timezone` | `string` | local | IANA timezone string |
 
 ```tsx
-import { DateTimeField } from "@rebasepro/ui";
+import { DateTimeField } from "@corabase/ui";
 
 <DateTimeField
     value={dueDate}
@@ -768,7 +768,7 @@ Grid of color swatches using `CHIP_COLORS`. For selecting colors for enum values
 | `disabled` | `boolean` | `false` | Disabled |
 
 ```tsx
-import { ColorPicker } from "@rebasepro/ui";
+import { ColorPicker } from "@corabase/ui";
 
 <ColorPicker value={color} onChange={setColor} />
 ```
@@ -790,7 +790,7 @@ Drag-and-drop file upload zone using `react-dropzone`.
 | `size` | `"small" \| "medium" \| "large"` | — | Height: 64/112/176 px |
 
 ```tsx
-import { FileUpload } from "@rebasepro/ui";
+import { FileUpload } from "@corabase/ui";
 
 <FileUpload
     accept={{ "image/*": [] }}
@@ -817,7 +817,7 @@ Debounced search input with clear button and loading state.
 | `initialValue` | `string` | — | Initial search text |
 
 ```tsx
-import { SearchBar } from "@rebasepro/ui";
+import { SearchBar } from "@corabase/ui";
 
 <SearchBar
     onTextSearch={(term) => filterItems(term)}
@@ -831,7 +831,7 @@ import { SearchBar } from "@rebasepro/ui";
 Basic HTML table components with consistent styling.
 
 ```tsx
-import { Table, TableHeader, TableBody, TableRow, TableCell } from "@rebasepro/ui";
+import { Table, TableHeader, TableBody, TableRow, TableCell } from "@corabase/ui";
 
 // Named `rows` rather than `users`: a Drizzle schema table of that name would shadow it.
 const rows: { id: string; name: string; email: string }[] = [];
@@ -868,7 +868,7 @@ See `VirtualTableProps` and `VirtualTableColumn` types for full API.
 
 #### Generic Editable Tables & Cell Selection
 
-`@rebasepro/ui` includes a generic, high-performance selection engine and primitive cell inputs that allow you to construct keyboard-navigable editable grid tables without any Corabase database dependencies.
+`@corabase/ui` includes a generic, high-performance selection engine and primitive cell inputs that allow you to construct keyboard-navigable editable grid tables without any Corabase database dependencies.
 
 **Selection Hooks & Context:**
 * `createVirtualTableSelectionStore()` — Instantiates a selection store tracking active selection by `rowId` and `columnKey`. It uses `useSyncExternalStore` so that selection changes only trigger re-renders on the active cell (preventing whole-table lag).
@@ -893,7 +893,7 @@ import {
     useVirtualTableCellSelected, 
     useVirtualTableSelection,
     VirtualTableInput 
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 function EditableCell({ rowId, columnKey, value, onUpdate }) {
     const { selectionStore } = useVirtualTableSelection();
@@ -973,8 +973,8 @@ Single-select button group for toggling between options.
 | `className` | `string` | — | Extra classes |
 
 ```tsx
-import { ToggleButtonGroup } from "@rebasepro/ui";
-import { LayoutGridIcon, ListIcon } from "@rebasepro/ui";
+import { ToggleButtonGroup } from "@corabase/ui";
+import { LayoutGridIcon, ListIcon } from "@corabase/ui";
 
 <ToggleButtonGroup
     value={viewMode}
@@ -1004,7 +1004,7 @@ Two-panel resizable layout with drag handle.
 | `stacked` | `boolean` | `false` | Stack panels absolutely |
 
 ```tsx
-import { ResizablePanels } from "@rebasepro/ui";
+import { ResizablePanels } from "@corabase/ui";
 
 <ResizablePanels
     firstPanel={<Sidebar />}
@@ -1033,7 +1033,7 @@ Full-screen centered loading spinner with optional text message.
 | _...CircularProgressProps_ | | | |
 
 ```tsx
-import { CircularProgressCenter } from "@rebasepro/ui";
+import { CircularProgressCenter } from "@corabase/ui";
 
 <CircularProgressCenter text="Loading data..." />
 ```
@@ -1048,7 +1048,7 @@ React error boundary with inline or full-page error display. Detects permission 
 | `onReset` | `() => void` | — | Custom reset handler |
 
 ```tsx
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 <ErrorBoundary fullPage>
     <App />
@@ -1068,8 +1068,8 @@ Tooltip on hover, built on Radix Tooltip.
 | `align` | `"start" \| "center" \| "end"` | — | Alignment |
 
 ```tsx
-import { Tooltip, IconButton } from "@rebasepro/ui";
-import { SettingsIcon } from "@rebasepro/ui";
+import { Tooltip, IconButton } from "@corabase/ui";
+import { SettingsIcon } from "@corabase/ui";
 
 <Tooltip title="Open settings" side="bottom">
     <IconButton aria-label="Settings">
@@ -1103,7 +1103,7 @@ import { SettingsIcon } from "@rebasepro/ui";
 These are re-exported so you never need a direct `@radix-ui` dependency:
 
 ```tsx
-import { Portal, PopoverPrimitive, Slot } from "@rebasepro/ui";
+import { Portal, PopoverPrimitive, Slot } from "@corabase/ui";
 ```
 
 - **`Portal`** — `@radix-ui/react-portal`
@@ -1121,7 +1121,7 @@ import { Portal, PopoverPrimitive, Slot } from "@rebasepro/ui";
 A curated set of `lucide-react` icons is re-exported by name, with an `Icon` suffix (the list is `packages/ui/src/icons/index.ts`). An icon outside that set is not importable by name — render it with `LucideIconByName` (below). Use the `iconSize` map for consistent sizing:
 
 ```tsx
-import { PlusIcon, SettingsIcon, Trash2Icon, iconSize } from "@rebasepro/ui";
+import { PlusIcon, SettingsIcon, Trash2Icon, iconSize } from "@corabase/ui";
 
 // Use iconSize for consistent sizing
 <PlusIcon size={iconSize.small} />      // 20px
@@ -1162,7 +1162,7 @@ Maps `IconColor` values to Tailwind classes:
 
 ### `LucideIconByName` — Icon Lookup by String Name
 
-`@rebasepro/ui` exports lucide's whole `icons` map as `lucideIcons`, but prefer
+`@corabase/ui` exports lucide's whole `icons` map as `lucideIcons`, but prefer
 this component. The map holds a reference to every icon in the library, so
 importing it pulls all ~1,750 into whatever chunk you import it from — 822 kB
 uncompressed, with no tree-shaking that helps. It used to be reached by the
@@ -1171,7 +1171,7 @@ preloaded on the login screen for every visitor. Render by name instead: the
 icon set is fetched on first use, so nobody pays for it who does not ask.
 
 ```tsx
-import { LucideIconByName } from "@rebasepro/ui";
+import { LucideIconByName } from "@corabase/ui";
 
 <LucideIconByName name="Database" size={24} />
 ```
@@ -1180,7 +1180,7 @@ Whether a name exists can be answered *before* the fetch, against `iconKeys`,
 which is a plain string array and costs nothing:
 
 ```tsx
-import { iconKeys } from "@rebasepro/ui";
+import { iconKeys } from "@corabase/ui";
 
 const exists = iconKeys.includes("Database");
 ```
@@ -1188,7 +1188,7 @@ const exists = iconKeys.includes("Database");
 Outside React, or when you need the map itself:
 
 ```tsx
-import { loadLucideIcons, getLoadedLucideIcons } from "@rebasepro/ui";
+import { loadLucideIcons, getLoadedLucideIcons } from "@corabase/ui";
 
 const icons = await loadLucideIcons();   // Promise<Record<string, LucideIcon | undefined>>
 const Icon = icons["Database"];
@@ -1205,7 +1205,7 @@ Inside React, `useLucideIcons()` returns the map once it has landed and
 - **`coolIconKeys`** — Curated subset of ~50 visually distinctive icon names for icon pickers.
 
 ```tsx
-import { iconKeys, coolIconKeys, LucideIconByName } from "@rebasepro/ui";
+import { iconKeys, coolIconKeys, LucideIconByName } from "@corabase/ui";
 ```
 
 ### `keyToIconComponent(key: string): string`
@@ -1218,12 +1218,12 @@ keyToIconComponent("database");    // "DatabaseIcon"
 ```
 
 <!-- docs-verify: ignore -->
-> **NOT IMPORTABLE.** `@rebasepro/ui` does not re-export this from its entry
+> **NOT IMPORTABLE.** `@corabase/ui` does not re-export this from its entry
 > point, and its `exports` map has no `./util/*` subpath — the deep import
-> `@rebasepro/ui/util/key_to_icon_component` resolves inside this repository and
+> `@corabase/ui/util/key_to_icon_component` resolves inside this repository and
 > fails for every installed consumer. It is documented because framework code
 > uses it internally. In app code, map the key yourself, or use `<LucideIconByName name="…" />`
-> from `@rebasepro/ui`, which renders an icon by name and fetches the set on
+> from `@corabase/ui`, which renders an icon by name and fetches the set on
 > first use. There is no `<Icon>` component.
 
 ### Custom Icons
@@ -1232,7 +1232,7 @@ keyToIconComponent("database");    // "DatabaseIcon"
 - **`HandleIcon`** — Drag handle dots
 
 ```tsx
-import { GitHubIcon, HandleIcon } from "@rebasepro/ui";
+import { GitHubIcon, HandleIcon } from "@corabase/ui";
 ```
 
 ---
@@ -1256,7 +1256,7 @@ import {
     codeSurfaceMixin,
     cardClickableMixin,
     cardSelectedMixin
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 ```
 
 | Mixin | Purpose |
@@ -1276,7 +1276,7 @@ import {
 | `cardSelectedMixin` | Selected card highlight: `bg-primary-bg/30 ring-1 ring-primary/75` |
 
 ```tsx
-import { cls, paperMixin, cardClickableMixin } from "@rebasepro/ui";
+import { cls, paperMixin, cardClickableMixin } from "@corabase/ui";
 
 <div className={cls(paperMixin, "p-4")}>Paper-styled container</div>
 ```
@@ -1290,7 +1290,7 @@ import { cls, paperMixin, cardClickableMixin } from "@rebasepro/ui";
 Combines `clsx` + `twMerge` for conditional class merging with Tailwind conflict resolution.
 
 ```tsx
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 
 <div className={cls(
     "p-4 rounded-lg",
@@ -1309,7 +1309,7 @@ General-purpose debounce function. Returns a debounced function with a `.clear()
 | `wait` | `number` | `166` | Delay in ms |
 
 ```tsx
-import { debounce } from "@rebasepro/ui";
+import { debounce } from "@corabase/ui";
 
 const debouncedSearch = debounce((query: string) => {
     fetchResults(query);
@@ -1324,7 +1324,7 @@ debouncedSearch.clear(); // Cancel pending call
 Deterministic 32-bit hash of a string. Returns a positive integer.
 
 ```tsx
-import { hashString } from "@rebasepro/utils";
+import { hashString } from "@corabase/utils";
 hashString("my-entity-id"); // e.g. 1234567
 ```
 
@@ -1335,7 +1335,7 @@ import {
     CHIP_COLORS,              // Record<ChipColorKey, ChipColorScheme>
     getColorSchemeForKey,      // (key: ChipColorKey | string) => ChipColorScheme (unknown keys are seeded)
     getColorSchemeForSeed      // (seed: string) => ChipColorScheme (deterministic)
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 ```
 
 **`ChipColorScheme`** type:
@@ -1374,7 +1374,7 @@ const scheme = getColorSchemeForSeed("user-status-active");
 Injects a `<style>` element into the DOM (idempotent). Respects `PortalContainerContext`.
 
 ```tsx
-import { useInjectStyles } from "@rebasepro/ui";
+import { useInjectStyles } from "@corabase/ui";
 
 useInjectStyles("MyComponent", `
     .my-animation { animation: fadeIn 200ms ease-out; }
@@ -1387,7 +1387,7 @@ Calls `onOutsideClick` when a click occurs outside the referenced element. Ignor
 
 ```tsx
 import { useRef } from "react";
-import { useOutsideAlerter } from "@rebasepro/ui";
+import { useOutsideAlerter } from "@corabase/ui";
 
 const ref = useRef<HTMLDivElement>(null);
 useOutsideAlerter(ref, () => setOpen(false), isOpen);
@@ -1423,7 +1423,7 @@ Returns a debounced version of a value.
 | `delay` | `number` | `300` | Delay in ms |
 
 ```tsx
-import { useDebounceValue } from "@rebasepro/ui";
+import { useDebounceValue } from "@corabase/ui";
 
 const debouncedSearch = useDebounceValue(searchText, 200);
 useEffect(() => { fetchResults(debouncedSearch); }, [debouncedSearch]);
@@ -1435,7 +1435,7 @@ Context provider that controls where Radix portals are rendered. All portal-base
 
 ```tsx
 import { useRef } from "react";
-import { PortalContainerProvider } from "@rebasepro/ui";
+import { PortalContainerProvider } from "@corabase/ui";
 
 const containerRef = useRef<HTMLDivElement>(null);
 
@@ -1476,8 +1476,8 @@ import {
     DialogActions,
     cls,
     iconSize
-} from "@rebasepro/ui";
-import { PlusIcon, PencilIcon } from "@rebasepro/ui";
+} from "@corabase/ui";
+import { PlusIcon, PencilIcon } from "@corabase/ui";
 import { useState } from "react";
 
 export function DashboardView() {
@@ -1558,7 +1558,7 @@ export function DashboardView() {
 
 ## Rich Text Editor (`RichTextEditor`)
 
-> **IMPORTANT:** `RichTextEditor` lives in `@rebasepro/cms`, NOT in `@rebasepro/ui`. It is a separate heavy entry point (~300 KB) because it bundles ProseMirror.
+> **IMPORTANT:** `RichTextEditor` lives in `@corabase/cms`, NOT in `@corabase/ui`. It is a separate heavy entry point (~300 KB) because it bundles ProseMirror.
 
 A full-featured, block-based WYSIWYG editor with slash commands, bubble menus, image uploads, tables, AI autocomplete, drag-and-drop reordering, and a raw Markdown toggle. Outputs **Markdown**, **JSON** (ProseMirror document tree), and **HTML**.
 
@@ -1566,10 +1566,10 @@ A full-featured, block-based WYSIWYG editor with slash commands, bubble menus, i
 
 ```ts
 // The component (heavy — code-split / lazy-load when possible)
-import { RichTextEditor } from "@rebasepro/cms/editor";
+import { RichTextEditor } from "@corabase/cms/editor";
 
 // Types only (lightweight — from the main entry point)
-import type { RichTextEditorProps, JSONContent, EditorAIController } from "@rebasepro/cms";
+import type { RichTextEditorProps, JSONContent, EditorAIController } from "@corabase/cms";
 ```
 
 > **Note:** the editor was once exported as `RebaseEditor`. That name is **gone**, not deprecated — nothing in the workspace declares it, so importing it fails. Use `RichTextEditor`.
@@ -1592,7 +1592,7 @@ import type { RichTextEditorProps, JSONContent, EditorAIController } from "@reba
 ### Usage Example
 
 ```tsx
-import { RichTextEditor } from "@rebasepro/cms/editor";
+import { RichTextEditor } from "@corabase/cms/editor";
 
 function MyEditor() {
     const [markdown, setMarkdown] = useState("");
@@ -1617,10 +1617,10 @@ Because the editor is ~300 KB, lazy-load it when it's not immediately visible:
 
 ```tsx
 import { lazy, Suspense } from "react";
-import { Skeleton } from "@rebasepro/ui";
+import { Skeleton } from "@corabase/ui";
 
 const RichTextEditor = lazy(() =>
-    import("@rebasepro/cms/editor").then(m => ({ default: m.RichTextEditor }))
+    import("@corabase/cms/editor").then(m => ({ default: m.RichTextEditor }))
 );
 
 function LazyEditor(props) {

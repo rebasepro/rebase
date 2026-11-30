@@ -1,6 +1,6 @@
 import React from "react";
-import { cls, TextField, ToggleButtonGroup, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { cls, TextField, ToggleButtonGroup, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import type { SqlParameterValue } from "../../utils/sql_params";
 
 export interface SqlParamsPanelProps {

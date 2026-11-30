@@ -1,7 +1,7 @@
 import React from "react";
 import { act, render, waitFor } from "@testing-library/react";
 import { useTranslation } from "react-i18next";
-import { REBASE_LOCALE_STORAGE_KEY, RebaseI18nProvider } from "../src/i18n/RebaseI18nProvider";
+import { CORABASE_LOCALE_STORAGE_KEY, RebaseI18nProvider } from "../src/i18n/RebaseI18nProvider";
 
 /**
  * The user's language choice is kept in localStorage and wins over the app's
@@ -42,7 +42,7 @@ describe("RebaseI18nProvider and the locale prop", () => {
         await view.setLocale("de");
         await waitFor(() => expect(view.text()).toBe("de:Speichern"));
 
-        expect(window.localStorage.getItem(REBASE_LOCALE_STORAGE_KEY)).toBeNull();
+        expect(window.localStorage.getItem(CORABASE_LOCALE_STORAGE_KEY)).toBeNull();
     });
 
     it("follows the prop from a first language that is not English", async () => {
@@ -51,11 +51,11 @@ describe("RebaseI18nProvider and the locale prop", () => {
         // app's later `locale` was then ignored, across reloads too.
         const view = renderWithLocale("it");
         expect(await view.find()).toBe("it:Salva");
-        expect(window.localStorage.getItem(REBASE_LOCALE_STORAGE_KEY)).toBeNull();
+        expect(window.localStorage.getItem(CORABASE_LOCALE_STORAGE_KEY)).toBeNull();
 
         await view.setLocale("de");
         await waitFor(() => expect(view.text()).toBe("de:Speichern"));
-        expect(window.localStorage.getItem(REBASE_LOCALE_STORAGE_KEY)).toBeNull();
+        expect(window.localStorage.getItem(CORABASE_LOCALE_STORAGE_KEY)).toBeNull();
     });
 
     it("keeps a language the user picked, over the prop and across a reload", async () => {
@@ -87,7 +87,7 @@ describe("RebaseI18nProvider loads a translation before it shows it", () => {
     });
 
     it("first paint of a stored language is already in that language", async () => {
-        window.localStorage.setItem(REBASE_LOCALE_STORAGE_KEY, "de");
+        window.localStorage.setItem(CORABASE_LOCALE_STORAGE_KEY, "de");
         const painted: string[] = [];
         function Recorder() {
             const { t, i18n } = useTranslation("rebase_core");
@@ -166,7 +166,7 @@ describe("RebaseI18nProvider and translations given as loaders", () => {
     });
 
     it("first paint of a stored language waits for the app's table too", async () => {
-        window.localStorage.setItem(REBASE_LOCALE_STORAGE_KEY, "es");
+        window.localStorage.setItem(CORABASE_LOCALE_STORAGE_KEY, "es");
         const painted: string[] = [];
         function Recorder() {
             const { t, i18n } = useTranslation("rebase_core");

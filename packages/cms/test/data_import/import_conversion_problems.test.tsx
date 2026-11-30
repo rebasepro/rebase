@@ -16,13 +16,13 @@ function t(key: string, options?: Record<string, unknown>): string {
     return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(options?.[name] ?? ""));
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = { useTranslation: () => ({ t }) };
     return new Proxy({}, {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

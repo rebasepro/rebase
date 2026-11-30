@@ -21,8 +21,8 @@
  * values stay, and the column's indexes and constraints travel with it. The
  * collision is still reported, so the log explains why a column changed name.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { generateForeignKeyName, legacyForeignKeyName } from "@rebasepro/utils";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { generateForeignKeyName, legacyForeignKeyName } from "@corabase/utils";
 import { planTableSchemaEnsure, type ExistingSchema } from "../src/schema/ensure-tables";
 import { compileSet } from "./helpers/plan-tables";
 

@@ -3,11 +3,11 @@
 #
 #   tooling/scripts/loop/fresh-init.sh <scratch-dir> [options]
 #
-#     --cli <spec>       package spec to run init from (default @rebasepro/cli@latest)
+#     --cli <spec>       package spec to run init from (default @corabase/cli@latest)
 #     --pm pnpm|npm      pnpm dlx … / npx … (default pnpm)
 #     --registry <url>   serve packages from this registry (a local Verdaccio);
 #                        HOME is isolated under <scratch-dir> either way
-#     --keep             leave `rebase dev` running at the end (for browser checks);
+#     --keep             leave `corabase dev` running at the end (for browser checks);
 #                        stop it later with: fresh-init.sh <scratch-dir> --stop
 #     --stop             stop a run left with --keep, and exit
 #
@@ -17,7 +17,7 @@
 # the documented way → generate the SDK + run the example → build → doctor.
 #
 # Never inside the repository: <scratch-dir> must be outside it (installs are GBs).
-# Telemetry is disabled for every command (REBASE_TELEMETRY_DISABLED=1), so loop
+# Telemetry is disabled for every command (CORABASE_TELEMETRY_DISABLED=1), so loop
 # runs never reach the analytics warehouse.
 #
 # Exit status is non-zero when any step fails. The last lines are a timings
@@ -27,7 +27,7 @@ set -uo pipefail
 DIR="${1:-}"
 [ -n "$DIR" ] || { sed -n '2,22p' "$0"; exit 2; }
 shift
-CLI_SPEC="@rebasepro/cli@latest"
+CLI_SPEC="@corabase/cli@latest"
 PM="pnpm"
 REGISTRY=""
 KEEP=0
@@ -54,7 +54,7 @@ PIDFILE="$DIR/dev.pid"
 mkdir -p "$LOGS" "$DIR/home"
 
 export HOME="$DIR/home"
-export REBASE_TELEMETRY_DISABLED=1
+export CORABASE_TELEMETRY_DISABLED=1
 export CI=""   # init must see an interactive run, as a user's terminal is
 if [ -n "$REGISTRY" ]; then
     export npm_config_registry="$REGISTRY"
@@ -73,7 +73,7 @@ stop_dev() {
         rm -f "$PIDFILE"
     fi
     # The managed database is a detached daemon `dev` reuses; it outlives dev.
-    if [ -d "$APP" ]; then (cd "$APP" && $PM exec rebase db stop >/dev/null 2>&1 || true); fi
+    if [ -d "$APP" ]; then (cd "$APP" && $PM exec corabase db stop >/dev/null 2>&1 || true); fi
 }
 
 if [ "$STOP" = 1 ]; then stop_dev; echo "stopped"; exit 0; fi
@@ -135,7 +135,7 @@ run_step seed "$PM" run seed
 # ── 5. add a table the documented way; boot creates it ────────────────────
 start=$(date +%s)
 cat > "$APP/backend/schema/products.ts" <<'EOF'
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -151,7 +151,7 @@ export const products = defineTable("products", {
 });
 EOF
 printf '\nexport { products } from "./products";\n' >> "$APP/backend/schema/index.ts"
-SERVICE_KEY="$(grep '^REBASE_SERVICE_KEY=' "$APP/.env" | cut -d= -f2-)"
+SERVICE_KEY="$(grep '^CORABASE_SERVICE_KEY=' "$APP/.env" | cut -d= -f2-)"
 code=000
 for _ in $(seq 90); do
     code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $SERVICE_KEY" "$API_URL/api/data/products" 2>/dev/null)"
@@ -168,7 +168,7 @@ run_step example "$PM" run example
 
 # ── 7. build, 8. doctor ───────────────────────────────────────────────────
 run_step build "$PM" run build
-run_step doctor "$PM" exec rebase doctor
+run_step doctor "$PM" exec corabase doctor
 
 if [ "$KEEP" = 1 ]; then
     echo "dev left running (pid $(cat "$PIDFILE")): Admin $ADMIN_URL · API $API_URL — stop with: $0 $DIR --stop"

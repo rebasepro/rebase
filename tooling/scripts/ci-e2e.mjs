@@ -70,7 +70,7 @@ export const LANES = [
         needs: ["docker"],
         suites: [
             {
-                pkg: "@rebasepro/server-postgres", script: "test:e2e", args: ["--retry=0"], shardable: true,
+                pkg: "@corabase/server-postgres", script: "test:e2e", args: ["--retry=0"], shardable: true,
                 why: `The product's real security coverage, orphaned until it joined CI (this
 suite ran in NO pipeline, so a change breaking RLS shipped green — AUDIT P0 #2).
 rls-enforcement boots a real Postgres and asserts DB state after every RLS
@@ -80,7 +80,7 @@ and tears down its own Postgres via Docker on a random host port, and the
 config sets \`fileParallelism: false\`, so one container is live at a time.`
             },
             {
-                pkg: "@rebasepro/plugin-review", script: "test:e2e", args: ["--retry=0"],
+                pkg: "@corabase/plugin-review", script: "test:e2e", args: ["--retry=0"],
                 why: `The review plugin's promises, against a real backend and Postgres: an
 agent key that may only propose leaves the live row untouched and cannot write
 it directly; an approval applies the change, and a batch applies all of its
@@ -88,7 +88,7 @@ changes or none; and Postgres itself refuses an agent role that moves a
 state-field row out of its pending state.`
             },
             {
-                pkg: "@rebasepro/rls-check", script: "test:e2e", args: ["--retry=0"],
+                pkg: "@corabase/rls-check", script: "test:e2e", args: ["--retry=0"],
                 env: () => ({ RLS_CHECK_REQUIRE_DOCKER: "1" }),
                 why: `Its fixture asserts that each of the fourteen checks fires on the object
 built to trip it AND that nothing fires on the \`secure_*\` objects — the only
@@ -98,15 +98,15 @@ Docker, skip" escape hatch into a failure: a skipped suite reports success for a
 scan that never ran.`
             },
             {
-                pkg: "@rebasepro/cli", script: "test:e2e", args: ["--retry=0"],
-                why: `\`rebase init\` → install → schema generate → db push → dev → auth reset →
+                pkg: "@corabase/cli", script: "test:e2e", args: ["--retry=0"],
+                why: `\`corabase init\` → install → schema generate → db push → dev → auth reset →
 db generate → db migrate from scratch → branches, against a real Postgres. It
 failed on main from 2026-09-28 (generated SQL moved to .rebase/sql) and nobody
 saw it: the step that ran it bailed on an earlier package's flake.`
             },
             {
-                pkg: "@rebasepro/cli", script: "test:integration", args: ["--retry=0"],
-                why: `\`rebase dev\`'s zero-setup database: the PGlite daemon, RLS really enforced on
+                pkg: "@corabase/cli", script: "test:integration", args: ["--retry=0"],
+                why: `\`corabase dev\`'s zero-setup database: the PGlite daemon, RLS really enforced on
 it, daemon adoption (two processes on one data directory would corrupt it),
 LISTEN through the notification proxy, and two-database provisioning. Its
 config said "CI runs both"; until this lane, nothing ran it.`
@@ -122,7 +122,7 @@ config said "CI runs both"; until this lane, nothing ran it.`
                 run: "check:contributor-setup:live",
                 // Off 5432, which is the port a developer's own Postgres has —
                 // which also makes this the override the docs teach, exercised.
-                env: () => ({ REBASE_DB_PORT: process.env.REBASE_DB_PORT ?? "5433" }),
+                env: () => ({ CORABASE_DB_PORT: process.env.CORABASE_DB_PORT ?? "5433" }),
                 why: `CONTRIBUTING's Getting Started, executed rather than compared.
 \`check:contributor-setup\` reads the compose file, \`app/.env.example\` and the
 steps and checks they agree; all three can agree on \`localhost:5432\` and the
@@ -147,7 +147,7 @@ rather than just the library behind it.`
             },
             {
                 tsx: "tests/e2e/tests/client-sdk-e2e.ts",
-                why: `\`@rebasepro/client\`, driven the way a browser application drives it: register,
+                why: `\`@corabase/client\`, driven the way a browser application drives it: register,
 sign in, have the server derive auth.uid() from the token, have Postgres scope
 rows to it, refresh, upload a file, receive a realtime event, sign out. Every
 tier of this path was covered and the composition of them was not — the BaaS
@@ -182,7 +182,7 @@ non-default ports and fetches from OUTSIDE the container — the SPA, a 401 on a
 unauthenticated read, the collections served to a service key, a seeded admin
 who can sign in — then restarts the api, because provisioning runs on every boot
 and the second one is where a non-idempotent step surfaces. Then again with the
-compose file \`rebase init\` generates, whose environment contract is a different
+compose file \`corabase init\` generates, whose environment contract is a different
 one answered by a different writer — and there a file uploaded to the default
 bucket and to a named local one is read back after the container is recreated,
 which only a volume holding both directories survives.`
@@ -191,7 +191,7 @@ which only a volume holding both directories survives.`
                 run: "verify:corpus",
                 env: (pg) => ({ CORPUS_DATABASE_URL: pg.url("rebase_corpus") }),
                 why: `Every bundle shape ever shipped, booted on the runtime as it is now — and the
-representative one once per published \`@rebasepro/server-postgres\`, with
+representative one once per published \`@corabase/server-postgres\`, with
 today's server over it, the pairing every managed project runs. The managed
 tier moves projects onto new images without anyone rebuilding them, so these
 are the regressions a fleet-wide upgrade turns into one simultaneous outage.
@@ -202,7 +202,7 @@ The fixtures are frozen, recorded once and never regenerated; see tests/fixtures
                 args: ["--min-tables", "8", "--min-policies", "40", "--strict-baseline"],
                 env: (pg) => ({ RLS_CHECK_DATABASE_URL: pg.url("rebase_acceptance", "?sslmode=disable") }),
                 why: `The scan, pointed at a database this lane generated: \`verify:selfhost\` runs
-\`rebase db push\` over the reference app's collections into rebase_acceptance,
+\`corabase db push\` over the reference app's collections into rebase_acceptance,
 so it holds the same artefact a user gets. Findings the collections declare on
 purpose live in tooling/scripts/rls-baseline.json, per table, with a reason.
 The floors are what stop it being vacuous: it runs even when the push above
@@ -230,10 +230,10 @@ entry nothing matches any more, so it cannot later accept a regression.`
                     // The demo's `reset-demo` cron truncates and reseeds every
                     // collection on the hour, so a run that crossed it lost the
                     // rows its tests had just written.
-                    REBASE_CRON_SCHEDULER: "false"
+                    CORABASE_CRON_SCHEDULER: "false"
                 }),
                 steps: [
-                    { cwd: "app", command: ["pnpm", "exec", "rebase", "db", "push", "--yes"] },
+                    { cwd: "app", command: ["pnpm", "exec", "corabase", "db", "push", "--yes"] },
                     { cwd: "app/backend", command: ["pnpm", "exec", "tsx", "src/seed.ts"] },
                     // A test that passes only on a retry fails the run. Retried
                     // away, a 1-in-15 failure reaches the log about once in 3,375

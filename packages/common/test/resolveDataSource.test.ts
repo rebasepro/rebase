@@ -1,5 +1,5 @@
 import { resolveDataSource, createDataSourceRegistry } from "../src/data/resolveDataSource";
-import { DataSourceDefinition } from "@rebasepro/types";
+import { DataSourceDefinition } from "@corabase/types";
 
 describe("resolveDataSource", () => {
 

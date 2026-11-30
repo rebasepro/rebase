@@ -9,11 +9,11 @@ import {
     useDataSources,
     useRebaseContext,
     useUserConfigurationPersistence
-} from "@rebasepro/app";
-import { resolveDataSource } from "@rebasepro/common";
-import { CollectionRegistry, buildRoutedRebaseData } from "@rebasepro/cms-types";
-import type { AdminCollection, AppView, RebasePlugin, TableCustomization, UrlController } from "@rebasepro/cms-types";
-import type { TableDescriptor } from "@rebasepro/types";
+} from "@corabase/app";
+import { resolveDataSource } from "@corabase/common";
+import { CollectionRegistry, buildRoutedRebaseData } from "@corabase/cms-types";
+import type { AdminCollection, AppView, RebasePlugin, TableCustomization, UrlController } from "@corabase/cms-types";
+import type { TableDescriptor } from "@corabase/types";
 
 import { useBuildCollectionRegistryController } from "../hooks/navigation/useBuildCollectionRegistryController";
 import { useBuildUrlController } from "../hooks/navigation/useBuildUrlController";

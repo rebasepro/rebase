@@ -17,7 +17,7 @@
  * the database has to be told the change *might* diverge, because for all it
  * knows it will.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     summarizeChanges,
     type ChangeVerdict,

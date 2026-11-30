@@ -1,4 +1,4 @@
-import type { EntityAction, EntityActionClickProps } from "@rebasepro/cms-types";
+import type { EntityAction, EntityActionClickProps } from "@corabase/cms-types";
 
 const reservedKeys = ["edit", "copy", "delete"];
 

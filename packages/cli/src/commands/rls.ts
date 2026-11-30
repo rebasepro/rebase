@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase rls <action>
+ * CLI command: corabase rls <action>
  *
  * What another identity would see: the app's RLS simulator
  * (`/api/admin/rls-simulator`), the one Studio's "view as" uses. For a role,
@@ -9,10 +9,10 @@
  *
  * The simulator answers an administrator's own session, never a key — a
  * machine credential could otherwise borrow anyone's view. So this command
- * sends the session `rebase auth login` stored for the server, and says so
+ * sends the session `corabase auth login` stored for the server, and says so
  * when there is none.
  *
- * `rebase verify --live` is the static half: policies checked against the
+ * `corabase verify --live` is the static half: policies checked against the
  * schema with no identity in mind.
  */
 import type arg from "arg";
@@ -99,7 +99,7 @@ async function simulate(rawArgs: string[]): Promise<void> {
             maxPositionals: 0
         });
         const given = [parsed.flags["--role"], parsed.flags["--user"], parsed.flags["--key"]].filter(v => v !== undefined);
-        if (given.length !== 1) throw new UsageError("Name one identity: --role <role>, --user <uid> or --key <api-key-id> (`rebase rls options` lists them).");
+        if (given.length !== 1) throw new UsageError("Name one identity: --role <role>, --user <uid> or --key <api-key-id> (`corabase rls options` lists them).");
         return {
             flags: parsed.flags,
             simulation: {
@@ -158,9 +158,9 @@ function printRlsHelp(): void {
         title: "What another identity would see, under the app's row-level security",
         actions: RLS_ACTIONS,
         notes: [
-            "The simulator answers an administrator's own session, never a key: sign in first with `rebase auth login`.",
-            "Example: rebase rls simulate --role anon",
-            "`rebase verify --live` checks the policies themselves, with no identity in mind."
+            "The simulator answers an administrator's own session, never a key: sign in first with `corabase auth login`.",
+            "Example: corabase rls simulate --role anon",
+            "`corabase verify --live` checks the policies themselves, with no identity in mind."
         ]
     });
 }

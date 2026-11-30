@@ -1,7 +1,7 @@
 import React from "react";
 
 import { NavLink } from "react-router";
-import { cls, Tooltip } from "@rebasepro/ui";
+import { cls, Tooltip } from "@corabase/ui";
 import { useDrawerExpandedWhile } from "./drawer_expansion";
 
 /**

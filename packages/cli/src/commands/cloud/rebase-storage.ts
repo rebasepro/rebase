@@ -1,5 +1,5 @@
 /**
- * `rebase cloud storage` for Corabase Storage: the platform's own S3-compatible
+ * `corabase cloud storage` for Corabase Storage: the platform's own S3-compatible
  * object storage, billed per GB-month over an included allowance.
  *
  * Everything here talks to the control-plane function `rebase-storage`:
@@ -45,7 +45,7 @@ import {
 import { reportCallError, isRouteNotServed, type Unserved } from "./not-served";
 import { fmtDate } from "./projects";
 import { formatBytes } from "../storage";
-import { storageEnvSuffix } from "@rebasepro/types";
+import { storageEnvSuffix } from "@corabase/types";
 
 /* ─── the wire ─────────────────────────────────────────────────── */
 
@@ -157,11 +157,11 @@ function messageOf(error: unknown): string {
 
 const UNSERVED: Unserved = {
     what: "Corabase Storage",
-    hint: "This control plane is older than the CLI. `rebase cloud storage attach` points the project at a bucket you own."
+    hint: "This control plane is older than the CLI. `corabase cloud storage attach` points the project at a bucket you own."
 };
 
 const NOT_CONFIGURED_HINT =
-    "`rebase cloud storage attach` points the project at an S3-compatible bucket you own instead.";
+    "`corabase cloud storage attach` points the project at an S3-compatible bucket you own instead.";
 
 /** Report a failed `rebase-storage` call: 501 is `not_configured`, a missing route `not_served`. */
 function storageError(error: unknown, context: string): never {
@@ -261,7 +261,7 @@ function printIssuedKey(key: IssuedStorageKey, headline: string, source?: string
             ]);
             noteBlank();
             console.log(chalk.yellow.bold("  The secret is shown ONCE. Copy it now: it cannot be displayed again."));
-            console.log(chalk.gray("  Lost it? `rebase cloud storage keys rotate " + key.name + "` issues a new one."));
+            console.log(chalk.gray("  Lost it? `corabase cloud storage keys rotate " + key.name + "` issues a new one."));
             noteBlank();
             note(chalk.gray(source ? `For your .env, configuring bucket("${source}"):` : "For your .env:"));
             for (const line of s3EnvLines(key, source)) console.log(`    ${line}`);
@@ -304,7 +304,7 @@ export async function storageCreateBucket(rawArgs: string[], name: string): Prom
     // failure here costs the endpoint line, not the bucket.
     const found = await fetchStorageOverview(client, projectId);
     const overview = "overview" in found ? found.overview : undefined;
-    const next = `rebase cloud storage keys create --bucket ${bucket.name}`;
+    const next = `corabase cloud storage keys create --bucket ${bucket.name}`;
     emit(
         () => {
             success(`Bucket ${bucket.name} created for ${displayProjectRef(rawArgs)}.`);
@@ -339,7 +339,7 @@ export async function storageDeleteBucket(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     });
     const name = positionals[0];
-    if (!name) fail("Which bucket?", "Usage: rebase cloud storage delete <bucket> [--yes]", "usage");
+    if (!name) fail("Which bucket?", "Usage: corabase cloud storage delete <bucket> [--yes]", "usage");
     const { client } = await requireClient(rawArgs);
     const projectId = await requireProject(rawArgs, client);
     await confirmDestructive({
@@ -366,7 +366,7 @@ export async function storageDeleteBucket(rawArgs: string[]): Promise<void> {
 
 /* ─── keys ─────────────────────────────────────────────────────── */
 
-/** The action words `rebase cloud storage keys` dispatches. No word means `list`. */
+/** The action words `corabase cloud storage keys` dispatches. No word means `list`. */
 export const STORAGE_KEYS_ACTIONS = ["list", "create", "rotate", "revoke"] as const;
 
 const STORAGE_KEYS_CREATE_FLAGS = { "--name": String, "--read-only": Boolean, "--bucket": String, "--source": String } as const;
@@ -415,7 +415,7 @@ async function storageKeysList(rawArgs: string[], explicit: boolean): Promise<vo
             console.log("");
             printKeys(overview.keys);
             noteBlank();
-            note(chalk.gray("New key:  ") + chalk.bold("rebase cloud storage keys create [--read-only] [--bucket <b>]"));
+            note(chalk.gray("New key:  ") + chalk.bold("corabase cloud storage keys create [--read-only] [--bucket <b>]"));
             noteBlank();
         },
         { projectId, endpoint: overview.endpoint, region: overview.region, keys: overview.keys }
@@ -469,7 +469,7 @@ function sourceFlag(value: string | undefined): string | undefined {
 
 function requireKey(parsed: { flags: { "--yes"?: boolean }; positionals: string[] }, verb: "rotate" | "revoke"): { key: string; yes: boolean } {
     const key = parsed.positionals[0];
-    if (!key) fail("Which key?", `Usage: rebase cloud storage keys ${verb} <key> [--yes]. \`rebase cloud storage keys\` lists them.`, "usage");
+    if (!key) fail("Which key?", `Usage: corabase cloud storage keys ${verb} <key> [--yes]. \`corabase cloud storage keys\` lists them.`, "usage");
     return { key, yes: Boolean(parsed.flags["--yes"]) };
 }
 
@@ -580,7 +580,7 @@ export async function storageUsageCommand(rawArgs: string[]): Promise<void> {
             if (pricing.billsCurrentVersionsOnly) {
                 note(chalk.gray(`Only current versions are billed; deleted files are kept ${pricing.softDeleteDays} days for recovery.`));
             }
-            note(chalk.gray("Change the cap:  ") + chalk.bold("rebase cloud storage limit <GB>"));
+            note(chalk.gray("Change the cap:  ") + chalk.bold("corabase cloud storage limit <GB>"));
             noteBlank();
         },
         {
@@ -611,7 +611,7 @@ export async function storageLimitCommand(rawArgs: string[]): Promise<void> {
     if (raw !== undefined) {
         capGb = Number(raw.replace(/\s*gb$/i, ""));
         if (!Number.isFinite(capGb) || capGb <= 0) {
-            fail(`"${raw}" is not a number of gigabytes.`, "Usage: rebase cloud storage limit <GB>, e.g. `limit 50`.", "usage");
+            fail(`"${raw}" is not a number of gigabytes.`, "Usage: corabase cloud storage limit <GB>, e.g. `limit 50`.", "usage");
         }
     }
     const { client } = await requireClient(rawArgs);
@@ -634,7 +634,7 @@ export async function storageLimitCommand(rawArgs: string[]): Promise<void> {
                     ["Highest cap", formatGb(limits.maxCapBytes)]
                 ]);
                 noteBlank();
-                note(chalk.gray("Change it:  ") + chalk.bold("rebase cloud storage limit <GB>"));
+                note(chalk.gray("Change it:  ") + chalk.bold("corabase cloud storage limit <GB>"));
                 noteBlank();
             },
             {
@@ -743,7 +743,7 @@ export async function storageCorsCommand(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     });
     const name = positionals[0];
-    if (!name) fail("Which bucket?", "Usage: rebase cloud storage cors <bucket> [--allow-origin <o>]... | --file <rules.json> | --clear", "usage");
+    if (!name) fail("Which bucket?", "Usage: corabase cloud storage cors <bucket> [--allow-origin <o>]... | --file <rules.json> | --clear", "usage");
 
     const origins = flags["--allow-origin"] ?? [];
     const methods = (flags["--allow-method"] ?? []).map(m => m.toUpperCase());
@@ -788,7 +788,7 @@ export async function storageCorsCommand(rawArgs: string[]): Promise<void> {
             storageError(error, "Failed to read the bucket's CORS rules");
         }
         const bucket = overview.buckets.find(b => b.name === name || b.id === name);
-        if (!bucket) fail(`No bucket named "${name}" in this project.`, "`rebase cloud storage` lists them.", "not_found");
+        if (!bucket) fail(`No bucket named "${name}" in this project.`, "`corabase cloud storage` lists them.", "not_found");
         emit(() => printCors(bucket.name, bucket.cors ?? []), { projectId, bucket: bucket.name, cors: bucket.cors ?? [] });
         return;
     }
@@ -834,7 +834,7 @@ function printCors(bucket: string, rules: StorageCorsRule[]): void {
 /* ─── import ───────────────────────────────────────────────────── */
 
 /** Where the source secret may come from when `--secret-access-key` is not on the line. */
-export const IMPORT_SECRET_VARIABLE = "REBASE_IMPORT_SECRET_ACCESS_KEY";
+export const IMPORT_SECRET_VARIABLE = "CORABASE_IMPORT_SECRET_ACCESS_KEY";
 
 let importPollMs = 3000;
 
@@ -978,7 +978,7 @@ export async function storageImportCommand(rawArgs: string[]): Promise<void> {
         const sourceFlags = ["--from", "--endpoint", "--region", "--access-key-id", "--secret-access-key"] as const;
         const stray = sourceFlags.filter(f => flags[f] !== undefined);
         if (stray.length) fail(`${which} names the source already; it does not take ${stray.join(", ")}.`, undefined, "usage");
-        if (!flags["--to"]) fail("Missing --to.", "Run `rebase cloud storage import --help`.", "usage");
+        if (!flags["--to"]) fail("Missing --to.", "Run `corabase cloud storage import --help`.", "usage");
         const target = flags["--to"];
         const label = fromImport !== undefined ? `import ${fromImport}'s source` : "the app's current bucket";
         const { client } = await requireClient(rawArgs);
@@ -994,7 +994,7 @@ export async function storageImportCommand(rawArgs: string[]): Promise<void> {
             storageError(error, "Failed to start the import");
         }
         if (!wait) {
-            const follow = `rebase cloud storage import --status ${started.importId} --wait`;
+            const follow = `corabase cloud storage import --status ${started.importId} --wait`;
             emit(
                 () => {
                     success(`Import ${started.importId} started: ${label} → ${target}.`);
@@ -1018,7 +1018,7 @@ export async function storageImportCommand(rawArgs: string[]): Promise<void> {
         !flags["--to"] && "--to"
     ].filter((f): f is string => typeof f === "string");
     if (missing.length) {
-        fail(`Missing ${missing.join(", ")}.`, "Run `rebase cloud storage import --help`.", "usage");
+        fail(`Missing ${missing.join(", ")}.`, "Run `corabase cloud storage import --help`.", "usage");
     }
     if (!source) fail(`--from takes s3://<bucket>[/<prefix>], not "${from}".`, undefined, "usage");
     const region = flags["--region"]!;
@@ -1053,7 +1053,7 @@ export async function storageImportCommand(rawArgs: string[]): Promise<void> {
     };
 
     if (!wait) {
-        const follow = `rebase cloud storage import --status ${started.importId} --wait`;
+        const follow = `corabase cloud storage import --status ${started.importId} --wait`;
         emit(
             () => {
                 success(`Import ${started.importId} started: ${from} → ${target}.`);

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 // number the client invented and no layer of the stack agreed with. Naming the
 // constant is what makes the assertion about the server's page size instead of
 // about the line above it.
-import { DEFAULT_LIST_LIMIT, isUnsupported } from "@rebasepro/types";
+import { DEFAULT_LIST_LIMIT, isUnsupported } from "@corabase/types";
 import { createTableClient, type TableClient, type TableRealtime } from "../src/table";
 import { Transport } from "../src/transport";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";

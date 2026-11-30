@@ -1,5 +1,5 @@
 import React from "react";
-import { VirtualTableSelect, cls } from "@rebasepro/ui";
+import { VirtualTableSelect, cls } from "@corabase/ui";
 
 function CellShell({
   selected,

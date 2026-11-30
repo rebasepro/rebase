@@ -3,7 +3,7 @@
  */
 import { renderHook, waitFor } from "@testing-library/react";
 import { useAuthSubscription } from "../src/hooks/useAuthSubscription";
-import type { AuthClient } from "@rebasepro/types";
+import type { AuthClient } from "@corabase/types";
 import { fakeAuthClient, fakeSession, fakeUser } from "./helpers/fakes";
 
 /**

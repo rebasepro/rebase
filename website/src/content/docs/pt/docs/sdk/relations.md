@@ -1,5 +1,5 @@
 ---
-sourceHash: 7a2bb4cc0eb69f17
+sourceHash: b372b5ecc6bc3e1c
 title: Consultando relações
 sidebar_label: Relações
 description: "Inclua entidades relacionadas em uma consulta e leia uma tabela filha por meio de seu pai com os acessadores de relação do SDK."
@@ -213,7 +213,7 @@ tipo gerado expressa isso tipando essa chave como ambos.
 
 ### Includes tipados
 
-O comando `rebase generate-sdk` escreve o grafo de relações no seu tipo `Database`, juntamente com
+O comando `corabase generate-sdk` escreve o grafo de relações no seu tipo `Database`, juntamente com
 dois utilitários construídos sobre ele:
 
 ```typescript no-verify
@@ -243,7 +243,7 @@ Os nomes que você passa para `include()` são as chaves de `relations` da tabel
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { categories } from "./categories";
 

@@ -1,7 +1,7 @@
 {
     "$comment": [
         "Findings `pnpm rls:check` is allowed to see on the acceptance database — the one",
-        "`tooling/scripts/verify-selfhost.mts` builds by running `rebase db push` over the reference",
+        "`tooling/scripts/verify-selfhost.mts` builds by running `corabase db push` over the reference",
         "app's `backend/schema`. Anything NOT listed here fails CI.",
         "",
         "Every entry below is the same story: app/backend/schema/index.ts declares",

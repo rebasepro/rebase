@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import type { AuthChangeEvent } from "@rebasepro/types";
+import type { AuthChangeEvent } from "@corabase/types";
 import { createMemoryStorage, createRebaseClient, type AuthStorage } from "../src/index";
 
 /**

@@ -2,8 +2,8 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { useProseMirrorContext } from "../hooks/useProseMirrorContext";
 import { autoUpdate, computePosition, flip, offset, shift, type VirtualElement, type Placement } from "@floating-ui/dom";
 import { NodeSelection } from "prosemirror-state";
-import { TextField, defaultBorderMixin, Typography, cls } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { TextField, defaultBorderMixin, Typography, cls } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 export interface ImageBubbleProps {
     options?: { placement?: Placement; offset?: number };

@@ -5,14 +5,14 @@
  *
  *  - the indexed distance defaults to the one `vectorSearch` measures with, so
  *    the default index is actually used by the default query;
- *  - `rebase db push` and the boot-time ensure name the same index, because
+ *  - `corabase db push` and the boot-time ensure name the same index, because
  *    `contracts/derived-names.txt` records one name per identifier and a
  *    database in the field carries whichever one created it;
  *  - a column too wide for pgvector is skipped rather than thrown, and says so.
  */
-import { col, defineTable, type VectorIndexOptions } from "@rebasepro/types";
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, type VectorIndexOptions } from "@corabase/types";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
+import { compileSchema } from "@corabase/common";
 import {
     buildTableVectorColumnSpecs,
     buildTableVectorIndexPlan,

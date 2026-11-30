@@ -2,9 +2,9 @@
  * Every value the scaffold's `.env` offers for a variable boot validates is one
  * boot accepts.
  *
- * `rebase init` copies `packages/cli/templates/template/.env.example` into every
+ * `corabase init` copies `packages/cli/templates/template/.env.example` into every
  * new project's `.env`, comments and all, so its comments are the first — often
- * the only — reference for what a variable takes. `REBASE_MIGRATE_ON_BOOT` was
+ * the only — reference for what a variable takes. `CORABASE_MIGRATE_ON_BOOT` was
  * documented there as `ensure` / `migrate` / `off`, while the boot schema is
  * `z.enum(["none", "ensure", "push", ""])`: a user who set `migrate`, as their
  * own `.env` told them to, got a backend that refused to start.
@@ -93,9 +93,9 @@ describe("the scaffold's .env offers only values boot accepts", () => {
         // that nothing is found, this says so rather than passing on nothing.
         const found = enumOffers();
         expect(found.map(offer => offer.name)).toEqual(expect.arrayContaining([
-            "NODE_ENV", "LOG_LEVEL", "STORAGE_TYPE", "REBASE_MIGRATE_ON_BOOT"
+            "NODE_ENV", "LOG_LEVEL", "STORAGE_TYPE", "CORABASE_MIGRATE_ON_BOOT"
         ]));
-        expect(found.find(offer => offer.name === "REBASE_MIGRATE_ON_BOOT")?.listed.length).toBeGreaterThanOrEqual(2);
+        expect(found.find(offer => offer.name === "CORABASE_MIGRATE_ON_BOOT")?.listed.length).toBeGreaterThanOrEqual(2);
     });
 
     it("assigns, and lists, only values the boot schema parses", () => {

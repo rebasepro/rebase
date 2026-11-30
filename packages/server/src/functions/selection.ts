@@ -37,7 +37,7 @@ interface Named {
  * @throws FunctionSelectionError when a named function is not in the bundle.
  *   A refusal rather than a warning, and the one decision in this file worth
  *   arguing about. The argument for it: a process configured with
- *   `REBASE_FUNCTIONS_ONLY=send-invoice` exists *for* that function, so a typo
+ *   `CORABASE_FUNCTIONS_ONLY=send-invoice` exists *for* that function, so a typo
  *   leaves a replica set serving nothing, answering 404 to the only caller it
  *   has, with one skipped line in a boot log as the only evidence. A deployment
  *   that will not start is read in seconds; one that starts and serves nothing
@@ -55,8 +55,8 @@ export function selectFunctions<T extends Named>(
     const only = selection.only ?? [];
     const exclude = selection.exclude ?? [];
 
-    assertAllKnown("REBASE_FUNCTIONS_ONLY", only, available);
-    assertAllKnown("REBASE_FUNCTIONS_EXCLUDE", exclude, available);
+    assertAllKnown("CORABASE_FUNCTIONS_ONLY", only, available);
+    assertAllKnown("CORABASE_FUNCTIONS_EXCLUDE", exclude, available);
 
     const excluded = new Set(exclude);
     return loaded

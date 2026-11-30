@@ -1,4 +1,4 @@
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { CALLBACK_REJECTED, toCallbackError } from "./callback-errors";
 
 /**

@@ -6,7 +6,7 @@ export * from "./util";
 export * from "./contexts";
 
 // @internal — framework implementation details, exported only because
-// @rebasepro/cms and @rebasepro/studio consume them. Named explicitly
+// @corabase/cms and @corabase/studio consume them. Named explicitly
 // (not `export *`) so this file is the single place that grows or shrinks
 // the internal surface — see the JSDoc on each symbol for details.
 export { CONTAINER_FULL_WIDTH, FORM_CONTAINER_WIDTH, SIDE_PANEL_DEFAULT_WIDTH } from "./internal/common";
@@ -38,7 +38,7 @@ export type { UnsavedChangesDialogProps } from "./components/UnsavedChangesDialo
 // nothing to the bundle.
 export type { RebaseStorageSource } from "./core/RebaseProps";
 export { UnsavedChangesDialog } from "./components/UnsavedChangesDialog";
-// The embed host `@rebasepro/cms`' MCP view sets and `<Rebase>`, `<RebaseCMS>`,
+// The embed host `@corabase/cms`' MCP view sets and `<Rebase>`, `<RebaseCMS>`,
 // `<RebaseShell>` and `<RebaseStudio>` read.
 export { setRebaseEmbedHost, useRebaseEmbedHost } from "./core/embed_host";
 export type { RebaseEmbedHost } from "./core/embed_host";
@@ -50,7 +50,7 @@ export * from "./locales/en";
 
 // Studio Bridge — shared context for optional admin↔Studio integration
 export * from "./hooks/useStudioBridge";
-export type { AppView, HomePageSection, PluginGenericProps, RebaseStudioConfig, RebaseTranslations } from "@rebasepro/cms-types";
+export type { AppView, HomePageSection, PluginGenericProps, RebaseStudioConfig, RebaseTranslations } from "@corabase/cms-types";
 
 // Self-assembling bridge registration hook
 export { useBridgeRegistration } from "./hooks/useBridgeRegistration";

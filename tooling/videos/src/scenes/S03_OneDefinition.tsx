@@ -19,7 +19,7 @@ import { FONT, INK, PRIMARY_LIGHT } from "../theme";
  * opposite of an integration: there is no second data model to connect to.
  */
 
-const COLLECTION = `import { defineCollection } from "@rebasepro/cms-types";
+const COLLECTION = `import { defineCollection } from "@corabase/cms-types";
 
 export const orders = defineCollection({
     name: "Orders",

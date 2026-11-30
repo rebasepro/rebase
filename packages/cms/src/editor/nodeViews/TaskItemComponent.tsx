@@ -1,5 +1,5 @@
 import React from "react";
-import { Checkbox, Label } from "@rebasepro/ui";
+import { Checkbox, Label } from "@corabase/ui";
 import { ReactNodeViewProps } from "./ReactNodeView";
 
 export const TaskItemComponent: React.FC<ReactNodeViewProps> = ({ node, view, getPos }) => {

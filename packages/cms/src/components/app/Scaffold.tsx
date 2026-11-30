@@ -1,9 +1,9 @@
 import React, { PropsWithChildren, useCallback, useMemo } from "react";
-import { cls, defaultBorderMixin, IconButton, Sheet, Tooltip } from "@rebasepro/ui";
-import { ChevronLeftIcon, ErrorBoundary, MenuIcon } from "@rebasepro/ui";
+import { cls, defaultBorderMixin, IconButton, Sheet, Tooltip } from "@corabase/ui";
+import { ChevronLeftIcon, ErrorBoundary, MenuIcon } from "@corabase/ui";
 import { deepEqual as equal } from "fast-equals"
 
-import { ConnectionLostBanner, RlsSimulationBanner, useLargeLayout, useTranslation } from "@rebasepro/app";
+import { ConnectionLostBanner, RlsSimulationBanner, useLargeLayout, useTranslation } from "@corabase/app";
 import { useUrlController } from "../../hooks/navigation/contexts/UrlContext";
 import { AppContext } from "./useApp";
 

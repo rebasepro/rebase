@@ -14,7 +14,7 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { createCronStore, type CronStore } from "../../server/src/cron/cron-store";
 import { CronScheduler } from "../../server/src/cron/cron-scheduler";
 import { sqlDriver } from "./helpers/spg-a-driver";

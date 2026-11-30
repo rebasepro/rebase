@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { User } from "@rebasepro/types";
-import { apiBaseOf, useAuthController, useRebaseClient } from "@rebasepro/app";
+import type { User } from "@corabase/types";
+import { apiBaseOf, useAuthController, useRebaseClient } from "@corabase/app";
 
 /**
  * Resolves the auth users behind `userSelect` values.

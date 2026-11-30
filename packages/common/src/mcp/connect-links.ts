@@ -1,7 +1,7 @@
 /**
  * How each AI client is pointed at a Corabase app's MCP endpoint (`/mcp`).
  *
- * One copy, read by `rebase mcp connect` in the CLI and by the admin's
+ * One copy, read by `corabase mcp connect` in the CLI and by the admin's
  * "Connect AI" panel, so the two hand out the same command and the same
  * install links. Pure and portable: no Node or DOM API beyond `btoa` and
  * `TextEncoder`, which both have.
@@ -52,7 +52,7 @@ export function mcpUrlFromMetadata(body: unknown): string | undefined {
 /**
  * The name the server is registered under in a client.
  *
- * Never `rebase`: that is the `@rebasepro/mcp` server in a project's
+ * Never `rebase`: that is the `@corabase/mcp` server in a project's
  * `.mcp.json`, and a server registered under the same name in a narrower
  * scope hides it. The project's name, with `-local` for a server on this
  * machine, so a local and a deployed project can both be connected.

@@ -5,7 +5,7 @@ import {
     type PolicyCondition,
     type PolicyExpression,
     type PolicyShorthand
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * Where a condition sits, for the messages {@link policyConditionToExpression}

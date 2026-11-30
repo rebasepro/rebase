@@ -1,18 +1,18 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CollectionSize, EntityTableController, EntitySelectionController, AdminCollection, Entity } from "@rebasepro/cms-types";
+import { CollectionSize, EntityTableController, EntitySelectionController, AdminCollection, Entity } from "@corabase/cms-types";
 import { EditViewBinding } from "../EditViewBinding";
 import { DetailViewBinding } from "../DetailViewBinding";
 import {
     cls,
     isKeyHandled,
     SplitView
-} from "@rebasepro/ui";
-import { UnsavedChangesDialog, useNavigationBlocker } from "@rebasepro/app";
+} from "@corabase/ui";
+import { UnsavedChangesDialog, useNavigationBlocker } from "@corabase/app";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useNavigate, useLocation } from "react-router";
 import { useUrlController } from "../../hooks/navigation/contexts/UrlContext";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 import { withListState } from "../../util/view_mode";
 import { SplitViewProvider } from "./SplitViewContext";
 

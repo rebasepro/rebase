@@ -29,11 +29,11 @@
  *
  * Re-exported rather than re-declared, for the same reason
  * {@link ChannelHistoryEntry} is below: the frames that carry a roster are
- * declared in `@rebasepro/types`, and a second copy of the shape here is a
+ * declared in `@corabase/types`, and a second copy of the shape here is a
  * second thing to keep in step with the wire.
  */
-export type { PresenceState } from "@rebasepro/types";
-import type { ChannelHistoryEntry, ChannelMessage, PresenceState } from "@rebasepro/types";
+export type { PresenceState } from "@corabase/types";
+import type { ChannelHistoryEntry, ChannelMessage, PresenceState } from "@corabase/types";
 
 export interface PresenceDiff {
     joins: PresenceState;
@@ -67,9 +67,9 @@ export interface BroadcastEvent {
  * Re-exported rather than re-declared: the copy that used to live here had
  * drifted `at` to optional, while the server always sends it.
  */
-export type { ChannelHistoryEntry } from "@rebasepro/types";
-import { RebaseApiError } from "@rebasepro/types";
-import { unref } from "@rebasepro/utils";
+export type { ChannelHistoryEntry } from "@corabase/types";
+import { RebaseApiError } from "@corabase/types";
+import { unref } from "@corabase/utils";
 
 /** The answer to a catch-up request. */
 export interface ChannelHistoryResult {

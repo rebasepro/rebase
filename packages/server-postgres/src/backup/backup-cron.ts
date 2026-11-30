@@ -4,12 +4,12 @@
  * A backend enables nightly (or custom-schedule) backups by dropping a cron
  * file that default-exports {@link createBackupCron}. The heavy lifting —
  * dump, upload, prune — reuses the same primitives as the CLI so behaviour
- * is identical between a manual `rebase db backup` and an automated run.
+ * is identical between a manual `corabase db backup` and an automated run.
  */
 import fs from "fs";
-import type { CronJobDefinition } from "@rebasepro/types";
-import type { StorageController } from "@rebasepro/server";
-import { logger } from "@rebasepro/server";
+import type { CronJobDefinition } from "@corabase/types";
+import type { StorageController } from "@corabase/server";
+import { logger } from "@corabase/server";
 import { pgToolVariable, resolvePgBinary, type PgTool } from "./pg-binary";
 import {
     BackupDestination,
@@ -40,7 +40,7 @@ export interface BackupCronConfig {
     keepMinimum?: number;
     /**
      * Schemas to exclude from the dump. Defaults to none, the same as
-     * `rebase db backup` — see {@link createBackupCron} for why `rebase` in
+     * `corabase db backup` — see {@link createBackupCron} for why `rebase` in
      * particular must stay in.
      */
     excludeSchemas?: string[];
@@ -121,7 +121,7 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  *
  * The dump excludes nothing unless `excludeSchemas` says otherwise, and that
  * default is not this function's to set: the option goes to `createDump`
- * untouched, so `buildPgDumpArgs` decides for the cron and `rebase db backup`
+ * untouched, so `buildPgDumpArgs` decides for the cron and `corabase db backup`
  * alike. The cron used to carry its own default of `["rebase"]`, meant to
  * leave out Atlas's revision table, and it left out a lot more. `rebase` is
  * where the framework keeps
@@ -138,7 +138,7 @@ function parseOptionalInt(value: string | undefined): number | null | "invalid" 
  * restored into an empty database: `pg_restore --exit-on-error` stops at
  * the first such statement, and every collection's generated policies call
  * `rebase.uid()`. So every scheduled backup lost every user account, and
- * could not be restored anyway, while `rebase db backup` took a complete
+ * could not be restored anyway, while `corabase db backup` took a complete
  * one. The revision table belongs in a backup too: without it, a restored
  * database has tables but no record of the migrations that made them.
  */
@@ -235,7 +235,7 @@ export function createBackupCron(config: BackupCronConfig): CronJobDefinition {
 
     // How the Backups panel finds this job among the project's crons: its id is
     // the cron file's name and its display name is configurable. A registry
-    // symbol, so `@rebasepro/server` reads it without importing this package
+    // symbol, so `@corabase/server` reads it without importing this package
     // (it must not), and non-enumerable, so a spread or a JSON dump of the
     // definition is unchanged. See `readBackupSchedule` in the server package.
     Object.defineProperty(job, Symbol.for("rebase.backupCron"), { value: true });

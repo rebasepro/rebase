@@ -1,8 +1,8 @@
 /**
  * @jest-environment jsdom
  */
-import type { AuthController, Properties, Property, Entity } from "@rebasepro/cms-types";
-import { isDisabled } from "@rebasepro/app";
+import type { AuthController, Properties, Property, Entity } from "@corabase/cms-types";
+import { isDisabled } from "@corabase/app";
 import { cellValidationProperties, resolveCellProperty } from "../../src/form/resolve_cell_property";
 import { getEntitySchema, mapPropertyToZod } from "../../src/form/validation";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";

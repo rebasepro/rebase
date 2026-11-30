@@ -48,7 +48,7 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-    { part: "init", cmd: "pnpm dlx @rebasepro/cli init", at: 6 },
+    { part: "init", cmd: "pnpm dlx @corabase/cli init", at: 6 },
     { part: "init", text: "Corabase — Create a new project 🚀", color: INK.high, at: 30 },
     { part: "init", text: "✔ Project name: my-app", at: 38 },
     { part: "init", text: "✔ What do you want to build? Backend + admin", at: 46 },

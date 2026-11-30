@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { constraintShapes } from "../../../backend/schema/constraint_shapes";
 
 // A board over "status" fits this table, but a board needs a text column to keep each card's order in. Add one, then declare kanban: { columnField: "status", orderField: "<that column>" }.

@@ -169,7 +169,7 @@ const PRODUCT_PAGES = [
     ["Security", "https://corabase.dev/security", "Row-level security compiled from code to real Postgres policies, and how it is enforced."],
     ["rls-check (free tool)", "https://corabase.dev/rls-check", `A free, read-only Row-Level Security audit for ANY Postgres database — Supabase, Neon, RDS, anything. ${RLS_CHECK_COUNT} checks, one command, no account, no Corabase required.`],
     ["For agencies", "https://corabase.dev/agencies", "Shipping a client-ready admin panel from the backend you were going to build anyway."],
-    ["CLI", "https://corabase.dev/cli", "`npm i -g @rebasepro/cli` — scaffold, run, migrate and deploy a project."],
+    ["CLI", "https://corabase.dev/cli", "`npm i -g @corabase/cli` — scaffold, run, migrate and deploy a project."],
     ["Compare", "https://corabase.dev/compare", "Side-by-side against the alternatives, including where a competitor is the better call."]
 ];
 

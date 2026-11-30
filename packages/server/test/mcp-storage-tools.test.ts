@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { StorageAuthorize, StorageAuthorizeContext, StorageListResult, StoredObjectInfo, StoredObjectStream } from "@rebasepro/types";
+import type { StorageAuthorize, StorageAuthorizeContext, StorageListResult, StoredObjectInfo, StoredObjectStream } from "@corabase/types";
 
 import { LocalStorageController } from "../src/storage/LocalStorageController";
 import { DefaultStorageRegistry } from "../src/storage/storage-registry";

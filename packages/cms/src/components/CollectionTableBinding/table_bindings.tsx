@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
-import { ArrayProperty, DateProperty, NumberProperty, Property, ReferenceProperty, RelationProperty, StringProperty, EntityReference, EntityRelation, Entity } from "@rebasepro/cms-types";
-import { TableSize, useCustomizationController } from "@rebasepro/app";
+import { ArrayProperty, DateProperty, NumberProperty, Property, ReferenceProperty, RelationProperty, StringProperty, EntityReference, EntityRelation, Entity } from "@corabase/cms-types";
+import { TableSize, useCustomizationController } from "@corabase/app";
 import {
     VirtualTableInput,
     VirtualTableNumberInput,
     VirtualTableSwitch,
     VirtualTableDateField
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 import { VirtualTableSelect } from "./fields/VirtualTableSelect";
 import { VirtualTableUserSelect } from "./fields/VirtualTableUserSelect";

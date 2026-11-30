@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, defineView, json, rel, pgEnum, sql } from "@rebasepro/types";
-import type { AnyTableDef, AnyViewDef, ColumnDef, TableDescriptor } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, defineView, json, rel, pgEnum, sql } from "@corabase/types";
+import type { AnyTableDef, AnyViewDef, ColumnDef, TableDescriptor } from "@corabase/types";
 
 import { compileTables } from "../../src/schema/compile-tables";
 import {
@@ -379,7 +379,7 @@ describe("printTableSource / printTableModule", () => {
             .replaceAll("col.timestamptz()", "col.timestamp({ withTimezone: true })");
         expect(tokens(printed.code)).toBe(tokens(expected));
         expect(printed.imports).toEqual({
-            specifier: "@rebasepro/server/schema",
+            specifier: "@corabase/server/schema",
             builders: ["defineTable", "col", "rel"],
             tables: [{ identifier: "users", importPath: "./users" }, { identifier: "tags", importPath: "./tags" }]
         });
@@ -387,7 +387,7 @@ describe("printTableSource / printTableModule", () => {
 
     it("prints a whole module: imports, then the export", () => {
         expect(printTableModule(postStats)).toBe([
-            "import { defineView, col } from \"@rebasepro/server/schema\";",
+            "import { defineView, col } from \"@corabase/server/schema\";",
             "",
             "export const postStats = defineView(\"post_stats\", {",
             "    slug: \"post-stats\",",
@@ -413,7 +413,7 @@ describe("printTableSource / printTableModule", () => {
 
     it("prints a plain view, with its relation and read hook", () => {
         expect(printTableModule(publishedPosts, optionsFor("published_posts"))).toBe([
-            "import { defineView, col, rel } from \"@rebasepro/server/schema\";",
+            "import { defineView, col, rel } from \"@corabase/server/schema\";",
             "import { posts } from \"./posts\";",
             "",
             "export const publishedPosts = defineView(\"published_posts\", {",
@@ -436,7 +436,7 @@ describe("printTableSource / printTableModule", () => {
 
     it("prints an auth table, its auth options last", () => {
         expect(printTableModule(users)).toBe([
-            "import { defineAuthTable, col } from \"@rebasepro/server/schema\";",
+            "import { defineAuthTable, col } from \"@corabase/server/schema\";",
             "",
             "export const users = defineAuthTable(\"users\", {",
             "    schema: \"rebase\",",
@@ -518,7 +518,7 @@ describe("printTableSource / printTableModule", () => {
         ]);
         const accountsModule = printTableModule(PRINT_FIXTURES[5]);
         expect(accountsModule.split("\n").slice(0, 3)).toEqual([
-            "import { defineTable, col, rel } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col, rel } from \"@corabase/server/schema\";",
             "import { profiles } from \"./profiles\";",
             "import { tags } from \"./tags\";"
         ]);
@@ -537,9 +537,9 @@ describe("printTableSource / printTableModule", () => {
     });
 
     it("takes the import specifier and extra import lines from the caller", () => {
-        const module = printTableModule(users, { specifier: "@rebasepro/types", extraImports: ["import { hashPassword } from \"../auth\";"] });
+        const module = printTableModule(users, { specifier: "@corabase/types", extraImports: ["import { hashPassword } from \"../auth\";"] });
         expect(module.split("\n").slice(0, 3)).toEqual([
-            "import { defineAuthTable, col } from \"@rebasepro/types\";",
+            "import { defineAuthTable, col } from \"@corabase/types\";",
             "import { hashPassword } from \"../auth\";",
             ""
         ]);

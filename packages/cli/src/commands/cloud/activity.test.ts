@@ -1,5 +1,5 @@
 /**
- * `rebase cloud activity`: the organization's audit log, read from the control
+ * `corabase cloud activity`: the organization's audit log, read from the control
  * plane — what the console's Activity page shows, for a terminal or an agent.
  *
  * Pinned: it reads the selected org's route (and only reads it), passes each
@@ -81,7 +81,7 @@ async function stdoutOf(run: () => Promise<unknown>): Promise<{ out: string; exi
     return { out: chunks.join(""), exited };
 }
 
-describe("rebase cloud activity", () => {
+describe("corabase cloud activity", () => {
     it("--json is one JSON value with the events unchanged, read from the org's route", async () => {
         const { out, exited } = await stdoutOf(() => activityCommand(argv("activity", "--json")));
         expect(exited).toBe(false);

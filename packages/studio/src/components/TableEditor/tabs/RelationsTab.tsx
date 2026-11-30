@@ -12,8 +12,8 @@ import {
     TableHeader,
     TableRow,
     Typography
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { TablesDiagram } from "../../SchemaVisualizer/TablesDiagram";
 import { TABLES_VIEW_PARAM, TABLE_PARAM, tablesLink, type DbForeignKey, type DbTableInfo, type TableDetails } from "../tableModel";
 

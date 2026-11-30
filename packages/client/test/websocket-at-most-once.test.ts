@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { RebaseWebSocketClient } from "../src/websocket";
 import { FaultServer } from "./support/fault-socket";
 

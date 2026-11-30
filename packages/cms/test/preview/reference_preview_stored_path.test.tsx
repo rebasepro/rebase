@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { EntityReference } from "@rebasepro/cms-types";
+import { EntityReference } from "@corabase/cms-types";
 
 /**
  * A reference previewed from where it is stored.
@@ -19,7 +19,7 @@ const fetched: { path?: string }[] = [];
 const collectionsAskedFor: string[] = [];
 let scope: { dataSource?: string; engine?: string } | undefined;
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     // A reference's record is read through the batched fetch: one query and
     // one subscription for every reference on screen, not one per preview.
     useBatchedFetch: (props: { path: string }) => {
@@ -33,7 +33,7 @@ jest.mock("@rebasepro/app", () => ({
     ErrorView: ({ error }: { error: unknown }) => <div>{String(error)}</div>
 }));
 
-jest.mock("@rebasepro/ui", () => ({
+jest.mock("@corabase/ui", () => ({
     Skeleton: () => <div/>,
     ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>
 }));

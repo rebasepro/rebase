@@ -5,10 +5,10 @@ import React from "react";
 import { describe, expect, it, afterEach } from "@jest/globals";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import type { AuthChangeEvent, RebaseClient, RebaseSession, StorageSourceDefinition } from "@rebasepro/types";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { Rebase, useAuthController, useRebaseAuthController } from "@rebasepro/app";
+import type { AuthChangeEvent, RebaseClient, RebaseSession, StorageSourceDefinition } from "@corabase/types";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { Rebase, useAuthController, useRebaseAuthController } from "@corabase/app";
 
 import { RebaseCMS } from "../../src/components/RebaseCMS";
 import { RebaseNavigation } from "../../src/components/RebaseNavigation";

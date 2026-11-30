@@ -1,5 +1,5 @@
 ---
-sourceHash: 9ea449365d522286
+sourceHash: 2d7f7c072cde01bb
 title: Rollen und Scopes
 sidebar_label: Rollen und Scopes
 description: "Was ein Aufrufer tun darf: die Datenebene, die jede Person besitzt, die Admin-Ebene, die durch Rollen gewährt wird, die Scopes, die eine App für sich selbst deklariert, und wie jedes Credential sie trägt."
@@ -88,7 +88,7 @@ Row-Level-Security-Policies abgestimmt werden können, zuzüglich einer Liste vo
 Admin-Ebenen- und App-Scopes.
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -180,7 +180,7 @@ niemand definiert hat, bleibt ein Name, den Row-Level-Security erkennen kann.
 Eine App kann ihre eigenen Operationen als Scopes unter `auth.scopes` definieren:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -216,7 +216,7 @@ Prüfen Sie einen Scope in einer [benutzerdefinierten Funktion](/docs/backend/cu
 mit `requireScope`:
 
 ```typescript
-import { defineFunction, requireAuth, requireScope, getUserId } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, getUserId } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post(
@@ -302,7 +302,7 @@ die Benutzertabelle, Service-Schlüssel), mit `400 INVALID_ROLE` abgelehnt.
 | [Service-Schlüssel](/docs/backend/api-keys/#service-keys) `rk_live_…` | `api-key:<id>`, mit den RLS-Rollen `service` plus seinen eigenen `roles` | exakt seine Scopes |
 | [Persönlicher Schlüssel](/docs/backend/api-keys/#personal-keys) `rk_live_…` | sein Eigentümer, mit den Rollen des Eigentümers zum Zeitpunkt jeder Anfrage | seine Scopes, begrenzt auf das, was der Eigentümer aktuell besitzt |
 | [MCP-Token](/docs/ai/remote-mcp/) | die Person, die es verbunden hat | `data:read`, `data:write`, `data:delete` wie gewährt, optional pro Tabelle |
-| `REBASE_SERVICE_KEY` | `service`, mit der `admin`-Rolle | alles |
+| `CORABASE_SERVICE_KEY` | `service`, mit der `admin`-Rolle | alles |
 
 Ein Schlüssel oder ein Token umgeht niemals die Row-Level Security. Seine Scopes bilden
 eine Obergrenze, und die Policies der Datenbank für die Identität, als die er agiert,

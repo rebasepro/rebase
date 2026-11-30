@@ -1,8 +1,8 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { issues } from "./issues";
 import { users } from "./users";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "category" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const reports = defineTable("reports", {
     columns: {

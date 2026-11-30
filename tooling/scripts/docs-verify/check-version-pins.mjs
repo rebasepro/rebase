@@ -2,10 +2,10 @@
  * Version-pin drift — docs, marketing site, and the Terraform module.
  *
  * Every shipped artifact that names the runtime version reads it from a
- * variable — the compose template says `rebasepro/server:${REBASE_VERSION}`,
+ * variable — the compose template says `rebasepro/server:${CORABASE_VERSION}`,
  * the chart defaults to `.Chart.appVersion`, `main.tf` interpolates
  * `var.runtime_version` — and `check:runtime-image` holds the chart to
- * `@rebasepro/server`. Prose and mock terminals have no such variable, so the
+ * `@corabase/server`. Prose and mock terminals have no such variable, so the
  * versions an author typed by hand are the only ones that rot, and they rot
  * silently: the self-hosting guide sat on `rebasepro/server:0.14.1` for three
  * minors, telling every reader to deploy a runtime three releases old, while
@@ -19,14 +19,14 @@
  * ## Where the line is drawn
  *
  * **Anchored patterns are checked everywhere.** `rebasepro/server:<semver>`,
- * `@rebasepro/<pkg>@<semver>`, a chart `--version`, a bundle manifest's
+ * `@corabase/<pkg>@<semver>`, a chart `--version`, a bundle manifest's
  * `builtAgainst`, the `rls-check` banner — each of these names a version *to
  * use*, and there is no reading of them where a past release is correct.
  *
  * **Bare versions are checked inside code fences and uncommented code only.** A
  * fence is something a reader copies; a stale version in one is a broken
  * instruction. Prose and comments are where the honest history lives —
- * "`rebase doctor --policies` catches this, from 0.10.0 on", "a panel used
+ * "`corabase doctor --policies` catches this, from 0.10.0 on", "a panel used
  * before 0.17.0 holds the old value", "that capability landed after 0.16.0" —
  * and those sentences are frozen facts about past releases, not pins. Flagging
  * them would mean an allowlist that grows on every release, so they are left
@@ -115,12 +115,12 @@ const ANCHORS = [
     },
     {
         id: "npm-pin",
-        re: /@rebasepro\/[a-z0-9-]+@(\d+\.\d+\.\d+)/g,
+        re: /@corabase\/[a-z0-9-]+@(\d+\.\d+\.\d+)/g,
         what: "npm version pin"
     },
     {
         id: "npm-dep-pin",
-        re: /"@rebasepro\/[a-z0-9-]+"\s*:\s*"(\d+\.\d+\.\d+)"/g,
+        re: /"@corabase\/[a-z0-9-]+"\s*:\s*"(\d+\.\d+\.\d+)"/g,
         what: "npm dependency pin"
     },
     {
@@ -139,12 +139,12 @@ const ANCHORS = [
         what: "rls-check banner"
     },
     {
-        // `rebase init`'s own line, quoted by the /cli page's terminal run:
-        // "Pinning 11 @rebasepro package(s) to 0.23.0...". It is the version a
+        // `corabase init`'s own line, quoted by the /cli page's terminal run:
+        // "Pinning 11 @corabase package(s) to 0.23.0...". It is the version a
         // new project gets today, so it moves with the release.
         id: "init-pin-line",
-        re: /@rebasepro package\(s\) to (\d+\.\d+\.\d+)/g,
-        what: "`rebase init` pin line"
+        re: /@corabase package\(s\) to (\d+\.\d+\.\d+)/g,
+        what: "`corabase init` pin line"
     },
     {
         // A tag of this repository: the Terraform module's
@@ -228,7 +228,7 @@ function copyableLines(rel, lines) {
 
 /**
  * @param {string} root repo root
- * @param {string} [expected] version every pin must name; defaults to @rebasepro/server's
+ * @param {string} [expected] version every pin must name; defaults to @corabase/server's
  * @returns {{ findings: Array<{file:string,line:number,text:string,found:string,rule:string,what:string}>, scanned:number, expected:string }}
  */
 export function checkVersionPins(root, expected) {

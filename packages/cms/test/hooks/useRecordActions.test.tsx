@@ -3,7 +3,7 @@
  */
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { renderHook } from "@testing-library/react";
-import type { AdminCollection, EntityAction, EntityActionClickProps } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityAction, EntityActionClickProps } from "@corabase/cms-types";
 
 /**
  * A record action that fails says so.
@@ -16,7 +16,7 @@ import type { AdminCollection, EntityAction, EntityActionClickProps } from "@reb
 
 const snackbarOpen = jest.fn();
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         usePermissions: () => ({ canCreate: () => true, canDelete: () => true }),
         useCustomizationController: () => ({ entityActions: [] }),
@@ -27,7 +27,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

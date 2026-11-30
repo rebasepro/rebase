@@ -1,5 +1,5 @@
 ---
-sourceHash: 0d04661120aa2994
+sourceHash: fe2836072e9ab96c
 title: Tabelas no CMS
 sidebar_label: Tabelas no CMS
 description: "Como o CMS exibe todas as tabelas do Postgres sem nenhuma configuração de frontend: rótulos, o widget atribuído a cada tipo de coluna, campos obrigatórios e somente leitura, relações, slots de exibição e controles de Criação, Edição e Exclusão que respeitam a segurança em nível de linha (RLS) da tabela."
@@ -227,9 +227,9 @@ Não há limite para o número de tabelas. O painel precisa de todas as coleçõ
 para renderizar a navegação, portanto, os descritores são buscados após o login,
 e o que for necessário para abrir uma coleção (a tabela, as visualizações do
 registro, o formulário) é carregado apenas nesse momento. Um esquema grande torna
-o `rebase db push` mais lento do que o painel: com 400 ou mais tabelas, um push
+o `corabase db push` mais lento do que o painel: com 400 ou mais tabelas, um push
 leva dezenas de segundos; consulte
-[quanto tempo um push leva](/docs/cli/schema#rebase-db-push).
+[quanto tempo um push leva](/docs/cli/schema#corabase-db-push).
 
 ## Próximos passos
 

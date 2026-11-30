@@ -1,16 +1,16 @@
 import { describe, expect, it } from "@jest/globals";
 import { pgTable, text, integer, jsonb, json, boolean } from "drizzle-orm/pg-core";
 import { PgDialect } from "drizzle-orm/pg-core";
-import { col, defineTable, json as jsonShape } from "@rebasepro/types";
+import { col, defineTable, json as jsonShape } from "@corabase/types";
 import { runtimeTableOfDef } from "./helpers/codec-columns";
-import type { ParsedFieldOp } from "@rebasepro/server";
+import type { ParsedFieldOp } from "@corabase/server";
 import { compileFieldOp, compileFieldOpBounds, compileFieldOps } from "../src/services/field-op-sql";
 
 /**
  * What a field operation becomes, in SQL.
  *
  * The contract — which operators exist and which property types they are legal
- * on — is `@rebasepro/server`'s and is tested there. What only this layer can
+ * on — is `@corabase/server`'s and is tested there. What only this layer can
  * decide is the *statement*, and the reason it has to decide it is that an
  * `array` property is a native `text[]` on one collection and a jsonb document
  * on the next (see the DDL generator's `array` arm). Compiling from the

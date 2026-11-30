@@ -1,5 +1,5 @@
 /**
- * `rebase db pull` when the local database stops answering part-way.
+ * `corabase db pull` when the local database stops answering part-way.
  *
  * A pull from a LATIN1 database into the managed one ended like this: the
  * restore failed on every statement, and `restoreCopy` returned that failure.
@@ -62,8 +62,8 @@ vi.mock("../dev-db/pull", async importOriginal => {
 // The re-grant's driver, slow to load and not what is under test. Its first
 // read goes to the database, as the real one's does, so a database that
 // answers no query is met there.
-vi.mock("@rebasepro/server-postgres", () => ({
-    REBASE_USER_ROLE: "rebase_user",
+vi.mock("@corabase/server-postgres", () => ({
+    CORABASE_USER_ROLE: "rebase_user",
     cliRlsSettings: () => ({ roles: ["rebase_user"], defaultRole: "rebase_user", provisionRole: "auto", grants: "schema" }),
     readRecordedRequestRoles: async (runSql: (text: string) => Promise<Record<string, unknown>[]>) => {
         await runSql("SELECT 1");
@@ -101,7 +101,7 @@ const EVERY_STATEMENT_FAILED: RestoreOutcome = {
     }, "pglite")
 };
 
-describe("rebase db pull, when the local database stops answering", () => {
+describe("corabase db pull, when the local database stops answering", () => {
     let printed: string[];
     let server: UnansweringPostgres | null = null;
 
@@ -125,8 +125,7 @@ describe("rebase db pull, when the local database stops answering", () => {
         fs.rmSync(state.root, { recursive: true, force: true });
     });
 
-    const pull = (...extra: string[]) => dbCommand("pull", [
-        "node", "rebase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--yes", ...extra
+    const pull = (...extra: string[]) => dbCommand("pull", ["node", "corabase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--yes", ...extra
     ]);
 
     it("prints the failed restore and exits 1 when the database never answers a connection", async () => {
@@ -162,6 +161,6 @@ describe("rebase db pull, when the local database stops answering", () => {
         const output = printed.join("\n");
         expect(state.anonymized).toBe(0);
         expect(output).toContain("The copy could not be anonymized");
-        expect(output).toContain("rebase db reset --yes");
+        expect(output).toContain("corabase db reset --yes");
     }, 5_000);
 });

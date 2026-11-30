@@ -1,6 +1,6 @@
-import { HistoryIcon } from "@rebasepro/ui";
+import { HistoryIcon } from "@corabase/ui";
 import React from "react";
-import type { CollectionCustomView, CustomizationController, EntityAction, EntityCustomView } from "@rebasepro/cms-types";
+import type { CollectionCustomView, CustomizationController, EntityAction, EntityCustomView } from "@corabase/cms-types";
 import { VIEW_MODES } from "./view_mode";
 
 /**

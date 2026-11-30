@@ -4,12 +4,12 @@
  * `rebase.resources.json` is generated from `backend/resources.ts` (and the tables
  * that name a bucket or a database) and committed,
  * because a host reads it to decide what to provision *before* it runs
- * anything. `rebase build` rewrites it, so a project that builds is honest by
- * construction — and a `runtime: "custom"` project never runs `rebase build`.
+ * anything. `corabase build` rewrites it, so a project that builds is honest by
+ * construction — and a `runtime: "custom"` project never runs `corabase build`.
  * It builds its own image. So for exactly the projects where the committed file
  * is the ONLY record of what they need, nothing was keeping it fresh.
  *
- * `rebase resources --check` is the command that answers this, and until now
+ * `corabase resources --check` is the command that answers this, and until now
  * nothing ran it: not CI, not a package script, not another gate. The comment
  * in `commands/build.ts` said it "is what keeps it honest".
  *
@@ -25,7 +25,7 @@ import { spawnSync } from "node:child_process";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /**
- * Projects to check: a `rebase.json` with an installed workspace beside it.
+ * Projects to check: a `corabase.json` with an installed workspace beside it.
  *
  * The templates under `packages/cli/templates` are deliberately excluded. They
  * are skeletons with placeholder package names and no `node_modules`, so their
@@ -37,12 +37,12 @@ function projects() {
     for (const dir of ["app", "examples"]) {
         const base = path.join(ROOT, dir);
         if (!fs.existsSync(base)) continue;
-        const candidates = fs.existsSync(path.join(base, "rebase.json"))
+        const candidates = fs.existsSync(path.join(base, "corabase.json"))
             ? [base]
             : fs.readdirSync(base, { withFileTypes: true })
                 .filter(e => e.isDirectory())
                 .map(e => path.join(base, e.name))
-                .filter(p => fs.existsSync(path.join(p, "rebase.json")));
+                .filter(p => fs.existsSync(path.join(p, "corabase.json")));
         for (const candidate of candidates) {
             if (fs.existsSync(path.join(candidate, "node_modules"))) found.push(candidate);
         }
@@ -71,12 +71,12 @@ for (const project of checked) {
 }
 
 if (checked.length === 0) {
-    console.log("  No installed projects with a rebase.json — nothing to check.");
+    console.log("  No installed projects with a corabase.json — nothing to check.");
 }
 
 if (failed > 0) {
     console.error(`\n✗ ${failed} project(s) have a stale or missing rebase.resources.json.`);
-    console.error("  Regenerate with `rebase resources --write` in that project.\n");
+    console.error("  Regenerate with `corabase resources --write` in that project.\n");
     process.exit(1);
 }
 

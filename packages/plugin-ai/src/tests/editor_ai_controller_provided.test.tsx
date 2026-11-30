@@ -18,7 +18,7 @@ if (typeof window !== "undefined") {
 
 import React from "react";
 import { render, waitFor } from "@testing-library/react";
-import { AuthControllerContext } from "@rebasepro/app";
+import { AuthControllerContext } from "@corabase/app";
 import { DataEnhancementControllerProvider } from "../components/DataEnhancementControllerProvider";
 import { clearAiStatusCache } from "../api";
 import { authControllerFor, formStandIn, installFetch } from "../test/fixtures";
@@ -34,7 +34,7 @@ import { authControllerFor, formStandIn, installFetch } from "../test/fixtures";
 /** What the provider handed the CMS's markdown-field slot, render by render. */
 const provided: unknown[] = [];
 
-jest.mock("@rebasepro/cms", () => ({
+jest.mock("@corabase/cms", () => ({
     getFieldId: () => "text_field",
     EditorAIControllerProvider: ({ controller, children }: { controller: unknown, children: React.ReactNode }) => {
         provided.push(controller);

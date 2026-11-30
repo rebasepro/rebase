@@ -15,7 +15,7 @@ import {
     PolicyExpression,
     PolicyOperand,
     policy
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { PolicyEvalContext } from "../../src/util/policy/evaluatePolicy";
 
 /**

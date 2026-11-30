@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { deepEqual } from "fast-equals";
-import { RebaseClientError } from "@rebasepro/types";
-import type { User, AuthChangeEvent, RebaseSession } from "@rebasepro/types";
+import { RebaseClientError } from "@corabase/types";
+import type { User, AuthChangeEvent, RebaseSession } from "@corabase/types";
 import type { AuthConfigResponse } from "./api";
 import { RebaseAuthController, RebaseAuthControllerProps } from "./types";
 import { bindSessionCachesToUser, clearSessionCaches } from "./session_caches";

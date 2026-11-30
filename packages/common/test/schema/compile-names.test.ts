@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, rel } from "@rebasepro/types";
-import type { AnyTableDef, JoinStep } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyRelation } from "@rebasepro/common/migrate";
+import { col, defineTable, rel } from "@corabase/types";
+import type { AnyTableDef, JoinStep } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyRelation } from "@corabase/common/migrate";
 
 import { compileTables } from "../../src/schema/compile-tables";
 import {

@@ -42,7 +42,7 @@ describe("two declared buckets, end to end", () => {
         // 1. The project declares its topology, exactly as a developer would —
         //    in config code, which is the only place buckets are declared.
         const { bucket, buildResourceGraph, resetDeclaredResources } =
-            await import("@rebasepro/types");
+            await import("@corabase/types");
         resetDeclaredResources();
         bucket({ engine: "local" });
         bucket("media", { engine: "local", label: "Media" });

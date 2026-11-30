@@ -42,7 +42,7 @@ When the take stops, the page measures it and prints a render command. Use
 this one instead (1080p, small file, AAC):
 
 ```bash
-pnpm exec remotion render src/index.ts EIC out/REBASE_EIC_Video.mp4 --props=takes/<take-id>/props.json --timeout=120000 --crf=20
+pnpm exec remotion render src/index.ts EIC out/CORABASE_EIC_Video.mp4 --props=takes/<take-id>/props.json --timeout=120000 --crf=20
 ```
 
 Then master the sound: the take is recorded raw, room and all.
@@ -52,7 +52,7 @@ number is the start of one second with nobody speaking (1:18.6 in the take of
 2026-11-04: the pause after "…admin panel and AI agents"):
 
 ```bash
-scripts/master-audio.sh out/REBASE_EIC_Video.mp4 out/REBASE_EIC_Video-mastered.mp4 78.6
+scripts/master-audio.sh out/CORABASE_EIC_Video.mp4 out/CORABASE_EIC_Video-mastered.mp4 78.6
 ```
 
 Last, the music: a quiet bed of piano and strings (no lyrics, as the call
@@ -60,7 +60,7 @@ asks), composed on the launch films' engine and ducked under the voices.
 
 ```bash
 node scripts/compose-eic-bed.mjs
-scripts/mix-bed.sh out/REBASE_EIC_Video-mastered.mp4 out/REBASE_EIC_Video-final.mp4
+scripts/mix-bed.sh out/CORABASE_EIC_Video-mastered.mp4 out/CORABASE_EIC_Video-final.mp4
 ```
 
 ## The script

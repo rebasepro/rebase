@@ -16,7 +16,7 @@ The tables are listed under
 [Database Persistence Schema](/docs/backend/cron-jobs/#database-persistence-schema).
 With `cronPersistence: false`, nothing coordinates the processes:
 each one runs every job, so turn the scheduler on in only one of them
-(`REBASE_CRON_SCHEDULER`).
+(`CORABASE_CRON_SCHEDULER`).
 
 ## Recovering Missed Slots
 
@@ -61,7 +61,7 @@ it reaches every replica — and, on a [split deployment](/docs/deployment/split
 the worker, when the request was served by an `api` process that runs no timers.
 It also survives restarts and redeploys: a job paused in Studio stays paused.
 
-`$TOKEN` is an admin access token and `$API_URL` the address `rebase dev`
+`$TOKEN` is an admin access token and `$API_URL` the address `corabase dev`
 printed — see the [REST API](/docs/backend/cron-jobs-api/).
 
 ```bash

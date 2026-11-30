@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, json, rel } from "@rebasepro/types";
-import type { ColumnDescriptor, TableDescriptor } from "@rebasepro/types";
+import { col, defineTable, json, rel } from "@corabase/types";
+import type { ColumnDescriptor, TableDescriptor } from "@corabase/types";
 
 import { compileTables } from "../src/schema/compile-tables";
 import { restCodecOf, valueCodecOf, valueCodecOfType } from "../src/table/codecs";

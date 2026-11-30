@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { integer, pgTable, PgDialect, primaryKey, serial, varchar } from "drizzle-orm/pg-core";
-import type { FilterValues } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { ApiError } from "@rebasepro/server";
+import type { FilterValues } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { ApiError } from "@corabase/server";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";

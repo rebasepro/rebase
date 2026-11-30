@@ -1,8 +1,8 @@
-import { EnumValueConfig, EnumValues } from "@rebasepro/cms-types";
-import { unslugify } from "@rebasepro/utils";
+import { EnumValueConfig, EnumValues } from "@corabase/cms-types";
+import { unslugify } from "@corabase/utils";
 
-// Canonical utility functions — single source of truth in @rebasepro/utils
-export { unslugify, prettifyIdentifier, isObject, isPlainObject, mergeDeep } from "@rebasepro/utils";
+// Canonical utility functions — single source of truth in @corabase/utils
+export { unslugify, prettifyIdentifier, isObject, isPlainObject, mergeDeep } from "@corabase/utils";
 
 /**
  * Extract enum values from a list of sample values.

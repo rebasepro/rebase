@@ -1,5 +1,5 @@
 ---
-sourceHash: 86ffc6780d2084ee
+sourceHash: 7725ba232afcd895
 title: Panoramica del Frontend
 sidebar_label: Frontend
 description: "Costruisci e personalizza il pannello — Corabase CMS e Corabase Studio — con React: controller, scaffold, routing e viste."
@@ -15,10 +15,10 @@ Questo è un file `frontend/src/App.tsx` senza le importazioni dei font, l'error
 
 ```tsx
 import React from "react";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
 const client = createRebaseClient({
@@ -46,10 +46,10 @@ I primi tre non renderizzano nulla: *registrano* la configurazione all'interno d
 
 | Componente | Pacchetto | Cosa registra |
 |---|---|---|
-| `<RebaseAuth>` | `@rebasepro/app` | la schermata di accesso (`loginView`) |
-| `<RebaseCMS>` | `@rebasepro/cms` | le tabelle fornite con le relative personalizzazioni, collezioni esterne, viste personalizzate, la home page |
-| `<RebaseStudio>` | `@rebasepro/studio` | gli strumenti per sviluppatori (SQL, RLS, log, backup…) |
-| `<RebaseShell>` | `@rebasepro/cms` | nulla — esegue il rendering dell'admin a partire da tutto quanto sopra |
+| `<RebaseAuth>` | `@corabase/app` | la schermata di accesso (`loginView`) |
+| `<RebaseCMS>` | `@corabase/cms` | le tabelle fornite con le relative personalizzazioni, collezioni esterne, viste personalizzate, la home page |
+| `<RebaseStudio>` | `@corabase/studio` | gli strumenti per sviluppatori (SQL, RLS, log, backup…) |
+| `<RebaseShell>` | `@corabase/cms` | nulla — esegue il rendering dell'admin a partire da tutto quanto sopra |
 
 Rimuovi `<RebaseStudio>` e avrai un CMS per soli contenuti; rimuovi `<RebaseCMS>` e avrai unicamente gli strumenti per sviluppatori. Per impostare manualmente il layout della shell, vedi [Avanzate: layout manuale](#avanzate-layout-manuale).
 
@@ -150,7 +150,7 @@ const { rows } = useRows("posts");
 rows[0].title;
 ```
 
-L'admin stesso effettua il rendering di un view model `Entity`: l'involucro `id` / `path` / `values` da cui le viste delle collezioni e i moduli attingono, con le date rappresentate come `Date` e le relazioni come `EntityRelation` (le classi di valori `EntityRelation`, `EntityReference`, `GeoPoint` e `Vector` provengono da `@rebasepro/cms-types`). Prima di ogni operazione di scrittura e di ogni filtro, l'admin converte questi valori nei tipi di trasporto grezzi all'interno del browser — le relazioni come chiavi, i vettori come elenchi di numeri, i punti come `{ latitude, longitude }`, le date come testo ISO — in modo che il server riceva lo stesso formato inviato da qualsiasi altro client. Questo strato è interno all'admin e non fa parte dell'interfaccia pubblica: a un'azione di entità, un resolver di visualizzazione, al `tableController.rows` del `Builder` di una modalità di vista, alla selezione di un'azione di collezione e a uno slot vengono sempre passate righe regolari, con l'ID di ciascun record accanto alla propria riga. Si incontra `Entity` solo copiando una delle parti interne dell'admin (`Collection.Table`, una card), a cui viene passato il record così come l'admin lo disegna. I valori di un form appartengono invece all'editor: `Date` e relazioni, nel formato gestito durante la modifica di un campo.
+L'admin stesso effettua il rendering di un view model `Entity`: l'involucro `id` / `path` / `values` da cui le viste delle collezioni e i moduli attingono, con le date rappresentate come `Date` e le relazioni come `EntityRelation` (le classi di valori `EntityRelation`, `EntityReference`, `GeoPoint` e `Vector` provengono da `@corabase/cms-types`). Prima di ogni operazione di scrittura e di ogni filtro, l'admin converte questi valori nei tipi di trasporto grezzi all'interno del browser — le relazioni come chiavi, i vettori come elenchi di numeri, i punti come `{ latitude, longitude }`, le date come testo ISO — in modo che il server riceva lo stesso formato inviato da qualsiasi altro client. Questo strato è interno all'admin e non fa parte dell'interfaccia pubblica: a un'azione di entità, un resolver di visualizzazione, al `tableController.rows` del `Builder` di una modalità di vista, alla selezione di un'azione di collezione e a uno slot vengono sempre passate righe regolari, con l'ID di ciascun record accanto alla propria riga. Si incontra `Entity` solo copiando una delle parti interne dell'admin (`Collection.Table`, una card), a cui viene passato il record così come l'admin lo disegna. I valori di un form appartengono invece all'editor: `Date` e relazioni, nel formato gestito durante la modifica di un campo.
 
 ## Una collezione o un record all'interno di una pagina personalizzata
 
@@ -288,7 +288,7 @@ const adminModeController = useBuildAdminModeController();
 Aggiungi viste di navigazione di primo livello per dashboard, strumenti o pagine personalizzate. Un oggetto `AppView` ha una struttura piatta — tutte le opzioni si trovano al livello principale, senza blocchi `admin` annidati:
 
 ```tsx
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 
 const views: AppView[] = [
     {
@@ -359,7 +359,7 @@ Se la tua applicazione include già un sistema di temi, passalo tramite `modeCon
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, type ModeController } from "@rebasepro/app";
+import { Rebase, type ModeController } from "@corabase/app";
 
 export function App() {
     const [mode, setMode] = useState<"light" | "dark">("light");

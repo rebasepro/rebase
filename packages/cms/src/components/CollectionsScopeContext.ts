@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Whether a collections scope — the registry, URL controller, navigation state

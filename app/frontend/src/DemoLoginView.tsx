@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { LoginView } from "@rebasepro/app";
-import { Button, Checkbox, Typography } from "@rebasepro/ui";
-import type { RebaseAuthController } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
+import { Button, Checkbox, Typography } from "@corabase/ui";
+import type { RebaseAuthController } from "@corabase/app";
 
 const DEMO_EMAIL = "demo@corabase.dev";
 const DEMO_PASSWORD = "DemoRebase2026!";

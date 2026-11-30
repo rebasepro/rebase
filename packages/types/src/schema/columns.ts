@@ -1087,7 +1087,7 @@ export const col = {
      * A column of a Postgres type no other builder names —
      * `col.custom({ dataType: "inet" })`, `col.custom({ dataType: "citext" })`,
      * `col.custom({ dataType: "geometry(Point, 4326)" })`. What
-     * `rebase schema introspect` writes for a column of such a type, so a
+     * `corabase schema introspect` writes for a column of such a type, so a
      * project generated from an existing database keeps it.
      *
      * Corabase names the type in DDL, verbatim, and does nothing else with it: it

@@ -3,6 +3,6 @@
     "type": "module",
     "dependencies": {
         "blog-config": "*",
-        "@rebasepro/server": "workspace:*"
+        "@corabase/server": "workspace:*"
     }
 }

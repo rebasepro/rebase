@@ -1,7 +1,7 @@
 import { describe, it, expect, jest } from "@jest/globals";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
-import type { SDKTableClient } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { SDKTableClient } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { spiedDrizzle } from "./helpers/spg-a-db";
 import { quietRealtime, registryServing, testUser } from "./helpers/spg-a-driver";
 

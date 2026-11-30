@@ -90,7 +90,7 @@ const DEPLOY_SHAPED = [
     /\bgcloud\s+builds\s+submit\b/,
     KUBECTL_VERB,
     /\bterraform\s+apply\b/,
-    /\brebase\s+cloud\s+deploy\b/,
+    /\b(?:corabase|rebase)\s+cloud\s+deploy\b/,
     /\bpnpm\s+(run\s+)?deploy(:\w+)?\b/,
 ];
 

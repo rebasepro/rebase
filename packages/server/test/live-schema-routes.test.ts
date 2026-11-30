@@ -11,14 +11,14 @@
  *   schema the edit left, and only when the database has the change.
  *
  * The driver is faked. What the planner decides is tested against the real
- * generator in `@rebasepro/server-postgres`; what these routes do with the
+ * generator in `@corabase/server-postgres`; what these routes do with the
  * answer is what is under test here.
  */
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
 import path from "node:path";
-import { EMPTY_ACCESS_MODEL } from "@rebasepro/types";
-import type { CompiledTable, DatabaseAdmin, SchemaChangePlan, TablePatch } from "@rebasepro/types";
+import { EMPTY_ACCESS_MODEL } from "@corabase/types";
+import type { CompiledTable, DatabaseAdmin, SchemaChangePlan, TablePatch } from "@corabase/types";
 import { HonoEnv } from "../src/api/types";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 import { errorHandler } from "../src/api/errors";
@@ -484,8 +484,8 @@ describe("who may apply", () => {
 describe("a project that keeps versioned migrations", () => {
     it("says what still has to be done, on the plan and on the result", async () => {
         const { post } = harness({ usesVersionedMigrations: () => true });
-        expect(((await (await post("/plan", change)).json()) as { followUp: string[] }).followUp[0]).toContain("rebase db generate");
-        expect(((await (await post("/apply", change)).json()) as { followUp: string[] }).followUp[0]).toContain("rebase db generate");
+        expect(((await (await post("/plan", change)).json()) as { followUp: string[] }).followUp[0]).toContain("corabase db generate");
+        expect(((await (await post("/apply", change)).json()) as { followUp: string[] }).followUp[0]).toContain("corabase db generate");
     });
 
     it("stays quiet for a project that does not keep them, or a change with no DDL", async () => {

@@ -1,8 +1,8 @@
 /**
  * @jest-environment jsdom
  */
-import type { StringProperty } from "@rebasepro/cms-types";
-import { hydrateRegExp } from "@rebasepro/utils";
+import type { StringProperty } from "@corabase/cms-types";
+import { hydrateRegExp } from "@corabase/utils";
 import { mapPropertyToZod } from "../../src/form/validation";
 import { fromSerializableProperty, toSerializableProperty } from "../../src/collection_editor/serializable_utils";
 

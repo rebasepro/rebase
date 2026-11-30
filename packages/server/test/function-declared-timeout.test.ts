@@ -3,9 +3,9 @@
  *
  * Ported Supabase edge functions that call an LLM ran into the 30 s default
  * (Supabase allows 150 s), and the only fix was raising
- * `REBASE_FUNCTIONS_TIMEOUT_MS` for every function on the server. A function
+ * `CORABASE_FUNCTIONS_TIMEOUT_MS` for every function on the server. A function
  * now says how long it needs; the server caps that at
- * `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s by default), so a project file
+ * `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s by default), so a project file
  * cannot hold a request open forever, and the 504 names the limit it hit and
  * where that limit was set.
  *
@@ -93,7 +93,7 @@ describe("a function's own timeout", () => {
 
         expect(res.status).toBe(504);
         expect(Date.now() - started).toBeLessThan(1_000);
-        expect(body.error.message).toMatch(/declares `timeoutMs: 600000`.*caps a function's own timeout at 40ms \(REBASE_FUNCTIONS_MAX_TIMEOUT_MS\)/);
+        expect(body.error.message).toMatch(/declares `timeoutMs: 600000`.*caps a function's own timeout at 40ms \(CORABASE_FUNCTIONS_MAX_TIMEOUT_MS\)/);
         expect(body.error.details).toMatchObject({ timeoutMs: 40, source: "function", declaredMs: 600_000, maxTimeoutMs: 40 });
     });
 
@@ -138,7 +138,7 @@ describe("a function's own timeout", () => {
         expect(plain.status).toBe(504);
         expect(body.error.details).toEqual({ timeoutMs: 30, source: "default" });
         expect(body.error.message).toContain("defineFunction(…, { timeoutMs })");
-        expect(body.error.message).toContain("REBASE_FUNCTIONS_TIMEOUT_MS");
+        expect(body.error.message).toContain("CORABASE_FUNCTIONS_TIMEOUT_MS");
     });
 
     it.each([0, -5, Number.NaN, Number.POSITIVE_INFINITY])("refuses %p as it is defined", (timeoutMs) => {
@@ -153,8 +153,8 @@ describe("a function's own timeout", () => {
 
 describe("the server-wide timeout, as the 504 names it", () => {
     it.each([
-        [{ ms: 20, source: "default" } as const, /the default timeout.*REBASE_FUNCTIONS_TIMEOUT_MS/],
-        [{ ms: 20, source: "env" } as const, /the timeout REBASE_FUNCTIONS_TIMEOUT_MS sets/],
+        [{ ms: 20, source: "default" } as const, /the default timeout.*CORABASE_FUNCTIONS_TIMEOUT_MS/],
+        [{ ms: 20, source: "env" } as const, /the timeout CORABASE_FUNCTIONS_TIMEOUT_MS sets/],
         [{ ms: 20, source: "option" } as const, /the timeout the `functionsTimeoutMs` option sets/]
     ])("%j", async (serverWide, message) => {
         const app = router(serverWide, DEFAULT_MAX, slowFunction(2_000));
@@ -167,24 +167,24 @@ describe("the server-wide timeout, as the 504 names it", () => {
 });
 
 describe("where the limits come from", () => {
-    const KEYS = ["REBASE_FUNCTIONS_TIMEOUT_MS", "REBASE_FUNCTIONS_MAX_TIMEOUT_MS"] as const;
+    const KEYS = ["CORABASE_FUNCTIONS_TIMEOUT_MS", "CORABASE_FUNCTIONS_MAX_TIMEOUT_MS"] as const;
     const saved: Record<string, string | undefined> = {};
     beforeEach(() => { for (const key of KEYS) { saved[key] = process.env[key]; delete process.env[key]; } });
     afterEach(() => { for (const key of KEYS) { if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key]; } });
 
     it("says which setting gave the server-wide timeout", () => {
         expect(resolveFunctionsTimeout()).toEqual({ ms: 30_000, source: "default" });
-        process.env.REBASE_FUNCTIONS_TIMEOUT_MS = "45000";
+        process.env.CORABASE_FUNCTIONS_TIMEOUT_MS = "45000";
         expect(resolveFunctionsTimeout()).toEqual({ ms: 45_000, source: "env" });
         expect(resolveFunctionsTimeout(1234)).toEqual({ ms: 1234, source: "option" });
     });
 
-    it("caps a function's own at 300 s unless REBASE_FUNCTIONS_MAX_TIMEOUT_MS says otherwise, and has no off", () => {
+    it("caps a function's own at 300 s unless CORABASE_FUNCTIONS_MAX_TIMEOUT_MS says otherwise, and has no off", () => {
         expect(resolveFunctionsMaxTimeout()).toEqual({ ms: 300_000, source: "default" });
-        process.env.REBASE_FUNCTIONS_MAX_TIMEOUT_MS = "120000";
+        process.env.CORABASE_FUNCTIONS_MAX_TIMEOUT_MS = "120000";
         expect(resolveFunctionsMaxTimeout()).toEqual({ ms: 120_000, source: "env" });
         for (const unset of ["", "0", "-1", "soon"]) {
-            process.env.REBASE_FUNCTIONS_MAX_TIMEOUT_MS = unset;
+            process.env.CORABASE_FUNCTIONS_MAX_TIMEOUT_MS = unset;
             expect(resolveFunctionsMaxTimeout()).toEqual({ ms: 300_000, source: "default" });
         }
     });

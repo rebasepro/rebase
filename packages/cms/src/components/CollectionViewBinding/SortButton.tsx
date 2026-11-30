@@ -1,8 +1,8 @@
-import type { OrderByTuple } from "@rebasepro/types";
-import type { Properties } from "@rebasepro/cms-types";
+import type { OrderByTuple } from "@corabase/types";
+import type { Properties } from "@corabase/cms-types";
 
 import React, { useCallback, useMemo, useState } from "react";
-import { EntityTableController } from "@rebasepro/cms-types";
+import { EntityTableController } from "@corabase/cms-types";
 import {
     ArrowDownIcon,
     ArrowUpDownIcon,
@@ -17,8 +17,8 @@ import {
     Popover,
     Typography,
     XIcon
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { getSortablePropertyOptions } from "../CollectionTableBinding/column_utils";
 import { getIconForProperty } from "../../util/property_utils";
 

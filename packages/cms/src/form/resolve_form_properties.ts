@@ -1,8 +1,8 @@
-import type { FieldViewer } from "@rebasepro/common";
-import type { ResolvePropertyProps, Properties, Property, AuthState } from "@rebasepro/cms-types";
-import { buildConditionContext, resolveProperty, canReadField, canWriteField } from "@rebasepro/cms-types";
+import type { FieldViewer } from "@corabase/common";
+import type { ResolvePropertyProps, Properties, Property, AuthState } from "@corabase/cms-types";
+import { buildConditionContext, resolveProperty, canReadField, canWriteField } from "@corabase/cms-types";
 import { deepEqual as equal } from "fast-equals";
-import { applyPropertyConditions, isDisabled, isHidden, isReadOnly } from "@rebasepro/app";
+import { applyPropertyConditions, isDisabled, isHidden, isReadOnly } from "@corabase/app";
 
 /**
  * A property as the record form shows it and judges it, given the values the

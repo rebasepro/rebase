@@ -1,4 +1,4 @@
-import { UserConfigurationPersistence } from "@rebasepro/cms-types";
+import { UserConfigurationPersistence } from "@corabase/cms-types";
 import { useContext } from "react";
 import { UserConfigurationPersistenceContext } from "../contexts/UserConfigurationPersistenceContext";
 

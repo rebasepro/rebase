@@ -2,12 +2,12 @@
  * A projected table's names, derived from the name it was defined under.
  *
  * The rule itself — how an identifier reads — is `labelFromIdentifier` /
- * `singularLabel` in `@rebasepro/utils`, shared with the collections-to-tables
+ * `singularLabel` in `@corabase/utils`, shared with the collections-to-tables
  * codemod so the two never disagree about what a "derived" label is.
  * `customizeTable` replaces any of them.
  */
-import type { TableDescriptor } from "@rebasepro/types";
-import { labelFromIdentifier, singularLabel } from "@rebasepro/utils";
+import type { TableDescriptor } from "@corabase/types";
+import { labelFromIdentifier, singularLabel } from "@corabase/utils";
 
 /**
  * A table's plural and singular names: `order_items` → "Order Items" /

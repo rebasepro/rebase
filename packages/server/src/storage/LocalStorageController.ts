@@ -27,7 +27,7 @@ import {
     DownloadMetadata,
     StorageListResult,
     StorageReference
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { InvalidListOptionsError } from "./keys";
 import { ApiError } from "../api/errors";
 import { validateUploadedFile } from "./upload-validation";

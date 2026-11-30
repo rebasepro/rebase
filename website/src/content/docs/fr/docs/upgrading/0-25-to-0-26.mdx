@@ -1,5 +1,5 @@
 ---
-sourceHash: 34a059c1227cd134
+sourceHash: 78aa47d214698a15
 slug: fr/docs/upgrading/0-25-to-0-26
 title: Mise à niveau de 0.25 à 0.26
 sidebar_label: 0.25 → 0.26
@@ -47,13 +47,13 @@ Le listing des fichiers sur le moteur de stockage local émet désormais des jet
 
 ## 90. Un amont de fonctions doit être une URL http(s) accompagnée de la clé de service
 
-Un `REBASE_FUNCTIONS_UPSTREAM` qui n'est pas en `http://` ou `https://`, ou défini sans `REBASE_SERVICE_KEY`, interrompt désormais le démarrage avec un message nommant la variable. Auparavant, le démarrage réussissait, chaque appel transféré échouait avec une 502, et sans la clé, chaque `rebase.functions.invoke` in-process répondait 401.
+Un `CORABASE_FUNCTIONS_UPSTREAM` qui n'est pas en `http://` ou `https://`, ou défini sans `CORABASE_SERVICE_KEY`, interrompt désormais le démarrage avec un message nommant la variable. Auparavant, le démarrage réussissait, chaque appel transféré échouait avec une 502, et sans la clé, chaque `rebase.functions.invoke` in-process répondait 401.
 
-**Ce qu'il faut changer :** dans un déploiement scindé, donnez au processus `api` l'URL complète du processus functions et la même `REBASE_SERVICE_KEY` que ce dernier :
+**Ce qu'il faut changer :** dans un déploiement scindé, donnez au processus `api` l'URL complète du processus functions et la même `CORABASE_SERVICE_KEY` que ce dernier :
 
 ```bash
-REBASE_FUNCTIONS_UPSTREAM=http://functions:8080
-REBASE_SERVICE_KEY=<the functions process's key>
+CORABASE_FUNCTIONS_UPSTREAM=http://functions:8080
+CORABASE_SERVICE_KEY=<the functions process's key>
 ```
 
 Un processus qui sert lui-même les fonctions ne définit aucun amont. Consultez
@@ -68,33 +68,33 @@ Un fournisseur qui n'affirme pas `email_verified` reçoit toujours `403 EMAIL_NO
 **Ce qu'il faut changer :** supprimez toute branche côté client qui invitait l'utilisateur à vérifier d'abord son e-mail sur ces deux motifs ; la connexion réussit désormais. Un utilisateur qui n'a jamais vérifié son mot de passe le perd lors de sa première connexion via le fournisseur, et se connecte ensuite avec le fournisseur, ou réinitialise son mot de passe. Consultez
 [Account linking across sign-in methods](/docs/backend/authentication/#account-linking-across-sign-in-methods).
 
-## 92. Le serveur MCP ne prend plus `REBASE_TOKEN` comme clé de l'application
+## 92. Le serveur MCP ne prend plus `CORABASE_TOKEN` comme clé de l'application
 
-`@rebasepro/mcp` acceptait `REBASE_TOKEN` comme clé d'API de l'application lorsque `REBASE_API_TOKEN` n'était pas défini. `REBASE_TOKEN` est le jeton de plan de contrôle de la CLI, celui qui peut déployer et lire les secrets ; il parvenait donc à chaque backend appelé par le serveur MCP. Il n'est plus envoyé à l'application. Lorsque seul `REBASE_TOKEN` est défini, le serveur le signale une fois sur stderr et cesse de s'authentifier auprès de l'application.
+`@corabase/mcp` acceptait `CORABASE_TOKEN` comme clé d'API de l'application lorsque `CORABASE_API_TOKEN` n'était pas défini. `CORABASE_TOKEN` est le jeton de plan de contrôle de la CLI, celui qui peut déployer et lire les secrets ; il parvenait donc à chaque backend appelé par le serveur MCP. Il n'est plus envoyé à l'application. Lorsque seul `CORABASE_TOKEN` est défini, le serveur le signale une fois sur stderr et cesse de s'authentifier auprès de l'application.
 
-**Ce qu'il faut changer :** définissez `REBASE_API_TOKEN` avec une clé d'API de l'application dans l'environnement du serveur MCP, et réservez `REBASE_TOKEN` à la CLI :
+**Ce qu'il faut changer :** définissez `CORABASE_API_TOKEN` avec une clé d'API de l'application dans l'environnement du serveur MCP, et réservez `CORABASE_TOKEN` à la CLI :
 
 ```bash
-rebase api-keys create -n mcp --scopes data:read,data:write
+corabase api-keys create -n mcp --scopes data:read,data:write
 ```
 
-`rebase cloud init --claim` écrit lui-même `REBASE_API_TOKEN`. Consultez
+`corabase cloud init --claim` écrit lui-même `CORABASE_API_TOKEN`. Consultez
 [Giving it a narrow credential instead](/docs/ai/mcp/#giving-it-a-narrow-credential-instead).
 
 ## 93. Les types générés suppriment la clé d'un belongsTo `excludeFromApi`
 
 Un `belongsTo` marqué `excludeFromApi` ne place plus sa clé étrangère sur les types générés `Row`, `Insert` ou `Update`, conformément à l'API, qui ne l'a jamais renvoyée ni acceptée. Une relation `write: []` ne propose plus sa clé en écriture, et `IncludeFor` ne propose plus une relation `excludeFromApi`, que le serveur refuse avec `UNKNOWN_RELATION`.
 
-**Ce qu'il faut changer :** lancez `rebase generate-sdk` puis compilez. Le compilateur repère chaque endroit qui lisait ou écrivait la clé ; ces lectures valaient `undefined` et ces écritures étaient refusées. Lisez ou définissez la colonne côté serveur, via `context.data` dans un callback ou `rebase.dataAsAdmin`. Consultez
+**Ce qu'il faut changer :** lancez `corabase generate-sdk` puis compilez. Le compilateur repère chaque endroit qui lisait ou écrivait la clé ; ces lectures valaient `undefined` et ces écritures étaient refusées. Lisez ou définissez la colonne côté serveur, via `context.data` dans un callback ou `rebase.dataAsAdmin`. Consultez
 [Typed SDK generation](/docs/sdk/#typed-sdk-generation).
 
-## 94. `rebase cloud webhooks` est retiré
+## 94. `corabase cloud webhooks` est retiré
 
-`rebase cloud webhooks` n'a jamais rien livré. Chaque action se termine désormais avec le code de sortie 1 et le code `command_retired`.
+`corabase cloud webhooks` n'a jamais rien livré. Chaque action se termine désormais avec le code de sortie 1 et le code `command_retired`.
 
-**Ce qu'il faut changer :** retirez-le de vos scripts. Pour des alertes sur le projet, utilisez `rebase cloud notifications`. Pour les changements de lignes, enregistrez un `WebhookDispatcher` dans le code même de l'application.
+**Ce qu'il faut changer :** retirez-le de vos scripts. Pour des alertes sur le projet, utilisez `corabase cloud notifications`. Pour les changements de lignes, enregistrez un `WebhookDispatcher` dans le code même de l'application.
 
-## 95. `rebase cloud compute set --scale-to-zero true` est refusé
+## 95. `corabase cloud compute set --scale-to-zero true` est refusé
 
 Ce réglage n'a jamais rien fait : chaque backend tournait comme une instance toujours active, quelle que soit sa valeur. `true` est désormais refusé par un message nommant `--replicas` et `--autoscale-max` ; `false` est ignoré avec un avertissement, de sorte que les scripts qui le passent continuent de fonctionner.
 
@@ -102,13 +102,13 @@ Ce réglage n'a jamais rien fait : chaque backend tournait comme une instance to
 
 ## 96. Les jetons cloud créés avant la 0.26 devront peut-être être recréés
 
-Un jeton créé avec `rebase cloud tokens create --can deploy`, `--can env` ou `--can logs` avant cette version ne couvre pas les aperçus (`rebase cloud deploy --preview`). Lire le journal d'audit avec un jeton exige désormais `--can audit`. Un jeton antérieur à l'existence de `billing` conserve l'accès à la facturation pendant une version, et la CLI affiche une fois l'avis d'obsolescence du plan de contrôle.
+Un jeton créé avec `corabase cloud tokens create --can deploy`, `--can env` ou `--can logs` avant cette version ne couvre pas les aperçus (`corabase cloud deploy --preview`). Lire le journal d'audit avec un jeton exige désormais `--can audit`. Un jeton antérieur à l'existence de `billing` conserve l'accès à la facturation pendant une version, et la CLI affiche une fois l'avis d'obsolescence du plan de contrôle.
 
 **Ce qu'il faut changer :** recréez le jeton avec les capacités dont il a besoin, remplacez-le dans la CI, puis révoquez l'ancien :
 
 ```bash
-rebase cloud tokens create --can deploy,env,logs
-rebase cloud tokens list
+corabase cloud tokens create --can deploy,env,logs
+corabase cloud tokens list
 ```
 
 Consultez [Organizations](/docs/cli/cloud/#organizations).

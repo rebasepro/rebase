@@ -1,5 +1,5 @@
-import { DEFAULT_DATA_SOURCE_KEY } from "@rebasepro/types";
-import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver, SqlFilesOutcome, TableDescriptor } from "@rebasepro/types";
+import { DEFAULT_DATA_SOURCE_KEY } from "@corabase/types";
+import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver, SqlFilesOutcome, TableDescriptor } from "@corabase/types";
 
 import { createIdempotencyStore } from "../api/rest/idempotency";
 import { resolveRateLimitStoreKind } from "../auth/resolve-rate-limit-store";
@@ -39,7 +39,7 @@ export type ProvisionOutcome =
  * Handed to `initializeDriver` so a driver's drift check can say something true
  * about why tables are missing. Without it the Postgres driver could only guess,
  * and it guessed wrong in the one case that mattered: its warning told operators
- * to "redeploy with REBASE_MIGRATE_ON_BOOT unset" and to suspect a stale driver,
+ * to "redeploy with CORABASE_MIGRATE_ON_BOOT unset" and to suspect a stale driver,
  * when the real answer was that no provisioning step existed in that boot path
  * at all. Both suggestions were unactionable, and the second sent an
  * investigation after a driver that was current.
@@ -108,15 +108,15 @@ function describeAdapter(target: ProvisionTarget): string {
 /**
  * How one call to a provisioning function is run.
  *
- * `provision` is a different question from `REBASE_MIGRATE_ON_BOOT`, and both
+ * `provision` is a different question from `CORABASE_MIGRATE_ON_BOOT`, and both
  * are checked. That variable says whether this *deployment* provisions its own
  * schema at boot; `provision` says whether this *process* is the one that does
  * it — which only becomes a question once a deployment boots the same bundle
- * more than once (see `REBASE_ROLE`).
+ * more than once (see `CORABASE_ROLE`).
  */
 export interface ProvisionRunOptions {
     introspecting?: boolean;
-    env?: { REBASE_MIGRATE_ON_BOOT?: string };
+    env?: { CORABASE_MIGRATE_ON_BOOT?: string };
     /** Default `true`. `false` leaves every DDL statement to another process. */
     provision?: boolean;
     /**
@@ -127,13 +127,13 @@ export interface ProvisionRunOptions {
     skipReason?: string;
 }
 
-/** `REBASE_MIGRATE_ON_BOOT=none` opts a deployment out of both phases. */
-export function provisioningDisabled(env: { REBASE_MIGRATE_ON_BOOT?: string } = process.env): boolean {
-    return (env.REBASE_MIGRATE_ON_BOOT || "ensure") === "none";
+/** `CORABASE_MIGRATE_ON_BOOT=none` opts a deployment out of both phases. */
+export function provisioningDisabled(env: { CORABASE_MIGRATE_ON_BOOT?: string } = process.env): boolean {
+    return (env.CORABASE_MIGRATE_ON_BOOT || "ensure") === "none";
 }
 
 /**
- * `REBASE_PROVISION`: whether this deployment may change its own database.
+ * `CORABASE_PROVISION`: whether this deployment may change its own database.
  *
  * `false` is the answer for a database whose schema changes only through a
  * change process somebody else runs. The backend is then built with
@@ -143,27 +143,27 @@ export function provisioningDisabled(env: { REBASE_MIGRATE_ON_BOOT?: string } = 
  * writes a provisioning boot makes (the first admin account, version stamps)
  * happens either. What the database lacks is reported, by name, instead.
  *
- * Wider than `REBASE_MIGRATE_ON_BOOT=none`, and deliberately a second
+ * Wider than `CORABASE_MIGRATE_ON_BOOT=none`, and deliberately a second
  * variable rather than a new meaning for that one. `none` has only ever turned
  * off the *declared tables'* schema; the framework's own tables stayed current on
  * every boot, and deployments rely on that — the chart's migration-Job
  * topology runs every api pod with `none`. Widening `none` would stop those
  * pods keeping `rebase.*` current on the next upgrade, silently.
  *
- * A blank value is unset, for the same reason as `REBASE_PROVISION_ONLY`: a
- * compose file writes `${REBASE_PROVISION}` with nothing behind it all the
+ * A blank value is unset, for the same reason as `CORABASE_PROVISION_ONLY`: a
+ * compose file writes `${CORABASE_PROVISION}` with nothing behind it all the
  * time. Anything else that is not a yes or a no is refused rather than
  * guessed at — read as `true`, a typo would leave a change-managed database
  * being changed.
  */
-export function resolveProvisionEnv(env: { REBASE_PROVISION?: string } = process.env): boolean {
+export function resolveProvisionEnv(env: { CORABASE_PROVISION?: string } = process.env): boolean {
     // The same two spellings the boot environment's schema accepts, so a value
     // means one thing whichever entry point reads it.
-    const raw = (env.REBASE_PROVISION ?? "").trim();
+    const raw = (env.CORABASE_PROVISION ?? "").trim();
     if (raw === "" || raw === "true") return true;
     if (raw === "false") return false;
     throw new Error(
-        `REBASE_PROVISION must be "true" or "false" (got "${env.REBASE_PROVISION}"). ` +
+        `CORABASE_PROVISION must be "true" or "false" (got "${env.CORABASE_PROVISION}"). ` +
         "`false` keeps every schema change out of this backend's boot."
     );
 }
@@ -172,16 +172,16 @@ export function resolveProvisionEnv(env: { REBASE_PROVISION?: string } = process
  * Create, now, the tables a serving process would otherwise create on first
  * use: the idempotency keys every keyed write needs, the cron tables the
  * hourly sweeps claim their slots in, and the shared rate-limit counters when
- * `REBASE_RATE_LIMIT_STORE=sql` asks for them.
+ * `CORABASE_RATE_LIMIT_STORE=sql` asks for them.
  *
  * What a provisioning run calls. A deployment whose serving processes run with
- * `REBASE_PROVISION=false` never creates anything, so this run is the only
+ * `CORABASE_PROVISION=false` never creates anything, so this run is the only
  * place those tables can come from — and its recorded SQL is only the whole
  * schema those processes need if it made them.
  */
 export async function provisionFirstUseTables(
     driver: DataDriver,
-    env: { REBASE_RATE_LIMIT_STORE?: string } = process.env
+    env: { CORABASE_RATE_LIMIT_STORE?: string } = process.env
 ): Promise<void> {
     // The token and history sweeps claim an hourly slot here on any backend
     // with auth, crons or not.
@@ -262,7 +262,7 @@ reason };
     };
 
     // Checked before the mode, because it answers a different question and the
-    // reader deserves the more specific reason: `REBASE_MIGRATE_ON_BOOT=none`
+    // reader deserves the more specific reason: `CORABASE_MIGRATE_ON_BOOT=none`
     // says this deployment provisions nothing, while this says this process is
     // not the one that does it.
     if (options.provision === false) {
@@ -270,7 +270,7 @@ reason };
             ?? "this process does not provision the schema — another process in this deployment owns it.");
     }
     if (provisioningDisabled(options.env ?? process.env)) {
-        return skip("REBASE_MIGRATE_ON_BOOT=none, leaving the database schema untouched.");
+        return skip("CORABASE_MIGRATE_ON_BOOT=none, leaving the database schema untouched.");
     }
     // A project that declared no tables reads them FROM the database, so
     // there is nothing to create and creating anything would push a schema into
@@ -360,7 +360,7 @@ export async function provisionTablePolicies(
         return { status: "skipped", reason: options.skipReason ?? "another process provisions" };
     }
     if (provisioningDisabled(options.env ?? process.env)) {
-        return { status: "skipped", reason: "REBASE_MIGRATE_ON_BOOT=none" };
+        return { status: "skipped", reason: "CORABASE_MIGRATE_ON_BOOT=none" };
     }
     if (options.introspecting) return { status: "skipped", reason: "tables are introspected" };
     if (tables.length === 0) return { status: "skipped", reason: "no tables" };
@@ -396,7 +396,7 @@ applied };
 
 /**
  * Apply the project's `backend/sql/*.sql` — the functions, triggers and CHECKs
- * a table declaration cannot say — as `rebase db push` does. This is how a
+ * a table declaration cannot say — as `corabase db push` does. This is how a
  * deploy applies them: a Cloud project's database is provisioned by its own
  * boot, and nothing else reaches it.
  *
@@ -408,7 +408,7 @@ applied };
  *
  * Gated like the declared tables, because it is part of the same schema:
  * skipped when this process does not provision (`provision: false`,
- * `REBASE_PROVISION=false`) and under `REBASE_MIGRATE_ON_BOOT=none`.
+ * `CORABASE_PROVISION=false`) and under `CORABASE_MIGRATE_ON_BOOT=none`.
  *
  * A file that fails FAILS THE BOOT, naming it. The other choice — log it and
  * serve — leaves a revision serving against a schema missing a function or a
@@ -434,7 +434,7 @@ export async function provisionSqlFiles(
         if (dir) {
             logger.warn(
                 `backend/sql: not applied — ${describeAdapter(target)} does not apply SQL files at boot. ` +
-                "Apply them with `rebase db push`, or by hand."
+                "Apply them with `corabase db push`, or by hand."
             );
         }
         return undefined;

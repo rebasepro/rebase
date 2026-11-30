@@ -2,8 +2,8 @@
  * The vocabulary a live schema change is described in.
  *
  * Declared here, and nowhere else, because two packages that must not import
- * each other both need it: `@rebasepro/server-postgres` decides what a change
- * means and renders the files it needs, while `@rebasepro/server` commits those
+ * each other both need it: `@corabase/server-postgres` decides what a change
+ * means and renders the files it needs, while `@corabase/server` commits those
  * files and serves the routes. Neither can reach the other — the server is
  * engine-agnostic by design — so the shared kernel holds the shapes and the
  * driver is detected structurally through {@link SchemaEditingAdmin}.
@@ -89,7 +89,7 @@ export interface ClassifiedSchemaChanges {
  * repository.
  *
  * Here rather than in the Postgres package because it is a contract, not an
- * engine detail: `@rebasepro/server` has to derive these for a project in a
+ * engine detail: `@corabase/server` has to derive these for a project in a
  * subdirectory, and it cannot import a driver to do it.
  */
 export interface SchemaCommitPaths {

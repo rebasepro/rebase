@@ -7,7 +7,7 @@
  * up so a test can keep asserting about a single column without rebuilding a
  * whole file and grepping it.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../../src/schema/plan/plan-schema";
 import { renderColumnDefinition, renderPgType } from "../../src/schema/plan/render-ddl";
 import type { ColumnPlan } from "../../src/schema/plan/types";

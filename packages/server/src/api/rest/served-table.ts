@@ -1,4 +1,4 @@
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 /**
  * The tables a set of REST routes serves.

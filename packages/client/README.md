@@ -1,11 +1,11 @@
-# @rebasepro/client
+# @corabase/client
 
 Typed HTTP SDK for [Corabase](https://corabase.dev), the open-source Postgres BaaS — CRUD, auth, storage, realtime WebSockets, offline / local-first sync, admin, cron, and custom functions.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/client
+pnpm add @corabase/client
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/client` is the primary SDK for interacting with a Corabase backend from any JavaScript/TypeScript environment (browser, Node.js, edge). It creates a single client instance that provides:
+`@corabase/client` is the primary SDK for interacting with a Corabase backend from any JavaScript/TypeScript environment (browser, Node.js, edge). It creates a single client instance that provides:
 
 - **Table CRUD** with a fluent query builder (`.where()`, `.orderBy()`, `.limit()`, etc.)
 - **Authentication** — email/password, Google, 10+ OAuth providers, session management, password reset
@@ -33,7 +33,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 | Export | Description |
 |---|---|
 | `createRebaseClient<DB>(options)` | Create a client instance. Generic `DB` parameter enables type-safe `client.data.*` access. |
-| `CreateRebaseClientResult<DB>` | The client type it returns (`RebaseClient<DB>` from `@rebasepro/types`, narrowed) — includes `auth`, `admin`, `cron`, `functions`, `storage`, `ws`, `data`, `call`, and token management methods. |
+| `CreateRebaseClientResult<DB>` | The client type it returns (`RebaseClient<DB>` from `@corabase/types`, narrowed) — includes `auth`, `admin`, `cron`, `functions`, `storage`, `ws`, `data`, `call`, and token management methods. |
 | `CreateRebaseClientOptions` | Extends `RebaseClientConfig` with the `auth`, `admin`, `cron`, `apiKeys` and `personalKeys` sub-configs, plus `storageSources`, `tables`, `offline` and `debug`. |
 
 ### Config
@@ -147,15 +147,15 @@ client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(nul
 | `createCookieStorage(options?)` | Cookie-based auth storage adapter |
 | `createMemoryStorage()` | In-memory auth storage adapter |
 | `or`, `and`, `not`, `cond` | Logical-condition helpers for `.where(…)` |
-| `FindResult`, `FindParams`, `User`, … | Re-exported from `@rebasepro/types` |
+| `FindResult`, `FindParams`, `User`, … | Re-exported from `@corabase/types` |
 
 ## Quick Start
 
 ```ts
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 // Without a type argument every row is `Record<string, unknown>`. Pass the
-// `Database` type `rebase generate-sdk` writes — `createRebaseClient<Database>(…)`
+// `Database` type `corabase generate-sdk` writes — `createRebaseClient<Database>(…)`
 // — and every row, filter and sort below is checked.
 const client = createRebaseClient({
     baseUrl: "http://localhost:3001",
@@ -189,7 +189,7 @@ const unsubscribe = client.data.products.listen(
 
 ## Related Packages
 
-- [`@rebasepro/common`](../common) — `buildSdkData`, query helpers (`or`, `and`, `cond`), shared utilities
-- [`@rebasepro/types`](../types) — `FindResult`, `SDKTableClient`, etc.
-- [`@rebasepro/utils`](../utils) — `toSnakeCase` and other helpers
-- [`@rebasepro/app`](../app) — React hook adapter that wraps `client.auth` for CMS integration
+- [`@corabase/common`](../common) — `buildSdkData`, query helpers (`or`, `and`, `cond`), shared utilities
+- [`@corabase/types`](../types) — `FindResult`, `SDKTableClient`, etc.
+- [`@corabase/utils`](../utils) — `toSnakeCase` and other helpers
+- [`@corabase/app`](../app) — React hook adapter that wraps `client.auth` for CMS integration

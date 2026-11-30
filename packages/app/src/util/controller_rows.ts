@@ -7,7 +7,7 @@ import type {
     TableController,
     CollectionConfig,
     Entity
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { entityOfRow, idOfRow, rowOfEntity } from "./entity_row";
 
 /*

@@ -9,9 +9,9 @@
  */
 
 import { randomBytes, createHash } from "crypto";
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
-import { REQUEST_ROLE_CANDIDATES_SQL, revokeInternalTableSql } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
+import { REQUEST_ROLE_CANDIDATES_SQL, revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../../utils/logger";
 import { createDdlBootstrapper, provisioningExec, SchemaChangeRefusedError } from "../../boot/ddl-bootstrap";
 import type {

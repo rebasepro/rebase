@@ -11,12 +11,12 @@ import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
-import type { DataDriver } from "@rebasepro/types";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import type { FieldProps } from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
-import { CollectionPanel, CollectionsProvider, customizeTable, RecordForm, updateRecord } from "@rebasepro/cms";
+import type { DataDriver } from "@corabase/types";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import type { FieldProps } from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
+import { CollectionPanel, CollectionsProvider, customizeTable, RecordForm, updateRecord } from "@corabase/cms";
 import { clearFetchCache } from "../../../app/src/hooks/data/useFetch";
 import { fakeStorageSource } from "../helpers/fakes";
 

@@ -1,11 +1,11 @@
 /**
- * `rebase doctor --database`: which tables it treats as Corabase's, and how it
+ * `corabase doctor --database`: which tables it treats as Corabase's, and how it
  * prints what the preflight found.
  */
-import type { TableDescriptor } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { compileTables } from "@rebasepro/common";
-import { collectionsToTableDefs } from "@rebasepro/common/migrate";
+import type { TableDescriptor } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { compileTables } from "@corabase/common";
+import { collectionsToTableDefs } from "@corabase/common/migrate";
 import { managedTablesOf, preflightSchemasOf, preflightStatus, renderPreflightFindings } from "../src/schema/doctor-database";
 import type { PreflightFinding } from "../src/security/database-preflight";
 

@@ -9,7 +9,7 @@
  * `rebase_user` role, so a read with no `SELECT` policy returns nothing (a
  * public table answered 401) and a write with no `INSERT`/`UPDATE` policy
  * is denied. The policies live in the tables' `rls`; nothing at
- * boot applied them. `rebase db push` does — but it drives Atlas against a
+ * boot applied them. `corabase db push` does — but it drives Atlas against a
  * local `DATABASE_URL`, and a managed tenant's database is reachable only from
  * inside the cluster, by the runtime that is already connected to it. So the
  * runtime is the only thing that *can* apply them, and this is where it does.
@@ -60,8 +60,8 @@
  * exactly which collection is not yet servable and why.
  */
 import { createHash } from "node:crypto";
-import { REBASE_ADMIN_ROLE, type CompiledTable } from "@rebasepro/types";
-import { ADMIN_REQUEST_POLICY_SUFFIX, toPostgresIdentifier } from "@rebasepro/utils";
+import { CORABASE_ADMIN_ROLE, type CompiledTable } from "@corabase/types";
+import { ADMIN_REQUEST_POLICY_SUFFIX, toPostgresIdentifier } from "@corabase/utils";
 import { planTablePolicies, type TablePolicyPlan } from "./generate-postgres-ddl-logic";
 import { isGeneratedPolicyName } from "../security/policy-drift";
 import { describeDriverError, type Queryable } from "./ensure-tables";
@@ -549,7 +549,7 @@ export interface TableLockResult {
  * Switch RLS on for every table the tables declare — each collection's
  * and each junction's — and do nothing else.
  *
- * The first thing `rebase db push` does once Atlas has committed. Atlas cannot
+ * The first thing `corabase db push` does once Atlas has committed. Atlas cannot
  * carry `ENABLE ROW LEVEL SECURITY` (its free tier neither plans nor reads it),
  * so a table it creates arrives with RLS off — while the user role already
  * holds DML on it through the schema's default privileges. Everything push runs
@@ -700,7 +700,7 @@ export async function ensureTablePolicies(
     } else if (plans.some(plan => plan.policies.some(policy => policy.adminTarget))) {
         const run = async (text: string) => (await client.query<Record<string, unknown>>(text)).rows;
         const available = await ensureAdminPolicyRole(run).then(() => true, (err: unknown) => {
-            log?.(`the "${REBASE_ADMIN_ROLE}" role does not exist and could not be created (${describeDriverError(err)}); ` +
+            log?.(`the "${CORABASE_ADMIN_ROLE}" role does not exist and could not be created (${describeDriverError(err)}); ` +
                 "the server-or-admin policies stay TO public, and signed-in users' owner-scoped reads keep scanning");
             return false;
         });
@@ -718,7 +718,7 @@ export async function ensureTablePolicies(
         if (!table) {
             result.skipped.push({
                 table: plan.qualified,
-                reason: "table is not present in the database; create it with `rebase db push` / `rebase db migrate`"
+                reason: "table is not present in the database; create it with `corabase db push` / `corabase db migrate`"
             });
             continue;
         }
@@ -840,8 +840,8 @@ export function describeRulesDropped(dropped: { table: string; policies: string[
  * The warning a boot gives for {@link PolicyEnsureResult.rlsEnabled}: the
  * tables it switched row-level security on for, by name.
  *
- * On a project adopted from an existing database (`rebase init` over it), the
- * first `rebase dev` is what does what `rebase db push` was said to do, and a
+ * On a project adopted from an existing database (`corabase init` over it), the
+ * first `corabase dev` is what does what `corabase db push` was said to do, and a
  * count of policy statements did not tell the developer that their own tables
  * had just changed who may read them.
  */

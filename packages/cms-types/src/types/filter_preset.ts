@@ -1,4 +1,4 @@
-import type { FilterValues, OrderBySpec } from "@rebasepro/types";
+import type { FilterValues, OrderBySpec } from "@corabase/types";
 
 /**
  * A pre-defined filter preset for quick access in the collection toolbar.

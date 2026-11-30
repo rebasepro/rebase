@@ -33,11 +33,11 @@ import {
     VirtualTable,
     VirtualTableColumn,
     XIcon
-} from "@rebasepro/ui";
-import { useStudioUrlController, useStudioCollectionRegistry, useStudioSidePanelController, useStudioCapabilities, useTableDescriptors } from "@rebasepro/app";
-import { useRebaseContext, useRebaseClient, useSnackbarController, useApiConfig, useTranslation, useModeController, ErrorView, SelectableUser, IconForView } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useStudioUrlController, useStudioCollectionRegistry, useStudioSidePanelController, useStudioCapabilities, useTableDescriptors } from "@corabase/app";
+import { useRebaseContext, useRebaseClient, useSnackbarController, useApiConfig, useTranslation, useModeController, ErrorView, SelectableUser, IconForView } from "@corabase/app";
 
-import { createMemoryStorage, createRebaseClient, type CreateAuthOptions } from "@rebasepro/client";
+import { createMemoryStorage, createRebaseClient, type CreateAuthOptions } from "@corabase/client";
 import { JSMonacoEditor } from "./JSMonacoEditor";
 import type { MonacoEditorHandle } from "../SQLEditor/MonacoEditor";
 import { JSEditorSidebar, JSSnippet } from "./JSEditorSidebar";
@@ -77,7 +77,7 @@ interface EditorTab {
     code: string;
 }
 
-// SelectedUser is now SelectableUser from @rebasepro/app
+// SelectedUser is now SelectableUser from @corabase/app
 
 // ─── Constants ───────────────────────────────────────────────────────
 

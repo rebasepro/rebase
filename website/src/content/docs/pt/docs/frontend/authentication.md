@@ -1,5 +1,5 @@
 ---
-sourceHash: e7967d4c27a9db2f
+sourceHash: dcbadd16bea65254
 title: Autenticação & Login
 sidebar_label: Autenticação & Login
 description: Configure o controlador de autenticação, a tela de login e a simulação de papéis no seu frontend React do Corabase.
@@ -18,8 +18,8 @@ O Corabase fornece componentes e hooks React prontos para uso para autenticaçã
 O hook `useRebaseAuthController` é o núcleo da autenticação no frontend. Ele gerencia o usuário atual, tokens e sessão:
 
 ```typescript
-import { useRebaseAuthController } from "@rebasepro/app";
-import { createRebaseClient } from "@rebasepro/client";
+import { useRebaseAuthController } from "@corabase/app";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
@@ -45,14 +45,14 @@ Se o seu aplicativo autenticar usuários com seu próprio provedor (Clerk, Fireb
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 ```
 
-O `authController` ao lado dele então reporta o usuário conectado do seu provedor (um `AuthController` de `@rebasepro/cms-types`) em vez de encapsular o `client.auth`. O backend também precisa aceitar o token: consulte [Adaptadores de autenticação personalizados](/docs/backend/auth-adapters) e [Seu Próprio Provedor de Autenticação](/docs/sdk/your-own-auth-provider/) para ver a implementação completa do lado do cliente.
+O `authController` ao lado dele então reporta o usuário conectado do seu provedor (um `AuthController` de `@corabase/cms-types`) em vez de encapsular o `client.auth`. O backend também precisa aceitar o token: consulte [Adaptadores de autenticação personalizados](/docs/backend/auth-adapters) e [Seu Próprio Provedor de Autenticação](/docs/sdk/your-own-auth-provider/) para ver a implementação completa do lado do cliente.
 
 ## Login View
 
 O componente `LoginView` fornece um formulário completo de login e cadastro:
 
 ```tsx
-import { LoginView } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
 
 function App() {
     if (!authController.user) {

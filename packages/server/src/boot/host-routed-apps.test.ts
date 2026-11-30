@@ -17,7 +17,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { Hono } from "hono";
-import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@rebasepro/types";
+import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@corabase/types";
 import { isUnderPath, serveSPA } from "../serve-spa";
 import { BundleError, compareStaticApps, loadBundle, type LoadedStaticApp } from "./bundle";
 import { bootFromBundle, type BootedRuntime } from "./boot";

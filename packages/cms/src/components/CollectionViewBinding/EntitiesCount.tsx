@@ -1,9 +1,9 @@
-import type { OrderByTuple } from "@rebasepro/types";
-import { FilterValues } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { serializeOrderBy } from "@rebasepro/common";
+import type { OrderByTuple } from "@corabase/types";
+import { FilterValues } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { serializeOrderBy } from "@corabase/common";
 import React, { useEffect } from "react";
-import { useData, useDataChangeVersion } from "@rebasepro/app";
+import { useData, useDataChangeVersion } from "@corabase/app";
 
 /**
  * Inflight count request deduplication map.

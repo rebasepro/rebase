@@ -2,7 +2,7 @@
  * Type-level headless guard — proves the BaaS *type surface* never names React.
  *
  * The sibling check.mjs proves the backend never *executes* React. That is a
- * weaker property than it sounds: every React import in @rebasepro/types is
+ * weaker property than it sounds: every React import in @corabase/types is
  * erased at build time, so check.mjs passed even while 13 shipped `.d.ts` files
  * began with `import React from "react"` and `@types/react` was declared only as
  * a devDependency. A BaaS-only install — server + a driver + client, no React —
@@ -45,7 +45,7 @@ const label = onlyDts ? "declaration" : onlySrc ? "source" : "type-level";
 /**
  * Packages that make up a BaaS install and its shared code. None of these may
  * name a UI module. `codegen` and `cli` are included because a BaaS user runs
- * them (`rebase generate-sdk`, `rebase db push`) with no React installed.
+ * them (`corabase generate-sdk`, `corabase db push`) with no React installed.
  *
  * `client-postgres` is deliberately absent: it is a React hook
  * (`usePostgresClientDriver`) and declares react/react-dom as peer
@@ -53,7 +53,7 @@ const label = onlyDts ? "declaration" : onlySrc ? "source" : "type-level";
  * only core types, which keeps the DAG intact.
  *
  * `inference` is absent too: it infers the admin panel's property view model
- * from sample data, and only `@rebasepro/cms` uses it. It is CMS-side.
+ * from sample data, and only `@corabase/cms` uses it. It is CMS-side.
  */
 const CORE_PACKAGES = [
     "types",
@@ -79,13 +79,13 @@ const FORBIDDEN_MODULES = [
     "react-dom",
     "react-router",
     "react-router-dom",
-    "@rebasepro/ui",
-    "@rebasepro/app",
-    "@rebasepro/cms",
-    "@rebasepro/cms-types",
-    "@rebasepro/cms-common",
-    "@rebasepro/studio",
-    "@rebasepro/forms"
+    "@corabase/ui",
+    "@corabase/app",
+    "@corabase/cms",
+    "@corabase/cms-types",
+    "@corabase/cms-common",
+    "@corabase/studio",
+    "@corabase/forms"
 ];
 
 /**
@@ -99,8 +99,8 @@ const FORBIDDEN_MODULES = [
  * statement around it looks like — `import type React from "react"`, the exact
  * form that caused the original leak and which a naive /^import React/ scan
  * misses — while a string that merely *contains* import syntax is not. The
- * codemod in `@rebasepro/cli` writes `import { customizeTable } from
- * "@rebasepro/cms"` into the frontend files it generates; that is a string the
+ * codemod in `@corabase/cli` writes `import { customizeTable } from
+ * "@corabase/cms"` into the frontend files it generates; that is a string the
  * CLI emits for a frontend, not a dependency of the CLI, and a regular
  * expression over the text could not tell the two apart.
  *
@@ -175,13 +175,13 @@ function manifestViolations(packageDir) {
         "@types/react",
         "@types/react-dom",
         "@vitejs/plugin-react",
-        "@rebasepro/ui",
-        "@rebasepro/app",
-        "@rebasepro/cms",
-        "@rebasepro/cms-types",
-        "@rebasepro/cms-common",
-        "@rebasepro/studio",
-        "@rebasepro/forms"
+        "@corabase/ui",
+        "@corabase/app",
+        "@corabase/cms",
+        "@corabase/cms-types",
+        "@corabase/cms-common",
+        "@corabase/studio",
+        "@corabase/forms"
     ];
     const out = [];
     for (const field of fields) {
@@ -204,7 +204,7 @@ if (scanDts) {
     });
     if (unbuilt.length > 0) {
         console.error(
-            `\nNo dist: ${unbuilt.map((pkg) => `@rebasepro/${pkg}`).join(", ")}.\n\n` +
+            `\nNo dist: ${unbuilt.map((pkg) => `@corabase/${pkg}`).join(", ")}.\n\n` +
             "This half of the guard reads BUILT declarations — the thirteen shipped .d.ts\n" +
             "files that began with `import React` are the reason it exists — so without a\n" +
             "build it would scan nothing and pass. Run `pnpm run build` first; it runs in\n" +
@@ -237,9 +237,9 @@ for (const pkg of CORE_PACKAGES) {
     manifestFailures += badDeps.length;
 
     if (badFiles.length === 0 && badDeps.length === 0) {
-        console.log(`  ok   @rebasepro/${pkg}`);
+        console.log(`  ok   @corabase/${pkg}`);
     } else {
-        console.log(`  FAIL @rebasepro/${pkg}`);
+        console.log(`  FAIL @corabase/${pkg}`);
         report.push({ pkg, badFiles, badDeps });
     }
 }
@@ -247,7 +247,7 @@ for (const pkg of CORE_PACKAGES) {
 /**
  * The CMS view model left the kernel symbol by symbol (`cms-only-symbols.json`,
  * written as each move lands). A module ban cannot see a name drifting back —
- * someone re-adding `resolveProperty` to `@rebasepro/common` names no UI module —
+ * someone re-adding `resolveProperty` to `@corabase/common` names no UI module —
  * so the source half also refuses any of those names declared or exported from
  * the kernel's sources, and says where the symbol lives now.
  */
@@ -289,7 +289,7 @@ if (movedHits.length > 0) {
     console.error(movedHits.join("\n"));
     console.error(
         "\nThese moved to the admin packages because no backend code uses them; the kernel\n" +
-        "(@rebasepro/types, @rebasepro/common) must not carry CMS concepts. Import the symbol\n" +
+        "(@corabase/types, @corabase/common) must not carry CMS concepts. Import the symbol\n" +
         "from its home instead. The list is tooling/scripts/headless-guard/cms-only-symbols.json."
     );
     process.exit(1);
@@ -298,7 +298,7 @@ if (movedHits.length > 0) {
 if (report.length > 0) {
     console.error("\nType-level headless violations:\n");
     for (const { pkg, badFiles, badDeps } of report) {
-        console.error(`@rebasepro/${pkg}`);
+        console.error(`@corabase/${pkg}`);
         for (const { dep, field } of badDeps) {
             console.error(`  package.json ${field}: ${dep}`);
         }
@@ -313,7 +313,7 @@ if (report.length > 0) {
         `${fileFailures} file reference(s) and ${manifestFailures} manifest entry(ies) in ` +
             `${report.length} package(s).\n\n` +
             "A core package must not name React or an admin package, even in a type position.\n" +
-            "React-flavoured types belong in @rebasepro/cms-types.\n" +
+            "React-flavoured types belong in @corabase/cms-types.\n" +
             "See MODULAR-ARCHITECTURE.md."
     );
     process.exit(1);

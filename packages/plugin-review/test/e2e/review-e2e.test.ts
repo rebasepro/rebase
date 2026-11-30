@@ -18,7 +18,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "../../../server-postgres/test/e2e/pg-setup.js";
 import { createPostgresAdapter } from "../../../server-postgres/src/PostgresAdapter.js";

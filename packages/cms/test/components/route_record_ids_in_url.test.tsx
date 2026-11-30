@@ -16,7 +16,7 @@ import { act } from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
-import type { AdminCollection, CollectionRegistryController } from "@rebasepro/cms-types";
+import type { AdminCollection, CollectionRegistryController } from "@corabase/cms-types";
 
 type BlockerArgs = {
     currentLocation: { pathname: string, hash: string },
@@ -50,7 +50,7 @@ type RecordViewProps = {
     onValuesModified?: (modified: boolean) => void
 };
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useUserConfigurationPersistence: () => undefined,
         useCustomizationController: () => ({ collectionViews: [] }),
@@ -65,7 +65,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/components/lazy_record_views", () => ({

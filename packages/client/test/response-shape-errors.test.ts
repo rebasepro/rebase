@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { RebaseApiError, RebaseClientError } from "@rebasepro/types";
+import { RebaseApiError, RebaseClientError } from "@corabase/types";
 import { createRebaseClient } from "../src/index";
 import { createTableClient } from "../src/table";
 import { createTransport } from "../src/transport";

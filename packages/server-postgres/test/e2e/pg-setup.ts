@@ -114,9 +114,9 @@ export async function startPgContainer(
     options: { image?: string; args?: string[] } = {}
 ): Promise<PgContainer> {
     const image = options.image ?? DEFAULT_PG_IMAGE;
-    // `REBASE_E2E_CONTAINER_PREFIX` lets several runs on one machine tell their
+    // `CORABASE_E2E_CONTAINER_PREFIX` lets several runs on one machine tell their
     // containers apart, so one run's cleanup never reaches another's.
-    const prefix = process.env.REBASE_E2E_CONTAINER_PREFIX || "rebase-db-e2e-";
+    const prefix = process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-db-e2e-";
     const containerName = `${prefix}${crypto.randomUUID().slice(0, 8)}`;
 
     console.log(`[pg-setup] Starting PostgreSQL container: ${containerName}`);

@@ -27,8 +27,8 @@ import {
     setQueueRuntime,
     type QueueRuntime,
     type ResourceDeclaration
-} from "@rebasepro/types";
-import type { QueueEnqueueOptions } from "@rebasepro/types";
+} from "@corabase/types";
+import type { QueueEnqueueOptions } from "@corabase/types";
 import type { JobHandler, JobQueueClient } from "../jobs/types.js";
 
 /** The job task name a queue's jobs are recorded under. */

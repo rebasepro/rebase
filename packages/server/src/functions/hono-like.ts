@@ -7,7 +7,7 @@
  * `.fetch()` and `.routes`.
  *
  * Node-free: `defineFunction` uses it, and it is exported from the portable
- * `@rebasepro/server/functions` entry point.
+ * `@corabase/server/functions` entry point.
  */
 export function isHonoLike(obj: unknown): boolean {
     if (!obj || typeof obj !== "object") return false;

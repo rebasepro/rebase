@@ -1,5 +1,5 @@
 ---
-sourceHash: 04019ffff6fdc2c0
+sourceHash: e6d4a32c94194679
 title: Solo backend (headless)
 sidebar_label: Solo backend
 description: Ejecuta Corabase como un Backend-as-a-Service headless sobre tu propio PostgreSQL — una API REST, autenticación, almacenamiento y tiempo real, sin panel de administración ni backend/schema.
@@ -17,7 +17,7 @@ una funcionalidad.
 ## Genera la estructura
 
 ```bash
-pnpm dlx @rebasepro/cli init my-api --headless --yes
+pnpm dlx @corabase/cli init my-api --headless --yes
 cd my-api
 ```
 
@@ -38,11 +38,11 @@ está debajo.
 su URL durante la creación de la estructura:
 
 ```bash
-pnpm dlx @rebasepro/cli init my-api --headless --database-url "postgres://user:pass@host:5432/db" --yes
+pnpm dlx @corabase/cli init my-api --headless --database-url "postgres://user:pass@host:5432/db" --yes
 ```
 
 O configura `DATABASE_URL` en `.env` después; es lo mismo. Sin
-`DATABASE_URL`, `rebase dev` inicia un PostgreSQL administrado (PGlite) en el directorio
+`DATABASE_URL`, `corabase dev` inicia un PostgreSQL administrado (PGlite) en el directorio
 del proyecto, lo cual es útil para probar la API, pero no es el propósito de esta
 variante.
 
@@ -53,7 +53,7 @@ pnpm install
 pnpm run dev
 ```
 
-**Lee la URL en la salida.** `rebase dev` deriva un puerto libre a partir de la
+**Lee la URL en la salida.** `corabase dev` deriva un puerto libre a partir de la
 ruta del proyecto en lugar de usar uno fijo, por lo que varía entre proyectos y
 entre máquinas.
 
@@ -93,7 +93,7 @@ lo reporta antes, y está desactivada por defecto.
 
 :::note
 `baas: { unprotectedTables: "serve" }` las sirve de todos modos. Es una
-opción de `initializeRebaseBackend`, por lo que solo está disponible tras ejecutar `rebase eject` —
+opción de `initializeRebaseBackend`, por lo que solo está disponible tras ejecutar `corabase eject` —
 el runtime administrado no la lee desde ningún archivo ni desde el entorno. Solo tiene sentido cuando ya se confía en todos los emisores de solicitudes.
 :::
 
@@ -103,14 +103,14 @@ Si prefieres tener las tablas definidas en TypeScript (para tipos,
 hooks o revisión de código), inspecciónalas:
 
 ```bash
-pnpm dlx @rebasepro/cli init my-api --headless --database-url "postgres://…" --introspect --install
+pnpm dlx @corabase/cli init my-api --headless --database-url "postgres://…" --introspect --install
 ```
 
 `--introspect` implica `--template blank` y requiere `--install`, ya que se ejecuta
 contra la CLI instalada. En un proyecto existente, el equivalente es:
 
 ```bash
-pnpm rebase schema introspect
+pnpm corabase schema introspect
 ```
 
 Los archivos se generan en `backend/schema/`: un `defineTable` por tabla, con sus columnas,
@@ -119,7 +119,7 @@ de ese momento, el proyecto tiene tablas en código y la introspección durante 
 ser lo que define la API.
 
 La estructura headless
-instala Atlas en `backend/`, por lo que `rebase db push`, `rebase db generate`
+instala Atlas en `backend/`, por lo que `corabase db push`, `corabase db generate`
 y `pnpm run db:migrate` funcionan en esas tablas como en cualquier otro proyecto.
 
 ## Úsalo
@@ -127,18 +127,18 @@ y `pnpm run db:migrate` funcionan en esas tablas como en cualquier otro proyecto
 A través de HTTP:
 
 ```bash
-curl "$REBASE_URL/api/data/posts?limit=10"
+curl "$CORABASE_URL/api/data/posts?limit=10"
 ```
 
 O con el cliente con seguridad de tipos (type-safe), que ya es una dependencia
 de la estructura headless:
 
 ```typescript title="scripts/example.ts"
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
-// The URL `rebase dev` printed, or your deployment's. `pnpm example` reads it
+// The URL `corabase dev` printed, or your deployment's. `pnpm example` reads it
 // from `.rebase-dev-url` when the variable is unset.
-const rebase = createRebaseClient({ baseUrl: process.env.REBASE_URL! });
+const rebase = createRebaseClient({ baseUrl: process.env.CORABASE_URL! });
 
 const { data: posts } = await rebase.data.table("posts").find({
     where: { published: ["==", true] },
@@ -150,7 +150,7 @@ const { data: posts } = await rebase.data.table("posts").find({
 - [SDK tipado](/docs/sdk/) — consultas, autenticación, tiempo real, almacenamiento
 - `/api/docs` — el documento OpenAPI, servido por el backend en ejecución una vez que
   sirve una tabla, a un usuario autenticado (las tablas que tiene permiso para ver). Configura
-  `REBASE_ENABLE_SWAGGER=true` para publicarlo a todo el mundo, con la interfaz de Swagger UI
+  `CORABASE_ENABLE_SWAGGER=true` para publicarlo a todo el mundo, con la interfaz de Swagger UI
   en `/api/swagger` fuera de producción. Un proyecto sin tablas no sirve
   ninguno de los dos: el documento se genera a partir de las tablas
 
@@ -175,30 +175,30 @@ no hay nada roto: simplemente aún no hay nada que servir.
 Tres cosas pueden resolverlo, en el orden en que conviene verificarlas:
 
 1. **La base de datos no tiene tablas.** Créalas —mediante una migración, SQL puro o un
-   archivo `defineTable` junto con `rebase db push`— y reinicia.
+   archivo `defineTable` junto con `corabase db push`— y reinicia.
 2. **Las tablas no tienen habilitada la seguridad a nivel de fila (RLS)**, por lo que el arranque las omitió.
    El registro de arranque indica cada una de ellas junto con el SQL necesario. Habilítala y añade una política,
    como se explicó anteriormente. La
    respuesta también lo indica: su mensaje menciona las tablas y proporciona el
    `ALTER TABLE … ENABLE ROW LEVEL SECURITY` correspondiente, y
    `details.unprotectedTables` las lista.
-3. **`DATABASE_URL` apunta a un lugar diferente** del que crees. `rebase status`
+3. **`DATABASE_URL` apunta a un lugar diferente** del que crees. `corabase status`
    muestra los tres archivos que determinan a qué se conecta el backend.
 
 ## Añadir un panel de administración más adelante
 
 Nada en esta configuración te impide hacerlo. Un solo comando añade el directorio `frontend/` que
-`rebase init` sin `--headless` habría generado, con su espacio de trabajo y
-su aplicación en `rebase.json`:
+`corabase init` sin `--headless` habría generado, con su espacio de trabajo y
+su aplicación en `corabase.json`:
 
 ```bash
-pnpm rebase apps add admin               # at /, or at /admin when another app is at /
-pnpm rebase apps add admin --path /admin
+pnpm corabase apps add admin               # at /, or at /admin when another app is at /
+pnpm corabase apps add admin --path /admin
 pnpm install
 pnpm run dev
 ```
 
-Escribe lo que `rebase init` sin `--headless` habría generado, a partir de las mismas
+Escribe lo que `corabase init` sin `--headless` habría generado, a partir de las mismas
 plantillas:
 
 - `frontend/`, con `rebaseBackendGuard()` en su configuración de Vite. El panel de administración renderiza
@@ -206,17 +206,17 @@ plantillas:
   tabla; la personalización de `users` solo se incluye cuando
   `backend/schema/users.ts` declara la tabla de autenticación como lo hace el andamiaje inicial. Las
   personalizaciones propias del panel van en `frontend/src/cms/`.
-- la aplicación `admin` en `rebase.json`, con `cms` en su ruta y un comando de compilación
-  en el gestor de paquetes del proyecto. Si el proyecto no tiene un archivo `rebase.json`, se crea uno.
+- la aplicación `admin` en `corabase.json`, con `cms` en su ruta y un comando de compilación
+  en el gestor de paquetes del proyecto. Si el proyecto no tiene un archivo `corabase.json`, se crea uno.
 - `frontend` en los `workspaces` de `package.json` y en `pnpm-workspace.yaml`.
 - si hay tablas en el código (`backend/schema/index.ts`, creadas manualmente o mediante
-  `rebase schema introspect`), los scripts `db:push`, `db:generate` y
+  `corabase schema introspect`), los scripts `db:push`, `db:generate` y
   `schema:generate` de la plantilla, la compilación del backend que ejecuta
-  `rebase schema generate` primero, y `ts-morph`. Cualquier script que hayas modificado se conservará
+  `corabase schema generate` primero, y `ts-morph`. Cualquier script que hayas modificado se conservará
   y se notificará.
 
-Cada paquete `@rebasepro/*` se fija a la versión que el proyecto ya está utilizando
-(priorizando la de `@rebasepro/server`), no a la de la CLI. Un proyecto que solo fija
+Cada paquete `@corabase/*` se fija a la versión que el proyecto ya está utilizando
+(priorizando la de `@corabase/server`), no a la de la CLI. Un proyecto que solo fija
 especificaciones `link:` o `workspace:` recibe la versión de la CLI y se le notifica.
 
 La operación se rechaza si `frontend/` ya existe, si una aplicación ya se llama `admin` o

@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { wayTags } from "../../../backend/schema/way_tags";
 
 export const wayTagsCms = customizeTable<typeof wayTags>("way_tags", {

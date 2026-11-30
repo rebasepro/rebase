@@ -6,9 +6,9 @@ import { FakeResponse } from "./helpers/fakeResponse";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { col, defineTable } from "@rebasepro/types";
-import type { SecurityRule, TablePatch } from "@rebasepro/types";
-import type { TableDescriptorsState } from "@rebasepro/app";
+import { col, defineTable } from "@corabase/types";
+import type { SecurityRule, TablePatch } from "@corabase/types";
+import type { TableDescriptorsState } from "@corabase/app";
 import { servedTables } from "./helpers/servedTables";
 import { readyTables } from "./helpers/tableDescriptors";
 
@@ -27,8 +27,8 @@ function rulesSent(patches: TablePatch[]): SecurityRule[] {
  * SQL — while the identical edit made in the collection editor two tabs away
  * showed all three, because it went through `useLiveSchemaEditing`.
  *
- * Studio cannot import that hook (`@rebasepro/cms` is a *peer* of
- * `@rebasepro/studio`, which has to run without it), so it reaches it over the
+ * Studio cannot import that hook (`@corabase/cms` is a *peer* of
+ * `@corabase/studio`, which has to run without it), so it reaches it over the
  * Studio bridge. These assert the routing: with an editor mounted the save goes
  * to the bridge, and with none it falls back to the direct write that is the
  * only thing the hosted console has.
@@ -40,7 +40,7 @@ let editorAvailable = true;
 /**
  * Whether the host can write to the project's collection source.
  *
- * `true` for a `rebase dev` server sitting next to its own `collectionsDir`,
+ * `true` for a `corabase dev` server sitting next to its own `collectionsDir`,
  * `false` for the hosted console, whose container is rebuilt from the
  * customer's repository on every deploy. The RLS editor's save branches on it,
  * and that branch is what the render-level tests below are about.
@@ -104,7 +104,7 @@ const translation = {
     i18n: { language: "en" }
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useNavigationGroupLabel: () => (group: string) => group,
     useStudioSchemaEditing: () => ({ available: editorAvailable, applyTablePatches }),
@@ -123,7 +123,7 @@ jest.mock("@rebasepro/app", () => ({
 }));
 
 import { RLSEditor } from "../src/components/RLSEditor/RLSEditor";
-import { getPolicyNamesForRule } from "@rebasepro/utils";
+import { getPolicyNamesForRule } from "@corabase/utils";
 
 beforeEach(() => {
     applyTablePatches.mockReset();

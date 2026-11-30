@@ -35,8 +35,8 @@ section "Unmerged local branches (rebase)"
 git -C "$REPO" branch --no-merged main --format='%(refname:short) %(committerdate:short)' 2>/dev/null | head -30
 
 section "npm"
-echo "@rebasepro/cli latest: $(npm view @rebasepro/cli version 2>/dev/null)"
-echo "@rebasepro/cli next:   $(npm view @rebasepro/cli dist-tags.next 2>/dev/null)"
+echo "@corabase/cli latest: $(npm view @corabase/cli version 2>/dev/null)"
+echo "@corabase/cli next:   $(npm view @corabase/cli dist-tags.next 2>/dev/null)"
 echo "last release tag: $(git -C "$REPO" describe --tags --abbrev=0 main 2>/dev/null)"
 
 section "Disk and debris"

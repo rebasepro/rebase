@@ -1,5 +1,5 @@
 import React from "react";
-import { InfoLabel } from "@rebasepro/ui";
+import { InfoLabel } from "@corabase/ui";
 
 export const Modes = () => (
     <div className="flex flex-col gap-3 p-4 w-[420px]">

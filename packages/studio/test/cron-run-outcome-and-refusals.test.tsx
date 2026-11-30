@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { CronJobListing, CronJobLogEntry, CronJobStatus } from "@rebasepro/types";
+import type { CronJobListing, CronJobLogEntry, CronJobStatus } from "@corabase/types";
 import { translateEn } from "./en-translation";
 
 /**
@@ -26,7 +26,7 @@ const triggerJob = jest.fn<() => Promise<{ log: CronJobLogEntry; job: CronJobSta
 const getJobLogs = jest.fn<(id: string) => Promise<{ logs: CronJobLogEntry[] }>>();
 const openSnackbar = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: translateEn, i18n: { language: "en" } }),
     useRebaseClient: () => ({ cron: { listJobs, triggerJob, getJobLogs, toggleJob: jest.fn() } }),
     useSnackbarController: () => ({ open: openSnackbar })

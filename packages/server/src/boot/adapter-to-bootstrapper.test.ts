@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import type { DatabaseAdapter, InitializedDriver } from "@rebasepro/types";
+import type { DatabaseAdapter, InitializedDriver } from "@corabase/types";
 
 import { adapterToBootstrapper } from "./driver";
 import { plainTable, servedTablesFor } from "../../test/helpers/tables";

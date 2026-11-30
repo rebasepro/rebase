@@ -20,17 +20,17 @@
     "jsx": "react-jsx",
     "types": ["vite/client"],
     "paths": {
-      "@rebasepro/app": ["../../../packages/app/src"],
-      "@rebasepro/app/vitePlugin": ["../../../packages/app/src/vitePlugin"],
-      "@rebasepro/client": ["../../../packages/client/src"],
-      "@rebasepro/cms": ["../../../packages/cms/src"],
-      "@rebasepro/cms-types": ["../../../packages/cms-types/src"],
-      "@rebasepro/common": ["../../../packages/common/src"],
-      "@rebasepro/common/migrate": ["../../../packages/common/src/migrate"],
-      "@rebasepro/firebase": ["../../../packages/firebase/src"],
-      "@rebasepro/types": ["../../../packages/types/src"],
-      "@rebasepro/ui": ["../../../packages/ui/src"],
-      "@rebasepro/server/schema": ["../../../packages/server/src/schema/index.ts"]
+      "@corabase/app": ["../../../packages/app/src"],
+      "@corabase/app/vitePlugin": ["../../../packages/app/src/vitePlugin"],
+      "@corabase/client": ["../../../packages/client/src"],
+      "@corabase/cms": ["../../../packages/cms/src"],
+      "@corabase/cms-types": ["../../../packages/cms-types/src"],
+      "@corabase/common": ["../../../packages/common/src"],
+      "@corabase/common/migrate": ["../../../packages/common/src/migrate"],
+      "@corabase/firebase": ["../../../packages/firebase/src"],
+      "@corabase/types": ["../../../packages/types/src"],
+      "@corabase/ui": ["../../../packages/ui/src"],
+      "@corabase/server/schema": ["../../../packages/server/src/schema/index.ts"]
     }
   },
   "include": ["src/**/*", "vite.config.ts"]

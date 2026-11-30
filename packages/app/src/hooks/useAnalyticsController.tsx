@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AnalyticsController } from "@rebasepro/cms-types";
+import { AnalyticsController } from "@corabase/cms-types";
 import { AnalyticsContext } from "../contexts/AnalyticsContext";
 
 /**

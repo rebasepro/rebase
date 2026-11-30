@@ -13,7 +13,7 @@
  * keeps `app_metadata.provider`. `metadata` is a column every auth users table
  * already has, so the record needs no schema change, works on an existing
  * database, and works where the runtime may not change the schema
- * (`REBASE_PROVISION=false`). An account is not self-service on it: the
+ * (`CORABASE_PROVISION=false`). An account is not self-service on it: the
  * profile route writes only the display name and photo.
  *
  * A role is recorded only when the platform added it. An account that already

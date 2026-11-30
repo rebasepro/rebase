@@ -2,7 +2,7 @@
  * The scheduled backup job carries the mark the Backups panel finds it by.
  *
  * `GET /admin/backups` reports the last scheduled run so a nightly failure is
- * visible where the backups are listed. `@rebasepro/server` recognises the job
+ * visible where the backups are listed. `@corabase/server` recognises the job
  * by `Symbol.for("rebase.backupCron")` on its definition — its id is the cron
  * file's name and its display name is configurable, so nothing else identifies
  * it. This is the other half of that contract (`backup-schedule-status.test.ts`

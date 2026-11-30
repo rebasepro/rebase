@@ -1,6 +1,6 @@
 import { getGeneratedPolicyNames } from "./helpers/legacy-policies";
-import { getPolicyNamesForRules } from "@rebasepro/utils";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { getPolicyNamesForRules } from "@corabase/utils";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 
 /**
  * Which live policies did the codebase produce?

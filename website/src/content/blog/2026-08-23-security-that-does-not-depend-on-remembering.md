@@ -54,7 +54,7 @@ Three consequences follow, and they are the interesting part.
 Here is the part that does not require you to believe anything I have written.
 
 ```sh
-npx @rebasepro/rls-check "postgresql://user:password@host:5432/database"
+npx @corabase/rls-check "postgresql://user:password@host:5432/database"
 ```
 
 It audits row-level security on any Postgres — Supabase, Neon, RDS, Cloud SQL, a container on your laptop. It knows nothing about Corabase, asks nothing of your codebase, and works fine on a database that has never heard of us.

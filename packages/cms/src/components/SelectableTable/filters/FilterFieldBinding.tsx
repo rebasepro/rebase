@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import {
     WhereFilterOp
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     FilterFieldBindingProps,
     enumToObjectEntries,
@@ -11,9 +11,9 @@ import {
     RelationProperty,
     EntityRelation,
     normalizeToEntityRelation
-} from "@rebasepro/cms-types";
-import { resolveFilterOperators } from "@rebasepro/app";
-import { useCollectionScope, useComponentOverride } from "@rebasepro/app";
+} from "@corabase/cms-types";
+import { resolveFilterOperators } from "@corabase/app";
+import { useCollectionScope, useComponentOverride } from "@corabase/app";
 import { StringNumberFilterField } from "./StringNumberFilterField";
 import { BooleanFilterField } from "./BooleanFilterField";
 import { DateTimeFilterField } from "./DateTimeFilterField";

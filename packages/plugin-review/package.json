@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/plugin-review",
+  "name": "@corabase/plugin-review",
   "version": "0.26.0",
   "private": true,
   "description": "Review queue for Corabase: agents propose inserts, updates and deletes; people approve them in the admin panel.",
@@ -50,20 +50,20 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@rebasepro/app": "workspace:*",
-    "@rebasepro/cms-types": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/ui": "workspace:*",
+    "@corabase/app": "workspace:*",
+    "@corabase/cms-types": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/ui": "workspace:*",
     "hono": ">=4.13.16 <5"
   },
   "peerDependencies": {
-    "@rebasepro/server": "workspace:*",
+    "@corabase/server": "workspace:*",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
   "peerDependenciesMeta": {
-    "@rebasepro/server": {
+    "@corabase/server": {
       "optional": true
     }
   },
@@ -76,7 +76,7 @@
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
-    "@rebasepro/server": "workspace:*",
+    "@corabase/server": "workspace:*",
     "@testing-library/react": "^16.3.2",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.1.2",
@@ -123,10 +123,10 @@
     "moduleNameMapper": {
       "\\.(css|less)$": "<rootDir>/test/styleMock.js",
       "^(\\.{1,2}/.*)\\.js$": "$1",
-      "^@rebasepro/server/schema$": "<rootDir>/../server/src/schema/index.ts",
-      "^@rebasepro/server/functions$": "<rootDir>/../server/src/functions/index.ts",
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts",
+      "^@corabase/server/schema$": "<rootDir>/../server/src/schema/index.ts",
+      "^@corabase/server/functions$": "<rootDir>/../server/src/functions/index.ts",
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts",
       "^react$": "<rootDir>/node_modules/react",
       "^react-dom$": "<rootDir>/node_modules/react-dom",
       "^react/jsx-runtime$": "<rootDir>/node_modules/react/jsx-runtime"

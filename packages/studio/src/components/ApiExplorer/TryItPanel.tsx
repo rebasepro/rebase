@@ -1,4 +1,4 @@
-import { toPublicApiUrl, useStudioCapabilities, useTranslation } from "@rebasepro/app";
+import { toPublicApiUrl, useStudioCapabilities, useTranslation } from "@corabase/app";
 import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
     Button,
@@ -12,12 +12,12 @@ import {
     TextField,
     Typography,
     XIcon
-} from "@rebasepro/ui";
-import type { SelectableUser } from "@rebasepro/app";
+} from "@corabase/ui";
+import type { SelectableUser } from "@corabase/app";
 import { AuthSimulationSelector } from "../AuthSimulationSelector";
 import { useRunAsUsers } from "../useRunAsUsers";
 import type { ParsedEndpoint } from "./types";
-import { IMPERSONATE_HEADER, type User } from "@rebasepro/types";
+import { IMPERSONATE_HEADER, type User } from "@corabase/types";
 
 interface TryItPanelProps {
     endpoint: ParsedEndpoint;

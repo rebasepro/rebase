@@ -1,5 +1,5 @@
-import { canCreateEntity, canEditEntity, canDeleteEntity, canReadCollection, checkOperation, CollectionConfig, AuthState, Entity } from "@rebasepro/cms-types";
-import { User, SecurityRule } from "@rebasepro/types";
+import { canCreateEntity, canEditEntity, canDeleteEntity, canReadCollection, checkOperation, CollectionConfig, AuthState, Entity } from "@corabase/cms-types";
+import { User, SecurityRule } from "@corabase/types";
 
 describe("Permissions Evaluator", () => {
 

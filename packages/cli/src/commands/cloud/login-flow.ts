@@ -1,5 +1,5 @@
 /**
- * The steps of `rebase cloud login` that are not a password: signing in
+ * The steps of `corabase cloud login` that are not a password: signing in
  * through a browser, an emailed sign-in code, and the second factor of an
  * account with 2FA on.
  *
@@ -35,7 +35,7 @@
  * 2FA is both false and a dead end.
  *
  * Both steps need a person at a terminal. Without one they refuse with the
- * route that does not: an access token in `REBASE_TOKEN`.
+ * route that does not: an access token in `CORABASE_TOKEN`.
  */
 import os from "os";
 import chalk from "chalk";
@@ -60,14 +60,14 @@ export const CODE_ATTEMPTS = 3;
 /**
  * The remedy for a step that needs a terminal when there is none: a token,
  * which needs neither a password nor a code. Minted in the console because a
- * person who cannot log in to the CLI cannot run `rebase cloud tokens create`.
+ * person who cannot log in to the CLI cannot run `corabase cloud tokens create`.
  */
 export const TOKEN_REMEDY =
     `Create an access token in the console (Settings → Access tokens) and set ${TOKEN_ENV} to it.`;
 
 /** What the password refusal adds, for the accounts that never had a password. */
 export const NO_PASSWORD_HINT =
-    `Signed up with Google or GitHub? Run \`rebase cloud login --code\`, or ${TOKEN_REMEDY.charAt(0).toLowerCase()}${TOKEN_REMEDY.slice(1)}`;
+    `Signed up with Google or GitHub? Run \`corabase cloud login --code\`, or ${TOKEN_REMEDY.charAt(0).toLowerCase()}${TOKEN_REMEDY.slice(1)}`;
 
 function atTerminal(): boolean {
     return !isJsonMode() && process.stdin.isTTY === true;
@@ -178,7 +178,7 @@ export async function signInWithBrowser(auth: CloudAuth, options: { openBrowser:
         if (errorStatus(e) === 404) {
             fail(
                 "This control plane does not offer signing in through a browser.",
-                "Run `rebase cloud login --email <address>` to sign in with your password or an emailed code.",
+                "Run `corabase cloud login --email <address>` to sign in with your password or an emailed code.",
                 "device_login_unavailable"
             );
         }
@@ -239,20 +239,20 @@ export async function signInWithBrowser(auth: CloudAuth, options: { openBrowser:
             case "denied":
                 return fail(
                     "The sign-in was denied in the browser.",
-                    "Nothing was signed in. To sign in, run `rebase cloud login` again.",
+                    "Nothing was signed in. To sign in, run `corabase cloud login` again.",
                     "access_denied"
                 );
             case "expired":
                 return fail(
                     "The sign-in link expired before it was approved.",
-                    "Run `rebase cloud login` again for a new link.",
+                    "Run `corabase cloud login` again for a new link.",
                     "expired_token"
                 );
         }
     }
     fail(
         "The sign-in link expired before it was approved.",
-        "Run `rebase cloud login` again for a new link.",
+        "Run `corabase cloud login` again for a new link.",
         "expired_token"
     );
 }
@@ -322,7 +322,7 @@ export async function signInWithCode(auth: CloudAuth, email: string): Promise<Si
     }
     fail(
         "That code was not accepted.",
-        "Run `rebase cloud login --code` again for a new one.",
+        "Run `corabase cloud login --code` again for a new one.",
         "invalid_code"
     );
 }
@@ -386,14 +386,14 @@ async function answerSecondFactor(auth: CloudAuth, pending: PendingSecondFactor)
             }
             if (code === "INVALID_CHALLENGE" || code === "SESSION_REVOKED" || errorStatus(e) === 401) {
                 // The pending token lasts five minutes from the first factor.
-                fail("The sign-in timed out before the second factor was entered.", "Run `rebase cloud login` again.", "mfa_expired");
+                fail("The sign-in timed out before the second factor was entered.", "Run `corabase cloud login` again.", "mfa_expired");
             }
             throw e;
         }
     }
     fail(
         "The two-factor code was not accepted.",
-        "Run `rebase cloud login` again, or use one of your recovery codes.",
+        "Run `corabase cloud login` again, or use one of your recovery codes.",
         "mfa_failed"
     );
 }

@@ -1,5 +1,5 @@
 ---
-sourceHash: ebc124bb86c45865
+sourceHash: 5b71faa84fd9928a
 slug: fr/docs/upgrading/0-27-to-0-29
 title: Migration de 0.27 vers 0.29
 sidebar_label: 0.27 → 0.29
@@ -105,7 +105,7 @@ l'identifiant de l'enregistrement :
 
 **Ce qu'il faut changer :** `entity.values.status` → `row.status`, `entity.id` → `id`.
 Un enregistrement lié chargé par l'admin est imbriqué : `row.customer.name`. `FormContext`
-est déclaré une seule fois, dans `@rebasepro/cms-types`. La variable de chemin de stockage `{id}`
+est déclaré une seule fois, dans `@corabase/cms-types`. La variable de chemin de stockage `{id}`
 rejoint `{entityId}`, qui continue de fonctionner. Consultez
 [Actions d'entité](/docs/frontend/entity-actions/).
 

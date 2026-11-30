@@ -17,7 +17,7 @@ import { afterAll, afterEach, describe, expect, it } from "@jest/globals";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver } from "@rebasepro/types";
+import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver } from "@corabase/types";
 import { createRebaseBackend, loadBackendSchema, type RebaseBackend } from "../src/index";
 import { _resetRebaseMock } from "../src/singleton";
 import { inertRealtimeProvider } from "./helpers/server-a-g3-realtime";
@@ -39,7 +39,7 @@ function schemaDir(): string {
     const dir = path.join(root, "backend", "schema");
     mkdirSync(dir, { recursive: true });
     const table = (name: string, rls: string) => `
-import { defineTable, col } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/types";
 export const ${name} = defineTable("${name}", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text() },
     rls: ${rls}

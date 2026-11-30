@@ -3,7 +3,7 @@ import os from "os";
 import path from "path";
 
 /**
- * The one-time "a star helps" line `rebase init` closes on.
+ * The one-time "a star helps" line `corabase init` closes on.
  *
  * Shown once per machine, at the moment a project has just been created and
  * worked — never on every run, never from any other command. After the first

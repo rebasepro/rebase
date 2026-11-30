@@ -1,6 +1,6 @@
 /**
- * A platform upgrade that rebuilt the live app on a newer `@rebasepro` than
- * this checkout, said by `rebase cloud status` before the next deploy is
+ * A platform upgrade that rebuilt the live app on a newer `@corabase` than
+ * this checkout, said by `corabase cloud status` before the next deploy is
  * refused for it — and the custom domains `status` lists, with whether HTTPS
  * works on each.
  *
@@ -84,7 +84,7 @@ async function statusJson(): Promise<Record<string, unknown>> {
         return true;
     }) as typeof process.stdout.write);
     try {
-        await statusCommand(["node", "rebase", "cloud", "status"]);
+        await statusCommand(["node", "corabase", "cloud", "status"]);
     } finally {
         write.mockRestore();
     }
@@ -93,7 +93,7 @@ async function statusJson(): Promise<Record<string, unknown>> {
 
 describe("frameworkDrift", () => {
     it("is the live rebuild and the command, when the checkout is older", () => {
-        expect(frameworkDrift("0.34.2", "0.33.2")).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "rebase upgrade --to 0.34.2" });
+        expect(frameworkDrift("0.34.2", "0.33.2")).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "corabase upgrade --to 0.34.2" });
         expect(frameworkDrift("0.34.0", "0.34.0-canary.3")).toMatchObject({ live: "0.34.0" });
     });
 
@@ -105,10 +105,10 @@ describe("frameworkDrift", () => {
     });
 
     it("says what will be refused and how past it", () => {
-        const said = driftSentence({ live: "0.34.2", local: "0.33.2", nextAction: "rebase upgrade --to 0.34.2" });
-        expect(said.message).toContain("@rebasepro 0.34.2");
+        const said = driftSentence({ live: "0.34.2", local: "0.33.2", nextAction: "corabase upgrade --to 0.34.2" });
+        expect(said.message).toContain("@corabase 0.34.2");
         expect(said.message).toContain("0.33.2");
-        expect(said.hint).toContain("`rebase upgrade --to 0.34.2`");
+        expect(said.hint).toContain("`corabase upgrade --to 0.34.2`");
     });
 
     it("reads the field off a project row in either spelling", () => {
@@ -132,14 +132,14 @@ describe("the local version", () => {
         fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ version }));
     }
 
-    it("is @rebasepro/server under backend/, read from a subdirectory as the build reads it", () => {
-        install("backend/node_modules/@rebasepro/server", "0.33.2");
+    it("is @corabase/server under backend/, read from a subdirectory as the build reads it", () => {
+        install("backend/node_modules/@corabase/server", "0.33.2");
         fs.mkdirSync(path.join(root, "backend", "src"), { recursive: true });
         expect(actualFrameworkDrift.localFrameworkVersion(path.join(root, "backend", "src"))).toBe("0.33.2");
     });
 
     it("is a prebuilt bundle's builtAgainst under --bundle-dir", () => {
-        install("node_modules/@rebasepro/server", "0.30.0");
+        install("node_modules/@corabase/server", "0.30.0");
         fs.mkdirSync(path.join(root, "out"));
         fs.writeFileSync(path.join(root, "out", "manifest.json"), JSON.stringify({ runtime: { builtAgainst: "0.31.1" } }));
         expect(deployFrameworkVersion("out", root)).toBe("0.31.1");
@@ -151,14 +151,14 @@ describe("the local version", () => {
     });
 });
 
-describe("rebase cloud status", () => {
+describe("corabase cloud status", () => {
     it("says the platform rebuilt the app past this checkout, and what to run", async () => {
         project.platformRebuiltVersion = "0.34.2";
         vi.mocked(context.readLink).mockReturnValue({ url: "https://cp.example", projectId: PROJECT_ID, slug: "shop" });
 
         const out = await statusJson();
 
-        expect(out.frameworkDrift).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "rebase upgrade --to 0.34.2" });
+        expect(out.frameworkDrift).toEqual({ live: "0.34.2", local: "0.33.2", nextAction: "corabase upgrade --to 0.34.2" });
         expect(out.runtime).toMatchObject({ platformRebuiltVersion: "0.34.2" });
     });
 

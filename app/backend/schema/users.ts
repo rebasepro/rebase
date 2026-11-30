@@ -1,4 +1,4 @@
-import { defineAuthTable, col, json } from "@rebasepro/server/schema";
+import { defineAuthTable, col, json } from "@corabase/server/schema";
 import { maskValues, maskEmail, maskName } from "../lib/masking";
 
 export const users = defineAuthTable("users", {

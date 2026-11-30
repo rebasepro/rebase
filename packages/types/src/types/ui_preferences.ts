@@ -263,7 +263,7 @@ const fieldMap: Check = (value, path, out) => {
 
 /**
  * The checks, built on first use: module-level calls would keep this file in
- * every bundle that imports `@rebasepro/types`, whether it validates a
+ * every bundle that imports `@corabase/types`, whether it validates a
  * preference or not.
  */
 let builtChecks: { field: Readonly<Record<typeof UI_PREFERENCE_FIELD_KEYS[number], Check>>; table: Readonly<Record<typeof UI_PREFERENCE_TABLE_KEYS[number], Check>> } | undefined;

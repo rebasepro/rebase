@@ -1,5 +1,5 @@
 /**
- * `rebase db push` leaves the `rebase.users` auth created exactly as it was.
+ * `corabase db push` leaves the `rebase.users` auth created exactly as it was.
  *
  * Two projects, each against a database where auth has already made its
  * users table (a project that booted once, or adopted from a headless one):
@@ -35,7 +35,7 @@ const pkgRoot = path.resolve(__dirname, "../..");
 const monorepoRoot = path.resolve(pkgRoot, "../..");
 const templateUsers = path.join(monorepoRoot, "packages", "cli", "templates", "template", "backend", "schema", "users.ts");
 
-const POSTS_TS = `import { col, defineTable } from "@rebasepro/server/schema";
+const POSTS_TS = `import { col, defineTable } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {

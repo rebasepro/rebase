@@ -1,5 +1,5 @@
 ---
-sourceHash: e793e044820ff8ab
+sourceHash: 6cf526e42a9edaa6
 title: Búsqueda vectorial
 sidebar_label: Búsqueda vectorial
 description: Búsqueda de vecinos más cercanos sobre una columna col.vector() a través de la API REST — los parámetros de consulta, umbrales, embeddings demasiado largos para una URL y cómo se comportan los filtros en un índice HNSW.
@@ -15,7 +15,7 @@ GET /api/data/products?vector_search=embedding&vector=[0.15,0.22,-0.05]&vector_d
 ## Declarar la columna
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {

@@ -1,4 +1,4 @@
-import { WhereFilterOp } from "@rebasepro/types";
+import { WhereFilterOp } from "@corabase/types";
 
 /**
  * The "filter for null values" checkbox, expressed portably.

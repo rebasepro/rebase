@@ -30,7 +30,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 const executeSql = jest.fn<(sql: string) => Promise<unknown>>();
 let hasAdmin = true;
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useRebaseContext: () => ({ databaseAdmin: hasAdmin ? { executeSql } : undefined })
 }));
 

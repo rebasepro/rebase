@@ -2,7 +2,7 @@ import { TextEncoder, TextDecoder } from "util";
 Object.assign(global, { TextEncoder,
 TextDecoder });
 
-// The provider reads the auth controller, so it imports `@rebasepro/app`, whose
+// The provider reads the auth controller, so it imports `@corabase/app`, whose
 // module graph probes the viewport on load. Same stub as the other suites here.
 if (typeof window !== "undefined") {
     Object.defineProperty(window, "matchMedia", {
@@ -21,9 +21,9 @@ if (typeof window !== "undefined") {
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
-import { AuthControllerContext } from "@rebasepro/app";
-import type { AdminCollection, CollectionConfig } from "@rebasepro/cms-types";
-import type { User } from "@rebasepro/types";
+import { AuthControllerContext } from "@corabase/app";
+import type { AdminCollection, CollectionConfig } from "@corabase/cms-types";
+import type { User } from "@corabase/types";
 import { authControllerFor, formStandIn, installFetch } from "../test/fixtures";
 
 import {
@@ -47,7 +47,7 @@ import { clearAiStatusCache } from "../api";
  * promise.
  */
 
-jest.mock("@rebasepro/cms", () => ({
+jest.mock("@corabase/cms", () => ({
     getFieldId: (property: { type?: string }) => (property?.type === "string" ? "text_field" : "number_field"),
     EditorAIControllerProvider: ({ children }: { children: unknown }) => children
 }));

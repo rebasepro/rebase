@@ -1,7 +1,7 @@
 ---
 title: Redirects and clean URLs
 sidebar_label: Redirects & Clean URLs
-description: "A static app in rebase.json can answer requests with redirects (Vercel-style :param matching, host, negated host and query conditions) and serve x.html at /x with cleanUrls."
+description: "A static app in corabase.json can answer requests with redirects (Vercel-style :param matching, host, negated host and query conditions) and serve x.html at /x with cleanUrls."
 ---
 
 A static app can answer some requests with a redirect instead of a file, and
@@ -49,7 +49,7 @@ redirects are checked in the order they are written, before any file of the
 build, and the first that matches answers. A path one of the app's
 [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) sends to a function is the
 function's, and the backend's paths (`/api`, `/health` and the rest) are never
-redirected. `rebase.json` is refused when a redirect could never match (a
+redirected. `corabase.json` is refused when a redirect could never match (a
 `from` outside the app, or under another app's path), when two redirects match
 the same requests, and when a redirect sends a request to a path its own
 `from` matches again, which would loop forever.
@@ -92,7 +92,7 @@ query kept:
 one placeholder file in it, such as an `index.html`, since git keeps no empty
 directory. No request reaches it. On Corabase Cloud the deploy registers
 `example.com` like any app's hostname, and prints the A record the domain's
-apex needs. Unlike [`rebase cloud domains redirect`](/docs/cli/cloud/), which
+apex needs. Unlike [`corabase cloud domains redirect`](/docs/cli/cloud/), which
 sends a domain to the project's primary domain, a redirect can send it
 anywhere, and a domain an app is served on is never redirected to the primary.
 
@@ -122,7 +122,7 @@ site answers with a 404.
 }
 ```
 
-becomes, on the static app in `rebase.json`:
+becomes, on the static app in `corabase.json`:
 
 ```json
 {
@@ -136,7 +136,7 @@ becomes, on the static app in `rebase.json`:
 }
 ```
 
-| `vercel.json` | `rebase.json` |
+| `vercel.json` | `corabase.json` |
 | --- | --- |
 | `source` | `from` |
 | `destination` | `to` |
@@ -158,15 +158,15 @@ function, which can answer with any redirect it decides on.
 ## Where they apply
 
 Both are served by the runtime, from the built bundle, wherever it runs:
-`rebase start`, a self-hosted server, and on Corabase Cloud every static app
-`rebase cloud deploy` folds into the backend's bundle. Under `rebase dev`, an
+`corabase start`, a self-hosted server, and on Corabase Cloud every static app
+`corabase cloud deploy` folds into the backend's bundle. Under `corabase dev`, an
 app with no build step is served by the dev backend with both. An app with a
 build runs on Vite's dev server, which applies neither; try them against a
-build with `rebase start`. A static app deployed to Corabase Cloud on its own
-(`rebase cloud deploy <app>`) is served by static hosting, which does not apply
+build with `corabase start`. A static app deployed to Corabase Cloud on its own
+(`corabase cloud deploy <app>`) is served by static hosting, which does not apply
 them yet, so that deploy is refused; deploy the backend, which folds the app
 in.
 
 ## Related
 
-- [Apps and Repositories](/docs/architecture/apps-and-repositories/): the `rebase.json` app entries these fields belong to, and the two forms of `path`.
+- [Apps and Repositories](/docs/architecture/apps-and-repositories/): the `corabase.json` app entries these fields belong to, and the two forms of `path`.

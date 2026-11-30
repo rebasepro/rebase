@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { rebaseCollectionsPlugin, rebaseMcpViewPlugin } from "@rebasepro/app/vitePlugin";
+import { rebaseCollectionsPlugin, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
 
 export default defineConfig({
     plugins: [

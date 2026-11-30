@@ -29,7 +29,7 @@
  */
 import { createHash } from "node:crypto";
 
-import type { CompiledTable, SchemaReconcileColumn, SchemaReconcilePlan } from "@rebasepro/types";
+import type { CompiledTable, SchemaReconcileColumn, SchemaReconcilePlan } from "@corabase/types";
 
 import { planSchema } from "./plan/plan-schema";
 import { diffPlanAgainstCatalogue, type ExistingSchema } from "./plan/diff-plan";

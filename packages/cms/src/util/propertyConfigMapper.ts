@@ -1,15 +1,15 @@
 /**
- * Maps a Corabase `Property` (from @rebasepro/types) to a `CollectionPropertyConfig`
- * (from @rebasepro/ui), stripping all entity-specific fields and keeping only
+ * Maps a Corabase `Property` (from @corabase/types) to a `CollectionPropertyConfig`
+ * (from @corabase/ui), stripping all entity-specific fields and keeping only
  * the UI-relevant subset.
  *
  * This is the bridge between the entity-aware and headless layers.
  */
 
-import type { Property, Properties, EnumValues, EnumValueConfig } from "@rebasepro/cms-types";
-import type { CollectionPropertyConfig, CollectionEnumValueConfig } from "@rebasepro/ui";
-import { prettifyIdentifier } from "@rebasepro/utils";
-import { warnDeprecated } from "@rebasepro/common";
+import type { Property, Properties, EnumValues, EnumValueConfig } from "@corabase/cms-types";
+import type { CollectionPropertyConfig, CollectionEnumValueConfig } from "@corabase/ui";
+import { prettifyIdentifier } from "@corabase/utils";
+import { warnDeprecated } from "@corabase/common";
 
 /**
  * Map Corabase property types to headless-supported types.
@@ -32,7 +32,7 @@ const TYPE_MAP: Record<string, CollectionPropertyConfig["type"]> = {
 /**
  * Convert a single Property to a CollectionPropertyConfig.
  *
- * @deprecated It feeds `CollectionView` from `@rebasepro/ui`, which is
+ * @deprecated It feeds `CollectionView` from `@corabase/ui`, which is
  * deprecated: render the collection with `CollectionPanel` instead. Will be
  * removed in a future release.
  */
@@ -106,7 +106,7 @@ function propertyToConfig(property: Property, key?: string): CollectionPropertyC
 /**
  * Convert a Properties record to a CollectionPropertyConfig record.
  *
- * @deprecated It feeds `CollectionView` from `@rebasepro/ui`, which is
+ * @deprecated It feeds `CollectionView` from `@corabase/ui`, which is
  * deprecated: render the collection with `CollectionPanel` instead. Will be
  * removed in a future release.
  */

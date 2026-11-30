@@ -1,5 +1,5 @@
 ---
-sourceHash: 776516fd0baa7e40
+sourceHash: e39c733be20a146f
 title: Tenancy
 sidebar_label: Tenancy
 description: Isolez chaque ligne d'une table à un site, une organisation ou un espace de travail avec une seule déclaration de tenant, appliquée par la sécurité au niveau des lignes (RLS) de Postgres.
@@ -35,7 +35,7 @@ Lorsque chaque utilisateur appartient à un seul et unique tenant, placez-le sur
 jeton de session et indiquez le nom du claim :
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -63,7 +63,7 @@ un consultant dans trois organisations), conservez les appartenances dans une ta
 
 ```ts
 // backend/schema/site-members.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 // One row per person per site they work on.
 export const siteMembers = defineTable("site_members", {
@@ -80,7 +80,7 @@ export const siteMembers = defineTable("site_members", {
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {

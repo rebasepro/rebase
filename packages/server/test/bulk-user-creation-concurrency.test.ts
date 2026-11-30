@@ -14,8 +14,8 @@
  * once, which does not flake on a loaded machine.
  */
 import { describe, it, expect } from "@jest/globals";
-import type { UserCreationPrepareResult, UserCreationWriteContract } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { UserCreationPrepareResult, UserCreationWriteContract } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { prepareUserCreations, type UserCreatingAdapter } from "../src/api/rest/auth-table-writes";
 import { servedTableFrom } from "./helpers/tables";
 import { testAuthAdapter } from "./helpers/server-a-g3-auth-adapter";

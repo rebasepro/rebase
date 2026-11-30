@@ -1,5 +1,5 @@
 /**
- * E2E: `rebase db push` leaves alone the DEFAULT of a column declared
+ * E2E: `corabase db push` leaves alone the DEFAULT of a column declared
  * `databaseDefault: true`.
  *
  * The flag says the database fills the column and somebody else wrote its
@@ -11,7 +11,7 @@
  * A column without the flag is the control: its hand-written DEFAULT is not
  * declared anywhere, and the push still removes it.
  *
- * Requires Docker, or `REBASE_E2E_PG_URL` naming a Postgres server this suite
+ * Requires Docker, or `CORABASE_E2E_PG_URL` naming a Postgres server this suite
  * may create (and drop) a database on.
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -29,7 +29,7 @@ const __dirname = path.dirname(__filename);
 const pkgRoot = path.resolve(__dirname, "../..");
 const monorepoRoot = path.resolve(pkgRoot, "../..");
 
-const ITEMS = `import { col, defineTable } from "@rebasepro/types";
+const ITEMS = `import { col, defineTable } from "@corabase/types";
 
 export const items = defineTable("items", {
     columns: {
@@ -48,8 +48,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema module imports `@rebasepro/types` from outside the workspace;
-    // the typecheck config maps every `@rebasepro/*` onto source.
+    // The schema module imports `@corabase/types` from outside the workspace;
+    // the typecheck config maps every `@corabase/*` onto source.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }
@@ -63,7 +63,7 @@ describe("db push and databaseDefault: true", () => {
     let schemaDir: string;
 
     beforeAll(async () => {
-        const server = process.env.REBASE_E2E_PG_URL;
+        const server = process.env.CORABASE_E2E_PG_URL;
         if (server) {
             const database = `rebase_push_dbdefault_${crypto.randomUUID().slice(0, 8)}`;
             const admin = new pg.Client({ connectionString: server });

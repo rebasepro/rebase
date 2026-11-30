@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { RebaseApiError, type TableDescriptor } from "@rebasepro/types";
+import { RebaseApiError, type TableDescriptor } from "@corabase/types";
 import { createTransport } from "./transport";
 import { createSchema, isSchemaUnavailable, SCHEMA_UNAVAILABLE } from "./schema";
 import { createRebaseClient } from "./index";

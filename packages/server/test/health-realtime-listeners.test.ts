@@ -1,5 +1,5 @@
 import { createHealthCheck, REALTIME_LISTENER_GRACE_MS } from "../src/init/health";
-import type { RealtimeListenerHealth, RealtimeProvider } from "@rebasepro/types";
+import type { RealtimeListenerHealth, RealtimeProvider } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
 /**

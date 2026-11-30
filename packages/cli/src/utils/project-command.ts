@@ -4,12 +4,12 @@
  *
  * The output contract is the cloud family's (`commands/cloud/context.ts`),
  * reused rather than copied: one JSON value on stdout when `--json` is given,
- * `REBASE_JSON=1` is set or stdout is not a terminal; everything else on
+ * `CORABASE_JSON=1` is set or stdout is not a terminal; everything else on
  * stderr; a refusal is `{ "error": { message, code, hint } }` and exit 1; a
  * destructive action refuses rather than prompts when nobody can answer.
  *
  * Help is the one difference: a project command's `--help` is the page a
- * person reads even when piped (`rebase data --help | less`), and JSON only
+ * person reads even when piped (`corabase data --help | less`), and JSON only
  * when `--json` asks for it.
  */
 import {

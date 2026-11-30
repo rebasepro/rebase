@@ -1,5 +1,5 @@
-import { policy } from "@rebasepro/server/schema";
-import type { SecurityRule } from "@rebasepro/server/schema";
+import { policy } from "@corabase/server/schema";
+import type { SecurityRule } from "@corabase/server/schema";
 
 /** Shared rule helpers, outside any table file: the codemod leaves them in place. */
 export const memberOfTeam = policy.existsIn({ collection: "team_members", where: policy.authUid() });

@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
-import { isIlikeSearchable } from "@rebasepro/common";
-import type { DatabaseHealthSample, SQLAdmin, TableDescriptor } from "@rebasepro/types";
+import { isIlikeSearchable } from "@corabase/common";
+import type { DatabaseHealthSample, SQLAdmin, TableDescriptor } from "@corabase/types";
 import { ApiError, errorHandler, extractDbError } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { ddlRefusal, PROTECTED_SCHEMAS, quoteIdent } from "./db-sql-guards";
@@ -47,7 +47,7 @@ export interface AdvisorFinding {
 export type QueryStatsStatus = "ok" | "not_installed" | "not_preloaded" | "unavailable";
 
 /**
- * The part of `@rebasepro/rls-check` the security advisors use.
+ * The part of `@corabase/rls-check` the security advisors use.
  *
  * Declared here and loaded on first use rather than imported: the checker is
  * bundled into its own chunk, so a server that never opens the advisors never
@@ -81,11 +81,11 @@ export interface DbInsightsRoutesOptions {
     sources?: () => readonly DbSqlSource[];
     /** The tables the server serves, for the unindexed-search advisor. */
     getServedTables: () => readonly TableDescriptor[];
-    /** Loads the RLS checker. Defaults to `import("@rebasepro/rls-check")`. */
+    /** Loads the RLS checker. Defaults to `import("@corabase/rls-check")`. */
     loadRlsCheck?: () => Promise<RlsCheckModule>;
 }
 
-/** Above this many rows an unindexed search reads enough to matter — `rebase doctor`'s threshold. */
+/** Above this many rows an unindexed search reads enough to matter — `corabase doctor`'s threshold. */
 export const UNINDEXED_SEARCH_ROWS = 10_000;
 /** A table this large that is read mostly by sequential scans is worth a look. */
 const SEQ_SCAN_MIN_ROWS = 10_000;
@@ -368,7 +368,7 @@ async function tableStatistics(admin: SQLAdmin): Promise<AdvisorFinding[]> {
 
 /**
  * Served tables a search reads in full: no `search` block, a text column the
- * default `ILIKE '%term%'` search reads, and more rows than `rebase doctor`
+ * default `ILIKE '%term%'` search reads, and more rows than `corabase doctor`
  * warns at. The same rule as its `ilikeSearchedTables`, over the tables this
  * server serves.
  */
@@ -457,7 +457,7 @@ export function createDbInsightsRoutes({
     admin: defaultAdmin,
     sources,
     getServedTables,
-    loadRlsCheck = () => import("@rebasepro/rls-check")
+    loadRlsCheck = () => import("@corabase/rls-check")
 }: DbInsightsRoutesOptions): Hono<HonoEnv> {
     const router = new Hono<HonoEnv>();
     router.onError(errorHandler);

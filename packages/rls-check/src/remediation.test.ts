@@ -9,7 +9,7 @@
  *   - effect: applying the SQL to the snapshot clears the finding it came with —
  *     a fix that leaves its finding standing teaches the agent to ignore the tool;
  *   - types: every `rls` snippet compiles against the real
- *     `SecurityRule` in `@rebasepro/types`.
+ *     `SecurityRule` in `@corabase/types`.
  *
  * The SQL is also run against a real Postgres, by `test/e2e/agent-remediation.e2e.test.ts`.
  */
@@ -528,14 +528,14 @@ describe("applying the SQL clears the finding", () => {
 // Types: the snippets compile against the real SecurityRule
 // ---------------------------------------------------------------------------
 
-/** `@rebasepro/types`' SecurityRule, by path: this package may not depend on it. */
+/** `@corabase/types`' SecurityRule, by path: this package may not depend on it. */
 const SECURITY_RULES_MODULE = fileURLToPath(new URL("../../types/src/types/security_rules", import.meta.url));
 
 describe("rls snippets", () => {
     const dir = mkdtempSync(join(tmpdir(), "rls-check-rules-"));
     afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-    it("type-check as readonly SecurityRule[] from @rebasepro/types", () => {
+    it("type-check as readonly SecurityRule[] from @corabase/types", () => {
         const ruleTypeModule = SECURITY_RULES_MODULE;
         const snippets = CASES
             .map((c) => remediationFor(c.snap, findingsOf(c)[0]).rebase.rls)

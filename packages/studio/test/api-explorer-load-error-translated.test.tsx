@@ -15,7 +15,7 @@ import { render, screen } from "@testing-library/react";
  * pastes into a bug report.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const { es } = jest.requireActual<{ es: Record<string, string> }>("../../app/src/locales/es");
     const apiConfig = { apiUrl: "http://api.test" };
     const authController = { getAuthToken: async () => "token" };

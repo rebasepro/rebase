@@ -1,2 +1,2 @@
-export type { FormexController, FormexResetProps } from "@rebasepro/forms";
+export type { FormexController, FormexResetProps } from "@corabase/forms";
 

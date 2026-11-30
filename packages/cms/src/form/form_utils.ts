@@ -1,9 +1,9 @@
 
-import type { PropertyConfig, AdminCollection } from "@rebasepro/cms-types";
-import type { EntityStatus } from "@rebasepro/types";
-import type { AuthController, CollectionRegistryController, CollectionConfig, Entity, EntityValues } from "@rebasepro/cms-types";
+import type { PropertyConfig, AdminCollection } from "@corabase/cms-types";
+import type { EntityStatus } from "@corabase/types";
+import type { AuthController, CollectionRegistryController, CollectionConfig, Entity, EntityValues } from "@corabase/cms-types";
 import { deepEqual as equal } from "fast-equals";
-import { getIn, setIn } from "@rebasepro/forms";
+import { getIn, setIn } from "@corabase/forms";
 import {
     buildConditionContext,
     evaluateCondition,
@@ -13,8 +13,8 @@ import {
     findRelation,
     resolveCollectionRelations,
     EntityRelation
-} from "@rebasepro/cms-types";
-import { isPlainObject } from "@rebasepro/utils";
+} from "@corabase/cms-types";
+import { isPlainObject } from "@corabase/utils";
 import { z } from "zod";
 
 // extract touched values for nested touched trees and map to current values

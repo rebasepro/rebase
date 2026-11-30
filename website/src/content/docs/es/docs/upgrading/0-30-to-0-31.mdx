@@ -1,5 +1,5 @@
 ---
-sourceHash: 2f1691908366f3a7
+sourceHash: 9846d07baa0b03da
 slug: es/docs/upgrading/0-30-to-0-31
 title: Actualización de 0.30 a 0.31
 sidebar_label: 0.30 → 0.31
@@ -14,22 +14,22 @@ description: "Los cambios disruptivos que 0.31 introduce para una aplicación en
 
 ### Lista de verificación por proyecto
 
-1. **Actualiza primero cada paquete `@rebasepro`**, en cada paquete del workspace, para que los tipos que lee el codemod sean los de 0.31: `pnpm -r up "@rebasepro/*@0.31.0"`, luego `pnpm install`. Un proyecto en una versión anterior a 0.30 debe aplicar primero los cambios de código de las guías intermedias ([Actualización](/docs/upgrading/)), y cumplir con los requisitos mínimos de toolchain de 0.31 — Node 22.22, TypeScript 6, React 19.2.7, React Router 8, Vite 8 ([la lista](/docs/upgrading/0-30-to-0-31-by-hand/#a-project-on-a-release-before-030)): el codemod carga un `config/` de 0.20–0.29 y su comprobación SQL pasa, pero esa comprobación compara el compilador de 0.31 consigo mismo — solo el paso 7, contra tu base de datos, demuestra que el DDL generado coincide con el de tu base de datos.
-2. **Haz commit y luego ejecuta el codemod en modo de prueba (dry run):** `rebase migrate collections-to-tables --dry-run`. Imprime los archivos que escribiría, lo que rechaza (con archivo y línea), las notas y los pasos manuales, sin escribir nada. Corrige primero en `config/` lo que rechace.
-3. **Ejecútalo de verdad:** `rebase migrate collections-to-tables`. Escribe `backend/schema/`, `frontend/src/cms/` (con `ui-config.json`), los módulos de `backend/` y los archivos del proyecto, añade `rebaseBackendGuard()` al `vite.config.ts` del scaffold, reescribe tus llamadas al SDK, mueve las importaciones de identificadores que 0.31 trasladó a otro paquete ([sección 135](#135-rebaseprotypes-y-rebaseprocommon-eliminan-el-modelo-de-colecciones-de-su-raíz)), y comprueba que el SQL generado sea idéntico byte por byte — o restaura todos los archivos. Consulta la [sección 108](#108-las-tablas-en-backendschema-reemplazan-a-configcollections--ejecuta-el-codemod-primero).
+1. **Actualiza primero cada paquete `@corabase`**, en cada paquete del workspace, para que los tipos que lee el codemod sean los de 0.31: `pnpm -r up "@corabase/*@0.31.0"`, luego `pnpm install`. Un proyecto en una versión anterior a 0.30 debe aplicar primero los cambios de código de las guías intermedias ([Actualización](/docs/upgrading/)), y cumplir con los requisitos mínimos de toolchain de 0.31 — Node 22.22, TypeScript 6, React 19.2.7, React Router 8, Vite 8 ([la lista](/docs/upgrading/0-30-to-0-31-by-hand/#a-project-on-a-release-before-030)): el codemod carga un `config/` de 0.20–0.29 y su comprobación SQL pasa, pero esa comprobación compara el compilador de 0.31 consigo mismo — solo el paso 7, contra tu base de datos, demuestra que el DDL generado coincide con el de tu base de datos.
+2. **Haz commit y luego ejecuta el codemod en modo de prueba (dry run):** `corabase migrate collections-to-tables --dry-run`. Imprime los archivos que escribiría, lo que rechaza (con archivo y línea), las notas y los pasos manuales, sin escribir nada. Corrige primero en `config/` lo que rechace.
+3. **Ejecútalo de verdad:** `corabase migrate collections-to-tables`. Escribe `backend/schema/`, `frontend/src/cms/` (con `ui-config.json`), los módulos de `backend/` y los archivos del proyecto, añade `rebaseBackendGuard()` al `vite.config.ts` del scaffold, reescribe tus llamadas al SDK, mueve las importaciones de identificadores que 0.31 trasladó a otro paquete ([sección 135](#135-corabasetypes-y-corabasecommon-eliminan-el-modelo-de-colecciones-de-su-raíz)), y comprueba que el SQL generado sea idéntico byte por byte — o restaura todos los archivos. Consulta la [sección 108](#108-las-tablas-en-backendschema-reemplazan-a-configcollections--ejecuta-el-codemod-primero).
 4. **Lee la última sección de su salida, "Review before deploying: these rules change meaning"**, y decide sobre cada regla que enumera ([más abajo](#revisar-antes-de-desplegar-estas-reglas-cambian-de-significado)).
-5. **Realiza los pasos manuales que imprime**, en orden. Cada uno indica su archivo, y la mayoría incluye el fragmento de código a escribir: el montaje de `<RebaseCMS>` con `tableCustomizations` y `uiConfig` cuando tu `App.tsx` no es el del scaffold (o el panel está montado en otro módulo, el cual el paso especifica), `rebaseBackendGuard()` cuando tu `vite.config.ts` no lo es y en cada otra aplicación estática de `rebase.json` ([sección 130](#130-rebase-build-rechaza-un-frontend-sin-rebasebackendguard)), hooks globales, una importación de un identificador que 0.31 eliminó ([sección 135](#135-rebaseprotypes-y-rebaseprocommon-eliminan-el-modelo-de-colecciones-de-su-raíz)), y `rebase skills install` cuando el proyecto contiene habilidades de agente ([sección 128](#128-la-habilidad-de-agente-rebase-collections-pasa-a-ser-rebase-tables)). Ejecuta `pnpm install` cuando la salida liste "Dependencies added". Luego lee dos listas en la sección del SDK de la salida:
+5. **Realiza los pasos manuales que imprime**, en orden. Cada uno indica su archivo, y la mayoría incluye el fragmento de código a escribir: el montaje de `<RebaseCMS>` con `tableCustomizations` y `uiConfig` cuando tu `App.tsx` no es el del scaffold (o el panel está montado en otro módulo, el cual el paso especifica), `rebaseBackendGuard()` cuando tu `vite.config.ts` no lo es y en cada otra aplicación estática de `corabase.json` ([sección 130](#130-corabase-build-rechaza-un-frontend-sin-rebasebackendguard)), hooks globales, una importación de un identificador que 0.31 eliminó ([sección 135](#135-corabasetypes-y-corabasecommon-eliminan-el-modelo-de-colecciones-de-su-raíz)), y `corabase skills install` cuando el proyecto contiene habilidades de agente ([sección 128](#128-la-habilidad-de-agente-rebase-collections-pasa-a-ser-rebase-tables)). Ejecuta `pnpm install` cuando la salida liste "Dependencies added". Luego lee dos listas en la sección del SDK de la salida:
    - **"Rewritten by name — review"**: llamadas a `.collection(` sobre un receptor sin tipo (`any`), reescritas porque el receptor se llama `dataAsAdmin`, o es `.data` con un nombre literal de tabla; el miembro `collection` de un tipo contenido en un slot `data` / `dataAsAdmin`; y dobles de prueba (test doubles). Comprueba que cada uno pertenezca al SDK.
    - **"Left unchanged — check each"**: llamadas a `.collection(` que el codemod no pudo verificar que pertenecieran al SDK, como una llamada a través de un tipo declarado por tu propio proyecto. Una llamada que quede aquí y que *sí sea* del SDK fallará en tiempo de ejecución en 0.31: cámbiala a mano a `.table(`. El código que comprueba si `collection` existe (`typeof data.collection === "function"`) es un paso manual: en 0.31 tomará silenciosamente la otra rama.
 
    Un archivo confirmado como salida de compilación (un `.js` empaquetado o minificado) nunca se edita: se lista para que lo reconstruyas después de migrar, y reemplaces cualquier copia vendored del cliente con la compilación de 0.31. Los pasos repetidos de un mismo tipo se imprimen una sola vez, listando cada archivo y línea correspondientes; `--json` mantiene cada paso por separado. Luego lee [Qué cambiaron los proyectos a mano](/docs/upgrading/0-30-to-0-31-by-hand/): las modificaciones que proyectos reales aún tuvieron que hacer tras estos pasos.
-6. **Ejecuta la línea `git rm` que imprimió el codemod** una vez revisado el diff y cuando `rebase migrate collections-to-tables --check` pase con éxito: `git rm -r config/collections …` y el cableado que se movió a `backend/`, o `git rm -r config` cuando no quede nada propio allí ([sección 109](#109-ya-no-existe-el-paquete-config)). Los siguientes tres pasos requieren haber hecho esto: `generate-sdk`, `db push`, `doctor` y `verify` rechazan proyectos que aún tengan `config/collections`.
-7. **`rebase generate-sdk`** — los nombres del módulo generado han cambiado ([sección 115](#115-el-sdk-apunta-a-una-tabla-datatableslug)).
-8. **Contra tu base de datos**, ejecuta `rebase db push --dry-run` y espera "No changes: the database already matches these tables.", luego `rebase doctor --policies` y espera que no haya discrepancias en las políticas (policy drift). La comprobación SQL del codemod demuestra que la conversión es fiel; estas dos lo demuestran contra la base de datos real, y cualquier diferencia de políticas listada por cualquiera de ellas representa un cambio en quién puede acceder a qué.
-9. **`rebase verify`** — ahora también lee `frontend/src/cms`: una personalización que hace referencia a una tabla o campo inexistente, una columna requerida omitida en el formulario, un `rebaseBackendGuard()` faltante, un `ui-config.json` no pasado a `<RebaseCMS>`.
+6. **Ejecuta la línea `git rm` que imprimió el codemod** una vez revisado el diff y cuando `corabase migrate collections-to-tables --check` pase con éxito: `git rm -r config/collections …` y el cableado que se movió a `backend/`, o `git rm -r config` cuando no quede nada propio allí ([sección 109](#109-ya-no-existe-el-paquete-config)). Los siguientes tres pasos requieren haber hecho esto: `generate-sdk`, `db push`, `doctor` y `verify` rechazan proyectos que aún tengan `config/collections`.
+7. **`corabase generate-sdk`** — los nombres del módulo generado han cambiado ([sección 115](#115-el-sdk-apunta-a-una-tabla-datatableslug)).
+8. **Contra tu base de datos**, ejecuta `corabase db push --dry-run` y espera "No changes: the database already matches these tables.", luego `corabase doctor --policies` y espera que no haya discrepancias en las políticas (policy drift). La comprobación SQL del codemod demuestra que la conversión es fiel; estas dos lo demuestran contra la base de datos real, y cualquier diferencia de políticas listada por cualquiera de ellas representa un cambio en quién puede acceder a qué.
+9. **`corabase verify`** — ahora también lee `frontend/src/cms`: una personalización que hace referencia a una tabla o campo inexistente, una columna requerida omitida en el formulario, un `rebaseBackendGuard()` faltante, un `ui-config.json` no pasado a `<RebaseCMS>`.
 10. **Reconstruye y despliega.** Un bundle compilado antes de 0.31 no arrancará en un runtime 0.31 ([sección 112](#112-bundle-formato-3-los-bundles-en-formato-2-son-rechazados)). El primer arranque re-estampa la versión del esquema de la base de datos una vez ([sección 113](#113-la-versión-del-esquema-se-calcula-a-partir-de-las-tablas-v2)).
 
-Ejecuta `rebase migrate collections-to-tables --check` en CI hasta que `config/` haya desaparecido: verifica que las tablas migradas sigan renderizando el mismo SQL que las colecciones de las que provienen, y sale con código 1 mientras haya una regla listada bajo "Review before deploying" sin confirmar — pasa `--accept-rule-changes` una vez que las hayas revisado.
+Ejecuta `corabase migrate collections-to-tables --check` en CI hasta que `config/` haya desaparecido: verifica que las tablas migradas sigan renderizando el mismo SQL que las colecciones de las que provienen, y sale con código 1 mientras haya una regla listada bajo "Review before deploying" sin confirmar — pasa `--accept-rule-changes` una vez que las hayas revisado.
 
 ### Revisar antes de desplegar: estas reglas cambian de significado
 
@@ -52,7 +52,7 @@ El codemod también rechaza cualquier regla que el compilador de 0.31 rechace: a
 - **Los nombres de las relaciones son exactos**, y **las claves foráneas de tipo big-integer son números** ([sección 131](#131-las-filas-transmitidas-siguen-el-formato-de-su-columna)).
 - **El historial se sirve enmascarado** ([sección 132](#132-el-historial-se-sirve-como-lecturas)).
 - **Los nombres de las herramientas MCP y el payload de la vista** cambian juntos para el conector alojado y los entornos de ejecución a los que llega ([sección 122](#122-las-herramientas-mcp-se-nombran-para-tablas)).
-- **Restringido a propósito.** Las marcas de auditoría (columnas `.onCreateNow()` / `.onUpdateNow()`) quedan ocultas de las columnas de lista del panel por defecto: una lista migrada que mostraba `created_at` pierde esa columna hasta que declares `fields: { created_at: { hidden: false } }` en su `customizeTable`. El codemod rechaza, indicando el motivo: arrays JSON de tuplas, un `vector` / `binary` / `reference` dentro de un mapa, `databaseId` en una colección Postgres, `isId: "cuid"`, una relación única `isId` y `disableDefaultPolicies: true` sin reglas. Se rechaza una relación de una sola columna hacia una tabla con clave compuesta (debe declararse con `rel.via()`). Las etiquetas de OpenAPI se toman del slug, no del nombre para mostrar. `rebase schema introspect` omite tablas sin clave primaria explicando la razón (un servidor que introspecciona la base de datos aún la sirve). Una vista plana que declara `roles` genera un error de compilación; el codemod la descarta con una nota.
+- **Restringido a propósito.** Las marcas de auditoría (columnas `.onCreateNow()` / `.onUpdateNow()`) quedan ocultas de las columnas de lista del panel por defecto: una lista migrada que mostraba `created_at` pierde esa columna hasta que declares `fields: { created_at: { hidden: false } }` en su `customizeTable`. El codemod rechaza, indicando el motivo: arrays JSON de tuplas, un `vector` / `binary` / `reference` dentro de un mapa, `databaseId` en una colección Postgres, `isId: "cuid"`, una relación única `isId` y `disableDefaultPolicies: true` sin reglas. Se rechaza una relación de una sola columna hacia una tabla con clave compuesta (debe declararse con `rel.via()`). Las etiquetas de OpenAPI se toman del slug, no del nombre para mostrar. `corabase schema introspect` omite tablas sin clave primaria explicando la razón (un servidor que introspecciona la base de datos aún la sirve). Una vista plana que declara `roles` genera un error de compilación; el codemod la descarta con una nota.
 - **Lo que los proyectos reales aún cambiaron a mano** — requisitos mínimos de toolchain, `({ entity })` en código de administración, inclusiones de relaciones renombradas, objetos de colección modificados en tiempo de ejecución, llamadas al SDK en receptores sin tipo: [Qué cambiaron los proyectos a mano](/docs/upgrading/0-30-to-0-31-by-hand/).
 - **Restauración a otro clúster.** El sello de las políticas default-admin genera un hash de los OID de roles; por lo tanto, tras un volcado o restauración puntual en un clúster diferente, el primer `db push` o arranque vuelve a crear esas políticas una vez, con los mismos nombres y el mismo SQL.
 
@@ -74,12 +74,12 @@ El codemod también rechaza cualquier regla que el compilador de 0.31 rechace: a
 
 **A quién afecta:** a todos los proyectos con un directorio `config/collections/`.
 
-**Qué cambió:** el backend solo lee `backend/schema/index.ts` y los resultados de `defineTable`, `defineAuthTable` y `defineView` que este exporta. Ningún componente lee ya los archivos `defineCollection`: el runtime, cada comando de la CLI y la validación de `rebase.json` rechazan un proyecto que conserve `config/collections`, indicando el comando que figura abajo. Se requiere `rls` en cada tabla — una lista de reglas, `"admin-only"` o `"inherit"` para el `defaultRls` que exporta el index — y `disableDefaultPolicies` pasa a ser `defaultPolicies: false`.
+**Qué cambió:** el backend solo lee `backend/schema/index.ts` y los resultados de `defineTable`, `defineAuthTable` y `defineView` que este exporta. Ningún componente lee ya los archivos `defineCollection`: el runtime, cada comando de la CLI y la validación de `corabase.json` rechazan un proyecto que conserve `config/collections`, indicando el comando que figura abajo. Se requiere `rls` en cada tabla — una lista de reglas, `"admin-only"` o `"inherit"` para el `defaultRls` que exporta el index — y `disableDefaultPolicies` pasa a ser `defaultPolicies: false`.
 
 **Qué hacer:**
 
 ```bash
-rebase migrate collections-to-tables            # or --dry-run first
+corabase migrate collections-to-tables            # or --dry-run first
 ```
 
 Escribe una tabla por colección, haciendo explícita cada columna física en su posición original (de modo que se escribe la columna de clave de un `belongsTo`), el index con `defaultRls` a partir de `defaultSecurityRules`, un `customizeTable` para cada colección cuya presentación no fuera la predeterminada, y archivos `defineFirestoreCollection` para colecciones de Firestore. Los callbacks de una colección pasan a ser los `hooks` de su tabla y los `.transform()` de sus columnas; los `callbacks` globales que exportaba `config/index.ts` son un paso manual (sección 109). Luego vuelve a leer el resultado a través del nuevo pipeline: el DDL, las políticas, las búsquedas, vectores, triggers, vistas y el esquema de Drizzle deben ser idénticos byte a byte a lo que generaban las colecciones, o de lo contrario restaura todos los archivos y finaliza con código 1 mostrando el diff.
@@ -95,11 +95,11 @@ También traslada lo que antes requería trabajo manual:
 - **Las importaciones de `config/` mediante un alias de ruta** (una entrada `paths` en tsconfig, un `resolve.alias` de Vite) se reescriben o listan como las relativas, y un `storageAuthorize` reexportado por `config/index.ts` se mueve a `backend/storage.ts`.
 - **Una relación renombrada a `<key>Relation`** conserva su etiqueta, columna de lista y título: la personalización referencia a la nueva clave. El código que la incluya no se actualiza automáticamente ([qué cambiar](/docs/upgrading/0-30-to-0-31-by-hand/#a-belongsto-key-is-a-column-and-a-relation-can-be-renamed)).
 
-Todo lo que no pueda trasladarse con exactitud se rechaza indicando archivo y línea, sin escribir nada: colecciones construidas llamando a una función, spreads o accessors que no se puedan desglosar, motores distintos de Postgres o Firestore, o un archivo de salida existente con contenido diferente (muévelo o usa `--force`). Un árbol de git sucio o un proyecto fuera de git también son rechazados, para que la migración constituya un único diff revisable. `--json` imprime el informe completo para scripts o agentes. Consulta [`rebase migrate`](/docs/cli/schema/#rebase-migrate) y [Tablas](/docs/schema/).
+Todo lo que no pueda trasladarse con exactitud se rechaza indicando archivo y línea, sin escribir nada: colecciones construidas llamando a una función, spreads o accessors que no se puedan desglosar, motores distintos de Postgres o Firestore, o un archivo de salida existente con contenido diferente (muévelo o usa `--force`). Un árbol de git sucio o un proyecto fuera de git también son rechazados, para que la migración constituya un único diff revisable. `--json` imprime el informe completo para scripts o agentes. Consulta [`corabase migrate`](/docs/cli/schema/#corabase-migrate) y [Tablas](/docs/schema/).
 
 Las tablas que genera declaran sus columnas siguiendo la sintaxis de `pg-core` de Drizzle — `col.varchar({ length: 160 })`, `col.timestamp({ withTimezone: true })`, `col.text().array()`, `pgEnum(...)`, `` .default(sql`…`) ``, `.generatedByDefaultAsIdentity()` —, por lo que su salida no requiere nada más; consulta [Columnas](/docs/schema/columns/). Una tabla escrita a mano para una versión previa de 0.31 con la sintaxis anterior (`col.timestamptz()`, `col.varchar(160)`, `col.array(col.text())`, `col.enum(values, { name })`, `.defaultSql()`, `.identity()`, `.column("…")`) ya no compila: `tooling/scripts/drizzle-sweep.mts` en el repositorio de Corabase la convierte, reescribiendo únicamente las cadenas de builders, y con `--verify` comprueba que cada tabla convertida compile al mismo descriptor (`npx tsx drizzle-sweep.mts --verify backend/schema`).
 
-El paso `sdk-calls` subsiguiente también reescribe los orígenes de las reglas: `existsIn({ collection })` y `membership: { collection }` pasan a ser `table` (sección 123); `--skip-sdk-calls` omite esto también. Lo pendiente se muestra como pasos manuales numerados, y cuando el proyecto tiene habilidades de agente instaladas, el último paso indica la línea `rebase skills install` para actualizarlas (sección 128). Un `rebase migrate` sin argumentos imprime la ayuda para ambos subcomandos.
+El paso `sdk-calls` subsiguiente también reescribe los orígenes de las reglas: `existsIn({ collection })` y `membership: { collection }` pasan a ser `table` (sección 123); `--skip-sdk-calls` omite esto también. Lo pendiente se muestra como pasos manuales numerados, y cuando el proyecto tiene habilidades de agente instaladas, el último paso indica la línea `corabase skills install` para actualizarlas (sección 128). Un `corabase migrate` sin argumentos imprime la ayuda para ambos subcomandos.
 
 ## 109. Ya no existe el paquete config
 
@@ -115,11 +115,11 @@ El paso `sdk-calls` subsiguiente también reescribe los orígenes de las reglas:
 | `config/storage.ts`, `storageAuthorize` desde `config/index.ts` | `backend/storage.ts` |
 | `callbacks` exportados desde `config/index.ts` | `hooks` exportados desde `backend/hooks.ts` (`TableHooks`: `table` en lugar de `collection`, `values` en lugar de `row`) |
 | `config/generated/register.ts` | `backend/generated/register.ts` |
-| `config` en `rebase.json`, `usersCollection` | `tables` (por defecto `backend/schema`); la tabla de autenticación es la declarada con `defineAuthTable` |
+| `config` en `corabase.json`, `usersCollection` | `tables` (por defecto `backend/schema`); la tabla de autenticación es la declarada con `defineAuthTable` |
 
 El runtime solo lee `storageAuthorize` y `hooks` de esos módulos; cualquier otra exportación se notificará durante el arranque. El frontend debe importar `backend/**` únicamente como tipos — `pnpm check:frontend-backend-imports` rechaza importaciones de valores, las cuales enviarían código de servidor al navegador.
 
-**Qué hacer:** el codemod traslada `resources.ts`, `storage.ts` y el registro, y reescribe `rebase.json`, `package.json`, `pnpm-workspace.yaml` y `backend/tsconfig.json`. Los `callbacks` globales constituyen un paso manual indicado en la salida: muévelos a `backend/hooks.ts` manualmente, y añade `hooks.ts` al `include` de `backend/tsconfig.json` para que `tsc` lo verifique. Luego ejecuta la línea `git rm` provista: `git rm -r config/collections …`, o `git rm -r config` cuando no quede nada propio.
+**Qué hacer:** el codemod traslada `resources.ts`, `storage.ts` y el registro, y reescribe `corabase.json`, `package.json`, `pnpm-workspace.yaml` y `backend/tsconfig.json`. Los `callbacks` globales constituyen un paso manual indicado en la salida: muévelos a `backend/hooks.ts` manualmente, y añade `hooks.ts` al `include` de `backend/tsconfig.json` para que `tsc` lo verifique. Luego ejecuta la línea `git rm` provista: `git rm -r config/collections …`, o `git rm -r config` cuando no quede nada propio.
 
 ## 110. Las opciones de arranque y los hooks hacen referencia a tablas
 
@@ -134,9 +134,9 @@ El runtime solo lee `storageAuthorize` y `hooks` de esos módulos; cualquier otr
 | `auth.collection` | eliminado: la tabla `defineAuthTable` dentro de `tables` |
 | `backend.setCollectionCallbacks(slug, cb)` | `backend.setTableHooks(slug, hooks)` |
 | hook props `collection`, `row` | `table` (el descriptor), `values` |
-| `composeCallbacks` | `composeTableHooks` desde `@rebasepro/common` |
+| `composeCallbacks` | `composeTableHooks` desde `@corabase/common` |
 | `openRebase({ collections, callbacks })` | `openRebase({ tables, hooks })`, con `tables` desde `compileSchema([...])` |
-| `OpenedRebase.collections`; la variable `collections` en `rebase console` | `.tables`; `tables` |
+| `OpenedRebase.collections`; la variable `collections` en `corabase console` | `.tables`; `tables` |
 
 ```diff ts
 -await initializeRebaseBackend({ app, server, collectionsDir: "./config/collections", callbacks });
@@ -145,7 +145,7 @@ El runtime solo lee `storageAuthorize` y `hooks` de esos módulos; cualquier otr
 
 Los hooks vinculados a un objeto de colección pasado en un punto de llamada ya no se ejecutan: el driver ejecuta los hooks de las tablas que sirve, por lo que deben vincularse con `setTableHooks`.
 
-**Qué hacer:** `rebase migrate sdk-calls` reescribe `setCollectionCallbacks` y adapta las propiedades de los hooks, listando además cada objeto de opciones del backend que deba actualizarse manualmente. Un script que abra los datos compila sus tablas:
+**Qué hacer:** `corabase migrate sdk-calls` reescribe `setCollectionCallbacks` y adapta las propiedades de los hooks, listando además cada objeto de opciones del backend que deba actualizarse manualmente. Un script que abra los datos compila sus tablas:
 
 ```diff ts
 -const rebase = await openRebase({ databaseUrl, collections, callbacks });
@@ -175,25 +175,25 @@ Consulta [Scripts](/docs/backend/scripts/#openrebase). Consulta [Información ge
 
 **Qué cambió:** el esquema de un bundle pasa a ser `entry.tables`, junto a `entry.resources`, `entry.storage` y `entry.hooks`; `bundleFormat` es 3 y el contrato de runtime es 2. Un bundle de formato 1 o formato 2 contiene `config/collections`, que el runtime de 0.31 no puede interpretar, por lo que se niega a iniciar indicando el comando del codemod en el mensaje de error, en lugar de introspeccionar la base de datos y servir una API distinta.
 
-**Qué hacer:** migra el código fuente, luego ejecuta `rebase build` y despliega. En Corabase Cloud, desplegar el repositorio migrado lo reconstruye automáticamente. Consulta [Runtime y bundles](/docs/architecture/runtime-and-bundles/).
+**Qué hacer:** migra el código fuente, luego ejecuta `corabase build` y despliega. En Corabase Cloud, desplegar el repositorio migrado lo reconstruye automáticamente. Consulta [Runtime y bundles](/docs/architecture/runtime-and-bundles/).
 
 **En Corabase Cloud, un proyecto que permanezca en 0.30 sigue funcionando pero no puede desplegarse.** La plataforma continúa sirviendo el bundle existente y sus actualizaciones de runtime se detienen allí (así lo indica la consola), pero solo acepta el formato 3: un despliegue desde una CLI 0.30 sube todo el bundle y luego es rechazado con `BUNDLE_FORMAT_TOO_OLD`. El camino a seguir consta de los mismos tres comandos en cualquier proyecto:
 
 ```bash
-pnpm exec rebase upgrade --to latest
-rebase migrate collections-to-tables
-rebase cloud deploy
+pnpm exec corabase upgrade --to latest
+corabase migrate collections-to-tables
+corabase cloud deploy
 ```
 
-Una CLI posterior a 0.32.0 rechaza la operación antes, sin compilar ni subir nada: `rebase build` y `rebase cloud deploy` en un proyecto cuyas tablas aún estén en `config/collections` se detienen indicando el nombre del codemod, un `--bundle-dir` con un bundle en formato 2 es rechazado con el mensaje "Nothing was uploaded", y `rebase upgrade` señala el codemod como siguiente paso en lugar de `rebase build`. (El propio `rebase upgrade` de 0.30 aún concluye diciendo "Run `rebase build`"; la compilación a la que apunta es la que se detendrá).
+Una CLI posterior a 0.32.0 rechaza la operación antes, sin compilar ni subir nada: `corabase build` y `corabase cloud deploy` en un proyecto cuyas tablas aún estén en `config/collections` se detienen indicando el nombre del codemod, un `--bundle-dir` con un bundle en formato 2 es rechazado con el mensaje "Nothing was uploaded", y `corabase upgrade` señala el codemod como siguiente paso en lugar de `corabase build`. (El propio `corabase upgrade` de 0.30 aún concluye diciendo "Run `corabase build`"; la compilación a la que apunta es la que se detendrá).
 
 ## 113. La versión del esquema se calcula a partir de las tablas (`v2:`)
 
 **A quién afecta:** a toda base de datos aprovisionada por un runtime anterior a 0.31, y a cualquier SDK generado.
 
-**Qué cambió:** la versión del esquema genera un hash de los descriptores de tabla compilados y comienza con el prefijo `v2:`. Una base de datos marcada con `v1:` reporta el cambio de modelo una vez —el log de arranque y `rebase doctor` indican esto y cómo re-estamparla— y cada SDK generado se reporta como desactualizado una vez.
+**Qué cambió:** la versión del esquema genera un hash de los descriptores de tabla compilados y comienza con el prefijo `v2:`. Una base de datos marcada con `v1:` reporta el cambio de modelo una vez —el log de arranque y `corabase doctor` indican esto y cómo re-estamparla— y cada SDK generado se reporta como desactualizado una vez.
 
-**Qué hacer:** realiza el aprovisionamiento una vez con el nuevo runtime: arranca el proceso propietario del esquema o ejecuta `rebase db push`. Con `REBASE_REQUIRE_SCHEMA_MATCH=true`, re-estampa la versión antes de reiniciar los demás procesos. Vuelve a generar el SDK.
+**Qué hacer:** realiza el aprovisionamiento una vez con el nuevo runtime: arranca el proceso propietario del esquema o ejecuta `corabase db push`. Con `CORABASE_REQUIRE_SCHEMA_MATCH=true`, re-estampa la versión antes de reiniciar los demás procesos. Vuelve a generar el SDK.
 
 ## 114. Los códigos de error hacen referencia a tablas
 
@@ -208,7 +208,7 @@ Una CLI posterior a 0.32.0 rechaza la operación antes, sin compilar ni subir na
 | `UNKNOWN_COLLECTION` (SDK) | `UNKNOWN_TABLE` |
 | `INVALID_COLLECTION_PATH` (SDK) | `INVALID_TABLE_PATH` |
 
-**Qué hacer:** `rebase migrate sdk-calls` reescribe las cadenas literales. Consulta [Errores](/docs/backend/errors/).
+**Qué hacer:** `corabase migrate sdk-calls` reescribe las cadenas literales. Consulta [Errores](/docs/backend/errors/).
 
 ## 115. El SDK apunta a una tabla: `data.table(slug)`
 
@@ -233,13 +233,13 @@ Una CLI posterior a 0.32.0 rechaza la operación antes, sin compilar ni subir na
 
 Los accessors tipados (`client.data.posts`) no sufren cambios.
 
-**Qué hacer:** el codemod ejecuta `rebase migrate sdk-calls` sobre tu código —ejecútalo de forma aislada en un proyecto previamente migrado— y después ejecuta `rebase generate-sdk`. Las llamadas a `.collection(` cuyo receptor no sea el SDK se conservan intactas y se listan en el informe. Consulta [Typed SDK](/docs/sdk/).
+**Qué hacer:** el codemod ejecuta `corabase migrate sdk-calls` sobre tu código —ejecútalo de forma aislada en un proyecto previamente migrado— y después ejecuta `corabase generate-sdk`. Las llamadas a `.collection(` cuyo receptor no sea el SDK se conservan intactas y se listan en el informe. Consulta [Typed SDK](/docs/sdk/).
 
 ## 116. Flags de la CLI: `--schema-dir`, no `--collections`
 
 **A quién afecta:** a scripts y pasos de CI que invocan la CLI con una ruta de esquema.
 
-**Qué cambió:** `--collections` / `-c` son rechazadas en todos los comandos que leen el esquema, indicando el codemod en el mensaje (`generate-sdk` ignora un `--collections-dir` huérfano); `--schema-dir` especifica un directorio de esquema distinto de `backend/schema`. `rebase schema introspect` escribe archivos `defineTable` en `backend/schema/` — la opción `--output` se ha eliminado. Ya no se lee `REBASE_STRICT_COLLECTION_CONFIG`: un esquema que no compile siempre impedirá el arranque.
+**Qué cambió:** `--collections` / `-c` son rechazadas en todos los comandos que leen el esquema, indicando el codemod en el mensaje (`generate-sdk` ignora un `--collections-dir` huérfano); `--schema-dir` especifica un directorio de esquema distinto de `backend/schema`. `corabase schema introspect` escribe archivos `defineTable` en `backend/schema/` — la opción `--output` se ha eliminado. Ya no se lee `CORABASE_STRICT_COLLECTION_CONFIG`: un esquema que no compile siempre impedirá el arranque.
 
 **Qué hacer:** reemplaza las flags. Consulta [CLI](/docs/cli/) y [Generación de esquemas](/docs/cli/schema/).
 
@@ -247,7 +247,7 @@ Los accessors tipados (`client.data.posts`) no sufren cambios.
 
 **A quién afecta:** al código que consume las rutas del editor de esquemas o del esquema en vivo (live-schema), y a los despliegues que configuran variables de edición en vivo.
 
-**Qué cambió:** `/api/admin/schema-editor/collection/save`, `collection/delete`, `property/save` y `property/delete` han desaparecido. El editor sirve `GET /tables`, `POST /preview` y `POST /apply`, y las rutas `/plan` y `/apply` de edición de esquemas en vivo ahora reciben `{ patches: TablePatch[] }` en lugar de una colección o su parche. `REBASE_LIVE_SCHEMA_COLLECTIONS_PATH` es rechazada en el arranque: ahora es `REBASE_LIVE_SCHEMA_PATH` (por defecto `backend/schema`), y `liveSchema.repository.collectionsPath` es `schemaPath`. La presentación nunca constituye una edición de esquema: se guarda como preferencias de UI (`/api/admin/ui-config`). Cualquier edición cuyo archivo haya cambiado en el disco tras preparar el cambio (un guardado en el IDE, otro proceso) devuelve 409 `SCHEMA_EDIT_STALE_FILE` y no escribe nada; antes devolvía 400 `SCHEMA_EDIT_REFUSED`.
+**Qué cambió:** `/api/admin/schema-editor/collection/save`, `collection/delete`, `property/save` y `property/delete` han desaparecido. El editor sirve `GET /tables`, `POST /preview` y `POST /apply`, y las rutas `/plan` y `/apply` de edición de esquemas en vivo ahora reciben `{ patches: TablePatch[] }` en lugar de una colección o su parche. `CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH` es rechazada en el arranque: ahora es `CORABASE_LIVE_SCHEMA_PATH` (por defecto `backend/schema`), y `liveSchema.repository.collectionsPath` es `schemaPath`. La presentación nunca constituye una edición de esquema: se guarda como preferencias de UI (`/api/admin/ui-config`). Cualquier edición cuyo archivo haya cambiado en el disco tras preparar el cambio (un guardado en el IDE, otro proceso) devuelve 409 `SCHEMA_EDIT_STALE_FILE` y no escribe nada; antes devolvía 400 `SCHEMA_EDIT_REFUSED`.
 
 **Qué hacer:** renombra la variable; reescribe las llamadas a las rutas para que envíen ediciones `TablePatch`, y recarga si recibes `SCHEMA_EDIT_STALE_FILE`. Consulta [Edición de esquemas en vivo](/docs/backend/live-schema-editing/).
 
@@ -255,7 +255,7 @@ Los accessors tipados (`client.data.posts`) no sufren cambios.
 
 **A quién afecta:** a las personalizaciones que hacían referencia a un componente de React mediante una ruta en formato string o una función perezosa `() => import(…)`.
 
-**Qué cambió:** las propiedades `Field` / `Preview` / `Filter` de un campo, `Actions` de colección, `entityViews[].Builder`, `collectionViews[].Builder`, `formView.Builder` y las anulaciones de componentes reciben directamente el componente. Se eliminan `ComponentRef`, `ComponentLike`, `LazyComponentRef` y `isLazyComponentRef` (`@rebasepro/types`), `asComponentRef` y `asReactComponent` (`@rebasepro/cms-types`) y `resolveComponentRef` / `useResolvedComponent` (`@rebasepro/app`). `customizeTable` rechaza un string o un thunk mostrando el mensaje "imported by value".
+**Qué cambió:** las propiedades `Field` / `Preview` / `Filter` de un campo, `Actions` de colección, `entityViews[].Builder`, `collectionViews[].Builder`, `formView.Builder` y las anulaciones de componentes reciben directamente el componente. Se eliminan `ComponentRef`, `ComponentLike`, `LazyComponentRef` y `isLazyComponentRef` (`@corabase/types`), `asComponentRef` y `asReactComponent` (`@corabase/cms-types`) y `resolveComponentRef` / `useResolvedComponent` (`@corabase/app`). `customizeTable` rechaza un string o un thunk mostrando el mensaje "imported by value".
 
 **Qué hacer:** importa el componente en el archivo dentro de `frontend/src/cms/` y pásalo directamente. Consulta [Campos personalizados](/docs/frontend/custom-fields/).
 
@@ -273,7 +273,7 @@ El puente de Studio se adapta en consecuencia: `StudioSchemaEditing.updateCollec
 
 ## 120. Se retira el soporte para MongoDB
 
-**A quién afecta:** a proyectos que utilicen `@rebasepro/server-mongo` o declaren `database(…, { engine: "mongodb" })`.
+**A quién afecta:** a proyectos que utilicen `@corabase/server-mongo` o declaren `database(…, { engine: "mongodb" })`.
 
 **Qué cambió:** el paquete se ha eliminado, al igual que los tipos de colección de Mongo y el resto de su modelo. Postgres es el único motor de servidor: cualquier origen de transporte de servidor con otro motor impedirá el arranque, señalándolo de forma explícita.
 
@@ -283,7 +283,7 @@ El puente de Studio se adapta en consecuencia: `StudioSchemaEditing.updateCollec
 
 **A quién afecta:** a proyectos híbridos con colecciones `engine: "firestore"`.
 
-**Qué cambió:** una colección de Firestore pasa a ser un origen de datos del CMS que el navegador lee directamente: `defineFirestoreCollection` desde `@rebasepro/firebase`, ubicado en `frontend/src/cms/`, y pasado a `<RebaseCMS externalCollections>`. Una referencia cruzada entre Firestore y una tabla Postgres se almacena con el id del objetivo, y una referencia de Firestore cuyo `path` coincida con el slug de Postgres ahora apunta a la tabla Postgres.
+**Qué cambió:** una colección de Firestore pasa a ser un origen de datos del CMS que el navegador lee directamente: `defineFirestoreCollection` desde `@corabase/firebase`, ubicado en `frontend/src/cms/`, y pasado a `<RebaseCMS externalCollections>`. Una referencia cruzada entre Firestore y una tabla Postgres se almacena con el id del objetivo, y una referencia de Firestore cuyo `path` coincida con el slug de Postgres ahora apunta a la tabla Postgres.
 
 **Qué hacer:** el codemod genera los archivos `defineFirestoreCollection`. Apunta las referencias a colecciones de Firestore usando el slug de la colección. Consulta [Firebase](/docs/frontend/firebase/).
 
@@ -301,7 +301,7 @@ El puente de Studio se adapta en consecuencia: `StudioSchemaEditing.updateCollec
 
 **Qué cambió:** `policy.existsIn({ collection, where })` pasa a ser `existsIn({ table, where })`, y `tenant.from.membership.collection` pasa a ser `membership.table`; los nombres de las políticas no se alteran. Cuatro formas de regla conceden ahora permisos diferentes, dos de ellas de forma más amplia ([ver tabla arriba](#revisar-antes-de-desplegar-estas-reglas-cambian-de-significado)): un `{ access: "authenticated" }` simple, que antes no otorgaba nada, ahora admite a todo llamador autenticado, y las tablas intermedias (junctions) de dicha tabla adquieren sus políticas de escritura correspondientes. Las reglas que combinen cláusulas excluidas por `SecurityRule`, o contengan valores inválidos de `access`, `mode`, `operation` o `roles`, son rechazadas.
 
-**Qué hacer:** el codemod renombra las claves, rechaza las reglas no válidas indicando archivo y línea, y lista las reglas que cambian de significado bajo "Review before deploying". Para cada una: consérvala, define `access: "registered"` (llamadores autenticados con cuenta) o elimínala. Posteriormente revisa la salida de `rebase db push --dry-run` y `rebase doctor --policies` contra tu base de datos.
+**Qué hacer:** el codemod renombra las claves, rechaza las reglas no válidas indicando archivo y línea, y lista las reglas que cambian de significado bajo "Review before deploying". Para cada una: consérvala, define `access: "registered"` (llamadores autenticados con cuenta) o elimínala. Posteriormente revisa la salida de `corabase db push --dry-run` y `corabase doctor --policies` contra tu base de datos.
 
 ## 124. Studio lee las tablas desde el servidor
 
@@ -319,7 +319,7 @@ El puente de Studio se adapta en consecuencia: `StudioSchemaEditing.updateCollec
 
 **Qué hacer:** lee la nueva clave.
 
-## 126. `@rebasepro/plugin-review`: `reviewRls`
+## 126. `@corabase/plugin-review`: `reviewRls`
 
 **A quién afecta:** a proyectos que utilizan el plugin de revisión.
 
@@ -327,40 +327,40 @@ El puente de Studio se adapta en consecuencia: `StudioSchemaEditing.updateCollec
 
 **Qué hacer:** renombra la llamada y pasa `services.tables()` o `compileTables(…)`.
 
-## 127. `@rebasepro/codegen` lee descriptores
+## 127. `@corabase/codegen` lee descriptores
 
 **A quién afecta:** al código que invoca el generador directamente.
 
 **Qué cambió:** `generateTypedefs(tables)` y `generateSDK(tables, options)` reciben `TableDescriptor[]` —lo devuelto por `compileTables` y servido por `GET /api/schema/tables`— en lugar de colecciones.
 
-**Qué hacer:** compila tus definiciones previamente o utiliza `rebase generate-sdk`.
+**Qué hacer:** compila tus definiciones previamente o utiliza `corabase generate-sdk`.
 
 ## 128. La habilidad de agente `rebase-collections` pasa a ser `rebase-tables`
 
 **A quién afecta:** a proyectos con habilidades de agente instaladas, y prompts o archivos de instrucciones que hagan referencia a dicha habilidad.
 
-**Qué cambió:** la habilidad que instruye sobre el modelo de datos es ahora `rebase-tables`: creación de tablas, columnas, relaciones, `rls`, hooks y la capa CMS superior. `rebase skills install` elimina la copia obsoleta de `rebase-collections`, incluso de instalaciones previas a la existencia del manifiesto de skills, preservando cualquier directorio con ese nombre que hayas creado manualmente.
+**Qué cambió:** la habilidad que instruye sobre el modelo de datos es ahora `rebase-tables`: creación de tablas, columnas, relaciones, `rls`, hooks y la capa CMS superior. `corabase skills install` elimina la copia obsoleta de `rebase-collections`, incluso de instalaciones previas a la existencia del manifiesto de skills, preservando cualquier directorio con ese nombre que hayas creado manualmente.
 
-**Qué hacer:** ejecuta `rebase skills install` tras la actualización. Los pasos impresos por `rebase migrate collections-to-tables` también lo recordarán. Renombra la habilidad en cualquier archivo de instrucciones que la cite. Consulta [Habilidades de agentes](/docs/ai/skills/).
+**Qué hacer:** ejecuta `corabase skills install` tras la actualización. Los pasos impresos por `corabase migrate collections-to-tables` también lo recordarán. Renombra la habilidad en cualquier archivo de instrucciones que la cite. Consulta [Habilidades de agentes](/docs/ai/skills/).
 
 ## 129. Se elimina `useJsonCollectionsConfigController`
 
-**A quién afecta:** a proyectos que almacenaban definiciones de colecciones en formato JSON mediante `@rebasepro/cms`.
+**A quién afecta:** a proyectos que almacenaban definiciones de colecciones en formato JSON mediante `@corabase/cms`.
 
 **Qué cambió:** `useJsonCollectionsConfigController` ha desaparecido, junto con su tipo de opciones y la clase de almacenamiento JSON asociada. El esquema de una tabla reside en `backend/schema`, y su modo de visualización en el panel reside en las preferencias de UI: `frontend/src/cms/ui-config.json` en desarrollo, y la tabla `rebase.ui_preferences` en entornos desplegados.
 
-**Qué hacer:** declara las tablas usando `defineTable` (`rebase migrate collections-to-tables` las genera a partir de las definiciones de colecciones) y proporciona el `uiConfig` del scaffold a `<RebaseCMS>`. Consulta [Personalizar una tabla](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences).
+**Qué hacer:** declara las tablas usando `defineTable` (`corabase migrate collections-to-tables` las genera a partir de las definiciones de colecciones) y proporciona el `uiConfig` del scaffold a `<RebaseCMS>`. Consulta [Personalizar una tabla](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences).
 
-## 130. `rebase build` rechaza un frontend sin `rebaseBackendGuard()`
+## 130. `corabase build` rechaza un frontend sin `rebaseBackendGuard()`
 
 **A quién afecta:** a todo proyecto que incluya un frontend.
 
-**Qué cambió:** el frontend solo puede importar desde `backend/` elementos de tipo (`import type`). Importar un valor incluiría código de servidor —hooks y cualquier secreto que estos lean— en el bundle del navegador. `rebaseBackendGuard()` de `@rebasepro/app/vitePlugin` aborta `vite build` y `vite dev` si algún módulo del frontend resuelve referencias hacia `backend/`, indicando el importador, la importación y el archivo afectado, abarcando alias, rutas de tsconfig, resolución absoluta o por paquetes, globs, `?raw`, reexportaciones e importaciones dinámicas. Tanto `rebase build` como la compilación de frontend ejecutada por `rebase cloud deploy` rechazan cualquier frontend cuya configuración de Vite no lo incluya; `rebase dev` emite una advertencia; `rebase verify` reporta `cms-backend-guard-missing`.
+**Qué cambió:** el frontend solo puede importar desde `backend/` elementos de tipo (`import type`). Importar un valor incluiría código de servidor —hooks y cualquier secreto que estos lean— en el bundle del navegador. `rebaseBackendGuard()` de `@corabase/app/vitePlugin` aborta `vite build` y `vite dev` si algún módulo del frontend resuelve referencias hacia `backend/`, indicando el importador, la importación y el archivo afectado, abarcando alias, rutas de tsconfig, resolución absoluta o por paquetes, globs, `?raw`, reexportaciones e importaciones dinámicas. Tanto `corabase build` como la compilación de frontend ejecutada por `corabase cloud deploy` rechazan cualquier frontend cuya configuración de Vite no lo incluya; `corabase dev` emite una advertencia; `corabase verify` reporta `cms-backend-guard-missing`.
 
 **Qué hacer:** el codemod lo incorpora en el archivo `frontend/vite.config.ts` del scaffold, e imprime las líneas requeridas para cualquier otra configuración:
 
 ```diff ts
-+import { rebaseBackendGuard } from "@rebasepro/app/vitePlugin";
++import { rebaseBackendGuard } from "@corabase/app/vitePlugin";
 
  export default defineConfig({
 -    plugins: [react()],
@@ -405,9 +405,9 @@ Un driver sirve el historial mediante `DataDriver.serveStoredRows(path, rows)`, 
 
 **Qué hacer:** no se requiere ninguna acción si usas el driver de Postgres incluido. Los drivers personalizados deben implementar `serveStoredRows`. Consulta [Historial](/docs/backend/history/).
 
-## 133. Las exportaciones de `@rebasepro/server` hacen referencia a tablas
+## 133. Las exportaciones de `@corabase/server` hacen referencia a tablas
 
-**A quién afecta:** a servidores construidos a partir de piezas de `@rebasepro/server` en lugar de usar `initializeRebaseBackend` / `createRebaseBackend`.
+**A quién afecta:** a servidores construidos a partir de piezas de `@corabase/server` en lugar de usar `initializeRebaseBackend` / `createRebaseBackend`.
 
 **Qué cambió:**
 
@@ -427,9 +427,9 @@ Un driver sirve el historial mediante `DataDriver.serveStoredRows(path, rows)`, 
 | `createUserThroughAuthCollection`; `NestedWriteHop.parentCollection` / `.targetCollection`; `ContractRoutesConfig.collectionRegistry` | `createUserThroughAuthTable`; `.parent` / `.target` (descriptores); eliminado |
 | el cargador de colecciones: `CollectionConfigError`, `ConfigProblem`, `applyCollectionDefaults`, `CollectionDefaults` y el tipo de opciones del validador, `accessModelFromCollections`, `loadBundleConfigExports`, `BundleConfigExports`, `unknownKeyPolicyFromEnv`, `UnknownKeyPolicy` | eliminados: `compileSchema` / `loadBackendSchema` cargan y validan `backend/schema`, y un `SchemaDefinitionError` especifica cada problema |
 
-**Qué hacer:** renombra las referencias. `rebase migrate sdk-calls` renombra `assertUploadWithinPropertyLimits` y las constantes de campos de subida (`UPLOAD_COLLECTION_FIELD` / `UPLOAD_PROPERTY_FIELD` → `UPLOAD_TABLE_FIELD` / `UPLOAD_COLUMN_FIELD`, conservando los mismos valores), y lista cualquier otra importación u opción de esta tabla como un paso manual numerado.
+**Qué hacer:** renombra las referencias. `corabase migrate sdk-calls` renombra `assertUploadWithinPropertyLimits` y las constantes de campos de subida (`UPLOAD_COLLECTION_FIELD` / `UPLOAD_PROPERTY_FIELD` → `UPLOAD_TABLE_FIELD` / `UPLOAD_COLUMN_FIELD`, conservando los mismos valores), y lista cualquier otra importación u opción de esta tabla como un paso manual numerado.
 
-## 134. Las exportaciones de `@rebasepro/server-postgres` hacen referencia a tablas
+## 134. Las exportaciones de `@corabase/server-postgres` hacen referencia a tablas
 
 **A quién afecta:** al código que abre directamente el driver de Postgres, envuelve el adaptador o importa el planificador de esquemas.
 
@@ -451,27 +451,27 @@ El JSON que emite el planificador mantiene sus claves: `SchemaReconcileColumn.co
 
 **Qué hacer:** renombra las llamadas. Cualquier envoltorio que adapte el adapter a un `BackendBootstrapper` debe reenviar `ensureTableSchema` y `ensureTablePolicies`. Consulta [Integrar el driver de Postgres](/docs/backend/embedding-postgres-driver/).
 
-## 135. `@rebasepro/types` y `@rebasepro/common` eliminan el modelo de colecciones de su raíz
+## 135. `@corabase/types` y `@corabase/common` eliminan el modelo de colecciones de su raíz
 
-**A quién afecta:** al código que importe tipos de colecciones o propiedades, helpers del panel de administración o utilidades de migración desde `@rebasepro/types` o `@rebasepro/common` —campos personalizados, vistas personalizadas, plugins, tests con fixtures de colecciones— y a drivers personalizados que implementen el registro.
+**A quién afecta:** al código que importe tipos de colecciones o propiedades, helpers del panel de administración o utilidades de migración desde `@corabase/types` o `@corabase/common` —campos personalizados, vistas personalizadas, plugins, tests con fixtures de colecciones— y a drivers personalizados que implementen el registro.
 
-**Qué cambió:** los paquetes núcleo ahora describen únicamente tablas. Todo lo relativo a cómo dibuja una colección el panel de administración se ubica en `@rebasepro/cms-types`:
+**Qué cambió:** los paquetes núcleo ahora describen únicamente tablas. Todo lo relativo a cómo dibuja una colección el panel de administración se ubica en `@corabase/cms-types`:
 
-- **Tipos** trasladados desde `@rebasepro/types`: `CollectionConfig`, `PostgresCollectionConfig`, `FirebaseCollectionConfig`, `AnyCollectionConfig`, cada variante de `…Property` (`StringProperty`, `NumberProperty`, `ArrayProperty`, …) y `Properties`, `CollectionCallbacks` y sus props de hooks, los tipos de relación de 0.30 y sus variantes `Resolved…`, `CollectionIndex`, los colores de etiquetas (`ColorScheme`, `ColorKey`, …), `FieldAccess`, `EnumValues`.
-- **Helpers** trasladados desde `@rebasepro/common`: los helpers de políticas basados en colecciones (`policyToPostgres`, `compileRulePolicies`, `getEffectiveSecurityRules`, `getGeneratedPolicyNames`, …), `CollectionRegistry`, `resolveCollectionRelations`, `resolveRelation`, `getTableName`, `findRelation`, `rowToViewModel`, `resolvePrimaryKeys`, la vista de acceso a campos de una propiedad (`effectiveAccess`, `canReadField`, `canWriteField`), `evaluateCondition`, `canEditEntity`, `resolveProperty`, `getDefaultValuesFor`, `getSubcollections`, `getCopyValues`, `enumToObjectEntries`. Para compilar una regla a partir de una expresión simple, usa `compilePolicyExpression(expr)` de `@rebasepro/common`.
-- **`composeCallbacks`** compone los callbacks de una colección para el panel y se trasladó a `@rebasepro/cms-types`; `@rebasepro/server` ya no lo reexporta. El código de backend compone los hooks de una tabla con `composeTableHooks` desde `@rebasepro/common`, y el codemod señala cualquier importación de `composeCallbacks` en el backend como un paso manual.
-- **`defineCollection`** se elimina de `@rebasepro/common` y `@rebasepro/cms-types`: define la tabla con `defineTable` en `backend/schema` y customízala con `customizeTable` en `frontend/src/cms`; una colección de Firestore se declara con `defineFirestoreCollection` desde `@rebasepro/firebase`.
-- **El accessor del panel de administración y sus tipos**: `Entity`, `EntityValues`, `TableAccessor`, `TableTrashAccessor`, `FindResponse`, `QueryBuilderInterface`, `RebaseData` y `AuthState` salieron de `@rebasepro/types`; `buildRebaseData`, `wrapAsEntityData`, `buildRoutedRebaseData`, `EntityDataOptions`, `QueryBuilder`, `RelationRef` y `createRelationRef` salieron de `@rebasepro/common`. Todos se importan ahora desde `@rebasepro/cms-types`. La capa de datos propia del SDK —`buildSdkData`, `createDriverTableRows`, `buildRoutedSdkData`, en `@rebasepro/common`— sirve filas directamente y mantiene su respuesta previa.
-- **`EntityDataOptions.resolveCollection`** se sustituye por `primaryKeysOf`, `viewModelOf`, `storedValuesOf` y `viewModelSourceOf`; `collectionEntityDataOptions(resolveCollection, { resolveDataPath, resolveAccessor })` desde `@rebasepro/cms-types` los construye.
-- **La utilidad de migración** (`collectionsToTableDefs`, `collectionToTableDef`, `LiftNote`, `LiftResult`, `LiftOptions`) pasó a `@rebasepro/common/migrate`, junto a una copia congelada del modelo de colecciones de 0.30 (tipos `Legacy…`) y `defineLegacyCollection`.
-- **Otros elementos eliminados de la raíz de los paquetes núcleo**, señalados por el codemod como pasos manuales: la API de parches de colecciones de `@rebasepro/types` (`CollectionPatch`, `CollectionPatchOp`, `applyCollectionPatch`, `collectionPatchProblems`, `isCollectionPatch`, `nestCollectionPatchPaths` → `TablePatch`), sus helpers de JSON de colecciones (`diffCollections`, `diffJsonValues`, `toCollectionJson`, `RUNTIME_ONLY_COLLECTION_KEYS`, `runtimeOnlyKeyIn`), la funcionalidad heredada de Mongo `DocumentAdmin`, `isDocumentAdmin` y `supportsDocumentAdmin`, y `RebaseProjectContract.collectionSlugs` / `.collections` / `.generatedAt` (`/api/meta/contract` sirve ahora `tables`); en `@rebasepro/common`, `buildTenantSecurityRule` → `tenantSecurityRule`, `defaultPoliciesDisabled` → `tableDefaultPoliciesDisabled`, `restoresSoftDeletedRow` → `isSoftDeleteRestore`, `softDeleteFieldOf` → `softDeleteColumn`, `getJunctionConfigForRelation` → `resolveTableJunctions`, y `isRelationRequired`, `relationDeclaringProperty`, `requireCallbackCollection` sin reemplazo directo (debe consultarse el `TableDescriptor`).
+- **Tipos** trasladados desde `@corabase/types`: `CollectionConfig`, `PostgresCollectionConfig`, `FirebaseCollectionConfig`, `AnyCollectionConfig`, cada variante de `…Property` (`StringProperty`, `NumberProperty`, `ArrayProperty`, …) y `Properties`, `CollectionCallbacks` y sus props de hooks, los tipos de relación de 0.30 y sus variantes `Resolved…`, `CollectionIndex`, los colores de etiquetas (`ColorScheme`, `ColorKey`, …), `FieldAccess`, `EnumValues`.
+- **Helpers** trasladados desde `@corabase/common`: los helpers de políticas basados en colecciones (`policyToPostgres`, `compileRulePolicies`, `getEffectiveSecurityRules`, `getGeneratedPolicyNames`, …), `CollectionRegistry`, `resolveCollectionRelations`, `resolveRelation`, `getTableName`, `findRelation`, `rowToViewModel`, `resolvePrimaryKeys`, la vista de acceso a campos de una propiedad (`effectiveAccess`, `canReadField`, `canWriteField`), `evaluateCondition`, `canEditEntity`, `resolveProperty`, `getDefaultValuesFor`, `getSubcollections`, `getCopyValues`, `enumToObjectEntries`. Para compilar una regla a partir de una expresión simple, usa `compilePolicyExpression(expr)` de `@corabase/common`.
+- **`composeCallbacks`** compone los callbacks de una colección para el panel y se trasladó a `@corabase/cms-types`; `@corabase/server` ya no lo reexporta. El código de backend compone los hooks de una tabla con `composeTableHooks` desde `@corabase/common`, y el codemod señala cualquier importación de `composeCallbacks` en el backend como un paso manual.
+- **`defineCollection`** se elimina de `@corabase/common` y `@corabase/cms-types`: define la tabla con `defineTable` en `backend/schema` y customízala con `customizeTable` en `frontend/src/cms`; una colección de Firestore se declara con `defineFirestoreCollection` desde `@corabase/firebase`.
+- **El accessor del panel de administración y sus tipos**: `Entity`, `EntityValues`, `TableAccessor`, `TableTrashAccessor`, `FindResponse`, `QueryBuilderInterface`, `RebaseData` y `AuthState` salieron de `@corabase/types`; `buildRebaseData`, `wrapAsEntityData`, `buildRoutedRebaseData`, `EntityDataOptions`, `QueryBuilder`, `RelationRef` y `createRelationRef` salieron de `@corabase/common`. Todos se importan ahora desde `@corabase/cms-types`. La capa de datos propia del SDK —`buildSdkData`, `createDriverTableRows`, `buildRoutedSdkData`, en `@corabase/common`— sirve filas directamente y mantiene su respuesta previa.
+- **`EntityDataOptions.resolveCollection`** se sustituye por `primaryKeysOf`, `viewModelOf`, `storedValuesOf` y `viewModelSourceOf`; `collectionEntityDataOptions(resolveCollection, { resolveDataPath, resolveAccessor })` desde `@corabase/cms-types` los construye.
+- **La utilidad de migración** (`collectionsToTableDefs`, `collectionToTableDef`, `LiftNote`, `LiftResult`, `LiftOptions`) pasó a `@corabase/common/migrate`, junto a una copia congelada del modelo de colecciones de 0.30 (tipos `Legacy…`) y `defineLegacyCollection`.
+- **Otros elementos eliminados de la raíz de los paquetes núcleo**, señalados por el codemod como pasos manuales: la API de parches de colecciones de `@corabase/types` (`CollectionPatch`, `CollectionPatchOp`, `applyCollectionPatch`, `collectionPatchProblems`, `isCollectionPatch`, `nestCollectionPatchPaths` → `TablePatch`), sus helpers de JSON de colecciones (`diffCollections`, `diffJsonValues`, `toCollectionJson`, `RUNTIME_ONLY_COLLECTION_KEYS`, `runtimeOnlyKeyIn`), la funcionalidad heredada de Mongo `DocumentAdmin`, `isDocumentAdmin` y `supportsDocumentAdmin`, y `RebaseProjectContract.collectionSlugs` / `.collections` / `.generatedAt` (`/api/meta/contract` sirve ahora `tables`); en `@corabase/common`, `buildTenantSecurityRule` → `tenantSecurityRule`, `defaultPoliciesDisabled` → `tableDefaultPoliciesDisabled`, `restoresSoftDeletedRow` → `isSoftDeleteRestore`, `softDeleteFieldOf` → `softDeleteColumn`, `getJunctionConfigForRelation` → `resolveTableJunctions`, y `isRelationRequired`, `relationDeclaringProperty`, `requireCallbackCollection` sin reemplazo directo (debe consultarse el `TableDescriptor`).
 - **El registro de un driver** pasa a ser `TableRegistryInterface` (anteriormente `CollectionRegistryInterface`): `setGlobalHooks?` y `setTableHooks?` sustituyen a `getGlobalCallbacks` / `setGlobalCallbacks?`. Se eliminan `globalHooksAsCallbacks`, `resolveDriftCheckName` y `PENDING_TABLE_FEATURES`.
 
-**Qué hacer:** `rebase migrate sdk-calls` (parte de `collections-to-tables`) reubica cada importación listada a su nuevo paquete —fusionándola con importaciones previas de ese paquete en el mismo archivo, preservando `import type`, `type` en línea y alias `as`— y añade dicho paquete a las dependencias del workspace correspondiente; ejecuta `pnpm install` al finalizar. Las importaciones de elementos retirados, imports de espacio de nombres (`import * as`), `export *`, importaciones dinámicas `import()` o llamadas a `require()` con nombres trasladados se listarán como pasos manuales numerados. Los tests que utilicen literales de colecciones como fixtures deben tiparse con los tipos `Legacy…` y transformarse con `@rebasepro/common/migrate`.
+**Qué hacer:** `corabase migrate sdk-calls` (parte de `collections-to-tables`) reubica cada importación listada a su nuevo paquete —fusionándola con importaciones previas de ese paquete en el mismo archivo, preservando `import type`, `type` en línea y alias `as`— y añade dicho paquete a las dependencias del workspace correspondiente; ejecuta `pnpm install` al finalizar. Las importaciones de elementos retirados, imports de espacio de nombres (`import * as`), `export *`, importaciones dinámicas `import()` o llamadas a `require()` con nombres trasladados se listarán como pasos manuales numerados. Los tests que utilicen literales de colecciones como fixtures deben tiparse con los tipos `Legacy…` y transformarse con `@corabase/common/migrate`.
 
 ### Importaciones trasladadas
 
-Cada elemento trasladado a otro paquete en 0.31, o eliminado, se encuentra documentado en [Importaciones trasladadas en 0.31](/docs/upgrading/0-30-to-0-31-imports/), junto a las instrucciones para sustituir los suprimidos. Dicha lista proviene de la misma tabla que consulta el codemod, reflejando exactamente lo que reescribe `rebase migrate sdk-calls`.
+Cada elemento trasladado a otro paquete en 0.31, o eliminado, se encuentra documentado en [Importaciones trasladadas en 0.31](/docs/upgrading/0-30-to-0-31-imports/), junto a las instrucciones para sustituir los suprimidos. Dicha lista proviene de la misma tabla que consulta el codemod, reflejando exactamente lo que reescribe `corabase migrate sdk-calls`.
 
 ## 136. El driver de Postgres y las lecturas puntuales del socket devuelven la fila de REST
 
@@ -488,7 +488,7 @@ Cada elemento trasladado a otro paquete en 0.31, o eliminado, se encuentra docum
 
 `FetchOneProps` admite `include` (`ListenOneTarget` ha sido eliminado: utiliza `FetchOneProps`). Tanto `rebase.data`, `context.data` como el SDK ya devolvían este formato y permanecen sin cambios.
 
-`@rebasepro/client` interpreta los cuerpos de REST y frames de socket como JSON plano: los valores con la clave `__type` ya no se transforman automáticamente en `Date`, `EntityReference`, `EntityRelation`, `GeoPoint` o `Vector`, y un documento JSON que contenga `__type` se devuelve tal como está guardado.
+`@corabase/client` interpreta los cuerpos de REST y frames de socket como JSON plano: los valores con la clave `__type` ya no se transforman automáticamente en `Date`, `EntityReference`, `EntityRelation`, `GeoPoint` o `Vector`, y un documento JSON que contenga `__type` se devuelve tal como está guardado.
 
 **Qué hacer:** lee la fila de datos planos: parsea las fechas desde sus cadenas de texto, accede a las claves foráneas desde su propia clave, y especifica `include` para cada relación que requieras:
 
@@ -501,7 +501,7 @@ Cada elemento trasladado a otro paquete en 0.31, o eliminado, se encuentra docum
 
 ## 137. Las interfaces del driver y del backend utilizan tablas, no colecciones
 
-**A quién afecta:** a implementaciones de `DataDriver` personalizadas, adaptadores de base de datos o backends armados a partir de componentes de `@rebasepro/server`.
+**A quién afecta:** a implementaciones de `DataDriver` personalizadas, adaptadores de base de datos o backends armados a partir de componentes de `@corabase/server`.
 
 **Qué cambió:**
 
@@ -518,8 +518,8 @@ Cada elemento trasladado a otro paquete en 0.31, o eliminado, se encuentra docum
 | `initializeDriver` devolviendo `{ driver, collectionRegistry, … }`; `BackendInstance.collectionRegistry` | `{ driver, tableRegistry, … }`; `BackendInstance.tableRegistry` |
 | `PolicyEvalContext.entity` (un `Entity`) | `PolicyEvalContext.row` (los valores de la fila) |
 | `wrapAsSdkData(…)` | `buildSdkData(driver)`; múltiples fuentes de datos: `buildRoutedSdkData` |
-| `FindResponse` desde `@rebasepro/client` | `FindResult` |
-| `ListenCollectionRequest`, `ListenEntityRequest` desde `@rebasepro/server` | `ListenCollectionProps`, `ListenOneProps` |
+| `FindResponse` desde `@corabase/client` | `FindResult` |
+| `ListenCollectionRequest`, `ListenEntityRequest` desde `@corabase/server` | `ListenCollectionProps`, `ListenOneProps` |
 
 **Qué hacer:** descarta esos argumentos y consulta las tablas mediante `path`. El codemod indicará `implements DataDriver` como un paso manual. Consulta [Integrar el driver de Postgres](/docs/backend/embedding-postgres-driver/).
 
@@ -541,25 +541,25 @@ Cada elemento trasladado a otro paquete en 0.31, o eliminado, se encuentra docum
 
 0.30 permitía escribir relaciones uno a uno mediante un objeto y extraía silenciosamente su `id`; este comportamiento nunca fue documentado y correspondía al view model del panel de administración. El panel de administración ahora convierte su view model a valores de red en el navegador antes de cada escritura y filtro.
 
-Las clases de valores del panel se trasladaron junto al resto de su modelo de vistas: `EntityReference`, `EntityRelation`, `GeoPoint`, `Vector` y `EntityReferenceProps` se importan desde `@rebasepro/cms-types` (salieron de `@rebasepro/types`), al igual que `normalizeToEntityRelation` (salió de `@rebasepro/common`); `withRelationReferencesOnly` ha sido suprimido. El historial almacena la fila tal como la entrega una lectura; las entradas previas se sirven y revierten bajo valores planos ([sección 132](#132-el-historial-se-sirve-como-lecturas)).
+Las clases de valores del panel se trasladaron junto al resto de su modelo de vistas: `EntityReference`, `EntityRelation`, `GeoPoint`, `Vector` y `EntityReferenceProps` se importan desde `@corabase/cms-types` (salieron de `@corabase/types`), al igual que `normalizeToEntityRelation` (salió de `@corabase/common`); `withRelationReferencesOnly` ha sido suprimido. El historial almacena la fila tal como la entrega una lectura; las entradas previas se sirven y revierten bajo valores planos ([sección 132](#132-el-historial-se-sirve-como-lecturas)).
 
-La cola offline de `@rebasepro/client` almacena valores listos para transmisión. Una escritura encolada offline por el SDK de 0.30 se convertirá automáticamente al leerse y reproducirse: nada de lo encolado antes de la actualización se perderá.
+La cola offline de `@corabase/client` almacena valores listos para transmisión. Una escritura encolada offline por el SDK de 0.30 se convertirá automáticamente al leerse y reproducirse: nada de lo encolado antes de la actualización se perderá.
 
-**Qué hacer:** envía directamente la clave: `{ "author": 5 }`, en lugar de `{ "author": { "id": 5 } }`; envía vectores como listas de números y filtra las relaciones por su clave. `rebase migrate sdk-calls` actualiza las importaciones de clases de valores ([la lista](/docs/upgrading/0-30-to-0-31-imports/)). Consulta [Escrituras](/docs/backend/writes/).
+**Qué hacer:** envía directamente la clave: `{ "author": 5 }`, en lugar de `{ "author": { "id": 5 } }`; envía vectores como listas de números y filtra las relaciones por su clave. `corabase migrate sdk-calls` actualiza las importaciones de clases de valores ([la lista](/docs/upgrading/0-30-to-0-31-imports/)). Consulta [Escrituras](/docs/backend/writes/).
 
 ## 139. `/api/docs` se sirve a la audiencia del endpoint de esquema
 
 **A quién afecta:** a usuarios o herramientas que consuman `/api/docs` o abran `/api/swagger` —Swagger UI, generadores de clientes de API, pasos de CI.
 
-**Qué cambió:** sin definir `enableSwagger` (sin configurar `REBASE_ENABLE_SWAGGER`), en cualquier entorno, el documento OpenAPI se ofrece exactamente a los mismos llamadores a los que `GET /api/schema/tables` describe tablas, aplicando los mismos rechazos —401 si el llamador es anónimo salvo que se active `schemaTables.public`, 403 si las credenciales carecen del alcance para esquema o datos— y cada llamador recibe el documento correspondiente a las tablas, columnas y relaciones a las que dicho endpoint le da acceso (un administrador lo recibe completo). No se incluye Swagger UI. Si el servidor no tiene configurada autenticación, responderá `404 DOCS_UNAVAILABLE`. En desarrollo, 0.30 exponía todo el documento, con todas las tablas y columnas no privadas, a llamadores anónimos, y lo restringía solo a administradores en producción.
+**Qué cambió:** sin definir `enableSwagger` (sin configurar `CORABASE_ENABLE_SWAGGER`), en cualquier entorno, el documento OpenAPI se ofrece exactamente a los mismos llamadores a los que `GET /api/schema/tables` describe tablas, aplicando los mismos rechazos —401 si el llamador es anónimo salvo que se active `schemaTables.public`, 403 si las credenciales carecen del alcance para esquema o datos— y cada llamador recibe el documento correspondiente a las tablas, columnas y relaciones a las que dicho endpoint le da acceso (un administrador lo recibe completo). No se incluye Swagger UI. Si el servidor no tiene configurada autenticación, responderá `404 DOCS_UNAVAILABLE`. En desarrollo, 0.30 exponía todo el documento, con todas las tablas y columnas no privadas, a llamadores anónimos, y lo restringía solo a administradores en producción.
 
-| `enableSwagger` / `REBASE_ENABLE_SWAGGER` | `/api/docs` | `/api/swagger` |
+| `enableSwagger` / `CORABASE_ENABLE_SWAGGER` | `/api/docs` | `/api/swagger` |
 |---|---|---|
 | sin definir (por defecto) | a cada llamador al que el endpoint de esquema le describe tablas: sus tablas correspondientes | no se sirve |
 | `true` | el documento completo, accesible para todos | servido fuera de producción |
 | `false` | el documento completo, restringido a administradores | no se sirve |
 
-**Qué hacer:** realiza las llamadas a `/api/docs` con una sesión autenticada. Para exponer la totalidad del documento como hacía 0.30 en desarrollo, define `REBASE_ENABLE_SWAGGER=true` (o `enableSwagger: true`). Consulta [Endpoints](/docs/backend/endpoints/).
+**Qué hacer:** realiza las llamadas a `/api/docs` con una sesión autenticada. Para exponer la totalidad del documento como hacía 0.30 en desarrollo, define `CORABASE_ENABLE_SWAGGER=true` (o `enableSwagger: true`). Consulta [Endpoints](/docs/backend/endpoints/).
 
 ## 140. Una columna `pivot` many-to-many no puede declarar `.transform()`
 

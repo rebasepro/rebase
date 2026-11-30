@@ -3,7 +3,7 @@
  * lines never went through chalk — they hard-coded `\x1b[31m`. stderr is
  * exactly where that costs something:
  *
- *     rebase status extra 2>err.txt
+ *     corabase status extra 2>err.txt
  *
  * put the escapes in the file. So did every CI log, every `2>&1 | grep`, and
  * every agent reading a failed command's output.
@@ -81,7 +81,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
      */
     it("does not offer a stack trace for a refusal the CLI raised itself", async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-refusal-"));
-        fs.writeFileSync(path.join(project, "rebase.json"), "{}\n");
+        fs.writeFileSync(path.join(project, "corabase.json"), "{}\n");
         try {
             const { code, stderr } = await runCli(["db", "url", "--docker"], {}, project);
             expect(code).toBe(1);
@@ -102,7 +102,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
         // where `generate-sdk` says there is nothing to generate and exits 0
         // rather than failing at all.
         const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-bin-"));
-        fs.writeFileSync(path.join(project, "rebase.json"), "{}\n");
+        fs.writeFileSync(path.join(project, "corabase.json"), "{}\n");
         const schema = path.join(project, "backend", "schema");
         fs.mkdirSync(schema, { recursive: true });
         fs.writeFileSync(path.join(schema, "index.ts"), "throw new Error(\"schema module is broken\");\n");
@@ -129,7 +129,7 @@ describe("bin/rebase.js writes plain text to a pipe", () => {
 /**
  * A caller that asked for JSON gets JSON, including for the refusal.
  *
- * `rebase status --json` outside a project wrote four grey lines to stderr and
+ * `corabase status --json` outside a project wrote four grey lines to stderr and
  * **nothing at all** to stdout, so the agent or CI step that piped stdout to a
  * parser got an empty stream and no reason. Being outside a project is the most
  * ordinary way for that command to fail — it is the first thing anyone runs in

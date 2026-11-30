@@ -1,5 +1,5 @@
 import React from "react";
-import { Alert } from "@rebasepro/ui";
+import { Alert } from "@corabase/ui";
 import { readPageApp, startArtifactApp, statusLine } from "./start";
 
 const page = readPageApp();

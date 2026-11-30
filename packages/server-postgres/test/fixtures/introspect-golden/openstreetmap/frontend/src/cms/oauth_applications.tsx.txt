@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { oauthApplications } from "../../../backend/schema/oauth_applications";
 
 export const oauthApplicationsCms = customizeTable<typeof oauthApplications>("oauth_applications", {

@@ -3,7 +3,7 @@
  * rewritten as the `defineTable` / `defineAuthTable` / `defineView` it is.
  *
  * Plain object-to-object conversion — no source text. It is the semantic core
- * of `rebase migrate collections-to-tables`, which prints its result as
+ * of `corabase migrate collections-to-tables`, which prints its result as
  * source, and the test fixtures written as legacy literals go through it (so
  * they double as its regression suite). It is migration tooling, not a
  * runtime path (the one runtime caller left, server-postgres's transitional
@@ -70,8 +70,8 @@ import {
     type VectorIndexOptions,
     type VectorMetric,
     type ViewConfig
-} from "@rebasepro/types";
-import { generateForeignKeyName, toSnakeCase } from "@rebasepro/utils";
+} from "@corabase/types";
+import { generateForeignKeyName, toSnakeCase } from "@corabase/utils";
 
 import { SchemaDefinitionError, isSchemaDefinitionError } from "../schema/errors";
 import { legacyRuleMeaningChange, legacyRuleRefusal } from "../schema/resolve-rls";

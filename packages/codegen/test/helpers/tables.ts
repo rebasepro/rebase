@@ -1,5 +1,5 @@
-import { compileTables, type AnySchemaDef } from "@rebasepro/common";
-import type { ColumnDescriptor, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import { compileTables, type AnySchemaDef } from "@corabase/common";
+import type { ColumnDescriptor, RelationDescriptor, TableDescriptor } from "@corabase/types";
 import { generateTypedefs } from "../../src/generate-types";
 
 /** `generateTypedefs` over the descriptors `compileTables` makes of `defs`. */

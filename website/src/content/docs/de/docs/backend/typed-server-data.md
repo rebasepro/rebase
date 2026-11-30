@@ -1,5 +1,5 @@
 ---
-sourceHash: f57a8ae030d7e978
+sourceHash: 80b2647dbe7f212d
 title: Typisierte serverseitige Daten
 sidebar_label: Typisierte serverseitige Daten
 description: "Registrieren Sie Ihren generierten Database-Typ einmalig, und context.data, rebase.dataAsAdmin sowie das rebase, das eine Funktion oder ein Cron erhält, werden davon typisiert: Zeilen, Filter, Sortierungen, Includes und Schreib-Inputs."
@@ -24,7 +24,7 @@ Es gibt zwei Möglichkeiten der Registrierung: über die generierte `Database`, 
 ## Die generierte `Database` registrieren
 
 ```bash
-rebase generate-sdk --register
+corabase generate-sdk --register
 ```
 
 Neben dem SDK in `generated/sdk/` schreibt dies zwei Dateien nach
@@ -34,7 +34,7 @@ die die Registrierung deklariert:
 ```ts
 import type { Database } from "./database.types";
 
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         database: Database;
     }
@@ -48,17 +48,17 @@ Registrierung hineinkopiert, anstatt aus `generated/sdk/` importiert zu werden, 
 wie zuvor. `--register` weigert sich, eine `register.ts` zu überschreiben, die es nicht selbst
 erstellt hat.
 
-Das Flag wird in `rebase.json` als `"registerDatabase": true` in der
-Backend-App gespeichert, sodass jedes spätere `rebase generate-sdk` und `rebase dev` bei jeder
+Das Flag wird in `corabase.json` als `"registerDatabase": true` in der
+Backend-App gespeichert, sodass jedes spätere `corabase generate-sdk` und `corabase dev` bei jeder
 Änderung unter `backend/schema/` beide Dateien aktuell hält. Die `.gitignore` des Scaffolds
 ignoriert `generated/`-Verzeichnisse, sodass ein frischer Clone keine der beiden
-Dateien enthält, bis sie erneut geschrieben werden. `rebase build` (und
-`rebase cloud deploy`, welches dasselbe Bundle erstellt) generiert sie aus den
-Tabellen, bevor es kompiliert, sodass ein CI-Job, der `rebase build` auf einem frischen
+Dateien enthält, bis sie erneut geschrieben werden. `corabase build` (und
+`corabase cloud deploy`, welches dasselbe Bundle erstellt) generiert sie aus den
+Tabellen, bevor es kompiliert, sodass ein CI-Job, der `corabase build` auf einem frischen
 Clone ausführt, typisierte Hooks kompiliert. Ein CI-Schritt, der das Backend auf andere Weise kompiliert
-(`tsc`, `pnpm build`), benötigt weiterhin zuerst `rebase generate-sdk`, andernfalls kompilieren Hooks,
+(`tsc`, `pnpm build`), benötigt weiterhin zuerst `corabase generate-sdk`, andernfalls kompilieren Hooks,
 die typisierte Zeilen lesen, gegen das untypisierte `context.data` und schlagen fehl. Ein Projekt
-ohne `rebase.json` bleibt registriert, solange
+ohne `corabase.json` bleibt registriert, solange
 `backend/generated/register.ts` vorhanden ist. Um zu untypisierten serverseitigen
 Daten zurückzukehren, entfernen Sie `registerDatabase` und löschen Sie `backend/generated/`.
 
@@ -69,7 +69,7 @@ und wird direkt über dessen `defineTable`-Aufrufe typisiert:
 
 ```ts
 // backend/rebase-env.d.ts
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         tables: typeof import("./schema");
     }
@@ -93,7 +93,7 @@ Schemas selbst einen Zyklus darstellt, den TypeScript verweigert.
 
 ```ts
 // backend/schema/orders.ts — a hook
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -118,7 +118,7 @@ in diesem Hook zu einem Typfehler.
 
 ```ts
 // backend/functions/stats.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/", async (c) => {
@@ -132,7 +132,7 @@ export default defineFunction((app, { rebase }) => {
 
 ```ts
 // backend/crons/cleanup.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     name: "Cleanup",
@@ -177,7 +177,7 @@ Eine Helper-Funktion, die `context.data` oder `rebase.dataAsAdmin` entgegennimmt
 registrierten Typ an, sodass sie typisiert bleibt und beides akzeptiert:
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@rebasepro/types";
+import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
 
 export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });

@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, PlusIcon, Trash2Icon, DownloadIcon } from "@rebasepro/ui";
+import { Button, PlusIcon, Trash2Icon, DownloadIcon } from "@corabase/ui";
 
 // Variant × color grid — ported from UIReferenceView's "Buttons" section,
 // extended with `outlined` (in ButtonProps but absent from the reference view).

@@ -42,8 +42,8 @@ import {
     type RestoreOptions,
     type TrashClient,
     RebaseClientError
-} from "@rebasepro/types";
-import { collectAllPages, etagOf, normalizeOrderBy, paginateFind, resolveFindWindow, withETag } from "@rebasepro/common";
+} from "@corabase/types";
+import { collectAllPages, etagOf, normalizeOrderBy, paginateFind, resolveFindWindow, withETag } from "@corabase/common";
 
 import { SDKQueryBuilder } from "./sdk_query_builder";
 
@@ -271,7 +271,7 @@ function isCountReadAsFilter(error: unknown): boolean {
     return typeof details === "object" && details !== null && "field" in details && details.field === "count";
 }
 
-// `etagOf` lives in `@rebasepro/common` with `withETag`, because the admin's
+// `etagOf` lives in `@corabase/common` with `withETag`, because the admin's
 // entity layer reads the same tag and cannot depend on this package.
 export { etagOf };
 
@@ -341,7 +341,7 @@ export interface ObserveByIdOptions<Inc = IncludeSpec> extends ObserveOptions, B
 
 /**
  * {@link TrashClient} and {@link RestoreOptions} are the transport-agnostic
- * contract in `@rebasepro/types`. On this client every call goes to the
+ * contract in `@corabase/types`. On this client every call goes to the
  * server. With `offline` enabled the trash is not cached and nothing in it is
  * queued: the local database never holds a trashed row, so it cannot answer
  * for one, and a restore or a purge made offline would act on a row this
@@ -608,7 +608,7 @@ export function createTableClient<M extends Record<string, unknown> = Record<str
             }
         },
 
-        // The pagination engine lives in `@rebasepro/common`, shared with the
+        // The pagination engine lives in `@corabase/common`, shared with the
         // in-process accessor: `iterate()` has to mean the same thing whichever
         // transport the caller happens to be holding.
         iterate(params?: IterateParams<M>) {

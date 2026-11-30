@@ -11,7 +11,7 @@
  * Every method is a bare `jest.fn()` (it answers `undefined`) unless the caller
  * passes its own. Tests set answers with `mockResolvedValue` as before.
  */
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import type { AuthRepository, TokenRepository, UserRepository } from "../../src/auth/interfaces";
 
 /** A method of `T`, mocked, whether `T` declares it optional or not. */

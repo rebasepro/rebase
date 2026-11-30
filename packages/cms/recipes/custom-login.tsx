@@ -12,8 +12,8 @@
  * hands you the original as `OriginalComponent`.
  */
 import React, { useState } from "react";
-import type { AuthControllerExtended } from "@rebasepro/cms";
-import { Button, Card, TextField, Typography } from "@rebasepro/ui";
+import type { AuthControllerExtended } from "@corabase/cms";
+import { Button, Card, TextField, Typography } from "@corabase/ui";
 
 export function BrandedLoginView({ authController }: { authController: AuthControllerExtended }) {
     const [email, setEmail] = useState("");

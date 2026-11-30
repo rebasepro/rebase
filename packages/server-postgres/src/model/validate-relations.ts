@@ -1,7 +1,7 @@
 import { getTableColumns } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import type { RelationDescriptor } from "@rebasepro/types";
-import { generateForeignKeyName, legacyForeignKeyName } from "@rebasepro/utils";
+import type { RelationDescriptor } from "@corabase/types";
+import { generateForeignKeyName, legacyForeignKeyName } from "@corabase/utils";
 
 import type { PostgresTableRegistry } from "./PostgresTableRegistry";
 import type { RuntimeTable } from "./runtime-table";
@@ -172,7 +172,7 @@ function staleCodegenDefect(
             "renamed it yet",
         fix:
             "let boot-ensure rename it (redeploy, or start with schema provisioning enabled), or " +
-            "run `rebase db push`. Then run `rebase schema generate` so the committed schema file " +
+            "run `corabase db push`. Then run `corabase schema generate` so the committed schema file " +
             `agrees. To keep \`${legacy}\` instead, name it explicitly on the relation.`
     };
 }
@@ -209,7 +209,7 @@ export function findRelationDefects(registry: PostgresTableRegistry): RelationDe
                 defects.push({
                     ...at,
                     problem: `it points at table \`${target.slug}\`, which has no table \`${targetTableName}\` in this database`,
-                    fix: `apply the schema to this database (\`rebase db push\`, or boot with provisioning), or point the relation at a table that exists`
+                    fix: `apply the schema to this database (\`corabase db push\`, or boot with provisioning), or point the relation at a table that exists`
                 });
                 continue;
             }
@@ -469,8 +469,8 @@ export function assertRelationsResolve(registry: PostgresTableRegistry): void {
         // between the tables and the database — either the schema has not
         // been applied here, or the relation names something that was never
         // there.
-        "If the schema has not been applied to this database yet, apply it — `rebase db push`\n" +
-        "(dev), `rebase db migrate` (prod), or a redeploy, which creates tables at boot. If it\n" +
+        "If the schema has not been applied to this database yet, apply it — `corabase db push`\n" +
+        "(dev), `corabase db migrate` (prod), or a redeploy, which creates tables at boot. If it\n" +
         "has, then the table definition is what disagrees with the database:\n\n" +
         lines.join("\n\n") + "\n"
     );

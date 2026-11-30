@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e21b0515cf58869
+sourceHash: fed3b383148859df
 title: Trabajos en segundo plano
 sidebar_label: Trabajos en segundo plano
 description: Una cola de trabajos duradera respaldada por Postgres — trabajo que sobrevive a un reinicio, se reintenta con backoff y conserva los fallos en lugar de descartarlos.
@@ -29,8 +29,8 @@ sistema externo.
 :::note[Dónde va esto]
 **Runtime gestionado** — en ningún lugar. `jobs` recibe *funciones* handler, que
 ninguna variable de entorno ni exportación de `backend/storage.ts` o `backend/hooks.ts` puede contener,
-por lo que un proyecto generado no puede habilitar la cola. Ejecuta `rebase eject` (o escribe un
-[servidor personalizado](/docs/backend/custom-server/)) para acceder a ella. `REBASE_JOB_WORKERS`
+por lo que un proyecto generado no puede habilitar la cola. Ejecuta `corabase eject` (o escribe un
+[servidor personalizado](/docs/backend/custom-server/)) para acceder a ella. `CORABASE_JOB_WORKERS`
 en `.env` solo decide si los workers de una cola ya habilitada se ejecutan en *este*
 proceso.
 
@@ -112,7 +112,7 @@ ser el comportamiento por defecto.
   silenciosamente lo que no pudo procesar es indistinguible de una que no tiene nada
   que hacer.
 - **Un fallo que ningún reintento puede solucionar** → lanza `PermanentJobError`, de
-  `@rebasepro/server`: el trabajo pasa a `failed` en este intento, con el
+  `@corabase/server`: el trabajo pasa a `failed` en este intento, con el
   mensaje como su `last_error`, en lugar de consumir sus intentos restantes.
 
 ```sql
@@ -190,13 +190,13 @@ de enviarse a dead-letter.
 
 ## Escaneos de huérfanos de almacenamiento
 
-`rebase storage orphans` se ejecuta en esta cola cuando está habilitada: cada escaneo, y cada
+`corabase storage orphans` se ejecuta en esta cola cuando está habilitada: cada escaneo, y cada
 eliminación derivada de un escaneo, es un trabajo de `storage.orphans`, con un solo intento. El backend
 registra el handler automáticamente, en cada proceso con almacenamiento configurado, y
 solo los procesos cuyos workers de trabajos estén activos lo ejecutan. Un escaneo está limitado por
 `timeoutMs` como cualquier trabajo, por lo que un origen demasiado grande para escanearse en 15 minutos necesita un
 `timeoutMs` mayor, o 0. Sin la cola, el servidor ejecuta el escaneo dentro de
-su propio proceso. Consulta [la CLI](/docs/cli/#rebase-storage).
+su propio proceso. Consulta [la CLI](/docs/cli/#corabase-storage).
 
 ## Webhooks duraderos
 
@@ -205,7 +205,7 @@ defecto, lo que significa que una caída o un despliegue entre el cambio y la en
 descarta el evento. Conéctalo a la cola y cada entrega se convertirá en una fila:
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@rebasepro/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
 const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
 

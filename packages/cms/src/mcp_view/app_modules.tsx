@@ -1,7 +1,7 @@
 /**
  * What an app the model wrote imports (show_app): the modules of
- * `MCP_APP_MODULES`, each the package's own exports — `@rebasepro/cms`'s
- * blocks, `@rebasepro/app`'s row hooks, the UI kit, React — so the code reads
+ * `MCP_APP_MODULES`, each the package's own exports — `@corabase/cms`'s
+ * blocks, `@corabase/app`'s row hooks, the UI kit, React — so the code reads
  * as Corabase code does anywhere, and the parts are the ones the admin panel is
  * made of.
  *
@@ -19,16 +19,16 @@
  */
 import React, { createContext, useCallback, useContext, useMemo } from "react";
 import * as jsxRuntime from "react/jsx-runtime";
-import * as UI from "@rebasepro/ui";
-import { useAggregate, useRow, useRowCount, useRows, useRowWrites, type UseRowWritesResult } from "@rebasepro/app";
-import type { SidePanelBindingProps, SidePanelController } from "@rebasepro/cms-types";
+import * as UI from "@corabase/ui";
+import { useAggregate, useRow, useRowCount, useRows, useRowWrites, type UseRowWritesResult } from "@corabase/app";
+import type { SidePanelBindingProps, SidePanelController } from "@corabase/cms-types";
 import {
     type McpAppModule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type McpAppModuleExport,
     getCollectionDataPath
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { CollectionPanel, type CollectionPanelProps } from "../components/CollectionPanel";
 import { RecordForm, type RecordFormProps } from "../components/RecordForm";
 import { RecordDetail, type RecordDetailProps } from "../components/RecordDetail";
@@ -156,7 +156,7 @@ function useAppRowWrites(): UseRowWritesResult {
 /** A module's served exports: exactly its names in `MCP_APP_MODULES`, no more, no fewer. */
 type Served<M extends McpAppModule> = Record<McpAppModuleExport<M>, unknown>;
 
-const APP_MODULE: Served<"@rebasepro/app"> = {
+const APP_MODULE: Served<"@corabase/app"> = {
     useRows: useAppRows,
     useRow: useAppRow,
     useRowCount: useAppRowCount,
@@ -164,7 +164,7 @@ const APP_MODULE: Served<"@rebasepro/app"> = {
     useRowWrites: useAppRowWrites
 };
 
-const CMS_MODULE: Served<"@rebasepro/cms"> = {
+const CMS_MODULE: Served<"@corabase/cms"> = {
     CollectionPanel: AppCollectionPanel,
     CollectionToolbar,
     CollectionSearchBar,
@@ -182,7 +182,7 @@ const CMS_MODULE: Served<"@rebasepro/cms"> = {
 export const APP_MODULE_EXPORTS: Record<McpAppModule, object> = {
     "react": React,
     "react/jsx-runtime": jsxRuntime,
-    "@rebasepro/ui": UI,
-    "@rebasepro/app": APP_MODULE,
-    "@rebasepro/cms": CMS_MODULE
+    "@corabase/ui": UI,
+    "@corabase/app": APP_MODULE,
+    "@corabase/cms": CMS_MODULE
 };

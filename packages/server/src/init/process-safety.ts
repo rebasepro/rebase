@@ -1,4 +1,4 @@
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 import { logger } from "../utils/logger";
 
 /**
@@ -7,7 +7,7 @@ import { logger } from "../utils/logger";
  * — the image ships one at `/app/node_modules` and a project's bundle installs
  * another — and each copy would otherwise add its own listener.
  */
-const HANDLER_SLOT = Symbol.for("@rebasepro/server:unhandled-rejection-handler");
+const HANDLER_SLOT = Symbol.for("@corabase/server:unhandled-rejection-handler");
 
 type GlobalWithHandler = typeof globalThis & {
     [HANDLER_SLOT]?: (reason: unknown) => void;
@@ -33,7 +33,7 @@ type GlobalWithHandler = typeof globalThis & {
  * a state we cannot reason about, and swallowing it would be a worse bargain
  * than a restart.
  *
- * Set `REBASE_EXIT_ON_UNHANDLED_REJECTION=1` to restore Node's default.
+ * Set `CORABASE_EXIT_ON_UNHANDLED_REJECTION=1` to restore Node's default.
  *
  * `initializeRebaseBackend` calls it first. A process that builds its backend
  * with `createRebaseBackend` calls it itself if it wants the same — it is the
@@ -44,7 +44,7 @@ type GlobalWithHandler = typeof globalThis & {
  * (already installed, or switched off by the variable).
  */
 export function installUnhandledRejectionHandler(): (() => void) | undefined {
-    if (parseEnvBoolean(process.env.REBASE_EXIT_ON_UNHANDLED_REJECTION) === true) return undefined;
+    if (parseEnvBoolean(process.env.CORABASE_EXIT_ON_UNHANDLED_REJECTION) === true) return undefined;
 
     const slot = globalThis as GlobalWithHandler;
     if (slot[HANDLER_SLOT]) return undefined;

@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { act, render } from "@testing-library/react";
-import type { AdminCollection, Entity, FindResponse } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity, FindResponse } from "@corabase/cms-types";
 import { findResponse } from "../helpers/fakes";
 
 /**

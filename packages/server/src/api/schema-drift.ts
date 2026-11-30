@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import { SCHEMA_VERSION_HEADER } from "@rebasepro/types";
+import { SCHEMA_VERSION_HEADER } from "@corabase/types";
 import type { HonoEnv } from "./types";
 
 /**
@@ -63,9 +63,9 @@ server: serverVersion });
 
 /*
  * `schemaDriftCause`, which turns one of these into the error cause, lives in
- * `errors.ts` rather than here. This module value-imports `@rebasepro/types`
+ * `errors.ts` rather than here. This module value-imports `@corabase/types`
  * for the header name, and `errors.ts` is in the graph of
- * `@rebasepro/server/functions` — the entry point that must load on a runtime
+ * `@corabase/server/functions` — the entry point that must load on a runtime
  * with no Node built-ins. See `functions/portability.test.ts`, which is what
  * says so.
  */

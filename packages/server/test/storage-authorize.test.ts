@@ -19,7 +19,7 @@ import { createStorageRoutes, type StorageRoutesConfig } from "../src/storage/ro
 import { fakeAuthAdapter } from "./helpers/server-b-g1-auth-adapter";
 import { configureJwt } from "../src/auth/jwt";
 import type { StorageAuthorizeContext } from "../src/storage/types";
-import type { AuthenticatedUser } from "@rebasepro/types";
+import type { AuthenticatedUser } from "@corabase/types";
 
 describe("storage per-object authorization", () => {
     let app: Hono<HonoEnv>;
@@ -405,7 +405,7 @@ describe("storage per-object authorization", () => {
          * Prefix arithmetic on the key is not an access-control model — ownership
          * lives in a row. And the hook cannot fetch that row itself: a project
          * declares it from its config package, which depends on
-         * `@rebasepro/types` alone and cannot resolve `@rebasepro/server` at
+         * `@corabase/types` alone and cannot resolve `@corabase/server` at
          * runtime. So the trusted reader is handed in, and this pins that it
          * arrives and works.
          */

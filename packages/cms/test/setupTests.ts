@@ -22,7 +22,7 @@ configure({ asyncUtilTimeout: 15_000 });
 Object.assign(global, { TextDecoder,
 TextEncoder });
 
-// Mock window.matchMedia for jsdom environment (used by useLargeLayout in @rebasepro/app)
+// Mock window.matchMedia for jsdom environment (used by useLargeLayout in @corabase/app)
 Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: jest.fn().mockImplementation((query: string) => ({

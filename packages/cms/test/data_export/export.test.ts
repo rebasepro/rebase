@@ -5,7 +5,7 @@ import {
     getEntityCSVExportableData,
     getEntityJsonExportableData
 } from "../../src/data_export/export/export";
-import { Properties, EntityReference, EntityRelation, GeoPoint, Entity } from "@rebasepro/cms-types";
+import { Properties, EntityReference, EntityRelation, GeoPoint, Entity } from "@corabase/cms-types";
 import { fakeCollection } from "../helpers/fakes";
 
 describe("Export Utility Functions", () => {

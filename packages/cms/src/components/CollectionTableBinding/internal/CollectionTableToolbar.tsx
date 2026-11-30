@@ -1,7 +1,7 @@
 import React, { useContext, useLayoutEffect, useRef, useState } from "react";
 
-import { CircularProgress, cls, defaultBorderMixin, SearchBar } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { CircularProgress, cls, defaultBorderMixin, SearchBar } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { useCollectionLargeLayout } from "../../CollectionViewBinding/useCollectionLargeLayout";
 
 export interface CollectionTableToolbarProps {

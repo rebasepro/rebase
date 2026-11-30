@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { StringProperty } from "@corabase/cms-types";
 import { render, screen } from "@testing-library/react";
 
 /**

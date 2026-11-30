@@ -1,6 +1,6 @@
 import React from "react";
 import { act, render, screen } from "@testing-library/react";
-import type { RealtimeConnectionState } from "@rebasepro/types";
+import type { RealtimeConnectionState } from "@corabase/types";
 import { RebaseClientInstanceContext } from "../../src/contexts/RebaseClientInstanceContext";
 import { ConnectionLostBanner } from "../../src/components/ConnectionLostBanner";
 

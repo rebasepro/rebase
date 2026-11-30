@@ -1,5 +1,5 @@
 import React, { forwardRef } from "react";
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 import { PropertyKeyHint } from "../../components/PropertyKeyHint";
 
 interface LabelWithIconProps {

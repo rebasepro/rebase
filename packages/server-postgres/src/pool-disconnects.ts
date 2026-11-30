@@ -3,14 +3,14 @@
  *
  * `pg_terminate_backend` ends every connection to a database at once, and an
  * idle pool client hears it as an `error` event: one per connection, from
- * every pool the process holds. `rebase db branch create --force` does exactly
+ * every pool the process holds. `corabase db branch create --force` does exactly
  * that to the database it copies, so fifteen forced creates beside a running
- * `rebase dev` printed 220 `❌ [ERROR] [pg-pool] Unexpected pool error
+ * `corabase dev` printed 220 `❌ [ERROR] [pg-pool] Unexpected pool error
  * {"detail":"terminating connection due to administrator command"}` lines. It
  * read as an outage, and nothing was wrong: the pool opens new connections on
  * the next query. A database restart looks the same.
  */
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 /** SQLSTATEs of a connection the server ended: admin_shutdown, crash_shutdown, cannot_connect_now. */
 const SERVER_ENDED_CODES = new Set(["57P01", "57P02", "57P03"]);
@@ -54,6 +54,6 @@ export function reportPoolError(label: string, err: Error, log: PoolErrorLog = l
     log.warn(
         `[${label}] The database ended this server's idle connections (${err.message}${code}). ` +
         "New ones open on the next query. A database restart does this, and so does " +
-        "`rebase db branch create --force`, which closes the database it copies."
+        "`corabase db branch create --force`, which closes the database it copies."
     );
 }

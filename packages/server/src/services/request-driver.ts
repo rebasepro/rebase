@@ -10,7 +10,7 @@
  * reads come back empty instead of failing.
  */
 import type { Context } from "hono";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { ApiError } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { DEFAULT_DRIVER_ID, UnknownDatabaseError, type DriverRegistry } from "./driver-registry";

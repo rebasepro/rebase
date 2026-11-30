@@ -1,5 +1,5 @@
 import React from "react";
-import { DebouncedTextField } from "@rebasepro/ui";
+import { DebouncedTextField } from "@corabase/ui";
 
 // Same contract as TextField (fixed shape from the orchestrator config —
 // generics dropped by the .d.ts extractor); commits its value on a debounce,

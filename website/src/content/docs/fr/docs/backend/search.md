@@ -1,5 +1,5 @@
 ---
-sourceHash: 19721bf041ce6f0d
+sourceHash: 4981acc02d1ff501
 title: Recherche
 sidebar_label: Recherche
 description: Comment .search() se comporte par défaut, et comment une table active la recherche plein texte classée sur les colonnes spécifiées — y compris le contenu JSONB et de tableaux.
@@ -34,7 +34,7 @@ trois limites qu'aucun paramètre interne ne peut corriger :
   pouvant donc se trouver à la page sept.
 - **Il ne peut pas utiliser d'index.** Un `%` initial neutralise un index B-tree, chaque recherche devenant
   donc un balayage séquentiel (*sequential scan*). Très bien à mille lignes ; un gouffre à un million.
-  `rebase doctor` signale les tables où cela commence à poser problème : absence de
+  `corabase doctor` signale les tables où cela commence à poser problème : absence de
   bloc `search` et plus d'environ 10 000 lignes.
 
 Le terme fait l'objet d'une correspondance **littérale** : `%` et `_` sont des métacaractères LIKE, et ils
@@ -50,7 +50,7 @@ Une recherche d'un seul mot se compile exactement dans le SQL habituel.
 Déclarez `search` sur une table, en nommant les colonnes que vous souhaitez indexer :
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const talents = defineTable("talents", {
     columns: {
@@ -98,7 +98,7 @@ tentative d'écriture directe, de sorte que l'index ne peut pas diverger de la l
 n'est jamais retournée par l'API.
 
 Ils sont générés dans `.rebase/sql/search.sql`, aux côtés de `schema.sql` et
-`policies.sql`, et `rebase db push` les applique pour vous — rien d'autre à
+`policies.sql`, et `corabase db push` les applique pour vous — rien d'autre à
 exécuter. Ils disposent de leur propre fichier car une colonne `tsvector` générée nécessite au préalable
 l'existence d'une fonction utilitaire `IMMUTABLE` (`unaccent` n'étant que `STABLE`, et
 l'aplatissement d'un document `jsonb` nécessitant une fonction renvoyant un ensemble), et Atlas — le
@@ -106,10 +106,10 @@ moteur derrière `db push` — ne peut pas gérer les fonctions dans son offre g
 
 Une conséquence importante à connaître si vous déployez par migration plutôt que par push :
 l'ajout d'un bloc `search` seul ne produit aucune migration, car le schéma
-comparé par Atlas n'a pas changé. `rebase db generate` le signale lorsque cela se produit.
-Le bloc est toujours appliqué par `rebase db push` et par la vérification du schéma
+comparé par Atlas n'a pas changé. `corabase db generate` le signale lorsque cela se produit.
+Le bloc est toujours appliqué par `corabase db push` et par la vérification du schéma
 au démarrage ; pour l'inclure explicitement dans une migration, ajoutez `.rebase/sql/search.sql`,
-que `rebase db generate` vient d'écrire, à celle-ci.
+que `corabase db generate` vient d'écrire, à celle-ci.
 
 ### Modifier le bloc ultérieurement
 
@@ -183,7 +183,7 @@ search: {
 
 Le comportement par défaut et le comportement par défaut sans bloc ont des lacunes opposées, ce que ce
 mode vient combler. Mesuré sur un vrai Postgres sur cinq lignes
-(`search-mode-matrix.test.ts` dans `@rebasepro/server-postgres`) :
+(`search-mode-matrix.test.ts` dans `@corabase/server-postgres`) :
 
 | requête | sans bloc (ILIKE) | `"fts"` + `unaccent` | `"hybrid"` |
 |---|---|---|---|

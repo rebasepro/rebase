@@ -1,7 +1,7 @@
 
-import type { AppView, RebasePlugin, NavigationGroupMapping, AdminCollection } from "@rebasepro/cms-types";
+import type { AppView, RebasePlugin, NavigationGroupMapping, AdminCollection } from "@corabase/cms-types";
 
-import { getSubcollections } from "@rebasepro/cms-types";
+import { getSubcollections } from "@corabase/cms-types";
 import { deepEqual as equal } from "fast-equals";
 
 /**

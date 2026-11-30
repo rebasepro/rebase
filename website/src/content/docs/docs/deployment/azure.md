@@ -8,7 +8,7 @@ Microsoft Azure offers tight integrations and enterprise compliance. The optimal
 
 To adhere to European data compliance and fast local response times, provision your resources in regions like **West Europe (Amsterdam)**, **North Europe (Ireland)**, or **France Central (Paris)**.
 
-Nothing on this page is Azure-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Azure-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Provision PostgreSQL Flexible Server
 
@@ -25,10 +25,10 @@ If your tables declare a `col.vector()` column, enable the extension once: Azure
 
 ## 2. Build the bundle and bake it into an image
 
-There is **no application image to build from your source**. `rebase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
+There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Container Apps pulls from a registry, so bake the bundle into a derived image. Three lines, and it pins exactly what runs:
@@ -64,13 +64,13 @@ Azure Container Apps provides a serverless container environment with built-in H
 |------|-------|
 | `DATABASE_URL` | Your Azure Postgres connection string |
 | `JWT_SECRET` | A secure random 32+ character string |
-| `REBASE_SERVICE_KEY` | A secure random 32+ character string |
+| `CORABASE_SERVICE_KEY` | A secure random 32+ character string |
 | `NODE_ENV` | `production` |
 | `CORS_ORIGINS` | Your frontend domain (e.g., `https://yourdomain.com`) |
 | `FRONTEND_URL` | Your frontend URL (used for email links and CORS fallback) |
 | `DISABLE_SELF_REGISTRATION` | `true` |
-| `REBASE_ADMIN_EMAIL` | The first administrator's address, set **before the first boot** |
-| `REBASE_ADMIN_PASSWORD` | At least 12 characters |
+| `CORABASE_ADMIN_EMAIL` | The first administrator's address, set **before the first boot** |
+| `CORABASE_ADMIN_PASSWORD` | At least 12 characters |
 
 The last three are how this deployment gets an administrator at all: in production the first account to register is not promoted, so nothing else produces the first signed-in caller. See [Your first admin](/docs/getting-started/deployment/#your-first-admin). Store the secrets as Container Apps secrets and reference them, rather than as plain environment values.
 
@@ -81,19 +81,19 @@ The last three are how this deployment gets an administrator at all: in producti
 
 ## 4. The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty server comes up serving your tables.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty server comes up serving your tables.
 
 What `ensure` never does is change something that already exists: it does not alter a column type, drop anything, or edit an existing enum's labels, because a container restart must not reshape a schema as a side effect of a deploy.
 
 One thing therefore still needs the CLI, run from a checkout or a CI job with `DATABASE_URL` pointed at your Flexible Server (add a firewall rule allowing your client IP if needed):
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-The runtime image ships without the CLI, so this never runs inside the container. For versioned migrations, commit migration files with `rebase db generate` and run `rebase db migrate` as a release step instead.
+The runtime image ships without the CLI, so this never runs inside the container. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
 
 ## File storage
 

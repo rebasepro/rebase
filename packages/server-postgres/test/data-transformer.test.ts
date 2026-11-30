@@ -1,5 +1,5 @@
 import { sanitizeAndConvertDates, serializeColumnToServer } from "../src/data-transformer";
-import { col, json } from "@rebasepro/types";
+import { col, json } from "@corabase/types";
 import { columnOf } from "./helpers/codec-columns";
 
 // A to-one link's value (a key, `null`, `""`; anything else refused) is pinned

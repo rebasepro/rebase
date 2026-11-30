@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, policy, rel } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, policy, rel } from "@corabase/types";
 
 import { compileTables } from "../src/schema/compile-tables";
 import { claimCastOf, policyTableFromDescriptor, policyTableResolver } from "../src/util/policy/policy-table";

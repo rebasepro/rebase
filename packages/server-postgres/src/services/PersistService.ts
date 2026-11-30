@@ -1,8 +1,8 @@
 import { eq, and, isNotNull, isNull, sql, SQL } from "drizzle-orm";
 import { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 // import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { FilterValues, JUNCTION_PIVOT_KEY, RebaseApiError, type LogicalCondition, joinConditions } from "@rebasepro/types";
-import { createStampKeys } from "@rebasepro/common";
+import { FilterValues, JUNCTION_PIVOT_KEY, RebaseApiError, type LogicalCondition, joinConditions } from "@corabase/types";
+import { createStampKeys } from "@corabase/common";
 import { DrizzleConditionBuilder } from "../utils/drizzle-conditions";
 import {
     assertWritableColumns,
@@ -33,7 +33,7 @@ import {
     resolveNestedPath,
     type NestedPathHop
 } from "./nested-path";
-import { ApiError, logger, splitFieldOps } from "@rebasepro/server";
+import { ApiError, logger, splitFieldOps } from "@corabase/server";
 import { brokenFieldOpBounds, compileFieldOpBounds, compileFieldOps, fieldOpBoundsError } from "./field-op-sql";
 import { extractPgError, extractCauseMessage, pgErrorToFriendlyMessage, isRowLevelSecurityDenial } from "../utils/pg-error-utils";
 import { explainZeroRowWrite } from "./write-denial";
@@ -1419,7 +1419,7 @@ export class PersistService {
             // `{ cause }` is load-bearing, not tidiness. The API error handler
             // walks the cause chain for a SQLSTATE and classifies from it: a
             // `42P01` becomes `SCHEMA_DRIFT` with "table X does not exist. Run
-            // `rebase db push`", and a `42501` becomes `DB_PERMISSION_DENIED`
+            // `corabase db push`", and a `42501` becomes `DB_PERMISSION_DENIED`
             // naming row-level security. A bare `new Error(message)` severs the
             // chain, so every write against a table the code expects and the
             // database lacks answered `INTERNAL_ERROR` / "An unexpected error

@@ -1,8 +1,8 @@
 
 import React, { useEffect, useState } from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
-import { useStorageSource } from "@rebasepro/app";
-import { Container, Markdown, Typography } from "@rebasepro/ui";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
+import { useStorageSource } from "@corabase/app";
+import { Container, Markdown, Typography } from "@corabase/ui";
 
 /**
  * This is a sample view used to render the content of a blog entry.

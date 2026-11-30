@@ -8,7 +8,7 @@
  *   `backend/schema` serves every protected table of its database. The
  *   descriptors are what `GET /api/schema/tables` serves, and what the
  *   request-time collections are lowered from.
- * - **the source generator** (`rebase schema introspect`, purpose
+ * - **the source generator** (`corabase schema introspect`, purpose
  *   `"generate"`): the descriptors are printed as `backend/schema/<table>.ts`.
  *
  * Columns are their Postgres types (`ColumnType`): a uuid stays a uuid, a
@@ -38,10 +38,10 @@ import type {
     SecurityRule,
     TableDescriptor,
     UnmappedTable
-} from "@rebasepro/types";
-import { classifyTable, policyToSecurityRule, tableGeneratedPolicyNames } from "@rebasepro/common";
+} from "@corabase/types";
+import { classifyTable, policyToSecurityRule, tableGeneratedPolicyNames } from "@corabase/common";
 import { isAuthUsersReference, isCallerIdDefault, objectsLeftBehind, plainIndexes, translateSupabaseRoles, type LeftBehind } from "./introspect-foreign";
-import { firstFreeKey, toWireKey } from "@rebasepro/utils";
+import { firstFreeKey, toWireKey } from "@corabase/utils";
 
 import {
     buildEnumMap,
@@ -123,7 +123,7 @@ export interface IntrospectTablesOptions {
 
 /**
  * What one table's description says about itself, by table, for the generator
- * to print: `drift` — what `rebase db push` would not reproduce exactly (a
+ * to print: `drift` — what `corabase db push` would not reproduce exactly (a
  * column no builder states as it is, a foreign key no relation can hold) — and
  * `remark` — a decision the file states and the reader may want to undo
  * (`index: false`, a many-to-many declared on one end only).
@@ -215,7 +215,7 @@ export async function introspectTables(
  * The tables of one Postgres schema that no declared table maps, each
  * described for "Import an existing table" to adopt.
  *
- * Each table is described as `rebase schema introspect` writes it
+ * Each table is described as `corabase schema introspect` writes it
  * (`describeTables(…, { purpose: "generate" })`), alone: a foreign key to a
  * declared table is a `belongsTo`, one to another undeclared table stays a
  * plain column (its constraint is left as it is), and the generator's reverse
@@ -954,7 +954,7 @@ function foreignKeyIndexed(table: string, column: string, meta: TableMeta, conte
     if (indexes.some(index => index.index_name === derived)) return true;
     const servedBy = indexes.find(index => index.leading_column === column && index.serves_leading_column);
     context.note(table, servedBy
-        ? `${servedBy.index_name} already indexes "${column}", so its relation says \`index: false\`: without it \`rebase db push\` would build a second index.`
+        ? `${servedBy.index_name} already indexes "${column}", so its relation says \`index: false\`: without it \`corabase db push\` would build a second index.`
         : `the database has no index on "${column}", so its relation says \`index: false\`; drop that to have one built.`, "remark");
     return false;
 }

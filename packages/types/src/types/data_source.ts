@@ -319,7 +319,7 @@ const BUILT_IN_CAPABILITIES: ReadonlyMap<string, DataSourceCapabilities> = new M
  * module local made the registration land in a copy nobody else reads.
  * See `module-state-across-copies.test.ts`.
  */
-const REGISTERED_CAPABILITIES_KEY = Symbol.for("@rebasepro/types.dataSourceCapabilities.v1");
+const REGISTERED_CAPABILITIES_KEY = Symbol.for("@corabase/types.dataSourceCapabilities.v1");
 
 type GlobalWithCapabilities = typeof globalThis & {
     [REGISTERED_CAPABILITIES_KEY]?: Map<string, DataSourceCapabilities>;

@@ -19,7 +19,7 @@ Corabase includes a complete backend authentication system:
 - **Auth hooks** — Lifecycle hooks for user creation and more
 - **Custom auth adapters** — Plug in Firebase Auth, Auth0, Clerk, or any external provider
 - **Service key** — Static key for server-to-server authentication
-- **Auto-bootstrapping** — Outside production, the first user automatically gets the admin role; a production deployment names its admin with `REBASE_ADMIN_EMAIL` / `REBASE_ADMIN_PASSWORD`
+- **Auto-bootstrapping** — Outside production, the first user automatically gets the admin role; a production deployment names its admin with `CORABASE_ADMIN_EMAIL` / `CORABASE_ADMIN_PASSWORD`
 
 ## Configuration
 
@@ -38,7 +38,7 @@ const backend = await initializeRebaseBackend({
         jwtSecret: env.JWT_SECRET,           // Required — signing secret
         accessExpiresIn: "1h",               // Access token lifetime (default: 1h)
         refreshExpiresIn: "30d",             // Refresh token lifetime (default: 30d)
-        serviceKey: env.REBASE_SERVICE_KEY,  // Optional — for server-to-server calls
+        serviceKey: env.CORABASE_SERVICE_KEY,  // Optional — for server-to-server calls
         allowRegistration: true,             // Allow new signups (default: false)
 
         // OAuth providers
@@ -88,7 +88,7 @@ const backend = await initializeRebaseBackend({
 | `refreshTokenReuseIntervalSeconds` | `number` | `10` | How long a refresh token that was rotated away still mints a sibling of its session, so a client that lost a refresh answer is not signed out |
 | `refreshTokenReuse` | `"reject" \| "revoke-session"` | `"reject"` | What a refresh token presented after that window does. `"reject"` refuses it (`TOKEN_ALREADY_USED`) and logs it, and the session stands: this is not reuse detection, since whoever refreshed first keeps the session. `"revoke-session"` ends the whole sign-in on such a replay (`SESSION_REVOKED`), as GoTrue does, and the owner signs in again. `AUTH_REFRESH_TOKEN_REUSE` |
 | `requireAuth` | `boolean` | `true` | Require a session for the data API |
-| `allowRegistration` | `boolean` | `false` | Open `POST /api/auth/register`. Outside production the first user on an empty table is admitted either way; in production the admin is named with `REBASE_ADMIN_EMAIL` |
+| `allowRegistration` | `boolean` | `false` | Open `POST /api/auth/register`. Outside production the first user on an empty table is admitted either way; in production the admin is named with `CORABASE_ADMIN_EMAIL` |
 | `disableSelfRegistration` | `boolean` | `false` | Kill switch: also closes the first-user bootstrap window that `allowRegistration: false` leaves open |
 | `allowAnonymous` | `boolean` | `false` | Enable `POST /api/auth/anonymous`. Deliberately not gated by `allowRegistration` — a public read-mostly app can want sessions without accounts. Turning a guest into an account (`POST /api/auth/anonymous/link`) is registration, and needs `allowRegistration` too — and `allowAnonymous` still on: switched off, it also refuses the guests already signed in, so none can become an account (`403 ANONYMOUS_AUTH_DISABLED`) |
 | `allowUserLookup` | `boolean` | `false` | Mount `POST /api/auth/find-user` for invite-by-email flows |
@@ -307,7 +307,7 @@ The rest of what keeps six digits sufficient:
 - **Five verification attempts per address per window**, keyed on the address
   rather than the caller's IP: an IP is the attacker's to rotate and the account
   under attack is not. Counts live wherever the deployment's rate-limit store
-  does — per replica by default, shared with `REBASE_RATE_LIMIT_STORE=sql`.
+  does — per replica by default, shared with `CORABASE_RATE_LIMIT_STORE=sql`.
 - **Uniform digits**, from `randomInt` rather than a modulo of random bytes.
 - `POST /auth/otp` answers identically for an address with no account, so it
   cannot be used to ask whether somebody is a customer.
@@ -407,7 +407,7 @@ cover. Entries are built with the `create*Provider` factories, and the two forms
 merge — named fields are appended after explicit entries:
 
 ```typescript no-verify
-import { createGoogleProvider, createGitHubProvider } from "@rebasepro/server";
+import { createGoogleProvider, createGitHubProvider } from "@corabase/server";
 
 auth: {
     providers: [
@@ -510,7 +510,7 @@ On first startup, Corabase automatically provisions the `rebase` schema and the 
 
 Tokens that expire — reset links, magic links and email codes, refresh tokens,
 MFA challenges — are deleted once an hour after they expire. The sweep runs on
-the processes that own the timers (every role but `functions` in a split deployment, unless `REBASE_CRON_SCHEDULER=false` takes them off the `api`) and
+the processes that own the timers (every role but `functions` in a split deployment, unless `CORABASE_CRON_SCHEDULER=false` takes them off the `api`) and
 on one instance of the fleet: each hour is claimed in `rebase.cron_claims`
 under the job id `rebase:auth:expired-tokens`, as a cron slot is. With
 `cronPersistence: false` there is no claims table, and every such instance
@@ -521,7 +521,7 @@ run; the sweep only keeps the tables from growing.
 
 When no users exist in the database and the server is **not** running with `NODE_ENV=production`, the first person to register automatically becomes an admin. After that, registration is controlled by the `allowRegistration` setting.
 
-In production that window is closed, because a host with a public name is reachable before its operator has registered, and whoever got there first would own it. A production deployment names its first admin in the environment instead — `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`, created at boot while the table is still empty — or assigns the role with the service key. With the window closed, an empty table refuses the bootstrap registration with `SETUP_REQUIRED` (and says so), a first account created through open registration is an ordinary account, `GET /api/auth/config` never reports `needsSetup`, `POST /api/admin/bootstrap` refuses, and the boot log warns when the table is empty and no admin is named.
+In production that window is closed, because a host with a public name is reachable before its operator has registered, and whoever got there first would own it. A production deployment names its first admin in the environment instead — `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`, created at boot while the table is still empty — or assigns the role with the service key. With the window closed, an empty table refuses the bootstrap registration with `SETUP_REQUIRED` (and says so), a first account created through open registration is an ordinary account, `GET /api/auth/config` never reports `needsSetup`, `POST /api/admin/bootstrap` refuses, and the boot log warns when the table is empty and no admin is named.
 
 On a laptop this means you can always bootstrap a fresh database without seeding it manually. To prevent concurrent runs and schema generation race conditions on hot reloading (HMR) or startup, bootstrapping operations are synchronized using a Postgres advisory lock:
 ```sql
@@ -538,7 +538,7 @@ API keys, and the hooks that run when an admin creates a user or resets a
 password:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {

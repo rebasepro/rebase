@@ -7,7 +7,7 @@
  * `types/property_options.ts` hold both lists to them in both directions, so a
  * key cannot be added to one side and forgotten on the other. Nothing on the
  * backend reads the admin block any more, which is why the lists live here and
- * not in `@rebasepro/types`.
+ * not in `@corabase/types`.
  */
 
 /**

@@ -6,8 +6,8 @@ import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import { requestLogger } from "../src/utils/request-logger";
 import { logger } from "../src/utils/logger";
-import type { DataDriver, RestFetchService } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, RestFetchService } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections } from "./helpers/tables";
 
 /**

@@ -1,5 +1,5 @@
-import { ALL_WHERE_FILTER_OPS, registerDataSourceCapabilities } from "@rebasepro/types";
-import type { DataSourceCapabilities } from "@rebasepro/types";
+import { ALL_WHERE_FILTER_OPS, registerDataSourceCapabilities } from "@corabase/types";
+import type { DataSourceCapabilities } from "@corabase/types";
 
 /**
  * What the Firestore engine can do, as the admin asks it: which editor tabs a
@@ -11,7 +11,7 @@ import type { DataSourceCapabilities } from "@rebasepro/types";
  * package registers this object under `firestore` before any of its
  * collections can be rendered (see {@link registerFirestoreCapabilities}) — so
  * the admin's answer for a Firestore collection never depends on a copy kept in
- * `@rebasepro/types`.
+ * `@corabase/types`.
  *
  * @group Firebase
  */
@@ -44,7 +44,7 @@ export const FIRESTORE_CAPABILITIES: DataSourceCapabilities = {
  * Register {@link FIRESTORE_CAPABILITIES} under the `firestore` engine.
  *
  * Runs when this module is evaluated — which importing `defineFirestoreCollection`
- * or anything else from `@rebasepro/firebase` does — and again from
+ * or anything else from `@corabase/firebase` does — and again from
  * `useFirestoreDataSource`, for a bundle that evaluated a second copy of the
  * types package after this one. Without it, `getDataSourceCapabilities("firestore")`
  * would answer with the permissive default: relation tabs, and "Contains"

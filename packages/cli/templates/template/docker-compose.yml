@@ -10,32 +10,32 @@
 # the destination does, and that lives in `.rebase/cloud.json`, which is not
 # committed.
 #
-#   rebase build              # produces ./dist-bundle
+#   corabase build              # produces ./dist-bundle
 #   docker compose up -d db
 #   docker compose up         # boot creates the tables it is missing
 #
-# `rebase db push` is the separate step for what boot deliberately leaves
+# `corabase db push` is the separate step for what boot deliberately leaves
 # alone: any change that is not purely additive.
 #
 # One container then serves the API at /api and the admin at / — same origin, so
 # there is no CORS to configure between them and no second web server.
 #
-# For development, use `rebase dev` instead.
+# For development, use `corabase dev` instead.
 #
 # This file is the recommended one for a scaffolded project: it is in your
-# repository, `rebase init` filled in its secrets, its first admin account and
+# repository, `corabase init` filled in its secrets, its first admin account and
 # its pinned runtime version, and it is booted by the framework's own acceptance
 # gate on every push. The copy in the Corabase repository
 # (`infra/docker/docker-compose.selfhost.yml`) is the reference for a deployment
 # with no scaffold behind it, and adds a pgbouncer profile and the split-process
 # shapes. The two agree on every environment variable except the database
-# password: this file reads DATABASE_PASSWORD, which `rebase init` also embeds
+# password: this file reads DATABASE_PASSWORD, which `corabase init` also embeds
 # in the DATABASE_URL in your .env; that one reads POSTGRES_PASSWORD, generated
 # by its own quickstart script. This file also connects the runtime as a
 # non-superuser (see the `db` service), as Corabase Cloud does.
 #
-# To upgrade Corabase, change REBASE_VERSION and restart. Your bundle is untouched.
-# To run your OWN server code instead, `rebase eject` — it writes the entrypoint,
+# To upgrade Corabase, change CORABASE_VERSION and restart. Your bundle is untouched.
+# To run your OWN server code instead, `corabase eject` — it writes the entrypoint,
 # a Dockerfile and a compose file that builds them.
 # ─────────────────────────────────────────────────────────────────────
 
@@ -69,10 +69,10 @@ services:
       POSTGRES_USER: postgres
       # Used only while the volume is initialised; the init script removes it.
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-changeme}
-      REBASE_DB_USER: rebase_app
-      REBASE_DB_PASSWORD: ${DATABASE_PASSWORD:-changeme}
-      REBASE_DB_NAME: rebase
-    # Published so `rebase db push` can reach it from the host. Remove this
+      CORABASE_DB_USER: rebase_app
+      CORABASE_DB_PASSWORD: ${DATABASE_PASSWORD:-changeme}
+      CORABASE_DB_NAME: rebase
+    # Published so `corabase db push` can reach it from the host. Remove this
     # mapping once the schema is in place if the database should not be
     # reachable from outside the compose network.
     ports:
@@ -108,7 +108,7 @@ services:
 
   # ── The Corabase runtime, booting your bundle ──────────────────────────
   api:
-    image: rebasepro/server:${REBASE_VERSION:-latest}
+    image: rebasepro/server:${CORABASE_VERSION:-latest}
     restart: unless-stopped
     depends_on:
       db:
@@ -118,8 +118,8 @@ services:
     environment:
       DATABASE_URL: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase?options=-c%20search_path%3Dpublic
       ADMIN_CONNECTION_STRING: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase?options=-c%20search_path%3Dpublic
-      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env — `rebase init` generates one}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY:?set REBASE_SERVICE_KEY in .env — `rebase init` generates one}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env — `corabase init` generates one}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY:?set CORABASE_SERVICE_KEY in .env — `corabase init` generates one}
       NODE_ENV: production
       PORT: "3001"
 
@@ -142,10 +142,10 @@ services:
       # while the user table is empty, and does nothing on every boot after
       # that — nothing is left to be claimed, and nothing to race for.
       #
-      # `rebase init` wrote both into .env with a generated password. Change
+      # `corabase init` wrote both into .env with a generated password. Change
       # the email to yours, sign in, and change the password.
-      REBASE_ADMIN_EMAIL: ${REBASE_ADMIN_EMAIL:?set REBASE_ADMIN_EMAIL in .env — `rebase init` writes one}
-      REBASE_ADMIN_PASSWORD: ${REBASE_ADMIN_PASSWORD:?set REBASE_ADMIN_PASSWORD in .env — `rebase init` generates one, min 12 characters}
+      CORABASE_ADMIN_EMAIL: ${CORABASE_ADMIN_EMAIL:?set CORABASE_ADMIN_EMAIL in .env — `corabase init` writes one}
+      CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env — `corabase init` generates one, min 12 characters}
       # Open sign-up instead: set this to false in .env and clear the two above
       # — but then the first person to reach the form becomes the administrator.
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
@@ -155,13 +155,13 @@ services:
       # and is additive only: nothing is dropped, narrowed or rewritten,
       # because that must never happen as a side effect of a container restart.
       #
-      # `rebase db push` is still what applies the rest: any change that is not
+      # `corabase db push` is still what applies the rest: any change that is not
       # purely additive.
       # Set this to `none` to leave your tables' schema alone; auth's
-      # tables are still kept current. REBASE_PROVISION=false changes nothing
+      # tables are still kept current. CORABASE_PROVISION=false changes nothing
       # in the database at all.
-      REBASE_MIGRATE_ON_BOOT: ${REBASE_MIGRATE_ON_BOOT:-ensure}
-      REBASE_PROVISION: ${REBASE_PROVISION:-true}
+      CORABASE_MIGRATE_ON_BOOT: ${CORABASE_MIGRATE_ON_BOOT:-ensure}
+      CORABASE_PROVISION: ${CORABASE_PROVISION:-true}
 
       # Uploads land on the named volume below, which survives restarts. That is
       # the case FORCE_LOCAL_STORAGE exists to acknowledge — without a durable
@@ -178,7 +178,7 @@ services:
       STORAGE_PATH: /storage/uploads
       FORCE_LOCAL_STORAGE: "true"
     volumes:
-      # Your built project. `rebase build` installs its declared dependencies
+      # Your built project. `corabase build` installs its declared dependencies
       # into the bundle by default, so `node_modules` is already there and the
       # mount can be read-only — a compromised hook then cannot rewrite the code
       # that runs after it. Drop the `:ro` if you build with `--no-vendor`: the

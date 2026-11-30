@@ -14,7 +14,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 const request = jest.fn<(path: string, init?: { method: string; body?: unknown }) => Promise<unknown>>();
 const snackbarOpen = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useAdminUserRequest: () => request,
     useSnackbarController: () => ({ open: snackbarOpen }),
     useTranslation: () => ({ t: (k: string) => k, i18n: { language: "en" } }),

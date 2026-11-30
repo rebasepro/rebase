@@ -9,10 +9,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
-import type { AdminCollection, TableCustomizationOptions } from "@rebasepro/cms-types";
-import type { TableDescriptor, UiTablePreferences } from "@rebasepro/types";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import type { AdminCollection, TableCustomizationOptions } from "@corabase/cms-types";
+import type { TableDescriptor, UiTablePreferences } from "@corabase/types";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 import { composeCollections } from "../../src/hooks/navigation/compose_collections";
 import { applyUiPreferences, isColorKey } from "../../src/hooks/navigation/ui_preferences";

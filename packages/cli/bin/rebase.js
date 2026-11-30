@@ -4,6 +4,14 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// REBASE_* (before the rename to Corabase, 2026-11-30) → CORABASE_*, when the
+// new name is unset. Before anything else reads the environment.
+for (const key of Object.keys(process.env)) {
+    if (key.startsWith("REBASE_") && process.env["CORABASE_" + key.slice(7)] === undefined) {
+        process.env["CORABASE_" + key.slice(7)] = process.env[key];
+    }
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const distEntry = join(here, "..", "dist", "index.es.js");
 const srcDir = join(here, "..", "src");
@@ -14,7 +22,7 @@ const srcDir = join(here, "..", "src");
  * Every other line the CLI prints goes through chalk, which checks this for
  * itself. These three did not — they are written before the bundle is even
  * imported, so they hard-coded `\x1b[31m` — and stderr is exactly where that
- * costs something: `rebase status extra 2>err.txt` wrote the escapes into the
+ * costs something: `corabase status extra 2>err.txt` wrote the escapes into the
  * file, and CI logs, `2>&1 | grep`, and every agent reading a failed command's
  * output got them too.
  *
@@ -34,10 +42,10 @@ const dim = (text) => paint(90, text);
  * Run the project's own CLI when this one is a checkout and the project has one.
  *
  * The global `rebase` on a CLI developer's machine is a link to a checkout of
- * this repo, so a bare `rebase cloud deploy` typed in a customer project ran
+ * this repo, so a bare `corabase cloud deploy` typed in a customer project ran
  * the checkout's `dist/` — 280h older than its source, on the machine it was
- * found on — and not the `@rebasepro/cli` 0.25.1 that project had pinned. Only
- * `pnpm rebase` used the pinned one. Nothing said so, and a deploy is the
+ * found on — and not the `@corabase/cli` 0.25.1 that project had pinned. Only
+ * `pnpm corabase` used the pinned one. Nothing said so, and a deploy is the
  * command where the version matters most.
  *
  * So, as jest, webpack-cli and gulp do, a checkout hands off to the CLI the project
@@ -48,9 +56,9 @@ const dim = (text) => paint(90, text);
  *
  * Only a checkout hands off. An install runs itself, which is also what keeps
  * this from looping: the CLI handed to is always an install. A project whose
- * `@rebasepro/cli` resolves to a checkout (a workspace or `link:` dependency,
+ * `@corabase/cli` resolves to a checkout (a workspace or `link:` dependency,
  * as in this repo's own apps and end-to-end suites) is already running the
- * build it asked for. `REBASE_CLI_DEV=1` runs the checkout anyway, for testing
+ * build it asked for. `CORABASE_CLI_DEV=1` runs the checkout anyway, for testing
  * a dev build against a project elsewhere.
  */
 function isInstalled(dir) {
@@ -59,32 +67,37 @@ function isInstalled(dir) {
 
 function projectCli() {
     const packageDir = realpathSync(join(here, ".."));
-    if (isInstalled(packageDir) || parseFlag(process.env.REBASE_CLI_DEV)) return null;
+    if (isInstalled(packageDir) || parseFlag(process.env.CORABASE_CLI_DEV)) return null;
 
     // Node's own lookup: the nearest `node_modules` up from where it was run.
+    // `@rebasepro/cli` is the package before the rename to Corabase
+    // (2026-11-30), still installed by a project that has not upgraded.
+    const scopes = ["@corabase", "@rebasepro"];
     let dir = process.cwd();
-    while (!existsSync(join(dir, "node_modules", "@rebasepro", "cli", "package.json"))) {
+    let scope;
+    while (!(scope = scopes.find((name) => existsSync(join(dir, "node_modules", name, "cli", "package.json"))))) {
         const parent = dirname(dir);
         if (parent === dir) return null;
         dir = parent;
     }
 
-    const installed = realpathSync(join(dir, "node_modules", "@rebasepro", "cli"));
+    const installed = realpathSync(join(dir, "node_modules", scope, "cli"));
     if (installed === packageDir || !isInstalled(installed)) return null;
 
     const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
-    const binPath = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.rebase;
+    const binPath = typeof manifest.bin === "string" ? manifest.bin : (manifest.bin?.corabase ?? manifest.bin?.rebase);
     if (typeof binPath !== "string" || !existsSync(join(installed, binPath))) return null;
     return { bin: join(installed, binPath),
 version: manifest.version,
-packageDir };
+packageDir,
+scopeName: scope };
 }
 
-function handOff({ bin, version, packageDir }) {
-    if (process.argv.includes("--debug") || parseFlag(process.env.REBASE_DEBUG)) {
+function handOff({ bin, version, packageDir, scopeName }) {
+    if (process.argv.includes("--debug") || parseFlag(process.env.CORABASE_DEBUG)) {
         process.stderr.write(dim(
-            `rebase CLI: running this project's @rebasepro/cli ${version} (${bin}) ` +
-            `instead of ${packageDir}. REBASE_CLI_DEV=1 runs that one.`
+            `corabase CLI: running this project's ${scopeName}/cli ${version} (${bin}) ` +
+            `instead of ${packageDir}. CORABASE_CLI_DEV=1 runs that one.`
         ) + "\n");
     }
 
@@ -132,9 +145,9 @@ if (local) await handOff(local);
  * install, so the number is load-bearing". pnpm 11 does not: a project whose
  * `engines.node` is `>=99.0.0` installs silently and exits 0, and so does a
  * *dependency* declaring it. npm prints `EBADENGINE` and also exits 0. So the
- * declared floor was enforced by nothing at all, and `rebase init` on Node 20
+ * declared floor was enforced by nothing at all, and `corabase init` on Node 20
  * said nothing until a syntax error surfaced from inside a dependency —
- * `checkNodeVersion` existed but only `rebase doctor` ever called it.
+ * `checkNodeVersion` existed but only `corabase doctor` ever called it.
  *
  * First, and before `await import("../dist/…")`, because the bundle is the
  * thing most likely to fail incomprehensibly on an old runtime: the point is to
@@ -143,7 +156,7 @@ if (local) await handOff(local);
  *
  * The floor is read from this package's own `package.json` rather than written
  * here, so it cannot drift from what `check:floors` gates and from what
- * `rebase doctor` reports. The comparison duplicates
+ * `corabase doctor` reports. The comparison duplicates
  * `doctor-environment.ts`'s — importing it would mean importing the bundle,
  * which is the thing being guarded — and `bin-floor.test.ts` asserts the two
  * still agree.
@@ -219,9 +232,9 @@ function newestMtimeMs(dir, deadline) {
  *
  * `src/` alone did not say so. A published install has none — `files` leaves it
  * out — but the global `rebase` on a CLI developer's machine is usually linked
- * to the checkout, so a bare `rebase cloud deploy` typed in a customer project
+ * to the checkout, so a bare `corabase cloud deploy` typed in a customer project
  * resolved to the monorepo's `bin/` and printed "dist/ is 159h older than src/"
- * on every run. That project had pinned its own `@rebasepro/cli` 0.25.1, did not
+ * on every run. That project had pinned its own `@corabase/cli` 0.25.1, did not
  * contain the source being compared, and could do nothing about it.
  *
  * So the warning needs all of:
@@ -229,7 +242,7 @@ function newestMtimeMs(dir, deadline) {
  *   whatever files it happens to carry;
  * - it sits in a pnpm workspace, which is what a checkout of this repo is;
  * - the command was run from inside that workspace (a worktree under it
- *   counts), or `REBASE_CLI_DEV` is set, for testing a dev build against a
+ *   counts), or `CORABASE_CLI_DEV` is set, for testing a dev build against a
  *   project elsewhere.
  */
 function isCliDevelopment() {
@@ -243,13 +256,13 @@ function isCliDevelopment() {
         root = parent;
     }
 
-    if (parseFlag(process.env.REBASE_CLI_DEV)) return true;
+    if (parseFlag(process.env.CORABASE_CLI_DEV)) return true;
     const fromRoot = relative(root, realpathSync(process.cwd()));
     return !fromRoot.startsWith("..") && !isAbsolute(fromRoot);
 }
 
 /**
- * `parseEnvBoolean` from `@rebasepro/types`, which cannot be imported yet: this
+ * `parseEnvBoolean` from `@corabase/types`, which cannot be imported yet: this
  * runs before the bundle, and in a fresh clone that package is not built either.
  */
 function parseFlag(value) {
@@ -272,7 +285,7 @@ function warnIfStale() {
         : seconds >= 60 ? `${Math.round(seconds / 60)}m` : `${seconds}s`;
     process.stderr.write(
         `${yellow(`⚠ rebase CLI: dist/ is ${ago} older than src/ — you are running a stale build.`)}\n` +
-        "  Rebuild with: pnpm --filter @rebasepro/cli build\n"
+        "  Rebuild with: pnpm --filter @corabase/cli build\n"
     );
 }
 
@@ -297,9 +310,9 @@ if (!existsSync(distEntry)) {
     process.stderr.write(
         `${red(`✗ rebase CLI: not built yet — ${distEntry} is missing.`)}\n` +
         (dev
-            ? "  Build it with: pnpm --filter @rebasepro/cli build\n" +
+            ? "  Build it with: pnpm --filter @corabase/cli build\n" +
               "  (or `pnpm build` from the repo root to build every package)\n"
-            : "  This install looks incomplete; try reinstalling @rebasepro/cli.\n")
+            : "  This install looks incomplete; try reinstalling @corabase/cli.\n")
     );
     process.exit(1);
 }
@@ -318,10 +331,10 @@ const { entry } = await import("../dist/index.es.js");
  *
  * The message is the error's own — commands that already print something
  * friendly and exit never reach here. The stack is available behind
- * `--debug`/`REBASE_DEBUG`, because when the message is *not* enough that is
+ * `--debug`/`CORABASE_DEBUG`, because when the message is *not* enough that is
  * the only thing that helps.
  *
- * With two exceptions. A *usage* error: `rebase status extra` has no stack worth
+ * With two exceptions. A *usage* error: `corabase status extra` has no stack worth
  * reading — it points at `arg` and `utils/args.ts` — and the hint suggests
  * re-running with another flag, when the flags are precisely what went wrong.
  * And a *refusal* the CLI raised itself, having said why: the compose-port
@@ -333,11 +346,11 @@ const { entry } = await import("../dist/index.es.js");
  */
 // After the bundle, which already imports this package, and spelled as the
 // commands spell it: `wantsRawError` in `commands/cloud/errors.ts`.
-const { parseEnvBoolean } = await import("@rebasepro/types");
-const wantsStack = process.argv.includes("--debug") || parseEnvBoolean(process.env.REBASE_DEBUG) === true;
+const { parseEnvBoolean } = await import("@corabase/types");
+const wantsStack = process.argv.includes("--debug") || parseEnvBoolean(process.env.CORABASE_DEBUG) === true;
 // Down to the driver too: `db`, `schema` and `doctor` run in a child process
 // that prints its own failures, and it reads the same variable.
-if (wantsStack) process.env.REBASE_DEBUG = "1";
+if (wantsStack) process.env.CORABASE_DEBUG = "1";
 
 entry(process.argv).catch((error) => {
     const message = error instanceof Error ? error.message : String(error);

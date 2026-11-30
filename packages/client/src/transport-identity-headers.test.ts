@@ -1,16 +1,16 @@
 import { describe, it, expect } from "@jest/globals";
-import { SCHEMA_VERSION_HEADER } from "@rebasepro/types";
+import { SCHEMA_VERSION_HEADER } from "@corabase/types";
 import { createTransport } from "./transport";
 
 /**
  * The two headers that say *who is calling*.
  *
  * The compatibility matrix has described `x-rebase-schema` as "sent by the SDK"
- * since it was written. It was not: the constant existed in `@rebasepro/types`,
+ * since it was written. It was not: the constant existed in `@corabase/types`,
  * the server echoed it back on two routes, and no client ever put it on a
  * request — a documented signal with a receiver and no sender. The same gap
  * cost the control plane the ability to refuse an old CLI by name, because
- * nothing in a `rebase cloud` request said which CLI it was.
+ * nothing in a `corabase cloud` request said which CLI it was.
  *
  * Both are advisory. Neither can ever displace `Authorization`, which is the
  * one thing a caller-supplied default header set must not be able to do — so

@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { changesetComments } from "../../../backend/schema/changeset_comments";
 
 export const changesetCommentsCms = customizeTable<typeof changesetComments>("changeset_comments", {

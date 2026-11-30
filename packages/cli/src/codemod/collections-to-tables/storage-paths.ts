@@ -18,7 +18,7 @@
  * cannot read), no template would be faithful: the lift refuses it, with what
  * to write.
  */
-import type { LiftNote, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LiftNote, LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { nodeAtPath, unwrap } from "./ast";
 import type { CollectionEntry, PlanContext } from "./plan-context";

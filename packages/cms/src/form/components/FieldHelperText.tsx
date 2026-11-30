@@ -1,5 +1,5 @@
-import type { Property } from "@rebasepro/cms-types";
-import { IconButton, InfoIcon, Tooltip, Typography } from "@rebasepro/ui";
+import type { Property } from "@corabase/cms-types";
+import { IconButton, InfoIcon, Tooltip, Typography } from "@corabase/ui";
 
 /**
  * Normalize an error value to a displayable string.

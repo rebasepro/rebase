@@ -1,15 +1,15 @@
 ---
-sourceHash: b14125a72276830d
+sourceHash: f43516e59b6d88f3
 title: "Receita: Dashboard Personalizado"
 sidebar_label: Dashboard Personalizado
-description: "Crie uma página de dashboard com blocos de KPI e gráficos — números calculados em SQL, renderizados com os blocos de @rebasepro/ui."
+description: "Crie uma página de dashboard com blocos de KPI e gráficos — números calculados em SQL, renderizados com os blocos de @corabase/ui."
 ---
 
 ## Visão Geral
 
 Um dashboard é composto por três partes: uma função de backend que calcula os números em
 SQL, um componente que os carrega com `useInsightData` e os renderiza com os
-blocos de `@rebasepro/ui`, e um local para exibi-lo — aqui, uma página
+blocos de `@corabase/ui`, e um local para exibi-lo — aqui, uma página
 própria no drawer.
 
 Faça a contagem no servidor. Buscar linhas no navegador e somá-las só funciona
@@ -23,7 +23,7 @@ permissões e segurança em nível de linha (row-level security) também se apli
 
 ```ts
 // functions/dashboard.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.use("/*", requireAuth);
@@ -68,10 +68,10 @@ componente lendo a mesma chave compartilha o resultado. Os blocos renderizam seu
 estados de carregamento, erro e vazio:
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
@@ -171,10 +171,10 @@ o drawer ordena grupos em vez de visualizações individuais.
 
 Um componente de view não recebe props. Para navegar para algum lugar — outra custom view, uma
 coleção, uma entidade —, utilize o `useUrlController`, exportado de
-`@rebasepro/cms`:
+`@corabase/cms`:
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
+import { useUrlController } from "@corabase/cms";
 
 function DashboardView() {
     const urlController = useUrlController();
@@ -208,8 +208,8 @@ O `BarChart` renderiza categorias como barras com seus valores ao lado. Ao forne
 contabiliza, ou um único registro no painel lateral.
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard } from "@rebasepro/ui";
+import { useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard } from "@corabase/ui";
 
 function OrdersByStatus({ counts, loading }: { counts?: Record<string, number>; loading: boolean }) {
     const urls = useUrlController();

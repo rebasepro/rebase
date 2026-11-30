@@ -143,7 +143,7 @@ const Close: React.FC = () => {
                     }}
                 >
                     <span style={{ color: INK.muted, marginRight: 14 }}>$</span>
-                    pnpm dlx @rebasepro/cli init
+                    pnpm dlx @corabase/cli init
                 </div>
                 <div
                     style={{

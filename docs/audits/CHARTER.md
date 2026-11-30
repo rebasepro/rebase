@@ -40,7 +40,7 @@ Ask every one of them of the system.
 6. **Guards.** For each finding, the test, lint or boot-time check that would have
    caught it, and why none existed. A guard that stops a class beats a fix of one case.
 7. **Coherence.** Names, shapes and errors consistent within the system and with the
-   rest of the platform. Screens built from `@rebasepro/ui`, consistent with
+   rest of the platform. Screens built from `@corabase/ui`, consistent with
    `UIReferenceView`.
 8. **Scale.** Work growing faster than input, unbounded reads, N+1, a 100k-row table,
    memory held per connection.

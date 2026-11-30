@@ -153,7 +153,7 @@ export function DeveloperPlayground() {
                                 <div className="space-y-4">
                                     <div className="text-[10px] font-semibold text-tone-500 uppercase tracking-wider mb-2">TypeScript Model definition</div>
                                     <pre className="text-tone-300">
-                                        <span className="text-purple-400">import</span> &#123; <span className="text-blue-300">defineTable</span>, <span className="text-blue-300">col</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-400">"@rebasepro/server/schema"</span>;{"\n\n"}
+                                        <span className="text-purple-400">import</span> &#123; <span className="text-blue-300">defineTable</span>, <span className="text-blue-300">col</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-400">"@corabase/server/schema"</span>;{"\n\n"}
                                         <span className="text-purple-400">export const</span> posts = <span className="text-blue-300">defineTable</span>(<span className="text-green-400">"posts"</span>, &#123;{"\n"}
                                         {"  "}columns: &#123;{"\n"}
                                         {"    "}id: col.uuid().primaryKey().defaultRandom(),{"\n"}
@@ -167,7 +167,7 @@ export function DeveloperPlayground() {
                                     </pre>
                                 </div>
                                 <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-between">
-                                    <div className="text-[10px] text-tone-500">Add a column, save the file, and rebase dev picks it up.</div>
+                                    <div className="text-[10px] text-tone-500">Add a column, save the file, and corabase dev picks it up.</div>
                                     <button
                                         onClick={runSchemaSync}
                                         disabled={schemaSyncing || schemaStatus === "synced"}
@@ -185,7 +185,7 @@ export function DeveloperPlayground() {
                             <div className="lg:col-span-6 bg-[#08090b] island-dark p-5 flex flex-col justify-between">
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between border-b border-hairline pb-2.5">
-                                        <span className="text-[10px] font-semibold text-tone-500 uppercase tracking-wider">rebase dev</span>
+                                        <span className="text-[10px] font-semibold text-tone-500 uppercase tracking-wider">corabase dev</span>
                                         <span className={`text-[8px] font-semibold px-1.5 py-0.5 rounded border ${
                                             schemaStatus === "synced"
                                                 ? "bg-emerald-950/30 text-emerald-400 border-emerald-900/40"
@@ -195,7 +195,7 @@ export function DeveloperPlayground() {
                                         </span>
                                     </div>
                                     <p className="text-xs text-tone-400 leading-relaxed font-sans">
-                                        The dev server regenerates the Drizzle schema and the SDK types from the file, then creates what is missing (a new table, a new column) before it serves again. A rename or a drop is left to rebase db push.
+                                        The dev server regenerates the Drizzle schema and the SDK types from the file, then creates what is missing (a new table, a new column) before it serves again. A rename or a drop is left to corabase db push.
                                     </p>
                                     <pre className="text-[11px] leading-relaxed font-mono text-tone-300 bg-surface-raised rounded border border-hairline p-3 whitespace-pre-wrap">
                                         {schemaStatus === "synced"
@@ -205,7 +205,7 @@ export function DeveloperPlayground() {
                                 </div>
                                 <div className="text-[10px] text-tone-500 font-mono bg-surface-raised px-3 py-2 rounded border border-hairline">
                                     <span>Renames and drops: </span>
-                                    <code className="text-amber-400 font-semibold">rebase db push</code>
+                                    <code className="text-amber-400 font-semibold">corabase db push</code>
                                 </div>
                             </div>
                         </>
@@ -245,7 +245,7 @@ export function DeveloperPlayground() {
                                 <div className="space-y-4">
                                     <div className="text-[10px] font-semibold text-tone-500 uppercase tracking-wider">Custom widget registration</div>
                                     <pre className="text-tone-300">
-                                        <span className="text-purple-400">import</span> &#123; <span className="text-blue-300">customizeTable</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-400">"@rebasepro/cms"</span>;{"\n"}
+                                        <span className="text-purple-400">import</span> &#123; <span className="text-blue-300">customizeTable</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-400">"@corabase/cms"</span>;{"\n"}
                                         <span className="text-purple-400">import type</span> &#123; <span className="text-blue-300">products</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-400">"../../../backend/schema/products"</span>;{"\n"}
                                         <span className="text-purple-400">import</span> &#123; <span className="text-blue-300">RatingField</span> &#125; <span className="text-purple-400">from</span> <span className="text-green-400">"./widgets"</span>;{"\n\n"}
                                         <span className="text-tone-500">// backend/schema/products.ts: rating: col.smallint().validate(&#123; min: 0, max: 5 &#125;)</span>{"\n"}

@@ -157,7 +157,7 @@ trust_call() {
 
 echo "🔍 Finding publishable packages in the workspace..."
 # Exactly the set release.sh publishes:
-#   pnpm --filter './packages/*' --filter './rebase-agent-skills' -r publish
+#   pnpm --filter './packages/*' --filter './tooling/rebase-agent-skills' -r publish
 #
 # Not a recursive hunt for package.json. That walked into a leftover git
 # worktree under .claude/ and offered to configure trust for 43 "packages",
@@ -166,7 +166,7 @@ echo "🔍 Finding publishable packages in the workspace..."
 PACKAGES=$(node -e '
 const fs = require("fs");
 const path = require("path");
-const roots = ["packages", "rebase-agent-skills"];
+const roots = ["packages", "tooling/rebase-agent-skills"];
 const names = [];
 for (const root of roots) {
   const dirs = fs.existsSync(root) && fs.statSync(root).isDirectory() && !fs.existsSync(path.join(root, "package.json"))
@@ -178,7 +178,7 @@ for (const root of roots) {
     try {
       const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
       if (pkg.private) continue;
-      if (!pkg.name || !pkg.name.startsWith("@rebasepro/")) continue;
+      if (!pkg.name || !pkg.name.startsWith("@corabase/")) continue;
       names.push(pkg.name);
     } catch { /* unreadable manifest — not publishable */ }
   }
@@ -187,7 +187,7 @@ console.log([...new Set(names)].sort().join("\n"));
 ')
 
 if [ -z "$PACKAGES" ]; then
-  echo "❌ No publishable @rebasepro/ packages found."
+  echo "❌ No publishable @corabase/ packages found."
   exit 1
 fi
 

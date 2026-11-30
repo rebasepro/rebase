@@ -1,5 +1,5 @@
 import React from "react";
-import type { StorageSource, StorageSourceDefinition, StorageSourceRegistry } from "@rebasepro/types";
+import type { StorageSource, StorageSourceDefinition, StorageSourceRegistry } from "@corabase/types";
 
 /**
  * The storage-source configuration provided to `<Rebase>`: the declared

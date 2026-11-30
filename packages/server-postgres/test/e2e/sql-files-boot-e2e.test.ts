@@ -20,7 +20,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import pg from "pg";
 import { createServer } from "node:http";
 import { Hono } from "hono";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresBootstrapper } from "../../src/PostgresBootstrapper.js";
@@ -184,7 +184,7 @@ describe("several instances booting at once", () => {
         expect(outcomes.flatMap(outcome => outcome.applied)).toEqual(["010_slow.sql"]);
     }, 60_000);
 
-    it("share the lock and the ledger with `rebase db push`", async () => {
+    it("share the lock and the ledger with `corabase db push`", async () => {
         const url = await freshDatabase();
         write("010_runs.sql", `${RUN_LOG}INSERT INTO public.sql_runs (file) VALUES ('010');`);
 

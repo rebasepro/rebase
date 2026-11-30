@@ -13,9 +13,9 @@
  *  - `isRebaseIndexName` cannot match any other producer's names, since it is
  *    what decides whether `db push` may drop an index.
  */
-import { col, defineTable, rel } from "@rebasepro/types";
-import { LegacyCollectionConfig, type LegacyCollectionIndex, type LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { LegacyCollectionConfig, type LegacyCollectionIndex, type LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
+import { compileSchema } from "@corabase/common";
 import {
     buildTableIndexSpecs,
     tableIndexStatement,

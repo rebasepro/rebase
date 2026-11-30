@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, rel } from "@rebasepro/types";
+import { col, defineTable, rel } from "@corabase/types";
 
 import { compileTables } from "../src/schema/compile-tables";
 import {

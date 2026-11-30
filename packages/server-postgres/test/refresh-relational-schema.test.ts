@@ -9,8 +9,8 @@ import pg from "pg";
 import { relations } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
-import { col, defineTable } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { refreshRelationalSchema } from "../src/model/refresh-relational-schema";
 import { buildTableRegistry } from "../src/model/build-registry";
 

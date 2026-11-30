@@ -1,9 +1,9 @@
 
-import { FilterValues } from "@rebasepro/types";
-import { Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { Entity } from "@corabase/cms-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CollectionWindow, CollectionWindowState, copyRow, fromWireRow, getRelationIncludeParams, toWireRow, useData, useDataChangeVersion, useRebaseContext } from "@rebasepro/app";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { CollectionWindow, CollectionWindowState, copyRow, fromWireRow, getRelationIncludeParams, toWireRow, useData, useDataChangeVersion, useRebaseContext } from "@corabase/app";
+import type { AdminCollection } from "@corabase/cms-types";
 
 const DEFAULT_PAGE_SIZE = 20;
 

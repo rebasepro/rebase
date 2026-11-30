@@ -14,7 +14,7 @@
  * it is not in the first.
  *
  * Against PGlite rather than a Postgres container, because that is what
- * `rebase dev` serves and the only Postgres this suite can rely on; the
+ * `corabase dev` serves and the only Postgres this suite can rely on; the
  * managed daemon runs the same DDL a server does.
  */
 import fs from "fs";
@@ -25,7 +25,7 @@ import { createRequire } from "module";
 import { fileURLToPath, pathToFileURL } from "url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import pg from "pg";
-import { col, database, defineTable, resetDeclaredResources, declaredDataSources, resourceEnvSuffix } from "@rebasepro/types";
+import { col, database, defineTable, resetDeclaredResources, declaredDataSources, resourceEnvSuffix } from "@corabase/types";
 import { ensureManagedDatabase, stopManagedDatabase } from "./daemon";
 import { MANAGED_POOL_MAX } from "./constraints";
 
@@ -85,16 +85,16 @@ describe("two declared databases", () => {
         const env = {
             DATABASE_URL: managed.url,
             [`DATABASE_URL${resourceEnvSuffix("analytics")}`]: managed.additional.analytics,
-            REBASE_DB_POOL_MAX: String(MANAGED_POOL_MAX),
+            CORABASE_DB_POOL_MAX: String(MANAGED_POOL_MAX),
             JWT_SECRET: "two-databases-test-secret-that-is-long-enough-0123456789"
         };
         expect(env.DATABASE_URL__ANALYTICS).toBeDefined();
         expect(env.DATABASE_URL__ANALYTICS).not.toBe(env.DATABASE_URL);
 
-        const server = await import("@rebasepro/server");
+        const server = await import("@corabase/server");
         // Hono is the server's dependency, not this package's; resolved from
         // the server so the test uses the copy the backend itself mounts on.
-        const requireFromServer = createRequire(requireFromHere.resolve("@rebasepro/server"));
+        const requireFromServer = createRequire(requireFromHere.resolve("@corabase/server"));
         type BackendApp = Parameters<typeof server.initializeRebaseBackend>[0]["app"];
         const { Hono } = await import(pathToFileURL(requireFromServer.resolve("hono")).href) as { Hono: new () => BackendApp };
         const resolved = server.resolveDataSources(env, declaredDataSources());

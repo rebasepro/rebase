@@ -11,7 +11,7 @@ Entity history records a snapshot of entity values on every create, update, and 
 ## Enabling History
 
 :::note[Where this goes]
-**Managed runtime** — on by default. `REBASE_HISTORY=false` in `.env` turns it off.
+**Managed runtime** — on by default. `CORABASE_HISTORY=false` in `.env` turns it off.
 
 **Ejected** — `history: true` in `initializeRebaseBackend({ … })`. The object form below — `{ retention }` — is ejected-only; the environment variable is a boolean.
 
@@ -21,7 +21,7 @@ The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 ### Backend
 
 :::note[Where this goes]
-**Managed runtime:** `REBASE_HISTORY` (`true` by default; set `false` to turn it off). Retention settings have no environment form — eject to change them.
+**Managed runtime:** `CORABASE_HISTORY` (`true` by default; set `false` to turn it off). Retention settings have no environment form — eject to change them.
 **Ejected:** `initializeRebaseBackend({ history })` in `backend/src/index.ts`.
 :::
 
@@ -47,7 +47,7 @@ history: {
 Mark which tables track history with `history: true`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -141,7 +141,7 @@ Retention is enforced in two places:
 GET /api/data/:slug/:entityId/history
 ```
 
-Returns a list of history entries for a specific entity, ordered by most recent first. Entries one transaction records — a create and the update after it in one `_batch`, a revert and the revert of it — come back in the order they were written: each entry's `updated_at` is later than the row's previous entry. An existing database gets this with its next provisioning boot, or a `REBASE_PROVISION_ONLY=true` run, which replaces the `rebase.record_history` function; a deployment that never provisions keeps the old ordering until then. Entries recorded before that keep their order.
+Returns a list of history entries for a specific entity, ordered by most recent first. Entries one transaction records — a create and the update after it in one `_batch`, a revert and the revert of it — come back in the order they were written: each entry's `updated_at` is later than the row's previous entry. An existing database gets this with its next provisioning boot, or a `CORABASE_PROVISION_ONLY=true` run, which replaces the `rebase.record_history` function; a deployment that never provisions keeps the old ordering until then. Entries recorded before that keep their order.
 
 ```json
 {
@@ -211,7 +211,7 @@ After each change the server records, the entity that changed is pruned: its
 entries older than the retention period go, then everything beyond its newest
 200. This runs asynchronously and does not hold up the write.
 
-A write made through [`openRebase` or `rebase console`](/docs/backend/scripts/)
+A write made through [`openRebase` or `corabase console`](/docs/backend/scripts/)
 records its history entry but prunes nothing, because a script cannot know the
 retention your server is configured with. The server prunes that entity on its
 next write to it, and in the hourly sweep below.

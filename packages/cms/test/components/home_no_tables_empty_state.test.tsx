@@ -5,10 +5,10 @@ import React from "react";
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { AdminCollection, NavigationEntry, NavigationStateController } from "@rebasepro/cms-types";
+import type { AdminCollection, NavigationEntry, NavigationStateController } from "@corabase/cms-types";
 
 /**
- * A blank scaffold (`rebase init --template blank`) serves one table, the
+ * A blank scaffold (`corabase init --template blank`) serves one table, the
  * users table. After sign-up its CMS home was a lone "Settings / Users" card
  * with nothing saying how content gets there. The home page now says how to
  * add a table while the project declares none of its own.
@@ -31,7 +31,7 @@ const mockAdminMode: { mode: "content" | "studio" } = { mode: "content" };
 
 // Every hook answers with the same object on every render, as the real
 // providers do: the home page derives state from these in effects.
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const translation = { t: (key: string) => key };
     const customization = { plugins: [], propertyConfigs: {}, entityActions: [], components: {}, resolvedSlots: [] };
     const adminMode = mockAdminMode;
@@ -56,7 +56,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () => ({

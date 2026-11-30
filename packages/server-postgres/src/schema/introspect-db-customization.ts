@@ -16,7 +16,7 @@
 export type CustomizationValue = string | number | boolean | readonly CustomizationValue[] | { readonly [key: string]: CustomizationValue | undefined };
 
 /** The package `customizeTable` is imported from. */
-export const CMS_PACKAGE = "@rebasepro/cms";
+export const CMS_PACKAGE = "@corabase/cms";
 
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
@@ -59,7 +59,7 @@ export interface CustomizationModule {
  * The whole module:
  *
  * ```ts
- * import { customizeTable } from "@rebasepro/cms";
+ * import { customizeTable } from "@corabase/cms";
  * import type { film } from "../../../backend/schema/film";
  *
  * export const filmCms = customizeTable<typeof film>("film", { … });

@@ -65,13 +65,13 @@ The three ratings mean:
 | Vector search (pgvector) | Beta | Every vector column gets an HNSW index for cosine distance by default, tunable per column through `col.vector({ dimensions, index })` (method, distances, build parameters) or turned off, which leaves an exact scan. pgvector cannot index a column wider than 2,000 dimensions, so those are left unindexed and scan |
 | Offline sync | Beta | Mutations carry idempotency keys the server honours, and the data-loss defects found in the July audit are fixed. The conflict model is last-write-wins with no per-field merge |
 | Entity history | Stable | Snapshot-based, gated by its own suite |
-| Functions and crons | Stable | The portable entry point (`@rebasepro/server/functions`) is a versioned contract with its own API-surface section |
-| MCP server + agent skills | Beta | `@rebasepro/mcp` runs over stdio: fifty-three tools, bearer auth per project, destructive tools refuse non-local targets unless opted in. Since 0.21 the server can also mount a remote `/mcp` endpoint — OAuth 2.1, seventeen data tools (the four for saved apps experimental), every call under the signed-in person's own RLS — off unless `REBASE_MCP_ENABLED=true`, and Postgres only |
+| Functions and crons | Stable | The portable entry point (`@corabase/server/functions`) is a versioned contract with its own API-surface section |
+| MCP server + agent skills | Beta | `@corabase/mcp` runs over stdio: fifty-three tools, bearer auth per project, destructive tools refuse non-local targets unless opted in. Since 0.21 the server can also mount a remote `/mcp` endpoint — OAuth 2.1, seventeen data tools (the four for saved apps experimental), every call under the signed-in person's own RLS — off unless `CORABASE_MCP_ENABLED=true`, and Postgres only |
 | Studio (SQL, schema, RLS, API explorer) | Beta | Used daily against real projects. Branching is present in the OSS package and deliberately not exposed in Corabase Cloud, because moving a running deployment onto a branch has no story yet |
 | CMS + admin panel | Beta | Complete for CRUD, relations, storage fields and roles. **The data table has no grid semantics** — no `role`, no `aria-rowindex`, `tabIndex` stripped — so keyboard and screen-reader users cannot operate the main view. No drafts, no per-locale content, no block rich-text |
-| PGlite managed dev database | Beta | Zero-setup `rebase dev` with no Docker. One session at a time, so requests serialize and concurrency cannot be reproduced against it; Atlas-backed commands (`db push`, `generate`, `migrate`) plan against a throwaway second PGlite started for the command; `db branch` does not work there and says so |
+| PGlite managed dev database | Beta | Zero-setup `corabase dev` with no Docker. One session at a time, so requests serialize and concurrency cannot be reproduced against it; Atlas-backed commands (`db push`, `generate`, `migrate`) plan against a throwaway second PGlite started for the command; `db branch` does not work there and says so |
 | Helm chart | Beta | Renders the split-process topology and is published to the OCI registry at each release. The default remains a single container |
-| `@rebasepro/firebase` | Experimental | Firestore as a source the admin panel reads directly, beside the backend's tables: `defineFirestoreCollection` in `frontend/src/cms`, passed as `externalCollections`. No RLS, no SQL surface; the Postgres feature set does not carry over. The Firestore driver ignores `or(...)`/`and(...)` filter groups, so a query that uses one reads every row its plain filters allow |
+| `@corabase/firebase` | Experimental | Firestore as a source the admin panel reads directly, beside the backend's tables: `defineFirestoreCollection` in `frontend/src/cms`, passed as `externalCollections`. No RLS, no SQL surface; the Postgres feature set does not carry over. The Firestore driver ignores `or(...)`/`and(...)` filter groups, so a query that uses one reads every row its plain filters allow |
 | Corabase Cloud | **Private beta** | Live, running real tenants, opened in batches. Not self-serve |
 
 Two entries above are the honest cost of publishing this table at all: the
@@ -109,7 +109,7 @@ and the text beside it says what the release before does.
 
 A canary is a build of `main` numbered as the release it is heading for:
 `0.25.0-canary.g<commit>` is `main` at that commit, after 0.24.0 and before
-0.25.0, and `rebase upgrade --to canary` installs the newest one. It carries
+0.25.0, and `corabase upgrade --to canary` installs the newest one. It carries
 everything that had reached `main` when it was built, so a badge naming its
 version applies to you, and the note about the release before describes the stable release you came from.
 
@@ -125,14 +125,14 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 
 | # | Contract | Declared in | Checked in | Compatibility direction |
 |---|---|---|---|---|
-| 1 | `rebase` range in `rebase.json` | the user's project | CLI at build | project states which runtimes it accepts |
+| 1 | `rebase` range in `corabase.json` | the user's project | CLI at build | project states which runtimes it accepts |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **backward compatible** where the layout allows — format 3 refuses formats 1 and 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | same file | same file | **exact match, both directions** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | at boot, against `rebase.schema_meta` | **forward only** — new runtime migrates old databases |
-| 5 | `manifest.schemaVersion` | emitted by `rebase build` | sent by the SDK as `x-rebase-schema` when configured | advisory — identifies which schema a client was built against |
+| 5 | `manifest.schemaVersion` | emitted by `corabase build` | sent by the SDK as `x-rebase-schema` when configured | advisory — identifies which schema a client was built against |
 | 6 | Derived database identifiers | `contracts/derived-names.txt` | `pnpm check:derived-names` | **frozen** — a name a release emitted is never re-derived |
 
-### 1 — `rebase` in `rebase.json`
+### 1 — `rebase` in `corabase.json`
 
 A semver range, read like `engines` in a `package.json`: which runtime versions
 this project accepts. Named `rebase` rather than `runtime` deliberately, because
@@ -155,7 +155,7 @@ rebuilding their project.
   are refused, not upgraded**: they carry `config/collections`, which a runtime
   that reads `backend/schema` has nothing to read with, and booting one would
   introspect the database and serve a different API. The refusal names
-  `rebase migrate collections-to-tables`; migrate the source and rebuild. This
+  `corabase migrate collections-to-tables`; migrate the source and rebuild. This
   was the one break of backward compatibility, taken with the runtime contract
   bump below.
 
@@ -165,7 +165,7 @@ refusal to start.
 
 ### 3 — `RUNTIME_CONTRACT_VERSION` (currently 2)
 
-The bundle↔runtime contract major. Distinct from the `@rebasepro/server` package
+The bundle↔runtime contract major. Distinct from the `@corabase/server` package
 version, which may release any number of minors and patches while this stays put.
 
 **Read this before touching it.** The check is `!==`, not `>`:
@@ -206,7 +206,7 @@ and echoed by a generated SDK in the `x-rebase-schema` header
 (`SCHEMA_VERSION_HEADER`). It exists so the platform can say "this app was built
 against an older schema" instead of failing mysteriously at the first request.
 
-`rebase generate-sdk` writes the value into `schema.meta.ts`; pass it to the
+`corabase generate-sdk` writes the value into `schema.meta.ts`; pass it to the
 client to send it:
 
 ```typescript
@@ -246,7 +246,7 @@ It covers **tables only** — their compiled descriptors, in which a hook is a
 presence flag. A hook's code or a function edit does not change a client's
 contract and must not invalidate every generated SDK. Because 0.31 moved the
 hash from collections to descriptors, every database stamped `v1:` reports the
-change once, with the restamp (boot the schema owner, or `rebase db push`), and
+change once, with the restamp (boot the schema owner, or `corabase db push`), and
 every generated SDK reads as stale once.
 
 ### Who is calling
@@ -257,7 +257,7 @@ Two more identifying signals, neither of which gates anything on its own:
   project's `schemaVersion` *and* its `runtime` (`version` and `contract`). A
   CI job comparing its generated SDK against a live project needs no
   credentials, and neither does a client asking which runtime it is talking to.
-- **`User-Agent: rebase-cli/<version>`** goes on every `rebase cloud` request.
+- **`User-Agent: rebase-cli/<version>`** goes on every `corabase cloud` request.
   The control plane's wire format runs ahead of what is published to npm, so it
   needs to be able to answer an old client with `CLI_TOO_OLD` and the minimum
   version — which it can only do for a caller that says who it is.
@@ -268,7 +268,7 @@ Every name this framework works out for itself rather than being told: a foreign
 key column, a foreign key constraint, a junction table and its two key columns, an
 enum type, a policy name, a `camelCase` column key's `snake_case` column. Since
 0.31 tables are declared with `defineTable`, which derives exactly the names a
-collection derived for an equivalent schema; `rebase migrate collections-to-tables`
+collection derived for an equivalent schema; `corabase migrate collections-to-tables`
 proves it per project by comparing the generated SQL byte for byte.
 
 > **A derived identifier is frozen the moment a release emits it.**
@@ -329,7 +329,7 @@ A changed or removed line fails as a contract break, with the old and new spelli
 side by side. A purely additive change also fails, but with "regenerate" — so the
 baseline cannot drift underneath anyone.
 
-It also pins that `rebase db push` and the managed runtime's boot-ensure derive
+It also pins that `corabase db push` and the managed runtime's boot-ensure derive
 the *same* names, which is a second contract hiding inside the first: they compile
 the same tables through different code, and a project pushed once and booted
 later must not end up with two schemas.
@@ -342,8 +342,8 @@ Said plainly, so nobody infers a promise that was never made:
   options, admin props, SDK method names. 0.31 replaced collections with tables in a
   minor, with a codemod that proves the generated SQL unchanged. Breaking changes land in minors and
   are announced in the changelog.
-- `@rebasepro/studio`, `@rebasepro/mcp`, `@rebasepro/inference`,
-  `@rebasepro/plugin-*` — these move fastest and have the fewest consumers.
+- `@corabase/studio`, `@corabase/mcp`, `@corabase/inference`,
+  `@corabase/plugin-*` — these move fastest and have the fewest consumers.
 - Anything under a package's `src/` that is not re-exported from its barrel.
   `packages/client/src/index.ts` carries a note explaining that its export list
   is curated precisely so an internal export cannot become public by accident.
@@ -364,7 +364,7 @@ None of the above is a convention — each has a test that fails when it breaks:
 | `tests/e2e/tests/client-sdk-e2e.ts` | the end-user path: register → sign in → RLS-scoped reads → refresh → storage → realtime |
 | `pnpm check:derived-names` | every column, constraint, junction, enum and policy name the framework derives — and that boot and `db push` derive them identically |
 | `pnpm rls:check` | the generated schema's policies |
-| `pnpm check:api-surface` | every export, and its members, of the five packages the image supplies — `@rebasepro/server`, `types`, `client`, `common`, `utils` — plus the `@rebasepro/server/functions` entry point, against the six sections of `contracts/server.api.txt`. These are the packages `infra/docker/entrypoint.mjs` symlinks over a deployed bundle's own copies, so removing an export from one is not a compile error for anyone — it is a boot failure across the fleet, during a rollout nobody asked for |
+| `pnpm check:api-surface` | every export, and its members, of the five packages the image supplies — `@corabase/server`, `types`, `client`, `common`, `utils` — plus the `@corabase/server/functions` entry point, against the six sections of `contracts/server.api.txt`. These are the packages `infra/docker/entrypoint.mjs` symlinks over a deployed bundle's own copies, so removing an export from one is not a compile error for anyone — it is a boot failure across the fleet, during a rollout nobody asked for |
 | `pnpm test:gates` | the gates' own tests, over fixtures — forty-seven files, `check:api-surface` and the release-bump check below among them — so a gate that stops seeing what it guards fails here. `check:api-surface` spent its whole life unable to see a member disappear from `const rebase` |
 | `node tooling/scripts/check-release-bump.mjs` | that the bump level a release ships under matches what the release did to the baselines above — run by `publish.yml` before the changelog is stamped |
 | saas CI | the control plane built against this repo's `main`, on its own pushes and nightly |
@@ -400,7 +400,7 @@ yet, listed so that nobody reads a promise into them:
 
 1. Decide which of the six it is. Most changes are none of them — but "none of
    the six" does not mean "uncontroversial". Removing or renaming an export of
-   `@rebasepro/server`, or a member of one, is none of the six and is the single
+   `@corabase/server`, or a member of one, is none of the six and is the single
    most dangerous change in the repository, because the code it breaks is already
    built and will not be recompiled. `pnpm check:api-surface` is what holds that
    line; whether it becomes a seventh numbered contract is an open decision (see

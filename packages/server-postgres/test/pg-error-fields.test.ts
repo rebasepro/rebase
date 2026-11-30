@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections } from "./helpers/tables";
 import { pgErrorToFriendlyMessage, pgFieldViolations, sanitizeErrorForClient, type PostgresError } from "../src/utils/pg-error-utils";
 

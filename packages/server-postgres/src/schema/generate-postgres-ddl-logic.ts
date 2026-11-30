@@ -1,5 +1,5 @@
 /**
- * The SQL half of `rebase db generate`, as a plan and a renderer.
+ * The SQL half of `corabase db generate`, as a plan and a renderer.
  *
  * There is no interpretation left in this file. `schema/plan/plan-schema.ts`
  * reads the collections into a {@link SchemaPlan} and `schema/plan/render-ddl.ts`
@@ -12,8 +12,8 @@
  * reading of relations, junctions, enums and search — one of three such
  * readings. See `schema/plan/types.ts` for what that cost.
  */
-import { REBASE_ADMIN_REQUEST_ROLE, type CompiledTable, type SecurityRule, type TableDescriptor } from "@rebasepro/types";
-import { policyTableFromDescriptor, policyTableResolver, type ResolvePolicyTable } from "@rebasepro/common";
+import { CORABASE_ADMIN_REQUEST_ROLE, type CompiledTable, type SecurityRule, type TableDescriptor } from "@corabase/types";
+import { policyTableFromDescriptor, policyTableResolver, type ResolvePolicyTable } from "@corabase/common";
 import { compileTableSecurityRule, planSchema, quoteSqlLiteral, defaultBelongsToOnDelete } from "./plan/plan-schema";
 import {
     renderDenyingPolicyStatements,
@@ -339,7 +339,7 @@ const writtenPolicies = (table: TablePlan, options: PolicyPlanOptions): WrittenP
                 ...policy,
                 name: companion.name,
                 mode: "permissive",
-                roles: [REBASE_ADMIN_REQUEST_ROLE],
+                roles: [CORABASE_ADMIN_REQUEST_ROLE],
                 using: companion.using,
                 withCheck: companion.withCheck,
                 adminTarget: undefined,
@@ -430,7 +430,7 @@ function policyCommandOf(operation: string): PlannedPolicy["command"] {
  * Every policy a boot writes for the tables and their junctions, as data:
  * the same policies, in the same order, as {@link planTablePolicies} renders
  * to statements. For a caller that reasons about the policies rather than
- * applying them — `rebase verify` reads them to find a policy Postgres would
+ * applying them — `corabase verify` reads them to find a policy Postgres would
  * refuse to expand (42P17, "infinite recursion detected in policy").
  */
 export const planPolicyDefinitions = (
@@ -456,7 +456,7 @@ export const planPolicyDefinitions = (
  * imply, derived from the collections alone.
  *
  * The same edges `queryGeneratedColumnDependencies` reads out of `pg_depend`,
- * but available where no database is: `rebase db generate` writes a migration
+ * but available where no database is: `corabase db generate` writes a migration
  * that will run somewhere else, later, against a database it cannot inspect.
  * A spec's `fields[].column` is the physical column each search field starts
  * at, which is exactly what the generated expression depends on.

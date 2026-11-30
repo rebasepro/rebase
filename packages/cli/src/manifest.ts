@@ -1,5 +1,5 @@
 /**
- * Loading, validating and synthesizing `rebase.json`.
+ * Loading, validating and synthesizing `corabase.json`.
  *
  * The manifest declares *topology*: which runtime major a project targets and
  * which apps this repository contributes. It is deliberately small — tables,
@@ -33,8 +33,8 @@ import {
     type RebaseStaticAppConfig,
     type RebaseStaticRedirect,
     type RebaseStaticRoute
-} from "@rebasepro/types";
-import { MANIFEST_FILENAME } from "./utils/project";
+} from "@corabase/types";
+import { MANIFEST_FILENAME, manifestFileIn } from "./utils/project";
 import { detectPackageManager, getPMCommands } from "./utils/package-manager";
 
 /**
@@ -48,21 +48,21 @@ import { detectPackageManager, getPMCommands } from "./utils/package-manager";
 export const CURRENT_RUNTIME_RANGE = "^1";
 
 /**
- * Conventional locations, matching what `rebase init` scaffolds. This one is
- * the directory whose `index.ts` exports the tables (`rebase.json` key `tables`).
+ * Conventional locations, matching what `corabase init` scaffolds. This one is
+ * the directory whose `index.ts` exports the tables (`corabase.json` key `tables`).
  */
 export const DEFAULT_TABLES_DIR = "backend/schema";
 export const DEFAULT_FUNCTIONS_DIR = "backend/functions";
 export const DEFAULT_CRONS_DIR = "backend/crons";
-/** The generated Drizzle module (`rebase.json` key `schema`) — not the tables directory. */
+/** The generated Drizzle module (`corabase.json` key `schema`) — not the tables directory. */
 export const DEFAULT_SCHEMA_FILE = "backend/src/schema.generated.ts";
 
 /**
- * Backend modules at fixed places — not `rebase.json` keys. Each held one
+ * Backend modules at fixed places — not `corabase.json` keys. Each held one
  * export of the old config package: `resources.ts` its `database()` /
  * `bucket()` / `topic()` declarations, `storage.ts` its `storageAuthorize`,
  * `hooks.ts` its global `callbacks` (now `hooks`), and `generated/` what
- * `rebase generate-sdk --register` writes.
+ * `corabase generate-sdk --register` writes.
  */
 export const RESOURCES_FILE = "backend/resources.ts";
 export const STORAGE_FILE = "backend/storage.ts";
@@ -79,10 +79,10 @@ export const TABLES_INDEX_FILES = ["index.ts", "index.mts", "index.js", "index.m
  * The config package of the layout before `backend/schema`.
  *
  * @deprecated — read only by the commands not yet moved onto the tables
- * directory (`rebase build`, `rebase resources`, `rebase status`, `rebase
+ * directory (`corabase build`, `corabase resources`, `corabase status`, `rebase
  * eject`, dev's runtime environment), so they keep building what they built
  * until their own migration; deleted with the last of them. Nothing new reads
- * it: a `rebase.json` naming `config` is refused.
+ * it: a `corabase.json` naming `config` is refused.
  */
 export const LEGACY_CONFIG_DIR = "config";
 
@@ -96,7 +96,7 @@ export interface LoadedManifest {
     manifest: RebaseProjectManifest;
     /** Where it came from — a real file, or inferred from the directory layout. */
     source: "file" | "synthesized";
-    /** Absolute path to `rebase.json`, when one exists. */
+    /** Absolute path to `corabase.json`, when one exists. */
     filePath?: string;
 }
 
@@ -152,7 +152,7 @@ const RESERVED_APP_NAMES = new Set(["api", "health", "metrics", "livez", "_rebas
  * part of it when `path` is a URL, and `cms`.
  *
  * Normalizes to "no trailing slash, except for the root" so that mounting and
- * the `REBASE_APP_BASE` build variable have one shape to reason about.
+ * the `CORABASE_APP_BASE` build variable have one shape to reason about.
  *
  * `origin` is `https://<host>` when the path came out of a URL, and is only
  * used to phrase the fix in the form the author wrote: telling someone who
@@ -256,7 +256,7 @@ function checkAppAddress(
  *
  * The manifest keeps `path` as it was written, URL and all, because it is also
  * what `writeManifest` puts back: storing the split pieces instead would have
- * `rebase eject` rewrite `"https://admin.example.com"` to `"/"` and drop the
+ * `corabase eject` rewrite `"https://admin.example.com"` to `"/"` and drop the
  * hostname from a file the developer never asked it to touch. Everything that
  * mounts, builds or prints an app reads it through here instead, so there is
  * one reading of the field.
@@ -391,7 +391,7 @@ function checkRoutes(
             ? Object.keys(entry).filter(key => key !== "path" && key !== "function")
             : [];
         for (const key of unknownKeys) {
-            console.warn(`⚠ rebase.json: ${fieldPath}[${index}].${key} is not a field of a route — it is ignored.`);
+            console.warn(`⚠ corabase.json: ${fieldPath}[${index}].${key} is not a field of a route — it is ignored.`);
         }
         const earlier = byPath.get(result.route.path);
         if (earlier !== undefined) {
@@ -480,7 +480,7 @@ function checkRedirects(
                 : key === "permanent" ? ' — write "status": 308 (or 307 for a temporary one)'
                 : key === "has" ? ' — write a host condition as "host" and a query one as "query"'
                 : key === "missing" ? ' — write a missing host as "notHost"' : "";
-            console.warn(`⚠ rebase.json: ${fieldPath}[${index}].${key} is not a field of a redirect — it is ignored${hint}.`);
+            console.warn(`⚠ corabase.json: ${fieldPath}[${index}].${key} is not a field of a redirect — it is ignored${hint}.`);
         }
         const { from, host, notHost, query } = result.redirect;
         const key = JSON.stringify([from, host ?? "", notHost ?? "", Object.entries(query ?? {}).sort()]);
@@ -572,7 +572,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Reject paths that escape the repository.
  *
  * A manifest is committed and reviewed, so this is not a security boundary so
- * much as a guard against `../../` typos that would otherwise have `rebase build`
+ * much as a guard against `../../` typos that would otherwise have `corabase build`
  * writing outside the project.
  *
  * `mayEscape` is for `context`, and only for `context`. Every other path here
@@ -584,12 +584,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * above the app. That is not exotic. It is what pnpm, turbo and nx layouts all
  * look like, and it is what this repository's own reference project needs — its
  * Dockerfile's first instruction copies `pnpm-lock.yaml`, which does not exist
- * beside `rebase.json` and never will.
+ * beside `corabase.json` and never will.
  *
  * Refusing it did not prevent the escape; it only stopped anyone declaring it.
- * `app/rebase.json` built from the monorepo root the whole time — via
+ * `app/corabase.json` built from the monorepo root the whole time — via
  * `infra/cloudbuild.yaml`, which says `-f app/backend/Dockerfile .` — while the
- * manifest said the context was `app/` and `rebase build` printed a command
+ * manifest said the context was `app/` and `corabase build` printed a command
  * that dies on its first `COPY`.
  */
 function checkRelativePath(
@@ -666,14 +666,14 @@ function warnUnknownFields(name: string, raw: Record<string, unknown>, type: str
                 : "admin.example.com";
             const under = typeof raw.path === "string" && raw.path.startsWith("/") && raw.path !== "/" ? raw.path : "";
             console.warn(
-                `⚠ rebase.json: apps.${name}.${field} is not a field — it is ignored. To serve this app on its ` +
+                `⚠ corabase.json: apps.${name}.${field} is not a field — it is ignored. To serve this app on its ` +
                 `own hostname, write its path as a URL: "path": "https://${host}${under}"`
             );
             continue;
         }
         const suggestion = known.find(candidate => isNearMiss(candidate, field));
         console.warn(
-            `⚠ rebase.json: apps.${name}.${field} is not a field this CLI knows.` +
+            `⚠ corabase.json: apps.${name}.${field} is not a field this CLI knows.` +
             (suggestion ? ` Did you mean "${suggestion}"?` : " It is ignored — your CLI may be older than this manifest.")
         );
     }
@@ -682,9 +682,9 @@ function warnUnknownFields(name: string, raw: Record<string, unknown>, type: str
 /**
  * One edit apart, ignoring case: enough for a typo, tight enough to stay quiet.
  *
- * The same rule as `isNearMiss` in `@rebasepro/utils`, which the collection
+ * The same rule as `isNearMiss` in `@corabase/utils`, which the collection
  * validator uses for unknown `admin` keys. It is a copy rather than an import
- * because the CLI does not depend on `@rebasepro/utils`, and adding the
+ * because the CLI does not depend on `@corabase/utils`, and adding the
  * dependency is a lockfile change; collapsing the two is worth doing the next
  * time this package's dependencies are touched.
  */
@@ -778,7 +778,7 @@ message: `"${type}" is no longer an app type — ${REMOVED_APP_TYPES[type]}` });
             checkRelativePath(raw.dockerfile, `${base}.dockerfile`, issues, { required: false });
             // `dockerfile` stays project-relative even when the context is
             // above the project: it names a file in THIS repository, and moving
-            // the context should not rewrite it. `rebase build` re-expresses it
+            // the context should not rewrite it. `corabase build` re-expresses it
             // against the context when it prints the command.
             checkRelativePath(raw.context, `${base}.context`, issues, { required: false, mayEscape: true });
             if (raw.port !== undefined && (typeof raw.port !== "number" || !Number.isInteger(raw.port))) {
@@ -869,7 +869,9 @@ export function validateManifest(raw: unknown): {
 message: `${MANIFEST_FILENAME} must contain a JSON object` }] };
     }
 
-    if (typeof raw.rebase !== "string" || raw.rebase.trim() === "") {
+    // `rebase` is this key before the rename to Corabase (2026-11-30).
+    const runtimeRange = typeof raw.corabase === "string" ? raw.corabase : raw.rebase;
+    if (typeof runtimeRange !== "string" || runtimeRange.trim() === "") {
         // `runtime` used to be this key. It now means who owns the backend
         // process, so a manifest still using it at the top level is naming the
         // wrong thing rather than merely missing a field.
@@ -877,7 +879,7 @@ message: `${MANIFEST_FILENAME} must contain a JSON object` }] };
             ? `is required, e.g. "${CURRENT_RUNTIME_RANGE}" — this is the top-level "runtime" key renamed, ` +
               'because "runtime" now means "managed" or "custom" on the backend app'
             : `is required, e.g. "${CURRENT_RUNTIME_RANGE}"`;
-        issues.push({ path: "rebase",
+        issues.push({ path: "corabase",
 message });
     }
 
@@ -945,7 +947,7 @@ message: "name is reserved" });
     checkRouteOwnership(apps, issues);
 
     // One CMS per project. Not a taste ruling: everything downstream — the
-    // console's button, `rebase apps list`, the app row that records it — talks
+    // console's button, `corabase apps list`, the app row that records it — talks
     // about "the project's CMS", and two of them would make every one of those
     // pick arbitrarily. A repository that genuinely wants a second admin surface
     // has two apps and can say so by name.
@@ -966,7 +968,7 @@ message: "name is reserved" });
     // Carried rather than dropped. This key is the only repository-wide privacy
     // control the CLI honours, and a key that does not survive a parse does not
     // survive a rewrite either: `writeManifest` builds its output from what this
-    // returned, so `rebase eject` deleted a committed `"telemetry": false` and
+    // returned, so `corabase eject` deleted a committed `"telemetry": false` and
     // every developer who had ever opted in silently resumed sending events.
     //
     // Only a boolean is a value here — `true` is ignored elsewhere, loudly, but
@@ -990,7 +992,7 @@ message: "name is reserved" });
     return {
         manifest: {
             $schema: typeof raw.$schema === "string" ? raw.$schema : undefined,
-            rebase: raw.rebase as string,
+            corabase: runtimeRange as string,
             apps,
             ...(telemetry !== undefined ? { telemetry } : {})
         },
@@ -1017,7 +1019,7 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
         path: "storage",
         message:
             "is no longer read. Declare each bucket in backend/resources.ts — " +
-            'bucket("media", { engine: "s3" }) — then run `rebase resources --write`, ' +
+            'bucket("media", { engine: "s3" }) — then run `corabase resources --write`, ' +
             "which generates rebase.resources.json. Refused rather than ignored: this " +
             "block used to be merged with the code's declarations and silently win."
     });
@@ -1030,17 +1032,17 @@ function refuseStorageBlock(raw: unknown, issues: ManifestValidationIssue[]): un
  * This mirrors what the template scaffolds, which is what makes adopting the
  * manifest a no-op for existing projects: the synthesized result is what they
  * would have written by hand. A field is written only when it says something
- * its default does not, as the scaffold's own `rebase.json` does — `spa`,
+ * its default does not, as the scaffold's own `corabase.json` does — `spa`,
  * `functions` and `crons` restate their defaults, so they are left out.
  *
  * The static app's build command is the project's package manager, spelled the
- * way `rebase init` spells it, so a pnpm project is never built with npm.
+ * way `corabase init` spells it, so a pnpm project is never built with npm.
  *
  * The static app is named `web`, where the scaffold says `admin`. The name is an
  * app's identity on a deployed project: Corabase Cloud registered `web` for every
  * project that deployed without a manifest, and its next deploy has to name the
  * same app. Nor can an inference know where an app mounts the CMS (`cms`), which
- * is a client-side route. `rebase apps init --force` therefore keeps the name,
+ * is a client-side route. `corabase apps init --force` therefore keeps the name,
  * `path` and `cms` a manifest already declares for the app it infers again.
  *
  * The backend's `runtime` is inferred from whether the repository declares a
@@ -1073,7 +1075,7 @@ runtime: "managed" };
         if (!dockerfile && exists("backend/src/index.ts")) {
             console.warn(
                 "⚠ backend/src/index.ts exists but this project's backend is managed — it is\n" +
-                "    never loaded. Delete it, or move it aside and run `rebase eject`, which\n" +
+                "    never loaded. Delete it, or move it aside and run `corabase eject`, which\n" +
                 "    writes an entrypoint of its own and owns the image. Eject does not adopt\n" +
                 "    this file: it refuses to replace it unless you pass --force."
             );
@@ -1090,12 +1092,13 @@ runtime: "managed" };
         };
     }
 
-    return { rebase: CURRENT_RUNTIME_RANGE,
+    return { corabase: CURRENT_RUNTIME_RANGE,
 apps };
 }
 
+/** The project's manifest: the one that exists (`corabase.json` first), else where a new one goes. */
 export function manifestPath(projectRoot: string): string {
-    return path.join(projectRoot, MANIFEST_FILENAME);
+    return manifestFileIn(projectRoot) ?? path.join(projectRoot, MANIFEST_FILENAME);
 }
 
 export function manifestExists(projectRoot: string): boolean {
@@ -1137,7 +1140,8 @@ filePath };
 }
 
 /** The keys `writeManifest` knows how to write. Everything else is carried through. */
-const MODELLED_MANIFEST_KEYS = ["$schema", "rebase", "apps", "storage", "telemetry"];
+// `rebase` is modelled so it is not carried: it is `corabase` from before the rename.
+const MODELLED_MANIFEST_KEYS = ["$schema", "corabase", "rebase", "apps", "storage", "telemetry"];
 
 /**
  * What is on disk right now, or `{}` — this is a *rewrite*, so the file that is
@@ -1162,8 +1166,8 @@ function readManifestObject(filePath: string): Record<string, unknown> {
  * returns), so a manifest loaded and written back had lost every app field
  * this CLI does not know: a typo it had only warned about (`"pathh"`), or a
  * field from a newer CLI or the cloud running ahead — the case
- * `warnUnknownFields` exists not to break. `rebase generate-sdk --register`
- * said "Remembered in rebase.json" and deleted them.
+ * `warnUnknownFields` exists not to break. `corabase generate-sdk --register`
+ * said "Remembered in corabase.json" and deleted them.
  *
  * Only unmodelled fields, only onto an app of the same name and type: a
  * modelled field the caller left out was removed on purpose, and an app the
@@ -1195,8 +1199,8 @@ function carryUnmodelledAppFields(
  *
  * **Every key on disk survives.** This used to emit exactly `$schema`, `rebase`
  * and `apps`, so a rewrite deleted the rest of the file — and two commands with
- * no visible relationship to either key rewrite it: `rebase eject` and
- * `rebase apps init --force`. A repository that had committed
+ * no visible relationship to either key rewrite it: `corabase eject` and
+ * `corabase apps init --force`. A repository that had committed
  * `"telemetry": false` lost its opt-out, and a multi-bucket project lost its
  * whole `storage` block, in a commit whose stated change was `runtime: custom`.
  *
@@ -1217,12 +1221,12 @@ export function writeManifest(projectRoot: string, manifest: RebaseProjectManife
 
     const schema = manifest.$schema
         ?? (typeof existing.$schema === "string" ? existing.$schema : undefined)
-        ?? "https://corabase.dev/schemas/rebase.json";
+        ?? "https://corabase.dev/schemas/corabase.json";
     const telemetry = manifest.telemetry ?? (typeof existing.telemetry === "boolean" ? existing.telemetry : undefined);
 
     const ordered = {
         $schema: schema,
-        rebase: manifest.rebase,
+        corabase: manifest.corabase,
         apps: carryUnmodelledAppFields(manifest.apps, existing.apps),
         ...(telemetry !== undefined ? { telemetry } : {}),
         ...carried
@@ -1253,7 +1257,7 @@ app: app as RebaseBackendAppConfig };
  * client-side route: no build artifact, no running server and no control plane
  * can observe it. {@link RebaseStaticAppConfig.cms} is the only place that fact
  * is ever written down, and this is the one reader of it — so that "the
- * project's CMS" means the same thing to `rebase dev`, `rebase apps list`, the
+ * project's CMS" means the same thing to `corabase dev`, `corabase apps list`, the
  * bundle it builds and the console that shows it.
  *
  * Returns the *serving* app alongside the path, because a caller with a base URL
@@ -1395,11 +1399,11 @@ export function findTablesIndex(dir: string): string | undefined {
 
 /** Where a backend app's parts are, relative to the project root. See {@link resolveBackendPaths}. */
 export interface BackendPaths {
-    /** The tables directory — `rebase.json` `tables`, default `backend/schema`. */
+    /** The tables directory — `corabase.json` `tables`, default `backend/schema`. */
     tables: string;
     functions: string;
     crons: string;
-    /** The generated Drizzle module — `rebase.json` `schema`. */
+    /** The generated Drizzle module — `corabase.json` `schema`. */
     schema: string;
     /** `backend/resources.ts`. */
     resources: string;

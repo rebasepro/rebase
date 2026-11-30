@@ -1,7 +1,7 @@
 /**
  * Folding a project's static apps into its backend bundle.
  *
- * Shared by `rebase build` and `rebase cloud deploy` deliberately. It lived in
+ * Shared by `corabase build` and `corabase cloud deploy` deliberately. It lived in
  * the build *command* first, and `deploy` rebuilds the bundle itself — so a
  * deploy silently produced a bundle without the frontend, packed 164 KB where
  * 39 MB was expected, and the site 404'd on the managed runtime exactly as if
@@ -9,7 +9,7 @@
  * share the step that completes it.
  *
  * Why fold at all: `bootFromBundle` serves static apps from `entry.static`
- * behind `REBASE_SERVE_STATIC` (default on). A managed tenant runs one pod, so
+ * behind `CORABASE_SERVE_STATIC` (default on). A managed tenant runs one pod, so
  * putting the built assets in the bundle gives it the shape a custom container
  * already had — site at `/`, admin at `/admin`, API at `/api` — which is the
  * only honest baseline for calling the managed runtime a drop-in replacement.
@@ -23,7 +23,7 @@ import path from "path";
 import { execa } from "execa";
 import { assertBackendGuarded } from "./utils/backend-guard";
 import chalk from "chalk";
-import type { RebaseStaticRedirect, RebaseStaticRoute } from "@rebasepro/types";
+import type { RebaseStaticRedirect, RebaseStaticRoute } from "@corabase/types";
 import { foldStaticIntoBundle } from "./bundle";
 import { compareMountOrder, staticAppAddress } from "./manifest";
 import { toolStdio } from "./utils/tool-stdio";
@@ -54,7 +54,7 @@ export interface FoldOptions {
     /**
      * The static apps already built in this run, shared with `buildAssetApp`.
      * An app named here is not built again; an app built here is added. One
-     * `rebase build` used to run the admin's `vite build && tsc` twice — once
+     * `corabase build` used to run the admin's `vite build && tsc` twice — once
      * to fold it, once for its own static bundle — with the same command, the
      * same environment and the same output directory.
      */
@@ -180,7 +180,7 @@ export function assertBuiltForPath(
     throw new Error(
         `"${appName}" is declared at ${basePath} but its build emitted assets rooted at /.\n` +
         `    index.html references: ${offenders.slice(0, 3).join(", ")}\n` +
-        "    The app would load a blank page. Set `base` from REBASE_APP_BASE in its\n" +
+        "    The app would load a blank page. Set `base` from CORABASE_APP_BASE in its\n" +
         "    build config — see docs/apps-and-runtimes.md §4.2."
     );
 }
@@ -194,10 +194,10 @@ export function assertBuiltForPath(
  * applied to one shipped a bundle built the old way from the other. One function
  * makes that impossible rather than merely unlikely.
  *
- * ## REBASE_APP_*
+ * ## CORABASE_APP_*
  *
  * The declared path is a build-time input, not only a serving concern: Vite
- * reads `base` from REBASE_APP_BASE, and the trailing slash is that field's
+ * reads `base` from CORABASE_APP_BASE, and the trailing slash is that field's
  * convention. See `assertBuiltForPath`.
  *
  * For an app declared at a URL these carry the path part only — `/` for
@@ -211,8 +211,8 @@ export function assertBuiltForPath(
  * A built app is a production artifact by construction, so build it as one. Not
  * a formality: the scaffold's `.env` carries `NODE_ENV=development` for the dev
  * backend, and Vite's `loadEnv` promotes a `NODE_ENV` found in an env file into
- * the build unless the environment already sets one. So `rebase build` and
- * `rebase cloud deploy` shipped a *development* bundle — `import.meta.env.DEV
+ * the build unless the environment already sets one. So `corabase build` and
+ * `corabase cloud deploy` shipped a *development* bundle — `import.meta.env.DEV
  * === true`, development React, dev-only branches live — from commands whose
  * whole purpose is to produce something deployable. Setting it here is what
  * closes it: Vite consults the env file's NODE_ENV only when `process.env`
@@ -232,16 +232,16 @@ export function assertBuiltForPath(
  * custom domain is added.
  *
  * Vite prioritises `process.env.VITE_*` over `.env` files, so an explicit
- * `VITE_API_URL=https://api.example.com rebase cloud deploy` still wins — the
+ * `VITE_API_URL=https://api.example.com corabase cloud deploy` still wins — the
  * cross-origin escape hatch stays open, it just has to be deliberate. Nothing on
  * this path loads the project `.env` into `process.env`, so a value inherited
  * here really was set by the caller.
  */
 export function staticBuildEnv(appPath: string, appName: string): Record<string, string> {
     return {
-        REBASE_APP_PATH: appPath,
-        REBASE_APP_BASE: appPath === "/" ? "/" : `${appPath}/`,
-        REBASE_APP_NAME: appName,
+        CORABASE_APP_PATH: appPath,
+        CORABASE_APP_BASE: appPath === "/" ? "/" : `${appPath}/`,
+        CORABASE_APP_NAME: appName,
         NODE_ENV: "production",
         VITE_API_URL: process.env.VITE_API_URL ?? ""
     };
@@ -263,7 +263,7 @@ export async function foldFrontendIntoBundle(options: FoldOptions): Promise<Fold
     if (apps.length === 0) return [];
 
     // A frontend that builds without the backend guard can ship backend code.
-    // `rebase build` refused it already; a cloud deploy rebuilds through here.
+    // `corabase build` refused it already; a cloud deploy rebuilds through here.
     await assertBackendGuarded(projectRoot);
 
     const outcomes: FoldOutcome[] = [];

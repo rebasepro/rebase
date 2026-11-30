@@ -1,15 +1,15 @@
 ---
-sourceHash: b14125a72276830d
+sourceHash: f43516e59b6d88f3
 title: "Rezept: Benutzerdefiniertes Dashboard"
 sidebar_label: Benutzerdefiniertes Dashboard
-description: "Erstellen Sie eine Dashboard-Seite mit KPI-Kacheln und Diagrammen – Zahlen in SQL berechnet, dargestellt mit den Bausteinen von @rebasepro/ui."
+description: "Erstellen Sie eine Dashboard-Seite mit KPI-Kacheln und Diagrammen – Zahlen in SQL berechnet, dargestellt mit den Bausteinen von @corabase/ui."
 ---
 
 ## Übersicht
 
 Ein Dashboard besteht aus drei Teilen: einer Backend-Funktion, die die Zahlen in
 SQL berechnet, einer Komponente, die sie mit `useInsightData` lädt und mit den
-Bausteinen von `@rebasepro/ui` darstellt, sowie einem Ort, an dem sie angezeigt werden – hier eine
+Bausteinen von `@corabase/ui` darstellt, sowie einem Ort, an dem sie angezeigt werden – hier eine
 eigene Seite im Drawer.
 
 Zählen Sie auf dem Server. Das Abrufen von Zeilen im Browser und deren Summierung funktioniert
@@ -23,7 +23,7 @@ Berechtigungen und Row-Level Security auch für die Zahlen gelten:
 
 ```ts
 // functions/dashboard.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.use("/*", requireAuth);
@@ -68,10 +68,10 @@ Komponente, die denselben Schlüssel liest, teilt sich das Ergebnis. Die Baustei
 Lade-, Fehler- und Leerzustände:
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
@@ -171,10 +171,10 @@ da der Drawer Gruppen statt einzelner Views ordnet.
 
 Eine View-Komponente erhält keine Props. Um irgendwohin zu routen – eine andere Custom View, eine
 Collection, eine Entity –, greifen Sie auf `useUrlController` zurück, der aus
-`@rebasepro/cms` exportiert wird:
+`@corabase/cms` exportiert wird:
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
+import { useUrlController } from "@corabase/cms";
 
 function DashboardView() {
     const urlController = useUrlController();
@@ -208,8 +208,8 @@ in einer Liste meist das gewünschte Verhalten ist.
 zählt, oder einen einzelnen Datensatz im Seitenpanel.
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard } from "@rebasepro/ui";
+import { useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard } from "@corabase/ui";
 
 function OrdersByStatus({ counts, loading }: { counts?: Record<string, number>; loading: boolean }) {
     const urls = useUrlController();

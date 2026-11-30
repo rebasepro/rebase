@@ -23,9 +23,9 @@ import {
     AccountAccessState,
     PendingEmailChange,
     ApiError
-} from "@rebasepro/server";
-import { roleNameProblem } from "@rebasepro/types";
-import { toSnakeCase, camelCase } from "@rebasepro/utils";
+} from "@corabase/server";
+import { roleNameProblem } from "@corabase/types";
+import { toSnakeCase, camelCase } from "@corabase/utils";
 import { escapeLikePattern } from "../utils/drizzle-conditions";
 import { extractPgError } from "../utils/pg-error-utils";
 
@@ -79,10 +79,10 @@ function getColumn(table: RebasePgTable | undefined, ...keys: string[]): RebaseP
  * Whitespace goes too: a trailing space survives the fold and reproduces the
  * problem exactly.
  *
- * Re-exported rather than defined here: `@rebasepro/server` writes this column
+ * Re-exported rather than defined here: `@corabase/server` writes this column
  * too, and a second copy of this rule is the defect it exists to prevent.
  */
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import type { PgSqlDatabase } from "../interfaces";
 export { normalizeEmail };
 

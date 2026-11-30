@@ -33,7 +33,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";
@@ -42,7 +42,7 @@ import { RealtimeService } from "../../src/services/realtimeService.js";
 import {
     detectConnectionPosture,
     ensureAppRole,
-    REBASE_USER_ROLE,
+    CORABASE_USER_ROLE,
     type RawSqlRunner
 } from "../../src/security/rls-enforcement.js";
 import { testUser } from "./test-user.js";
@@ -255,8 +255,8 @@ describe("Unified RLS enforcement (E2E)", () => {
 
         // Provision + activate exactly as the bootstrapper does.
         await ensureAppRole(runSql, ["public", "rebase", "auth"]);
-        driver.rlsUserRole = REBASE_USER_ROLE;
-        realtime.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
+        realtime.rlsUserRole = CORABASE_USER_ROLE;
     }, 120_000);
 
     afterAll(async () => {
@@ -519,7 +519,7 @@ describe("Unified RLS enforcement (E2E)", () => {
     it("fails closed when the user role is broken", async () => {
         driver.rlsUserRole = "role_that_does_not_exist";
         await expect(countAs("user-a")).rejects.toBeTruthy();
-        driver.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
     });
 
     // Regression guard: an EMPTY user id must not be read as `auth.uid() IS NULL`
@@ -568,7 +568,7 @@ describe("Unified RLS enforcement (E2E)", () => {
         try {
             await client.query("BEGIN");
             await client.query("SELECT set_config('app.user_id', 'user-a', true)");
-            await client.query(`SET LOCAL ROLE ${REBASE_USER_ROLE}`);
+            await client.query(`SET LOCAL ROLE ${CORABASE_USER_ROLE}`);
             const ins = await client.query(
                 "INSERT INTO public.notes (owner_id, body) VALUES ('user-a', 'hi') RETURNING seq_id, uuid_id, ident_id"
             );
@@ -592,7 +592,7 @@ describe("Unified RLS enforcement (E2E)", () => {
         try {
             await other.query("BEGIN");
             await other.query("SELECT set_config('app.user_id', 'user-b', true)");
-            await other.query(`SET LOCAL ROLE ${REBASE_USER_ROLE}`);
+            await other.query(`SET LOCAL ROLE ${CORABASE_USER_ROLE}`);
             const seen = await other.query("SELECT count(*)::int AS c FROM public.notes");
             expect(seen.rows[0].c).toBe(0);
             await other.query("ROLLBACK");

@@ -10,7 +10,7 @@
  * each to the key of the panel's view model it came from. Kept apart from the
  * customization merge, which the eager bundle does not carry.
  */
-import type { UiFieldPreferences, UiTablePreferences } from "@rebasepro/types";
+import type { UiFieldPreferences, UiTablePreferences } from "@corabase/types";
 
 /** Table keys whose view-model key has the same name. */
 const SAME_NAME = [

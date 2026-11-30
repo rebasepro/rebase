@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { act, render, waitFor } from "@testing-library/react";
-import type { DataDriver, FetchCollectionProps, ListenCollectionProps } from "@rebasepro/types";
-import type { AdminCollection, RebaseContext, CollectionCallbacks, RebaseData } from "@rebasepro/cms-types";
+import type { DataDriver, FetchCollectionProps, ListenCollectionProps } from "@corabase/types";
+import type { AdminCollection, RebaseContext, CollectionCallbacks, RebaseData } from "@corabase/cms-types";
 import { Rebase } from "../src/core/Rebase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useData } from "../src/hooks/data/useData";
@@ -11,7 +11,7 @@ import { useRowCount, type UseRowCountResult } from "../src/hooks/data/useRowCou
 import { useRowWrites, type UseRowWritesResult } from "../src/hooks/data/useRowWrites";
 import { saveEntityWithCallbacks } from "../src/hooks/data/save";
 import { MAX_WRITE_DEPTH } from "../src/hooks/data/rowWrites";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { clearFetchCache, useFetch, type FetchResult } from "../src/hooks/data/useFetch";
 import { fakeAuthController, fakeStorageSource, fakeUser } from "./helpers/fakes";
 

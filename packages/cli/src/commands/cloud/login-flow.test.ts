@@ -1,5 +1,5 @@
 /**
- * `rebase cloud login`: through the browser (the default where the control
+ * `corabase cloud login`: through the browser (the default where the control
  * plane offers it), and for the accounts a password cannot sign in — console
  * sign-ups through Google, GitHub or LinkedIn (an emailed code), and accounts
  * with two-factor authentication on (the second factor, on any path).
@@ -183,7 +183,7 @@ const DEVICE = {
     interval: 5
 };
 
-describe("rebase cloud login through the browser", () => {
+describe("corabase cloud login through the browser", () => {
     beforeEach(() => {
         routes["GET /api/auth/config"] = [{ status: 200, body: { emailOtp: true, deviceLogin: true } }];
         routes["POST /api/auth/device"] = [{ status: 200, body: DEVICE }];
@@ -277,7 +277,7 @@ describe("rebase cloud login through the browser", () => {
 
         const error = firstJsonError();
         expect(error.code).toBe("access_denied");
-        expect(error.hint).toContain("rebase cloud login");
+        expect(error.hint).toContain("corabase cloud login");
     });
 
     it("stops when the link expires, and says how to get a new one", async () => {
@@ -288,7 +288,7 @@ describe("rebase cloud login through the browser", () => {
 
         const error = firstJsonError();
         expect(error.code).toBe("expired_token");
-        expect(error.hint).toBe("Run `rebase cloud login` again for a new link.");
+        expect(error.hint).toBe("Run `corabase cloud login` again for a new link.");
     });
 
     it("signs in with an email when one is given, as before", async () => {
@@ -300,7 +300,7 @@ describe("rebase cloud login through the browser", () => {
         expect(signInPaths()).toEqual(["GET /api/auth/config", "POST /api/auth/login"]);
     });
 
-    it("signs in with REBASE_CLOUD_PASSWORD without asking the control plane anything else", async () => {
+    it("signs in with CORABASE_CLOUD_PASSWORD without asking the control plane anything else", async () => {
         process.env[EMAIL_ENV] = "ada@example.com";
         process.env[PASSWORD_ENV] = "pw";
         routes["POST /api/auth/login"] = [session("ada@example.com")];
@@ -341,7 +341,7 @@ describe("rebase cloud login through the browser", () => {
     });
 });
 
-describe("rebase cloud login --code", () => {
+describe("corabase cloud login --code", () => {
     it("mails a code, then trades what is typed for a session", async () => {
         routes["POST /api/auth/otp"] = [{ status: 200, body: { success: true, expiresInSeconds: 600 } }];
         routes["POST /api/auth/otp/verify"] = [session("ada@example.com")];
@@ -387,7 +387,7 @@ describe("rebase cloud login --code", () => {
         await expect(loginCommand(argv("login", "--code", "-e", "ada@example.com"))).rejects.toThrow("__exit_1");
 
         expect(signInPaths().filter(p => p.endsWith("/otp/verify"))).toHaveLength(3);
-        expect(printedErrors()).toContain("rebase cloud login --code");
+        expect(printedErrors()).toContain("corabase cloud login --code");
     });
 
     it("says so when the control plane sends no codes", async () => {
@@ -396,7 +396,7 @@ describe("rebase cloud login --code", () => {
         await expect(loginCommand(argv("login", "--code", "-e", "ada@example.com"))).rejects.toThrow("__exit_1");
 
         expect(printedErrors()).toContain("does not send sign-in codes");
-        expect(printedErrors()).toContain("REBASE_TOKEN");
+        expect(printedErrors()).toContain("CORABASE_TOKEN");
         expect(signInPaths()).toEqual(["POST /api/auth/otp"]);
     });
 
@@ -408,7 +408,7 @@ describe("rebase cloud login --code", () => {
         expect(requests).toEqual([]);
         const error = firstJsonError();
         expect(error.code).toBe("input_required");
-        expect(error.hint).toContain("REBASE_TOKEN");
+        expect(error.hint).toContain("CORABASE_TOKEN");
         expect(error.hint).toContain("Access tokens");
     });
 
@@ -419,7 +419,7 @@ describe("rebase cloud login --code", () => {
     });
 });
 
-describe("rebase cloud login at a terminal with no password given", () => {
+describe("corabase cloud login at a terminal with no password given", () => {
     it("offers a code when the control plane mails them", async () => {
         routes["POST /api/auth/otp"] = [{ status: 200, body: { success: true } }];
         routes["POST /api/auth/otp/verify"] = [session("ada@example.com")];
@@ -547,9 +547,9 @@ describe("a refused password", () => {
         expect(error.code).toBe("invalid_credentials");
         expect(error.message).toBe("Invalid email or password.");
         expect(error.hint).toBe(NO_PASSWORD_HINT);
-        expect(error.hint).toContain("rebase cloud login --code");
+        expect(error.hint).toContain("corabase cloud login --code");
         expect(error.hint).toContain("Settings → Access tokens");
-        expect(error.hint).toContain("REBASE_TOKEN");
+        expect(error.hint).toContain("CORABASE_TOKEN");
     });
 });
 

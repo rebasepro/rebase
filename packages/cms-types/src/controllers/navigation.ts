@@ -1,6 +1,6 @@
 import React from "react";
 import type { EntityReference } from "../types/entity_values";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Controller that handles URL path building and resolution.

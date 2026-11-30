@@ -21,8 +21,8 @@ import {
     TextField,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asBoolean, asNullableString, asString, asStringArray, isRecord } from "../../utils/adminFetch";
 import { EmptyState, LoadingRow, SectionHeader, SectionLoadFailure, SqlBlock, statementsOf } from "./shared";
 import { matches, useCatalogList } from "./useCatalogList";

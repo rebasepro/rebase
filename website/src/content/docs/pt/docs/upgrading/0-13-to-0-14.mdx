@@ -1,5 +1,5 @@
 ---
-sourceHash: f34316652649f295
+sourceHash: 480d4455469fe1fa
 slug: pt/docs/upgrading/0-13-to-0-14
 title: Atualizando de 0.13 para 0.14
 sidebar_label: 0.13 → 0.14
@@ -42,11 +42,11 @@ um campo seguiria. Agora, ambos derivam uma chave em camelCase.
 ```
 
 **O banco de dados não muda.** As colunas continuam em snake_case, `\d posts` ainda exibe
-`author_id`, nenhuma migração é executada e o `rebase doctor` não relata nenhuma divergência.
+`author_id`, nenhuma migração é executada e o `corabase doctor` não relata nenhuma divergência.
 
 ### O que você precisa fazer
 
-**Execute `rebase generate-sdk` novamente.** `row.author_id` deixará de compilar e
+**Execute `corabase generate-sdk` novamente.** `row.author_id` deixará de compilar e
 `row.authorId` passará a compilar — o compilador apontará cada local de chamada para você. Esta é a
 metade que você não precisa procurar manualmente.
 
@@ -66,7 +66,7 @@ gerará erro.
 
 ### Se o seu projeto foi gerado por introspecção em vez de escrito manualmente
 
-Esta é a maior mudança individual para você. O `rebase schema introspect` não replica mais
+Esta é a maior mudança individual para você. O `corabase schema introspect` não replica mais
 os nomes de coluna diretamente na rede: uma coluna `customer_id` agora é gerada como uma
 propriedade `customerId` com `columnName: "customer_id"`, sendo servida,
 filtrada e ordenada como `customerId`. **Executar novamente a introspecção é o que gera
@@ -115,7 +115,7 @@ grep -rn "signInAnonymously\|/auth/anonymous" src/ config/ frontend/
 
 ---
 
-## 13. `@rebasepro/client-postgres` foi removido
+## 13. `@corabase/client-postgres` foi removido
 
 Remova-o do `package.json`. Se você importava dele, o SDK agora acessa o Postgres
 por meio do cliente comum — não há nenhum pacote separado para instalar.

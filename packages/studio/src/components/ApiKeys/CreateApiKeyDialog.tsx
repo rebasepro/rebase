@@ -23,7 +23,7 @@ import {
     Tooltip,
     Typography,
     WrenchIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import {
     useApiBase,
     useApiConfig,
@@ -31,7 +31,7 @@ import {
     useStorageSources,
     useTableDescriptors,
     useTranslation
-} from "@rebasepro/app";
+} from "@corabase/app";
 import {
     DEFAULT_STORAGE_SOURCE_KEY,
     hasAdminRole,
@@ -41,7 +41,7 @@ import {
     type RebaseClient,
     type RoleSummary,
     type ScopeSummary
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import {
     buildScopeList,

@@ -29,7 +29,7 @@ import os from "os";
 import path from "path";
 import { execFileSync, spawn } from "child_process";
 import dotenv from "dotenv";
-import type { RebaseProjectManifest } from "@rebasepro/types";
+import type { RebaseProjectManifest } from "@corabase/types";
 import { cliUserAgent } from "../../utils/version";
 import { withTempArchive } from "../../utils/temp-archive";
 
@@ -56,7 +56,7 @@ const ENV_TEMPLATES = new Set([".env.example", ".env.sample", ".env.template"]);
  * So is what the CLI keeps on this machine: `.rebase/`, which holds the
  * development database, and the `.rebase-dev-*` files beside it, one of which
  * is the development signing secrets. And so is a `*.dump`, which is what
- * `rebase db backup` writes: every row of the database, `rebase.users`
+ * `corabase db backup` writes: every row of the database, `rebase.users`
  * password hashes included.
  */
 export function neverUploaded(relativePath: string): boolean {
@@ -280,7 +280,7 @@ interface LocalLink {
  * The local links of one manifest — `link:`/`file:` dependencies on a directory
  * that exists — or `null` when it is not a manifest that parses.
  *
- * `@rebasepro/*` links are not followed. They point at a local framework
+ * `@corabase/*` links are not followed. They point at a local framework
  * checkout, which is not the project's source and would drag a whole monorepo
  * into the archive; a rebuild moves those packages to a published release
  * anyway.
@@ -299,7 +299,7 @@ function localLinks(manifestPath: string): { manifest: Record<string, unknown>; 
         const deps = record[field];
         if (typeof deps !== "object" || deps === null) continue;
         for (const [name, spec] of Object.entries(deps)) {
-            if (name.startsWith("@rebasepro/") || typeof spec !== "string") continue;
+            if ((name.startsWith("@corabase/") || name.startsWith("@rebasepro/")) || typeof spec !== "string") continue;
             const match = /^(link|file):(.+)$/.exec(spec);
             if (!match) continue;
             try {

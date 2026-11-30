@@ -1,5 +1,5 @@
-import { Button, PlusIcon, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Button, PlusIcon, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 /**
  * Default empty state shown when a collection has no entities.

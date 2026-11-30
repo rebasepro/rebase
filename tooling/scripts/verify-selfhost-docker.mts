@@ -22,7 +22,7 @@
  * breaks the boot fails here rather than after a release. Point it at a
  * published tag instead when that is what you want to test:
  *
- *     REBASE_IMAGE=rebasepro/server:0.38.1 node --import tsx tooling/scripts/verify-selfhost-docker.mts
+ *     CORABASE_IMAGE=rebasepro/server:0.38.1 node --import tsx tooling/scripts/verify-selfhost-docker.mts
  *
  * Needs Docker, and takes minutes rather than seconds — it belongs in the `e2e`
  * job, not in the sequential `checks` job where a slow step delays every gate
@@ -136,12 +136,12 @@ if (run("docker", ["compose", "version"], { quiet: true }).status !== 0) {
 
 // ── The image under test ─────────────────────────────────────────────────────
 console.log("[1m▸ The runtime image[0m");
-let image = process.env.REBASE_IMAGE;
+let image = process.env.CORABASE_IMAGE;
 if (image) {
-    check(`using ${image}`, true, "REBASE_IMAGE was set, so nothing is built");
+    check(`using ${image}`, true, "CORABASE_IMAGE was set, so nothing is built");
 } else {
     image = `rebasepro/server:verify-${process.pid}`;
-    console.log("  building from infra/docker/server.Dockerfile (set REBASE_IMAGE to skip)…");
+    console.log("  building from infra/docker/server.Dockerfile (set CORABASE_IMAGE to skip)…");
     const built = run("docker", ["build", "-f", "infra/docker/server.Dockerfile", "-t", image, "."]);
     check("image builds from this commit", built.status === 0);
     if (built.status !== 0) process.exit(1);
@@ -150,12 +150,12 @@ if (image) {
 // ── The bundle ───────────────────────────────────────────────────────────────
 //
 // The reference app in `app/`, built through the CLI's own bundler — the same
-// call `rebase build` makes. The compose file mounts `../dist-bundle`, so it
+// call `corabase build` makes. The compose file mounts `../dist-bundle`, so it
 // goes exactly where a user's would.
 console.log("\n[1m▸ Building the bundle[0m");
 // Inside `app/`, because `buildBundle` refuses to write outside the project it
 // is building — a guard worth keeping. The compose file's mount is pointed here
-// with REBASE_BUNDLE_DIR rather than the bundle being copied to the repository
+// with CORABASE_BUNDLE_DIR rather than the bundle being copied to the repository
 // root, so what runs is the tree the builder just produced.
 const outDir = path.join(ROOT, "app", "dist-bundle");
 const { buildBundle } = await import(`${ROOT}/packages/cli/src/bundle.ts`);
@@ -172,7 +172,7 @@ const built = await buildBundle({
     appName: backend.name,
     app: backend.app,
     outDir,
-    runtimeRange: loaded.manifest.rebase,
+    runtimeRange: loaded.manifest.corabase,
     skipTypeCheck: true,
     log: () => {}
 });
@@ -239,21 +239,21 @@ const ADMIN_PASSWORD = secret(); // 64 hex chars, well past the 12-char floor
 fs.writeFileSync(envFile, [
     `POSTGRES_PASSWORD=${secret()}`,
     `JWT_SECRET=${secret()}`,
-    `REBASE_SERVICE_KEY=${SERVICE_KEY}`,
-    `REBASE_ADMIN_EMAIL=${ADMIN_EMAIL}`,
-    `REBASE_ADMIN_PASSWORD=${ADMIN_PASSWORD}`,
+    `CORABASE_SERVICE_KEY=${SERVICE_KEY}`,
+    `CORABASE_ADMIN_EMAIL=${ADMIN_EMAIL}`,
+    `CORABASE_ADMIN_PASSWORD=${ADMIN_PASSWORD}`,
     `CORS_ORIGINS=http://localhost:${HTTP_PORT}`,
-    `REBASE_VERSION=${image.split(":").slice(1).join(":") || "latest"}`,
+    `CORABASE_VERSION=${image.split(":").slice(1).join(":") || "latest"}`,
     `PORT=${HTTP_PORT}`,
     `POSTGRES_PORT=${PG_PORT}`,
-    `REBASE_BUNDLE_DIR=${outDir}`,
+    `CORABASE_BUNDLE_DIR=${outDir}`,
     ""
 ].join("\n"), { mode: 0o600 });
 
-// The compose file names `rebasepro/server:${REBASE_VERSION}`; a locally built
+// The compose file names `rebasepro/server:${CORABASE_VERSION}`; a locally built
 // tag with a different repository would not be reachable that way, so the
 // image is retagged rather than the compose file being parameterised further.
-if (!process.env.REBASE_IMAGE && !image.startsWith("rebasepro/server:")) {
+if (!process.env.CORABASE_IMAGE && !image.startsWith("rebasepro/server:")) {
     run("docker", ["tag", image, `rebasepro/server:${image.split(":").pop()}`], { quiet: true });
 }
 
@@ -318,7 +318,7 @@ check(
 // ── Custom functions and crons ───────────────────────────────────────────────
 //
 // The reference app ships one function file and two cron files, all of which
-// open `import { defineFunction } from "@rebasepro/server"` — a package the
+// open `import { defineFunction } from "@corabase/server"` — a package the
 // bundle deliberately does not declare, because the image supplies it. When the
 // entrypoint fails to link it in, every one of them fails to load, their routes
 // 404, and the container still reports itself healthy: the runtime is fine, and
@@ -339,13 +339,13 @@ check(
 // its own undeclared dependency is a different problem and the project's own.
 //
 // It matters here because this repository's reference app declares
-// `@rebasepro/server-postgres` as `workspace:*`, which the bundler correctly
+// `@corabase/server-postgres` as `workspace:*`, which the bundler correctly
 // drops (a registry cannot serve it) — so one cron legitimately cannot load in
 // THIS build and would in any real project. Asserting "nothing skipped" would
 // bake that local artifact in as a requirement.
 const bootLog = compose(["logs", "api"], true).stdout ?? "";
 const providedMisses = [...bootLog.matchAll(
-    /Cannot find package '(@rebasepro\/(?:server|types|client|common|utils))'/g
+    /Cannot find package '(@corabase\/(?:server|types|client|common|utils))'/g
 )].map(m => m[1]);
 check(
     "nothing failed to load on a package the image supplies",
@@ -419,10 +419,10 @@ const failuresBeforeScaffold = failures;
 
 // ── The scaffold's own compose ───────────────────────────────────────────────
 //
-// `rebase init` generates a docker-compose.yml of its own, and nothing had ever
+// `corabase init` generates a docker-compose.yml of its own, and nothing had ever
 // booted it. It is a different file from the one above with a different
 // environment contract: its own set of `${VAR:?…}` requirements, answered by the
-// `.env` that `rebase init` writes rather than by `quickstart.sh`. Both halves
+// `.env` that `corabase init` writes rather than by `quickstart.sh`. Both halves
 // have shipped broken independently — a compose file that could not interpolate
 // at all, and a `.env` missing the value it asked for — and each looks like the
 // other's fault from the terminal.
@@ -464,24 +464,24 @@ let scaffoldEnv = fs.readFileSync(scaffoldEnvPath, "utf8");
 const readEnv = (key: string): string =>
     scaffoldEnv.match(new RegExp(`^${key}=(.*)$`, "m"))?.[1] ?? "";
 
-check("init wrote REBASE_ADMIN_EMAIL", readEnv("REBASE_ADMIN_EMAIL").length > 0);
+check("init wrote CORABASE_ADMIN_EMAIL", readEnv("CORABASE_ADMIN_EMAIL").length > 0);
 check(
-    "init wrote a REBASE_ADMIN_PASSWORD the runtime will accept",
-    readEnv("REBASE_ADMIN_PASSWORD").length >= 12,
-    `${readEnv("REBASE_ADMIN_PASSWORD").length} chars`
+    "init wrote a CORABASE_ADMIN_PASSWORD the runtime will accept",
+    readEnv("CORABASE_ADMIN_PASSWORD").length >= 12,
+    `${readEnv("CORABASE_ADMIN_PASSWORD").length} chars`
 );
 
 // The generated .env pins whatever runtime version the CLI resolves; this run
 // is about the image under test.
 scaffoldEnv = scaffoldEnv.replace(
-    /^REBASE_VERSION=.*$/m,
-    `REBASE_VERSION=${image.split(":").slice(1).join(":") || "latest"}`
+    /^CORABASE_VERSION=.*$/m,
+    `CORABASE_VERSION=${image.split(":").slice(1).join(":") || "latest"}`
 );
 fs.writeFileSync(scaffoldEnvPath, scaffoldEnv, { mode: 0o600 });
 
-const SCAFFOLD_ADMIN_EMAIL = readEnv("REBASE_ADMIN_EMAIL");
-const SCAFFOLD_ADMIN_PASSWORD = readEnv("REBASE_ADMIN_PASSWORD");
-const SCAFFOLD_SERVICE_KEY = readEnv("REBASE_SERVICE_KEY");
+const SCAFFOLD_ADMIN_EMAIL = readEnv("CORABASE_ADMIN_EMAIL");
+const SCAFFOLD_ADMIN_PASSWORD = readEnv("CORABASE_ADMIN_PASSWORD");
+const SCAFFOLD_SERVICE_KEY = readEnv("CORABASE_SERVICE_KEY");
 
 // The compose file runs from app/ (so `./dist-bundle` is the reference app's
 // bundle), where the scaffold's relative mount of its database init script
@@ -516,10 +516,10 @@ fs.writeFileSync(scaffoldOverrideFile, [
 ].join("\n"));
 
 // The buckets a scaffolded project declares in `backend/resources.ts`, compiled
-// into the bundle the way `rebase build` compiles them: the default and a named
+// into the bundle the way `corabase build` compiles them: the default and a named
 // local one. `app/` declares none, and the named one is the case under test —
 // its directory sits beside the default's, so a volume holding only the
-// default's directory loses it with the container. `rebase build` names the
+// default's directory loses it with the container. `corabase build` names the
 // compiled module in `entry.resources` only when the project has one, so the
 // manifest is pointed at it too.
 const manifestFile = path.join(outDir, "manifest.json");
@@ -531,7 +531,7 @@ const resourcesFile = path.join(outDir, resourcesEntry);
 writtenIntoBundle.push(resourcesFile);
 fs.mkdirSync(path.dirname(resourcesFile), { recursive: true });
 fs.writeFileSync(resourcesFile, [
-    "import { bucket } from \"@rebasepro/types\";",
+    "import { bucket } from \"@corabase/types\";",
     "export const uploads = bucket();",
     "export const media = bucket(\"media\", { engine: \"local\" });",
     ""
@@ -583,7 +583,7 @@ if (scaffoldUpResult.status === 0) {
         });
         const scaffoldLoginBody = await scaffoldLogin.text();
         check(
-            "the credentials `rebase init` generated sign in",
+            "the credentials `corabase init` generated sign in",
             scaffoldLogin.status === 200 && /"(access_?[Tt]oken|token)"\s*:/.test(scaffoldLoginBody),
             `${scaffoldLogin.status}`
         );

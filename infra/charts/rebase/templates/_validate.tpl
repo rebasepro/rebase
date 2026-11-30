@@ -64,7 +64,7 @@ failed `helm install` and has one screen to work from.
   `url` mode is served by the runtime fetching its own bundle at boot. That
   capability landed after 0.16.0, and the stock image at or below it looks only
   for a bundle already on disk: it exits with `No bundle found at /bundle.`
-  before @rebasepro/server is imported, so every workload in the release
+  before @corabase/server is imported, so every workload in the release
   crashloops — or, with the migration Job enabled, `helm install` aborts at the
   pre-install hook.
 
@@ -87,7 +87,7 @@ failed `helm install` and has one screen to work from.
 
 {{/* ── The MCP surface needs an origin ──────────────────────────────────── */}}
 {{/*
-`REBASE_PUBLIC_URL` is not optional once the surface is on. Every document it
+`CORABASE_PUBLIC_URL` is not optional once the surface is on. Every document it
 serves names absolute URLs and the token audience is one of them, so the runtime
 declines to mount without it — and says so in a boot log nobody reads, on a
 release that otherwise comes up healthy and simply has no /mcp. Refusing at
@@ -107,10 +107,10 @@ Who decides the topology.
 rendered into the same `env` list the chart writes its topology decisions into.
 Under `split` the chart's entry is written after the operator's and Kubernetes
 takes the last one, so theirs silently does nothing. Unsplit — the default —
-the chart writes no REBASE_ROLE at all, so theirs is the only one and it takes
+the chart writes no CORABASE_ROLE at all, so theirs is the only one and it takes
 effect.
 
-That second case is why this refuses instead of ignoring. `REBASE_ROLE=worker`
+That second case is why this refuses instead of ignoring. `CORABASE_ROLE=worker`
 on the single pod produces a deployment that serves no HTTP, and because
 `/livez` and `/health` both answer on every role, the startup, liveness and
 readiness probes all pass and the rollout reports success. Every request 404s.
@@ -120,14 +120,14 @@ Kept in step with `TOPOLOGY_ENV_VARS` in
 `packages/server/src/deploy/pod-contract.ts` by `scripts/check-chart.mjs`,
 which cannot import TypeScript and so compares the two lists as text.
 */}}
-{{- $topologyEnv := list "REBASE_ROLE" "REBASE_FUNCTIONS_ONLY" "REBASE_FUNCTIONS_EXCLUDE" "REBASE_FUNCTIONS_UPSTREAM" "REBASE_CRON_SCHEDULER" "REBASE_JOB_WORKERS" "REBASE_RLS_AUDIT" "REBASE_MCP_ENABLED" "REBASE_MIGRATE_ON_BOOT" "REBASE_PROVISION" "REBASE_PROVISION_ONLY" "TRUSTED_PROXY_HOPS" "REBASE_RATE_LIMIT_STORE" "REBASE_REQUIRE_SCHEMA_MATCH" -}}
+{{- $topologyEnv := list "CORABASE_ROLE" "CORABASE_FUNCTIONS_ONLY" "CORABASE_FUNCTIONS_EXCLUDE" "CORABASE_FUNCTIONS_UPSTREAM" "CORABASE_CRON_SCHEDULER" "CORABASE_JOB_WORKERS" "CORABASE_RLS_AUDIT" "CORABASE_MCP_ENABLED" "CORABASE_MIGRATE_ON_BOOT" "CORABASE_PROVISION" "CORABASE_PROVISION_ONLY" "TRUSTED_PROXY_HOPS" "CORABASE_RATE_LIMIT_STORE" "CORABASE_REQUIRE_SCHEMA_MATCH" -}}
 {{- range $name, $value := .Values.config.env }}
   {{/* `config.env` reaches every unit, so this one turns each Deployment into
        a run that provisions and exits 0. The migration Job sets it in its own
        env, which is the chart deciding. Its own message, because the one below
        points at `split`, and the step this asks for is the Job's. */}}
-  {{- if eq $name "REBASE_PROVISION_ONLY" }}
-    {{- fail "config.env sets REBASE_PROVISION_ONLY, which reaches every unit in this release: each pod would provision, exit 0 and be restarted, and the rollout would never become ready. The chart already runs that step as its migration Job (migrationJob.enabled). With provision=false, run the image with REBASE_PROVISION_ONLY=true under your own change process, outside this release." }}
+  {{- if eq $name "CORABASE_PROVISION_ONLY" }}
+    {{- fail "config.env sets CORABASE_PROVISION_ONLY, which reaches every unit in this release: each pod would provision, exit 0 and be restarted, and the rollout would never become ready. The chart already runs that step as its migration Job (migrationJob.enabled). With provision=false, run the image with CORABASE_PROVISION_ONLY=true under your own change process, outside this release." }}
   {{- end }}
   {{- if has $name $topologyEnv }}
     {{- fail (printf "config.env sets %s, which decides this release's topology and is the chart's to own. Set here it either does nothing (under split, the chart's value is written last and wins) or takes effect unsupervised (unsplit, where nothing overrides it) — and a wrong topology passes every probe, because /livez and /health answer on every role. Use `split` and the api/functions/worker blocks instead." $name) }}
@@ -222,12 +222,12 @@ four times and, with migrationJob.enabled=false, put the same value on the API
 Deployment and crash-looped every pod.
 
 The reason it is not there is not an omission to be corrected: applying
-collection schema changes at boot is destructive, and `rebase db push` from a
+collection schema changes at boot is destructive, and `corabase db push` from a
 checkout or CI dry-runs it, refuses destructive changes without confirmation,
 and can take a backup first. None of that is available to a pod starting at 3am.
 */}}
 {{- if eq .Values.migrationJob.mode "push" }}
-  {{- fail "migrationJob.mode=push is refused by the runtime image, so a Job set to it fails and a release with migrationJob.enabled=false crash-loops the API instead. Use \"ensure\" — it creates missing tables, columns and enum types additively — and run `rebase db push` from a checkout or CI for a change that drops or rewrites something." }}
+  {{- fail "migrationJob.mode=push is refused by the runtime image, so a Job set to it fails and a release with migrationJob.enabled=false crash-loops the API instead. Use \"ensure\" — it creates missing tables, columns and enum types additively — and run `corabase db push` from a checkout or CI for a change that drops or rewrites something." }}
 {{- end }}
 {{- if not (has .Values.migrationJob.mode (list "ensure")) }}
   {{- fail (printf "migrationJob.mode=%q is not a mode. The only one the runtime image accepts is \"ensure\", which creates what is missing." .Values.migrationJob.mode) }}

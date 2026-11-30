@@ -25,7 +25,7 @@ import {
     deserializeLogicalCondition,
     UnknownFilterOperatorError
 } from "../src/data/filter-dialect";
-import { ALL_WHERE_FILTER_OPS, CANONICAL_TO_REST, NULL_OPS, toCanonicalOp } from "@rebasepro/types";
+import { ALL_WHERE_FILTER_OPS, CANONICAL_TO_REST, NULL_OPS, toCanonicalOp } from "@corabase/types";
 
 /** Assert the rejection, and that it names both the operator and the field. */
 function expectRejected(filter: Record<string, unknown>, operator: string, field: string): void {

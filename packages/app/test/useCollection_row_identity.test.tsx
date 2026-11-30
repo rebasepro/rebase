@@ -1,7 +1,7 @@
 import React from "react";
 import { render, act } from "@testing-library/react";
 import { useCollection } from "../src/hooks/data/useCollection";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 
 /**
  * A push that changed one row hands the rows it did not change through as the

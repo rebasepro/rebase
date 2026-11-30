@@ -5,8 +5,8 @@ import type {
     CronJobRunState,
     CronJobContext,
     RejectedCronJob
-} from "@rebasepro/types";
-import type { RebaseServerClient } from "@rebasepro/types";
+} from "@corabase/types";
+import type { RebaseServerClient } from "@corabase/types";
 import { hostname } from "node:os";
 import { randomUUID } from "node:crypto";
 import type { LoadedCronJob } from "./cron-loader";

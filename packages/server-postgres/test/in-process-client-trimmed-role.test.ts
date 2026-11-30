@@ -4,15 +4,15 @@
  * `backend.rebase.functions`, `.auth` and `.admin` dispatch into the backend's
  * own routes, so on a process whose role turned a surface off — `worker` turns
  * off all of them — there is no route to reach. A cron job calling
- * `rebase.functions.invoke("send-digest")` works under `REBASE_ROLE=all` and,
+ * `rebase.functions.invoke("send-digest")` works under `CORABASE_ROLE=all` and,
  * after the documented move of cron to a worker, failed every night with
  * "No route for POST /api/functions/send-digest on this backend.": a sentence
  * that names no surface, no role and nothing to do. It now says which surface
  * is off and what to do instead.
  *
  * Per role, what the in-process client reaches:
- * - `functions` — forwarded through `REBASE_FUNCTIONS_UPSTREAM` where one is
- *   set (`functions-proxy.test.ts` in @rebasepro/server), the named refusal
+ * - `functions` — forwarded through `CORABASE_FUNCTIONS_UPSTREAM` where one is
+ *   set (`functions-proxy.test.ts` in @corabase/server), the named refusal
  *   where none is.
  * - `admin` and `cron` — the account administration and the cron controls
  *   are carried in-process whatever the role serves; the rest of the admin
@@ -22,9 +22,9 @@
  */
 import { afterAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
-import type { AuthClient, BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
-import { createRebaseBackend, defineCron, defineFunction, type RebaseBackend } from "@rebasepro/server";
+import { CORABASE_USER_ROLE } from "@corabase/common";
+import type { AuthClient, BackendBootstrapper, InitializedDriver } from "@corabase/types";
+import { createRebaseBackend, defineCron, defineFunction, type RebaseBackend } from "@corabase/server";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
@@ -63,17 +63,17 @@ function bootstrapper(db: PGlite): BackendBootstrapper {
     };
 }
 
-/** What `REBASE_ROLE=worker` turns off. */
+/** What `CORABASE_ROLE=worker` turns off. */
 const WORKER = { auth: false, data: false, storage: false, admin: false, functions: false, cron: false, meta: false, realtime: false };
 
-/** What `REBASE_ROLE=functions` turns off. */
+/** What `CORABASE_ROLE=functions` turns off. */
 const FUNCTIONS = { auth: false, data: false, storage: false, admin: false, cron: false, meta: false, realtime: false };
 
 const built: Array<{ backend: RebaseBackend; db: PGlite }> = [];
 
 async function make(surfaces?: typeof WORKER | typeof FUNCTIONS): Promise<RebaseBackend> {
     const db = new PGlite();
-    await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN`);
+    await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
     const backend = await createRebaseBackend({
         ...tablesFrom([{ name: "x", slug: "x", table: "x", properties: { id: { name: "ID", type: "string", isId: "uuid" } } }]),
         bootstrappers: [bootstrapper(db)],
@@ -137,7 +137,7 @@ describe("the in-process client on a trimmed role", () => {
         const said = await refusal(present(backend.rebase.functions, "functions").invoke("ping", {}));
         expect(said).toMatch(/^404 NOT_FOUND /);
         expect(said).toContain("functions surface is off");
-        expect(said).toContain("REBASE_ROLE=worker");
+        expect(said).toContain("CORABASE_ROLE=worker");
         expect(said).toContain("over HTTP");
     });
 

@@ -15,7 +15,7 @@ export interface SchemaDefinitionProblem {
 /**
  * A schema that cannot be compiled.
  *
- * Thrown by every door that reads `backend/schema` — `rebase db generate`,
+ * Thrown by every door that reads `backend/schema` — `corabase db generate`,
  * `db push`, the doctor and server boot — so a definition that would leave a
  * table unprotected or unservable stops all of them the same way. Carries every
  * problem found, not only the first.

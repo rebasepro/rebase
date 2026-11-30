@@ -49,7 +49,7 @@ jest.mock("@monaco-editor/react", () => ({
     }
 }));
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useModeController: () => ({ mode: "light", setMode: () => undefined })
 }));
 

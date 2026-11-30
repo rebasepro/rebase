@@ -1,9 +1,9 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient, type FindParams } from "@rebasepro/client";
-import { buildSdkData, cond, encodeCursor, or } from "@rebasepro/common";
-import { DEFAULT_LIST_LIMIT, type DataDriver } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { createRebaseClient, type FindParams } from "@corabase/client";
+import { buildSdkData, cond, encodeCursor, or } from "@corabase/common";
+import { DEFAULT_LIST_LIMIT, type DataDriver } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";

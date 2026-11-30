@@ -1,18 +1,18 @@
 /**
- * `rebase apps add admin [--path <path>]`: the admin panel, added to a project
+ * `corabase apps add admin [--path <path>]`: the admin panel, added to a project
  * that has none.
  *
- * A project scaffolded with `rebase init --headless`, or ported from elsewhere,
+ * A project scaffolded with `corabase init --headless`, or ported from elsewhere,
  * has a backend and no `frontend/`. Adding the admin by hand meant scaffolding a
  * second project and copying its `frontend/`, the workspace entries, the app in
- * `rebase.json` and the backend's build script across. This writes the same
- * thing `rebase init` without `--headless` would have, from the same templates:
+ * `corabase.json` and the backend's build script across. This writes the same
+ * thing `corabase init` without `--headless` would have, from the same templates:
  *
  * - `frontend/` — the template's, with the blank preset's `App.tsx`. The
  *   `users` customization comes with it only when the project declares the auth
  *   table in `backend/schema/users.ts` as the template does; it names that
  *   table's columns, and every other table is listed by the admin with no file.
- * - `rebase.json` — the template's admin app, at `--path` (default `/`, or
+ * - `corabase.json` — the template's admin app, at `--path` (default `/`, or
  *   `/admin` when another app is already at `/`), with this project's package
  *   manager in its build command.
  * - the workspace — `frontend` in `package.json` and `pnpm-workspace.yaml`.
@@ -21,7 +21,7 @@
  *   scripts, the backend build that generates the schema first, and the
  *   `ts-morph` the Studio's schema editor runs on.
  *
- * Every `@rebasepro/*` package is pinned to the version the project already
+ * Every `@corabase/*` package is pinned to the version the project already
  * uses, not this CLI's, so one install never mixes two releases.
  *
  * Nothing is written until every check has passed, the frontend is assembled
@@ -36,7 +36,7 @@ import {
     type RebaseAppConfig,
     type RebaseProjectManifest,
     type RebaseStaticAppConfig
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { failAsJson, requireProjectRoot, type JsonFailureIssue } from "../utils/project";
 import { detectPackageManager, getPMCommands, type PMCommands } from "../utils/package-manager";
 import { cliVersion } from "../utils/version";
@@ -62,7 +62,7 @@ import {
     templatesPath
 } from "./init";
 
-/** What `rebase apps add` can add. */
+/** What `corabase apps add` can add. */
 export const ADDABLE_APPS = ["admin"] as const;
 
 /** Where the admin goes when the project root is already another app's. */
@@ -90,16 +90,16 @@ interface FileEdit {
     changes: string[];
 }
 
-/** Everything `rebase apps add admin` will do, decided before anything is written. */
+/** Everything `corabase apps add admin` will do, decided before anything is written. */
 export interface AdminAdditionPlan {
     projectRoot: string;
     appName: string;
     app: RebaseStaticAppConfig;
     manifest: RebaseProjectManifest;
-    /** There was no `rebase.json`: the one written is inferred, with the admin added. */
+    /** There was no `corabase.json`: the one written is inferred, with the admin added. */
     manifestCreated: boolean;
     projectName: string;
-    /** The `@rebasepro/*` spec the admin's packages are pinned to. */
+    /** The `@corabase/*` spec the admin's packages are pinned to. */
     version: string;
     /** Which declared package the version was read from, or null when it is this CLI's. */
     versionSource: string | null;
@@ -204,19 +204,19 @@ export function addPnpmWorkspacePackage(text: string, dir: string): string | nul
     return lines.join("\n");
 }
 
-/** The template's admin app: its name and its config in `templates/template/rebase.json`. */
+/** The template's admin app: its name and its config in `templates/template/corabase.json`. */
 function templateAdminApp(): { name: string; app: RebaseStaticAppConfig } {
-    const { manifest, issues } = validateManifest(readJsonObject(templatesPath("template", "rebase.json")));
+    const { manifest, issues } = validateManifest(readJsonObject(templatesPath("template", "corabase.json")));
     const declared = manifest ? cmsMountOf(manifest) : undefined;
     if (!declared) {
-        throw new Error(`The CLI's template rebase.json declares no admin app${issues.length > 0 ? `: ${issues[0].message}` : ""}.`);
+        throw new Error(`The CLI's template corabase.json declares no admin app${issues.length > 0 ? `: ${issues[0].message}` : ""}.`);
     }
     return { name: declared.appName, app: declared.app };
 }
 
 /**
- * The `@rebasepro/*` version the project is on: the first plain version among
- * its declared framework packages, `@rebasepro/server` first. A project that
+ * The `@corabase/*` version the project is on: the first plain version among
+ * its declared framework packages, `@corabase/server` first. A project that
  * names none — or only links, workspace references or tags — gets this CLI's
  * version, with the reason.
  */
@@ -237,16 +237,16 @@ export function projectFrameworkVersion(projectRoot: string): { version: string;
             }
         }
     }
-    const ordered = [...found].sort((a, b) => Number(b.name === "@rebasepro/server") - Number(a.name === "@rebasepro/server"));
+    const ordered = [...found].sort((a, b) => Number(b.name === "@corabase/server") - Number(a.name === "@corabase/server"));
     const pinned = ordered.find(entry => classifySpec(entry.spec).kind === "movable");
     if (pinned) return { version: pinned.spec, source: `${pinned.name} in ${pinned.file}` };
 
     const version = cliVersion();
     if (version === "unknown") {
         throw new AppsAddRefusal(
-            "There is no @rebasepro version to pin the admin's packages to.",
+            "There is no @corabase version to pin the admin's packages to.",
             "no_version",
-            "The project pins no @rebasepro package to a version, and this CLI cannot read its own. Pin @rebasepro/server in backend/package.json, then run this again."
+            "The project pins no @corabase package to a version, and this CLI cannot read its own. Pin @corabase/server in backend/package.json, then run this again."
         );
     }
     const first = ordered[0];
@@ -255,7 +255,7 @@ export function projectFrameworkVersion(projectRoot: string): { version: string;
         source: null,
         note: first
             ? `${first.name} is "${first.spec}" in ${first.file}, which names no release, so the admin's packages take this CLI's version`
-            : "the project pins no @rebasepro package, so the admin's packages take this CLI's version"
+            : "the project pins no @corabase package, so the admin's packages take this CLI's version"
     };
 }
 
@@ -333,7 +333,7 @@ function declaresTemplateUsersTable(projectRoot: string, tablesDir: string): boo
 }
 
 /**
- * Decide everything `rebase apps add admin` will write, refusing — with
+ * Decide everything `corabase apps add admin` will write, refusing — with
  * nothing written — when it cannot.
  */
 export function planAdminAddition(projectRoot: string, requestedPath: string | undefined): AdminAdditionPlan {
@@ -342,9 +342,9 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
 
     if (fs.existsSync(path.join(projectRoot, root))) {
         throw new AppsAddRefusal(
-            `${root}/ already exists. rebase apps add admin writes a new ${root}/ and never merges into one.`,
+            `${root}/ already exists. corabase apps add admin writes a new ${root}/ and never merges into one.`,
             "frontend_exists",
-            `If ${root}/ is an admin already, declare it under "apps" in rebase.json; otherwise move it aside and run this again.`
+            `If ${root}/ is an admin already, declare it under "apps" in corabase.json; otherwise move it aside and run this again.`
         );
     }
 
@@ -353,16 +353,16 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
         loaded = loadManifest(projectRoot);
     } catch (err) {
         if (!(err instanceof ManifestError)) throw err;
-        throw new AppsAddRefusal(err.message, "manifest_invalid", "Fix rebase.json, then run this again.",
+        throw new AppsAddRefusal(err.message, "manifest_invalid", "Fix corabase.json, then run this again.",
             err.issues.map(issue => ({ path: issue.path, message: issue.message })));
     }
     const manifest = loaded.manifest;
 
     if (manifest.apps[template.name]) {
         throw new AppsAddRefusal(
-            `rebase.json already declares an app named "${template.name}".`,
+            `corabase.json already declares an app named "${template.name}".`,
             "admin_declared",
-            "The admin is added once. Remove that app from rebase.json first if it is something else."
+            "The admin is added once. Remove that app from corabase.json first if it is something else."
         );
     }
     const cms = cmsMountOf(manifest);
@@ -378,7 +378,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
         throw new AppsAddRefusal(
             `App "${sameRoot[0]}" already builds from ${root}/.`,
             "admin_declared",
-            `Remove it from rebase.json, or move its sources out of ${root}/, then run this again.`
+            `Remove it from corabase.json, or move its sources out of ${root}/, then run this again.`
         );
     }
 
@@ -403,7 +403,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
     if (issues.length > 0) {
         const own = issues.some(issue => issue.path.startsWith(`apps.${template.name}.`));
         throw new AppsAddRefusal(
-            own ? `The admin cannot be served at "${appPath}".` : "rebase.json would not be valid with the admin added.",
+            own ? `The admin cannot be served at "${appPath}".` : "corabase.json would not be valid with the admin added.",
             own ? "invalid_path" : "manifest_invalid",
             own ? "Pass another --path, like --path /admin." : undefined,
             issues.map(issue => ({ path: issue.path, message: issue.message }))
@@ -415,7 +415,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
         throw new AppsAddRefusal(
             "There is no package.json at the project root to add the admin's workspace to.",
             "no_package_json",
-            "The admin is a workspace beside backend/, as rebase init scaffolds it."
+            "The admin is a workspace beside backend/, as corabase init scaffolds it."
         );
     }
     const packageText = fs.readFileSync(packageFile, "utf8");
@@ -524,7 +524,7 @@ export function planAdminAddition(projectRoot: string, requestedPath: string | u
 }
 
 /**
- * Assemble the admin's `frontend/` in `stagingDir` exactly as `rebase init`
+ * Assemble the admin's `frontend/` in `stagingDir` exactly as `corabase init`
  * does — the template's frontend, the blank preset over it, the placeholders
  * filled — then take out the customizations the project has no table for.
  */
@@ -547,7 +547,7 @@ async function stageFrontend(stagingDir: string, plan: AdminAdditionPlan): Promi
         const importLine = /^import \{ usersCms \} from "\.\/cms\/users";\r?\n/m;
         const list = "tableCustomizations={[usersCms]}";
         if (!importLine.test(source) || !source.includes(list)) {
-            throw new Error("The blank preset's App.tsx no longer lists usersCms the way rebase apps add expects.");
+            throw new Error("The blank preset's App.tsx no longer lists usersCms the way corabase apps add expects.");
         }
         fs.writeFileSync(appFile, source.replace(importLine, "").replace(list, "tableCustomizations={[]}"), "utf8");
     }
@@ -608,7 +608,7 @@ function nextStepCommands(plan: AdminAdditionPlan): string[][] {
     } catch {
         hasDevScript = false;
     }
-    return [plan.pm.install, hasDevScript ? plan.pm.run("dev") : plan.pm.exec("rebase", ["dev"])];
+    return [plan.pm.install, hasDevScript ? plan.pm.run("dev") : plan.pm.exec("corabase", ["dev"])];
 }
 
 function printRefusal(refusal: AppsAddRefusal): never {
@@ -620,7 +620,7 @@ function printRefusal(refusal: AppsAddRefusal): never {
     process.exit(1);
 }
 
-/** `rebase apps add <kind>`. */
+/** `corabase apps add <kind>`. */
 export async function addApp(kind: string | undefined, options: { path?: string; json: boolean }): Promise<void> {
     const { json } = options;
     const refuse = (refusal: AppsAddRefusal): never => json
@@ -630,10 +630,10 @@ export async function addApp(kind: string | undefined, options: { path?: string;
     if (kind !== "admin") {
         refuse(new AppsAddRefusal(
             kind === undefined
-                ? "Which app? Usage: rebase apps add admin [--path <path>]"
-                : `rebase apps add cannot add "${kind}". It adds: ${ADDABLE_APPS.join(", ")}.`,
+                ? "Which app? Usage: corabase apps add admin [--path <path>]"
+                : `corabase apps add cannot add "${kind}". It adds: ${ADDABLE_APPS.join(", ")}.`,
             kind === undefined ? "app_kind_not_named" : "unknown_app_kind",
-            "rebase apps add admin writes the admin panel rebase init scaffolds: frontend/, its workspace and its app in rebase.json."
+            "corabase apps add admin writes the admin panel corabase init scaffolds: frontend/, its workspace and its app in corabase.json."
         ));
     }
 
@@ -650,8 +650,8 @@ export async function addApp(kind: string | undefined, options: { path?: string;
     const next = nextStepCommands(plan);
     const root = plan.app.root;
     const changed = [
-        { file: `${root}/`, changes: [`rebase init's admin, @rebasepro/* at ${plan.version}`, ...plan.customizations.map(table => `src/cms/${table}.tsx`)] },
-        { file: "rebase.json", changes: [`${plan.manifestCreated ? "created, " : ""}apps.${plan.appName} at ${plan.app.path}`] },
+        { file: `${root}/`, changes: [`corabase init's admin, @corabase/* at ${plan.version}`, ...plan.customizations.map(table => `src/cms/${table}.tsx`)] },
+        { file: "corabase.json", changes: [`${plan.manifestCreated ? "created, " : ""}apps.${plan.appName} at ${plan.app.path}`] },
         ...plan.edits.map(edit => ({ file: edit.file, changes: edit.changes }))
     ];
 
@@ -680,11 +680,11 @@ export async function addApp(kind: string | undefined, options: { path?: string;
     }
     console.log("");
     console.log(chalk.dim(plan.versionSource
-        ? `@rebasepro/* pinned to ${plan.version}, as ${plan.versionSource}.`
-        : `@rebasepro/* pinned to ${plan.version}: ${plan.versionNote ?? "this CLI's version"}.`));
+        ? `@corabase/* pinned to ${plan.version}, as ${plan.versionSource}.`
+        : `@corabase/* pinned to ${plan.version}: ${plan.versionNote ?? "this CLI's version"}.`));
     const own = cliVersion();
     if (plan.versionSource && own !== "unknown" && plan.version.replace(/^[\^~]/, "") !== own) {
-        console.log(chalk.dim(`The files are this CLI's (${own}) template. If they do not build on ${plan.version}, \`rebase upgrade\` moves the project to one release.`));
+        console.log(chalk.dim(`The files are this CLI's (${own}) template. If they do not build on ${plan.version}, \`corabase upgrade\` moves the project to one release.`));
     }
     for (const entry of plan.kept) {
         console.log(chalk.yellow(`• Kept your ${entry}.`));

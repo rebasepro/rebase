@@ -2,8 +2,8 @@
  * A static app's `redirects` and `cleanUrls`, as the CLI and every server of a
  * static app read them.
  *
- * The validator and the matcher live in `@rebasepro/types` because three
- * parties must agree: the CLI while `rebase.json` is edited, the runtime when
+ * The validator and the matcher live in `@corabase/types` because three
+ * parties must agree: the CLI while `corabase.json` is edited, the runtime when
  * it loads a bundle (any program could have written it), and whatever answers
  * the request. These pin what each accepts and what a request is answered with.
  */

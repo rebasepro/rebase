@@ -1,5 +1,5 @@
 const iconSynonyms: Record<string, string> = {};
-import { iconKeys } from "@rebasepro/ui";
+import { iconKeys } from "@corabase/ui";
 import Fuse from "fuse.js";
 
 

@@ -19,7 +19,7 @@
  * the real modules, and asserts the database ends up servable: a public-select
  * collection reads, an authorized write lands, and an unauthorized one does not.
  *
- * It deliberately runs NO `rebase db push` / `db migrate` and edits no
+ * It deliberately runs NO `corabase db push` / `db migrate` and edits no
  * DATABASE_URL — the whole point is that a managed deploy needs neither.
  *
  * Requires Docker.
@@ -29,7 +29,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { ensureTables, type Queryable } from "../../src/schema/ensure-tables.js";
@@ -38,7 +38,7 @@ import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
 import {
     detectConnectionPosture,
     ensureAppRole,
-    REBASE_USER_ROLE,
+    CORABASE_USER_ROLE,
     type RawSqlRunner
 } from "../../src/security/rls-enforcement.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
@@ -212,8 +212,8 @@ describe("managed boot: a fresh tenant DB serves data with no db push (E2E)", ()
         realtime = new RealtimeService(db, registry);
         driver = new PostgresBackendDriver(db, realtime, registry);
         realtime.setDataDriver(driver);
-        driver.rlsUserRole = REBASE_USER_ROLE;
-        realtime.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
+        realtime.rlsUserRole = CORABASE_USER_ROLE;
 
         // Seed through the owner/server context (the trusted plane: an auth
         // flow, a migration, `rebase.sql`) — it bypasses RLS, exactly as a real

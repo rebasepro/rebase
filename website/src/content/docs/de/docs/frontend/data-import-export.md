@@ -1,5 +1,5 @@
 ---
-sourceHash: 075588346c8158d5
+sourceHash: 67702547ad8f976d
 title: Datenimport & -export
 sidebar_label: Datenimport & -export
 description: Importieren Sie Daten aus CSV-, JSON- und Excel-Dateien in Ihre Collections und exportieren Sie Collection-Daten nach CSV oder JSON mit optionalen berechneten Feldern.
@@ -111,7 +111,7 @@ Der Export ist für jede Collection verfügbar, es sei denn, Sie deaktivieren ih
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {

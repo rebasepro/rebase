@@ -1,5 +1,5 @@
 ---
-sourceHash: 72e7a6c714154369
+sourceHash: 42baba9a2697a13f
 title: Inscrições em Tempo Real
 sidebar_label: Tempo Real
 description: Inscreva-se em alterações de dados em tempo real com o SDK tipado do Corabase usando listeners em tempo real baseados em WebSocket.
@@ -257,7 +257,7 @@ O cliente WebSocket lida com a autenticação automaticamente:
 Tudo na lista após o logout chegou na versão 0.24.
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },

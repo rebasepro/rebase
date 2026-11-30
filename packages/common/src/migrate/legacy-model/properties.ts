@@ -2,14 +2,14 @@
  * The pre-0.31 property model, frozen at 0.30 — part of the migration's input
  * format (see `./index.ts`). Nothing at runtime may import it.
  */
-import type { ResourceRef, User } from "@rebasepro/types";
+import type { ResourceRef, User } from "@corabase/types";
 
 import type { LegacyAfterReadProps, LegacyBeforeSaveProps } from "./callbacks";
 import type { LegacyRelation, LegacyResolvedRelation } from "./relations";
 
 /**
  * The 0.30 value classes a `defaultValue` held, by their shape — the classes
- * themselves are the admin's now (`@rebasepro/cms-types`), and an instance of
+ * themselves are the admin's now (`@corabase/cms-types`), and an instance of
  * each satisfies these.
  *
  * @group Migration

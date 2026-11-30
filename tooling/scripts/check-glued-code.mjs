@@ -7,7 +7,7 @@
  * which looks correct in every editor:
  *
  *     Point it at your own Postgres, or run
- *     <code>rebase dev</code> and get one.
+ *     <code>corabase dev</code> and get one.
  *
  * renders as "or runrebase dev and get one". JSX does the same thing for the
  * same reason, which is why `.tsx` is scanned too: newlines adjacent to a tag

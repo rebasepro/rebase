@@ -18,7 +18,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { Rebase } from "../src/core/Rebase";
-import type { StorageSourceDefinition } from "@rebasepro/types";
+import type { StorageSourceDefinition } from "@corabase/types";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 const storageSource = fakeStorageSource();

@@ -118,7 +118,7 @@
         "packages/server/src/api/sql-snippet-routes.ts",
         "packages/server/src/api/sql-snippet-store.ts"
       ],
-      "focus": "Every edit the UI can express (add/rename/delete/retype a property, add each relation kind, change enum values, rename a collection) must leave source code AND database agreeing, on a fresh DB and one with rows. An edit that cannot be applied must say so truthfully and leave no half state. Two tabs editing one collection. SQL console: session/role isolation, result editing, huge results, cancel. Storage browser, logs, cron and functions views. Screens built from @rebasepro/ui and consistent with UIReferenceView.",
+      "focus": "Every edit the UI can express (add/rename/delete/retype a property, add each relation kind, change enum values, rename a collection) must leave source code AND database agreeing, on a fresh DB and one with rows. An edit that cannot be applied must say so truthfully and leave no half state. Two tabs editing one collection. SQL console: session/role isolation, result editing, huge results, cancel. Storage browser, logs, cron and functions views. Screens built from @corabase/ui and consistent with UIReferenceView.",
       "audits": [
         {
           "date": "2026-10-01",
@@ -360,7 +360,7 @@
         "packages/app/src/precompress_plugin.ts",
         "packages/app/src/preload_fonts_plugin.ts"
       ],
-      "focus": "A CMS user's first hour: a 100k-row collection (speed, count, scroll), a filter on every property type, sorting by a relation, empty search, a row deleted by someone else while open, a failed load that must not look like 'no data', URL state across reload, deep links into nested collections, selection and bulk actions, side panels and full-screen records, back/forward. Equivalent controls built the same way across table/list/kanban/card. Anything built from raw HTML instead of @rebasepro/ui. i18n and dark mode of these screens.",
+      "focus": "A CMS user's first hour: a 100k-row collection (speed, count, scroll), a filter on every property type, sorting by a relation, empty search, a row deleted by someone else while open, a failed load that must not look like 'no data', URL state across reload, deep links into nested collections, selection and bulk actions, side panels and full-screen records, back/forward. Equivalent controls built the same way across table/list/kanban/card. Anything built from raw HTML instead of @corabase/ui. i18n and dark mode of these screens.",
       "audits": [
         {
           "date": "2026-10-01",
@@ -415,7 +415,7 @@
     },
     {
       "id": "ui-kit",
-      "title": "The @rebasepro/ui kit",
+      "title": "The @corabase/ui kit",
       "paths": [
         "packages/ui/src/components/**",
         "packages/ui/src/hooks/**",
@@ -482,6 +482,7 @@
       "title": "Running a server: boot, config, hosting, operations",
       "paths": [
         "packages/server/src/env.ts",
+        "packages/server/src/legacy-env.ts",
         "packages/server/src/init.ts",
         "packages/server/src/init/**",
         "packages/server/src/backend/**",
@@ -616,7 +617,7 @@
         "packages/rls-check/src/**",
         "packages/cli/src/commands/agent-setup.ts"
       ],
-      "focus": "Could an LLM complete common tasks from the MCP tool descriptions alone? Every MCP tool behaves like the REST door for the same operation. An MCP App view (show_collection's table) writes only what the person changed, through the same tools and scopes. A saved app (save_app, the admin panel's sandboxed frame) reaches nothing its viewer could not: the frame has no network and no session, and a shared app's code cannot write without the viewer's confirmation. Prompt injection through row data into plugin-ai or MCP output. Inference on messy real-world CSV/JSON. rls-check against a live database with broken and correct policies: false positives and negatives. The agent setup rebase init writes: current, and safe to re-run over user edits.",
+      "focus": "Could an LLM complete common tasks from the MCP tool descriptions alone? Every MCP tool behaves like the REST door for the same operation. An MCP App view (show_collection's table) writes only what the person changed, through the same tools and scopes. A saved app (save_app, the admin panel's sandboxed frame) reaches nothing its viewer could not: the frame has no network and no session, and a shared app's code cannot write without the viewer's confirmation. Prompt injection through row data into plugin-ai or MCP output. Inference on messy real-world CSV/JSON. rls-check against a live database with broken and correct policies: false positives and negatives. The agent setup corabase init writes: current, and safe to re-run over user edits.",
       "audits": [
         {
           "date": "2026-10-01",

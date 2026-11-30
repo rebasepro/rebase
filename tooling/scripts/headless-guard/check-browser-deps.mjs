@@ -5,19 +5,19 @@
  * This one asks the other half, which nothing checked: **does the browser reach
  * the server's dependencies?**
  *
- * It did. `@rebasepro/types` carried `"peerDependencies": { "hono": "^4.12.27" }`
+ * It did. `@corabase/types` carried `"peerDependencies": { "hono": "^4.12.27" }`
  * because of one line — `import type { Hono } from "hono"` in `auth_adapter.ts`,
  * used by two optional adapter methods a browser can never call. npm ≥7 and
  * pnpm ≥8 auto-install peers, so every browser app that ran
- * `npm install @rebasepro/client` got a 2.8 MB server framework in its
+ * `npm install @corabase/client` got a 2.8 MB server framework in its
  * node_modules, its lockfile and its security scanners:
  *
  *     $ npm explain hono
  *     hono@4.13.5 peer
- *       peer hono@"^4.12.27" from @rebasepro/types@0.17.3
- *         @rebasepro/types@"0.17.3" from @rebasepro/client@0.17.3
+ *       peer hono@"^4.12.27" from @corabase/types@0.17.3
+ *         @corabase/types@"0.17.3" from @corabase/client@0.17.3
  *
- * `docs/MODULAR-ARCHITECTURE.md` promises "@rebasepro/client is isomorphic with
+ * `docs/MODULAR-ARCHITECTURE.md` promises "@corabase/client is isomorphic with
  * zero UI dependencies" and that types is "the BaaS contract". The contract had
  * a hono hole one package over from where every existing guard looked.
  *
@@ -39,7 +39,7 @@ const packagesDir = path.join(repoRoot, "packages");
  * The packages an app installs to talk to a Corabase backend from a browser or an
  * isomorphic runtime. Everything they pull in transitively is in scope.
  */
-const BROWSER_ENTRY_POINTS = ["@rebasepro/client"];
+const BROWSER_ENTRY_POINTS = ["@corabase/client"];
 
 /**
  * Things a browser bundle must never be made to install.

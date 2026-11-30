@@ -41,11 +41,11 @@ field would land in. Both now derive a camelCase key.
 ```
 
 **The database does not change.** Columns stay snake_case, `\d posts` still shows
-`author_id`, no migration runs, and `rebase doctor` reports no drift.
+`author_id`, no migration runs, and `corabase doctor` reports no drift.
 
 ### What you have to do
 
-**Re-run `rebase generate-sdk`.** `row.author_id` stops compiling and
+**Re-run `corabase generate-sdk`.** `row.author_id` stops compiling and
 `row.authorId` starts — the compiler names every call site for you. This is the
 half you do not have to search for.
 
@@ -65,7 +65,7 @@ raises.
 
 ### If your project was introspected rather than authored
 
-This is the largest single change for you. `rebase schema introspect` no longer
+This is the largest single change for you. `corabase schema introspect` no longer
 echoes column names on the wire: a `customer_id` column is generated as a
 `customerId` property carrying `columnName: "customer_id"`, and is served,
 filtered and sorted as `customerId`. **Re-running introspection is what produces
@@ -116,7 +116,7 @@ grep -rn "signInAnonymously\|/auth/anonymous" src/ config/ frontend/
 
 ---
 
-## 13. `@rebasepro/client-postgres` is gone
+## 13. `@corabase/client-postgres` is gone
 
 Remove it from `package.json`. If you imported from it, the SDK reaches Postgres
 through the ordinary client — there is no separate package to install.

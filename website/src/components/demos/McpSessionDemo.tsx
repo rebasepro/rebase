@@ -11,7 +11,7 @@ import React, { useState } from "react";
  * also make.
  *
  * Tool names are the real ones the hosted MCP server exposes. The scopes are
- * the real vocabulary from @rebasepro/types: `data:<operation>:<table>`.
+ * the real vocabulary from @corabase/types: `data:<operation>:<table>`.
  * The second toggle is the key's RLS roles — `admin` reads every row — which
  * is a separate setting from its scopes on purpose.
  */

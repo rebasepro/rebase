@@ -1,14 +1,14 @@
 /**
- * CLI commands: rebase auth login | logout | whoami | emails | keys
+ * CLI commands: corabase auth login | logout | whoami | emails | keys
  *
  * A person's session on a running app — not on Corabase Cloud's control plane,
- * which is `rebase cloud login`. Some of an app's routes answer a person and
+ * which is `corabase cloud login`. Some of an app's routes answer a person and
  * never a machine: the RLS simulator, the impersonation and simulation
  * headers, live schema apply (a commit needs an author), personal API keys.
- * The service key will never reach them, by design. `rebase auth login`
+ * The service key will never reach them, by design. `corabase auth login`
  * stores a session for one server in `~/.rebase/sessions.json` (keyed by its
  * origin, never in the project directory), and every project command sends
- * it on `--session`; `rebase rls simulate` and `rebase auth keys` send it by
+ * it on `--session`; `corabase rls simulate` and `corabase auth keys` send it by
  * default.
  *
  * `auth emails` is the other thing a terminal needs while building auth
@@ -93,11 +93,11 @@ export async function authLogin(rawArgs: string[]): Promise<void> {
         maxPositionals: 0
     }));
     if (flags["--token"] || flags["--session"] || flags["--anon"]) {
-        fail("`rebase auth login` signs in; --token, --session and --anon pick a credential for other commands.", undefined, "usage");
+        fail("`corabase auth login` signs in; --token, --session and --anon pick a credential for other commands.", undefined, "usage");
     }
     const target = await originTarget(flags, "auth login");
     const origin = target.baseUrl;
-    const { createRebaseClient } = await import("@rebasepro/client");
+    const { createRebaseClient } = await import("@corabase/client");
     const client = createRebaseClient({
         baseUrl: origin,
         realtime: false,
@@ -142,11 +142,11 @@ export async function authLogin(rawArgs: string[]): Promise<void> {
     });
     emit(() => {
         success(`Signed in to ${sessionKey(origin)} as ${stringOf(user.email) ?? stringOf(user.uid) ?? "?"}${roles.length ? ` (${roles.join(", ")})` : ""}.`);
-        note(chalk.gray("Commands send this session with --session; `rebase rls simulate` and `rebase auth keys` send it by default."));
+        note(chalk.gray("Commands send this session with --session; `corabase rls simulate` and `corabase auth keys` send it by default."));
     }, { origin: sessionKey(origin), user: { uid: stringOf(user.uid ?? user.id) ?? null, email: stringOf(user.email) ?? null, roles } });
 }
 
-type ProjectAuth = Awaited<ReturnType<typeof import("@rebasepro/client")["createRebaseClient"]>>["auth"];
+type ProjectAuth = Awaited<ReturnType<typeof import("@corabase/client")["createRebaseClient"]>>["auth"];
 
 /** The `MFA_REQUIRED` refusal's details: the pending token and the factors to answer with. */
 function pendingSecondFactor(error: unknown): { mfaToken: string; factors: Array<{ id: string; name: string }> } | null {
@@ -194,7 +194,7 @@ async function signInWithBrowser(auth: ProjectAuth, openBrowser: boolean): Promi
         if (result.status === "expired") break;
         interval = result.interval;
     }
-    fail("The sign-in link expired before it was approved.", "Run `rebase auth login` again.", "expired_token");
+    fail("The sign-in link expired before it was approved.", "Run `corabase auth login` again.", "expired_token");
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -308,7 +308,7 @@ export async function authEmails(rawArgs: string[]): Promise<void> {
 
 /**
  * What an empty mailbox says: which server was asked. An empty answer from
- * the wrong server — a backend an earlier `rebase dev` left running — reads
+ * the wrong server — a backend an earlier `corabase dev` left running — reads
  * exactly like a mail that was never sent, and the address is the one thing
  * that tells them apart.
  */
@@ -332,7 +332,7 @@ export const AUTH_KEYS_FLAGS = {
  * A person's own `rk_` keys (`/api/auth/keys`): list, create, revoke. They act
  * as their owner, with the owner's live roles, narrowed to the scopes named.
  * The server answers a person's session only, and only when the auth table
- * sets `auth.personalKeys: true`. Service keys are `rebase api-keys`.
+ * sets `auth.personalKeys: true`. Service keys are `corabase api-keys`.
  */
 export async function authKeys(rawArgs: string[]): Promise<void> {
     const { flags, positionals } = parsedLine(() => parseCommandArgs({
@@ -352,7 +352,7 @@ export async function authKeys(rawArgs: string[]): Promise<void> {
     if (action === "create") {
         const { scopes, expiresAt } = parsedLine(() => {
             const list = (flags["--scopes"] ?? []).flatMap(s => s.split(",")).map(s => s.trim()).filter(Boolean);
-            if (list.length === 0) throw new UsageError("rebase auth keys create needs --scopes, e.g. --scopes data:read:posts (never more than you hold).");
+            if (list.length === 0) throw new UsageError("corabase auth keys create needs --scopes, e.g. --scopes data:read:posts (never more than you hold).");
             let expires: string | undefined;
             if (flags["--expires-in"]) {
                 const days = Number(flags["--expires-in"].replace(/d$/, ""));
@@ -375,7 +375,7 @@ export async function authKeys(rawArgs: string[]): Promise<void> {
 
     if (action === "revoke") {
         const id = parsedLine(() => {
-            if (!positionals[1]) throw new UsageError("rebase auth keys revoke needs the key's id (`rebase auth keys` lists them).");
+            if (!positionals[1]) throw new UsageError("corabase auth keys revoke needs the key's id (`corabase auth keys` lists them).");
             return positionals[1];
         });
         await confirmDestructive({ yes: flags["--yes"] === true, prompt: `Revoke your key ${id} on ${target.label}? Anything using it stops working.` });

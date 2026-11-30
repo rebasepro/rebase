@@ -1,7 +1,7 @@
 /**
- * What `rebase build` does with each runtime.
+ * What `corabase build` does with each runtime.
  *
- * A custom runtime's artifact is an image, not a bundle. `rebase build` had no
+ * A custom runtime's artifact is an image, not a bundle. `corabase build` had no
  * `runtime` check, so an ejected project still got a `dist-bundle/` built for
  * it — one it never deploys. That is worse than doing nothing, because it looks
  * like the thing that ships.
@@ -80,8 +80,8 @@ force: true });
 });
 
 function manifest(runtime: "managed" | "custom"): void {
-    fs.writeFileSync(path.join(projectRoot, "rebase.json"), JSON.stringify({
-        rebase: "^1",
+    fs.writeFileSync(path.join(projectRoot, "corabase.json"), JSON.stringify({
+        corabase: "^1",
         apps: {
             backend: {
                 type: "backend",
@@ -93,28 +93,28 @@ function manifest(runtime: "managed" | "custom"): void {
     process.chdir(projectRoot);
 }
 
-describe("what `rebase build` does with each runtime", () => {
+describe("what `corabase build` does with each runtime", () => {
 
     it("skips the bundle for a custom backend", async () => {
         manifest("custom");
-        await buildCommand(["node", "rebase", "build"]);
+        await buildCommand(["node", "corabase", "build"]);
         expect(buildBundle).not.toHaveBeenCalled();
     });
 
     it("still bundles a managed backend", async () => {
         manifest("managed");
-        await buildCommand(["node", "rebase", "build"]);
+        await buildCommand(["node", "corabase", "build"]);
         expect(buildBundle).toHaveBeenCalledTimes(1);
         expect(vi.mocked(buildBundle).mock.calls[0][0]).toMatchObject({ appName: "backend" });
     });
 
     // The parser used to run permissively and then filter `_` for tokens that
     // do not start with `-`, so a mistyped flag was dropped in silence and the
-    // build ran as though it had not been asked for anything: `rebase build
+    // build ran as though it had not been asked for anything: `corabase build
     // --skip-typecheck` (the real flag is `--skip-type-check`) typechecked.
     it("refuses a flag nobody declared instead of building anyway", async () => {
         manifest("managed");
-        await expect(buildCommand(["node", "rebase", "build", "--skip-typecheck"]))
+        await expect(buildCommand(["node", "corabase", "build", "--skip-typecheck"]))
             .rejects.toThrow(/has no option --/);
         expect(buildBundle).not.toHaveBeenCalled();
     });
@@ -123,7 +123,7 @@ describe("what `rebase build` does with each runtime", () => {
     // names when the command word sat at exactly index 2.
     it("still names its target when a flag precedes the command", async () => {
         manifest("managed");
-        await buildCommand(["node", "rebase", "--debug", "build", "backend"]);
+        await buildCommand(["node", "corabase", "--debug", "build", "backend"]);
         expect(vi.mocked(buildBundle).mock.calls[0][0]).toMatchObject({ appName: "backend" });
     });
 });
@@ -133,7 +133,7 @@ describe("what `rebase build` does with each runtime", () => {
  * cannot add `rebaseBackendGuard()` to the build. It refuses to run a build
  * whose Vite config lacks it instead, before anything is built.
  */
-describe("`rebase build` and the backend guard", () => {
+describe("`corabase build` and the backend guard", () => {
     function frontend(viteConfig: string): void {
         manifest("managed");
         fs.mkdirSync(path.join(projectRoot, "backend"), { recursive: true });
@@ -147,15 +147,15 @@ describe("`rebase build` and the backend guard", () => {
             throw new Error(`exit ${String(code)}`);
         });
         const error = vi.spyOn(console, "error").mockImplementation(() => {});
-        await expect(buildCommand(["node", "rebase", "build"])).rejects.toThrow("exit 1");
+        await expect(buildCommand(["node", "corabase", "build"])).rejects.toThrow("exit 1");
         expect(exit).toHaveBeenCalledWith(1);
         expect(error.mock.calls.flat().join("\n")).toContain("frontend/vite.config.ts does not use rebaseBackendGuard()");
         expect(buildBundle).not.toHaveBeenCalled();
     });
 
     it("builds one that does", async () => {
-        frontend("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };");
-        await buildCommand(["node", "rebase", "build"]);
+        frontend("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };");
+        await buildCommand(["node", "corabase", "build"]);
         expect(buildBundle).toHaveBeenCalledTimes(1);
     });
 });
@@ -164,17 +164,17 @@ describe("`rebase build` and the backend guard", () => {
  * `--output` names one bundle directory.
  *
  * It was handed to every app the build produced a bundle for, and each bundle
- * build empties its directory first — so `rebase build --output out` on a stock
+ * build empties its directory first — so `corabase build --output out` on a stock
  * scaffold built the backend into `out/`, then the admin's static bundle
  * deleted it and took its place, and the command said "✓ Build complete." over
  * a directory holding the wrong artifact. The two apps also resolved the path
  * against different directories: the backend against the project root, the
  * static app against the cwd.
  */
-describe("`rebase build --output`", () => {
+describe("`corabase build --output`", () => {
     function twoApps(): void {
-        fs.writeFileSync(path.join(projectRoot, "rebase.json"), JSON.stringify({
-            rebase: "^1",
+        fs.writeFileSync(path.join(projectRoot, "corabase.json"), JSON.stringify({
+            corabase: "^1",
             apps: {
                 backend: { type: "backend", runtime: "managed" },
                 admin: { type: "static", root: "admin", path: "/admin", build: "true", output: "admin-dist" }
@@ -186,7 +186,7 @@ describe("`rebase build --output`", () => {
     it("refuses to send several apps' bundles into one directory", async () => {
         twoApps();
 
-        await expect(buildCommand(["node", "rebase", "build", "--output", "out"]))
+        await expect(buildCommand(["node", "corabase", "build", "--output", "out"]))
             .rejects.toThrow(/--output names one bundle directory.*backend, admin/);
         expect(buildBundle).not.toHaveBeenCalled();
     });
@@ -197,7 +197,7 @@ describe("`rebase build --output`", () => {
         fs.mkdirSync(sub);
         process.chdir(sub);
 
-        await buildCommand(["node", "rebase", "build", "backend", "--output", "out"]);
+        await buildCommand(["node", "corabase", "build", "backend", "--output", "out"]);
 
         expect(vi.mocked(buildBundle).mock.calls[0][0]).toMatchObject({ outDir: path.join(sub, "out") });
     });
@@ -224,7 +224,7 @@ describe("the build summary line", () => {
             vendor: { vendored: false },
             release: () => undefined
         });
-        await buildCommand(["node", "rebase", "build"]);
+        await buildCommand(["node", "corabase", "build"]);
         const printed = vi.mocked(console.log).mock.calls.map(c => String(c[0]));
         return printed.find(line => line.includes("table(s)")) ?? "";
     }
@@ -243,8 +243,8 @@ describe("the build summary line", () => {
 });
 
 /**
- * `rebase build` writes `rebase.resources.json`, which is committed — a host
- * reads it to provision what the project declares, and `rebase resources
+ * `corabase build` writes `rebase.resources.json`, which is committed — a host
+ * reads it to provision what the project declares, and `corabase resources
  * --check` holds it to the config — and said nothing, so the first build of a
  * scaffold left `?? rebase.resources.json` in `git status` with no word on what
  * to do with it.
@@ -254,12 +254,12 @@ describe("the resource graph a build writes", () => {
 
     it("says to commit it when the build changed it, and only then", async () => {
         manifest("managed");
-        await buildCommand(["node", "rebase", "build"]);
+        await buildCommand(["node", "corabase", "build"]);
         expect(fs.existsSync(path.join(projectRoot, "rebase.resources.json"))).toBe(true);
         expect(printed()).toMatch(/rebase\.resources\.json updated — commit it/);
 
         vi.mocked(console.log).mockClear();
-        await buildCommand(["node", "rebase", "build"]);
+        await buildCommand(["node", "corabase", "build"]);
         expect(printed()).not.toContain("rebase.resources.json");
     });
 });
@@ -308,7 +308,7 @@ describe("the docker build command printed for a custom runtime", () => {
         }, getPMCommands("npm"))).toEqual([
             "    npm run build -w backend",
             "    ⚠ backend/Dockerfile is outside the build context (frontend) — nothing it COPYs is reachable.",
-            "      Widen \"context\" in rebase.json, or move the Dockerfile inside it."
+            "      Widen \"context\" in corabase.json, or move the Dockerfile inside it."
         ]);
     });
 });

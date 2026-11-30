@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { createRebaseClient } from "../src/index";
 import { createMemoryStorage, type AuthStorage } from "../src/auth";
 import { MemoryOfflineStore, type OfflineCacheEntry, type PendingMutation } from "../src/offline-store";
-import type { RebaseSession } from "@rebasepro/types";
+import type { RebaseSession } from "@corabase/types";
 import { fakeServer, frame, manager, settle } from "./support/offline-fake-server";
 
 /**

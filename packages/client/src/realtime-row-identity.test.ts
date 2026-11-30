@@ -1,4 +1,4 @@
-import type { CollectionUpdateMessage } from "@rebasepro/types";
+import type { CollectionUpdateMessage } from "@corabase/types";
 import { RebaseWebSocketClient } from "./websocket";
 import { deliverFrame, heldRows, seedCollectionSubscription, SEEDED_SUBSCRIPTION_ID } from "../test/support/ws-internals";
 

@@ -7,7 +7,7 @@
  * SQLSTATE 53300 in front of a user. See `src/connection-budget.ts`.
  */
 import { jest } from "@jest/globals";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 import {
     assessConnectionBudget,
@@ -144,7 +144,7 @@ describe("assessConnectionBudget", () => {
         });
     });
 
-    it("says nothing for REBASE_DB_POOL_MAX=5 against the same database", () => {
+    it("says nothing for CORABASE_DB_POOL_MAX=5 against the same database", () => {
         expect(assessConnectionBudget([pool("main pool", 5, 20), listen("rebase_cdc")], SMALL_TIER)).toBeUndefined();
     });
 
@@ -203,7 +203,7 @@ describe("formatConnectionBudgetWarning", () => {
         expect(text).toContain("This process can open 21 connections; PostgreSQL at db.example.com:5432 accepts 22");
         expect(text).toContain("22 usable = max_connections 25 − 3 reserved for superusers");
         expect(text).toContain("main pool 20, LISTEN rebase_cdc 1");
-        expect(text).toContain("REBASE_DB_POOL_MAX=10");
+        expect(text).toContain("CORABASE_DB_POOL_MAX=10");
         expect(text).toContain("53300");
         expect(text).toContain("fewer instances");
         expect(text).toContain("tier with more connections");
@@ -217,14 +217,14 @@ describe("formatConnectionBudgetWarning", () => {
 });
 
 describe("the demand pools record as they are created", () => {
-    const original = process.env.REBASE_DB_POOL_MAX;
+    const original = process.env.CORABASE_DB_POOL_MAX;
     afterEach(() => {
-        if (original === undefined) delete process.env.REBASE_DB_POOL_MAX;
-        else process.env.REBASE_DB_POOL_MAX = original;
+        if (original === undefined) delete process.env.CORABASE_DB_POOL_MAX;
+        else process.env.CORABASE_DB_POOL_MAX = original;
     });
 
-    it("counts the main pool at its size after REBASE_DB_POOL_MAX, remembering what it asked for", async () => {
-        process.env.REBASE_DB_POOL_MAX = "5";
+    it("counts the main pool at its size after CORABASE_DB_POOL_MAX, remembering what it asked for", async () => {
+        process.env.CORABASE_DB_POOL_MAX = "5";
         const { pool: main } = createPostgresDatabaseConnection(URL_);
         expect(currentConnectionDemand()).toEqual([
             { label: "main pool", max: 5, requested: 20, server: SERVER, pooled: false }
@@ -233,15 +233,15 @@ describe("the demand pools record as they are created", () => {
         expect(currentConnectionDemand()).toEqual([]);
     });
 
-    it("counts a malformed REBASE_DB_POOL_MAX as no ceiling — it never quietly shrinks the pool", async () => {
-        process.env.REBASE_DB_POOL_MAX = "5x";
+    it("counts a malformed CORABASE_DB_POOL_MAX as no ceiling — it never quietly shrinks the pool", async () => {
+        process.env.CORABASE_DB_POOL_MAX = "5x";
         const { pool: main } = createPostgresDatabaseConnection(URL_);
         expect(currentConnectionDemand()[0]?.max).toBe(20);
         await main.end();
     });
 
     it("marks a pool that read no ceiling (openRebase passes no environment) as fixed", async () => {
-        process.env.REBASE_DB_POOL_MAX = "5";
+        process.env.CORABASE_DB_POOL_MAX = "5";
         const { pool: main } = createPostgresDatabaseConnection(URL_, undefined, undefined, {});
         expect(currentConnectionDemand()[0]?.max).toBe(20);
         expect(currentConnectionDemand()[0]?.requested).toBeUndefined();

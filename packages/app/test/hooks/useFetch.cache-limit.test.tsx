@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { renderHook } from "@testing-library/react";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 
 /**
  * The record cache is what lets a record open with its values on screen while

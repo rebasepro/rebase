@@ -1,5 +1,5 @@
 ---
-sourceHash: a64928625cee8ee8
+sourceHash: 92779c27fc890d45
 title: JSON-Dokumente
 sidebar_label: JSON-Dokumente
 description: "Typisieren Sie eine jsonb-Spalte mit col.jsonb().$type<T>() oder geben Sie ihr eine Struktur mit json.*, damit der Server verschachtelte Felder validiert, Standardwerte und Zeitstempel anwendet, referenzierte Dateien findet und das Dokument durchsucht."
@@ -11,7 +11,7 @@ mit `json.*` erstellte Struktur entgegen, die das Dokument auf dieselbe Weise ty
 zudem für den Server beschreibt.
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -84,7 +84,7 @@ Felder sind standardmäßig optional, sofern sie nicht mit `.required()` markier
 auch im TypeScript-Typ erforderlich:
 
 ```ts
-import { col, json } from "@rebasepro/server/schema";
+import { col, json } from "@corabase/server/schema";
 
 const address = json.object({
     street:  json.string().required(),
@@ -113,7 +113,7 @@ dessen `type`-Schlüssel angibt, um welche Variante es sich handelt, und dessen 
 Inhalt dieser Variante enthält. Als Elemente eines Arrays ergibt sich die Struktur eines Block-Editors:
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {

@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/cli",
+  "name": "@corabase/cli",
   "version": "0.38.1",
   "description": "CLI for Corabase, the open-source Postgres BaaS — scaffold, run, migrate and deploy a Postgres backend",
   "keywords": [
@@ -33,6 +33,7 @@
   "types": "./dist/index.d.ts",
   "type": "module",
   "bin": {
+    "corabase": "bin/rebase.js",
     "rebase": "bin/rebase.js"
   },
   "publishConfig": {
@@ -49,15 +50,15 @@
     "typecheck:test": "tsc --noEmit -p tsconfig.test.json"
   },
   "dependencies": {
-    "@rebasepro/agent-skills": "workspace:*",
-    "@rebasepro/client": "workspace:*",
-    "@rebasepro/codegen": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/rls-check": "workspace:*",
-    "@rebasepro/server": "workspace:*",
-    "@rebasepro/server-postgres": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/utils": "workspace:*",
+    "@corabase/agent-skills": "workspace:*",
+    "@corabase/client": "workspace:*",
+    "@corabase/codegen": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/rls-check": "workspace:*",
+    "@corabase/server": "workspace:*",
+    "@corabase/server-postgres": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/utils": "workspace:*",
     "acorn": "^8.18.0",
     "arg": "^5.0.2",
     "chalk": "^5.6.2",

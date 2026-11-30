@@ -4,7 +4,7 @@
  * Its test-file rule matched `x.test.ts` and `x.test.js` but not what a build
  * emits beside them — `x.test.d.ts` and the `.map` files — so a package whose
  * build compiles its co-located tests published their declarations with the
- * gate green. `@rebasepro/common` shipped `dist/util/*.test.d.ts`.
+ * gate green. `@corabase/common` shipped `dist/util/*.test.d.ts`.
  *
  * Run: node --test tooling/scripts/test/
  */

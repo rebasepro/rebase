@@ -21,20 +21,20 @@ import {
     Tooltip,
     usePortalContainer,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Command as CommandPrimitive } from "cmdk";
-import { FilterValues } from "@rebasepro/types";
-import { Relation, getCollectionDataPath, EntityRelation, normalizeToEntityRelation, Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { Relation, getCollectionDataPath, EntityRelation, normalizeToEntityRelation, Entity } from "@corabase/cms-types";
 import { EntityPreviewBindingData } from "./EntityPreviewBinding";
 import { PropertyPreview } from "../preview";
 import { PickerTrigger } from "./PickerTrigger";
-import { getEntityImagePreviewPropertyKey, getTitlePropertyKey, useData, usePermissions, useRelationSelector, useTranslation } from "@rebasepro/app";
-import { getValueInPath } from "@rebasepro/utils";
+import { getEntityImagePreviewPropertyKey, getTitlePropertyKey, useData, usePermissions, useRelationSelector, useTranslation } from "@corabase/app";
+import { getValueInPath } from "@corabase/utils";
 import { useSidePanel } from "../hooks/useSidePanel";
 import { findEntitiesByIds } from "../util/find_entities_by_ids";
-import { entityOfRow } from "@rebasepro/app";
+import { entityOfRow } from "@corabase/app";
 
 /** Whether an authored relation yields many rows. Derived from its kind. */
 function relationCardinality(relation: { kind?: string; cardinality?: string } | undefined): "one" | "many" | undefined {

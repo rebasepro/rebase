@@ -1,12 +1,12 @@
 ---
 title: Deploying Corabase on InstaPods
-description: Take a fresh rebase init project to a live HTTPS URL on one InstaPods pod — Node, PostgreSQL and file uploads on the same machine, no Docker.
+description: Take a fresh corabase init project to a live HTTPS URL on one InstaPods pod — Node, PostgreSQL and file uploads on the same machine, no Docker.
 sidebar_label: InstaPods
 ---
 
 [InstaPods](https://instapods.com) runs your app in a persistent container — a *pod* — with Node.js, an optional PostgreSQL service on `localhost`, automatic HTTPS and deploys from a GitHub repository. A Corabase backend is one Node process and a Postgres, so the whole thing fits on one pod: the API, auth, realtime, cron, the admin panel and file storage.
 
-This page takes a project fresh from `rebase init` to a live URL. Everything runs on the pod itself; there is no Docker image and nothing else to provision.
+This page takes a project fresh from `corabase init` to a live URL. Everything runs on the pod itself; there is no Docker image and nothing else to provision.
 
 **File uploads can start on the pod's own disk.** A pod's filesystem survives restarts and redeploys, so local storage is safe there, and you can move to an S3-compatible bucket later without changing code. See [File storage](#file-storage).
 
@@ -19,7 +19,7 @@ This page takes a project fresh from `rebase init` to a live URL. Everything run
 ## 1. Create the project and push it
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 cd my-app
 ```
 
@@ -70,12 +70,12 @@ instapods env set my-app \
   DATABASE_URL='postgresql://instapod:<password>@localhost:5432/instapod' \
   ALLOW_LOCALHOST_IN_PRODUCTION=true \
   JWT_SECRET=<first-secret> \
-  REBASE_SERVICE_KEY=<second-secret> \
+  CORABASE_SERVICE_KEY=<second-secret> \
   CORS_ORIGINS=https://my-app.nbg1-1.instapods.app \
   FRONTEND_URL=https://my-app.nbg1-1.instapods.app \
   DISABLE_SELF_REGISTRATION=true \
-  REBASE_ADMIN_EMAIL=you@example.com \
-  REBASE_ADMIN_PASSWORD=<at-least-12-characters> \
+  CORABASE_ADMIN_EMAIL=you@example.com \
+  CORABASE_ADMIN_PASSWORD=<at-least-12-characters> \
   STORAGE_TYPE=local \
   STORAGE_PATH=/home/instapod/app/uploads \
   FORCE_LOCAL_STORAGE=true
@@ -86,10 +86,10 @@ Use your pod's own URL for `CORS_ORIGINS` and `FRONTEND_URL`: the dashboard show
 What the less obvious lines are for:
 
 - **`ALLOW_LOCALHOST_IN_PRODUCTION=true`.** In production the runtime refuses a `DATABASE_URL` that points at `localhost`, because inside a container that address is usually a mistake. On a pod the database really is on the same machine, and this line says so.
-- **`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`.** In production the first account to register is not made an administrator, so these name the first one. The runtime creates the account once, while the user table is empty. Sign in with it and change the password. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
+- **`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`.** In production the first account to register is not made an administrator, so these name the first one. The runtime creates the account once, while the user table is empty. Sign in with it and change the password. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
 - **The three storage lines.** Explained under [File storage](#file-storage).
 
-`instapods env set` writes `/home/instapod/app/.env`, which is the file `rebase start` reads. InstaPods sets `PORT` itself, and the runtime binds to it.
+`instapods env set` writes `/home/instapod/app/.env`, which is the file `corabase start` reads. InstaPods sets `PORT` itself, and the runtime binds to it.
 
 ## 5. Connect the repository
 
@@ -100,19 +100,19 @@ On the pod's **Git** tab, connect the repository and branch, then set the comman
 | Install | `npx -y pnpm@11 install --frozen-lockfile --prod=false` |
 | Build | `npx -y pnpm@11 run build` |
 | Release | *(leave empty)* |
-| Start | `env NODE_ENV=production node_modules/.bin/rebase start` |
+| Start | `env NODE_ENV=production node_modules/.bin/corabase start` |
 
 Why each one looks the way it does:
 
 - **Install** runs pnpm through `npx`, because the project ships a `pnpm-lock.yaml` and the pod may not have pnpm installed. `--prod=false` keeps the dev dependencies — the Corabase CLI and TypeScript, which the build needs — even if `NODE_ENV` is already `production` during the install.
-- **Build** runs `rebase build`. It compiles your tables, functions and crons into `dist-bundle/`, and builds the admin panel into the same bundle. It peaks at about 1 GB of memory.
+- **Build** runs `corabase build`. It compiles your tables, functions and crons into `dist-bundle/`, and builds the admin panel into the same bundle. It peaks at about 1 GB of memory.
 - **Start** runs the built bundle. `NODE_ENV=production` is set in the command itself, so the runtime never starts in development mode — where the first stranger to register would become the administrator.
 
 Deploy. Every later push to the branch deploys again.
 
 ## 6. Open it
 
-Open the pod's URL. One process serves the admin panel at `/` and the API at `/api`. Sign in with `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`.
+Open the pod's URL. One process serves the admin panel at `/` and the API at `/api`. Sign in with `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`.
 
 The first start creates every table it needs, your tables included, along with their row-level security policies. There is no migration to run first.
 
@@ -143,11 +143,11 @@ Files already on the pod do not move by themselves: copy them to the bucket, kee
 
 ## The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema. It creates missing tables, columns and enum types and applies their row-level security, so a new table is live on the next deploy.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema. It creates missing tables, columns and enum types and applies their row-level security, so a new table is live on the next deploy.
 
 `ensure` never changes something that already exists. It does not alter a column type, drop anything, or edit an existing enum's labels, because a deploy must not reshape a schema as a side effect.
 
-Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `rebase db push`, run from your machine.
+Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `corabase db push`, run from your machine.
 
 `db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end, and the `instapod` user is not allowed to create databases. Create it once as the superuser:
 
@@ -161,12 +161,12 @@ The pod's Postgres listens on `localhost` only, so reach it through an SSH tunne
 
 ```bash
 ssh -N -L 5433:localhost:5432 instapod@<pod-host> -p <ssh-port>
-pnpm exec rebase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
+pnpm exec corabase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
 ```
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. A change that drops data also needs `--allow-destructive`.
 
-For versioned migrations, commit migration files with `rebase db generate` and put `node_modules/.bin/rebase db migrate` in the **Release** field, which InstaPods runs on every deploy.
+For versioned migrations, commit migration files with `corabase db generate` and put `node_modules/.bin/corabase db migrate` in the **Release** field, which InstaPods runs on every deploy.
 
 If your tables declare a `col.vector()` column, the pod's Postgres needs the pgvector extension: installed on the pod, then created by the superuser with `sudo -u postgres psql -d instapod -c "CREATE EXTENSION vector;"`. The scaffold declares none.
 

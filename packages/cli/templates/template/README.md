@@ -4,7 +4,7 @@ A [Corabase](https://corabase.dev) project with a PostgreSQL backend.
 
 ## Quick Start
 
-`rebase init` already generated a `.env` for you with a real `JWT_SECRET`, a
+`corabase init` already generated a `.env` for you with a real `JWT_SECRET`, a
 database password, and a free local database port. **Don't run
 `cp .env.example .env`** — that would overwrite those generated values.
 `.env.example` is a reference for the variables you can set, not a starting
@@ -16,7 +16,7 @@ point for this project.
 - [pnpm](https://pnpm.io) or [npm](https://www.npmjs.com) (v7+)
 
 That is the whole list. There is no database to install: with no `DATABASE_URL`
-set, `rebase dev` starts a managed PostgreSQL (PGlite) inside this project, and
+set, `corabase dev` starts a managed PostgreSQL (PGlite) inside this project, and
 the runtime creates your tables at boot.
 
 ### Run it
@@ -33,20 +33,20 @@ pnpm install   # or: npm install
 pnpm dev   # or: npm run dev
 ```
 
-That is the whole first run. `rebase dev` generates the Drizzle schema and the
+That is the whole first run. `corabase dev` generates the Drizzle schema and the
 SDK types from `backend/schema`, starts the database, creates every table
 declared there, and serves the API and the admin panel.
 
-`rebase dev` prints the two URLs it actually bound. The first account you
-register becomes the admin. `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` in
+`corabase dev` prints the two URLs it actually bound. The first account you
+register becomes the admin. `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` in
 `.env` are ignored here and read by the production boot below, where that window
 is shut — see [Self-hosting](#self-hosting).
 
 Ports are **derived from this project's path**, not fixed at 3001/5173, so
 several Corabase projects can run at once without colliding. That is why the URL
 in your terminal is the one to trust — and why the `PORT` and `VITE_API_URL` in
-`.env` are ignored by `rebase dev` (they apply to `rebase start`, which runs the
-built bundle). Pin a port with `rebase dev --port 3001` if you need a stable one.
+`.env` are ignored by `corabase dev` (they apply to `corabase start`, which runs the
+built bundle). Pin a port with `corabase dev --port 3001` if you need a stable one.
 
 ### Variant: your own PostgreSQL
 
@@ -85,7 +85,7 @@ docker compose up -d db
 ├── frontend/           # Your admin panel (React + Vite)
 │   └── src/cms/        # customizeTable(...): how a table looks in the admin panel
 ├── scripts/            # Scripts that call the API, e.g. example.ts
-├── rebase.json         # Which apps this repository contains
+├── corabase.json         # Which apps this repository contains
 ├── docker-compose.yml  # Self-hosting stack (Postgres + the Corabase runtime)
 ├── .env.example        # Environment variable reference
 ├── tsconfig.json       # Typechecks scripts/ only
@@ -96,13 +96,13 @@ Each workspace typechecks on its own, with its own `tsconfig.json`:
 `cd backend && npx tsc --noEmit`, and the same in `frontend/`.
 `tsc --noEmit` at the root checks `scripts/`.
 
-There is no Dockerfile, and that is deliberate: `rebase build` produces a
+There is no Dockerfile, and that is deliberate: `corabase build` produces a
 **bundle** — your compiled tables, functions, crons and admin assets — and
 the published `rebasepro/server` image boots it. The artifact you self-host is
 the artifact Corabase Cloud runs, so moving between them changes nothing in this
 repository.
 
-If you would rather run your own server process, `rebase eject` writes the
+If you would rather run your own server process, `corabase eject` writes the
 entrypoint, a Dockerfile and a compose file that builds them.
 
 ### Custom Functions
@@ -111,7 +111,7 @@ Drop a Hono app in `backend/functions/` and it's auto-mounted at `/api/functions
 
 ```typescript
 // backend/functions/hello.ts
-import { defineFunction, requireAuth, requireAdmin } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireAdmin } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     // Deliberately public — anyone can call this.
@@ -147,7 +147,7 @@ relations and row-level security:
 
 ```typescript
 // backend/schema/tags.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tags = defineTable("tags", {
     columns: {
@@ -165,7 +165,7 @@ server code reaches the browser:
 
 ```tsx
 // frontend/src/cms/tags.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tags } from "../../../backend/schema/tags";
 
 export const tagsCms = customizeTable<typeof tags>("tags", {
@@ -211,13 +211,13 @@ docker compose down -v
 
 For a later change that boot leaves alone (a renamed column, a narrowed
 type, a removed field), push it to the compose database with
-`pnpm rebase db push --docker` (or `npx rebase db push --docker`): `--docker`
+`pnpm corabase db push --docker` (or `npx corabase db push --docker`): `--docker`
 points the command at that database, so `.env` needs no edit.
 
 One container now serves the API at `/api` and the admin at `/` — same origin,
 so there is no CORS between them and no second web server to run.
 
-Sign in as `REBASE_ADMIN_EMAIL` with `REBASE_ADMIN_PASSWORD`, both in `.env`.
+Sign in as `CORABASE_ADMIN_EMAIL` with `CORABASE_ADMIN_PASSWORD`, both in `.env`.
 This stack runs with `NODE_ENV=production`, where the first-account-becomes-admin
 window is shut — it has to be, because the container answers on a hostname
 before you have typed anything, so whoever reached the sign-up form first would
@@ -225,7 +225,7 @@ own the deployment. The runtime creates that one account while the user table is
 empty and never again. Change the email to yours before the first boot, and
 change the password after signing in.
 
-To upgrade Corabase, set `REBASE_VERSION` in `.env` and restart. Your bundle is
+To upgrade Corabase, set `CORABASE_VERSION` in `.env` and restart. Your bundle is
 untouched.
 
 > `docker compose` reads the generated `.env` as-is. Set production values
@@ -235,14 +235,14 @@ untouched.
 
 ## Corabase Cloud
 
-`rebase cloud deploy` deploys this project to the Corabase Cloud project this
+`corabase cloud deploy` deploys this project to the Corabase Cloud project this
 directory is linked to. For that project's database, with nothing installed
 but the CLI (an organization owner or admin only):
 
 ```bash
-rebase cloud db query "select count(*) from posts"   # one statement, its result printed
-rebase cloud db query --file backend/sql/extras.sql  # a file of functions, triggers or DO blocks, as one script
-rebase cloud db connect                              # a local port for psql or a GUI, while it runs
+corabase cloud db query "select count(*) from posts"   # one statement, its result printed
+corabase cloud db query --file backend/sql/extras.sql  # a file of functions, triggers or DO blocks, as one script
+corabase cloud db connect                              # a local port for psql or a GUI, while it runs
 ```
 
 ### File storage
@@ -252,24 +252,24 @@ A new Cloud project has no bucket, so uploads are refused with
 container's disk, which every deploy replaces. Pick one, then deploy again:
 
 ```bash
-rebase cloud storage create            # a bucket Corabase runs for you (the console's Storage page does the same)
-rebase cloud storage attach --bucket <name> --access-key-id <id> --secret-access-key <secret> [--endpoint <url>]
+corabase cloud storage create            # a bucket Corabase runs for you (the console's Storage page does the same)
+corabase cloud storage attach --bucket <name> --access-key-id <id> --secret-access-key <secret> [--endpoint <url>]
                                        # your own S3-compatible bucket: AWS, R2, B2, MinIO…
-rebase cloud deploy                    # the tenant picks the bucket up on its next deploy
+corabase cloud deploy                    # the tenant picks the bucket up on its next deploy
 ```
 
-`rebase cloud storage` lists what the project has.
+`corabase cloud storage` lists what the project has.
 
 ### Cloning this project
 
 The link to the cloud project is `.rebase/cloud.json`, and `.rebase/` is not
 committed: it also holds this machine's development database. A fresh clone is
-not linked, so every `rebase cloud` command answers "this directory is not
+not linked, so every `corabase cloud` command answers "this directory is not
 linked" until you run, once:
 
 ```bash
-rebase cloud login
-rebase cloud link --project <slug>   # `rebase cloud projects list` names the slugs
+corabase cloud login
+corabase cloud link --project <slug>   # `corabase cloud projects list` names the slugs
 ```
 
 ## Documentation

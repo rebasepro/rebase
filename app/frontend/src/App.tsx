@@ -2,25 +2,25 @@ import React from "react";
 import "@fontsource/jetbrains-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
-import type { AnalyticsEvent } from "@rebasepro/cms-types";
+import type { AnalyticsEvent } from "@corabase/cms-types";
 
 // Global gtag function injected by the GA4 script in index.html, on demo.corabase.dev only
 declare function gtag(...args: unknown[]): void;
 
-import { useRebaseAuthController } from "@rebasepro/app";
-import { Rebase, RebaseAuth } from "@rebasepro/app";
+import { useRebaseAuthController } from "@corabase/app";
+import { Rebase, RebaseAuth } from "@corabase/app";
 // The design reference renders every component in the kit. It is a hidden
 // dev route, so it must not sit in the eager set the login screen waits on —
 // the bundle budget refuses that. Lazy: the chunk downloads on first visit.
 const UIReferenceView = React.lazy(() =>
-    import("@rebasepro/app/debug").then((m) => ({ default: m.UIReferenceView }))
+    import("@corabase/app/debug").then((m) => ({ default: m.UIReferenceView }))
 );
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 import { insightSlots } from "./InsightSlots";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";

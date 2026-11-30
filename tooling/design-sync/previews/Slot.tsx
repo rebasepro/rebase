@@ -1,5 +1,5 @@
 import React from "react";
-import { Slot } from "@rebasepro/ui";
+import { Slot } from "@corabase/ui";
 
 // Slot merges the props/classes given to it directly onto its single child
 // element instead of wrapping it in an extra node — the classic `asChild`

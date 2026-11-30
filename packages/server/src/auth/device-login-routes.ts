@@ -37,7 +37,7 @@ import { Hono } from "hono";
 import type { MiddlewareHandler } from "hono";
 import { randomBytes, randomInt } from "crypto";
 import { z } from "zod";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 import { ApiError } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { logger } from "../utils/logger";

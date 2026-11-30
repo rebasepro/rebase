@@ -16,8 +16,8 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { logger } from "@rebasepro/server";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { logger } from "@corabase/server";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";

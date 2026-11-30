@@ -2,8 +2,8 @@ import { describe, expect, it, afterEach } from "@jest/globals";
 import { Hono } from "hono";
 import path from "node:path";
 import { createServer } from "node:http";
-import type { BackendBootstrapper, BranchDiff, BranchDiffOptions, BranchMergeOptions, BranchMergeResult, DataDriver, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, BranchDiff, BranchDiffOptions, BranchMergeOptions, BranchMergeResult, DataDriver, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 

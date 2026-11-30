@@ -14,7 +14,7 @@ import { render } from "@testing-library/react";
  * request — and a restrictive one restricts nobody.
  */
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }

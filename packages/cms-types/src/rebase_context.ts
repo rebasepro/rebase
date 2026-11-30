@@ -1,9 +1,9 @@
 import type { AnalyticsController } from "./controllers/analytics_controller";
 import type { AuthController } from "./controllers/auth";
 import type { UserConfigurationPersistence } from "./controllers/local_config_persistence";
-import type { DatabaseAdmin } from "@rebasepro/types";
-import type { RebaseCallContext, RebaseClient } from "@rebasepro/types";
-import type { User } from "@rebasepro/types";
+import type { DatabaseAdmin } from "@corabase/types";
+import type { RebaseCallContext, RebaseClient } from "@corabase/types";
+import type { User } from "@corabase/types";
 
 /**
  * Context that includes the internal controllers and contexts used by the app.

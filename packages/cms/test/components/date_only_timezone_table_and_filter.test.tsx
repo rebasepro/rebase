@@ -4,8 +4,8 @@
 import React from "react";
 import { beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { WhereFilterOp } from "@rebasepro/types";
-import type { DateProperty, Property, Entity } from "@rebasepro/cms-types";
+import type { WhereFilterOp } from "@corabase/types";
+import type { DateProperty, Property, Entity } from "@corabase/cms-types";
 
 /**
  * The table's date cell and the date filter read and write a date the way the
@@ -29,7 +29,7 @@ import type { DateProperty, Property, Entity } from "@rebasepro/cms-types";
  * proves the pin took.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: undefined }),
         useTranslation: () => ({ t: (key: string) => key })
@@ -38,7 +38,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

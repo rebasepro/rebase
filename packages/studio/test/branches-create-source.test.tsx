@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { BranchInfo } from "@rebasepro/types";
+import type { BranchInfo } from "@corabase/types";
 
 /**
  * "Source Database" in the Create Branch dialog listed the existing branches
@@ -28,7 +28,7 @@ const databaseAdmin = {
     deleteBranch: jest.fn()
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }

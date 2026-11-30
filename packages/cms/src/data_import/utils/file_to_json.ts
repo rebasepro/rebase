@@ -1,7 +1,7 @@
 import { getWorksheetHeaders, type SheetCell } from "./file_headers";
 import { mapJsonParse, unflattenObject } from "./transforms";
 import { parseCsvToObjects } from "./csv";
-import { isPrototypePollutingKey } from "@rebasepro/utils";
+import { isPrototypePollutingKey } from "@corabase/utils";
 
 type ConversionResult = {
     data: object[];

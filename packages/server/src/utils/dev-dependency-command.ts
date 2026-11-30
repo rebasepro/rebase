@@ -4,11 +4,11 @@
  *
  * A scaffolded project is a workspace whose backend is the member `backend`,
  * and the backend runs there. A bare `pnpm add -D <pkg>` typed at the root —
- * where a reader is, reading `rebase dev`'s output or the admin panel —
+ * where a reader is, reading `corabase dev`'s output or the admin panel —
  * refuses with `ERR_PNPM_ADDING_TO_ROOT`, so the command names the member.
  *
  * The same rules as the driver's `describeDevAddCommand`
- * (`@rebasepro/server-postgres`, `cli-helpers.ts`), which the CLI prints for
+ * (`@corabase/server-postgres`, `cli-helpers.ts`), which the CLI prints for
  * atlas. That package depends on this one, not the other way round, so the
  * server keeps its own copy. Host-side: it reads the file system.
  *

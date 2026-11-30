@@ -1,5 +1,5 @@
-import type { ColumnDescriptor } from "@rebasepro/types";
-import { isFieldOperation, isNumericColumnType } from "@rebasepro/types";
+import type { ColumnDescriptor } from "@corabase/types";
+import { isFieldOperation, isNumericColumnType } from "@corabase/types";
 
 /**
  * Which field operations a column takes, read from its descriptor.

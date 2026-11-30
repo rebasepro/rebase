@@ -1,6 +1,6 @@
 import {
     getDataSourceCapabilities
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     ArrayProperty,
     EngineProperties,
@@ -37,9 +37,9 @@ import {
 import {
     getSubcollections
 } from "./child_views";
-import { deepClone, mergeDeep, removeFunctions } from "@rebasepro/utils";
-import { DataSourceRegistry, resolveDataSource } from "@rebasepro/common";
-import { authSecretsMissingExclusion } from "@rebasepro/common";
+import { deepClone, mergeDeep, removeFunctions } from "@corabase/utils";
+import { DataSourceRegistry, resolveDataSource } from "@corabase/common";
+import { authSecretsMissingExclusion } from "@corabase/common";
 
 export class CollectionRegistry {
 
@@ -356,13 +356,13 @@ export class CollectionRegistry {
                 } else {
                     // The boot validator refuses this shape outright, naming the
                     // property and both ways to fix it — see
-                    // `checkRelationPropertiesResolve` in @rebasepro/server. This
+                    // `checkRelationPropertiesResolve` in @corabase/server. This
                     // stays as the second line, for the registries built outside
                     // a validated boot: the panel's, and the collection editor's
                     // preview of a config being written.
                     //
                     // Still `console.warn`. There is no logger below
-                    // @rebasepro/server, and this package runs in the browser as
+                    // @corabase/server, and this package runs in the browser as
                     // well as on the server, so acquiring one is a design
                     // decision rather than a substitution.
                     console.warn(

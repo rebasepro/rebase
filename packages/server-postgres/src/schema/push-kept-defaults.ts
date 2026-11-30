@@ -24,8 +24,8 @@
  *   database has none of them, and Atlas refuses such a column whether or not
  *   it is in `schema.sql`; adding it would only change the error.
  */
-import { declaredDatabaseExtensions, type CompiledTable } from "@rebasepro/types";
-import { databaseOwnsDefault } from "@rebasepro/common";
+import { declaredDatabaseExtensions, type CompiledTable } from "@corabase/types";
+import { databaseOwnsDefault } from "@corabase/common";
 import { planSchema } from "./plan/plan-schema";
 import type { Queryable } from "./ensure-tables";
 

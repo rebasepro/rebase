@@ -6,10 +6,10 @@ import {
     useCustomizationController,
     useData,
     useTranslation
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { useAdminContext } from "../../hooks";
-import { User } from "@rebasepro/types";
-import { ExportConfig, RebaseContext, AdminCollection, SelectionQuery, getDefaultValuesFor, Entity } from "@rebasepro/cms-types";
+import { User } from "@corabase/types";
+import { ExportConfig, RebaseContext, AdminCollection, SelectionQuery, getDefaultValuesFor, Entity } from "@corabase/cms-types";
 import {
     Alert,
     BooleanSwitchWithLabel,
@@ -26,7 +26,7 @@ import {
     RadioGroup,
     RadioGroupItem,
     Tooltip
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { createCsvExportWriter, downloadBlob, downloadEntitiesExport } from "./export";
 import { fetchAllEntitiesForExport, forEachEntityPageForExport, MAX_EXPORT_ROWS } from "./fetch_export_data";
 import { resolveAdditionalExportValues } from "./additional_fields";

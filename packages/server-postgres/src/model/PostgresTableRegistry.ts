@@ -1,5 +1,5 @@
-import { RebaseApiError, type CompiledTable, type RelationDescriptor, type TableHooks, type TableMutationListener, type TableRegistryInterface } from "@rebasepro/types";
-import { UNSERVED_TABLE, viaJoinTableNames, type RelatedTables } from "@rebasepro/common";
+import { RebaseApiError, type CompiledTable, type RelationDescriptor, type TableHooks, type TableMutationListener, type TableRegistryInterface } from "@corabase/types";
+import { UNSERVED_TABLE, viaJoinTableNames, type RelatedTables } from "@corabase/common";
 import { PgEnum, PgTable } from "drizzle-orm/pg-core";
 import { Relations } from "drizzle-orm";
 import { buildRuntimeTable, withCatalogueTable, type RuntimeTable } from "./runtime-table";
@@ -116,7 +116,7 @@ export class PostgresTableRegistry implements TableRegistryInterface {
     /**
      * Every served table's descriptor, by slug or by SQL name: what a
      * relation's join passes through, for the read gates that judge every
-     * column it reads (`relationJoinColumns` in `@rebasepro/common`).
+     * column it reads (`relationJoinColumns` in `@corabase/common`).
      */
     relatedTables(): RelatedTables {
         return name => {

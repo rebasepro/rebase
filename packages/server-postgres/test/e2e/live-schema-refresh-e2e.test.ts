@@ -30,7 +30,7 @@ import type { AddressInfo } from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
 import pg from "pg";
 import { Hono } from "hono";
-import type { TablePatch } from "@rebasepro/types";
+import type { TablePatch } from "@corabase/types";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
@@ -53,7 +53,7 @@ const SCHEMA: Record<string, string> = {
         ""
     ].join("\n"),
     "authors.ts": [
-        "import { defineTable, col, rel } from \"@rebasepro/types\";",
+        "import { defineTable, col, rel } from \"@corabase/types\";",
         "import { posts } from \"./posts\";",
         "",
         "export const authors = defineTable(\"authors\", {",
@@ -64,7 +64,7 @@ const SCHEMA: Record<string, string> = {
         ""
     ].join("\n"),
     "posts.ts": [
-        "import { defineTable, col, rel } from \"@rebasepro/types\";",
+        "import { defineTable, col, rel } from \"@corabase/types\";",
         "import { authors } from \"./authors\";",
         "",
         "export const posts = defineTable(\"posts\", {",
@@ -75,7 +75,7 @@ const SCHEMA: Record<string, string> = {
         ""
     ].join("\n"),
     "tags.ts": [
-        "import { defineTable, col } from \"@rebasepro/types\";",
+        "import { defineTable, col } from \"@corabase/types\";",
         "",
         "export const tags = defineTable(\"tags\", {",
         "    columns: { id: col.serial().primaryKey(), label: col.text() },",
@@ -87,7 +87,7 @@ const SCHEMA: Record<string, string> = {
 
 /** The table written by hand — hooks are code, which no schema edit carries — and served by the next apply. */
 const NOTES = [
-    "import { defineTable, col, rel } from \"@rebasepro/types\";",
+    "import { defineTable, col, rel } from \"@corabase/types\";",
     "import { posts } from \"./posts\";",
     "import { tags } from \"./tags\";",
     "",
@@ -192,7 +192,7 @@ describe("a live schema apply is served by the Postgres driver without a restart
         schemaDir = path.join(root, "backend", "schema");
         fs.mkdirSync(schemaDir, { recursive: true });
         for (const [name, text] of Object.entries(SCHEMA)) fs.writeFileSync(path.join(schemaDir, name), text);
-        fs.writeFileSync(path.join(root, "rebase.json"), "{}\n");
+        fs.writeFileSync(path.join(root, "corabase.json"), "{}\n");
         git("init", "-q");
         commitAll("init");
 

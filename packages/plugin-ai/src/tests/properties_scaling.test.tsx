@@ -18,7 +18,7 @@ if (typeof window !== "undefined") {
 
 import React from "react";
 import { act, render } from "@testing-library/react";
-import { AuthControllerContext } from "@rebasepro/app";
+import { AuthControllerContext } from "@corabase/app";
 
 /**
  * The property map the autofill request carries is built from the form's
@@ -28,7 +28,7 @@ import { AuthControllerContext } from "@rebasepro/app";
  * 22 ms per keystroke at 300 blocks, 371 ms at 1,000.
  */
 
-jest.mock("@rebasepro/cms", () => ({
+jest.mock("@corabase/cms", () => ({
     getFieldId: (property: { type?: string }) => (property?.type === "string" ? "text_field" : "number_field"),
     EditorAIControllerProvider: ({ children }: { children: unknown }) => children
 }));
@@ -41,7 +41,7 @@ jest.mock("../utils/properties", () => {
 import { getSimplifiedProperties } from "../utils/properties";
 import { DataEnhancementControllerProvider, useDataEnhancementController } from "../components/DataEnhancementControllerProvider";
 import { clearAiStatusCache } from "../api";
-import type { AdminCollection, PostgresProperties } from "@rebasepro/cms-types";
+import type { AdminCollection, PostgresProperties } from "@corabase/cms-types";
 import { authControllerFor, formStandIn, installFetch } from "../test/fixtures";
 
 const BLOCKS: PostgresProperties = {

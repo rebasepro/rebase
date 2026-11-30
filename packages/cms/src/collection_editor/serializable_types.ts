@@ -2,7 +2,7 @@
  * JSON-serializable versions of Corabase collection and property types.
  *
  * These types strip all non-serializable fields (functions, React nodes,
- * class instances) from the original types in `@rebasepro/types`, making
+ * class instances) from the original types in `@corabase/types`, making
  * them safe for `JSON.stringify()` / database storage.
  *
  * Use `toSerializableCollectionConfig` / `fromSerializableCollectionConfig` from
@@ -17,7 +17,7 @@ import type {
     OnAction,
     SecurityRule,
     WhereFilterOp
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     CollectionSize,
     KanbanConfig,
@@ -31,7 +31,7 @@ import type {
     PropertyConditions,
     PropertyValidationSchema,
     SqlExpression
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 // ═══════════════════════════════════════════════════════════════════════
 // SERIALIZABLE PROPERTY TYPES
@@ -391,7 +391,7 @@ export interface SerializableMapProperty extends SerializableBaseProperty {
 
 /**
  * Union of all JSON-serializable property types.
- * Mirrors `Property` from `@rebasepro/types` but with all non-serializable
+ * Mirrors `Property` from `@corabase/types` but with all non-serializable
  * fields stripped.
  */
 export type SerializableProperty =

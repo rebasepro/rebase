@@ -1,5 +1,5 @@
 ---
-sourceHash: 84bd0f15d2a016c7
+sourceHash: 2431797374edff59
 title: Validierung und Bedingungen
 sidebar_label: Validierung & Bedingungen
 description: "Wie das CMS-Formular die Regeln einer Spalte anzeigt – erforderlich, Länge, Muster, Grenzen, eindeutig –, wo diese Regeln überprüft werden und bedingte Felder, die anhand der Werte des Datensatzes erforderlich, deaktiviert oder ausgeblendet werden."
@@ -13,7 +13,7 @@ abgelehnte Anfrage.
 
 ```ts
 // backend/schema/events.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const events = defineTable("events", {
     columns: {
@@ -77,7 +77,7 @@ Möglichkeiten, beide in `customizeTable`:
 
 ```tsx
 // frontend/src/cms/events.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { events } from "../../../backend/schema/events";
 
 export const eventsCms = customizeTable<typeof events>("events", {

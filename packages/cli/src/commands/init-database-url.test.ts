@@ -1,10 +1,10 @@
 /**
- * `rebase init` takes only a PostgreSQL connection string as the database.
+ * `corabase init` takes only a PostgreSQL connection string as the database.
  *
  * Typing `n` at the connection-string prompt (answering the yes/no question
  * the reader thought it was) wrote `DATABASE_URL=n` and then offered to
  * introspect it, and `--database-url notaurl --yes` wrote `DATABASE_URL=notaurl`.
- * Both failed only at the first `rebase dev`, on "DATABASE_URL must be a valid
+ * Both failed only at the first `corabase dev`, on "DATABASE_URL must be a valid
  * URL", in a project that had already been scaffolded around it.
  *
  * And a directory that already holds files was refused only after every
@@ -68,7 +68,7 @@ describe("the connection-string prompt", () => {
     });
 });
 
-describe("rebase init", () => {
+describe("corabase init", () => {
     let tmp: string;
     let cwd: string;
     let err: string[];
@@ -77,7 +77,7 @@ describe("rebase init", () => {
         cwd = process.cwd();
         tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-db-url-")));
         process.chdir(tmp);
-        vi.stubEnv("REBASE_E2E", "1");
+        vi.stubEnv("CORABASE_E2E", "1");
         err = [];
         vi.spyOn(console, "log").mockImplementation(() => undefined);
         vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -95,7 +95,7 @@ describe("rebase init", () => {
     });
 
     it("refuses --database-url that is not a connection string, and scaffolds nothing", async () => {
-        await expect(createRebaseApp(["node", "rebase", "init", "app", "--yes", "--database-url", "notaurl"]))
+        await expect(createRebaseApp(["node", "corabase", "init", "app", "--yes", "--database-url", "notaurl"]))
             .rejects.toThrow("process.exit(1)");
 
         expect(plain(err.join("\n"))).toMatch(/--database-url is not a PostgreSQL connection string/);
@@ -103,7 +103,7 @@ describe("rebase init", () => {
     });
 
     it("still scaffolds with a real one", async () => {
-        await createRebaseApp(["node", "rebase", "init", "app", "--yes", "--database-url", "postgresql://u:p@localhost:5432/app"]);
+        await createRebaseApp(["node", "corabase", "init", "app", "--yes", "--database-url", "postgresql://u:p@localhost:5432/app"]);
 
         expect(fs.readFileSync(path.join(tmp, "app", ".env"), "utf8")).toMatch(/^DATABASE_URL=postgresql:\/\/u:p@localhost:5432\/app/m);
     }, 60_000);
@@ -117,7 +117,7 @@ describe("rebase init", () => {
             throw new Error("asked a question about a directory it was going to refuse");
         });
         try {
-            await expect(createRebaseApp(["node", "rebase", "init", "taken"])).rejects.toThrow("process.exit(1)");
+            await expect(createRebaseApp(["node", "corabase", "init", "taken"])).rejects.toThrow("process.exit(1)");
         } finally {
             if (tty) Object.defineProperty(process.stdin, "isTTY", tty);
             else Reflect.deleteProperty(process.stdin, "isTTY");

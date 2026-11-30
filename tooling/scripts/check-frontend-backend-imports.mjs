@@ -16,7 +16,7 @@
  * see the server code shipped to every visitor.
  *
  * What enforces the rule is the build: `rebaseBackendGuard()` from
- * `@rebasepro/app/vitePlugin` refuses any module of the frontend's graph that
+ * `@corabase/app/vitePlugin` refuses any module of the frontend's graph that
  * resolves under `backend/`, in every project's own Vite build and dev server.
  * So this gate also holds every frontend here that has a Vite config to list
  * the guard — the demo, the examples and the scaffold's template are what new
@@ -80,7 +80,7 @@ const VITE_CONFIGS = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vi
 
 /**
  * The frontend's Vite config, when it has one, and whether it calls
- * `rebaseBackendGuard(…)` imported from `@rebasepro/app/vitePlugin`.
+ * `rebaseBackendGuard(…)` imported from `@corabase/app/vitePlugin`.
  *
  * @param {string} frontend absolute
  * @returns {{ file: string, guarded: boolean } | undefined}
@@ -90,7 +90,7 @@ export function viteConfigGuard(frontend) {
     if (!name) return undefined;
     const file = path.join(frontend, name);
     const text = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
-    const imported = /import\s*\{[^}]*\brebaseBackendGuard\b[^}]*\}\s*from\s*["']@rebasepro\/app\/vitePlugin["']/.test(text);
+    const imported = /import\s*\{[^}]*\brebaseBackendGuard\b[^}]*\}\s*from\s*["']@corabase\/app\/vitePlugin["']/.test(text);
     return { file, guarded: imported && /\brebaseBackendGuard\s*\(/.test(text) };
 }
 
@@ -115,7 +115,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         console.error(red(`\n✗ ${unguarded.length} frontend Vite config(s) without rebaseBackendGuard():\n`));
         for (const { file } of unguarded) console.error(`    ${path.relative(ROOT, file)}`);
         console.error(dim(
-            "\n  Add `rebaseBackendGuard()` from \"@rebasepro/app/vitePlugin\" to its plugins. It is what refuses a value" +
+            "\n  Add `rebaseBackendGuard()` from \"@corabase/app/vitePlugin\" to its plugins. It is what refuses a value" +
             "\n  import of backend/ in the build, whatever the import's spelling; this check is only the pre-check.\n"
         ));
         process.exit(1);

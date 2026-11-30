@@ -1,5 +1,5 @@
 /**
- * `rebase cloud projects transfer <slug> --to-org <id|slug>`: moving a project
+ * `corabase cloud projects transfer <slug> --to-org <id|slug>`: moving a project
  * into another organization through the control plane's `project-transfer`
  * function.
  *
@@ -99,7 +99,7 @@ err: err.join(""),
 exited };
 }
 
-describe("rebase cloud projects transfer", () => {
+describe("corabase cloud projects transfer", () => {
     it("POSTs the destination's id to the project's path and reports both organizations", async () => {
         const { out, exited } = await run(argv("triptelier", "--to-org", TO, "--yes", "--json"));
         expect(exited).toBe(false);

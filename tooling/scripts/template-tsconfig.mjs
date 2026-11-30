@@ -1,5 +1,5 @@
 /**
- * Reading the tsconfigs `rebase init` ships, for `check-templates.mjs`.
+ * Reading the tsconfigs `corabase init` ships, for `check-templates.mjs`.
  *
  * Its own module so the reading can be tested without running the template
  * gate, which materializes and compiles every preset.
@@ -57,7 +57,7 @@ export function stripJsonComments(source) {
  * The compile the template gate runs is not the compile the user gets.
  *
  * Its `TSCONFIG` is synthetic — it has to be, because a scaffolded project
- * resolves `@rebasepro/*` through an install that gate has no install for. But
+ * resolves `@corabase/*` through an install that gate has no install for. But
  * a synthetic tsconfig can silently disagree with the shipped one, and it did:
  * the gate compiled every preset under `moduleResolution: "bundler"` while
  * `backend/tsconfig.json` shipped `"node"`, so the setting the user actually

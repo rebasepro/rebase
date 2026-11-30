@@ -1,5 +1,5 @@
 /**
- * `rebase db pull` when the restore half does not work.
+ * `corabase db pull` when the restore half does not work.
  *
  * `--clean` empties the local database before `pg_restore` writes anything, so
  * a restore that fails part-way — a missing extension, a killed connection —
@@ -79,7 +79,7 @@ class Exit extends Error {
     }
 }
 
-describe("rebase db pull, when the restore fails", () => {
+describe("corabase db pull, when the restore fails", () => {
     let printed: string[];
 
     beforeEach(() => {
@@ -103,7 +103,7 @@ describe("rebase db pull, when the restore fails", () => {
         fs.rmSync(state.root, { recursive: true, force: true });
     });
 
-    const pull = () => dbCommand("pull", ["node", "rebase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--yes"]);
+    const pull = () => dbCommand("pull", ["node", "corabase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--yes"]);
 
     it("does not claim a copy, and exits 1, when pg_restore reports errors", async () => {
         state.restore = { exitCode: 1, stderr: "pg_restore: warning: errors ignored on restore: 12\n" };

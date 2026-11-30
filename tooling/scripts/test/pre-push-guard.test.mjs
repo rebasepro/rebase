@@ -98,7 +98,7 @@ test("runs nothing for a push that does not move main, or with the emergency ski
     const branch = await decide(r, `refs/heads/main ${r.head} refs/heads/feature ${ZERO}\n`, { quick: [FAIL], slow: [FAIL] });
     assert.equal(branch.code, 0);
     assert.equal(branch.written, "");
-    const skipped = await decide(r, `refs/heads/main ${r.head} refs/heads/main ${r.base}\n`, { quick: [FAIL], env: { REBASE_SKIP_PREPUSH: "1" } });
+    const skipped = await decide(r, `refs/heads/main ${r.head} refs/heads/main ${r.base}\n`, { quick: [FAIL], env: { CORABASE_SKIP_PREPUSH: "1" } });
     assert.equal(skipped.code, 0);
     assert.match(skipped.written, /skipped/);
 });

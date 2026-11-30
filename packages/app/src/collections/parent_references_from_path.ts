@@ -1,6 +1,6 @@
 import { getCollectionPathsCombinations, removeInitialAndTrailingSlashes } from "./navigation_utils";
-import { getSubcollections, EntityReference } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { getSubcollections, EntityReference } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export function getParentReferencesFromPath(props: {
     path: string,

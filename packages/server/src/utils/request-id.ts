@@ -14,7 +14,7 @@
  *
  * @example
  * ```ts
- * import { requestId } from "@rebasepro/server";
+ * import { requestId } from "@corabase/server";
  * app.use("/*", requestId());
  * ```
  */

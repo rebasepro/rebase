@@ -24,8 +24,8 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { integer, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
-import { col, defineTable, json, rel, type TableDescriptor, type TableHooks } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, json, rel, type TableDescriptor, type TableHooks } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { buildTableRegistry } from "../src/model/build-registry";

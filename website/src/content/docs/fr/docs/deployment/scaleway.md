@@ -1,5 +1,5 @@
 ---
-sourceHash: bd5e0d70cf0fcaf7
+sourceHash: a74a8158c838396d
 title: Déployer Corabase sur Scaleway
 description: Découvrez comment déployer Corabase sur Scaleway pour une infrastructure cloud sécurisée et basée en France à l'aide de Serverless Containers.
 sidebar_label: Scaleway
@@ -9,7 +9,7 @@ Scaleway est un fournisseur de cloud européen basé en France, disposant de dat
 
 Utilisez les **Managed Databases** de Scaleway pour Postgres et les **Serverless Containers** pour le runtime.
 
-Rien sur cette page n'est spécifique à Scaleway concernant votre projet. Un déploiement Corabase est constitué de deux éléments distincts — l'image runtime publiée, et le **bundle** que `rebase build` génère — et ce même bundle s'exécute avec Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) ou ici même.
+Rien sur cette page n'est spécifique à Scaleway concernant votre projet. Un déploiement Corabase est constitué de deux éléments distincts — l'image runtime publiée, et le **bundle** que `corabase build` génère — et ce même bundle s'exécute avec Docker Compose sur un ordinateur portable, sur Corabase Cloud, avec le [Helm chart](/docs/deployment/kubernetes) ou ici même.
 
 ## 1. Créer une base de données Postgres managée
 
@@ -25,10 +25,10 @@ Si vos tables déclarent une colonne `col.vector()`, activez l'extension une foi
 
 ## 2. Construire le bundle et l'intégrer dans une image
 
-Il n'y a **aucune image applicative à construire à partir de votre code source**. `rebase build` produit un répertoire `dist-bundle` contenant vos tables, fonctions et crons compilés, ainsi que — si votre projet déclare une application statique — votre frontend compilé. L'image runtime publiée l'exécute :
+Il n'y a **aucune image applicative à construire à partir de votre code source**. `corabase build` produit un répertoire `dist-bundle` contenant vos tables, fonctions et crons compilés, ainsi que — si votre projet déclare une application statique — votre frontend compilé. L'image runtime publiée l'exécute :
 
 ```bash
-rebase build
+corabase build
 ```
 
 Serverless Containers télécharge l'image depuis un registre, intégrez donc le bundle dans une image dérivée. Trois lignes suffisent, et cela fige exactement ce qui s'exécute :
@@ -61,13 +61,13 @@ Mettre à niveau Corabase ultérieurement consiste simplement à modifier cette 
 |-----|--------|
 | `DATABASE_URL` | L'URI obtenue à l'étape de votre base de données Postgres managée |
 | `JWT_SECRET` | Une chaîne aléatoire sécurisée d'au moins 32 caractères pour signer les jetons d'authentification |
-| `REBASE_SERVICE_KEY` | Une chaîne aléatoire sécurisée d'au moins 32 caractères |
+| `CORABASE_SERVICE_KEY` | Une chaîne aléatoire sécurisée d'au moins 32 caractères |
 | `NODE_ENV` | `production` |
 | `CORS_ORIGINS` | Le domaine de votre frontend (ex. `https://yourdomain.com`) |
 | `FRONTEND_URL` | L'URL de votre frontend (utilisée pour les liens d'e-mail et le repli CORS) |
 | `DISABLE_SELF_REGISTRATION` | `true` |
-| `REBASE_ADMIN_EMAIL` | L'adresse du premier administrateur, définie **avant le premier démarrage** |
-| `REBASE_ADMIN_PASSWORD` | Au moins 12 caractères |
+| `CORABASE_ADMIN_EMAIL` | L'adresse du premier administrateur, définie **avant le premier démarrage** |
+| `CORABASE_ADMIN_PASSWORD` | Au moins 12 caractères |
 
 Ces trois dernières variables permettent à ce déploiement d'obtenir un administrateur : en production, le premier compte à s'inscrire n'est pas promu, donc rien d'autre ne produit le premier utilisateur authentifié. Consultez [Votre premier administrateur](/docs/getting-started/deployment/#your-first-admin). Marquez les secrets comme des variables d'environnement secrètes plutôt qu'en clair.
 
@@ -80,19 +80,19 @@ Scaleway provisionne le conteneur et vous fournit un endpoint public (ex. `https
 
 ## 4. Le schéma
 
-**Le runtime crée les tables manquantes au démarrage, y compris celles déclarées par `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` a pour valeur par défaut `ensure`, qui fonctionne de manière additive sur l'ensemble du schéma — cela crée les tables, colonnes et types enum manquants et applique leur sécurité au niveau des lignes (RLS) — ainsi, le premier démarrage sur une base de données vide commence directement à servir vos tables.
+**Le runtime crée les tables manquantes au démarrage, y compris celles déclarées par `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` a pour valeur par défaut `ensure`, qui fonctionne de manière additive sur l'ensemble du schéma — cela crée les tables, colonnes et types enum manquants et applique leur sécurité au niveau des lignes (RLS) — ainsi, le premier démarrage sur une base de données vide commence directement à servir vos tables.
 
 En revanche, `ensure` ne modifie jamais ce qui existe déjà : il ne modifie pas le type d'une colonne, ne supprime rien et n'édite pas les valeurs d'un enum existant, car un redémarrage de conteneur ne doit pas altérer un schéma comme effet secondaire d'un déploiement.
 
 Une opération nécessite donc toujours la CLI, exécutée depuis un checkout local ou un job CI avec `DATABASE_URL` pointé vers votre base de données managée :
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé.
 
-L'image runtime étant livrée sans la CLI, cette commande ne s'exécute jamais à l'intérieur du conteneur. Pour les migrations versionnées, committez les fichiers de migration avec `rebase db generate` et exécutez plutôt `rebase db migrate` lors d'une étape de release.
+L'image runtime étant livrée sans la CLI, cette commande ne s'exécute jamais à l'intérieur du conteneur. Pour les migrations versionnées, committez les fichiers de migration avec `corabase db generate` et exécutez plutôt `corabase db migrate` lors d'une étape de release.
 
 ## Stockage de fichiers
 

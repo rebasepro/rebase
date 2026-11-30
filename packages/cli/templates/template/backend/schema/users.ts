@@ -1,4 +1,4 @@
-import { defineAuthTable, col, json, sql } from "@rebasepro/server/schema";
+import { defineAuthTable, col, json, sql } from "@corabase/server/schema";
 
 /**
  * The accounts table: sign-up, sign-in and password reset write here, and every

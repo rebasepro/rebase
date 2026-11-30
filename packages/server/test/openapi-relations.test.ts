@@ -1,4 +1,4 @@
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
 import { openApiDocument, operationOf } from "./helpers/server-b-g1-openapi";

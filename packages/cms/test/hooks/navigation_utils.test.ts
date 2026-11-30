@@ -11,7 +11,7 @@ import {
     NAVIGATION_BOTTOM_GROUP_NAMES,
     isBottomPinnedGroupName
 } from "../../src/hooks/navigation/utils";
-import type { AdminCollection, AppView, RebasePlugin, NavigationGroupMapping } from "@rebasepro/cms-types";
+import type { AdminCollection, AppView, RebasePlugin, NavigationGroupMapping } from "@corabase/cms-types";
 import { fakeCollection as collection } from "../helpers/fakes";
 
 /** A minimal view; it renders nothing, which is all these helpers need. */

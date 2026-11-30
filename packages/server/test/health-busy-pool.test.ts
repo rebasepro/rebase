@@ -1,5 +1,5 @@
 import { createHealthCheck, AUTH_SCHEMA_RECHECK_MS, DATABASE_PROBE_TIMEOUT_MS } from "../src/init/health";
-import type { AuthSchemaHealth, DataDriver } from "@rebasepro/types";
+import type { AuthSchemaHealth, DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
 /**

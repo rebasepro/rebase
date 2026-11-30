@@ -1,6 +1,6 @@
 import React from "react";
-import { Alert, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Alert, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { ImportConversionProblem } from "../utils/data";
 
 /** How many failing cells each column shows as examples. */

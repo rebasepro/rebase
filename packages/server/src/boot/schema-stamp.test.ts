@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { col, computeSchemaVersion, defineTable, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, computeSchemaVersion, defineTable, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 import {
     decideSchemaStamp,
@@ -86,20 +86,20 @@ describe("resolveSchemaMismatchPolicy", () => {
     });
 
     it("refuses when asked", () => {
-        expect(resolveSchemaMismatchPolicy({ REBASE_REQUIRE_SCHEMA_MATCH: "true" })).toBe("refuse");
-        expect(resolveSchemaMismatchPolicy({ REBASE_REQUIRE_SCHEMA_MATCH: "1" })).toBe("refuse");
+        expect(resolveSchemaMismatchPolicy({ CORABASE_REQUIRE_SCHEMA_MATCH: "true" })).toBe("refuse");
+        expect(resolveSchemaMismatchPolicy({ CORABASE_REQUIRE_SCHEMA_MATCH: "1" })).toBe("refuse");
     });
 
     it("reads a blank value as unset", () => {
-        // `REBASE_REQUIRE_SCHEMA_MATCH=${SOMETHING}` with SOMETHING undefined is
+        // `CORABASE_REQUIRE_SCHEMA_MATCH=${SOMETHING}` with SOMETHING undefined is
         // the ordinary way to write a compose file, and it is how the platform
         // neutralises a tenant's own variable.
-        expect(resolveSchemaMismatchPolicy({ REBASE_REQUIRE_SCHEMA_MATCH: "" })).toBe("warn");
-        expect(resolveSchemaMismatchPolicy({ REBASE_REQUIRE_SCHEMA_MATCH: "   " })).toBe("warn");
+        expect(resolveSchemaMismatchPolicy({ CORABASE_REQUIRE_SCHEMA_MATCH: "" })).toBe("warn");
+        expect(resolveSchemaMismatchPolicy({ CORABASE_REQUIRE_SCHEMA_MATCH: "   " })).toBe("warn");
     });
 
     it("does not treat an unrecognised value as consent", () => {
-        expect(resolveSchemaMismatchPolicy({ REBASE_REQUIRE_SCHEMA_MATCH: "yes-please" })).toBe("warn");
+        expect(resolveSchemaMismatchPolicy({ CORABASE_REQUIRE_SCHEMA_MATCH: "yes-please" })).toBe("warn");
     });
 });
 
@@ -201,7 +201,7 @@ describe("the message", () => {
         // An operator reading one pod's log needs to know what to do, and the
         // rollout order IS the fix. Without it the message is an observation.
         expect(message).toMatch(/roll the process that owns the schema first/i);
-        expect(message).toContain("REBASE_REQUIRE_SCHEMA_MATCH");
+        expect(message).toContain("CORABASE_REQUIRE_SCHEMA_MATCH");
     });
 
     it("says once that a database stamped before 0.31 changed models, and how to restamp", async () => {
@@ -214,8 +214,8 @@ describe("the message", () => {
         expect(message).toContain("v1:0123456789abcdef");
         expect(message).toContain("v2:process");
         expect(message).toMatch(/schema model changed in 0\.31/);
-        expect(message).toMatch(/rebase db push/);
-        expect(message).toContain("REBASE_REQUIRE_SCHEMA_MATCH");
+        expect(message).toMatch(/corabase db push/);
+        expect(message).toContain("CORABASE_REQUIRE_SCHEMA_MATCH");
 
         const tables = [collection("posts")];
         await expect(enforceSchemaStamp({

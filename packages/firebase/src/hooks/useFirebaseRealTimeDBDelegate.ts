@@ -21,8 +21,8 @@ import {
     update
 } from "firebase/database";
 import { useCallback } from "react";
-import { DataDriver, DeleteProps, FetchCollectionProps, FetchOneProps, FilterValues, ListenCollectionProps, ListenOneProps, SaveProps, WhereFilterOp } from "@rebasepro/types";
-import { EntityReference } from "@rebasepro/cms-types";
+import { DataDriver, DeleteProps, FetchCollectionProps, FetchOneProps, FilterValues, ListenCollectionProps, ListenOneProps, SaveProps, WhereFilterOp } from "@corabase/types";
+import { EntityReference } from "@corabase/cms-types";
 
 /** The values the Realtime Database can order or bound a query by. */
 type RTDBFilterValue = string | number | boolean | null;

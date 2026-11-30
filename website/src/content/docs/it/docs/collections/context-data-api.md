@@ -1,5 +1,5 @@
 ---
-sourceHash: aaaaecaefd6bb6c4
+sourceHash: 5c04a29c1fd369f5
 title: L'API context.data
 sidebar_label: API context.data
 description: Leggi e scrivi su altre tabelle dall'interno di un hook di tabella con context.data — i suoi metodi, i privilegi con cui viene eseguito, la semantica delle transazioni e la connessione trattenuta da un hook.
@@ -50,7 +50,7 @@ Ciascun accessor di tabella (`context.data.<slug>`) fornisce i seguenti metodi:
 
 ### Limiti noti in-process
 
-La stessa superficie su HTTP (`@rebasepro/client`) offre alcune funzionalità che
+La stessa superficie su HTTP (`@corabase/client`) offre alcune funzionalità che
 quella in-process (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) non supporta.
 Nulla di tutto ciò è nuovo nella versione 0.31:
 
@@ -143,7 +143,7 @@ il commit.
 :::caution[Questa pagina in precedenza indicava l'opposto]
 Le versioni precedenti di questa pagina affermavano che gli hook (all'epoca chiamati callback) bypassavano sempre RLS e avevano "accesso completo al database indipendentemente dai permessi dell'utente che ha attivato l'operazione". Ciò era errato, ed errato nella direzione non sicura — incoraggiava la scrittura di hook basati sul presupposto di poter sempre vedere tutto.
 
-Il comportamento sopra descritto è verificato end-to-end su Postgres dal caso `"scopes context.data to the caller when a callback runs on a user request"` all'interno della suite di verifica di RLS di `@rebasepro/server-postgres`.
+Il comportamento sopra descritto è verificato end-to-end su Postgres dal caso `"scopes context.data to the caller when a callback runs on a user request"` all'interno della suite di verifica di RLS di `@corabase/server-postgres`.
 :::
 
 ## Semantica delle transazioni
@@ -211,7 +211,7 @@ Pertanto:
 - Se per progettazione vengono eseguiti contemporaneamente molti hook lenti, aumenta `DB_POOL_MAX`,
   entro i limiti consentiti da `max_connections` del database per ciascuna istanza.
 - Con
-  `REBASE_METRICS=true`, `/metrics` riporta `rebase_db_pool_wait_ms`: il tempo
+  `CORABASE_METRICS=true`, `/metrics` riporta `rebase_db_pool_wait_ms`: il tempo
   durante il quale ciascuna query è rimasta in attesa di una connessione. Un pool in buono stato mantiene questo valore vicino allo zero; una
   coda che cresce con il traffico è indice di richieste in attesa delle connessioni trattenute
   dagli hook. Consulta [Metriche](/docs/deployment/self-hosting/#metrics).

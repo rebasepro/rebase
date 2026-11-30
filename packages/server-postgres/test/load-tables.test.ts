@@ -20,8 +20,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import type { CompiledTable } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { CompiledTable } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     isSchemaDefinitionError,
     compileSchema,
@@ -29,11 +29,11 @@ import {
     printIndexModule,
     printTableModule,
     type PrintedTableImport
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     collectionsToTableDefs
-} from "@rebasepro/common/migrate";
-import { isSchemaLoadError } from "@rebasepro/server";
+} from "@corabase/common/migrate";
+import { isSchemaLoadError } from "@corabase/server";
 
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import {
@@ -47,8 +47,8 @@ import {
 import { loadTableSchema, loadTables } from "../src/schema/load-tables";
 import { FIXTURE, FIXTURE_DATABASE_EXTENSIONS } from "../../../tooling/scripts/derived-names-fixture";
 
-/** Builders from the types package: jest maps bare `@rebasepro/<pkg>` onto source, never a subpath. */
-const SPECIFIER = "@rebasepro/types";
+/** Builders from the types package: jest maps bare `@corabase/<pkg>` onto source, never a subpath. */
+const SPECIFIER = "@corabase/types";
 
 const scratch: string[] = [];
 const makeProject = (): string => {

@@ -1,9 +1,9 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
-import type { EntityStatus } from "@rebasepro/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import type { EntityStatus } from "@corabase/types";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import {
     Button,
     CheckIcon,
@@ -25,7 +25,7 @@ import {
     Tooltip,
     Typography,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import type { PlacedEntityActions } from "../util/entity_actions";
 import { fitInlineActions, type InlineActionsFit } from "../util/fit_inline_actions";
 import { ActionMenuLabel } from "./common/ActionMenuLabel";

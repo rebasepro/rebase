@@ -1,5 +1,5 @@
 ---
-sourceHash: bb773efde0ceaefa
+sourceHash: e03787ed1b94ee4e
 title: Cron Jobs
 sidebar_label: Cron Jobs
 description: Programa tareas en segundo plano recurrentes con el sistema de cron jobs integrado de Corabase. Define tareas como archivos TypeScript, monitorízalas en Studio y gestiónalas a través de la API REST.
@@ -19,11 +19,11 @@ Los cron jobs siguen el mismo patrón de **detección basada en archivos** que l
 
 ## Definición de un Cron Job
 
-Crea un archivo en tu directorio `backend/crons/` que exporte por defecto una definición de cron. Usa el helper `defineCron` de `@rebasepro/server` para inferencia de tipos y autocompletado:
+Crea un archivo en tu directorio `backend/crons/` que exporte por defecto una definición de cron. Usa el helper `defineCron` de `@corabase/server` para inferencia de tipos y autocompletado:
 
 ```typescript
 // backend/crons/health-check.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "*/5 * * * *",     // every 5 minutes
@@ -47,7 +47,7 @@ export default defineCron({
 });
 ```
 
-`rebase dev` observa el directorio crons, por lo que una tarea añadida mientras se está ejecutando se registra en la siguiente recarga — sin reiniciar. (Debe ser notificado: el directorio se escanea en lugar de importarse, por lo que el watcher no puede inferirlo).
+`corabase dev` observa el directorio crons, por lo que una tarea añadida mientras se está ejecutando se registra en la siguiente recarga — sin reiniciar. (Debe ser notificado: el directorio se escanea en lugar de importarse, por lo que el watcher no puede inferirlo).
 
 :::note
 `defineCron` es una función de identidad: devuelve el mismo objeto que le pasas. Un objeto plano `CronJobDefinition` exportado por defecto funciona de forma idéntica; `defineCron` simplemente proporciona verificación de tipos en tiempo de compilación y autocompletado en el editor.
@@ -59,7 +59,7 @@ El **nombre del archivo** (sin extensión) se convierte en el ID único de la ta
 ## Configuración
 
 :::note[Dónde va esto]
-**Runtime administrado** — coloca los archivos en `backend/crons/`; el runtime descubre ese directorio por sí mismo, y `entry.crons` en `rebase.json` solo es necesario si lo moviste. `REBASE_CRON_SCHEDULER` en `.env` decide si *este* proceso ejecuta los temporizadores.
+**Runtime administrado** — coloca los archivos en `backend/crons/`; el runtime descubre ese directorio por sí mismo, y `entry.crons` en `corabase.json` solo es necesario si lo moviste. `CORABASE_CRON_SCHEDULER` en `.env` decide si *este* proceso ejecuta los temporizadores.
 
 **Ejected** — `cronsDir` en `initializeRebaseBackend({ … })`, como se muestra a continuación, o `crons` con las tareas como valores.
 
@@ -90,7 +90,7 @@ Eso es todo. Corabase se encargará de:
 
 ```typescript
 import path from "path";
-import { defineCron, initializeRebaseBackend, loadCrons } from "@rebasepro/server";
+import { defineCron, initializeRebaseBackend, loadCrons } from "@corabase/server";
 
 const nightlyReport = defineCron({
     schedule: "0 3 * * *",
@@ -193,7 +193,7 @@ interface CronJobContext {
     signal: AbortSignal;
 
     // The server-side Corabase singleton — the same object `import { rebase }
-    // from "@rebasepro/server"` returns, and the same one `defineFunction`
+    // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
@@ -238,7 +238,7 @@ Cada lectura y escritura todavía se ejecuta en una transacción que ha aplicado
 
 ```typescript
 // backend/crons/expire-users.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 0 * * *", // Daily at midnight
@@ -400,8 +400,8 @@ Una vez por hora, y cuando se inicia, el programador elimina las filas del histo
 
 ```typescript
 // backend/crons/cleanup-sessions.ts
-import type { CronJobDefinition } from "@rebasepro/types";
-import { rebase } from "@rebasepro/server";
+import type { CronJobDefinition } from "@corabase/types";
+import { rebase } from "@corabase/server";
 
 const job: CronJobDefinition = {
     schedule: "0 3 * * *",  // daily at 3 AM
@@ -431,9 +431,9 @@ export default job;
 
 ## Crons en el grafo de recursos
 
-Cada archivo cron es también una declaración. `rebase resources` lo lista bajo el nombre del archivo — el mismo ID con el que el programador lo ejecuta y que muestra Studio — junto con su programación y zona horaria, de modo que el host pueda leer las programaciones del proyecto antes de ejecutar cualquier cosa. Un cron no se vincula a ninguna variable de entorno; `rebase status` lo muestra en verde sin nada que configurar.
+Cada archivo cron es también una declaración. `corabase resources` lo lista bajo el nombre del archivo — el mismo ID con el que el programador lo ejecuta y que muestra Studio — junto con su programación y zona horaria, de modo que el host pueda leer las programaciones del proyecto antes de ejecutar cualquier cosa. Un cron no se vincula a ninguna variable de entorno; `corabase status` lo muestra en verde sin nada que configurar.
 
-Leer la programación implica importar el archivo, y `rebase resources` es un paso de compilación (build step): sin `.env`, sin secretos. Por lo tanto, mantén el **ámbito del módulo** de un cron libre de cualquier cosa que lea la configuración al importarse — un cliente de base de datos inicializado en la parte superior de un helper, un `env.ts` que valide `DATABASE_URL`. En su lugar, importa ese trabajo dentro del handler:
+Leer la programación implica importar el archivo, y `corabase resources` es un paso de compilación (build step): sin `.env`, sin secretos. Por lo tanto, mantén el **ámbito del módulo** de un cron libre de cualquier cosa que lea la configuración al importarse — un cliente de base de datos inicializado en la parte superior de un helper, un `env.ts` que valide `DATABASE_URL`. En su lugar, importa ese trabajo dentro del handler:
 
 ```ts
 async handler({ log }) {
@@ -448,7 +448,7 @@ El handler se ejecuta en el despliegue, donde existen esas variables. Una import
 Cargar un cron no declara nada. Un paso de compilación propio que necesite crons en el grafo lo indica explícitamente con `declareCrons`:
 
 ```ts
-import { declareCrons, loadCrons } from "@rebasepro/server";
+import { declareCrons, loadCrons } from "@corabase/server";
 
 declareCrons(await loadCrons("./crons", { onSkip: (problem) => console.warn(problem) }));
 ```

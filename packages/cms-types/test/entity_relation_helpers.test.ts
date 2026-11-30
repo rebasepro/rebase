@@ -4,7 +4,7 @@ import {
     Property,
     EntityRelation,
     type Entity
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 // ─────────────────────────────────────────────────────────────
 // getRelationFrom

@@ -1,5 +1,5 @@
 /**
- * What a `rebase cloud deploy` with nothing attached is about to build.
+ * What a `corabase cloud deploy` with nothing attached is about to build.
  *
  * The bare form uploads nothing: it asks the control plane to rebuild the
  * source it already holds. Which source that is — a git checkout, a months-old
@@ -166,7 +166,7 @@ sourceRef: "gs://ctx/p/1.tar.gz" }],
  * latches on whenever stdout is not a TTY, so piping the command, or running it
  * from CI or an agent, removed the warning entirely — and the deploy's JSON
  * carried no equivalent field. A live project flipped from managed to custom
- * and it was found later, from `rebase cloud status`.
+ * and it was found later, from `corabase cloud status`.
  *
  * So: the decision to warn is tested independently of any output mode, and the
  * emitting is tested *in* JSON mode, which is the case nothing covered.
@@ -387,7 +387,7 @@ describe("resolveLiveTimeout", () => {
  * and uploads before it triggers anything, so "no card on file" arrived at the
  * end of several minutes whose only product was a discarded tarball. Moving the
  * question earlier is only safe if the client refuses exactly when it is sure —
- * an internal billing account and `REBASE_BYO_FREE` are both server-side skips
+ * an internal billing account and `CORABASE_BYO_FREE` are both server-side skips
  * this client cannot see, so every unknown has to proceed and let the server
  * decide.
  */
@@ -478,10 +478,10 @@ describe("intakeRefusal", () => {
         expect(intakeRefusal({
             status: 400,
             message: "This bundle needs 2 CPUs and the project reserves 1.",
-            details: { intakeCode: "COMPUTE_EXCEEDED", hint: "Raise it with `rebase cloud compute set --cpu 2`." }
+            details: { intakeCode: "COMPUTE_EXCEEDED", hint: "Raise it with `corabase cloud compute set --cpu 2`." }
         })).toEqual({
             message: "This bundle needs 2 CPUs and the project reserves 1.",
-            hint: "Raise it with `rebase cloud compute set --cpu 2`.",
+            hint: "Raise it with `corabase cloud compute set --cpu 2`.",
             code: "COMPUTE_EXCEEDED"
         });
     });
@@ -494,14 +494,14 @@ describe("intakeRefusal", () => {
         });
         expect(refusal?.code).toBe("FRAMEWORK_DOWNGRADE");
         expect(refusal?.hint).toContain("Rebuild on 0.21.0 or later.");
-        expect(refusal?.hint).toContain("rebase upgrade");
+        expect(refusal?.hint).toContain("corabase upgrade");
         expect(refusal?.hint).toContain("--allow-downgrade");
     });
 
     it("still names them when the control plane sent no hint", () => {
         const refusal = intakeRefusal({ status: 400, message: "", details: { intakeCode: FRAMEWORK_DOWNGRADE } });
         expect(refusal?.message).toBe("This bundle was refused.");
-        expect(refusal?.hint).toContain("rebase upgrade");
+        expect(refusal?.hint).toContain("corabase upgrade");
     });
 
     it("is not an intake refusal without a code, or outside 4xx", () => {

@@ -1,4 +1,4 @@
-import type { SidePanelController } from "@rebasepro/cms-types";
+import type { SidePanelController } from "@corabase/cms-types";
 import React from "react";
 import { useBuildSidePanel } from "../hooks/useBuildSidePanel";
 import { useBuildSideDialogsController } from "../hooks/useBuildSideDialogsController";
@@ -9,11 +9,11 @@ import { useBreadcrumbsController } from "../hooks/useBreadcrumbsController";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
-import { useAuthController, useBridgeRegistration, NavigationBlockerProvider } from "@rebasepro/app";
+import { useAuthController, useBridgeRegistration, NavigationBlockerProvider } from "@corabase/app";
 
 /**
  * Provider that builds the SidePanelController and makes it available
- * via the SidePanelControllerContext from @rebasepro/app.
+ * via the SidePanelControllerContext from @corabase/app.
  *
  * After the admin extraction refactor, `useBuildSidePanel` lives
  * in the admin package while the context it feeds into lives in core.

@@ -2,9 +2,9 @@
  * @jest-environment jsdom
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { useAuthSubscription } from "../src/hooks/useAuthSubscription";
-import type { AuthClient, RebaseSession } from "@rebasepro/types";
+import type { AuthClient, RebaseSession } from "@corabase/types";
 import { fakeAuthClient, fakeSession, fakeUser } from "./helpers/fakes";
 
 const signedIn = (uid: string): RebaseSession => fakeSession({ user: fakeUser({ uid }) });

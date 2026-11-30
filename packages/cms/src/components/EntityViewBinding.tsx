@@ -1,23 +1,23 @@
 
-import type { AdditionalFieldDelegateProps, AdminCollection, Property } from "@rebasepro/cms-types";
-import type { ResolvedFormField, ResolvedFormSection } from "@rebasepro/app";
+import type { AdditionalFieldDelegateProps, AdminCollection, Property } from "@corabase/cms-types";
+import type { ResolvedFormField, ResolvedFormSection } from "@corabase/app";
 import type { FormContext } from "../types/fields";
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Entity } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
 import {
     AlignLeftIcon,
     cls,
     defaultBorderMixin,
     ErrorBoundary,
     paperMixin
-} from "@rebasepro/ui";
-import { getFormFieldKeys, resolveFormLayout } from "@rebasepro/app";
-import { useAuthController, useCustomizationController, useRebaseContext } from "@rebasepro/app";
-import { getValueInPath } from "@rebasepro/utils";
+} from "@corabase/ui";
+import { getFormFieldKeys, resolveFormLayout } from "@corabase/app";
+import { useAuthController, useCustomizationController, useRebaseContext } from "@corabase/app";
+import { getValueInPath } from "@corabase/utils";
 
 import { FieldBlock, LABEL_ICON_SIZE, spanClass } from "../form/components/FieldBlock";
 import { AdditionalFieldValue } from "./AdditionalFieldValue";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 import { EntityDisplayHeader, HEADER_DISPLAY_ROLES } from "./EntityDisplayHeader";
 import { FormSections } from "../form/components/FormSections";
 import { FormRail, RecordMeta } from "../form/components/FormRail";

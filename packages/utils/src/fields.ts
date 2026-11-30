@@ -1,6 +1,6 @@
 
 
-/** Every `PropertyConfigId` in `@rebasepro/cms-types` (`types/property_config.tsx`): keep the two lists equal. */
+/** Every `PropertyConfigId` in `@corabase/cms-types` (`types/property_config.tsx`): keep the two lists equal. */
 export function isDefaultFieldConfigId(id: string): boolean {
     return ["text_field",
         "multiline",

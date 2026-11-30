@@ -3,8 +3,8 @@
  * the check in `src/cli.ts` and the two generators. It compared
  * `import.meta.url` (a percent-encoded file URL) with `file://` + a plain
  * path, so in a project whose path holds a space, `%`, `#` or a non-ASCII
- * character the two never matched: `rebase db push | generate | migrate`,
- * `rebase schema …` and `rebase doctor` printed their banner and exited 0
+ * character the two never matched: `corabase db push | generate | migrate`,
+ * `rebase schema …` and `corabase doctor` printed their banner and exited 0
  * having done nothing. On Windows (`file:///C:/…` vs `file://C:\…`) it could
  * never match at all.
  *

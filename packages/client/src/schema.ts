@@ -1,4 +1,4 @@
-import { RebaseApiError, type SchemaAPI, type SchemaTablesOptions, type TableDescriptor } from "@rebasepro/types";
+import { RebaseApiError, type SchemaAPI, type SchemaTablesOptions, type TableDescriptor } from "@corabase/types";
 import type { ResponseMeta, Transport } from "./transport";
 
 /**
@@ -62,7 +62,7 @@ export function createSchema(transport: Transport): SchemaAPI {
             if (error.status === 404 && error.code !== SCHEMA_UNAVAILABLE) {
                 throw new RebaseApiError(
                     `This backend does not serve its tables (GET ${transport.apiPath}${TABLES_PATH} answered 404): it predates the route. ` +
-                    "Upgrade @rebasepro/server, or pass the collections to <RebaseCMS collections> yourself.",
+                    "Upgrade @corabase/server, or pass the collections to <RebaseCMS collections> yourself.",
                     {
                         status: 404,
                         code: SCHEMA_UNAVAILABLE,

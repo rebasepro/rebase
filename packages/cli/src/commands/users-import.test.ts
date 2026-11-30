@@ -1,5 +1,5 @@
 /**
- * `rebase users import <file>`: accounts from another system, keeping their
+ * `corabase users import <file>`: accounts from another system, keeping their
  * ids, through `POST /api/admin/users/import`.
  *
  * The file is a `psql \copy` CSV or a JSON array; the CLI reads what a CSV
@@ -10,11 +10,11 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_USERS_PER_IMPORT } from "@rebasepro/types";
+import { MAX_USERS_PER_IMPORT } from "@corabase/types";
 
 import { importHashAlgorithmOf, importUserOf, usersCommand } from "./users";
 
-const argv = (...words: string[]) => ["node", "rebase", ...words];
+const argv = (...words: string[]) => ["node", "corabase", ...words];
 
 describe("an import file's row, as the route takes it", () => {
     it("reads psql's CSV: snake_case headers, t/f, a Postgres array, a timestamptz, empty cells", () => {
@@ -42,7 +42,7 @@ describe("an import file's row, as the route takes it", () => {
     });
 });
 
-describe("rebase users import", () => {
+describe("corabase users import", () => {
     const saved = process.cwd();
     let root: string;
     let stdout: string[];
@@ -50,8 +50,8 @@ describe("rebase users import", () => {
 
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-users-import-"));
-        fs.writeFileSync(path.join(root, "rebase.json"), "{}");
-        fs.writeFileSync(path.join(root, ".env"), "REBASE_SERVICE_KEY=svc\nREBASE_BASE_URL=http://api.test\n");
+        fs.writeFileSync(path.join(root, "corabase.json"), "{}");
+        fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\nCORABASE_BASE_URL=http://api.test\n");
         process.chdir(root);
         stdout = [];
         bodies = [];

@@ -5,9 +5,9 @@
  * for Cursor, `kiro/mcp.json`, `gemini-extension.json`, and two plugin
  * manifests. Three of them launched:
  *
- *     node node_modules/@rebasepro/mcp/dist/cli.js
+ *     node node_modules/@corabase/mcp/dist/cli.js
  *
- * `@rebasepro/mcp` has never had a `cli.ts`, so it has never built a
+ * `@corabase/mcp` has never had a `cli.ts`, so it has never built a
  * `dist/cli.js`; `main` is `dist/index.js` and `bin` is `bin/rebase-mcp.js`.
  * Node exits `ERR_MODULE_NOT_FOUND` before the server says anything, and five
  * skills tell the agent to prefer MCP tools over writing API calls by hand — so
@@ -48,7 +48,7 @@ function loadWorkspacePackages(root) {
     return packages;
 }
 
-/** `node_modules/@rebasepro/mcp/dist/cli.js` → `["@rebasepro/mcp", "dist/cli.js"]`. */
+/** `node_modules/@corabase/mcp/dist/cli.js` → `["@corabase/mcp", "dist/cli.js"]`. */
 function splitModulePath(arg) {
     const parts = arg.split("/");
     const at = parts.indexOf("node_modules");
@@ -86,7 +86,7 @@ function checkServer(root, packages, rel, name, server, findings) {
             findings.push({ file: rel, message: `${where}: \`${command}\` with no package to run` });
             return;
         }
-        if (!target.startsWith("@rebasepro/")) return;
+        if (!target.startsWith("@corabase/")) return;
         const found = packages.get(target);
         if (!found) {
             findings.push({ file: rel, message: `${where}: \`${target}\` is not a package in this workspace` });
@@ -112,7 +112,7 @@ function checkServer(root, packages, rel, name, server, findings) {
     if (!split) return; // A project-relative script; not this check's business.
 
     const [pkgName, inner] = split;
-    if (!pkgName.startsWith("@rebasepro/")) return;
+    if (!pkgName.startsWith("@corabase/")) return;
     const found = packages.get(pkgName);
     if (!found) {
         findings.push({ file: rel, message: `${where}: \`${pkgName}\` is not a package in this workspace` });
@@ -171,7 +171,7 @@ export function checkAgentBundle(root) {
  * does not exist. `npx skills add`, `gemini extensions install`, `claude plugin
  * marketplace add` and a `git clone` all resolved to a 404, and the two plugin
  * manifests advertised the same address as their `homepage` and `repository`.
- * The one path that worked, `rebase skills install`, was Option 1 and the only
+ * The one path that worked, `corabase skills install`, was Option 1 and the only
  * one that needs no repository at all.
  *
  * Checking that a URL *resolves* would need the network, which a gate must not.

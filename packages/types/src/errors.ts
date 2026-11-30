@@ -107,7 +107,7 @@ export interface RebaseErrorInit {
  * block only ever needs to check for this one class:
  *
  * ```ts
- * import { RebaseApiError } from "@rebasepro/client"; // re-exported
+ * import { RebaseApiError } from "@corabase/client"; // re-exported
  *
  * try {
  *   await client.data.products.update(id, { price: 9 });
@@ -183,7 +183,7 @@ export class RebaseClientError extends RebaseApiError {
 /**
  * Brand for a contract method a particular client cannot serve.
  *
- * `Symbol.for` rather than a fresh symbol: two copies of `@rebasepro/types` in
+ * `Symbol.for` rather than a fresh symbol: two copies of `@corabase/types` in
  * one tree — which happens, see `docs/dependency-duplication-traps.md` — must
  * agree about it, and a module-local symbol would not.
  */

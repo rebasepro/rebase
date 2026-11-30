@@ -26,7 +26,7 @@ const postsCollection: PostgresCollectionConfig = {
         ]
     },
     // Dogfooding the index block, on the three queries this collection
-    // actually serves. Each `reason` is what `rebase doctor` will print beside
+    // actually serves. Each `reason` is what `corabase doctor` will print beside
     // "0 scans in 34 days" — the one moment anyone can decide to delete one.
     indexes: [
         // The admin list: filter by status, newest first. One index serves both

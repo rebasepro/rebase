@@ -19,7 +19,7 @@ import { execFileSync } from "child_process";
 import crypto from "crypto";
 import pg from "pg";
 
-import { initializeRebaseBackend, logger, type HonoEnv } from "@rebasepro/server";
+import { initializeRebaseBackend, logger, type HonoEnv } from "@corabase/server";
 import { createPostgresAdapter, createPostgresDatabaseConnection } from "../src/index";
 
 const docker = (...args: string[]): string =>

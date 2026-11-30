@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } fr
 import fs from "fs";
 import path from "path";
 import os from "os";
-import { col, defineTable, type AnyTableDef } from "@rebasepro/types";
+import { col, defineTable, type AnyTableDef } from "@corabase/types";
 import { generateSdkCommand } from "./generate_sdk";
-import * as sdkGen from "@rebasepro/codegen";
+import * as sdkGen from "@corabase/codegen";
 import { scaffoldProject, workspaceModuleAliases } from "../../test/helpers/project";
 
 // Only `generateSDK` is stubbed. Everything else the command imports comes from
@@ -13,7 +13,7 @@ import { scaffoldProject, workspaceModuleAliases } from "../../test/helpers/proj
 // loader these tests are actually about. The `--from` path, the credential
 // guard and the real generated output are covered unmocked in
 // `generate_sdk_from.test.ts`.
-vi.mock("@rebasepro/codegen", async (importOriginal) => ({
+vi.mock("@corabase/codegen", async (importOriginal) => ({
     ...(await importOriginal<typeof sdkGen>()),
     generateSDK: vi.fn(() => [
         { path: "database.types.ts",
@@ -46,7 +46,7 @@ force: true });
 
     const ALIASES = workspaceModuleAliases();
 
-    /** The project's schema: one module per table and the index, as `rebase init` writes them. */
+    /** The project's schema: one module per table and the index, as `corabase init` writes them. */
     function schemaWith(tables: AnyTableDef[]): string {
         scaffoldProject({ root: tmpDir, tables, backendDependencies: false });
         return path.join(tmpDir, "backend", "schema");
@@ -109,14 +109,14 @@ force: true });
         expect(options).toMatchObject({ baseUrl: "http://localhost:3755" });
     });
 
-    it("gives the README the address rebase dev says its backend is starting on", async () => {
-        // `rebase dev` regenerates the SDK at boot, before the backend binds —
+    it("gives the README the address corabase dev says its backend is starting on", async () => {
+        // `corabase dev` regenerates the SDK at boot, before the backend binds —
         // so before `state.json` holds this run's port, and while it may still
         // hold another run's.
         const schemaDir = schemaWith([table("posts")]);
         fs.mkdirSync(path.join(tmpDir, ".rebase"));
         fs.writeFileSync(path.join(tmpDir, ".rebase", "state.json"), JSON.stringify({ port: 3755 }));
-        vi.stubEnv("REBASE_DEV_BACKEND_URL", "http://localhost:3918");
+        vi.stubEnv("CORABASE_DEV_BACKEND_URL", "http://localhost:3918");
         try {
             await run(schemaDir);
         } finally {
@@ -142,7 +142,7 @@ force: true });
         // would hand the client a schema the server will not serve.
         const schemaDir = schemaWith([table("posts")]);
         fs.writeFileSync(path.join(schemaDir, "drafts.ts"), [
-            "import { defineTable, col } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col } from \"@corabase/server/schema\";",
             "export const drafts = defineTable(\"drafts\", { columns: { id: col.uuid().primaryKey() }, rls: \"admin-only\" });",
             ""
         ].join("\n"));
@@ -155,7 +155,7 @@ force: true });
     });
 
     it("refuses a schema module that does not load rather than typing the rest", async () => {
-        // `rebase dev` runs this on every save. Skipping the broken file would
+        // `corabase dev` runs this on every save. Skipping the broken file would
         // overwrite good types with a Database silently short a table; boot
         // refuses the same file, so this does too.
         const schemaDir = schemaWith([table("posts")]);
@@ -178,7 +178,7 @@ force: true });
         const schemaDir = schemaWith([table("posts")]);
         fs.mkdirSync(path.join(tmpDir, "config", "collections"), { recursive: true });
 
-        await expect(run(schemaDir)).rejects.toThrow(/rebase migrate collections-to-tables/);
+        await expect(run(schemaDir)).rejects.toThrow(/corabase migrate collections-to-tables/);
         expect(sdkGen.generateSDK).not.toHaveBeenCalled();
     });
 });

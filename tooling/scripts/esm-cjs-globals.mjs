@@ -5,7 +5,7 @@
  *
  * Those names do not exist in an ES module, so a bundle that reads one throws
  * a ReferenceError the moment that line runs. The section grepped the bundle
- * for the words, and a word is not a reference: `@rebasepro/server` evaluates
+ * for the words, and a word is not a reference: `@corabase/server` evaluates
  * a schema file the editor imports inside a CommonJS wrapper it builds as
  * TEXT — `` `(function (exports, require, module, __filename, __dirname) {…})` ``
  * handed to `vm.runInThisContext` — and that string was reported as a crash.

@@ -1,5 +1,5 @@
 /**
- * Turning `REBASE_ROLE` into a process shape.
+ * Turning `CORABASE_ROLE` into a process shape.
  *
  * A deployment that boots one process is the default and stays the default.
  * A deployment that boots the same image and the same bundle several times over
@@ -34,18 +34,18 @@ export interface ResolvedRole {
 
 /** The environment this module reads. Narrowed so it can be called with a literal. */
 export interface RoleEnv {
-    REBASE_ROLE?: RebaseRuntimeRole;
-    REBASE_CRON_SCHEDULER?: boolean;
-    REBASE_JOB_WORKERS?: boolean;
-    REBASE_RLS_AUDIT?: boolean;
+    CORABASE_ROLE?: RebaseRuntimeRole;
+    CORABASE_CRON_SCHEDULER?: boolean;
+    CORABASE_JOB_WORKERS?: boolean;
+    CORABASE_RLS_AUDIT?: boolean;
     /** Opt in to the MCP surface. No role grants it — see `resolveRole`. */
-    REBASE_MCP_ENABLED?: boolean;
-    REBASE_MIGRATE_ON_BOOT?: "none" | "ensure" | "push" | "";
+    CORABASE_MCP_ENABLED?: boolean;
+    CORABASE_MIGRATE_ON_BOOT?: "none" | "ensure" | "push" | "";
     /** `false`: this process changes nothing in its database. See `resolveProvisionEnv`. */
-    REBASE_PROVISION?: boolean;
-    REBASE_FUNCTIONS_ONLY?: string;
-    REBASE_FUNCTIONS_EXCLUDE?: string;
-    REBASE_FUNCTIONS_UPSTREAM?: string;
+    CORABASE_PROVISION?: boolean;
+    CORABASE_FUNCTIONS_ONLY?: string;
+    CORABASE_FUNCTIONS_EXCLUDE?: string;
+    CORABASE_FUNCTIONS_UPSTREAM?: string;
 }
 
 /**
@@ -77,7 +77,7 @@ type RoleShape = Pick<ResolvedRole, "surfaces" | "ownership" | "provisionSchema"
  * Read as a table, deliberately. `api` keeps cron and the job workers so that
  * the common two-service split (`api` + `functions`) is complete without a third
  * container; a deployment that wants them off the request path adds a `worker`
- * and sets `REBASE_CRON_SCHEDULER=false` on the api. `functions` runs no timers
+ * and sets `CORABASE_CRON_SCHEDULER=false` on the api. `functions` runs no timers
  * at all — a function process is scaled by request load and replaced at will, so
  * giving it scheduled work would make its replica count mean something.
  *
@@ -134,11 +134,11 @@ export function parseNameList(raw: string | undefined): string[] {
  *   operator finds by reading logs.
  */
 export function resolveRole(env: RoleEnv): ResolvedRole {
-    const role = env.REBASE_ROLE ?? "all";
+    const role = env.CORABASE_ROLE ?? "all";
     const base = ROLES[role];
     if (!base) {
         throw new RoleConfigurationError(
-            `REBASE_ROLE="${role}" is not a role.`,
+            `CORABASE_ROLE="${role}" is not a role.`,
             `Use one of: ${Object.keys(ROLES).join(", ")}.`
         );
     }
@@ -149,15 +149,15 @@ export function resolveRole(env: RoleEnv): ResolvedRole {
     // survives losing that race, N processes racing to provision is still a
     // deployment that nobody designed. Exactly one owner.
     //
-    // `REBASE_PROVISION=false` answers it too, more strictly: a process that
+    // `CORABASE_PROVISION=false` answers it too, more strictly: a process that
     // changes nothing in the database races nobody.
-    const migrate = env.REBASE_MIGRATE_ON_BOOT || "ensure";
-    if (!base.provisionSchema && migrate !== "none" && env.REBASE_PROVISION !== false) {
+    const migrate = env.CORABASE_MIGRATE_ON_BOOT || "ensure";
+    if (!base.provisionSchema && migrate !== "none" && env.CORABASE_PROVISION !== false) {
         throw new RoleConfigurationError(
-            `REBASE_ROLE="${role}" cannot also provision the database schema ` +
-            `(REBASE_MIGRATE_ON_BOOT="${migrate}").`,
-            "Set REBASE_MIGRATE_ON_BOOT=none on this process. Exactly one process in a split " +
-            "deployment provisions the schema, and that is the one running REBASE_ROLE=api (or all)."
+            `CORABASE_ROLE="${role}" cannot also provision the database schema ` +
+            `(CORABASE_MIGRATE_ON_BOOT="${migrate}").`,
+            "Set CORABASE_MIGRATE_ON_BOOT=none on this process. Exactly one process in a split " +
+            "deployment provisions the schema, and that is the one running CORABASE_ROLE=api (or all)."
         );
     }
 
@@ -171,35 +171,35 @@ export function resolveRole(env: RoleEnv): ResolvedRole {
     // forwards only its own in-process calls — a cron job's
     // `rebase.functions.invoke(...)` — and still answers nothing on its port.
     // `all` and `functions` serve those routes themselves.
-    const functionsUpstream = env.REBASE_FUNCTIONS_UPSTREAM?.trim() || undefined;
+    const functionsUpstream = env.CORABASE_FUNCTIONS_UPSTREAM?.trim() || undefined;
     if (functionsUpstream && role !== "api" && role !== "worker") {
         throw new RoleConfigurationError(
-            `REBASE_FUNCTIONS_UPSTREAM is only read by REBASE_ROLE=api and REBASE_ROLE=worker, and this process is "${role}".`,
+            `CORABASE_FUNCTIONS_UPSTREAM is only read by CORABASE_ROLE=api and CORABASE_ROLE=worker, and this process is "${role}".`,
             role === "functions"
                 ? "A functions process serves those routes; it does not forward them. Set the upstream on the api (or worker) process instead."
-                : "This process serves the functions itself. Remove it, or set REBASE_ROLE=api on this process."
+                : "This process serves the functions itself. Remove it, or set CORABASE_ROLE=api on this process."
         );
     }
     // A value `fetch` can never reach would boot, and then fail every
     // forwarded call with a 502 that blames the functions process.
     if (functionsUpstream) assertUpstreamUrl(functionsUpstream);
-    const hasSelection = Boolean(env.REBASE_FUNCTIONS_ONLY || env.REBASE_FUNCTIONS_EXCLUDE);
+    const hasSelection = Boolean(env.CORABASE_FUNCTIONS_ONLY || env.CORABASE_FUNCTIONS_EXCLUDE);
     if (hasSelection && role !== "functions") {
         throw new RoleConfigurationError(
-            `REBASE_FUNCTIONS_ONLY / REBASE_FUNCTIONS_EXCLUDE are only read by REBASE_ROLE=functions, ` +
+            `CORABASE_FUNCTIONS_ONLY / CORABASE_FUNCTIONS_EXCLUDE are only read by CORABASE_ROLE=functions, ` +
             `and this process is "${role}".`,
-            "Set them on the functions process, or set REBASE_ROLE=functions here."
+            "Set them on the functions process, or set CORABASE_ROLE=functions here."
         );
     }
 
     // Overrides last, so an explicit answer always wins over the role's default.
     const ownership: RuntimeOwnershipOptions = { ...base.ownership };
-    if (env.REBASE_CRON_SCHEDULER !== undefined) ownership.cronScheduler = env.REBASE_CRON_SCHEDULER;
-    if (env.REBASE_JOB_WORKERS !== undefined) ownership.jobWorkers = env.REBASE_JOB_WORKERS;
+    if (env.CORABASE_CRON_SCHEDULER !== undefined) ownership.cronScheduler = env.CORABASE_CRON_SCHEDULER;
+    if (env.CORABASE_JOB_WORKERS !== undefined) ownership.jobWorkers = env.CORABASE_JOB_WORKERS;
     // Not claim-protected, unlike the two above: every owner scans on its own
     // timer, which is redundant rather than unsafe. A split deployment gives it
     // to one process the same way it gives it cron.
-    if (env.REBASE_RLS_AUDIT !== undefined) ownership.rlsAudit = env.REBASE_RLS_AUDIT;
+    if (env.CORABASE_RLS_AUDIT !== undefined) ownership.rlsAudit = env.CORABASE_RLS_AUDIT;
 
     // The MCP surface is the one a role never turns on.
     //
@@ -215,7 +215,7 @@ export function resolveRole(env: RoleEnv): ResolvedRole {
     // means a managed or Docker deployment, the shapes this feature is actually
     // for, would have had no way to switch it on at all.
     const surfaces: RuntimeSurfaceOptions = { ...base.surfaces };
-    if (env.REBASE_MCP_ENABLED !== undefined) surfaces.mcp = env.REBASE_MCP_ENABLED;
+    if (env.CORABASE_MCP_ENABLED !== undefined) surfaces.mcp = env.CORABASE_MCP_ENABLED;
 
     return {
         role,
@@ -223,14 +223,14 @@ export function resolveRole(env: RoleEnv): ResolvedRole {
         ownership,
         provisionSchema: base.provisionSchema,
         functionsSelection: {
-            only: parseNameList(env.REBASE_FUNCTIONS_ONLY),
-            exclude: parseNameList(env.REBASE_FUNCTIONS_EXCLUDE)
+            only: parseNameList(env.CORABASE_FUNCTIONS_ONLY),
+            exclude: parseNameList(env.CORABASE_FUNCTIONS_EXCLUDE)
         },
         functionsUpstream
     };
 }
 
-/** Refuse a `REBASE_FUNCTIONS_UPSTREAM` that is not an absolute http(s) URL. */
+/** Refuse a `CORABASE_FUNCTIONS_UPSTREAM` that is not an absolute http(s) URL. */
 function assertUpstreamUrl(value: string): void {
     let url: URL | undefined;
     try {
@@ -240,7 +240,7 @@ function assertUpstreamUrl(value: string): void {
     }
     if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) {
         throw new RoleConfigurationError(
-            `REBASE_FUNCTIONS_UPSTREAM="${value}" is not an http(s) URL.`,
+            `CORABASE_FUNCTIONS_UPSTREAM="${value}" is not an http(s) URL.`,
             "Set it to the functions process's base URL, e.g. http://functions:8080."
         );
     }

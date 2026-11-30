@@ -17,7 +17,7 @@ overrides and custom views. This one is the server.
 The rule the ladder encodes: **each rung costs you something the one below it
 kept.** A declaration is portable, upgradeable and understood by the schema
 planner, the generated SDK and the admin panel. By the time you reach
-`rebase eject` you own the boot sequence, and platform runtime upgrades no
+`corabase eject` you own the boot sequence, and platform runtime upgrades no
 longer reach your project. So climb only as far as you have to.
 
 ## The ladder
@@ -29,7 +29,7 @@ longer reach your project. So climb only as far as you have to.
 | 3 | **Custom function** — a Hono app in `functions/` | Its own URL, with auth resolved, the driver scoped to the caller and `rebase` in hand | The built-in `/api/data` routes. It sits *beside* them, not in front | One more surface to authorize; no SDK method is generated for it |
 | 4 | **Your own routes and middleware** on the Hono app | Anything HTTP, including paths that run *before* Corabase's routers | The driver and the caller's identity, unless you guard the route yourself | Outside every Corabase router: no auth middleware has run |
 | 5 | **Your own server** — build the backend with `createRebaseBackend` and mount the route groups you want, or embed the driver alone in Express, Fastify or plain `http` | Each route group, at the path you choose, and which process starts the timers; at the bottom, the data adapter and realtime alone | With the driver alone: everything else, from auth routes and storage to cron and the admin API | You call each step `initializeRebaseBackend` made for you |
-| 6 | **`rebase eject`** | The entrypoint and the `Dockerfile`, in your repository | — | **Platform runtime upgrades stop reaching this project.** CORS, auth wiring, storage and shutdown become yours |
+| 6 | **`corabase eject`** | The entrypoint and the `Dockerfile`, in your repository | — | **Platform runtime upgrades stop reaching this project.** CORS, auth wiring, storage and shutdown become yours |
 
 :::tip[Two rungs are commonly skipped for no reason]
 `beforeQuery` (rung 2) narrows a read *before it is compiled*, which is the
@@ -43,7 +43,7 @@ new enough that older answers on the internet do not mention them.
 Most of what a backend needs is a declaration on the table, because a
 declaration is the only rung the rest of the system can read. The schema planner
 turns it into DDL, the code generator turns it into SDK methods, the admin panel
-renders it, and `rebase doctor` compares it to the live database.
+renders it, and `corabase doctor` compares it to the live database.
 
 | I want to… | Declare | Reference |
 |---|---|---|
@@ -92,7 +92,7 @@ parsed query and returns conditions to **AND** into it.
 
 ```ts
 // backend/schema/documents.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const documents = defineTable("documents", {
     columns: {
@@ -161,7 +161,7 @@ jobs and `dataAsAdmin`.
 
 ```typescript
 // backend/functions/promote.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/", async (c) => {
@@ -192,10 +192,10 @@ is not one of these routes: it carries its own auth middleware.
 :::caution[No auth middleware has run there]
 A route registered this way is **outside** every Corabase router, so
 `getDriver(c)` is unset and nothing has verified a token. Guard it with
-`requireAuth` imported from **`@rebasepro/server`** — the package root — which
+`requireAuth` imported from **`@corabase/server`** — the package root — which
 verifies the token itself, then `requireAdmin` or `requireScope` from the same
 import to decide what the caller may do. The guards exported from
-`@rebasepro/server/functions` read an identity a Corabase router has already
+`@corabase/server/functions` read an identity a Corabase router has already
 resolved, and answer 500 rather than pretend one exists.
 :::
 
@@ -233,7 +233,7 @@ group, so `getDriver(c)` works in a group mounted anywhere. What it does not car
 process-wide middleware `mount()` adds: the body limit, compression, CSRF and
 the error envelope are yours to add when you mount groups one by one.
 
-One step further down, `@rebasepro/server-postgres` is framework-agnostic: it
+One step further down, `@corabase/server-postgres` is framework-agnostic: it
 depends on Drizzle and Node's `http.Server` and nothing else, so you can embed
 the data driver and realtime in Express, Fastify or plain Node and leave the
 Corabase server out entirely.
@@ -250,7 +250,7 @@ Reach for it when you have an existing server that must stay the entrypoint, or
 when only part of the backend belongs in this process. If what you actually
 want is one custom route, that is rung 3 or 4, at a fraction of the surface.
 
-## 6. `rebase eject`
+## 6. `corabase eject`
 
 **Scope:** the repository.
 
@@ -259,11 +259,11 @@ backend over, so the repository builds its own image instead of running the
 published runtime.
 
 ```bash
-rebase eject --dry-run   # lists what would change, changes nothing
-rebase eject
+corabase eject --dry-run   # lists what would change, changes nothing
+corabase eject
 ```
 
-→ [`rebase eject`](/docs/cli#rebase-eject)
+→ [`corabase eject`](/docs/cli#corabase-eject)
 
 **What it costs:** **platform runtime upgrades no longer reach the project.**
 CORS, auth wiring, storage and shutdown become yours to configure and yours to
@@ -281,7 +281,7 @@ builder cannot express. Narrow `driver.admin` with `isSQLAdmin` and use
 `executeSql`, from a custom function or a hook:
 
 ```typescript
-import { isSQLAdmin, type DataDriver } from "@rebasepro/types";
+import { isSQLAdmin, type DataDriver } from "@corabase/types";
 
 async function topSellers(driver: DataDriver, since: string) {
     const admin = driver.admin;
@@ -306,7 +306,7 @@ a result whose rows take more bytes than that is refused with an error whose
 every caller.
 
 **Something the framework should do and does not.** If you find yourself
-patching `@rebasepro/server-postgres`, or ejecting for one behaviour, that is
+patching `@corabase/server-postgres`, or ejecting for one behaviour, that is
 worth an issue rather than a fork —
 [github.com/rebasepro/rebase/issues](https://github.com/rebasepro/rebase/issues).
 `beforeQuery` and `search.mode: "hybrid"` both exist because a patched driver

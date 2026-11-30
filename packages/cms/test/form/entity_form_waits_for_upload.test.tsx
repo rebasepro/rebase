@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import type { StorageSource } from "@rebasepro/types";
-import type { AdminCollection, EntityCustomViewParams, FormContext, Entity } from "@rebasepro/cms-types";
+import type { StorageSource } from "@corabase/types";
+import type { AdminCollection, EntityCustomViewParams, FormContext, Entity } from "@corabase/cms-types";
 
 class ResizeObserverStub {
     observe() {}
@@ -14,7 +14,7 @@ class ResizeObserverStub {
 }
 Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
@@ -26,7 +26,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

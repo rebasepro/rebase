@@ -21,7 +21,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
 const rows = Array.from({ length: 3 }, (_, i) => ({ id: String(i), path: "products", values: { name: `Product ${i}` } }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const tableController = {
         data: rows,
         dataLoading: false,
@@ -58,7 +58,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useAdminContext", () => ({ useAdminContext: () => ({}) }));

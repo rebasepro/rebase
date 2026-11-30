@@ -1,5 +1,5 @@
 ---
-sourceHash: 137350d3f13ed7f5
+sourceHash: 69138d0bd579d4ac
 title: Trabajo en segundo plano
 sidebar_label: Trabajo en segundo plano
 description: "Ejecuta trabajo después de que una función personalizada haya respondido: waitUntil, qué hace el host con él al apagarse y qué se pierde sin él."
@@ -8,7 +8,7 @@ description: "Ejecuta trabajo después de que una función personalizada haya re
 Las tareas que deban continuar tras emitir la respuesta van en `waitUntil`:
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -34,7 +34,7 @@ Cualquier rechazo de promesa se registra en los logs en lugar de dejarse en mano
 El código que se ejecuta fuera de cualquier petición no dispone de un `c` para pasar: un inicializador a nivel de módulo, un helper compartido entre rutas y crons, o una tarea que una ejecución cron inicia y no espera. Pasa a `waitUntil` la tarea directamente:
 
 ```typescript no-verify
-import { waitUntil } from "@rebasepro/server/functions";
+import { waitUntil } from "@corabase/server/functions";
 
 let ready: Promise<void> | undefined;
 

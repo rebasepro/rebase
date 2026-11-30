@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent } from "@testing-library/react";
-import type { CollectionConfig, Relation } from "@rebasepro/cms-types";
-import type { VirtualTableWhereFilterOp } from "@rebasepro/ui";
+import type { CollectionConfig, Relation } from "@corabase/cms-types";
+import type { VirtualTableWhereFilterOp } from "@corabase/ui";
 
 /**
  * "Posts with no tags" — the control, not the SQL.

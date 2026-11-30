@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { AuthControllerContext } from "../../src/contexts/AuthControllerContext";
 import { UserSettingsView } from "../../src/components/UserSettingsView";
 import "@testing-library/jest-dom";
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
 
 /**

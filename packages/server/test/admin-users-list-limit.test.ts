@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect, beforeAll, jest } from "@jest/globals";
-import { MAX_LIST_LIMIT } from "@rebasepro/types";
+import { MAX_LIST_LIMIT } from "@corabase/types";
 import { createAdminUsersRoute } from "../src/auth/admin-users-route";
 import type { AuthRepository, UserData } from "../src/auth/interfaces";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";

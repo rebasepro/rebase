@@ -1,5 +1,5 @@
 /**
- * `rebase db push --prune-policies`: drop the policies on the project's own
+ * `corabase db push --prune-policies`: drop the policies on the project's own
  * tables that no table declares.
  *
  * The push replaces the policies a table declares and drops the ones an
@@ -17,7 +17,7 @@
  * rows — a RESTRICTIVE one dropped widens access — so the push lists each and
  * gates them as it gates a dropped column.
  */
-import type { CompiledTable } from "@rebasepro/types";
+import type { CompiledTable } from "@corabase/types";
 
 import type { PolicyRef } from "../security/policy-drift";
 import { planTablePolicies } from "./generate-postgres-ddl-logic";

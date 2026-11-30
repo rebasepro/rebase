@@ -1,5 +1,5 @@
 ---
-sourceHash: ae507e4cb0c18fd7
+sourceHash: 93baf75c5b79d44b
 title: Corabase auf Hostman bereitstellen
 description: Ein rebase init-Projekt auf Hostman bereitstellen – App Platform mit Managed PostgreSQL und S3-Speicher oder ein Cloud-Server mit der projekteigenen Compose-Datei.
 sidebar_label: Hostman
@@ -10,7 +10,7 @@ sidebar_label: Hostman
 - **App Platform mit Managed PostgreSQL.** Hostman baut und betreibt Ihre App aus einem GitHub-Repository und verwaltet die Datenbank. Die Container starten bei jedem Deployment frisch, daher **benötigen Datei-Uploads vom ersten Tag an einen S3-kompatiblen Bucket**.
 - **Ein einzelner Cloud-Server.** Postgres und die Runtime auf einem VPS unter der `docker-compose.yml`, die Ihr Projekt bereits besitzt. **Uploads können auf der Festplatte des Servers verbleiben.**
 
-Nichts auf dieser Seite bezüglich Ihres Projekts ist spezifisch für Hostman. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft auf einem Laptop, in Corabase Cloud und hier.
+Nichts auf dieser Seite bezüglich Ihres Projekts ist spezifisch für Hostman. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `corabase build` erzeugt – und dasselbe Bundle läuft auf einem Laptop, in Corabase Cloud und hier.
 
 ## App Platform
 
@@ -92,12 +92,12 @@ Fügen Sie unter **Advanced settings** die Umgebungsvariablen hinzu:
 NODE_ENV=production
 DATABASE_URL=postgresql://gen_user:<password>@<private-ip>:5432/default_db
 JWT_SECRET=<openssl rand -hex 32>
-REBASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
+CORABASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
 CORS_ORIGINS=https://<your-app-domain>
 FRONTEND_URL=https://<your-app-domain>
 DISABLE_SELF_REGISTRATION=true
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=<at least 12 characters>
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=<at least 12 characters>
 STORAGE_TYPE=s3
 S3_BUCKET=<bucket>
 S3_REGION=<region>
@@ -107,13 +107,13 @@ S3_SECRET_ACCESS_KEY=<secret key>
 S3_FORCE_PATH_STYLE=true
 ```
 
-`REBASE_ADMIN_EMAIL` und `REBASE_ADMIN_PASSWORD` bestimmen den ersten Administrator. In der Produktionsumgebung wird das erste registrierte Konto nicht hochgestuft; es gibt also keinen anderen Weg, eines zu erstellen. Die Runtime erstellt das Konto einmalig, solange die Benutzer-Tabelle leer ist. Siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin).
+`CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD` bestimmen den ersten Administrator. In der Produktionsumgebung wird das erste registrierte Konto nicht hochgestuft; es gibt also keinen anderen Weg, eines zu erstellen. Die Runtime erstellt das Konto einmalig, solange die Benutzer-Tabelle leer ist. Siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin).
 
 Die Adresse der App ist erst bekannt, wenn sie erstellt wurde. Erstellen Sie die App, lesen Sie die technische Domain im Reiter **Dashboard** ab und tragen Sie diese in `CORS_ORIGINS` und `FRONTEND_URL` ein. Das Speichern der Einstellungen löst ein erneutes Deployment der App aus.
 
 ### 5. Öffnen
 
-Öffnen Sie die Domain der App. Ein einzelner Container stellt das Admin-Panel unter `/` und die API unter `/api` bereit. Melden Sie sich mit `REBASE_ADMIN_EMAIL` und `REBASE_ADMIN_PASSWORD` an und ändern Sie anschließend das Passwort.
+Öffnen Sie die Domain der App. Ein einzelner Container stellt das Admin-Panel unter `/` und die API unter `/api` bereit. Melden Sie sich mit `CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD` an und ändern Sie anschließend das Passwort.
 
 Jeder Push auf den Branch führt zu einem Re-Deployment. Um eine eigene Domain hinzuzufügen, nutzen Sie **Settings → Domains**. Hostman stellt das Zertifikat aus. Fügen Sie die neue Origin zu `CORS_ORIGINS` und `FRONTEND_URL` hinzu.
 
@@ -127,14 +127,14 @@ Auf einem Server verbleiben Uploads auf dessen Festplatte: Die Compose-Datei spe
 
 ## Das Schema
 
-**Die Runtime erstellt beim Start fehlende Tabellen, einschließlich derjenigen, die in `backend/schema` deklariert sind.** `REBASE_MIGRATE_ON_BOOT` ist standardmäßig auf `ensure` gesetzt, was additiv auf das gesamte Schema wirkt. Es erstellt fehlende Tabellen, Spalten sowie Enum-Typen und wendet deren Row-Level Security an, sodass eine neue Tabelle beim nächsten Deployment direkt live ist.
+**Die Runtime erstellt beim Start fehlende Tabellen, einschließlich derjenigen, die in `backend/schema` deklariert sind.** `CORABASE_MIGRATE_ON_BOOT` ist standardmäßig auf `ensure` gesetzt, was additiv auf das gesamte Schema wirkt. Es erstellt fehlende Tabellen, Spalten sowie Enum-Typen und wendet deren Row-Level Security an, sodass eine neue Tabelle beim nächsten Deployment direkt live ist.
 
 `ensure` ändert niemals etwas, das bereits existiert. Es ändert weder einen Spaltentyp, noch löscht es etwas oder bearbeitet die Labels eines bestehenden Enums, da ein Deployment ein Schema nicht als Nebeneffekt umgestalten darf.
 
-Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld – erfordert `rebase db push`, ausgeführt aus einem Checkout:
+Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Typ, ein entferntes Feld – erfordert `corabase db push`, ausgeführt aus einem Checkout:
 
 ```bash
-pnpm exec rebase db push --dry-run --database-url '<connection string>'
+pnpm exec corabase db push --dry-run --database-url '<connection string>'
 ```
 
 Prüfen Sie das SQL, das der Testlauf (Dry-Run) ausgibt, und führen Sie den Befehl anschließend ohne `--dry-run` erneut aus. Zwei Dinge müssen bei Managed PostgreSQL zuvor eingerichtet werden:
@@ -142,7 +142,7 @@ Prüfen Sie das SQL, das der Testlauf (Dry-Run) ausgibt, und führen Sie den Bef
 - **Erreichbarkeit.** Eine Datenbank in einem privaten Netzwerk ist von Ihrem Laptop aus nicht erreichbar. Aktivieren Sie für diese Dauer den öffentlichen Zugriff oder führen Sie den Befehl von einem Server im selben Netzwerk aus.
 - **Die Scratch-Datenbank.** `db push` plant jede Änderung in einer Wegwerf-Kopie des Schemas in einer Datenbank, die nach Ihrer benannt ist und auf `_dev_diff` endet. Weisen Sie `gen_user` das **CREATEDB**-Privileg zu oder erstellen Sie `default_db_dev_diff` einmalig über das Panel. Beides ist auf der kleinsten Konfiguration nicht möglich.
 
-Für versionierte Migrationen committen Sie Migrationsdateien mit `rebase db generate` und führen stattdessen `rebase db migrate` als Release-Schritt aus.
+Für versionierte Migrationen committen Sie Migrationsdateien mit `corabase db generate` und führen stattdessen `corabase db migrate` als Release-Schritt aus.
 
 ## Nächste Schritte
 

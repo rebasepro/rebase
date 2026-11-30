@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tag } from "../../../backend/schema/tag";
 
 export const tagCms = customizeTable<typeof tag>("tag", {

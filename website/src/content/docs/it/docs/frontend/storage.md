@@ -1,5 +1,5 @@
 ---
-sourceHash: 7388f52715d2a5f1
+sourceHash: e00ce5d63a28ead5
 title: Storage e caricamento file
 sidebar_label: Storage e caricamento file
 description: Aggiungi campi per il caricamento file alle tue collezioni, gestisci i file a livello programmatico e instrada i caricamenti verso diversi backend di storage.
@@ -40,7 +40,7 @@ image: {
 Per i backend di storage **diretti** (ad es. Firebase Storage, dove il browser carica direttamente sul cloud), registrali tramite la prop `storageSources` su `<Rebase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@rebasepro/app";
+import type { RebaseStorageSource } from "@corabase/app";
 
 <Rebase
     client={rebaseClient}
@@ -67,7 +67,7 @@ Il sistema risolve automaticamente la sorgente corretta per ciascuna proprietà:
 Per operazioni programmatiche sui file al di fuori dei moduli delle collezioni:
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 // Returns the default storage source
 const storageSource = useStorageSource();

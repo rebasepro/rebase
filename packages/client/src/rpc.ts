@@ -1,5 +1,5 @@
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@rebasepro/types";
+import { RebaseClientError } from "@corabase/types";
 
 /**
  * Call a SQL function the backend declares with `defineRpc`:

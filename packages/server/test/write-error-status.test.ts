@@ -4,7 +4,7 @@ import { ApiError, errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 import type { DataDriver } from "../../types/src/controllers/data_driver";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections } from "./helpers/tables";
 
 /**

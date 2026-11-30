@@ -2,7 +2,7 @@
 // `target: () =>` thunk below, so module init order never matters.
 // fallow-ignore-next-line circular-dependency
 
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { LOCALES } from "../lib/locales";
 import { products } from "./products";
 

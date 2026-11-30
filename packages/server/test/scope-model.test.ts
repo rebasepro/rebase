@@ -1,11 +1,11 @@
 /**
- * The scope vocabulary, as `@rebasepro/types` defines it and the server
+ * The scope vocabulary, as `@corabase/types` defines it and the server
  * builds on it: parsing, matching, the "never more than the minter" set
  * arithmetic, what a person holds, the reading of keys stored before scopes,
  * and the access-model declarations boot refuses.
  */
 import { describe, it, expect } from "@jest/globals";
-import type { AuthTableOptions, RoleDefinition } from "@rebasepro/types";
+import type { AuthTableOptions, RoleDefinition } from "@corabase/types";
 import {
     ADMIN_SCOPES,
     DATA_PLANE_SCOPES,
@@ -21,7 +21,7 @@ import {
     summarizeScopes,
     validateScopes,
     type AccessModel
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { scopesFromStoredPermissions, parseStoredPermissions } from "../src/auth/api-keys/legacy-permissions";
 import { accessModelFromAuthTable, AccessModelError } from "../src/auth/access";
 import { httpMethodToOperation } from "../src/auth/api-keys/http-operation";

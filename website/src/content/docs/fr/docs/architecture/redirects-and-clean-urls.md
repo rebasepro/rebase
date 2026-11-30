@@ -1,8 +1,8 @@
 ---
-sourceHash: a76d47a7319790df
+sourceHash: bd3b9864394684b1
 title: Redirections et URLs propres
 sidebar_label: Redirections & URLs propres
-description: "Une application statique dans rebase.json peut répondre aux requêtes par des redirections (correspondance :param façon Vercel, conditions d'hôte, d'hôte exclu et de requête) et servir x.html à l'adresse /x avec cleanUrls."
+description: "Une application statique dans corabase.json peut répondre aux requêtes par des redirections (correspondance :param façon Vercel, conditions d'hôte, d'hôte exclu et de requête) et servir x.html à l'adresse /x avec cleanUrls."
 ---
 
 Une application statique peut répondre à certaines requêtes par une redirection au lieu d'un fichier, et servir ses pages HTML sans le `.html` :
@@ -49,7 +49,7 @@ redirections sont vérifiées dans l'ordre où elles sont écrites, avant tout f
 build, et la première qui correspond répond. Un chemin que l'une des
 [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) de l'application envoie à une fonction appartient à la
 fonction, et les chemins du backend (`/api`, `/health` et le reste) ne sont jamais
-redirigés. `rebase.json` est refusé lorsqu'une redirection ne pourrait jamais correspondre (un
+redirigés. `corabase.json` est refusé lorsqu'une redirection ne pourrait jamais correspondre (un
 `from` en dehors de l'application, ou sous le chemin d'une autre application), lorsque deux redirections correspondent
 aux mêmes requêtes, et lorsqu'une redirection envoie une requête vers un chemin auquel son propre
 `from` correspond à nouveau, ce qui provoquerait une boucle infinie.
@@ -87,7 +87,7 @@ le chemin et la requête :
 un fichier indicatif (placeholder), comme un `index.html`, puisque git ne conserve aucun
 répertoire vide. Aucune requête ne l'atteint. Sur Corabase Cloud, le déploiement enregistre
 `example.com` comme n'importe quel nom d'hôte d'application, et affiche l'enregistrement A dont
-l'apex du domaine a besoin. Contrairement à [`rebase cloud domains redirect`](/docs/cli/cloud/), qui
+l'apex du domaine a besoin. Contrairement à [`corabase cloud domains redirect`](/docs/cli/cloud/), qui
 envoie un domaine vers le domaine principal du projet, une redirection peut l'envoyer
 n'importe où, et un domaine sur lequel une application est servie n'est jamais redirigé vers le domaine principal.
 
@@ -117,7 +117,7 @@ avec `spa: false` répond par une 404.
 }
 ```
 
-devient, sur l'application statique dans `rebase.json` :
+devient, sur l'application statique dans `corabase.json` :
 
 ```json
 {
@@ -131,7 +131,7 @@ devient, sur l'application statique dans `rebase.json` :
 }
 ```
 
-| `vercel.json` | `rebase.json` |
+| `vercel.json` | `corabase.json` |
 | --- | --- |
 | `source` | `from` |
 | `destination` | `to` |
@@ -152,15 +152,15 @@ fonction, qui peut répondre avec la redirection de son choix.
 ## Où ils s'appliquent
 
 Tous deux sont servis par le runtime, à partir du bundle compilé, quel que soit l'endroit où il s'exécute :
-`rebase start`, un serveur auto-hébergé, et sur Corabase Cloud chaque application statique que
-`rebase cloud deploy` intègre dans le bundle du backend. Sous `rebase dev`, une
+`corabase start`, un serveur auto-hébergé, et sur Corabase Cloud chaque application statique que
+`corabase cloud deploy` intègre dans le bundle du backend. Sous `corabase dev`, une
 application sans étape de build est servie par le backend de dev avec les deux. Une application avec un
 build s'exécute sur le serveur de dev de Vite, qui n'applique ni l'un ni l'autre ; testez-les par rapport à un
-build avec `rebase start`. Une application statique déployée seule sur Corabase Cloud
-(`rebase cloud deploy <app>`) est servie par l'hébergement statique, qui ne les applique
+build avec `corabase start`. Une application statique déployée seule sur Corabase Cloud
+(`corabase cloud deploy <app>`) est servie par l'hébergement statique, qui ne les applique
 pas encore, ce déploiement est donc refusé ; déployez le backend, qui intègre
 l'application.
 
 ## Voir aussi
 
-- [Applications et dépôts](/docs/architecture/apps-and-repositories/) : les entrées d'application de `rebase.json` auxquelles appartiennent ces champs, et les deux formes de `path`.
+- [Applications et dépôts](/docs/architecture/apps-and-repositories/) : les entrées d'application de `corabase.json` auxquelles appartiennent ces champs, et les deux formes de `path`.

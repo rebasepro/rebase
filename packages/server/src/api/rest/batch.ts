@@ -1,4 +1,4 @@
-import { BATCH_REF_KEY } from "@rebasepro/types";
+import { BATCH_REF_KEY } from "@corabase/types";
 import { ApiError } from "../errors";
 
 /**
@@ -20,7 +20,7 @@ import { ApiError } from "../errors";
  */
 
 /**
- * The marker key, re-exported from `@rebasepro/types` where it is declared
+ * The marker key, re-exported from `@corabase/types` where it is declared
  * beside the field operators — the two share the `$`-prefixed namespace, and
  * the predicate that recognises a field operation has to know this one is not.
  */

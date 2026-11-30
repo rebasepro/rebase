@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Button, cls, Container, IconButton, Paper, Separator, Trash2Icon, Typography } from "@rebasepro/ui";
+import { Button, cls, Container, IconButton, Paper, Separator, Trash2Icon, Typography } from "@corabase/ui";
 
 export const UIStyleGuide = () => {
     const typographyVariants = [
@@ -25,7 +25,7 @@ export const UIStyleGuide = () => {
         <Container className="py-10 max-w-5xl">
             <Typography variant="h2" gutterBottom>Corabase UI Style Guide</Typography>
             <Typography variant="body1" color="secondary" className="mb-8">
-                A showcase of all typography and button variants available in the @rebasepro/ui library.
+                A showcase of all typography and button variants available in the @corabase/ui library.
             </Typography>
 
             <section className="mb-12">

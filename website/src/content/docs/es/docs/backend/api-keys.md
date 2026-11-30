@@ -1,5 +1,5 @@
 ---
-sourceHash: 7487355277162edb
+sourceHash: 2770d83ffa857f4d
 title: Claves de API
 sidebar_label: Claves de API
 description: "Claves de larga duración para scripts, CI, agentes e integraciones: claves de servicio y claves personales, los scopes que poseen, cómo se combinan con la seguridad a nivel de fila y las rutas que las gestionan."
@@ -16,7 +16,7 @@ Existen dos tipos:
 
 ### Uso de una clave
 
-Envíela como un token bearer, al igual que un token de acceso. `$API_URL` es la dirección de su backend: lo que haya impreso `rebase dev` o la URL de su despliegue.
+Envíela como un token bearer, al igual que un token de acceso. `$API_URL` es la dirección de su backend: lo que haya impreso `corabase dev` o la URL de su despliegue.
 
 ```bash
 curl "$API_URL/api/data/orders" \
@@ -33,11 +33,11 @@ Una clave de servicio necesita un nombre y al menos un scope.
 
 ```bash
 # CLI: talks to the backend with the service key from .env
-rebase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
+corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders
 
 # REST: needs keys:write
 curl -X POST "$API_URL/api/admin/api-keys" \
-  -H "Authorization: Bearer $REBASE_SERVICE_KEY" \
+  -H "Authorization: Bearer $CORABASE_SERVICE_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Order sync",
@@ -113,7 +113,7 @@ Un creador solo puede asignar a una clave los roles que él mismo posea, a menos
 `--full-access` otorga a la clave todos los scopes que posee su creador, excepto `keys:read` y `keys:write`, los cuales ninguna clave puede poseer. A través del CLI, que utiliza la clave de servicio, esto representa todos los scopes del plano de datos y del plano de administración. Agregue `--roles admin` y la seguridad a nivel de fila ya no limitará qué filas puede leer, modificar o eliminar:
 
 ```bash
-rebase api-keys create -n "CI" --full-access --roles admin --expires-in 90
+corabase api-keys create -n "CI" --full-access --roles admin --expires-in 90
 ```
 
 Esa es la configuración adecuada para CI, migraciones y herramientas internas de confianza. No es la configuración adecuada para un agente.
@@ -140,7 +140,7 @@ Están desactivadas por defecto, ya que cada una es una credencial de larga dura
 
 ```typescript
 // backend/schema/users.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -213,7 +213,7 @@ Una clave también autentica el WebSocket: envíela en el mensaje `AUTHENTICATE`
 Un agente requiere la clave con los permisos más *restringidos* posibles para desempeñar su labor. Comience con scopes limitados y asígnele una fecha de expiración:
 
 ```bash
-rebase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
+corabase api-keys create -n "My Agent" --scopes data:read:articles --expires-in 30
 ```
 
 Omita `data:delete` si el agente puede editar pero no debe eliminar. `delete` está separado de `write` precisamente por este motivo.
@@ -249,7 +249,7 @@ Una petición para la cual la propia clave carece de un scope responde con `403 
 
 Cada ruta devuelve las claves enmascaradas: `key_prefix`, nunca el hash. Cada clave informa su tipo (`kind`: `service` o `personal`), sus `scopes`, sus `roles` y, en el caso de una clave personal, su `owner_uid`.
 
-El CLI cubre las claves de servicio: `rebase api-keys list`, `get`, `create`, `revoke`, y `scopes`, que enumera todos los scopes que el backend reconoce. Consulte la [referencia del CLI](/docs/cli/#rebase-api-keys). Se autentica con `REBASE_SERVICE_KEY` desde `.env`, y solo lo envía al servidor que `rebase dev` está ejecutando para este proyecto, por lo que con ese servidor detenido no envía nada. Para un servidor ejecutado de otra manera, como `rebase start` o un contenedor, defina `REBASE_BASE_URL` con su dirección ([el propio entorno del CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
+El CLI cubre las claves de servicio: `corabase api-keys list`, `get`, `create`, `revoke`, y `scopes`, que enumera todos los scopes que el backend reconoce. Consulte la [referencia del CLI](/docs/cli/#corabase-api-keys). Se autentica con `CORABASE_SERVICE_KEY` desde `.env`, y solo lo envía al servidor que `corabase dev` está ejecutando para este proyecto, por lo que con ese servidor detenido no envía nada. Para un servidor ejecutado de otra manera, como `corabase start` o un contenedor, defina `CORABASE_BASE_URL` con su dirección ([el propio entorno del CLI](/docs/getting-started/configuration/#the-clis-own-environment)).
 
 ## Claves creadas antes de los scopes
 

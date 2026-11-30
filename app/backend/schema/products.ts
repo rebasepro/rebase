@@ -1,4 +1,4 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { LOCALES } from "../lib/locales";
 import { orders } from "./orders";
 import { productLocales } from "./product_locales";

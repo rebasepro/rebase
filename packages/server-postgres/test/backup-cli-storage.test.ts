@@ -1,8 +1,8 @@
 /**
- * `rebase db backup`/`restore`/`backups list` read a bucket the way the
+ * `corabase db backup`/`restore`/`backups list` read a bucket the way the
  * Backups panel does.
  *
- * The CLI had its own copy of `backupStorageFromEnv` (from `@rebasepro/server`),
+ * The CLI had its own copy of `backupStorageFromEnv` (from `@corabase/server`),
  * and the two had already drifted once: `S3_FORCE_PATH_STYLE` was read as
  * `=== "true"` here, so a MinIO backup addressed the bucket as a host. The CLI
  * now delegates; this holds it there.
@@ -14,7 +14,7 @@ import { resolveStorageForDestination } from "../src/backup/backup-cli";
 import { BackupToolError } from "../src/backup/backup-service";
 
 describe("the backup CLI's storage controller", () => {
-    it("is never built in this package — only by @rebasepro/server's backupStorageFromEnv", () => {
+    it("is never built in this package — only by @corabase/server's backupStorageFromEnv", () => {
         const source = fs.readFileSync(path.join(__dirname, "..", "src", "backup", "backup-cli.ts"), "utf-8");
         expect(source).not.toMatch(/new\s+(?:S3|GCS)StorageController\b/);
         expect(source).toContain("backupStorageFromEnv");

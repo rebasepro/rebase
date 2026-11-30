@@ -1,13 +1,13 @@
-# @rebasepro/plugin-insights
+# @corabase/plugin-insights
 
 Figures for KPI tiles and charts in the Corabase admin panel. `useInsightData`
 loads each one once per signed-in user and shares it; the tiles and charts
-that draw them are in `@rebasepro/ui`.
+that draw them are in `@corabase/ui`.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/plugin-insights
+pnpm add @corabase/plugin-insights
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -19,7 +19,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 ## What This Package Does
 
 It loads figures — revenue, orders, open tickets — and the series behind
-them, for the metric blocks in `@rebasepro/ui` (`KpiTile`, `KpiGrid`,
+them, for the metric blocks in `@corabase/ui` (`KpiTile`, `KpiGrid`,
 `ChartCard`, `TimeSeriesChart`, `BarChart`) to draw. It does not decide what
 to show or where: you write a component that loads some numbers with
 `useInsightData` and draws them with those blocks, and put it in a place of
@@ -43,17 +43,17 @@ open the collection filtered to what they count.
 The blocks the figures go into — `KpiTile`, `KpiReadout`, `KpiGrid`,
 `ChartCard`, `TimeSeriesChart`, `BarChart`, `SERIES_COLORS` and the number
 helpers — are documented with the kit, under "Metrics and charts" in
-`@rebasepro/ui`. They take `Intl.NumberFormatOptions` for their numbers and
+`@corabase/ui`. They take `Intl.NumberFormatOptions` for their numbers and
 write them in the admin's language.
 
 ## Example
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import type { AnySlotContribution } from "@rebasepro/cms-types";
-import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import type { AnySlotContribution } from "@corabase/cms-types";
+import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type Figures = { revenue: number; previousRevenue: number };
@@ -101,7 +101,7 @@ const slots: AnySlotContribution[] = [{ slot: "home.children.start", Component: 
 The places a component can go: `home.children.start` (top of the home page),
 `collection.widgets` (above a collection's list, in list view; it receives the
 collection and its path), `home.card.widget` (on a collection's home card), a
-page in `<RebaseCMS views>`, and the others in `@rebasepro/cms`'s recipes README.
+page in `<RebaseCMS views>`, and the others in `@corabase/cms`'s recipes README.
 
 ## Moving off `useInsightsPlugin`
 
@@ -122,6 +122,6 @@ and `InsightsRow`, and the `Insight*` types. To move a config over:
 
 ## Related Packages
 
-- `@rebasepro/app` — Core framework: `<Rebase slots>`, `useRebaseClient`, i18n
-- `@rebasepro/cms` — The admin's places and the customization recipes
-- `@rebasepro/ui` — The kit: `KpiTile`, `TimeSeriesChart`, `BarChart` and the rest of the metric blocks
+- `@corabase/app` — Core framework: `<Rebase slots>`, `useRebaseClient`, i18n
+- `@corabase/cms` — The admin's places and the customization recipes
+- `@corabase/ui` — The kit: `KpiTile`, `TimeSeriesChart`, `BarChart` and the rest of the metric blocks

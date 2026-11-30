@@ -10,7 +10,7 @@ const BROKEN = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?options=-c%20se
 const FIXED = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase?options=-c%20search_path%3Dpublic&sslmode=disable";
 
 describe("findUnparseableParams", () => {
-    it("flags the options parameter rebase init used to generate", () => {
+    it("flags the options parameter corabase init used to generate", () => {
         expect(findUnparseableParams(BROKEN)).toEqual([
             { name: "options", raw: "options=-c%20search_path=public" }
         ]);

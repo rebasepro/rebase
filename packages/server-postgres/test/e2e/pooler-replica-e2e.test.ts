@@ -38,8 +38,8 @@ import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import pg from "pg";
 import { Hono } from "hono";
-import { isSQLAdmin, type DataDriver, type DatabaseAdmin, type SecurityRule, type SQLAdmin, type User } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { isSQLAdmin, type DataDriver, type DatabaseAdmin, type SecurityRule, type SQLAdmin, type User } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
 import { createPostgresDatabaseConnection } from "../../src/connection.js";
@@ -49,7 +49,7 @@ import { tablesFrom } from "../helpers/tables.js";
 import { tablesFromCollections } from "../helpers/tables.js";
 
 const COMPOSE_FILE = fileURLToPath(new URL("./fixtures/pooler-replica/docker-compose.yml", import.meta.url));
-const PROJECT = `${process.env.REBASE_E2E_CONTAINER_PREFIX || "rebase-db-e2e-"}pooler-${crypto.randomUUID().slice(0, 8)}`;
+const PROJECT = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-db-e2e-"}pooler-${crypto.randomUUID().slice(0, 8)}`;
 const STICKY_MS = 3_000;
 
 const compose = (...args: string[]) => execa("docker", ["compose", "-f", COMPOSE_FILE, "-p", PROJECT, ...args]);

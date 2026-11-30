@@ -20,7 +20,7 @@ import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import type { DataDriver, FetchCollectionProps } from "../../types/src/controllers/data_driver";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections } from "./helpers/tables";
 
 const collections: LegacyCollectionConfig[] = [

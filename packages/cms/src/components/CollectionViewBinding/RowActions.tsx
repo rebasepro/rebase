@@ -1,6 +1,6 @@
 import React, { useCallback, useContext } from "react";
-import type { AdditionalFieldDelegate, AdditionalFieldDelegateProps, AdminCollection, Entity } from "@rebasepro/cms-types";
-import { ROW_ACTIONS_COLUMN, rowOfEntity } from "@rebasepro/app";
+import type { AdditionalFieldDelegate, AdditionalFieldDelegateProps, AdminCollection, Entity } from "@corabase/cms-types";
+import { ROW_ACTIONS_COLUMN, rowOfEntity } from "@corabase/app";
 
 /**
  * What `CollectionPanel`'s `rowActions` draws on a row: its own JSX, handed

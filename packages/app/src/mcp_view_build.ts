@@ -1,13 +1,13 @@
 /**
  * The pieces of `rebaseMcpViewPlugin`'s second build: the view's document, its
  * utilities, its entry and the plugins it builds with. Exported for the
- * plugin and for `@rebasepro/mcp-apps`' generic view, which builds the same
- * way; not part of `@rebasepro/app/vitePlugin`, which re-exports none of it.
+ * plugin and for `@corabase/mcp-apps`' generic view, which builds the same
+ * way; not part of `@corabase/app/vitePlugin`, which re-exports none of it.
  */
 import type { Plugin } from "vite";
 
 /** Set while the MCP view's own build runs, so the plugins of the app's build can tell it apart. */
-export const MCP_VIEW_BUILD = "REBASE_MCP_VIEW_BUILD";
+export const MCP_VIEW_BUILD = "CORABASE_MCP_VIEW_BUILD";
 
 /** The view's document: a root for the app, and storage that works in a frame with no origin of its own. */
 export function mcpViewDocument(entry = "./boot.tsx"): string {
@@ -57,7 +57,7 @@ export function mcpViewBoot(app: string, styles: string | undefined): string {
         "import { createRoot } from \"react-dom/client\";",
         ...(styles ? [`import ${JSON.stringify(styles)};`] : []),
         "import \"./view.css\";",
-        "import { startMcpView } from \"@rebasepro/cms/mcp-view\";",
+        "import { startMcpView } from \"@corabase/cms/mcp-view\";",
         "startMcpView({",
         `    mountApp: async () => {`,
         `        const { App } = await import(${JSON.stringify(app)});`,
@@ -165,7 +165,7 @@ export function mcpViewWithoutLazyExtras(): Plugin {
  * `codeSplitting: false` — "cannot be used when codeSplitting is set to false".
  * The second build reads the app's own config file, and every scaffold's sets
  * `manualChunks: rebaseManualChunks`, so without this the app built and then
- * its view failed the whole `rebase build`. A merge cannot remove a key, so
+ * its view failed the whole `corabase build`. A merge cannot remove a key, so
  * the `config` hook deletes it from the merged config instead.
  */
 export function mcpViewOneChunk(): Plugin {

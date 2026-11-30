@@ -1,8 +1,8 @@
 /**
- * The moved-symbol pass of `rebase migrate sdk-calls` on a fixture project
+ * The moved-symbol pass of `corabase migrate sdk-calls` on a fixture project
  * that looks like real custom code (`__fixtures__/moved-imports`): a custom
- * field and a custom view importing names that left `@rebasepro/types` /
- * `@rebasepro/common`, an aliased import, a mixed import where only some
+ * field and a custom view importing names that left `@corabase/types` /
+ * `@corabase/common`, an aliased import, a mixed import where only some
  * names move, a type-only import, re-exports, a namespace import, a dynamic
  * import, a backend function using renamed and removed exports, and the
  * `package.json`s that gain the destination package.
@@ -11,7 +11,7 @@
  * rename lands on an export that exists, and every upgrade-guide anchor is a
  * heading of the guide.
  *
- * `REBASE_WRITE_CODEMOD_FIXTURES=1` rewrites the expected tree.
+ * `CORABASE_WRITE_CODEMOD_FIXTURES=1` rewrites the expected tree.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -25,7 +25,7 @@ import { rewriteSdkCalls } from "./sdk-calls";
 
 const FIXTURE = path.join(__dirname, "__fixtures__", "moved-imports");
 const REPO = path.resolve(__dirname, "..", "..", "..", "..", "..");
-const UPDATE = process.env.REBASE_WRITE_CODEMOD_FIXTURES === "1";
+const UPDATE = process.env.CORABASE_WRITE_CODEMOD_FIXTURES === "1";
 
 const scratch: string[] = [];
 afterAll(() => {
@@ -53,7 +53,7 @@ function materialize(): string {
 
 const read = (dir: string, file: string): string => fs.readFileSync(path.join(dir, file), "utf8");
 
-describe("rebase migrate sdk-calls: moved, renamed and removed names", () => {
+describe("corabase migrate sdk-calls: moved, renamed and removed names", () => {
     it("rewrites the imports as recorded and lists what it leaves", async () => {
         const dir = materialize();
         const { files, report } = await rewriteSdkCalls(dir);
@@ -76,52 +76,52 @@ describe("rebase migrate sdk-calls: moved, renamed and removed names", () => {
 
         // A mixed type-only import: the moved name leaves, the other stays.
         const field = read(dir, "frontend/src/fields/RatingField.tsx");
-        expect(field).toContain(`import type { TableDescriptor } from "@rebasepro/types";`);
-        expect(field).toContain(`import { normalizeEmail } from "@rebasepro/common";`);
-        expect(field).toContain(`import { type ConditionContext, resolveProperty, type ResolvePropertyProps } from "@rebasepro/cms-types";`);
+        expect(field).toContain(`import type { TableDescriptor } from "@corabase/types";`);
+        expect(field).toContain(`import { normalizeEmail } from "@corabase/common";`);
+        expect(field).toContain(`import { type ConditionContext, resolveProperty, type ResolvePropertyProps } from "@corabase/cms-types";`);
 
         // Merged into the existing import, alias kept, the emptied import deleted.
         const view = read(dir, "frontend/src/views/ReportView.tsx");
-        expect(view).toContain(`import {\n    type CustomizableTable,\n    getDefaultValuesFor,\n    evaluateCondition as evalCond\n} from "@rebasepro/cms-types";`);
-        expect(view).toContain(`import { buildCompositeId } from "@rebasepro/common";`);
-        expect(view.match(/from "@rebasepro\/(?:common|cms-types)"/g)?.length).toBe(2);
+        expect(view).toContain(`import {\n    type CustomizableTable,\n    getDefaultValuesFor,\n    evaluateCondition as evalCond\n} from "@corabase/cms-types";`);
+        expect(view).toContain(`import { buildCompositeId } from "@corabase/common";`);
+        expect(view.match(/from "@corabase\/(?:common|cms-types)"/g)?.length).toBe(2);
 
         // Re-exports.
         const barrel = read(dir, "frontend/src/cms/index.ts");
-        expect(barrel).toContain(`export { normalizeEmail } from "@rebasepro/common";`);
-        expect(barrel).toContain(`export { canEditEntity, type FilterPreset } from "@rebasepro/cms-types";`);
+        expect(barrel).toContain(`export { normalizeEmail } from "@corabase/common";`);
+        expect(barrel).toContain(`export { canEditEntity, type FilterPreset } from "@corabase/cms-types";`);
 
         // `import("pkg").Name` in a type is repointed; the namespace import is not.
         const storage = read(dir, "frontend/src/lib/storage.ts");
-        expect(storage).toContain(`import("@rebasepro/cms-types").FilterPreset`);
-        expect(storage).toContain(`import * as K from "@rebasepro/common";`);
+        expect(storage).toContain(`import("@corabase/cms-types").FilterPreset`);
+        expect(storage).toContain(`import * as K from "@corabase/common";`);
 
         // Renamed exports, with their references (a shorthand keeps its key).
         const upload = read(dir, "backend/functions/upload.ts");
         expect(upload).toContain("assertUploadWithinColumnLimits(undefined");
         expect(upload).toContain("body[UPLOAD_COLUMN_FIELD]");
         expect(upload).toContain("{ reviewSecurityRules: reviewRls }");
-        expect(upload).toContain(`import { reviewRls } from "@rebasepro/plugin-review/config";`);
-        expect(upload).toContain(`import { assertUploadWithinColumnLimits, UPLOAD_COLUMN_FIELD, loadCollectionsFromDirectory } from "@rebasepro/server";`);
+        expect(upload).toContain(`import { reviewRls } from "@corabase/plugin-review/config";`);
+        expect(upload).toContain(`import { assertUploadWithinColumnLimits, UPLOAD_COLUMN_FIELD, loadCollectionsFromDirectory } from "@corabase/server";`);
 
-        // The destination becomes a dependency, at the range of the other @rebasepro packages.
-        expect(JSON.parse(read(dir, "frontend/package.json")).dependencies["@rebasepro/cms-types"]).toBe("^0.30.1");
-        expect(JSON.parse(read(dir, "backend/package.json")).dependencies["@rebasepro/cms-types"]).toBe("0.30.1");
-        expect(report.dependencies.map(added => `${added.file} ${added.name}`)).toEqual(["backend/package.json @rebasepro/cms-types", "frontend/package.json @rebasepro/cms-types"]);
+        // The destination becomes a dependency, at the range of the other @corabase packages.
+        expect(JSON.parse(read(dir, "frontend/package.json")).dependencies["@corabase/cms-types"]).toBe("^0.30.1");
+        expect(JSON.parse(read(dir, "backend/package.json")).dependencies["@corabase/cms-types"]).toBe("0.30.1");
+        expect(report.dependencies.map(added => `${added.file} ${added.name}`)).toEqual(["backend/package.json @corabase/cms-types", "frontend/package.json @corabase/cms-types"]);
 
         const steps = report.manualSteps.map(step => `${step.title}\n${step.detail}`).join("\n\n");
-        expect(steps).toMatch(/import \* as K from "@rebasepro\/common"`[^;]*K\.resolveStorageSource/);
-        expect(steps).toContain("export * from \"@rebasepro/types\";");
-        expect(steps).toContain("`loadCollectionsFromDirectory` from @rebasepro/server — `compileTables` (@rebasepro/common)");
-        expect(steps).toContain("`MongoDBCollectionConfig` from @rebasepro/types");
-        expect(steps).toMatch(/import\("@rebasepro\/common"\)`[^;]*`evaluateCondition`/);
+        expect(steps).toMatch(/import \* as K from "@corabase\/common"`[^;]*K\.resolveStorageSource/);
+        expect(steps).toContain("export * from \"@corabase/types\";");
+        expect(steps).toContain("`loadCollectionsFromDirectory` from @corabase/server — `compileTables` (@corabase/common)");
+        expect(steps).toContain("`MongoDBCollectionConfig` from @corabase/types");
+        expect(steps).toMatch(/import\("@corabase\/common"\)`[^;]*`evaluateCondition`/);
         expect(steps).toContain("`openRebase({ collections })`");
         expect(steps).toContain("an MCP tool named for collections (line 2)");
         expect(steps).toContain("script \"introspect\" uses schema introspect --output");
         expect(steps).toContain("#120-mongodb-is-retired");
         // A backend file composing callbacks is pointed at the table-hook helper, not moved to the panel's package.
-        expect(read(dir, "backend/src/hooks.ts")).toContain(`import { composeCallbacks } from "@rebasepro/server";`);
-        expect(steps).toContain("`composeCallbacks` from @rebasepro/server — on the backend, use `composeTableHooks` from @rebasepro/common");
+        expect(read(dir, "backend/src/hooks.ts")).toContain(`import { composeCallbacks } from "@corabase/server";`);
+        expect(steps).toContain("`composeCallbacks` from @corabase/server — on the backend, use `composeTableHooks` from @corabase/common");
     });
 
     it("changes nothing on its own output", async () => {
@@ -167,7 +167,7 @@ describe("the moved-symbol table", () => {
 
     it("renames only onto names the package exports today", () => {
         const exported = (pkg: string, name: string): boolean => {
-            const dir = path.join(REPO, "packages", pkg.replace(/^@rebasepro\//, "").split("/")[0], "src");
+            const dir = path.join(REPO, "packages", pkg.replace(/^@corabase\//, "").split("/")[0], "src");
             const declaration = new RegExp(`export\\s+(?:declare\\s+)?(?:async\\s+)?(?:function|const|class|interface|type|enum)\\s+${name}\\b`);
             const walk = (current: string): boolean => fs.readdirSync(current, { withFileTypes: true }).some(entry => {
                 const full = path.join(current, entry.name);

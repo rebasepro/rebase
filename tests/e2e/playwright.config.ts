@@ -13,14 +13,14 @@ import path from "node:path";
  * the default is what stops it firing in the ordinary case.
  *
  * Overridable, because a machine can have anything on any port:
- *   REBASE_E2E_PORT=5399 npx playwright test -c e2e/playwright.config.ts
+ *   CORABASE_E2E_PORT=5399 npx playwright test -c e2e/playwright.config.ts
  */
-export const PORT = Number(process.env.REBASE_E2E_PORT ?? 5399);
+export const PORT = Number(process.env.CORABASE_E2E_PORT ?? 5399);
 
 /**
  * The API port, pinned.
  *
- * `rebase dev` otherwise derives one per project ("your .env PORT / VITE_API_URL
+ * `corabase dev` otherwise derives one per project ("your .env PORT / VITE_API_URL
  * are ignored here"), so the backend lands somewhere unpredictable — 3070 on
  * this checkout. That matters because `webServer.url` below can only wait for
  * one thing, and Vite binds 5173 whether or not the backend ever came up: the
@@ -29,7 +29,7 @@ export const PORT = Number(process.env.REBASE_E2E_PORT ?? 5399);
  * Pinning it lets globalSetup wait for the backend too. Not 3001 — that is the
  * conventional port and the likeliest to be occupied by another project.
  */
-export const API_PORT = Number(process.env.REBASE_E2E_API_PORT ?? 3199);
+export const API_PORT = Number(process.env.CORABASE_E2E_API_PORT ?? 3199);
 
 /**
  * Did *this* run start the dev server, or adopt one that was already there?
@@ -47,7 +47,7 @@ const portWasFree = (() => {
     return true; // lsof exits non-zero when nothing is listening
   }
 })();
-process.env.REBASE_E2E_OWNS_SERVER = portWasFree ? "1" : "0";
+process.env.CORABASE_E2E_OWNS_SERVER = portWasFree ? "1" : "0";
 
 export default defineConfig({
   testDir: "./tests",
@@ -75,14 +75,14 @@ export default defineConfig({
     }
   ],
   webServer: {
-    // `rebase dev` direct, rather than the root `dev` script, so --port reaches it.
-    command: `pnpm exec rebase dev --port ${API_PORT}`,
+    // `corabase dev` direct, rather than the root `dev` script, so --port reaches it.
+    command: `pnpm exec corabase dev --port ${API_PORT}`,
     // Crons off: the demo's hourly `reset-demo` truncates and reseeds every
     // collection, and a run that crossed the hour lost the rows it had written.
     env: {
       ...process.env,
-      REBASE_FRONTEND_PORT: String(PORT),
-      REBASE_CRON_SCHEDULER: process.env.REBASE_CRON_SCHEDULER ?? "false"
+      CORABASE_FRONTEND_PORT: String(PORT),
+      CORABASE_CRON_SCHEDULER: process.env.CORABASE_CRON_SCHEDULER ?? "false"
     } as Record<string, string>,
     cwd: path.resolve(__dirname, "../../app"),
     url: `http://localhost:${PORT}`,

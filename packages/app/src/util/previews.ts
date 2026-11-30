@@ -1,6 +1,6 @@
-import type { PropertyConfig, AdminCollection, Property } from "@rebasepro/cms-types";
-import { AuthController, isPropertyBuilder, resolveCollectionRelations } from "@rebasepro/cms-types";
-import { getTitlePropertyKey } from "@rebasepro/app";
+import type { PropertyConfig, AdminCollection, Property } from "@corabase/cms-types";
+import { AuthController, isPropertyBuilder, resolveCollectionRelations } from "@corabase/cms-types";
+import { getTitlePropertyKey } from "@corabase/app";
 import { SUMMARY_RANK, isStorageProperty, rankSummaryProperty } from "../collections/summary-property";
 
 function isReferenceProperty(property: Property) {
@@ -163,7 +163,7 @@ export function getRelationIncludeParams(collection: AdminCollection<any>): stri
 
 /**
  * The property that fills the title slot for a collection. Ranking lives in
- * `@rebasepro/common`, shared with the admin package so both agree on what an
+ * `@corabase/common`, shared with the admin package so both agree on what an
  * entity is called.
  */
 export function getEntityTitlePropertyKey<M extends Record<string, any>>(collection: AdminCollection<M>, propertyConfigs: Record<string, PropertyConfig>): string | undefined {

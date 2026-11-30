@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import path from "node:path";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
-import { declaredResources, resetDeclaredResources } from "@rebasepro/types";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
+import { declaredResources, resetDeclaredResources } from "@corabase/types";
 
 import {
     loadCronJobsFromDirectory,

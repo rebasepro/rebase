@@ -1,5 +1,5 @@
 /**
- * A stand-in for `node_modules/@rebasepro/client` as a 0.30 project has it
+ * A stand-in for `node_modules/@corabase/client` as a 0.30 project has it
  * installed when the migration runs: the data surface names its tables
  * `collection`, and has no `table` yet.
  */

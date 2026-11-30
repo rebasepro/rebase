@@ -11,7 +11,7 @@
  *
  * It lives in `server-postgres` rather than beside the code because that is the
  * package with PGlite — a genuine Postgres in-process, not a mock — and adding
- * the dependency to `@rebasepro/server` for a test would put a database engine
+ * the dependency to `@corabase/server` for a test would put a database engine
  * in the import graph of the package that must stay portable.
  *
  * The most important assertion here is not any single behaviour. It is that
@@ -21,7 +21,7 @@
  */
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 
 import { createOAuthStore, OAUTH_TABLES, type OAuthStore } from "../../server/src/mcp/oauth-store";
 

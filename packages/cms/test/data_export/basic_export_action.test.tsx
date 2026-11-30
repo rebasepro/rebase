@@ -12,8 +12,8 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { Properties, Entity } from "@rebasepro/cms-types";
-import { RebaseI18nProvider } from "@rebasepro/app";
+import type { Properties, Entity } from "@corabase/cms-types";
+import { RebaseI18nProvider } from "@corabase/app";
 import { BasicExportAction } from "../../src/data_export/export/BasicExportAction";
 
 const properties: Properties = {

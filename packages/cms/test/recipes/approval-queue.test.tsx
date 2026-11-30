@@ -3,8 +3,8 @@
  */
 import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { CollectionsProvider } from "@rebasepro/cms";
+import type { AdminCollection } from "@corabase/cms-types";
+import { CollectionsProvider } from "@corabase/cms";
 import { db, InRebase } from "./recipe_harness";
 import { ApprovalQueue } from "../../recipes/approval-queue";
 import { NO_TABLES } from "../helpers/tables";

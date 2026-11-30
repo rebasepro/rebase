@@ -1,5 +1,5 @@
 ---
-sourceHash: e7695316012aae04
+sourceHash: 06edb406bf5d8d8a
 title: Slots
 sidebar_label: Slots
 description: Referência para todos os slots de pontos de extensão de UI disponíveis no Corabase — locais nomeados onde você pode injetar componentes personalizados.
@@ -9,7 +9,7 @@ description: Referência para todos os slots de pontos de extensão de UI dispon
 
 Slots são pontos de extensão de UI nomeados onde você pode injetar componentes React personalizados. Cada slot possui props tipadas específicas para sua localização na UI. O Corabase vem com 27 slots integrados que abrangem a página inicial, navegação, visualizações de coleção, formulários de entidade, a barra de aplicativos (app bar) e muito mais.
 
-Todos os slots na tabela abaixo são renderizados. Se você registrar um componente para um slot e não vir nada, a falha está no seu componente ou em suas props, não no slot — `UNRENDERED_SLOTS` em `@rebasepro/cms-types` está vazio, e um teste obtém essa lista verificando os locais de renderização, de modo que um slot não pode ser declarado aqui sem um local de renderização.
+Todos os slots na tabela abaixo são renderizados. Se você registrar um componente para um slot e não vir nada, a falha está no seu componente ou em suas props, não no slot — `UNRENDERED_SLOTS` em `@corabase/cms-types` está vazio, e um teste obtém essa lista verificando os locais de renderização, de modo que um slot não pode ser declarado aqui sem um local de renderização.
 
 ## Uso
 
@@ -131,10 +131,10 @@ uma barra lateral de filtros onde ele possa ser renderizado.
 
 ## Referência de Props dos Slots
 
-Todos os tipos de props dos slots são exportados de `@rebasepro/cms-types` e podem ser importados para componentes de slot type-safe:
+Todos os tipos de props dos slots são exportados de `@corabase/cms-types` e podem ser importados para componentes de slot type-safe:
 
 ```typescript
-import type { CollectionActionsProps, NavigationSlotProps } from "@rebasepro/cms-types";
+import type { CollectionActionsProps, NavigationSlotProps } from "@corabase/cms-types";
 ```
 
 Cada tipo de props fornece acesso ao contexto relevante para a localização do slot — metadados da coleção, dados da entidade, estado de navegação e muito mais. Consulte as definições de tipo individuais para obter detalhes completos das propriedades.

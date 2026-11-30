@@ -8,7 +8,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { useSideDialogsController } from "./useSideDialogsController";
 import { useCollectionRegistryController } from "./navigation/contexts/CollectionRegistryContext";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 type DialogOptions = {
     path?: string | false;

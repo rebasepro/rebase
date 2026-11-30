@@ -1,14 +1,14 @@
 import { useEntitySelectionDialog } from "../../../hooks/useSelectionDialog";
 
 import React, { useId, useMemo, useState } from "react";
-import { VirtualTableWhereFilterOp } from "@rebasepro/ui";
-import { EntityReference, Entity } from "@rebasepro/cms-types";
+import { VirtualTableWhereFilterOp } from "@corabase/ui";
+import { EntityReference, Entity } from "@corabase/cms-types";
 import { ReferencePreview } from "../../../preview";
-import { Button, Checkbox, Label, Select, SelectItem } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Button, Checkbox, Label, Select, SelectItem } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { useCollectionRegistryController } from "../../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../../../hooks/useReferencePaths";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { isNullFilterOperator, nullFilterOperatorFor, valueOperatorFor } from "./null_filter";
 
 interface ReferenceFilterFieldProps {

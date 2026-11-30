@@ -16,7 +16,7 @@
  *
  * @module
  */
-import type { StorageOperation, StorageRule } from "@rebasepro/types";
+import type { StorageOperation, StorageRule } from "@corabase/types";
 import { compileStoragePolicies, StoragePolicyError, type StoragePolicy } from "./policies";
 
 const OPERATIONS: readonly StorageOperation[] = ["read", "write", "delete", "list"];

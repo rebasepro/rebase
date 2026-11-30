@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { col, defineTable, rel, type DataDriver, type RelationDescriptor, type TableDescriptor } from "@rebasepro/types";
+import { col, defineTable, rel, type DataDriver, type RelationDescriptor, type TableDescriptor } from "@corabase/types";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 import { assertKnownWriteFields, assertWriteRequestValid } from "../src/api/rest/write-validation";
 import { assertNestedWriteAllowed } from "../src/api/rest/nested-write-access";

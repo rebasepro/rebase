@@ -1,8 +1,8 @@
-import { isPrototypePollutingKey } from "@rebasepro/utils";
-import { ApiError } from "@rebasepro/server";
-import type { ColumnDescriptor, ColumnType, JsonShape, TableDescriptor } from "@rebasepro/types";
-import { columnTypeLabel } from "@rebasepro/types";
-import { valueCodecOf, valueCodecOfType, type ValueCodec } from "@rebasepro/common";
+import { isPrototypePollutingKey } from "@corabase/utils";
+import { ApiError } from "@corabase/server";
+import type { ColumnDescriptor, ColumnType, JsonShape, TableDescriptor } from "@corabase/types";
+import { columnTypeLabel } from "@corabase/types";
+import { valueCodecOf, valueCodecOfType, type ValueCodec } from "@corabase/common";
 import type { RuntimeTable } from "./model/runtime-table";
 
 /**

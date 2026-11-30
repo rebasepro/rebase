@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { Hono } from "hono";
-import type { BackendBootstrapper, CompiledTable, SchemaChangePlan, TableDescriptor, TableHooks, TableRefreshOutcome } from "@rebasepro/types";
-import { createCallContext } from "@rebasepro/common";
+import type { BackendBootstrapper, CompiledTable, SchemaChangePlan, TableDescriptor, TableHooks, TableRefreshOutcome } from "@corabase/types";
+import { createCallContext } from "@corabase/common";
 
 import { initializeRebaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
@@ -41,7 +41,7 @@ const commitAll = (message: string) => {
 beforeEach(() => {
     process.env.NODE_ENV = "development";
     fixture = writeSchemaFixture();
-    fs.writeFileSync(path.join(fixture.root, "rebase.json"), "{}\n");
+    fs.writeFileSync(path.join(fixture.root, "corabase.json"), "{}\n");
     git("init", "-q");
     commitAll("init");
 });
@@ -135,7 +135,7 @@ async function boot(registry: DriverTables, options: { refreshes: boolean }) {
 /** The table written in the editor of the person's choice, hook and all — hooks are code, which no schema edit carries. */
 function writeNotesByHand(): void {
     fs.writeFileSync(path.join(fixture.dir, "notes.ts"), [
-        "import { defineTable, col } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col } from \"@corabase/server/schema\";",
         "",
         "export const notes = defineTable(\"notes\", {",
         "    columns: {",

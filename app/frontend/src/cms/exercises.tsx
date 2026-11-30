@@ -1,4 +1,4 @@
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { exercises } from "../../../backend/schema/exercises";
 import BodyPartsField from "../BodyPartsField";
 import BodyPartsPreview from "../BodyPartsPreview";

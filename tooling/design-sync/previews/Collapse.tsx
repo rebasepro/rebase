@@ -1,5 +1,5 @@
 import React from "react";
-import { Collapse, Typography, Chip } from "@rebasepro/ui";
+import { Collapse, Typography, Chip } from "@corabase/ui";
 
 // Ported from FavouritesView: a row of pinned-collection chips that collapses
 // away entirely when the list is empty.

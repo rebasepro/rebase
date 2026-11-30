@@ -280,12 +280,12 @@ describe("metrics history — the end-user role cannot address it", () => {
     it("is listed for the boot-time sweep, not only revoked at creation", async () => {
         // The creation-time revoke fires once, on the boot that first makes the
         // table, so it cannot repair a database provisioned before the revoke
-        // existed. `REBASE_INTERNAL_TABLES` is what the sweep in `ensureAppRole`
+        // existed. `CORABASE_INTERNAL_TABLES` is what the sweep in `ensureAppRole`
         // iterates — a table revoked at creation but missing from that list is
         // permanently stranded on every older database. That already happened
         // once, to `jobs`.
-        const { REBASE_INTERNAL_TABLES } = await import("@rebasepro/common");
-        expect(REBASE_INTERNAL_TABLES).toContain("metric_samples");
+        const { CORABASE_INTERNAL_TABLES } = await import("@corabase/common");
+        expect(CORABASE_INTERNAL_TABLES).toContain("metric_samples");
     });
 
     it("revokes before it writes anything", async () => {

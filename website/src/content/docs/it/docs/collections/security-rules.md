@@ -1,5 +1,5 @@
 ---
-sourceHash: 7224016dafb03802
+sourceHash: b82365fa9f5234f4
 title: Row-level security
 sidebar_label: Row-level security
 description: "Ogni tabella dichiara la propria postura rls — admin-only, inherit o un elenco di regole — e Corabase la compila in policy di row-level security di Postgres. Formati delle regole, condizioni sintetiche, defaultRls e cosa fallisce in sicurezza."
@@ -8,7 +8,7 @@ description: "Ogni tabella dichiara la propria postura rls — admin-only, inher
 Ogni tabella stabilisce chi può accedere alle sue righe nella chiave `rls`. Corabase compila questa configurazione nella row-level security di Postgres: `ENABLE ROW LEVEL SECURITY` sulla tabella e una `CREATE POLICY` per ogni regola e operazione. Postgres filtra quindi ogni istruzione, su ogni route — REST, realtime, MCP, il CMS e l'SQL eseguito come chiamante — poiché le regole risiedono nel database, non nel codice dell'applicazione.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -38,7 +38,7 @@ export const posts = defineTable("posts", {
 | `rls` | Significato |
 |---|---|
 | `"admin-only"` | Row-level security attiva e solo le policy di baseline per l'admin: il ruolo `admin` e il codice interno del server possono accedere alle righe. Tutti gli altri chiamanti non ottengono alcuna riga e le loro scritture vengono rifiutate. |
-| `"external"` | Postgres applica la row-level security con policy gestite al di fuori di Corabase: migrazioni SQL, Supabase, Terraform, un DBA. Corabase non scrive alcun DDL di RLS o di policy per la tabella e non elimina mai le sue policy; l'avvio e `rebase doctor` verificano comunque che la RLS sia abilitata su di essa. |
+| `"external"` | Postgres applica la row-level security con policy gestite al di fuori di Corabase: migrazioni SQL, Supabase, Terraform, un DBA. Corabase non scrive alcun DDL di RLS o di policy per la tabella e non elimina mai le sue policy; l'avvio e `corabase doctor` verificano comunque che la RLS sia abilitata su di essa. |
 | `"unmanaged"` | Nessuna row-level security in Postgres: è l'app ad applicare i controlli di accesso con login, ruoli, scope e hook. Corabase non scrive alcun DDL di RLS o di policy, serve la tabella e la segnala una volta all'avvio. Rifiutato sulla tabella degli utenti e con `rlsRequired: true`. |
 | `"inherit"` | Il `defaultRls` esportato da `backend/schema/index.ts`. Rifiutato se non è presente. |
 | un elenco di regole | Le policy da generare, una o più. `[]` viene rifiutato: specifica `"admin-only"` per riservare una tabella solo agli admin. |
@@ -53,7 +53,7 @@ export const posts = defineTable("posts", {
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { posts } from "./posts";
 export { comments } from "./comments";
@@ -64,7 +64,7 @@ export const defaultRls: DefaultRls = [
 ];
 ```
 
-`defaultRls` è `"admin-only"` o un elenco non vuoto di regole. Si applica solo alle tabelle che specificano `"inherit"`; una tabella con regole proprie non ne riceve alcuna e i due elenchi non vengono mai uniti. Specificare `rls: "inherit"` senza esportare `defaultRls` interrompe `rebase db generate`, `rebase db push` e l'avvio con un errore che richiede di esportarne uno.
+`defaultRls` è `"admin-only"` o un elenco non vuoto di regole. Si applica solo alle tabelle che specificano `"inherit"`; una tabella con regole proprie non ne riceve alcuna e i due elenchi non vengono mai uniti. Specificare `rls: "inherit"` senza esportare `defaultRls` interrompe `corabase db generate`, `corabase db push` e l'avvio con un errore che richiede di esportarne uno.
 
 ## Policy che una tabella riceve senza scriverle
 
@@ -77,7 +77,7 @@ Le policy applicate a una tabella vanno oltre le sue sole regole:
 
 Impostare `defaultPolicies: false` su una tabella rimuove la baseline permissiva per l'admin e mantiene i vincoli restrittivi, facendo sì che la tabella applichi esattamente le regole che hai scritto. Viene rifiutato insieme ad `"admin-only"`, che rappresenta la baseline e nient'altro: la combinazione lascerebbe una tabella inaccessibile a qualsiasi chiamante, admin inclusi.
 
-Il DDL generato contrassegna ogni policy inserita e `rebase db push` ripristina quelle eventualmente rimosse manualmente.
+Il DDL generato contrassegna ogni policy inserita e `corabase db push` ripristina quelle eventualmente rimosse manualmente.
 
 ## Formati delle regole
 
@@ -110,13 +110,13 @@ Ogni formato accetta inoltre le chiavi condivise:
 I `roles` sono ruoli applicativi di Corabase, archiviati nella colonna `roles` della tabella utenti e letti all'interno di una policy tramite `rebase.roles()`. Non sono ruoli di Postgres: nomi come `anon` o `authenticated` appartengono a `pgRoles`, e inseriti in `roles` producono una condizione che nessun utente soddisfa. Quasi tutti i progetti necessitano di `roles`.
 
 :::note[Regole migrate dalla versione 0.30]
-Il compilatore della versione 0.30 leggeva solo una clausola di una regola e non riconosceva alcun valore di `access` oltre a `"public"`, pertanto quattro formati ora concedono autorizzazioni differenti: un semplice `access: "authenticated"` non concedeva nulla, mentre ora ammette qualsiasi chiamante autenticato. `rebase migrate collections-to-tables` elenca ciascuno di essi sotto "Review before deploying"; consulta [la guida all'aggiornamento](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning).
+Il compilatore della versione 0.30 leggeva solo una clausola di una regola e non riconosceva alcun valore di `access` oltre a `"public"`, pertanto quattro formati ora concedono autorizzazioni differenti: un semplice `access: "authenticated"` non concedeva nulla, mentre ora ammette qualsiasi chiamante autenticato. `corabase migrate collections-to-tables` elenca ciascuno di essi sotto "Review before deploying"; consulta [la guida all'aggiornamento](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning).
 :::
 
 ### Owner
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const notes = defineTable("notes", {
     columns: {
@@ -146,7 +146,7 @@ Una `condition` definisce a quali righe esistenti si applica una regola; un `che
 La forma **shorthand** è un semplice oggetto composto da chiavi di colonna e valori letterali. Risulta verificata quando ogni colonna è uguale al rispettivo valore, e un valore `null` equivale a `IS NULL`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const reports = defineTable("reports", {
     columns: {
@@ -166,11 +166,11 @@ export const reports = defineTable("reports", {
 
 La forma shorthand richiede almeno una chiave, e nessuna chiave può essere chiamata `kind` (poiché è così che viene riconosciuta un'espressione strutturata; per confrontare una colonna denominata `kind`, utilizza la forma estesa). Le sue chiavi vengono verificate rispetto alla tabella durante la compilazione dello schema: una chiave che non corrisponde ad alcuna colonna viene rifiutata, indicando la tabella e la chiave nel messaggio di errore.
 
-Una condizione **strutturata** viene creata con `policy`, importato da `@rebasepro/types`. Viene compilata in SQL per il database e valutata in JavaScript dal CMS, in modo che il CMS non proponga mai un'azione che il database rifiuterebbe:
+Una condizione **strutturata** viene creata con `policy`, importato da `@corabase/types`. Viene compilata in SQL per il database e valutata in JavaScript dal CMS, in modo che il CMS non proponga mai un'azione che il database rifiuterebbe:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
-import { policy } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/server/schema";
+import { policy } from "@corabase/types";
 
 export const documents = defineTable("documents", {
     columns: {
@@ -233,7 +233,7 @@ All'interno di `existsIn`, `policy.field()` fa riferimento a una colonna dell'al
 `using` e `withCheck` accettano codice SQL. `{column}` fa riferimento alla colonna della tabella, mentre il chiamante è disponibile come `rebase.uid()`, `rebase.roles()` (ruoli separati da virgola) e `rebase.jwt()` (i claim del token in formato `jsonb`):
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -259,7 +259,7 @@ Ogni elemento di una regola che non legge la riga — l'id del chiamante, un con
 
 L'SQL grezzo riceve lo stesso trattamento quando Corabase è in grado di analizzarne la struttura (come accade per `owner_id = rebase.uid()`). Qualsiasi altra espressione viene inserita così come scritta; è quindi opportuno incapsulare autonomamente le chiamate: `(SELECT rebase.uid())`.
 
-Poiché le policy di ogni tabella contengono ora una sottoquery, una regola non deve leggere la propria tabella, e le regole di due tabelle non devono leggersi a vicenda: Postgres si rifiuta di espandere una policy la cui sottoquery riconduce a una tabella che sta già espandendo. Una regola di `team_members` con `EXISTS (SELECT 1 FROM team_members …)` fallisce quindi su ogni istruzione che protegge con `infinite recursion detected in policy for relation "team_members"` (42P17), sia per gli utenti autenticati sia per la service key e `dataAsAdmin`. `rebase verify` segnala ogni regola di questo tipo come errore. Sposta la lettura in una funzione `SECURITY DEFINER` con `SET search_path = ''`, che Postgres non espande, creala con il tuo SQL e richiamala dalla regola: `using: "public.is_team_manager({team_id})"`.
+Poiché le policy di ogni tabella contengono ora una sottoquery, una regola non deve leggere la propria tabella, e le regole di due tabelle non devono leggersi a vicenda: Postgres si rifiuta di espandere una policy la cui sottoquery riconduce a una tabella che sta già espandendo. Una regola di `team_members` con `EXISTS (SELECT 1 FROM team_members …)` fallisce quindi su ogni istruzione che protegge con `infinite recursion detected in policy for relation "team_members"` (42P17), sia per gli utenti autenticati sia per la service key e `dataAsAdmin`. `corabase verify` segnala ogni regola di questo tipo come errore. Sposta la lettura in una funzione `SECURITY DEFINER` con `SET search_path = ''`, che Postgres non espande, creala con il tuo SQL e richiamala dalla regola: `using: "public.is_team_manager({team_id})"`.
 
 ## `authenticated()` e `registered()`
 
@@ -281,7 +281,7 @@ Una tabella non può diventare accessibile per errore:
 
 - **Nell'editor**, `rls` è obbligatorio e `[]` non è un valore valido.
 - **Al caricamento del modulo**, `defineTable` genera un'eccezione se `rls` è mancante, vuoto o diverso da una delle posture, intercettando così anche problematiche in JavaScript e nei cast.
-- **Alla compilazione dello schema** — `rebase db generate`, `rebase db push`, `rebase doctor` e all'avvio del server — lo schema viene rifiutato in caso di `"inherit"` senza un `defaultRls`, `"admin-only"` con `defaultPolicies: false`, o una regola che fa riferimento a una colonna non presente nella tabella (in `ownerField`, in una chiave shorthand o in `policy.field()`). Un errore di battitura in una regola finirebbe altrimenti per raggiungere `CREATE POLICY` e fallire in quel punto, su una tabella con row-level security già abilitata, lasciandola inaccessibile a chiunque.
+- **Alla compilazione dello schema** — `corabase db generate`, `corabase db push`, `corabase doctor` e all'avvio del server — lo schema viene rifiutato in caso di `"inherit"` senza un `defaultRls`, `"admin-only"` con `defaultPolicies: false`, o una regola che fa riferimento a una colonna non presente nella tabella (in `ownerField`, in una chiave shorthand o in `policy.field()`). Un errore di battitura in una regola finirebbe altrimenti per raggiungere `CREATE POLICY` e fallire in quel punto, su una tabella con row-level security già abilitata, lasciandola inaccessibile a chiunque.
 - **Senza uno schema**, quando il backend legge le tabelle dal database, una tabella priva di `ENABLE ROW LEVEL SECURITY` non viene servita. All'avvio ne viene indicato il nome, insieme all'istruzione `ALTER TABLE … ENABLE ROW LEVEL SECURITY` necessaria a proteggerla. Consulta [Solo backend](/docs/getting-started/headless/).
 
 Ogni richiesta esegue le proprie istruzioni con un ruolo del database a cui si applica la row-level security, all'interno di una transazione che include l'id, i ruoli e i claim del chiamante. È questo ciò che leggono `rebase.uid()`, `rebase.roles()` e `rebase.jwt()`.
@@ -293,7 +293,7 @@ Una richiesta senza token raggiunge le policy solo se `AUTH_REQUIRE=false`; in c
 Un modulo di contatto accetta inserimenti da chiunque e può essere letto solo dagli admin:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const contactMessages = defineTable("contact_messages", {
     columns: {
@@ -313,7 +313,7 @@ export const contactMessages = defineTable("contact_messages", {
 `rls` decide a quali righe può accedere un chiamante. Non ha invece alcun effetto sulle colonne delle righe a cui si ha accesso: una regola che consente a un dipendente di leggere le righe del proprio team gli permette di leggerne tutte le colonne, stipendio incluso. Le regole a livello di singola colonna si definiscono con [`.access()`](/docs/collections/field-access/) sulla colonna:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const staff = defineTable("staff", {
     columns: {

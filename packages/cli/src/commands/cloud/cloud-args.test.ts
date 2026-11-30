@@ -1,5 +1,5 @@
 /**
- * What a `rebase cloud` command reads as its ARGUMENT.
+ * What a `corabase cloud` command reads as its ARGUMENT.
  *
  * Every command here used to resolve its operands with `cloudPositionals` —
  * `rawArgs.slice(3).filter(a => !a.startsWith("-"))` — or a copy of it. That
@@ -67,7 +67,7 @@ import { resolveProjectArg } from "./projects";
 import { resolveDeployArgs } from "./deploy";
 import { notificationsCommand } from "./notifications";
 
-/** `rebase <words…>` as `process.argv` — what every command is handed. */
+/** `corabase <words…>` as `process.argv` — what every command is handed. */
 function argv(...words: string[]): string[] {
     return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
 }
@@ -231,7 +231,7 @@ describe("an undeclared flag", () => {
      */
     it("points at the help page for the command that refused", async () => {
         const err = await refusalOf(() => resolveDomainArg(argv("domains", "add", "--dry-run")));
-        expect(err.message).toContain("rebase cloud domains add --help");
+        expect(err.message).toContain("corabase cloud domains add --help");
     });
 
     /**
@@ -253,7 +253,7 @@ describe("a parse refusal in JSON mode", () => {
      * This is why the cloud family cannot call `parseCommandArgs` directly, the
      * way the non-cloud commands do. That helper THROWS, and a throw reaches
      * `bin/rebase.js`, which prints `✗ …` to stderr and exits 1 — right for
-     * every other command, wrong here. `rebase cloud` enters JSON mode whenever
+     * every other command, wrong here. `corabase cloud` enters JSON mode whenever
      * stdout is not a TTY, i.e. always for the agents this family exists for,
      * and it promises them exactly one JSON value on stdout. A throw would give
      * them an empty stdout and a human sentence on stderr.
@@ -295,7 +295,7 @@ describe("projects info|delete", () => {
  * permissive `rawArgs.slice(2)`, and `_[0]` there is the command word `cloud`.
  * So the documented line refused itself:
  *
- *   $ rebase cloud deploy --bundle
+ *   $ corabase cloud deploy --bundle
  *   This repository declares no app named "cloud". It declares: backend, web.
  *
  * These assert the resolved app name directly rather than through a fixture
@@ -356,7 +356,7 @@ describe("cloud deploy", () => {
         const err = await refusalOf(() => resolveDeployArgs(argv("deploy", "--bundel")));
         expect(err.code).toBe("usage");
         expect(err.message).toContain("--bundel");
-        expect(err.message).toContain("rebase cloud deploy --help");
+        expect(err.message).toContain("corabase cloud deploy --help");
     });
 
     it("refuses a second positional instead of ignoring it", async () => {
@@ -402,14 +402,14 @@ pendingRedeploy: true }));
     ])("`webhooks %s` is refused as retired, pointing at notifications", async (action, ...rest) => {
         const err = await refusalOf(() => webhooksCommand(action, argv("webhooks", action, ...rest)));
         expect(err.code).toBe("command_retired");
-        expect(err.hint).toContain("rebase cloud notifications add");
+        expect(err.hint).toContain("corabase cloud notifications add");
         expect(err.hint).toContain("WebhookDispatcher");
         expect(context.requireClient).not.toHaveBeenCalled();
     });
 });
 
 /**
- * `rebase cloud clusters verify <id>` — the id has to survive the parse.
+ * `corabase cloud clusters verify <id>` — the id has to survive the parse.
  *
  * It did not. The handler picked its id with
  *
@@ -502,7 +502,7 @@ describe("a mistyped action word refuses instead of running the default", () => 
 });
 
 /**
- * `rebase cloud clusters add` — a Hetzner cluster is registered whole.
+ * `corabase cloud clusters add` — a Hetzner cluster is registered whole.
  *
  * The control plane installs the cluster baseline on INSERT and reads the row
  * to do it: the name is what the Hetzner load balancer is adopted by, the
@@ -614,7 +614,7 @@ describe("clusterAddHint", () => {
     const ARGS = { region: "fsn1", baseDomain: "rebase.website", ingressAddress: "49.13.1.1" };
     const FIRST =
         "Projects placed in fsn1 deploy here once the baseline is ready; customers are offered the region only after " +
-        "--open-to-customers (or `rebase cloud clusters open c_9`).";
+        "--open-to-customers (or `corabase cloud clusters open c_9`).";
 
     it("says to add explicit records and leave the wildcard alone when the domain is shared", () => {
         expect(clusterAddHint(ARGS, "c_9", true)).toEqual([
@@ -639,7 +639,7 @@ describe("clusterAddHint", () => {
 });
 
 /**
- * `rebase cloud clusters registry` — a customer cluster's own image registry.
+ * `corabase cloud clusters registry` — a customer cluster's own image registry.
  *
  * The control plane ignores a partial set (and keeps handing the cluster the
  * shared credentials), so the command takes all three values or `--clear` —
@@ -676,7 +676,7 @@ describe("cloud clusters registry", () => {
 
     it("refuses a missing cluster id", async () => {
         const refusal = await refusalOf(() => resolveClusterRegistryArgs(argv("clusters", "registry", "--clear")));
-        expect(refusal.message).toMatch(/Usage: rebase cloud clusters registry/);
+        expect(refusal.message).toMatch(/Usage: corabase cloud clusters registry/);
     });
 
     it("accepts the reader's key and names its account", () => {

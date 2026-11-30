@@ -8,7 +8,7 @@
  * form that nothing considers edited.
  */
 import { act, renderHook } from "@testing-library/react";
-import { useCreateFormex } from "@rebasepro/forms";
+import { useCreateFormex } from "@corabase/forms";
 
 type Product = { name: string; price: number };
 

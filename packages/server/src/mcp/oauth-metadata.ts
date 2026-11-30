@@ -16,7 +16,7 @@
  *   RFC 7636  PKCE
  *   OAuth 2.1 draft-ietf-oauth-v2-1
  */
-import { parseScope } from "@rebasepro/types";
+import { parseScope } from "@corabase/types";
 import { sha256Bytes } from "../utils/portable-crypto.js";
 
 /**

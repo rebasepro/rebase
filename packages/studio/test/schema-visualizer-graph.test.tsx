@@ -3,8 +3,8 @@
  */
 import { describe, expect, it } from "@jest/globals";
 import { renderHook } from "@testing-library/react";
-import { col, defineTable, rel } from "@rebasepro/types";
-import type { TableDescriptor } from "@rebasepro/types";
+import { col, defineTable, rel } from "@corabase/types";
+import type { TableDescriptor } from "@corabase/types";
 
 import { useSchemaGraph, type TableNodeData } from "../src/components/SchemaVisualizer/useSchemaGraph";
 import { EDITOR, servedTables } from "./helpers/servedTables";

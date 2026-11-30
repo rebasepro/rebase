@@ -1,5 +1,5 @@
 ---
-sourceHash: aaaaecaefd6bb6c4
+sourceHash: 5c04a29c1fd369f5
 title: Die context.data-API
 sidebar_label: context.data-API
 description: Lesen und schreiben Sie andere Tabellen aus einem Tabellen-Hook heraus mit context.data – seine Methoden, die Berechtigungen, mit denen er ausgeführt wird, Transaktionssemantiken und die Verbindung, die ein Hook hält.
@@ -45,7 +45,7 @@ Jeder Tabellen-Accessor (`context.data.<slug>`) stellt die folgenden Methoden be
 
 ### Bekannte Einschränkungen im In-Process-Betrieb
 
-Dieselbe Schnittstelle über HTTP (`@rebasepro/client`) bietet einige Dinge, die die In-Process-Variante (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) nicht unterstützt. Nichts davon ist neu in 0.31:
+Dieselbe Schnittstelle über HTTP (`@corabase/client`) bietet einige Dinge, die die In-Process-Variante (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) nicht unterstützt. Nichts davon ist neu in 0.31:
 
 - Eine In-Process-Zeile enthält keine Such-`_matches` und keine Version: `etagOf(row)` ist `undefined`, übergeben Sie also `ifMatch` aus einer Zeile, die Sie über HTTP gelesen haben.
 - `listenCount()` ist in-process nicht verfügbar: Es wirft „Realtime is not available“.
@@ -118,7 +118,7 @@ Schreiben Sie einen Datensatz, der auf diese Zeile verweisen muss, mit `context.
 :::caution[Auf dieser Seite stand früher das Gegenteil]
 Frühere Versionen dieser Seite gaben an, dass Hooks (damals Callbacks genannt) RLS immer umgehen und „vollen Datenbankzugriff unabhängig von den Berechtigungen des auslösenden Benutzers“ haben. Das war falsch, und zwar in unsicherer Weise – es verleitete dazu, Hooks unter der Annahme zu schreiben, dass sie immer alles sehen könnten.
 
-Das obige Verhalten wird durch den Testfall `"scopes context.data to the caller when a callback runs on a user request"` in der RLS-Enforcement-Suite von `@rebasepro/server-postgres` Ende-zu-Ende gegen Postgres verifiziert.
+Das obige Verhalten wird durch den Testfall `"scopes context.data to the caller when a callback runs on a user request"` in der RLS-Enforcement-Suite von `@corabase/server-postgres` Ende-zu-Ende gegen Postgres verifiziert.
 :::
 
 ## Transaktionssemantik
@@ -172,4 +172,4 @@ Daher:
 - Schlagen Sie vor dem Schreiben nach, was ein Hook benötigt, wenn möglich – im Client oder in einer [Custom Function](/docs/backend/custom-functions), die anschließend schreibt.
 - Senden Sie Zeilen, deren Hooks langsam sind, in kleineren Batches/Mengen.
 - Wenn konstruktionsbedingt viele langsame Hooks gleichzeitig ausgeführt werden, erhöhen Sie `DB_POOL_MAX` im Rahmen dessen, was `max_connections` der Datenbank für jede Instanz zulässt.
-- Mit `REBASE_METRICS=true` meldet `/metrics` den Wert `rebase_db_pool_wait_ms`: wie lange jede Abfrage auf eine Verbindung gewartet hat. Ein gesunder Pool hält diesen Wert nahe Null; ein Ausreißerwert (Tail), der mit dem Traffic wächst, bedeutet, dass sich Anfragen in einer Warteschlange für Verbindungen stauen, die von Hooks gehalten werden. Siehe [Metriken](/docs/deployment/self-hosting/#metrics).
+- Mit `CORABASE_METRICS=true` meldet `/metrics` den Wert `rebase_db_pool_wait_ms`: wie lange jede Abfrage auf eine Verbindung gewartet hat. Ein gesunder Pool hält diesen Wert nahe Null; ein Ausreißerwert (Tail), der mit dem Traffic wächst, bedeutet, dass sich Anfragen in einer Warteschlange für Verbindungen stauen, die von Hooks gehalten werden. Siehe [Metriken](/docs/deployment/self-hosting/#metrics).

@@ -1,5 +1,5 @@
 /**
- * Every preset `rebase init` writes passes its own `rebase verify --live`.
+ * Every preset `corabase init` writes passes its own `corabase verify --live`.
  *
  * The blog scaffold's `defaultRls` reads `access: "public"`, which
  * Corabase compiles to `USING (true)` select policies. rls-check reads those as
@@ -20,7 +20,7 @@ import { fileURLToPath } from "url";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ensureAppRole } from "@rebasepro/server-postgres";
+import { ensureAppRole } from "@corabase/server-postgres";
 import { RLS_BOOTSTRAP_SQL } from "../../../server-postgres/src/schema/rls-bootstrap-sql";
 import { ensureTables } from "../../../server-postgres/src/schema/ensure-tables";
 import { ensureTablePolicies } from "../../../server-postgres/src/schema/ensure-policies";
@@ -35,7 +35,7 @@ import { workspaceModuleAliases } from "../../test/helpers/project";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = path.resolve(HERE, "..", "..");
 
-/** The scaffold's schema imports `@rebasepro/server/schema`: resolved to this repository's source. */
+/** The scaffold's schema imports `@corabase/server/schema`: resolved to this repository's source. */
 const ALIASES = workspaceModuleAliases();
 
 describe.each<TemplatePreset>(["blog", "ecommerce", "blank"])("a fresh %s scaffold, provisioned as boot provisions it", (preset) => {
@@ -48,11 +48,11 @@ describe.each<TemplatePreset>(["blog", "ecommerce", "blank"])("a fresh %s scaffo
     beforeAll(async () => {
         root = fs.mkdtempSync(path.join(PACKAGE_ROOT, ".tmp-verify-live-templates-"));
         project = path.join(root, `${preset}-app`);
-        vi.stubEnv("REBASE_E2E", "1");
+        vi.stubEnv("CORABASE_E2E", "1");
         const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
         const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
         try {
-            await createRebaseApp(["node", "rebase", "init", project, "--yes", "--template", preset]);
+            await createRebaseApp(["node", "corabase", "init", project, "--yes", "--template", preset]);
         } finally {
             vi.unstubAllEnvs();
             log.mockRestore();
@@ -101,7 +101,7 @@ describe.each<TemplatePreset>(["blog", "ecommerce", "blank"])("a fresh %s scaffo
         if (root) fs.rmSync(root, { recursive: true, force: true });
     });
 
-    it("passes rebase verify --live", async () => {
+    it("passes corabase verify --live", async () => {
         const report = await runVerify({
             projectRoot: project,
             schemaDir: path.join(project, "backend", "schema"),

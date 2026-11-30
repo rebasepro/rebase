@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a3673a8f299bc6e
+sourceHash: 9baf3133fe9b430b
 slug: it/docs/rls-check
 title: rls-check
 description: Esegui l'audit della row-level security su qualsiasi database PostgreSQL — Supabase, Neon, RDS o il tuo server. Sola lettura, nessuna registrazione, Corabase non richiesto.
@@ -15,7 +15,7 @@ di join dimenticate mentre entrambi i relativi endpoint sono stati bloccati.
 Funziona su **qualsiasi** Postgres — Supabase, Neon, RDS, Cloud SQL o un server gestito direttamente da te. Non richiede Corabase ed è utile sia che tu decida di adottarlo o meno.
 
 ```bash
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 ```
 
 Eseguilo nella directory del tuo progetto e troverà il database da solo: prima controlla `DATABASE_URL`,
@@ -33,13 +33,13 @@ chiamata di rete oltre a quella verso il tuo database.
 
 ```bash
 # From the environment — DATABASE_URL, then POSTGRES_URL, then a .env in the cwd
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 
 # Another database: paste its string at a hidden prompt, out of npm's echo and your history
-read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check
+read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check
 
 # As an argument. Works, but npm echoes it and your shell history keeps it, password and all
-npx @rebasepro/rls-check "postgres://user:pass@host:5432/dbname"
+npx @corabase/rls-check "postgres://user:pass@host:5432/dbname"
 ```
 
 Se la tua password contiene `/`, `?` o `#`, codificala in percent-encoding. Questi tre caratteri terminano
@@ -99,7 +99,7 @@ I codici `1` e `2` sono volutamente distinti: un errore di connessione non deve 
 
 ```yaml
 - name: Audit RLS
-  run: npx @rebasepro/rls-check --fail-on high
+  run: npx @corabase/rls-check --fail-on high
   env:
     DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
@@ -116,7 +116,7 @@ Stabilisci quale sia la tua situazione prima di integrare questo passaggio nella
 - **le regole sono provvisorie** — sostituiscile con quelle effettivamente necessarie per i tuoi dati
   ([row-level security](/docs/collections/security-rules)), e le segnalazioni scompariranno;
 - **le righe sono realmente leggibili da chiunque** — dichiaralo esplicitamente una volta, con
-  `npx @rebasepro/rls-check --fail-on high --skip policy-always-true`, sapendo a cosa rinunci:
+  `npx @corabase/rls-check --fail-on high --skip policy-always-true`, sapendo a cosa rinunci:
   `--skip` disabilita il controllo ovunque, compresa la tabella che aggiungerai il mese prossimo.
 
 ### Output JSON
@@ -148,8 +148,8 @@ fino al giorno esatto in cui si verificherà un problema. Il backend può esegui
 mostrarne il risultato nel pannello di amministrazione:
 
 ```ts
-import { scan } from "@rebasepro/rls-check";
-import type { RebaseBackendConfig } from "@rebasepro/server";
+import { scan } from "@corabase/rls-check";
+import type { RebaseBackendConfig } from "@corabase/server";
 
 const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
     enabled: true,
@@ -161,10 +161,10 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 
 Passalo come `rlsAudit` nell'oggetto fornito a `initializeRebaseBackend`.
 
-Nel runtime — `rebase dev`, `rebase start` e l'immagine server pubblicata —
-non c'è un oggetto di questo tipo da passare, quindi imposta invece `REBASE_RLS_AUDIT=true`,
+Nel runtime — `corabase dev`, `corabase start` e l'immagine server pubblicata —
+non c'è un oggetto di questo tipo da passare, quindi imposta invece `CORABASE_RLS_AUDIT=true`,
 con intervallo e soglia predefiniti. Lo scanner deve comunque provenire dal tuo
-progetto: aggiungi `@rebasepro/rls-check` alle relative dipendenze affinché il bundle lo includa.
+progetto: aggiungi `@corabase/rls-check` alle relative dipendenze affinché il bundle lo includa.
 Il runtime non include alcuna copia interna, e un avvio che richiede l'audit senza
 il pacchetto fallisce prima ancora di aprire la connessione, specificando il pacchetto da aggiungere.
 
@@ -175,12 +175,12 @@ Il risultato è disponibile all'endpoint `GET /api/admin/rls-audit`, protetto da
 ```
 ⚠️  [rls-audit] RLS audit found 3 issue(s) — 1 critical, 2 medium. 1 table(s)
     without RLS. Read the detail at GET /api/admin/rls-audit, or run
-    `npx @rebasepro/rls-check` for the full report.
+    `npx @corabase/rls-check` for the full report.
 ```
 
 ### Perché passare `scan`
 
-`@rebasepro/server` non include un driver di database proprio; `@rebasepro/rls-check`
+`@corabase/server` non include un driver di database proprio; `@corabase/rls-check`
 include `pg`, poiché si connette a Postgres. Importarlo all'interno del pacchetto server
 introdurrebbe un secondo driver Postgres in ogni installazione, a fronte di una funzionalità usata solo da
 alcune di esse; per questo motivo si passa direttamente la funzione.
@@ -198,7 +198,7 @@ ownership: { rlsAudit: false }   // on every process but one
 oppure, per un runtime configurato tramite variabili d'ambiente:
 
 ```bash
-REBASE_RLS_AUDIT=false
+CORABASE_RLS_AUDIT=false
 ```
 
 Il ruolo `functions` lo possiede già impostato su `false` — tale processo non esegue alcun timer.
@@ -242,7 +242,7 @@ Quando trovi un fix di questo tipo:
 2. modifica il relativo `rls` — consulta [row-level security](/docs/collections/security-rules);
 3. se la tabella specifica `rls: "inherit"`, eredita `defaultRls` da
    `backend/schema/index.ts`, che è quindi il file da modificare;
-4. esegui nuovamente il deploy — l'avvio riapplica le policy — oppure esegui `rebase db push`.
+4. esegui nuovamente il deploy — l'avvio riapplica le policy — oppure esegui `corabase db push`.
 
 Una policy creata a mano, all'interno di una migrazione, non viene toccata da questo meccanismo e la relativa soluzione rimane l'SQL da eseguire.
 

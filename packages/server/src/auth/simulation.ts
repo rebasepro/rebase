@@ -55,8 +55,8 @@ import {
     type ApiKeyMasked,
     type DataDriver,
     type TableDescriptor
-} from "@rebasepro/types";
-import { apiHiddenKeys, restrictedKeys } from "@rebasepro/common";
+} from "@corabase/types";
+import { apiHiddenKeys, restrictedKeys } from "@corabase/common";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { scopeDataDriver } from "./rls-scope";

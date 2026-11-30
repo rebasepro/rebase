@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render, waitFor } from "@testing-library/react";
-import { isStorageReference, parseStorageReference } from "@rebasepro/types";
+import { isStorageReference, parseStorageReference } from "@corabase/types";
 
 /**
  * An image put into a markdown body is stored as a reference, not a URL.
@@ -34,7 +34,7 @@ let minted = 0;
 const getSignedUrl = jest.fn(async (key: string) => ({ url: `https://api.example.com/api/storage/file/${key}?token=t${++minted}` }));
 const mediaGetSignedUrl = jest.fn(async (key: string) => ({ url: `https://api.example.com/api/storage/file/${key}?storageId=media&token=m` }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useAuthController: () => ({ user: { uid: "u1" } }),
         useStorageSource: () => ({ putObject, getSignedUrl }),
@@ -44,7 +44,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

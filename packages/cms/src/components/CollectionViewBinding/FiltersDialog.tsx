@@ -1,21 +1,21 @@
 
-import type { Property } from "@rebasepro/cms-types";
+import type { Property } from "@corabase/cms-types";
 import React, { useCallback, useMemo, useState } from "react";
-import { FilterValues, WhereFilterOp } from "@rebasepro/types";
-import { Button, Chip, cls, defaultBorderMixin, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@rebasepro/ui";
-import { FilterIcon, VirtualTableWhereFilterOp } from "@rebasepro/ui";
-import { isPropertyFilterable } from "@rebasepro/app";
-import { useCollectionScope, useTranslation } from "@rebasepro/app";
+import { FilterValues, WhereFilterOp } from "@corabase/types";
+import { Button, Chip, cls, defaultBorderMixin, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@corabase/ui";
+import { FilterIcon, VirtualTableWhereFilterOp } from "@corabase/ui";
+import { isPropertyFilterable } from "@corabase/app";
+import { useCollectionScope, useTranslation } from "@corabase/app";
 import { FilterFieldBinding } from "../SelectableTable/filters/FilterFieldBinding";
 
 /**
- * `WhereFilterOp` is declared twice: once in `@rebasepro/types` as the canonical
- * operator set every driver translates, and once in `@rebasepro/ui` for the
+ * `WhereFilterOp` is declared twice: once in `@corabase/types` as the canonical
+ * operator set every driver translates, and once in `@corabase/ui` for the
  * table's own props. That is deliberate — `ui` is a standalone design system and
  * depends on no Corabase package, so it cannot import the canonical one (and a
  * type-only import would not help: `ui` emits declarations with `tsc`, which
  * references external types rather than inlining them, so its published `.d.ts`
- * would demand `@rebasepro/types` from every consumer).
+ * would demand `@corabase/types` from every consumer).
  *
  * This file is where the two meet and get cast into each other, so it is where
  * their agreement is checked. Adding an operator to one and not the other stops

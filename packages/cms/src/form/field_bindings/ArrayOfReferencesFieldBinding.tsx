@@ -2,18 +2,18 @@ import { useEntitySelectionDialog } from "../../hooks/useSelectionDialog";
 
 import type { FieldProps } from "../../types/fields";
 import React, { useCallback, useMemo } from "react";
-import { EntityReference, Entity } from "@rebasepro/cms-types";
+import { EntityReference, Entity } from "@corabase/cms-types";
 import { ReferencePreview } from "../../preview";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { ArrayContainer, ArrayEntryParams } from "../../components/ArrayContainer";
 import { getIconForProperty } from "../../util/property_utils";
 
-import { useTranslation, ErrorView } from "@rebasepro/app";
-import { Button, cls, ExpandablePanel, fieldBackgroundMixin, PencilIcon, Typography } from "@rebasepro/ui";
+import { useTranslation, ErrorView } from "@corabase/app";
+import { Button, cls, ExpandablePanel, fieldBackgroundMixin, PencilIcon, Typography } from "@corabase/ui";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../../hooks/useReferencePaths";
-import type { AdminCollection, ArrayProperty, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, ArrayProperty, Property } from "@corabase/cms-types";
 
 type ArrayOfReferencesFieldProps = FieldProps<ArrayProperty, EntityReference[]>;
 

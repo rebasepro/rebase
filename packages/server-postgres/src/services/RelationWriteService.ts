@@ -1,9 +1,9 @@
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { AnyPgColumn } from "drizzle-orm/pg-core";
-import { JUNCTION_PIVOT_KEY, type ColumnDescriptor, type RelationDescriptor } from "@rebasepro/types";
-import { soleJoinCondition } from "@rebasepro/types";
-import type { RelationOfKind } from "@rebasepro/common";
-import { ApiError, logger } from "@rebasepro/server";
+import { JUNCTION_PIVOT_KEY, type ColumnDescriptor, type RelationDescriptor } from "@corabase/types";
+import { soleJoinCondition } from "@corabase/types";
+import type { RelationOfKind } from "@corabase/common";
+import { ApiError, logger } from "@corabase/server";
 import { DrizzleClient } from "../interfaces";
 import { DrizzleConditionBuilder } from "../utils/drizzle-conditions";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";

@@ -2,7 +2,7 @@
 
 <!-- impeccable:design-schema 1 -->
 
-The visual system behind `@rebasepro/ui`, as the code does it. Tokens live in
+The visual system behind `@corabase/ui`, as the code does it. Tokens live in
 `src/theme.css`; mixins that apply them live in `src/styles.ts`. This file
 records the decisions those two files carry, so a change to either is a change
 to this document. Product truth is in `PRODUCT.md`.

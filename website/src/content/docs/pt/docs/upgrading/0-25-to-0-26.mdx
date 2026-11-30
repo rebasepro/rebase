@@ -1,5 +1,5 @@
 ---
-sourceHash: 34a059c1227cd134
+sourceHash: 78aa47d214698a15
 slug: pt/docs/upgrading/0-25-to-0-26
 title: Atualizando da versão 0.25 para a 0.26
 sidebar_label: 0.25 → 0.26
@@ -71,17 +71,17 @@ do S3 e do GCS não mudam.
 
 ## 90. Um upstream de funções deve ser uma URL http(s) com a service key
 
-Um `REBASE_FUNCTIONS_UPSTREAM` que não seja `http://` nem `https://`, ou definido sem
-`REBASE_SERVICE_KEY`, agora interrompe a inicialização com uma mensagem que nomeia a variável.
+Um `CORABASE_FUNCTIONS_UPSTREAM` que não seja `http://` nem `https://`, ou definido sem
+`CORABASE_SERVICE_KEY`, agora interrompe a inicialização com uma mensagem que nomeia a variável.
 Antes, a inicialização era concluída, toda chamada encaminhada falhava com 502 e, sem a chave,
 todo `rebase.functions.invoke` em processo respondia 401.
 
 **O que mudar:** em uma implantação dividida, dê ao processo `api` a URL completa do processo de
-funções e a mesma `REBASE_SERVICE_KEY` que esse processo tem:
+funções e a mesma `CORABASE_SERVICE_KEY` que esse processo tem:
 
 ```bash
-REBASE_FUNCTIONS_UPSTREAM=http://functions:8080
-REBASE_SERVICE_KEY=<the functions process's key>
+CORABASE_FUNCTIONS_UPSTREAM=http://functions:8080
+CORABASE_SERVICE_KEY=<the functions process's key>
 ```
 
 Um processo que serve as funções por conta própria não define nenhum upstream. Consulte
@@ -105,22 +105,22 @@ verificou sua senha a perde no primeiro login pelo provedor e, a partir daí, en
 provedor ou redefine a senha. Consulte
 [Account linking across sign-in methods](/docs/backend/authentication/#account-linking-across-sign-in-methods).
 
-## 92. O servidor MCP não aceita mais `REBASE_TOKEN` como a chave da aplicação
+## 92. O servidor MCP não aceita mais `CORABASE_TOKEN` como a chave da aplicação
 
-O `@rebasepro/mcp` aceitava `REBASE_TOKEN` como a chave de API da aplicação quando
-`REBASE_API_TOKEN` não estava definido. `REBASE_TOKEN` é o token do plano de controle da CLI,
+O `@corabase/mcp` aceitava `CORABASE_TOKEN` como a chave de API da aplicação quando
+`CORABASE_API_TOKEN` não estava definido. `CORABASE_TOKEN` é o token do plano de controle da CLI,
 aquele que pode fazer deploy e ler segredos, e por isso chegava a todo backend que o servidor
-MCP chamava. Ele não é mais enviado à aplicação. Com apenas `REBASE_TOKEN` definido, o servidor
+MCP chamava. Ele não é mais enviado à aplicação. Com apenas `CORABASE_TOKEN` definido, o servidor
 avisa uma única vez no stderr e deixa de se autenticar na aplicação.
 
-**O que mudar:** defina `REBASE_API_TOKEN` com uma chave de API da aplicação no ambiente do
-servidor MCP e mantenha `REBASE_TOKEN` para a CLI:
+**O que mudar:** defina `CORABASE_API_TOKEN` com uma chave de API da aplicação no ambiente do
+servidor MCP e mantenha `CORABASE_TOKEN` para a CLI:
 
 ```bash
-rebase api-keys create -n mcp --scopes data:read,data:write
+corabase api-keys create -n mcp --scopes data:read,data:write
 ```
 
-O `rebase cloud init --claim` escreve o `REBASE_API_TOKEN` por conta própria. Consulte
+O `corabase cloud init --claim` escreve o `CORABASE_API_TOKEN` por conta própria. Consulte
 [Giving it a narrow credential instead](/docs/ai/mcp/#giving-it-a-narrow-credential-instead).
 
 ## 93. Os tipos gerados deixam de ter a chave de um belongsTo com `excludeFromApi`
@@ -130,21 +130,21 @@ Um `belongsTo` com `excludeFromApi` não coloca mais sua chave estrangeira em `R
 `write: []` não oferece mais sua chave nas escritas, e `IncludeFor` não oferece mais uma relação
 com `excludeFromApi`, que o servidor responde com `UNKNOWN_RELATION`.
 
-**O que mudar:** execute `rebase generate-sdk` e compile. O compilador encontra todos os pontos
+**O que mudar:** execute `corabase generate-sdk` e compile. O compilador encontra todos os pontos
 que liam ou escreviam a chave; essas leituras eram `undefined` e essas escritas eram recusadas.
 Leia ou defina a coluna no servidor, por meio de `context.data` em um callback ou de
 `rebase.dataAsAdmin`. Consulte [Typed SDK generation](/docs/sdk/#typed-sdk-generation).
 
-## 94. `rebase cloud webhooks` foi aposentado
+## 94. `corabase cloud webhooks` foi aposentado
 
-O `rebase cloud webhooks` nunca entregou nada. Agora toda ação termina com o código de saída 1 e
+O `corabase cloud webhooks` nunca entregou nada. Agora toda ação termina com o código de saída 1 e
 o código `command_retired`.
 
 **O que mudar:** remova-o dos scripts. Para alertas sobre o projeto, use
-`rebase cloud notifications`. Para mudanças em linhas, registre um `WebhookDispatcher` no código
+`corabase cloud notifications`. Para mudanças em linhas, registre um `WebhookDispatcher` no código
 da própria aplicação.
 
-## 95. `rebase cloud compute set --scale-to-zero true` é recusado
+## 95. `corabase cloud compute set --scale-to-zero true` é recusado
 
 O ajuste nunca fez nada: todo backend rodava como uma instância sempre ativa, qualquer que fosse
 o valor. `true` agora é recusado com uma mensagem que nomeia `--replicas` e `--autoscale-max`;
@@ -155,8 +155,8 @@ Consulte [Compute](/docs/cli/cloud/#compute).
 
 ## 96. Tokens da nuvem criados antes da 0.26 podem precisar ser criados de novo
 
-Um token feito com `rebase cloud tokens create --can deploy`, `--can env` ou `--can logs` antes
-desta versão não cobre previews (`rebase cloud deploy --preview`). Ler o log de auditoria com um
+Um token feito com `corabase cloud tokens create --can deploy`, `--can env` ou `--can logs` antes
+desta versão não cobre previews (`corabase cloud deploy --preview`). Ler o log de auditoria com um
 token agora exige `--can audit`. Um token de antes da existência de `billing` mantém o acesso à
 cobrança por uma versão, e a CLI imprime uma vez o aviso de obsolescência do plano de controle.
 
@@ -164,8 +164,8 @@ cobrança por uma versão, e a CLI imprime uma vez o aviso de obsolescência do 
 revogue o antigo:
 
 ```bash
-rebase cloud tokens create --can deploy,env,logs
-rebase cloud tokens list
+corabase cloud tokens create --can deploy,env,logs
+corabase cloud tokens list
 ```
 
 Consulte [Organizations](/docs/cli/cloud/#organizations).

@@ -35,7 +35,7 @@ import {
     setTopicRuntime,
     type ResourceDeclaration,
     type TopicRuntime
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { logger } from "../utils/logger.js";
 import type { JobHandler, JobQueueClient } from "./../jobs/types.js";
 

@@ -1,11 +1,11 @@
 ---
 title: TooltipProvider
 sidebar_label: TooltipProvider
-description: TooltipProvider — a component from @rebasepro/ui, the library Corabase CMS and Corabase Studio are built from.
+description: TooltipProvider — a component from @corabase/ui, the library Corabase CMS and Corabase Studio are built from.
 ---
 
 ```ts
-import { TooltipProvider } from "@rebasepro/ui";
+import { TooltipProvider } from "@corabase/ui";
 ```
 
 One provider for every `Tooltip` below it. `<Rebase>` mounts one around the whole admin; mount one yourself around a screen that renders kit tooltips outside it. A `Tooltip` with no provider above still works: it brings its own, as before.
@@ -21,7 +21,7 @@ One provider for every `Tooltip` below it. `<Rebase>` mounts one around the whol
 ## Example
 
 ```tsx
-import { TooltipProvider, Tooltip, IconButton, KeyIcon, CopyIcon } from "@rebasepro/ui";
+import { TooltipProvider, Tooltip, IconButton, KeyIcon, CopyIcon } from "@corabase/ui";
 
 // Outside <Rebase>: one provider for the toolbar's tooltips.
 export const Toolbar = () => (

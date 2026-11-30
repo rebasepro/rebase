@@ -41,8 +41,8 @@ See [API keys](/docs/backend/api-keys/#data). Since 0.24 the same rule is writte
 
 ## 34. A numeric environment variable that is not a number fails the boot
 
-`PORT`, `SMTP_PORT`, `REBASE_MAX_BODY_SIZE` and the `DB_POOL_*` variables used to
-pass `NaN` on, or read a blank value as `0`. A blank `REBASE_MAX_BODY_SIZE`
+`PORT`, `SMTP_PORT`, `CORABASE_MAX_BODY_SIZE` and the `DB_POOL_*` variables used to
+pass `NaN` on, or read a blank value as `0`. A blank `CORABASE_MAX_BODY_SIZE`
 removed the body limit from every route, and a blank `PORT` made a production
 server listen on a random port. A blank value now means unset and takes the
 default, an explicit `0` still counts, and anything that is not a number stops
@@ -52,7 +52,7 @@ the boot, naming the variable.
 value, or unset it.
 
 ```bash
-grep -nE "^(PORT|SMTP_PORT|REBASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
+grep -nE "^(PORT|SMTP_PORT|CORABASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
 ```
 
 ## 35. A session lifetime the token signer cannot read refuses to boot

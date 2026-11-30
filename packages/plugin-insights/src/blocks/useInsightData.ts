@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 
 /** How long a loaded result is reused by default, in milliseconds. */
 export const DEFAULT_INSIGHT_TTL = 60_000;

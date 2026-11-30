@@ -5,7 +5,7 @@ import {
     type CompiledTable,
     type DefaultRls,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { compileSchemaDefs, loadBackendSchema, type LoadBackendSchemaOptions } from "./load-schema";
 
 /**

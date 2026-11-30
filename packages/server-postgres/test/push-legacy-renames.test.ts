@@ -6,8 +6,8 @@
  * and runs them before Atlas plans.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { generateForeignKeyName, legacyForeignKeyName } from "@rebasepro/utils";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { generateForeignKeyName, legacyForeignKeyName } from "@corabase/utils";
 import { ensureTables, type Queryable } from "../src/schema/ensure-tables";
 import { legacyForeignKeyRenames } from "../src/schema/push-legacy-renames";
 import { compileSet } from "./helpers/plan-tables";

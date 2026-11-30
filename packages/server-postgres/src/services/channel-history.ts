@@ -31,9 +31,9 @@
  */
 
 import { sql } from "drizzle-orm";
-import type { ChannelHistoryEntry, ChannelRetentionRule } from "@rebasepro/types";
-import { logger } from "@rebasepro/server";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import type { ChannelHistoryEntry, ChannelRetentionRule } from "@corabase/types";
+import { logger } from "@corabase/server";
+import { revokeInternalTableSql } from "@corabase/common";
 import { drizzleDdlBootstrapper } from "../schema/drizzle-ddl";
 import type { PgSqlDatabase } from "../interfaces";
 

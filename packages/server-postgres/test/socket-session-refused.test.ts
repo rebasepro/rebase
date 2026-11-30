@@ -20,8 +20,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@j
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket } from "ws";
-import { configureJwt, createBuiltinAuthAdapter } from "@rebasepro/server";
-import { RebaseWebSocketClient } from "@rebasepro/client";
+import { configureJwt, createBuiltinAuthAdapter } from "@corabase/server";
+import { RebaseWebSocketClient } from "@corabase/client";
 import { generateAccessToken } from "../../server/src/auth/jwt";
 import { createPostgresWebSocket } from "../src/websocket";
 import type { SocketRealtimeService } from "../src/websocket";

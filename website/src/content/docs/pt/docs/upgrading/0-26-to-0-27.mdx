@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d31bda68937de77
+sourceHash: 276f0dc726669ed7
 slug: pt/docs/upgrading/0-26-to-0-27
 title: Atualizando de 0.26 para 0.27
 sidebar_label: 0.26 → 0.27
@@ -30,7 +30,7 @@ Se a sua intenção era qualquer um dos dias, deixe como está. Se a intenção 
 
 ```typescript
 // backend/crons/first-monday.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * 1",
@@ -61,11 +61,11 @@ Um job recusado não é registrado e não é executado, e o restante do backend 
 
 ## 100. Um deploy ou preview gerenciado falha quando um arquivo de função ou cron não carrega
 
-Um arquivo de função ou cron que lançava erro ou não fazia parse durante a importação costumava ser ignorado, fazendo com que o deploy reportasse `✓ Live` e passasse em suas sondagens (probes), enquanto todas as rotas daquele arquivo respondiam 404. Os pods no Corabase Cloud agora rodam com `REBASE_REQUIRE_FILES_LOADED`, em um runtime que possui essa opção, de modo que a nova versão nunca fica pronta (ready), a versão antiga continua respondendo às requisições, e o deploy falha indicando o arquivo e o motivo.
+Um arquivo de função ou cron que lançava erro ou não fazia parse durante a importação costumava ser ignorado, fazendo com que o deploy reportasse `✓ Live` e passasse em suas sondagens (probes), enquanto todas as rotas daquele arquivo respondiam 404. Os pods no Corabase Cloud agora rodam com `CORABASE_REQUIRE_FILES_LOADED`, em um runtime que possui essa opção, de modo que a nova versão nunca fica pronta (ready), a versão antiga continua respondendo às requisições, e o deploy falha indicando o arquivo e o motivo.
 
 Um projeto que vinha funcionando com um arquivo assim se deparará com isso em seu próximo deploy. Rollouts e rollbacks da frota não estão sujeitos a isso. Um arquivo que é importado sem erros e não exporta nenhuma função ou job, como um helper, continua sendo ignorado.
 
-**O que alterar:** faça o deploy e, em seguida, corrija ou exclua o arquivo indicado pelo deploy. Fora do Corabase Cloud, nada muda, a menos que você mesmo defina `REBASE_REQUIRE_FILES_LOADED=true`. Consulte [Ambiente e Configuração](/docs/getting-started/configuration/).
+**O que alterar:** faça o deploy e, em seguida, corrija ou exclua o arquivo indicado pelo deploy. Fora do Corabase Cloud, nada muda, a menos que você mesmo defina `CORABASE_REQUIRE_FILES_LOADED=true`. Consulte [Ambiente e Configuração](/docs/getting-started/configuration/).
 
 ## 101. O cliente de navegador passa a usar autenticação por cookie por padrão
 

@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { productLocales } from "../../../backend/schema/product_locales";
 import { LOCALE_LABELS } from "./lib/locales";
 

@@ -35,9 +35,9 @@ import {
     type CellRendererParams,
     type VirtualTableColumn,
     type VirtualTableSortKey
-} from "@rebasepro/ui";
-import { ConfirmationDialog, UserSelectPopover, useSnackbarController, useTranslation, type SelectableUser } from "@rebasepro/app";
-import { IMPERSONATE_HEADER } from "@rebasepro/types";
+} from "@corabase/ui";
+import { ConfirmationDialog, UserSelectPopover, useSnackbarController, useTranslation, type SelectableUser } from "@corabase/app";
+import { IMPERSONATE_HEADER } from "@corabase/types";
 import { isRecord, useAdminFetch } from "../../../utils/adminFetch";
 import { parseCsvWithHeader } from "../../../utils/csv_parse";
 import { FixedEditorOverlay } from "../../SQLEditor/FixedEditorOverlay";

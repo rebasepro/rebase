@@ -17,8 +17,8 @@ import {
     TerminalIcon,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { asString, asStringArray, isRecord, useAdminFetch } from "../../utils/adminFetch";
 import { useSourcePath } from "./source";
 import { sqlDraftLink, tableLink } from "./links";

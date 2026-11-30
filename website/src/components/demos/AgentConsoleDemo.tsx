@@ -111,13 +111,13 @@ const CAPABILITIES: Capability[] = [
         Icon: FileText,
         title: "Agent context & guardrails, scaffolded",
         desc: "Every new project ships with AGENTS.md and CLAUDE.md already written: the layout, the commands, the conventions, and the verification checks. Your agent is productive on the first prompt and checked before it finishes.",
-        pills: ["AGENTS.md", "CLAUDE.md", "rls-check", "rebase init"],
+        pills: ["AGENTS.md", "CLAUDE.md", "rls-check", "corabase init"],
         screen: "my-app/",
         guardrailLabel: "Zero-Prompt Onboarding",
-        guardrailDetail: "AGENTS.md & CLAUDE.md pre-loaded with table conventions, relation rules, and @rebasepro/rls-check verification",
+        guardrailDetail: "AGENTS.md & CLAUDE.md pre-loaded with table conventions, relation rules, and @corabase/rls-check verification",
         body: (
             <>
-                {line(0, <span className="text-primary">~ </span>, <span className="text-tone-200">pnpm dlx @rebasepro/cli init my-app</span>)}
+                {line(0, <span className="text-primary">~ </span>, <span className="text-tone-200">pnpm dlx @corabase/cli init my-app</span>)}
                 <div className="mt-2.5 space-y-1">
                     {line(0, <span className="text-tone-400">my-app/</span>)}
                     {line(1, <span className="text-emerald-300">AGENTS.md</span>, <span className="text-tone-600"> — layout, commands, conventions</span>)}
@@ -140,7 +140,7 @@ const CAPABILITIES: Capability[] = [
         guardrailDetail: "Installed into .claude/skills/ and .cursor/rules/ so coding agents author valid defineTable() & RLS rules on the first try",
         body: (
             <>
-                {line(0, <span className="text-primary">~ </span>, <span className="text-tone-200">rebase skills</span>)}
+                {line(0, <span className="text-primary">~ </span>, <span className="text-tone-200">corabase skills</span>)}
                 {line(0, <span className="text-tone-500">detected .claude/ — installing to .claude/skills/</span>)}
                 <div className="mt-2 space-y-1">
                     {line(0, <span className="text-emerald-400">✔ </span>, <span className="text-tone-400">rebase-tables, rebase-security, rebase-auth</span>)}

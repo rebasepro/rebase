@@ -285,7 +285,7 @@ describe("loadEnv({ extend }) across two copies of zod", () => {
      * A schema built by the zod version tenants actually install.
      *
      * This is the pairing that failed in production, and it is a *version* gap,
-     * not merely two copies: `@rebasepro/server` inlines the zod it was built
+     * not merely two copies: `@corabase/server` inlines the zod it was built
      * against (4.4.3, what this repo's lockfile resolves), while a project
      * installing `zod` under our own `^4.4.3` range gets 4.5.x. Merging across
      * those two loses every `ZodDefault`. Two copies of 4.4.3 merge fine, which

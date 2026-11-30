@@ -1,5 +1,5 @@
 /**
- * E2E: `@rebasepro/client`, driven the way a browser application drives it.
+ * E2E: `@corabase/client`, driven the way a browser application drives it.
  *
  * ## The gap this closes
  *
@@ -23,7 +23,7 @@
  *
  * ## Shape
  *
- * A real Postgres, a real `rebase db push`, the reference backend booted as its
+ * A real Postgres, a real `corabase db push`, the reference backend booted as its
  * own process on a real socket, and the SDK talking to it over the network.
  * Deliberately NOT `app.fetch()` against an in-process Hono instance: a token
  * that never crosses a socket proves nothing about headers, and realtime is a
@@ -48,7 +48,7 @@ import {
 /**
  * Imported by PATH, not by package name — and from `dist`, not from `src`.
  *
- * By name, `@rebasepro/client` resolves out of pnpm's hoisted
+ * By name, `@corabase/client` resolves out of pnpm's hoisted
  * `.pnpm/node_modules`, because nothing at the repo root declares a dependency
  * on it. That copy is a phantom: it has no `exports` main, so the import fails
  * outright here — and in a git worktree the same resolution silently reaches
@@ -176,7 +176,7 @@ async function run(): Promise<void> {
         container = await startPgContainer();
         const databaseUrl = withSslDisabled(container.connectionString);
 
-        console.log("\n📐 Step 2: rebase db push (tables, auth tables, RLS policies)");
+        console.log("\n📐 Step 2: corabase db push (tables, auth tables, RLS policies)");
         await execa(process.execPath, [cliBin, "db", "push", "--yes"], {
             cwd: appDir,
             env: { ...cleanEnv,

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "@jest/globals";
-import { and, cond, or } from "@rebasepro/common";
-import type { SDKTableClient, WhereFilterOp } from "@rebasepro/types";
+import { and, cond, or } from "@corabase/common";
+import type { SDKTableClient, WhereFilterOp } from "@corabase/types";
 import { SDKQueryBuilder } from "../src/sdk_query_builder";
 import { buildQueryString } from "../src/transport";
 
 /**
  * The client's builder (`client.data.<table>.where(…)`), read through the
  * query string it turns into. The admin accessor's builder has its own cases
- * (`@rebasepro/cms-types` `query_builder_params`).
+ * (`@corabase/cms-types` `query_builder_params`).
  */
 
 /**

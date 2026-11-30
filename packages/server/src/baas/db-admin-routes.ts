@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { policy as policyExpr, type SQLAdmin, type TableDescriptor } from "@rebasepro/types";
-import { compilePolicyExpression } from "@rebasepro/common";
+import { policy as policyExpr, type SQLAdmin, type TableDescriptor } from "@corabase/types";
+import { compilePolicyExpression } from "@corabase/common";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { notifySchemaChanged } from "./catalog-ddl";

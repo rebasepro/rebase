@@ -1,8 +1,8 @@
-import { LegacyCollectionConfig, LegacyStringProperty } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyStringProperty } from "@corabase/common/migrate";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import ts from "typescript";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { compileSet } from "./helpers/plan-tables";
 
 describe("generateDrizzleSchema", () => {
@@ -1186,7 +1186,7 @@ roles: ["admin", "user"] }
         expect(resultUnsorted).toContain('to: ["app_role", "service_role"]');
     });
 
-    // The writer sorts by slug before generating; `rebase doctor` regenerates
+    // The writer sorts by slug before generating; `corabase doctor` regenerates
     // from whatever order the loader's `readdirSync` returned and diffs the
     // result against the file. While the sort lived only in the writer, a
     // project whose filename order differed from its slug order was reported

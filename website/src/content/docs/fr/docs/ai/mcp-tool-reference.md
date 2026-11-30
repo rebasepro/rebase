@@ -1,11 +1,11 @@
 ---
-sourceHash: 36c23a213e974593
+sourceHash: d153ef739ca811b6
 title: Référence des outils MCP
 sidebar_label: Référence des outils MCP
 description: Tous les outils enregistrés par le serveur MCP Corabase, par groupe — ce dont chacun a besoin et ce qu'il fait, et ceux que la loopback gate refuse face à un projet non local.
 ---
 
-Les outils que [`@rebasepro/mcp`](/docs/ai/mcp) met à la disposition d'un assistant. La façon dont il se connecte, les identifiants qu'il détient et la manière dont la [loopback gate](/docs/ai/mcp#the-loopback-gate) détermine ce que signifie ⚠ sont décrits sur la page [serveur MCP](/docs/ai/mcp).
+Les outils que [`@corabase/mcp`](/docs/ai/mcp) met à la disposition d'un assistant. La façon dont il se connecte, les identifiants qu'il détient et la manière dont la [loopback gate](/docs/ai/mcp#the-loopback-gate) détermine ce que signifie ⚠ sont décrits sur la page [serveur MCP](/docs/ai/mcp).
 
 53 outils, répartis en dix groupes. Les outils marqués d'un ⚠ sont refusés sur les cibles non locales, sauf si vous choisissez de passer outre.
 
@@ -118,11 +118,11 @@ Ceci appelle du code que le serveur MCP n'a jamais vu, avec une méthode et un c
 
 ## Corabase Cloud (9)
 
-Exécute `rebase cloud … --json` dans le répertoire du projet actif, ciblant le projet auquel il est associé, avec les propres identifiants de la CLI. Consultez [Corabase Cloud](/docs/ai/mcp#corabase-cloud) pour savoir sur quoi ils agissent et pourquoi aucun d'entre eux n'est soumis à la gate.
+Exécute `corabase cloud … --json` dans le répertoire du projet actif, ciblant le projet auquel il est associé, avec les propres identifiants de la CLI. Consultez [Corabase Cloud](/docs/ai/mcp#corabase-cloud) pour savoir sur quoi ils agissent et pourquoi aucun d'entre eux n'est soumis à la gate.
 
 | Outil | Requis | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | Un backend actif sans compte (`rebase cloud init --claim`) : l'URL active, l'URL d'administration et une URL de revendication (`name`, `deploy`, `confirm`). Sans `confirm: true`, il indique uniquement ce qu'il ferait |
+| `rebase_cloud_provision` | — | Un backend actif sans compte (`corabase cloud init --claim`) : l'URL active, l'URL d'administration et une URL de revendication (`name`, `deploy`, `confirm`). Sans `confirm: true`, il indique uniquement ce qu'il ferait |
 | `rebase_cloud_status` | — | L'URL du projet lié, son statut, son dernier déploiement, son runtime, sa base de données, son stockage, ainsi que son URL de revendication tant qu'il n'est pas réclamé |
 | `rebase_cloud_deploy` | — | Déploie et suit le processus jusqu'à la fin (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). Un déploiement en production sans `confirm: true` indique uniquement ce qu'il ferait |
 | `rebase_cloud_logs` | — | Un instantané du journal d'exécution (runtime) ou du dernier journal de build (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Ne suit jamais en temps réel |

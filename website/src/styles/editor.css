@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 /* The same `dark:` variant as global.css. This file is a second Tailwind entry,
    and without the line its `dark:` utilities fell back to Tailwind's default,

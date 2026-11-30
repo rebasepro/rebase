@@ -13,14 +13,14 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { AdminCollection, Entity, EntityTableController } from "@rebasepro/cms-types";
-import type { BoardItem } from "@rebasepro/ui";
+import type { AdminCollection, Entity, EntityTableController } from "@corabase/cms-types";
+import type { BoardItem } from "@corabase/ui";
 
 type Task = { name: string; status: string; order?: string };
 
 const save = jest.fn(async () => undefined);
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key }),
         useData: () => ({ table: () => ({ count: async () => 0, find: async () => ({ data: [] }) }) }),
@@ -35,7 +35,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useSidePanel", () => ({ useSidePanel: () => ({ open: () => undefined }) }));
@@ -59,8 +59,8 @@ jest.mock("../../src/components/CollectionViewBinding/useBoardDataController", (
 }));
 
 /** The board itself is the kit's; this drives the drops it reports. */
-jest.mock("@rebasepro/ui", () => {
-    const actual = jest.requireActual("@rebasepro/ui") as Record<string, unknown>;
+jest.mock("@corabase/ui", () => {
+    const actual = jest.requireActual("@corabase/ui") as Record<string, unknown>;
     type Reorder = (items: BoardItem<Entity<Task>>[], move: { itemId: string; sourceColumn: string; targetColumn: string }) => void;
     return {
         ...actual,

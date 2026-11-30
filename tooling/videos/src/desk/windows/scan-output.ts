@@ -1,5 +1,5 @@
 /**
- * rls-check's own output, verbatim — captured from `@rebasepro/rls-check`
+ * rls-check's own output, verbatim — captured from `@corabase/rls-check`
  * 0.18.1 run against a PostgreSQL 18 database built to the story's shape
  * (nine tables, granted to anon/authenticated, owned by a login role), on a
  * 72-column terminal. BEFORE is the database as the agent left it: no

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Markdown, type MarkdownProps } from "@rebasepro/ui";
-import { resolveStorageReferences, STORAGE_REFERENCE_SCHEME } from "@rebasepro/types";
+import { Markdown, type MarkdownProps } from "@corabase/ui";
+import { resolveStorageReferences, STORAGE_REFERENCE_SCHEME } from "@corabase/types";
 import { useStorageReferenceResolver } from "../../hooks/useStorageReferenceResolver";
 
 /**

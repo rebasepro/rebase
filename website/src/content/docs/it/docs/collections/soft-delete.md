@@ -1,5 +1,5 @@
 ---
-sourceHash: c75bfea30303f60e
+sourceHash: 1e3de7da980f8a31
 title: Soft delete
 sidebar_label: Soft delete
 description: "softDelete su una tabella trasforma l'eliminazione in un timestamp, nasconde le righe contrassegnate da ogni lettura e le ripristina con un normale aggiornamento."
@@ -10,7 +10,7 @@ description: "softDelete su una tabella trasforma l'eliminazione in un timestamp
 Con `softDelete` abilitato, un'eliminazione **appone un timestamp su una colonna invece di rimuovere la riga**, e ogni lettura esclude le righe contrassegnate. Nient'altro dell'operazione cambia: è richiesta la stessa autorizzazione, `beforeDelete` può ancora porre il veto e `afterDelete` viene comunque eseguito. Dal punto di vista del chiamante la riga è stata eliminata; il modo in cui la tabella registra l'operazione riguarda esclusivamente questo flag.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {

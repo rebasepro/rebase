@@ -1,6 +1,6 @@
 {
-    "$schema": "https://corabase.dev/schemas/rebase.json",
-    "rebase": "^1",
+    "$schema": "https://corabase.dev/schemas/corabase.json",
+    "corabase": "^1",
     "apps": {
         "backend": {
             "type": "backend",
@@ -8,9 +8,9 @@
         },
         "admin": {
             "type": "static",
-            "root": "admin",
-            "build": "pnpm --filter rebase-stock-bundle-admin run build",
-            "output": "admin/dist",
+            "root": "frontend",
+            "build": "npm run build --workspace frontend",
+            "output": "frontend/dist",
             "path": "/",
             "cms": "/"
         }

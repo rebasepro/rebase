@@ -1,5 +1,5 @@
 ---
-sourceHash: 86ffc6780d2084ee
+sourceHash: 7725ba232afcd895
 title: Visión general del Frontend
 sidebar_label: Frontend
 description: "Construye y personaliza el panel — Corabase CMS y Corabase Studio — con React: controladores, scaffold, enrutamiento y vistas."
@@ -18,10 +18,10 @@ Este es un archivo `frontend/src/App.tsx` sin sus importaciones de fuentes, erro
 
 ```tsx
 import React from "react";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
 const client = createRebaseClient({
@@ -53,10 +53,10 @@ no recablear un árbol.
 
 | Componente | Paquete | Registra |
 |---|---|---|
-| `<RebaseAuth>` | `@rebasepro/app` | la pantalla de inicio de sesión (`loginView`) |
-| `<RebaseCMS>` | `@rebasepro/cms` | las tablas servidas con sus personalizaciones, colecciones externas, vistas personalizadas, la página de inicio |
-| `<RebaseStudio>` | `@rebasepro/studio` | las herramientas para desarrolladores (SQL, RLS, logs, copias de seguridad…) |
-| `<RebaseShell>` | `@rebasepro/cms` | nada: renderiza el panel de administración a partir de todo lo anterior |
+| `<RebaseAuth>` | `@corabase/app` | la pantalla de inicio de sesión (`loginView`) |
+| `<RebaseCMS>` | `@corabase/cms` | las tablas servidas con sus personalizaciones, colecciones externas, vistas personalizadas, la página de inicio |
+| `<RebaseStudio>` | `@corabase/studio` | las herramientas para desarrolladores (SQL, RLS, logs, copias de seguridad…) |
+| `<RebaseShell>` | `@corabase/cms` | nada: renderiza el panel de administración a partir de todo lo anterior |
 
 Elimina `<RebaseStudio>` y tendrás un CMS solo de contenido; elimina `<RebaseCMS>` y
 tendrás solo las herramientas para desarrolladores. Para diseñar la estructura (shell)
@@ -186,7 +186,7 @@ El propio panel de administración renderiza un modelo de vista `Entity`: el con
 `id` / `path` / `values` a partir del cual se dibujan sus vistas de colección y
 formularios, con fechas como `Date` y una relación como un `EntityRelation` (las clases
 de valor `EntityRelation`, `EntityReference`, `GeoPoint` y `Vector` provienen de
-`@rebasepro/cms-types`). Antes de cada escritura y cada filtro, el panel de administración
+`@corabase/cms-types`). Antes de cada escritura y cada filtro, el panel de administración
 lo convierte a valores de transmisión (wire values) en el navegador: relaciones como
 claves, vectores como listas de números, puntos como `{ latitude, longitude }`, fechas
 como texto ISO, de modo que el servidor ve lo que enviaría cualquier otro cliente. Esa
@@ -377,7 +377,7 @@ muestra a continuación se ubica en el nivel superior, no hay ningún bloque `ad
 anidado:
 
 ```tsx
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 
 const views: AppView[] = [
     {
@@ -455,7 +455,7 @@ modifica `<html>`, `prefers-color-scheme` ni localStorage:
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, type ModeController } from "@rebasepro/app";
+import { Rebase, type ModeController } from "@corabase/app";
 
 export function App() {
     const [mode, setMode] = useState<"light" | "dark">("light");

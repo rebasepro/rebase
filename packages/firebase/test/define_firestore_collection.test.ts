@@ -1,13 +1,13 @@
 import { describe, expect, it } from "@jest/globals";
 import {
     getDataSourceCapabilities
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     isFirebaseCollectionConfig,
     type FirebaseProperties,
     EntityReference
-} from "@rebasepro/cms-types";
-import { resolveDataSource } from "@rebasepro/common";
+} from "@corabase/cms-types";
+import { resolveDataSource } from "@corabase/common";
 import { defineFirestoreCollection, type FirestoreDocumentOf } from "../src/collections";
 
 /**
@@ -238,7 +238,7 @@ describe("defineFirestoreCollection", () => {
     it("leaves Firestore's capabilities registered, whatever the types package says", () => {
         // Imported above for `defineFirestoreCollection` alone: evaluating the
         // package registered them.
-        const registered: unknown = Reflect.get(globalThis, Symbol.for("@rebasepro/types.dataSourceCapabilities.v1"));
+        const registered: unknown = Reflect.get(globalThis, Symbol.for("@corabase/types.dataSourceCapabilities.v1"));
         expect(registered instanceof Map && registered.has("firestore")).toBe(true);
 
         const capabilities = getDataSourceCapabilities(resolveDataSource(firestoreEvents).engine);

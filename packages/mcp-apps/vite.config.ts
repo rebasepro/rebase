@@ -3,7 +3,7 @@ import path from "path";
 import { defineConfig } from "vite";
 
 /**
- * Stage two: `dist/index.js`, the module `@rebasepro/server` imports, with
+ * Stage two: `dist/index.js`, the module `@corabase/server` imports, with
  * each view's HTML (from stage one, `vite.views.config.ts`) inlined as a
  * string. The package ships nothing else: no React, no UI kit, no runtime
  * dependencies — they are all inside the HTML already.

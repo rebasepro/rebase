@@ -1,5 +1,5 @@
 ---
-sourceHash: 07ff73af550670fb
+sourceHash: 11f9d4124025d349
 title: Autenticazione
 sidebar_label: Autenticazione
 description: Autenticazione lato client con Corabase SDK — accesso con email/password, provider OAuth, gestione delle sessioni e listener dello stato di autenticazione.
@@ -87,7 +87,7 @@ await client.auth.signInWithTwitter(code, redirectUri, codeVerifier);
 In un browser, `signInWithApplePopup()` apre il popup di Apple, verifica lo `state` ed effettua l'accesso con il codice. Chiamalo da un gestore del clic (click handler). Chiama `preloadAppleSignIn()` al montaggio (on mount), poiché Safari blocca i popup che attendono il download di uno script:
 
 ```typescript
-import { preloadAppleSignIn } from "@rebasepro/client";
+import { preloadAppleSignIn } from "@corabase/client";
 
 void preloadAppleSignIn();                                          // on mount
 await client.auth.signInWithApplePopup({ clientId: "com.example.web" }); // on click
@@ -170,7 +170,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 | `NOT_ANONYMOUS` (400) | La sessione corrente appartiene a un account normale |
 | `EMAIL_EXISTS` (409) | L'indirizzo ha già un account associato — effettua l'accesso con quello |
 
-Un ospite che non torna più rimane memorizzato come riga. Un amministratore può ripulire questi record con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` e `client.admin.deleteGuests({ lastSeenBefore })`, oppure su Corabase Cloud con [`rebase cloud guests`](/docs/cli/cloud/#guests). Questi metodi agiscono esclusivamente sugli ospiti, e `deleteGuests` funziona a lotti: ripetilo finché `remaining` non è 0, impostando `offset` sul numero di record saltati finora.
+Un ospite che non torna più rimane memorizzato come riga. Un amministratore può ripulire questi record con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` e `client.admin.deleteGuests({ lastSeenBefore })`, oppure su Corabase Cloud con [`corabase cloud guests`](/docs/cli/cloud/#guests). Questi metodi agiscono esclusivamente sugli ospiti, e `deleteGuests` funziona a lotti: ripetilo finché `remaining` non è 0, impostando `offset` sul numero di record saltati finora.
 
 ## Collegamento di un provider a un account esistente
 
@@ -321,7 +321,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` in `@rebasepro/app` esegue già questa operazione, quindi un'app creata sul template generato la include nativamente. Le richieste di dati non devono attendere: una richiesta eseguita durante il ripristino viene inviata una volta che questo si è stabilizzato — come utente ripristinato o in modo anonimo — evitando che un primo render legga un elenco pubblico al posto dei dati riservati dell'utente.
+`useRebaseAuthController` in `@corabase/app` esegue già questa operazione, quindi un'app creata sul template generato la include nativamente. Le richieste di dati non devono attendere: una richiesta eseguita durante il ripristino viene inviata una volta che questo si è stabilizzato — come utente ripristinato o in modo anonimo — evitando che un primo render legga un elenco pubblico al posto dei dati riservati dell'utente.
 
 Un ripristino che comporta un aggiornamento (un token memorizzato scaduto o la modalità cookie) viene notificato a `onAuthStateChange` come `TOKEN_REFRESHED`; un token memorizzato ancora valido viene adottato in modo trasparente. Di conseguenza, un listener non può segnalare quando il ripristino è terminato: un avvio che non emette eventi è indistinguibile da uno ancora in corso. Attendi `isInitialized()` per accertarlo e usa il listener per i cambiamenti successivi.
 
@@ -472,7 +472,7 @@ const config = await client.auth.getAuthConfig();
 Per impostazione predefinita, le sessioni sono memorizzate in `localStorage`. Puoi personalizzare questo comportamento con l'opzione `auth`:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@rebasepro/client";
+import { createRebaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
 const client = createRebaseClient({
@@ -496,7 +496,7 @@ Clerk, Firebase Auth o una sessione già presente nella tua app, con un getter d
 ## Struttura dell'oggetto User
 
 ```typescript
-// Canonical type — import from @rebasepro/types
+// Canonical type — import from @corabase/types
 interface User {
     uid: string;
     email: string | null;

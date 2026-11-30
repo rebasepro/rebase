@@ -11,8 +11,8 @@ import {
     type DataSourceDefinition,
     type InitializedDriver,
     type StorageSourceDefinition
-} from "@rebasepro/types";
-import { createDataSourceRegistry, isSchemaDefinitionError, resolveDataSource } from "@rebasepro/common";
+} from "@corabase/types";
+import { createDataSourceRegistry, isSchemaDefinitionError, resolveDataSource } from "@corabase/common";
 import { loadBundleResourceGraph } from "./resource-loading.js";
 import { assertEveryKindBindable } from "./resource-resolvers.js";
 import {
@@ -92,7 +92,7 @@ export interface BootedRuntime {
 /**
  * Whether this process is the one that provisions the database schema.
  *
- * Separate from `REBASE_MIGRATE_ON_BOOT` on purpose. That variable answers
+ * Separate from `CORABASE_MIGRATE_ON_BOOT` on purpose. That variable answers
  * "does this deployment create its own schema at boot"; this answers "is this
  * *process* the one that does it", which only becomes a question once a
  * deployment boots the same bundle more than once.
@@ -103,27 +103,27 @@ export interface SchemaProvisioningOptions {
 }
 
 export interface BootOptions {
-    /** Bundle directory. Defaults to `REBASE_BUNDLE` or `./dist-bundle`. */
+    /** Bundle directory. Defaults to `CORABASE_BUNDLE` or `./dist-bundle`. */
     bundleDir?: string;
     /**
      * Boot directly in zero-code BaaS mode without requiring a compiled
      * project bundle (`manifest.json`). When omitted, booting with no
-     * explicit `bundleDir`, `REBASE_BUNDLE`, or `REBASE_BUNDLE_URL` and no
+     * explicit `bundleDir`, `CORABASE_BUNDLE`, or `CORABASE_BUNDLE_URL` and no
      * `./dist-bundle/manifest.json` on disk also enters zero-code BaaS mode.
      */
     zeroCode?: boolean;
     /**
      * A bundle that has already been resolved.
      *
-     * `rebase dev` passes one built from source (see `createSourceBundle`), so
+     * `corabase dev` passes one built from source (see `createSourceBundle`), so
      * development and production run the identical boot path rather than two
      * implementations that drift apart.
      */
     bundle?: LoadedBundle;
     /**
      * Directory containing a prebuilt standalone Corabase Studio SPA to serve
-     * at `/_studio`. Falls back to `REBASE_STUDIO_DIR` or `/studio` when
-     * `REBASE_STUDIO` is not `"false"`.
+     * at `/_studio`. Falls back to `CORABASE_STUDIO_DIR` or `/studio` when
+     * `CORABASE_STUDIO` is not `"false"`.
      */
     studioDir?: string;
     /** Skip binding a port. Used by tests that drive `app.fetch` directly. */
@@ -139,7 +139,7 @@ export interface BootOptions {
      * then writes to it non-atomically, so peers starting together do collide;
      * exactly one owner is cheaper and more legible than N racing and retrying.
      *
-     * Independent of `REBASE_MIGRATE_ON_BOOT`, which answers a different
+     * Independent of `CORABASE_MIGRATE_ON_BOOT`, which answers a different
      * question — whether *this deployment* provisions its schema at boot at all,
      * rather than which of its processes does.
      */
@@ -175,7 +175,7 @@ export interface BootOptions {
  */
 export async function bootFromBundle(options: BootOptions = {}): Promise<BootedRuntime> {
     // Serverless platforms have no init container, so there may be nothing on
-    // disk yet. `REBASE_BUNDLE_URL` means "download it first"; an explicit
+    // disk yet. `CORABASE_BUNDLE_URL` means "download it first"; an explicit
     // bundle path always wins, because a platform that mounted one AND set a URL
     // is mid-migration between the two and the local copy is definitely there.
     //
@@ -219,7 +219,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         }
     }
 
-    const explicitBundleDir = options.bundleDir || fetchedDir || process.env.REBASE_BUNDLE;
+    const explicitBundleDir = options.bundleDir || fetchedDir || process.env.CORABASE_BUNDLE;
     const defaultBundleDir = path.resolve(process.cwd(), "dist-bundle");
     const useZeroCode = options.zeroCode === true
         || (!options.bundle && !explicitBundleDir && !fs.existsSync(path.join(defaultBundleDir, "manifest.json")));
@@ -234,7 +234,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // restart onto an already-installed one and the post-fetch-failure fallback
     // all reach this line having installed nothing. A duplicate does not fail as
     // a resolution error, it fails as divergent module state: two copies of
-    // `@rebasepro/types` each register kind `database` into one process-wide
+    // `@corabase/types` each register kind `database` into one process-wide
     // registry, and the second registration throws if the two specs disagree by
     // so much as an added `optionKeys` entry. Which surfaces at the driver
     // import, naming the driver.
@@ -265,7 +265,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
 
     // Where dev-only state (the port file, the MCP discovery file) lives. A
     // source boot runs from the project root; a built bundle sits inside it.
-    const devRoot = process.env.REBASE_DEV_PROJECT_ROOT || process.cwd();
+    const devRoot = process.env.CORABASE_DEV_PROJECT_ROOT || process.cwd();
     logger.debug("Loaded bundle", {
         app: bundle.manifest.app,
         kind: bundle.manifest.kind,
@@ -296,25 +296,25 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // timers, the first-use tables and the socket at the end all ask it.
     // `listen: false` is not one: it is how a test drives a runtime in-process.
     const provisionOnlyRun = resolveProvisionOnly(process.env);
-    if (!env.REBASE_PROVISION && provisionOnlyRun) {
+    if (!env.CORABASE_PROVISION && provisionOnlyRun) {
         throw new RoleConfigurationError(
-            "REBASE_PROVISION=false and REBASE_PROVISION_ONLY=true ask for a provisioning run that may not provision.",
-            "Unset REBASE_PROVISION on the run that provisions — the migration step your change process runs — " +
-            "and keep REBASE_PROVISION=false on the processes that serve."
+            "CORABASE_PROVISION=false and CORABASE_PROVISION_ONLY=true ask for a provisioning run that may not provision.",
+            "Unset CORABASE_PROVISION on the run that provisions — the migration step your change process runs — " +
+            "and keep CORABASE_PROVISION=false on the processes that serve."
         );
     }
-    const sqlOut = env.REBASE_PROVISION_SQL_OUT?.trim() || undefined;
+    const sqlOut = env.CORABASE_PROVISION_SQL_OUT?.trim() || undefined;
     if (sqlOut) {
         if (!provisionOnlyRun) {
             throw new RoleConfigurationError(
-                "REBASE_PROVISION_SQL_OUT is written by a provisioning run, and this process serves.",
-                "Set REBASE_PROVISION_ONLY=true beside it: the run provisions, writes the SQL it executed, and exits."
+                "CORABASE_PROVISION_SQL_OUT is written by a provisioning run, and this process serves.",
+                "Set CORABASE_PROVISION_ONLY=true beside it: the run provisions, writes the SQL it executed, and exits."
             );
         }
-        if (!env.REBASE_PROVISION) {
+        if (!env.CORABASE_PROVISION) {
             throw new RoleConfigurationError(
-                "REBASE_PROVISION_SQL_OUT records the schema changes a run makes, and REBASE_PROVISION=false makes none.",
-                "Unset REBASE_PROVISION on the run that records."
+                "CORABASE_PROVISION_SQL_OUT records the schema changes a run makes, and CORABASE_PROVISION=false makes none.",
+                "Unset CORABASE_PROVISION on the run that records."
             );
         }
         // Before anything touches the database: a path that cannot be written
@@ -323,7 +323,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
             fs.writeFileSync(sqlOut, "");
         } catch (err) {
             throw new RoleConfigurationError(
-                `REBASE_PROVISION_SQL_OUT="${sqlOut}" cannot be written: ${err instanceof Error ? err.message : String(err)}`,
+                `CORABASE_PROVISION_SQL_OUT="${sqlOut}" cannot be written: ${err instanceof Error ? err.message : String(err)}`,
                 "Point it at a file in a directory that exists and that this process can write."
             );
         }
@@ -387,7 +387,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         const unrecordable = dataSources.filter(source => typeof source.connection.pool?.connect !== "function");
         if (unrecordable.length > 0) {
             throw new RoleConfigurationError(
-                `REBASE_PROVISION_SQL_OUT cannot record data source ${unrecordable.map(source => `"${source.key}"`).join(", ")}: ` +
+                `CORABASE_PROVISION_SQL_OUT cannot record data source ${unrecordable.map(source => `"${source.key}"`).join(", ")}: ` +
                 "its driver hands back no connection pool to observe.",
                 "Recording is for SQL drivers that pool their connections, as the Postgres driver does."
             );
@@ -410,20 +410,20 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // URL, which passes it through everything below exactly once. Only where
     // the static apps are served, and nothing at all for a bundle that
     // declares no route. See `serveStaticAppRoutes`.
-    const staticRoutes = env.REBASE_SERVE_STATIC
-        ? createStaticRouteResolver(bundle.staticApps, env.REBASE_BASE_PATH)
+    const staticRoutes = env.CORABASE_SERVE_STATIC
+        ? createStaticRouteResolver(bundle.staticApps, env.CORABASE_BASE_PATH)
         : undefined;
     if (staticRoutes) app.use("/*", serveStaticAppRoutes(app, staticRoutes));
 
     // Preflights only: a plain OPTIONS reaches its route (TUS capabilities).
     app.use("/*", runtimeCors(resolveCorsOptions(env)));
-    app.use("/*", runtimeSecureHeaders({ hstsIncludeSubDomains: env.REBASE_HSTS_INCLUDE_SUBDOMAINS }));
+    app.use("/*", runtimeSecureHeaders({ hstsIncludeSubDomains: env.CORABASE_HSTS_INCLUDE_SUBDOMAINS }));
 
     // Classified against the configured base path, not a hardcoded "/api" — a
     // project on a different base path would otherwise label every request
     // "other" and the per-surface breakdown would silently be empty.
-    const metrics = env.REBASE_METRICS
-        ? createMetricsMiddleware(env.REBASE_BASE_PATH)
+    const metrics = env.CORABASE_METRICS
+        ? createMetricsMiddleware(env.CORABASE_BASE_PATH)
         : undefined;
     /** Stops the 30 s database probe, started with the metrics routes below. */
     let stopDatabaseProbe: (() => void) | undefined;
@@ -459,7 +459,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     //
     // The same public steps `initializeRebaseBackend` is made of, written out
     // because this process decides two of them itself: what it provisions
-    // (from `REBASE_ROLE`) and where its health routes sit around the mount.
+    // (from `CORABASE_ROLE`) and where its health routes sit around the mount.
     //
     // The image is one project's whole backend — on the managed runtime,
     // usually its only instance — so one floating promise in a function file
@@ -471,10 +471,10 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         // One process provisions. A process that does not own the schema still
         // keeps the framework's own tables current, as every process always
         // has; only the collection schema and change capture are left to the
-        // owner. `REBASE_MIGRATE_ON_BOOT=none` turns the collection schema off
-        // on top of this, where the DDL runs. `REBASE_PROVISION=false` turns
+        // owner. `CORABASE_MIGRATE_ON_BOOT=none` turns the collection schema off
+        // on top of this, where the DDL runs. `CORABASE_PROVISION=false` turns
         // off everything, the framework's own tables included.
-        provision: !env.REBASE_PROVISION ? false : ownsSchema ? true : { tables: false, realtime: false },
+        provision: !env.CORABASE_PROVISION ? false : ownsSchema ? true : { tables: false, realtime: false },
         // The schema hooks run before any driver initializes, so they need a
         // stand-in for the result they are declared to take. This path has one
         // — the coordinator opened the connection itself — and passes it
@@ -498,7 +498,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         uiConfigFile: bundle.uiConfigFile,
         // The project's backend/sql, applied after auth and before policies.
         sqlDir: bundle.sqlDir,
-        requireFilesLoaded: env.REBASE_REQUIRE_FILES_LOADED,
+        requireFilesLoaded: env.CORABASE_REQUIRE_FILES_LOADED,
         surfaces: runtimeRole.surfaces,
         ownership: runtimeRole.ownership,
         functionsSelection: runtimeRole.functionsSelection,
@@ -516,12 +516,12 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         storageDownloadTokenTtl: env.STORAGE_DOWNLOAD_TOKEN_TTL,
         hooks: projectExports.hooks,
         auth: resolveAuthOptions(env),
-        history: env.REBASE_HISTORY,
-        push: env.REBASE_PUSH,
+        history: env.CORABASE_HISTORY,
+        push: env.CORABASE_PUSH,
         rlsAudit,
         enableSwagger: resolveEnableSwagger(env),
-        compression: env.REBASE_COMPRESSION,
-        maxBodySize: env.REBASE_MAX_BODY_SIZE,
+        compression: env.CORABASE_COMPRESSION,
+        maxBodySize: env.CORABASE_MAX_BODY_SIZE,
         logging: env.LOG_LEVEL ? { level: env.LOG_LEVEL } : undefined,
         // CORS is installed above, before this call.
         corsHandled: true,
@@ -535,7 +535,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         // compiled output, so there is nothing it could meaningfully edit —
         // and a running deployment is the last place that should be possible.
         //
-        // But this same call also serves the *source* boot that `rebase dev`
+        // But this same call also serves the *source* boot that `corabase dev`
         // runs, where the schema files are right there, and `false` there
         // greyed out "Edit collections" on every scaffold — with no reason
         // anywhere on screen, while the docs said the editor rewrites your
@@ -544,7 +544,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         // `baas` mode and `NODE_ENV`, and reports whichever of those said no.
         schemaEditor: bundle.isSource ? undefined : false,
         // The one way a bundle edits its schema: through a repository it names
-        // (`REBASE_LIVE_SCHEMA_REPOSITORY`), never the compiled files beside it.
+        // (`CORABASE_LIVE_SCHEMA_REPOSITORY`), never the compiled files beside it.
         // Undefined unless set, which leaves the boot exactly as it was.
         liveSchema
     });
@@ -552,7 +552,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // in a function file outside a request, the JWT helpers, topics — answers
     // for it, as it does under `initializeRebaseBackend`.
     setDefaultBackend(createdBackend);
-    createdBackend.mount(app, { basePath: env.REBASE_BASE_PATH });
+    createdBackend.mount(app, { basePath: env.CORABASE_BASE_PATH });
     await createdBackend.attachRealtime(server);
     // Not on a run that provisions and exits: `start()` is timers and workers —
     // cron, the job queue, the hourly sweeps — and a migration step has no
@@ -578,7 +578,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // touches is there and `/api/health` answering 404 reads as "the server is
     // broken" rather than "that is not where health lives". An orchestrator keeps
     // probing the bare path; a person gets an answer wherever they look first.
-    const healthPaths = ["/health", `${(env.REBASE_BASE_PATH || "/api").replace(/\/$/, "")}/health`];
+    const healthPaths = ["/health", `${(env.CORABASE_BASE_PATH || "/api").replace(/\/$/, "")}/health`];
     for (const healthPath of [...new Set(healthPaths)]) app.get(healthPath, async (c) => {
         const result = await backend.healthCheck();
 
@@ -641,9 +641,9 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
 
     // ── Metrics ──────────────────────────────────────────────────────────────
     if (metrics) {
-        if (!env.REBASE_METRICS_TOKEN) {
+        if (!env.CORABASE_METRICS_TOKEN) {
             logger.warn(
-                "Metrics are enabled without REBASE_METRICS_TOKEN — /metrics is readable by anyone " +
+                "Metrics are enabled without CORABASE_METRICS_TOKEN — /metrics is readable by anyone " +
                 "who can reach this port. Set a token, or keep the port on a private network."
             );
         }
@@ -665,7 +665,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         recordRealtimeCounts(metrics.registry, backend.realtimeService);
         app.route("/metrics", createMetricsRoutes(
             metrics.registry,
-            env.REBASE_METRICS_TOKEN,
+            env.CORABASE_METRICS_TOKEN,
             backend.metricsHistory?.read,
             backend.metricsHistory?.readBatch
         ));
@@ -684,15 +684,15 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // which rule does that.
     // ── Built-in Corabase Studio Console at `/_studio` ─────────────────────────
     // Mounted automatically when a prebuilt Studio bundle exists on disk
-    // (`options.studioDir`, `REBASE_STUDIO_DIR`, or `/studio` in the Docker
-    // image) and `REBASE_STUDIO` is not explicitly `"false"`.
-    const studioEnabled = process.env.REBASE_STUDIO?.trim().toLowerCase() !== "false";
+    // (`options.studioDir`, `CORABASE_STUDIO_DIR`, or `/studio` in the Docker
+    // image) and `CORABASE_STUDIO` is not explicitly `"false"`.
+    const studioEnabled = process.env.CORABASE_STUDIO?.trim().toLowerCase() !== "false";
     const studioCandidates = [
         options.studioDir,
-        process.env.REBASE_STUDIO_DIR?.trim(),
+        process.env.CORABASE_STUDIO_DIR?.trim(),
         "/studio",
         path.resolve(process.cwd(), "packages/studio/dist-standalone"),
-        path.resolve(process.cwd(), "node_modules/@rebasepro/studio/dist-standalone")
+        path.resolve(process.cwd(), "node_modules/@corabase/studio/dist-standalone")
     ].filter((d): d is string => Boolean(d));
     const resolvedStudioDir = studioEnabled
         ? studioCandidates.find((dir) => fs.existsSync(path.join(dir, "index.html")))
@@ -702,24 +702,24 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
         serveSPA(app, {
             frontendPath: resolvedStudioDir,
             basePath: "/_studio",
-            apiBasePath: env.REBASE_BASE_PATH,
+            apiBasePath: env.CORABASE_BASE_PATH,
             excludePaths: ["/health", "/livez", "/metrics", "/.well-known"],
             spa: true
         });
     }
 
-    if (env.REBASE_SERVE_STATIC) {
-        for (const shadowed of staticAppsShadowedByApi(bundle.staticApps, env.REBASE_BASE_PATH)) {
+    if (env.CORABASE_SERVE_STATIC) {
+        for (const shadowed of staticAppsShadowedByApi(bundle.staticApps, env.CORABASE_BASE_PATH)) {
             logger.error(
-                `Static app at ${shadowed.path} is under the API's base path ${env.REBASE_BASE_PATH} ` +
-                "(REBASE_BASE_PATH), so it is never served. Move the app in rebase.json, or the API with REBASE_BASE_PATH."
+                `Static app at ${shadowed.path} is under the API's base path ${env.CORABASE_BASE_PATH} ` +
+                "(CORABASE_BASE_PATH), so it is never served. Move the app in corabase.json, or the API with CORABASE_BASE_PATH."
             );
         }
-        for (const { app: staticApp, route } of staticRoutesShadowedByApi(bundle.staticApps, env.REBASE_BASE_PATH)) {
+        for (const { app: staticApp, route } of staticRoutesShadowedByApi(bundle.staticApps, env.CORABASE_BASE_PATH)) {
             logger.error(
                 `Static app at ${staticApp.path} routes ${route.path} to the function "${route.function}", under the API's ` +
-                `base path ${env.REBASE_BASE_PATH} (REBASE_BASE_PATH), so the route is never served. Move the route in ` +
-                "rebase.json, or the API with REBASE_BASE_PATH."
+                `base path ${env.CORABASE_BASE_PATH} (CORABASE_BASE_PATH), so the route is never served. Move the route in ` +
+                "corabase.json, or the API with CORABASE_BASE_PATH."
             );
         }
         for (const { app: staticApp, siblingPaths, owns } of planStaticAppMounts(bundle.staticApps)) {
@@ -731,7 +731,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
             serveSPA(app, {
                 frontendPath: staticApp.dir,
                 basePath: staticApp.path,
-                apiBasePath: env.REBASE_BASE_PATH,
+                apiBasePath: env.CORABASE_BASE_PATH,
                 // `/.well-known` among them: the JWKS is mounted at the root,
                 // so the "/"-rooted app's catch-all would otherwise answer a
                 // verifier's fetch with index.html — a 200 of HTML, which
@@ -764,9 +764,9 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // rather than at boot, because most deployments never need them or the
     // boot should not wait for them. A provisioning run creates them now: it is
     // the only step that will ever create anything for a deployment whose
-    // serving processes run with REBASE_PROVISION=false, and its recording has
+    // serving processes run with CORABASE_PROVISION=false, and its recording has
     // to be the whole schema those processes will use.
-    if (provisionOnlyRun && env.REBASE_PROVISION) {
+    if (provisionOnlyRun && env.CORABASE_PROVISION) {
         await provisionFirstUseTables(createdBackend.driver, process.env);
     }
     if (schemaChangeRecorder && sqlOut) {
@@ -811,15 +811,15 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
                 builtAgainst: bundle.manifest.runtime?.builtAgainst,
                 contract: bundle.manifest.runtime?.contract,
                 node: process.version,
-                ...(env.REBASE_DEPLOYMENT_ID ? { deploymentId: env.REBASE_DEPLOYMENT_ID } : undefined),
+                ...(env.CORABASE_DEPLOYMENT_ID ? { deploymentId: env.CORABASE_DEPLOYMENT_ID } : undefined),
                 ...(process.env.HOSTNAME ? { instance: process.env.HOSTNAME } : undefined)
             });
         } else {
             port = await listenWithPortRetry(server, env.PORT, {
                 portFileDir: devRoot,
-                serviceKey: env.REBASE_SERVICE_KEY
+                serviceKey: env.CORABASE_SERVICE_KEY
             });
-            // Phrased to match what `rebase dev` watches for before it starts
+            // Phrased to match what `corabase dev` watches for before it starts
             // the frontend. One convention, shared by the template entrypoint
             // this replaced — changing the wording here silently breaks dev.
             logger.info(`Server running at http://localhost:${port}`);
@@ -844,7 +844,7 @@ export async function bootFromBundle(options: BootOptions = {}): Promise<BootedR
     // test suite boots a runtime it wants to drive in-process, and exiting
     // under that would take the test runner with it.
     if (resolveProvisionOnly(process.env) && options.listen !== false) {
-        logger.info("Schema provisioning complete — exiting without serving (REBASE_PROVISION_ONLY).");
+        logger.info("Schema provisioning complete — exiting without serving (CORABASE_PROVISION_ONLY).");
         await closeConnections();
         return {
             app,
@@ -904,17 +904,17 @@ function readStaticPort(): number {
 }
 
 /**
- * REBASE_HSTS_INCLUDE_SUBDOMAINS for the static-only path, which reads its few
+ * CORABASE_HSTS_INCLUDE_SUBDOMAINS for the static-only path, which reads its few
  * variables directly rather than through the backend's whole schema. This one
  * goes through the backend's own field, so it is read and validated the same
  * way on both paths: a value that is neither true nor false refuses the boot
  * rather than quietly meaning one of them.
  */
 function readHstsIncludeSubDomains(): boolean {
-    const parsed = bootEnvExtension.pick({ REBASE_HSTS_INCLUDE_SUBDOMAINS: true }).safeParse(process.env);
-    if (parsed.success) return parsed.data.REBASE_HSTS_INCLUDE_SUBDOMAINS;
+    const parsed = bootEnvExtension.pick({ CORABASE_HSTS_INCLUDE_SUBDOMAINS: true }).safeParse(process.env);
+    if (parsed.success) return parsed.data.CORABASE_HSTS_INCLUDE_SUBDOMAINS;
     throw new BundleError(
-        `The environment is not valid:\n  REBASE_HSTS_INCLUDE_SUBDOMAINS: expected "true" or "false"`,
+        `The environment is not valid:\n  CORABASE_HSTS_INCLUDE_SUBDOMAINS: expected "true" or "false"`,
         "See https://corabase.dev/docs/getting-started/configuration/ for the variables a deployment reads."
     );
 }
@@ -927,7 +927,7 @@ async function bootStaticApp(
     if (bundle.staticApps.length === 0) {
         throw new BundleError(
             "A static bundle declares no assets to serve.",
-            "Its manifest has `kind: \"static\"` but no `entry.static` — rebuild the app with `rebase build`."
+            "Its manifest has `kind: \"static\"` but no `entry.static` — rebuild the app with `corabase build`."
         );
     }
     // A route names a custom function, and this process has none. Served
@@ -937,7 +937,7 @@ async function bootStaticApp(
         throw new BundleError(
             `The static app at ${routed.path} routes ${routed.routes?.map(route => route.path).join(", ")} to custom ` +
             "functions, and a static bundle has no functions to serve them.",
-            "Boot the project's backend bundle instead: `rebase build` folds every static app into it, and that " +
+            "Boot the project's backend bundle instead: `corabase build` folds every static app into it, and that " +
             "process serves the app, its routes and the functions together."
         );
     }
@@ -950,9 +950,9 @@ async function bootStaticApp(
     // turned `PORT=abc` (a typo the backend refuses by name) and `PORT=0` (an
     // explicit request for a free port) both into 3001, silently.
     const requestedPort = readStaticPort();
-    const basePath = process.env.REBASE_BASE_PATH || "/api";
-    const metricsEnabled = parseEnvBoolean(process.env.REBASE_METRICS) === true;
-    const metricsToken = process.env.REBASE_METRICS_TOKEN;
+    const basePath = process.env.CORABASE_BASE_PATH || "/api";
+    const metricsEnabled = parseEnvBoolean(process.env.CORABASE_METRICS) === true;
+    const metricsToken = process.env.CORABASE_METRICS_TOKEN;
 
     const app = new Hono<HonoEnv>();
 
@@ -1064,9 +1064,9 @@ async function bootStaticApp(
     const env = {
         NODE_ENV: (process.env.NODE_ENV ?? "development"),
         PORT: requestedPort,
-        REBASE_BASE_PATH: basePath,
-        REBASE_METRICS: metricsEnabled,
-        REBASE_METRICS_TOKEN: metricsToken
+        CORABASE_BASE_PATH: basePath,
+        CORABASE_METRICS: metricsEnabled,
+        CORABASE_METRICS_TOKEN: metricsToken
     } as RebaseBootEnv;
 
     return {
@@ -1193,7 +1193,7 @@ export function reportBootFailure(
  * Say so, once per boot, when a data source's driver is older than this runtime.
  *
  * The check exists because of how a managed deployment is assembled: the image
- * supplies `@rebasepro/server` (the entrypoint symlinks it over the bundle's
+ * supplies `@corabase/server` (the entrypoint symlinks it over the bundle's
  * copy) while every driver comes from the bundle's own `deps.declared`, pinned
  * by the project's package.json. So the platform can ship a fix, roll every
  * tenant onto the new image, and still have none of them running the fixed
@@ -1215,7 +1215,7 @@ export function reportBootFailure(
  * another day. It is not the deliberate pin this check used to assume — that is
  * a patch bump, and still says nothing. It is what a floating runtime range
  * produces when the image lags: a bundle built against a framework the image
- * predates, so a feature split across `@rebasepro/server` and the driver has
+ * predates, so a feature split across `@corabase/server` and the driver has
  * only its driver half present. Nothing errors. The half that landed reads
  * config the older harness never sets, defaults it, and a subsystem — realtime
  * channels, in the case that prompted this — is inert in a process that passes
@@ -1251,7 +1251,7 @@ export function warnOnDriverSkew(
                 `Driver version skew on data source "${source.key}": ` +
                     `"${source.driverPackage}" is at ${source.driverVersion}, this runtime is ${runtimeVersion}. ` +
                     "The driver is AHEAD of the platform image by a minor or more. Your bundle supplies the " +
-                    "driver while the image supplies `@rebasepro/server`, so a feature spanning both packages " +
+                    "driver while the image supplies `@corabase/server`, so a feature spanning both packages " +
                     "has only its driver half running here — the other half is missing, and the usual symptom " +
                     "is a subsystem that is silently inert rather than one that errors. " +
                     "Deploy a newer platform image (or pin the runtime version), " +
@@ -1294,13 +1294,13 @@ export function resolveBootStorage(
 
 /**
  * Where local storage keeps its files when `STORAGE_PATH` names no directory:
- * `<project>/uploads`, where `rebase dev` and the server `rebase eject` writes
+ * `<project>/uploads`, where `corabase dev` and the server `corabase eject` writes
  * keep them too.
  *
- * A built bundle that sits inside a project — `rebase start` boots
+ * A built bundle that sits inside a project — `corabase start` boots
  * `<project>/dist-bundle` — stores there too, found by the project's
- * `rebase.json`, so `rebase start` serves what `rebase dev` stored. Not inside
- * the bundle: the next `rebase build` deletes that directory and writes it
+ * `corabase.json`, so `corabase start` serves what `corabase dev` stored. Not inside
+ * the bundle: the next `corabase build` deletes that directory and writes it
  * again, and every file in it would go while the rows naming them stay.
  *
  * A bundle with no project around it stores inside the bundle: the runtime
@@ -1314,7 +1314,7 @@ function defaultStorageDirectory(bundle: LoadedBundle): string {
 
 /**
  * Name the uploads inside a bundle whose local storage is in the project:
- * nothing serves them, and the next `rebase build` deletes them. Silent for a
+ * nothing serves them, and the next `corabase build` deletes them. Silent for a
  * bundle that stores inside itself, and for one that holds none.
  */
 function warnOnUploadsLeftInBundle(bundle: LoadedBundle, directory: string): void {
@@ -1338,8 +1338,8 @@ function warnOnUploadsLeftInBundle(bundle: LoadedBundle, directory: string): voi
     if (left.length === 0) return;
     logger.warn(
         `Uploads an earlier version stored inside the bundle are no longer served: ${left.join(", ")}. ` +
-        `Local storage keeps its files in ${directory} now, where \`rebase dev\` keeps them, and the next ` +
-        "`rebase build` deletes the bundle's copy. Move them there (a named bucket's `uploads__<key>` goes " +
+        `Local storage keeps its files in ${directory} now, where \`corabase dev\` keeps them, and the next ` +
+        "`corabase build` deletes the bundle's copy. Move them there (a named bucket's `uploads__<key>` goes " +
         `beside it), or set STORAGE_PATH=${path.join(bundle.dir, "uploads")} to keep serving them where they are.`
     );
 }
@@ -1366,6 +1366,6 @@ export function warnOnUnusableBundleShape(bundle: LoadedBundle): void {
     logger.warn(
         `This bundle declares tables at "${bundle.manifest.entry.tables}", but that ` +
             "directory did not resolve, so no tables were loaded and none will be created. " +
-            "Rebuild with `rebase build`."
+            "Rebuild with `corabase build`."
     );
 }

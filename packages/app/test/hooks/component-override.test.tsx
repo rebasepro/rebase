@@ -7,7 +7,7 @@
  */
 import React from "react";
 import { render } from "@testing-library/react";
-import type { ComponentOverrideMap } from "@rebasepro/cms-types";
+import type { ComponentOverrideMap } from "@corabase/cms-types";
 
 import { useComponentOverride } from "../../src/hooks/useComponentOverride";
 import { ComponentOverrideContext } from "../../src/contexts/ComponentOverrideContext";

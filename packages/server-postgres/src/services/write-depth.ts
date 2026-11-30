@@ -14,7 +14,7 @@
  * two writes one after another in a hook — are not nested and never add up.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { ApiError } from "@rebasepro/server";
+import { ApiError } from "@corabase/server";
 
 /**
  * Deep enough for any chain that ends (a hook writing another collection whose

@@ -1,12 +1,12 @@
 /**
- * `rebase start` says so when it is not running a production server.
+ * `corabase start` says so when it is not running a production server.
  *
  * The global help called it "Start the backend server (production)" and the
  * docs "Run the built bundle as a production server", but it runs in whatever
  * NODE_ENV the shell or `.env` sets — and the scaffold's `.env` says
- * `development`. So `rebase build && rebase start` booted with the
+ * `development`. So `corabase build && corabase start` booted with the
  * first-registration window open (the first account to register becomes the
- * admin, REBASE_ADMIN_EMAIL ignored) and the dev email sink on, and said
+ * admin, CORABASE_ADMIN_EMAIL ignored) and the dev email sink on, and said
  * nothing about it. It is not forced to production — a production boot refuses
  * the loopback database the same `.env` points at — so it says so, loudly, at
  * the top, and the help and docs describe what it actually does.
@@ -51,7 +51,7 @@ describe("startNodeEnv", () => {
     const saved = process.env.NODE_ENV;
     beforeEach(() => {
         scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-start-env-"));
-        fs.writeFileSync(path.join(scratch, "rebase.json"), "{}");
+        fs.writeFileSync(path.join(scratch, "corabase.json"), "{}");
     });
     afterEach(() => {
         fs.rmSync(scratch, { recursive: true, force: true });
@@ -77,7 +77,7 @@ describe("startNodeEnv", () => {
     });
 });
 
-describe("rebase start --help", () => {
+describe("corabase start --help", () => {
     afterEach(() => vi.restoreAllMocks());
 
     it("says it runs in the NODE_ENV it is given, not that it is production", async () => {
@@ -85,14 +85,14 @@ describe("rebase start --help", () => {
         vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => {
             printed.push(args.map(String).join(" "));
         });
-        await startCommand(["node", "rebase", "start", "--help"]);
+        await startCommand(["node", "corabase", "start", "--help"]);
         const help = printed.join("\n").replace(ANSI, "");
         expect(help).toContain("NODE_ENV");
         expect(help).toMatch(/NODE_ENV=production/);
     });
 
     /**
-     * The help's run line said `DATABASE_URL="$(rebase db url)" rebase start`,
+     * The help's run line said `DATABASE_URL="$(corabase db url)" corabase start`,
      * and a scaffold has `rebase` in `node_modules/.bin`, not on PATH: copied
      * as printed, it was "command not found". The runtime's own refusal
      * already spelled it the project's way.
@@ -116,23 +116,23 @@ describe("rebase start --help", () => {
             vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => {
                 printed.push(args.map(String).join(" "));
             });
-            await startCommand(["node", "rebase", "start", "--help"]);
+            await startCommand(["node", "corabase", "start", "--help"]);
             return printed.join("\n").replace(ANSI, "");
         }
 
         it("is spelled the way the project runs the CLI", async () => {
-            fs.writeFileSync(path.join(dir, "rebase.json"), "{}");
+            fs.writeFileSync(path.join(dir, "corabase.json"), "{}");
             fs.writeFileSync(path.join(dir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
             process.chdir(dir);
 
-            expect(await help()).toContain('DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec rebase start');
+            expect(await help()).toContain('DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec corabase start');
         });
 
         it("is spelled the way this CLI was started, outside a project", async () => {
             process.chdir(dir);
             vi.stubEnv("npm_config_user_agent", "");
             try {
-                expect(await help()).toContain('DATABASE_URL="$(rebase db url)" rebase start');
+                expect(await help()).toContain('DATABASE_URL="$(corabase db url)" corabase start');
             } finally {
                 vi.unstubAllEnvs();
             }
@@ -143,7 +143,7 @@ describe("rebase start --help", () => {
 /**
  * An app on its own hostname is not at the URL the runtime prints.
  *
- * `rebase start` with `admin` at `https://admin.example.com` printed "Server
+ * `corabase start` with `admin` at `https://admin.example.com` printed "Server
  * running at http://localhost:3478", and `/` there was a 404: the app answers
  * only `Host: admin.example.com`. Nothing said so.
  */

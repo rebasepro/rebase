@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 @source "../src/**/*.{js,ts,jsx,tsx}";
 @source "../../app/src/**/*.{js,ts,jsx,tsx}";

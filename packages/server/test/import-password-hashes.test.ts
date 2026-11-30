@@ -11,7 +11,7 @@
 import { describe, it, expect, beforeAll, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { hashSync } from "bcryptjs";
-import { importedPasswordHashProblem, type ImportUsersResult } from "@rebasepro/types";
+import { importedPasswordHashProblem, type ImportUsersResult } from "@corabase/types";
 import { createAdminUsersRoute } from "../src/auth/admin-users-route";
 import { createAuthRoutes } from "../src/auth/routes";
 import type { AuthHooks } from "../src/auth/auth-hooks";

@@ -1,5 +1,5 @@
 import React from "react";
-import { MultiSelect, MultiSelectItem } from "@rebasepro/ui";
+import { MultiSelect, MultiSelectItem } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Form Inputs" and "Form Dialog" sections.
 export const Basic = () => (

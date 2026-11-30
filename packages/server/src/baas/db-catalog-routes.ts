@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { ApiError, errorHandler, extractDbError } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { notifySchemaChanged } from "./catalog-ddl";

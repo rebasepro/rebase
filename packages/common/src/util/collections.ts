@@ -3,7 +3,7 @@
  * A copy of `collections` ordered by slug.
  *
  * Every generator that turns collections into a file is order-dependent, and
- * every one of them is compared against its own output — `rebase doctor`
+ * every one of them is compared against its own output — `corabase doctor`
  * regenerates in memory and diffs, `generate-sdk && git diff --exit-code` gates
  * CI. While only the *writers* sorted, a project whose `readdirSync` order
  * differed from its slug order was reported permanently out of date, and the

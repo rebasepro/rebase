@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/types",
+  "name": "@corabase/types",
   "version": "0.38.1",
   "description": "Shared type definitions for Corabase, the open-source Postgres BaaS",
   "keywords": [

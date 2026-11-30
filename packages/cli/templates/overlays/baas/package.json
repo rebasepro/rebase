@@ -8,26 +8,26 @@
         "backend"
     ],
     "scripts": {
-        "dev": "rebase dev",
-        "build": "rebase build",
-        "start": "rebase start",
-        "db:migrate": "rebase db migrate",
-        "schema:introspect": "rebase schema introspect",
-        "generate:sdk": "rebase generate-sdk",
-        "skills:install": "rebase skills install",
+        "dev": "corabase dev",
+        "build": "corabase build",
+        "start": "corabase start",
+        "db:migrate": "corabase db migrate",
+        "schema:introspect": "corabase schema introspect",
+        "generate:sdk": "corabase generate-sdk",
+        "skills:install": "corabase skills install",
         "example": "tsx scripts/example.ts",
-        "deploy": "rebase cloud deploy"
+        "deploy": "corabase cloud deploy"
     },
     "devDependencies": {
-        "@rebasepro/cli": "workspace:*",
-        "@rebasepro/mcp": "workspace:*",
-        "@rebasepro/types": "workspace:*",
+        "@corabase/cli": "workspace:*",
+        "@corabase/mcp": "workspace:*",
+        "@corabase/types": "workspace:*",
         "@types/node": "^22.19.4",
         "tsx": "^4.20.6",
         "typescript": "^6.0.3"
     },
     "dependencies": {
-        "@rebasepro/client": "workspace:*",
+        "@corabase/client": "workspace:*",
         "dotenv": "^17.4.2"
     },
     "engines": {

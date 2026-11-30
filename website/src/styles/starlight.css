@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import "@rebasepro/ui/theme.css";
-@import "@rebasepro/ui/index.css";
+@import "@corabase/ui/theme.css";
+@import "@corabase/ui/index.css";
 
 /* Docs run on Starlight's own layout, not src/layouts/Layout.astro, so nothing
    here loads the webfonts the way the marketing pages do — the @font-face rules
@@ -13,7 +13,7 @@
 
 @source "../**/*.{astro,html,js,jsx,ts,tsx,md,mdx}";
 @source "../pages/**/*.{astro,md,mdx,ts,tsx}";
-@source "../../../node_modules/@rebasepro/**/src/**/*.{js,ts,jsx,tsx}";
+@source "../../../node_modules/@corabase/**/src/**/*.{js,ts,jsx,tsx}";
 
 @custom-variant dark (&:is([data-theme=dark], [data-theme=dark] *));
 

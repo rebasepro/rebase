@@ -15,8 +15,8 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
-import type { BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     createSqlSnippetStore,
     MAX_SQL_SNIPPET_LENGTH,

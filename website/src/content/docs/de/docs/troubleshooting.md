@@ -1,5 +1,5 @@
 ---
-sourceHash: 86781f39dbd7f56c
+sourceHash: f48a0474415009d4
 slug: de/docs/troubleshooting
 title: Fehlerbehebung
 description: Fehler, die das Starten oder Ausliefern eines Corabase-Backends verhindern – eine nicht erreichbare Datenbank, falsche Anmeldedaten, eine fehlende Erweiterung, RLS-Verweigerung, Schema-Drift, ein belegter Port, eine nicht ladbare Funktion – und wie die einzelnen Fehler aussehen.
@@ -26,7 +26,7 @@ Wenn Sie JSON-Logs lesen (`NODE_ENV=production`), befindet sich dieselbe Kette u
 
 Dies ist keine abgeschnittene Logzeile. Drizzle baut jeden Abfragefehler als `Failed query: <sql>`, gefolgt von den gebundenen Werten, auf. Dadurch werden das Statement und seine Parameter – etwa eine E-Mail-Adresse oder ein Passwort-Hash – in der Nachricht und dem Stacktrace von allem mitgeführt, was der Treiber erneut auslöst. Der Logger entfernt diesen Bereich aus jeder Zeile, die er schreibt, und gibt an dieser Stelle `[redacted]` aus.
 
-Das Statement selbst liefert ohnehin selten die Antwort: Die Ursache findet sich in den darunterliegenden `caused by:`-Zeilen. Wenn Sie es doch einmal benötigen, setzen Sie in der Entwicklungsumgebung `REBASE_LOG_RAW_QUERIES=true`, und das SQL wird stattdessen ausgegeben. Außerhalb der Entwicklungsumgebung wird dies ignoriert, sodass eine Variable, die versehentlich in eine Produktionsumgebung gelangt, dort nichts de-anonymisieren kann.
+Das Statement selbst liefert ohnehin selten die Antwort: Die Ursache findet sich in den darunterliegenden `caused by:`-Zeilen. Wenn Sie es doch einmal benötigen, setzen Sie in der Entwicklungsumgebung `CORABASE_LOG_RAW_QUERIES=true`, und das SQL wird stattdessen ausgegeben. Außerhalb der Entwicklungsumgebung wird dies ignoriert, sodass eine Variable, die versehentlich in eine Produktionsumgebung gelangt, dort nichts de-anonymisieren kann.
 
 ## Die Datenbank läuft nicht
 
@@ -45,7 +45,7 @@ docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
-Oder führen Sie `rebase dev` ganz ohne `DATABASE_URL` aus; dadurch wird eine verwaltete PGlite-Datenbank für Sie gestartet, die keinerlei Installation erfordert.
+Oder führen Sie `corabase dev` ganz ohne `DATABASE_URL` aus; dadurch wird eine verwaltete PGlite-Datenbank für Sie gestartet, die keinerlei Installation erfordert.
 
 Wenn Host und Port im Kasten nicht den Erwartungen entsprechen, ist die `DATABASE_URL` in `.env` nicht diejenige, die der Prozess eingelesen hat – prüfen Sie, ob eine zweite `.env`-Datei existiert, eine Shell-Variable bereits exportiert wurde oder ein Container gestartet wurde, bevor Sie die Datei bearbeitet haben.
 
@@ -62,11 +62,11 @@ Wenn Host und Port im Kasten nicht den Erwartungen entsprechen, ist die `DATABAS
 
 ## `SchemaDefinitionError` — das Schema kompiliert nicht
 
-Boot, `rebase db generate`, `db push`, `generate-sdk` und `doctor` kompilieren vor allem anderen die Tabellen, die `backend/schema/index.ts` exportiert, und stoppen, sobald eine Tabelle nicht kompiliert – kein `rls`, `"inherit"` ohne `defaultRls`, eine Relation zu einer Tabelle, die der Index nicht exportiert, ein `defineTable` in einer Geschwisterdatei, die der Index auslässt –, wobei jede Tabelle, jeder Schlüssel und jedes Problem auf einmal benannt werden. Beheben Sie jedes einzelne Problem; `rebase verify` gibt dieselbe Liste aus, ohne irgendetwas zu starten.
+Boot, `corabase db generate`, `db push`, `generate-sdk` und `doctor` kompilieren vor allem anderen die Tabellen, die `backend/schema/index.ts` exportiert, und stoppen, sobald eine Tabelle nicht kompiliert – kein `rls`, `"inherit"` ohne `defaultRls`, eine Relation zu einer Tabelle, die der Index nicht exportiert, ein `defineTable` in einer Geschwisterdatei, die der Index auslässt –, wobei jede Tabelle, jeder Schlüssel und jedes Problem auf einmal benannt werden. Beheben Sie jedes einzelne Problem; `corabase verify` gibt dieselbe Liste aus, ohne irgendetwas zu starten.
 
 ## `config/collections` wird verweigert
 
-Ein Projekt von vor Version 0.31 verwahrt sein Datenmodell in `config/collections`, was von nichts mehr gelesen wird: Die Runtime, jeder CLI-Befehl und ein Format-2-Bundle werden mit dem Hinweis auf `rebase migrate collections-to-tables` in der Meldung abgewiesen. Führen Sie dies auf einem sauberen Git-Tree aus; der Befehl schreibt das Projekt als `backend/schema` und `frontend/src/cms` um, verifiziert, dass das generierte SQL unverändert bleibt, und gibt die noch verbleibenden Schritte aus. Siehe [Upgrade von 0.30 auf 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
+Ein Projekt von vor Version 0.31 verwahrt sein Datenmodell in `config/collections`, was von nichts mehr gelesen wird: Die Runtime, jeder CLI-Befehl und ein Format-2-Bundle werden mit dem Hinweis auf `corabase migrate collections-to-tables` in der Meldung abgewiesen. Führen Sie dies auf einem sauberen Git-Tree aus; der Befehl schreibt das Projekt als `backend/schema` und `frontend/src/cms` um, verifiziert, dass das generierte SQL unverändert bleibt, und gibt die noch verbleibenden Schritte aus. Siehe [Upgrade von 0.30 auf 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
 
 ## `type "vector" does not exist`
 
@@ -87,7 +87,7 @@ DB_PERMISSION_DENIED — Permission denied by the database on "notes"
 
 SQLSTATE `42501`. Darunter fallen zwei verschiedene Probleme, die durch die Meldung unterschieden werden:
 
-- **Eine Row-Level-Security-Policy hat die Zeile verweigert** – die obige Meldung. Das Zugriffskontrollsystem funktioniert; der Aufrufer hat etwas angefordert, was seine Richtlinien nicht zulassen. Prüfen Sie das `rls` der Tabelle in `backend/schema` und führen Sie `npx @rebasepro/rls-check` für ein schreibgeschütztes Audit dessen aus, was die Datenbank tatsächlich erzwingt.
+- **Eine Row-Level-Security-Policy hat die Zeile verweigert** – die obige Meldung. Das Zugriffskontrollsystem funktioniert; der Aufrufer hat etwas angefordert, was seine Richtlinien nicht zulassen. Prüfen Sie das `rls` der Tabelle in `backend/schema` und führen Sie `npx @corabase/rls-check` für ein schreibgeschütztes Audit dessen aus, was die Datenbank tatsächlich erzwingt.
 - **Der Rolle fehlt ein `GRANT`.** Die Meldung benennt stattdessen das Objekt:
 
   ```
@@ -109,13 +109,13 @@ SCHEMA_DRIFT — Schema drift: table "posts" does not exist.
 Code und Datenbank stimmen nicht überein. In der Entwicklungsumgebung:
 
 ```bash
-rebase db push        # apply the tables to the database
-rebase doctor         # the full three-way drift report
+corabase db push        # apply the tables to the database
+corabase doctor         # the full three-way drift report
 ```
 
 Auf einem gemanagten Cloud-Tenant kann `db push` die Datenbank nicht erreichen – die Runtime wendet das Schema stattdessen beim Booten an; führen Sie daher ein Redeploy durch, anstatt zu pushen.
 
-Wenn eine Tabelle existiert, eine Spalte jedoch nicht, ist die Ursache meist eine Tabellendatei, die bearbeitet wurde, ohne sie neu zu generieren: Führen Sie `rebase schema generate` aus und pushen Sie erneut.
+Wenn eine Tabelle existiert, eine Spalte jedoch nicht, ist die Ursache meist eine Tabellendatei, die bearbeitet wurde, ohne sie neu zu generieren: Führen Sie `corabase schema generate` aus und pushen Sie erneut.
 
 ## `Error: EOF` von `db push` auf der verwalteten Datenbank
 
@@ -124,7 +124,7 @@ Error: EOF
 ✗ atlas schema apply --to file://.rebase/sql/schema.sql --dry-run failed.
 ```
 
-Die verwaltete Entwicklungsdatenbank akzeptiert nur wenige Verbindungen gleichzeitig, und ein laufendes `rebase dev` belegt einige davon. Atlas, das den Push plant, öffnet zwei weitere, wovon eine unterbrochen wurde. Es wurde nichts angewendet, daher kann der Befehl bedenkenlos erneut ausgeführt werden; der Dev-Server schließt ungenutzte Verbindungen nach 30 Sekunden. Wenn der Fehler weiterhin auftritt, stoppen Sie `rebase dev` während des Pushs.
+Die verwaltete Entwicklungsdatenbank akzeptiert nur wenige Verbindungen gleichzeitig, und ein laufendes `corabase dev` belegt einige davon. Atlas, das den Push plant, öffnet zwei weitere, wovon eine unterbrochen wurde. Es wurde nichts angewendet, daher kann der Befehl bedenkenlos erneut ausgeführt werden; der Dev-Server schließt ungenutzte Verbindungen nach 30 Sekunden. Wenn der Fehler weiterhin auftritt, stoppen Sie `corabase dev` während des Pushs.
 
 Der Push schließt seine eigenen Verbindungen, bevor Atlas startet, was Atlas im Normalfall genügend Spielraum lässt, und der Fehler beschreibt, was geschehen ist.
 
@@ -134,13 +134,13 @@ Der Push schließt seine eigenen Verbindungen, bevor Atlas startet, was Atlas im
 Port 3001 is in use — trying 3002.
 ```
 
-Der Dev-Server bindet den nächsten freien Port und meldet dies. Diese Meldung ist wichtig, da alles andere – die `VITE_API_URL` Ihres Frontends, ein Lesezeichen, ein `curl` – immer noch auf den alten Port verweist. Die übliche Ursache ist ein vorheriges `rebase dev`, das den Socket noch belegt.
+Der Dev-Server bindet den nächsten freien Port und meldet dies. Diese Meldung ist wichtig, da alles andere – die `VITE_API_URL` Ihres Frontends, ein Lesezeichen, ein `curl` – immer noch auf den alten Port verweist. Die übliche Ursache ist ein vorheriges `corabase dev`, das den Socket noch belegt.
 
 Übergeben Sie `--port`, um einen festen Port zu erzwingen, oder stoppen Sie den anderen Prozess. In der Produktion gibt es keinen Neuversuch: Der konfigurierte Port ist der Port, und `EADDRINUSE` ist ein fataler Fehler.
 
-## Das Backend ist abgestürzt und `rebase dev` läuft weiter
+## Das Backend ist abgestürzt und `corabase dev` läuft weiter
 
-Ein Backend, das beim Booten einen Fehler auslöst, stoppt den Watcher nicht – es gibt den Stacktrace aus und wartet auf eine Dateiänderung. Wenn sich das Backend nicht innerhalb von `REBASE_DEV_READY_TIMEOUT_MS` (standardmäßig 30 Sekunden) meldet, meldet `rebase dev` Folgendes:
+Ein Backend, das beim Booten einen Fehler auslöst, stoppt den Watcher nicht – es gibt den Stacktrace aus und wartet auf eine Dateiänderung. Wenn sich das Backend nicht innerhalb von `CORABASE_DEV_READY_TIMEOUT_MS` (standardmäßig 30 Sekunden) meldet, meldet `corabase dev` Folgendes:
 
 ```
   ✗ The backend has not started after 30s.
@@ -159,11 +159,11 @@ Funktionen werden beim Booten aus `backend/functions` geladen. Eine Datei, die n
   - orders.ts (threw: Cannot find module './util')
 ```
 
-Die üblichen Ursachen: Eine Abhängigkeit wurde importiert, ist aber nicht in der `package.json` enthalten; ein relativer Import ohne Dateiendung (`./util` statt `./util.js` – da es sich um ein ESM-Projekt handelt, ist die Endung erforderlich); oder eine Datei exportiert etwas anderes als eine Hono-App. Erstellen Sie Funktionen mit `defineFunction(...)` aus `@rebasepro/server/functions`, um Letzteres stattdessen als Kompilierfehler zu erhalten – über diesen Subpfad und nicht über das Paket-Root, damit die Funktion portabel bleibt.
+Die üblichen Ursachen: Eine Abhängigkeit wurde importiert, ist aber nicht in der `package.json` enthalten; ein relativer Import ohne Dateiendung (`./util` statt `./util.js` – da es sich um ein ESM-Projekt handelt, ist die Endung erforderlich); oder eine Datei exportiert etwas anderes als eine Hono-App. Erstellen Sie Funktionen mit `defineFunction(...)` aus `@corabase/server/functions`, um Letzteres stattdessen als Kompilierfehler zu erhalten – über diesen Subpfad und nicht über das Paket-Root, damit die Funktion portabel bleibt.
 
 Unterverzeichnisse werden nicht durchsucht. `functions/admin/users.ts` wird als übersprungener Eintrag gemeldet, anstatt bereitgestellt zu werden.
 
-Sobald der Server läuft, antwortet eine Funktion, die zur Laufzeit einer Anfrage einen Fehler wirft, mit dem JSON-Error-Envelope und protokolliert den Grund; eine Funktion, die nie zurückkehrt, wird nach `REBASE_FUNCTIONS_TIMEOUT_MS` abgebrochen und antwortet mit `504 FUNCTION_TIMEOUT`.
+Sobald der Server läuft, antwortet eine Funktion, die zur Laufzeit einer Anfrage einen Fehler wirft, mit dem JSON-Error-Envelope und protokolliert den Grund; eine Funktion, die nie zurückkehrt, wird nach `CORABASE_FUNCTIONS_TIMEOUT_MS` abgebrochen und antwortet mit `504 FUNCTION_TIMEOUT`.
 
 ## Ist das System erreichbar? `/livez` und `/health`
 

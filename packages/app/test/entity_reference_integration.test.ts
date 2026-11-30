@@ -5,8 +5,8 @@
  * flow through various utility functions during entity save operations.
  */
 import { describe, expect, it } from "@jest/globals";
-import { updateDateAutoValues, EntityReference, GeoPoint } from "@rebasepro/cms-types";
-import { mergeDeep } from "@rebasepro/utils";
+import { updateDateAutoValues, EntityReference, GeoPoint } from "@corabase/cms-types";
+import { mergeDeep } from "@corabase/utils";
 
 // Real EntityReference class for testing
 class TestEntityReference extends EntityReference {

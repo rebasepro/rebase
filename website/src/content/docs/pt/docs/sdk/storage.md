@@ -1,5 +1,5 @@
 ---
-sourceHash: 16a76ee38e2288d4
+sourceHash: 9441dcfa11737103
 title: Armazenamento e Arquivos
 sidebar_label: Armazenamento
 description: Faça upload, download, listagem e exclusão de arquivos usando o módulo de armazenamento do SDK tipado do Corabase.
@@ -89,7 +89,7 @@ O SDK armazena URLs assinadas em cache para evitar chamadas redundantes ao servi
 Textos que incorporam um arquivo — as imagens em um campo markdown — também não podem conter uma URL privada; portanto, contêm uma **referência de armazenamento** no lugar: `rebase-storage:posts/cover.png`, com `?storageId=media` quando o arquivo está em uma fonte nomeada. É isso que o editor markdown do painel de administração grava para uma imagem enviada. Troque as referências por URLs ao renderizar o texto:
 
 ```typescript
-import { resolveStorageReferences } from "@rebasepro/client";
+import { resolveStorageReferences } from "@corabase/client";
 
 const post = await client.data.table("posts").findById("post-1");
 const body = await resolveStorageReferences(String(post?.body ?? ""), client);

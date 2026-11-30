@@ -20,11 +20,11 @@ import {
     type PolicyCondition,
     type PolicyExpression,
     type SecurityRule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type LegacyCollectionConfig
-} from "@rebasepro/common/migrate";
-import { getPolicyNameHash, getPolicyNamesForRule, isNewShapeRule, newShapeHashInput } from "@rebasepro/utils";
+} from "@corabase/common/migrate";
+import { getPolicyNameHash, getPolicyNamesForRule, isNewShapeRule, newShapeHashInput } from "@corabase/utils";
 import {
     policyConditionToExpression,
     policyShorthandColumns,

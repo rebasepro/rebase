@@ -1,5 +1,5 @@
 ---
-sourceHash: 6c20228a92368bc2
+sourceHash: 3866e26dbb3cbaf8
 slug: de/docs/upgrading/0-24-to-0-25
 title: Upgrade von 0.24 auf 0.25
 sidebar_label: 0.24 → 0.25
@@ -23,11 +23,11 @@ die keinen Client erreichte. Die letzte ist die Standard-Storage-Quelle, die das
 eines benannten Buckets nicht mehr verschiebt.
 
 :::tip[Nach dem Upgrade die verwaltete Datenbank neu starten]
-Die verwaltete Entwicklungsdatenbank überdauert `rebase dev`, daher behält eine von
+Die verwaltete Entwicklungsdatenbank überdauert `corabase dev`, daher behält eine von
 0.24 gestartete den Verbindungs-Proxy von 0.24 und damit einen Fehler, den 0.25
-behebt: Neben einem laufenden `rebase dev` konnte eine fehlgeschlagene Anweisung
+behebt: Neben einem laufenden `corabase dev` konnte eine fehlgeschlagene Anweisung
 die nächste Abfrage dieser Verbindung ohne Zeilen antworten lassen. Führen Sie nach
-dem Upgrade einmal `rebase db stop` aus; der nächste Befehl startet sie mit 0.25 neu.
+dem Upgrade einmal `corabase db stop` aus; der nächste Befehl startet sie mit 0.25 neu.
 :::
 
 :::note[Geändertes Verhalten und veraltete Namen]
@@ -51,7 +51,7 @@ Prüfen Sie diese, falls Ihre App auf das alte Verhalten angewiesen ist:
   `<STORAGE_PATH>__<key>`, nicht neben dem Basispfad der Runtime selbst. Wenn Sie
   `STORAGE_PATH` setzen und ein benannter lokaler Bucket bereits Dateien enthält, benennt
   der Startvorgang das alte Verzeichnis, und `STORAGE_PATH__<KEY>` stellt es weiterhin bereit.
-  Eine Compose-Datei von `rebase init` oder `rebase eject` bindet ihr Volume unter `/uploads` ein.
+  Eine Compose-Datei von `corabase init` oder `corabase eject` bindet ihr Volume unter `/uploads` ein.
   Dieses Volume enthält nur den Standard-Bucket, und der Benutzer des Images kann nicht darauf
   schreiben. Binden Sie es stattdessen unter `/storage` mit `STORAGE_PATH: /storage/uploads` ein,
   wie es die neuen Compose-Dateien tun.
@@ -59,10 +59,10 @@ Prüfen Sie diese, falls Ihre App auf das alte Verhalten angewiesen ist:
   `503 SERVICE_UNAVAILABLE` beantwortet,** etwa ein ausgefallener S3-Bucket oder ein Host,
   den eine Function per `fetch()` aufruft. Es war ein `500`, dessen Code der Socket-Fehler
   (`ECONNREFUSED`) war, oder `INTERNAL_ERROR`.
-- **`rebase db push` behält die CHECK- und EXCLUDE-Constraints auf der Tabelle einer
-  Collection,** wo der erste Push nach `rebase schema introspect` sie gelöscht hat.
+- **`corabase db push` behält die CHECK- und EXCLUDE-Constraints auf der Tabelle einer
+  Collection,** wo der erste Push nach `corabase schema introspect` sie gelöscht hat.
   Die Prüfung auf datenzerstörende Änderungen zählt nun auch das Löschen eines solchen Constraints,
-  sodass `rebase db migrate --refuse-destructive` bei einer Migration anhält, die einen löscht.
+  sodass `corabase db migrate --refuse-destructive` bei einer Migration anhält, die einen löscht.
   Einen Constraint, den Sie nicht mehr wollen, löschen Sie von Hand.
 
 Diese Namen funktionieren weiterhin, geben zur Laufzeit einmalig eine Warnung aus und haben einen Ersatz:
@@ -117,7 +117,7 @@ als kompaktes JSON gesendet. Die anderen Tools behalten ihr `structuredContent`.
 Auflistung aus `structuredContent` ausgelesen hat, parst stattdessen den Textblock;
 der Inhalt ist identisch. Siehe [The remote endpoint](/docs/ai/mcp/#the-remote-endpoint).
 
-## 70. `@rebasepro/app` exportiert nicht mehr `es`
+## 70. `@corabase/app` exportiert nicht mehr `es`
 
 Der Einstiegspunkt des Pakets re-exportierte bisher die spanische Übersetzungstabelle `es`,
 wodurch die spanischen Texte in jedem daraus erstellten Bundle landeten. Übersetzungen
@@ -129,7 +129,7 @@ Admins anzupassen, übergeben Sie Overrides an `<Rebase translations={…}>`; um
 festzulegen, übergeben Sie `locale`.
 
 ```bash
-grep -rnE "import \{[^}]*\bes\b[^}]*\} from \"@rebasepro/app\"" --exclude-dir=node_modules .
+grep -rnE "import \{[^}]*\bes\b[^}]*\} from \"@corabase/app\"" --exclude-dir=node_modules .
 ```
 
 ## 71. Ein einfacher `OPTIONS`-Request an eine Route ohne Handler liefert einen 404
@@ -292,13 +292,13 @@ was diese Policies namentlich referenziert (wie Migrationen oder Skripte, die si
 Die alten Namen existierten in der Datenbank nie.
 
 **Was zu ändern ist:** Für die Datenbank selbst ist nichts zu tun. Der nächste Start
-oder `rebase db push` löscht die abgeschnittene Policy und erstellt eine Policy pro
+oder `corabase db push` löscht die abgeschnittene Policy und erstellt eine Policy pro
 Operation. Aktualisieren Sie Skripte, die die alten Policy-Namen enthalten.
 
 ## 80. Sitzungen bleiben standardmäßig bei Inaktivität 30 Tage lang gültig
 
 Die Standard-Lebensdauer des Refresh-Tokens beträgt nun an allen Einstiegspunkten 30 Tage.
-Ein Server, der mit der `rebase-server`-Runtime (oder `rebase start`) gestartet wurde,
+Ein Server, der mit der `rebase-server`-Runtime (oder `corabase start`) gestartet wurde,
 nutzte bisher 400 Tage, wenn `JWT_REFRESH_EXPIRES_IN` nicht gesetzt war; ein manuell
 aufgesetztes `initializeRebaseBackend` nutzte bereits 30 Tage.
 
@@ -373,7 +373,7 @@ legitimerweise leer sein dürfen. Collections, die einen `beforeSave`-Hook dekla
 werden an der Schnittstelle nicht vorab geprüft (der Hook kann den Wert noch füllen),
 wie bisher. Servercode, der In-Process schreibt (`rebase.dataAsAdmin`), ist nicht betroffen.
 
-## 83. `QueryBuilder` und `createBackups` werden nicht mehr aus `@rebasepro/client` exportiert
+## 83. `QueryBuilder` und `createBackups` werden nicht mehr aus `@corabase/client` exportiert
 
 Beide dienten als interne Engines hinter Client-Aufrufen.
 
@@ -385,7 +385,7 @@ Beide dienten als interne Engines hinter Client-Aufrufen.
 
 `client.ws` bleibt unverändert.
 
-## 84. `useBackendStorageSource` wurde aus `@rebasepro/app` entfernt
+## 84. `useBackendStorageSource` wurde aus `@corabase/app` entfernt
 
 ```ts
 // before

@@ -1,6 +1,6 @@
 import { Client, DatabaseError, type Connection, type Pool, type PoolClient, type Submittable } from "pg";
-import type { SqlCursor, SqlScriptColumn, SqlScriptNotice, SqlScriptResult, SqlScriptTable, SqlStatementResult } from "@rebasepro/types";
-import { logger } from "@rebasepro/server";
+import type { SqlCursor, SqlScriptColumn, SqlScriptNotice, SqlScriptResult, SqlScriptTable, SqlStatementResult } from "@corabase/types";
+import { logger } from "@corabase/server";
 
 /**
  * Running a SQL script a person wrote — the Studio console — and saying what
@@ -440,7 +440,7 @@ export class SqlRunCancelledError extends Error {
 
 /**
  * Ask the database to cancel what backend `pid` is running, from a connection
- * of its own: never one of the pool's, since at `REBASE_DB_POOL_MAX=1` the
+ * of its own: never one of the pool's, since at `CORABASE_DB_POOL_MAX=1` the
  * pool's one connection is the busy one. A cancel that cannot be delivered is
  * dropped — the run then ends on its own, bounded by `statement_timeout`.
  */

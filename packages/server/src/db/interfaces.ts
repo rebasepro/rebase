@@ -2,7 +2,7 @@
  * Database Abstraction Interfaces
  *
  * These interfaces define the contracts that any database backend must implement
- * to be used with Corabase. `@rebasepro/server-postgres` implements them.
+ * to be used with Corabase. `@corabase/server-postgres` implements them.
  */
 
 import {
@@ -22,7 +22,7 @@ import {
     BackendConfig,
     BackendInstance,
     BackendFactory
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { PgTransaction } from "drizzle-orm/pg-core";
 

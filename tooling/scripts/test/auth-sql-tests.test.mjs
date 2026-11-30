@@ -22,7 +22,7 @@ test("SQL is drizzle, a sql`` template or an execute call — not the word in a 
     assert.equal(issuesSql("await db.execute(sql`select 1`);"), true);
     assert.equal(issuesSql("const r = await admin.executeSql(text, params);"), true);
     assert.equal(issuesSql('const token = c.req.query("token");'), false);
-    assert.equal(issuesSql("/** shared with `REBASE_RATE_LIMIT_STORE=sql`. */\nexport const x = 1;"), false);
+    assert.equal(issuesSql("/** shared with `CORABASE_RATE_LIMIT_STORE=sql`. */\nexport const x = 1;"), false);
     assert.equal(issuesSql("// db.execute(sql`select 1`)\nexport const x = 1;"), false);
 });
 

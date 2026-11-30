@@ -1,5 +1,5 @@
 ---
-sourceHash: a64928625cee8ee8
+sourceHash: 92779c27fc890d45
 title: Documentos JSON
 sidebar_label: Documentos JSON
 description: "Tipifique uma coluna jsonb com col.jsonb().$type<T>(), ou atribua a ela uma estrutura com json.* para que o servidor valide campos aninhados, aplique valores padrão e carimbos, encontre os arquivos referenciados por um documento e pesquise dentro dele."
@@ -11,7 +11,7 @@ estrutura criada com `json.*`, que tipifica o documento da mesma forma e também
 o descreve para o servidor.
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -84,7 +84,7 @@ Os campos são opcionais, a menos que marcados com `.required()`. Uma chave obri
 no tipo TypeScript:
 
 ```ts
-import { col, json } from "@rebasepro/server/schema";
+import { col, json } from "@corabase/server/schema";
 
 const address = json.object({
     street:  json.string().required(),
@@ -113,7 +113,7 @@ chave `type` indica qual é a variante e cuja chave `value` contém o
 conteúdo dessa variante. Como itens de um array, ele representa a estrutura de um editor de blocos:
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {

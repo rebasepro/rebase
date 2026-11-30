@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import type { EntityActionClickProps } from "@rebasepro/cms-types";
+import type { EntityActionClickProps } from "@corabase/cms-types";
 import { placeEntityActions, resolveEntityActionState } from "../../src/util/entity_actions";
 import { fitInlineActions } from "../../src/util/fit_inline_actions";
 

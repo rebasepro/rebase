@@ -1,5 +1,5 @@
 ---
-sourceHash: 1f366d80a819f849
+sourceHash: 82c2508b43a8a072
 title: Exécuter plusieurs instances
 sidebar_label: Plusieurs instances
 description: Chaque élément d'état qu'un processus Corabase conserve pour lui-même, et le paramètre qui le partage — ce qu'il faut configurer avant qu'un second réplica, un déploiement progressif ou un déploiement scindé ne reçoive du trafic.
@@ -17,8 +17,8 @@ Passez en revue la liste ci-dessous avant que la deuxième instance ne commence 
 
 | Élément | Par processus par défaut | Ce qui permet de le partager |
 | --- | --- | --- |
-| Secrets de signature | Générés par processus en développement | `JWT_SECRET` et `REBASE_SERVICE_KEY`, définis explicitement et **identiques** partout |
-| Compteurs de limitation de débit (rate limit) | En mémoire | `REBASE_RATE_LIMIT_STORE=sql` |
+| Secrets de signature | Générés par processus en développement | `JWT_SECRET` et `CORABASE_SERVICE_KEY`, définis explicitement et **identiques** partout |
+| Compteurs de limitation de débit (rate limit) | En mémoire | `CORABASE_RATE_LIMIT_STORE=sql` |
 | Adresse client derrière un proxy | `TRUSTED_PROXY_HOPS=0` | Le nombre de proxys en amont, identique partout |
 | Abonnements aux tables | Partagés via la base de données lorsque le CDC est activé | `REALTIME_CDC=auto` (par défaut) |
 | Canaux de diffusion (broadcast) et présence | En mémoire | `REALTIME_CHANNEL_BUS=postgres` |
@@ -26,8 +26,8 @@ Passez en revue la liste ci-dessous avant que la deuxième instance ne commence 
 | Téléversements reprenables (TUS) en cours | Le disque de l'instance, sous `STORAGE_PATH/.tus-uploads` | Un volume partagé sur `STORAGE_PATH`, ou sessions persistantes (sticky sessions) |
 | Transformations d'images | Un cache en mémoire du processus | `STORAGE_RENDITION_CACHE=true` |
 | Vue des journaux de Studio | Un tampon circulaire des 10 000 dernières lignes | Rien — envoyez stdout vers un agrégateur de journaux |
-| Minuteurs Cron | Chaque processus qui exécute le planificateur | Réservé dans la base de données : une exécution par créneau. `REBASE_CRON_SCHEDULER` choisit où résident les minuteurs |
-| Audit RLS planifié | Chaque processus qui le prend en charge | `REBASE_RLS_AUDIT=false` sur tous sauf un |
+| Minuteurs Cron | Chaque processus qui exécute le planificateur | Réservé dans la base de données : une exécution par créneau. `CORABASE_CRON_SCHEDULER` choisit où résident les minuteurs |
+| Audit RLS planifié | Chaque processus qui le prend en charge | `CORABASE_RLS_AUDIT=false` sur tous sauf un |
 | `index.html` d'une application statique | Lu une fois par processus | Redémarrer chaque instance lorsque le build change |
 | `/metrics` | Chaque processus compte ses propres métriques | Scraper chaque instance |
 
@@ -35,11 +35,11 @@ Les sections ci-dessous expliquent le comportement de chaque élément lorsqu'il
 
 ## Secrets de signature
 
-`JWT_SECRET` signe chaque session et `REBASE_SERVICE_KEY` authentifie les appels de serveur à serveur. En développement, chaque processus génère le sien s'ils ne sont pas définis, de sorte qu'un jeton émis par un processus est refusé par le suivant. La production refuse déjà de démarrer sans `JWT_SECRET` (sans `REBASE_SERVICE_KEY`, elle démarre sans aucune clé de service) ; ce qui importe avec plusieurs processus, c'est que chacun reçoive les **mêmes** valeurs — à partir d'un seul secret, et non un par réplica.
+`JWT_SECRET` signe chaque session et `CORABASE_SERVICE_KEY` authentifie les appels de serveur à serveur. En développement, chaque processus génère le sien s'ils ne sont pas définis, de sorte qu'un jeton émis par un processus est refusé par le suivant. La production refuse déjà de démarrer sans `JWT_SECRET` (sans `CORABASE_SERVICE_KEY`, elle démarre sans aucune clé de service) ; ce qui importe avec plusieurs processus, c'est que chacun reçoive les **mêmes** valeurs — à partir d'un seul secret, et non un par réplica.
 
 ## Limites de débit et adresse client
 
-Les limiteurs de débit — le quota par appelant sur les API de données, de stockage et de fonctions, ainsi que les limiteurs d'authentification pour la connexion, la réinitialisation de mot de passe, les codes à usage unique et les tentatives MFA — comptabilisent en mémoire par défaut. Un processus ne peut pas voir combien de pairs il a, de sorte que trois réplicas avec la configuration par défaut appliquent trois fois chaque limite. Définissez `REBASE_RATE_LIMIT_STORE=sql` pour que les compteurs résident plutôt dans la base de données. Tant que sa table n'existe pas (un backend avec `REBASE_PROVISION=false` avant une exécution de provisionnement, ou un rôle de base de données ne pouvant pas la créer), ou lorsqu'un décompte ne peut pas être lu, chaque processus compte dans sa propre mémoire, comme par défaut, et consigne cette action dans les journaux.
+Les limiteurs de débit — le quota par appelant sur les API de données, de stockage et de fonctions, ainsi que les limiteurs d'authentification pour la connexion, la réinitialisation de mot de passe, les codes à usage unique et les tentatives MFA — comptabilisent en mémoire par défaut. Un processus ne peut pas voir combien de pairs il a, de sorte que trois réplicas avec la configuration par défaut appliquent trois fois chaque limite. Définissez `CORABASE_RATE_LIMIT_STORE=sql` pour que les compteurs résident plutôt dans la base de données. Tant que sa table n'existe pas (un backend avec `CORABASE_PROVISION=false` avant une exécution de provisionnement, ou un rôle de base de données ne pouvant pas la créer), ou lorsqu'un décompte ne peut pas être lu, chaque processus compte dans sa propre mémoire, comme par défaut, et consigne cette action dans les journaux.
 
 Derrière un équilibreur de charge, le limiteur a également besoin de la véritable adresse client, transmise dans l'en-tête `X-Forwarded-For`. `TRUSTED_PROXY_HOPS` indique le nombre de proxys à ignorer ; avec la valeur par défaut `0`, chaque requête semble provenir de l'équilibreur de charge et tous les clients partagent le même quota. Consultez [Configuration](/docs/getting-started/configuration/#runtime-behaviour).
 
@@ -63,13 +63,13 @@ La vue des journaux (Logs) de Studio lit un tampon circulaire des 10 000 derniè
 
 ## Cron et la file d'attente des tâches
 
-Chaque processus exécutant le planificateur cron arme ses propres minuteurs, et l'exécution est d'abord réservée dans la base de données, de sorte qu'un créneau ne s'exécute qu'**une seule fois**, quel que soit le nombre de processus qui se déclenchent pour lui. La mise en pause d'une tâche ainsi que le bail qui empêche un déclenchement manuel lors d'une exécution en cours sont partagés de la même manière. Il n'y a rien à configurer, tant que la base de données est Postgres. `REBASE_CRON_SCHEDULER` et `REBASE_JOB_WORKERS` déterminent quels processus exécutent les minuteurs et les workers — consultez [Split processes](/docs/deployment/split-processes/).
+Chaque processus exécutant le planificateur cron arme ses propres minuteurs, et l'exécution est d'abord réservée dans la base de données, de sorte qu'un créneau ne s'exécute qu'**une seule fois**, quel que soit le nombre de processus qui se déclenchent pour lui. La mise en pause d'une tâche ainsi que le bail qui empêche un déclenchement manuel lors d'une exécution en cours sont partagés de la même manière. Il n'y a rien à configurer, tant que la base de données est Postgres. `CORABASE_CRON_SCHEDULER` et `CORABASE_JOB_WORKERS` déterminent quels processus exécutent les minuteurs et les workers — consultez [Split processes](/docs/deployment/split-processes/).
 
-L'audit RLS planifié fait exception : il n'est pas réservé, chaque processus qui le gère effectue donc une analyse selon son propre minuteur. C'est redondant plutôt que dangereux ; définissez `REBASE_RLS_AUDIT=false` sur toutes les instances sauf une.
+L'audit RLS planifié fait exception : il n'est pas réservé, chaque processus qui le gère effectue donc une analyse selon son propre minuteur. C'est redondant plutôt que dangereux ; définissez `CORABASE_RLS_AUDIT=false` sur toutes les instances sauf une.
 
 ## Applications statiques
 
-Un processus qui sert le frontend ou le CMS (`REBASE_SERVE_STATIC`, activé par défaut) lit le fichier `index.html` de chaque application une fois et le conserve en mémoire. Remplacer le build sur un volume partagé n'affecte pas un processus en cours d'exécution : il continue de servir l'ancien document, qui fait référence à des fragments (chunks) qui n'existent peut-être plus. Déployez un nouveau build en redémarrant chaque instance ou via un déploiement progressif — ce qu'une nouvelle image ou un nouveau bundle fait de toute façon. Avec un CDN en amont et `REBASE_SERVE_STATIC=false`, cela ne s'applique pas.
+Un processus qui sert le frontend ou le CMS (`CORABASE_SERVE_STATIC`, activé par défaut) lit le fichier `index.html` de chaque application une fois et le conserve en mémoire. Remplacer le build sur un volume partagé n'affecte pas un processus en cours d'exécution : il continue de servir l'ancien document, qui fait référence à des fragments (chunks) qui n'existent peut-être plus. Déployez un nouveau build en redémarrant chaque instance ou via un déploiement progressif — ce qu'une nouvelle image ou un nouveau bundle fait de toute façon. Avec un CDN en amont et `CORABASE_SERVE_STATIC=false`, cela ne s'applique pas.
 
 ## Métriques
 
@@ -77,4 +77,4 @@ Un processus qui sert le frontend ou le CMS (`REBASE_SERVE_STATIC`, activé par 
 
 ## Provisionnement au démarrage
 
-Chaque instance exécute la passe additive de schéma au démarrage (`REBASE_MIGRATE_ON_BOOT=ensure`). Les instances ayant le même rôle peuvent l'exécuter en même temps : elle est conçue pour tolérer qu'un pair crée la même table un instant auparavant. Dans un déploiement scindé, exactement un seul rôle effectue le provisionnement et tous les autres sont définis sur `none` — consultez [Split processes](/docs/deployment/split-processes/).
+Chaque instance exécute la passe additive de schéma au démarrage (`CORABASE_MIGRATE_ON_BOOT=ensure`). Les instances ayant le même rôle peuvent l'exécuter en même temps : elle est conçue pour tolérer qu'un pair crée la même table un instant auparavant. Dans un déploiement scindé, exactement un seul rôle effectue le provisionnement et tous les autres sont définis sur `none` — consultez [Split processes](/docs/deployment/split-processes/).

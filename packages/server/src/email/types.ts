@@ -1,13 +1,13 @@
 /**
  * Email service types and interfaces.
  *
- * The canonical `EmailService` and `EmailSendOptions` live in `@rebasepro/types`
+ * The canonical `EmailService` and `EmailSendOptions` live in `@corabase/types`
  * so they can be used on the `RebaseClient` interface without pulling in
  * nodemailer. This module re-exports them beside the server-only config types
  * (SMTP, template functions, …), so a backend imports one module, not two.
  */
 
-import type { EmailService, EmailSendOptions, EmailSendResult } from "@rebasepro/types";
+import type { EmailService, EmailSendOptions, EmailSendResult } from "@corabase/types";
 
 export type { EmailService, EmailSendOptions, EmailSendResult };
 
@@ -184,7 +184,7 @@ export interface EmailConfig {
      *
      * A template receives `user.displayName` exactly as the account was
      * registered with it — user input, markup and all. Build the HTML with the
-     * `html` tagged template exported from `@rebasepro/server`, which escapes
+     * `html` tagged template exported from `@corabase/server`, which escapes
      * every interpolation, rather than a plain template literal.
      */
     templates?: {

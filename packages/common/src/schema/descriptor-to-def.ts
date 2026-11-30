@@ -29,7 +29,7 @@ import {
     type RlsDescriptor,
     type RlsPosture,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import { SchemaDefinitionError, type SchemaDefinitionProblem } from "./errors";
 

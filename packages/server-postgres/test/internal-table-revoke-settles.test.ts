@@ -11,7 +11,7 @@
  * still changes the same way.
  */
 import { PGlite } from "@electric-sql/pglite";
-import { REBASE_USER_ROLE, revokeInternalTableSql } from "@rebasepro/common";
+import { CORABASE_USER_ROLE, revokeInternalTableSql } from "@corabase/common";
 
 describe("revoking the end-user role from an internal table", () => {
     let db: PGlite;
@@ -19,7 +19,7 @@ describe("revoking the end-user role from an internal table", () => {
     beforeEach(async () => {
         db = new PGlite();
         await db.exec(
-            `CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;` +
+            `CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;` +
             "CREATE SCHEMA rebase;" +
             "CREATE TABLE rebase.api_keys (id text PRIMARY KEY, key_hash text);"
         );
@@ -38,13 +38,13 @@ describe("revoking the end-user role from an internal table", () => {
 
     const holds = async (privilege: string): Promise<boolean> =>
         (await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${REBASE_USER_ROLE}', 'rebase.api_keys', '${privilege}') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', '${privilege}') AS holds`
         )).rows[0].holds;
 
     const revoke = () => db.exec(revokeInternalTableSql("rebase", "api_keys"));
 
     it("takes a grant away, and then leaves the table's catalogue row alone", async () => {
-        await db.exec(`GRANT SELECT, INSERT, UPDATE, DELETE ON rebase.api_keys TO ${REBASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT, INSERT, UPDATE, DELETE ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
         await revoke();
         expect(await holds("SELECT")).toBe(false);
         expect(await holds("INSERT")).toBe(false);
@@ -70,21 +70,21 @@ describe("revoking the end-user role from an internal table", () => {
 
     it("takes back a column grant, which the table's own ACL does not show", async () => {
         await revoke();
-        await db.exec(`GRANT SELECT (key_hash) ON rebase.api_keys TO ${REBASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT (key_hash) ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
         expect((await db.query<{ holds: boolean }>(
-            `SELECT has_column_privilege('${REBASE_USER_ROLE}', 'rebase.api_keys', 'key_hash', 'SELECT') AS holds`
+            `SELECT has_column_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', 'key_hash', 'SELECT') AS holds`
         )).rows[0].holds).toBe(true);
 
         await revoke();
 
         expect((await db.query<{ holds: boolean }>(
-            `SELECT has_column_privilege('${REBASE_USER_ROLE}', 'rebase.api_keys', 'key_hash', 'SELECT') AS holds`
+            `SELECT has_column_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', 'key_hash', 'SELECT') AS holds`
         )).rows[0].holds).toBe(false);
     });
 
     it("takes back a grant made by hand after it settled", async () => {
         await revoke();
-        await db.exec(`GRANT SELECT ON rebase.api_keys TO ${REBASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
         await revoke();
         expect(await holds("SELECT")).toBe(false);
     });
@@ -92,7 +92,7 @@ describe("revoking the end-user role from an internal table", () => {
     it("still leaves a collection table alone, granted or not", async () => {
         await db.exec(
             "ALTER TABLE rebase.api_keys ENABLE ROW LEVEL SECURITY;" +
-            `GRANT SELECT ON rebase.api_keys TO ${REBASE_USER_ROLE}`
+            `GRANT SELECT ON rebase.api_keys TO ${CORABASE_USER_ROLE}`
         );
         await revoke();
         expect(await holds("SELECT")).toBe(true);
@@ -100,7 +100,7 @@ describe("revoking the end-user role from an internal table", () => {
 
     it("is a no-op for a table that does not exist, or a role that does not", async () => {
         await expect(db.exec(revokeInternalTableSql("rebase", "cron_logs"))).resolves.toBeDefined();
-        await db.exec(`DROP ROLE ${REBASE_USER_ROLE}`);
+        await db.exec(`DROP ROLE ${CORABASE_USER_ROLE}`);
         await expect(revoke()).resolves.toBeDefined();
     });
 });

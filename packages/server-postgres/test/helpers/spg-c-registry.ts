@@ -5,7 +5,7 @@
  * object with one method had to be cast into the class. Registering the
  * fixtures in a real one answers the same lookups with the real code.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { FixtureTableRegistry } from "./tables";
 
 /** A registry holding `collections` and the tables they compile to, as the driver's would. */

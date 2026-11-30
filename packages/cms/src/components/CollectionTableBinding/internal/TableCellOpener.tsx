@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { CalendarIcon, ChevronDownIcon, cls, IconButton, iconSize, Maximize2Icon } from "@rebasepro/ui";
+import { CalendarIcon, ChevronDownIcon, cls, IconButton, iconSize, Maximize2Icon } from "@corabase/ui";
 
 /**
  * What a cell's opener opens.

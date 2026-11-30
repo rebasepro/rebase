@@ -6,7 +6,7 @@ import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { en } from "../../app/src/locales/en";
 import { lookupEn } from "./en-translation";
-import type { SqlScriptColumn, SqlScriptResult, SqlScriptTable } from "@rebasepro/types";
+import type { SqlScriptColumn, SqlScriptResult, SqlScriptTable } from "@corabase/types";
 
 /**
  * An edited cell is drawn into the rows it was edited in, never over the rows
@@ -82,7 +82,7 @@ const snackbarOpen = jest.fn((_props: { type: string; message: string }) => unde
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useRebaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),
@@ -98,8 +98,8 @@ jest.mock("@rebasepro/app", () => ({
 }));
 
 // The results grid renders its cells, and the cell editor is a textarea.
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         VirtualTable: ({ data, columns, cellRenderer }: {
             data?: Record<string, unknown>[];

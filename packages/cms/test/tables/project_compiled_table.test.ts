@@ -3,11 +3,11 @@
  * path from `defineTable` to the panel's collection, with no frontend config.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { SecurityOperation, User } from "@rebasepro/types";
-import type { Entity } from "@rebasepro/cms-types";
-import { col, defineAuthTable, defineTable, rel } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { checkOperation, getEntityChildViews, resolveCollectionRelations } from "@rebasepro/cms-types";
+import type { SecurityOperation, User } from "@corabase/types";
+import type { Entity } from "@corabase/cms-types";
+import { col, defineAuthTable, defineTable, rel } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { checkOperation, getEntityChildViews, resolveCollectionRelations } from "@corabase/cms-types";
 import { getDefaultFieldId } from "../../src/components/field_ids";
 import { collectionsFromTables } from "../../src/tables";
 

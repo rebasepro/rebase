@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ac70bad7d1ec5b5
+sourceHash: 73b73e39789c2041
 title: Live-Schema-Bearbeitung
 description: Erstellen und Ändern von Tabellen auf einem laufenden Backend – die Änderung wird in backend/schema geschrieben, zuerst in Ihr Repository committet und anschließend angewendet.
 ---
@@ -30,7 +30,7 @@ Das Anwenden erfordert außerdem noch eine Sache mehr als den Scope – siehe [W
 
 Jede Route, die das Schema ändert, akzeptiert denselben Body, `{ patches }`: eine Liste
 von Änderungen, die jeweils ihre Tabelle über den Slug benennen. Der Typ ist `TablePatch` aus
-`@rebasepro/types`.
+`@corabase/types`.
 
 | `op` | Was es in `backend/schema` schreibt |
 |---|---|
@@ -196,7 +196,7 @@ Default ist, wodurch jeder spätere Insert fehlschlägt, bis sie gelöscht oder 
 gemacht wird. Eine Änderung ohne solchen Hinweis (das Verschieben eines Primärschlüssels, eine Relation,
 deren Verbindungspalte von nichts erzeugt wird) kann nicht ausschließlich in den Quellcode geschrieben werden.
 
-Auf einem Deployment, das an seiner Datenbank nichts ändert (`REBASE_PROVISION=false`),
+Auf einem Deployment, das an seiner Datenbank nichts ändert (`CORABASE_PROVISION=false`),
 wird keine Änderung über das Panel angewendet, sodass jede Änderung diesen Weg nimmt: Der
 Haupt-Button des Dialogs lautet **Commit** und sendet `"sourceOnly": true`, und der
 Prozess, der diese Datenbank ändert, wendet das Schema an.
@@ -216,13 +216,13 @@ veraltete Version bringt das nächste Deploy zum Scheitern, daher gehören beide
 - `backend/src/schema.generated.ts` – das Drizzle-Schema
 
 Diese Pfade sind relativ zu Ihrem **Projekt**, nicht zu Ihrem Repository. Wenn
-beide identisch sind – ein `rebase init`-Projekt, was der Regelfall ist –, gibt es
+beide identisch sind – ein `corabase init`-Projekt, was der Regelfall ist –, gibt es
 nichts weiter zu beachten. Wenn sich Ihr Projekt in einem Unterverzeichnis eines größeren
 Repositorys befindet, werden die Pfade mit diesem Pfad vorangestellt, indem vom Schema-Verzeichnis
-aus nach oben zur nächsten `rebase.json` gesucht wird. Ein Projekt ohne
-`rebase.json` behält die einfachen Pfade bei.
+aus nach oben zur nächsten `corabase.json` gesucht wird. Ein Projekt ohne
+`corabase.json` behält die einfachen Pfade bei.
 
-Es wird kein SQL in den Commit aufgenommen. `rebase db push` und `rebase db generate` schreiben
+Es wird kein SQL in den Commit aufgenommen. `corabase db push` und `corabase db generate` schreiben
 ihre Dateien bei jeder Ausführung aus den Tabellen heraus in `.rebase/sql/`, was in der `.gitignore` steht.
 
 Die Commit-Nachricht beschreibt die Änderung, anstatt sie nur anzukündigen, und wird
@@ -262,7 +262,7 @@ initializeRebaseBackend({
 })
 ```
 
-oder über `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. Der Commit wird dann
+oder über `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. Der Commit wird dann
 dem Berechtigungsnachweis namentlich zugeordnet – `Corabase API key (7c3f)` –, sodass
 Sie beim Lesen von `git log` einen Monat später immer noch erkennen können, welche Änderungen von einer Person vorgenommen wurden.
 
@@ -287,10 +287,10 @@ Format von Atlas mit einer Integritätsdatei vor, erstellt von einer externen Bi
 Wegwerf-Datenbank – und ein laufender Server verfügt über keines von beidem.
 
 Was committet wird, ist die Tabellendatei, und genau daraus
-erstellt `rebase db generate` die Migration. Die Migration ist also nur einen Befehl entfernt:
+erstellt `corabase db generate` die Migration. Die Migration ist also nur einen Befehl entfernt:
 
 ```bash
-rebase db generate
+corabase db generate
 ```
 
 Sowohl der Plan als auch das Ergebnis weisen darauf hin, wenn Ihr Projekt Migrationen nutzt,
@@ -299,7 +299,7 @@ beschreibt sie, aber die nächste Umgebung, die durch das erneute Abspielen von 
 enthält sie nicht – und es gab keinerlei Hinweis.
 
 Ein Projekt, das über Boot-Ensure bereitgestellt wird – die verwaltete Runtime sowie jedes Self-Hosting,
-das `REBASE_MIGRATE_ON_BOOT` auf dem Standardwert belässt –, benötigt überhaupt keine Migration. Seine
+das `CORABASE_MIGRATE_ON_BOOT` auf dem Standardwert belässt –, benötigt überhaupt keine Migration. Seine
 Tabellen sind das Schema, und der nächste Boot gleicht alles ab.
 
 ## Erst committen, dann anwenden
@@ -382,15 +382,15 @@ stammt, bestimmt, wo sie ausgeführt werden kann:
   läuft. Dieser Editor ist unter `NODE_ENV=production` deaktiviert, es sei denn, der Server
   setzt `schemaEditor: true`.
 - **In einem von Ihnen benannten Repository** (`liveSchema.repository` oder
-  `REBASE_LIVE_SCHEMA_REPOSITORY` für ein Bundle): Der Quellcode wird von
+  `CORABASE_LIVE_SCHEMA_REPOSITORY` für ein Bundle): Der Quellcode wird von
   GitHub gelesen und die Änderung dorthin zurückgecommittet, sodass dies überall funktioniert,
   einschließlich der Produktion. Dies ist das Opt-in für ein gebautes Bundle.
 
 | Deployment | Funktioniert |
 |---|---|
-| `rebase dev` auf Ihrem Rechner | ja |
+| `corabase dev` auf Ihrem Rechner | ja |
 | Self-Host mit gemountetem Projekt und dessen Git-Working-Tree | ja, wenn `NODE_ENV` nicht `production` ist, oder mit `schemaEditor: true` |
-| Ein gebautes Bundle: ein Self-Host, der einen Build ausliefert, oder das veröffentlichte Image | nur bei explizitem Opt-in über `REBASE_LIVE_SCHEMA_REPOSITORY` – siehe [Aus einem gebauten Bundle](#aus-einem-gebauten-bundle) |
+| Ein gebautes Bundle: ein Self-Host, der einen Build ausliefert, oder das veröffentlichte Image | nur bei explizitem Opt-in über `CORABASE_LIVE_SCHEMA_REPOSITORY` – siehe [Aus einem gebauten Bundle](#aus-einem-gebauten-bundle) |
 | Jeder Server mit konfiguriertem `liveSchema.repository` | ja, einschließlich `NODE_ENV=production` |
 
 Ein Bundle ist kompilierter Output, daher enthält es keinen `backend/schema`-Quellcode, und
@@ -405,18 +405,18 @@ Ein Bundle hat keinen eigenen Code zur Konfiguration, daher erfolgt das Opt-in �
 Für ein Bundle, das diese nicht setzt, ändert sich nichts.
 
 ```bash
-REBASE_LIVE_SCHEMA_REPOSITORY=acme/storefront     # turns it on
-REBASE_LIVE_SCHEMA_GITHUB_TOKEN=github_pat_…       # or the three _GITHUB_APP_* variables
-# REBASE_LIVE_SCHEMA_BRANCH=main                   # default
-# REBASE_LIVE_SCHEMA_PATH=backend/schema           # default
+CORABASE_LIVE_SCHEMA_REPOSITORY=acme/storefront     # turns it on
+CORABASE_LIVE_SCHEMA_GITHUB_TOKEN=github_pat_…       # or the three _GITHUB_APP_* variables
+# CORABASE_LIVE_SCHEMA_BRANCH=main                   # default
+# CORABASE_LIVE_SCHEMA_PATH=backend/schema           # default
 ```
 
 Die vollständige Liste finden Sie unter [Konfiguration](/docs/getting-started/configuration#live-schema-editing-from-a-bundle).
 Ein angegebenes Repository ohne nutzbare Zugangsdaten (keine, beide Arten, eine unvollständige GitHub
 App) oder ein Wert, der nicht dem Format `owner/name` entspricht, verweigert den Boot-Vorgang, anstatt
 einen Editor bereitzustellen, der fehlschlägt, sobald jemand auf „Apply“ klickt. Dasselbe gilt für die entfernte
-Variable `REBASE_LIVE_SCHEMA_COLLECTIONS_PATH`, mit einer Meldung, die auf
-`REBASE_LIVE_SCHEMA_PATH` hinweist, sowie für Pfade, die das Repository verlassen.
+Variable `CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH`, mit einer Meldung, die auf
+`CORABASE_LIVE_SCHEMA_PATH` hinweist, sowie für Pfade, die das Repository verlassen.
 
 Was gleich bleibt, wenn es aktiviert ist:
 
@@ -444,7 +444,7 @@ gepusht hat, die aber noch nicht ausgerollt sind. Das Planen bleibt währenddess
 
 Die Kopien unterscheiden sich auch dann, wenn die Datei von einer anderen Corabase-Version generiert,
 neu formatiert oder manuell bearbeitet wurde. Wenn nichts auf das Deployment wartet, führen Sie
-`rebase schema generate` mit der Version aus, die das Deployment nutzt, committen Sie das
+`corabase schema generate` mit der Version aus, die das Deployment nutzt, committen Sie das
 Ergebnis und deployen Sie es. Zeilenumbrüche und nachgestellte Leerzeichen gelten nicht als
 Unterschied.
 
@@ -521,7 +521,7 @@ Zwei Faktoren machen die Ausführung auf einem Repository sicher, an dem auch an
 - Nur additive Änderungen. Alles andere wird mit einer Begründung abgelehnt, da der
   Ensure-Pfad das Einzige ist, was ein Schema ändert, und dieser nur hinzufügen kann.
 - Es wird keine Migrationsdatei geschrieben. Ein über Boot-Ensure bereitgestelltes Projekt benötigt keine;
-  ein über Migrationen bereitgestelltes Projekt sollte `rebase db generate` ausführen, wodurch
+  ein über Migrationen bereitgestelltes Projekt sollte `corabase db generate` ausführen, wodurch
   eine Migration über Atlas mit dem erforderlichen Integritäts-Hash erstellt wird.
 - Nur Postgres. Die Fähigkeit wird am Treiber erkannt, und ein Treiber
   ohne entsprechende Unterstützung antwortet mit `SCHEMA_EDITING_UNSUPPORTED`.

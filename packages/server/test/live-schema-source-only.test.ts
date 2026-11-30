@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
 import path from "node:path";
-import type { CompiledTable, DatabaseAdmin, SchemaChange, SchemaChangeFile, SchemaChangePlan, TablePatch } from "@rebasepro/types";
+import type { CompiledTable, DatabaseAdmin, SchemaChange, SchemaChangeFile, SchemaChangePlan, TablePatch } from "@corabase/types";
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createLiveSchemaRoutes, type PreviewedSource } from "../src/api/live-schema-routes";

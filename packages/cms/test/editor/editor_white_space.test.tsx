@@ -17,7 +17,7 @@ import { act, render } from "@testing-library/react";
  * set") the first time the document changed.
  */
 
-jest.mock("@rebasepro/app", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+jest.mock("@corabase/app", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 import { RichTextEditor } from "../../src/editor";
 

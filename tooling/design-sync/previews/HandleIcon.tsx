@@ -1,5 +1,5 @@
 import React from "react";
-import { HandleIcon, Typography } from "@rebasepro/ui";
+import { HandleIcon, Typography } from "@corabase/ui";
 
 // The DS's own drag-handle icon. Takes IconProps like GitHubIcon does:
 // `size` is a number or an iconSize keyword, plus color/className/style/onClick.

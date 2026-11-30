@@ -1,5 +1,5 @@
 ---
-sourceHash: abe345c2c37dab70
+sourceHash: 5f28a520feca92d7
 slug: pt/docs/upgrading/0-18-to-0-21
 title: Atualizando de 0.18 para 0.21
 sidebar_label: 0.18 → 0.21
@@ -61,7 +61,7 @@ manualmente, ou `{ type: "query", query, excluded, count? }` para cada linha que
 corresponde a uma query, a maioria das quais ninguém leu.
 
 **O que alterar:** uma ação personalizada que lê a seleção converte-a em linhas
-com `resolveSelection` de `@rebasepro/cms`. Ela retorna as linhas marcadas de
+com `resolveSelection` de `@corabase/cms`. Ela retorna as linhas marcadas de
 uma só vez e lê uma seleção por query uma página por vez — com um callback de
 progresso opcional — lançando um erro em vez de retornar um prefixo quando a query
 corresponder a mais de 20.000 linhas.

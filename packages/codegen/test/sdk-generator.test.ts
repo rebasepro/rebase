@@ -1,6 +1,6 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { compileTables } from "@rebasepro/common";
-import { col, defineAuthTable, defineTable, defineView, json, rel, sql } from "@rebasepro/types";
+import { compileTables } from "@corabase/common";
+import { col, defineAuthTable, defineTable, defineView, json, rel, sql } from "@corabase/types";
 import { toPascalCase, toCamelCase, toSafeIdentifier, toTableAccessor, indent } from "../src/utils";
 import { generateTypedefs } from "../src/generate-types";
 import { generateSDK } from "../src/index";
@@ -644,12 +644,12 @@ describe("generateSDK configurations", () => {
             expect(files.map(f => f.path)).toEqual(["database.types.ts", "README.md"]);
             const readme = files.find(f => f.path === "README.md")!;
             expect(readme.content).toContain("createRebaseClient");
-            expect(readme.content).toContain("@rebasepro/client");
+            expect(readme.content).toContain("@corabase/client");
         }
     });
 
     /**
-     * `rebase dev` binds a port derived from the project's path, not 3001, and
+     * `corabase dev` binds a port derived from the project's path, not 3001, and
      * the README's example connected to 3001 whatever the project was on.
      */
     it("connects the README's example to the address it is given", () => {
@@ -682,7 +682,7 @@ describe("generateSDK configurations", () => {
 });
 
 describe("generateTypedefs is independent of table order", () => {
-    // `rebase generate-sdk && git diff --exit-code` and `rebase doctor` compare
+    // `corabase generate-sdk && git diff --exit-code` and `corabase doctor` compare
     // the generator's output against the file it wrote.
     const tables = compileTables([
         defineTable("authors", { columns: { id: col.uuid().primaryKey(), name: col.text() }, rls: "admin-only" }),

@@ -1,7 +1,7 @@
 /**
  * Deploying a project as a managed **bundle** rather than a source build.
  *
- * `rebase cloud deploy --bundle` builds the bundle, tars it, uploads it to the
+ * `corabase cloud deploy --bundle` builds the bundle, tars it, uploads it to the
  * control plane's bundle endpoint, and triggers a deploy carrying the bundle id
  * and its generated manifest. The control plane resolves a runtime from the
  * manifest's range and runs the platform image with this bundle — the managed
@@ -15,7 +15,7 @@
 import fs from "fs";
 import path from "path";
 import { spawn, execFileSync } from "child_process";
-import type { RebaseBundleManifest } from "@rebasepro/types";
+import type { RebaseBundleManifest } from "@corabase/types";
 import type { RebuildSource } from "./rebuild-source";
 import { toolStdio } from "../../utils/tool-stdio";
 
@@ -24,7 +24,7 @@ export function readBundleManifest(bundleDir: string): RebaseBundleManifest {
     const manifestPath = path.join(bundleDir, "manifest.json");
     if (!fs.existsSync(manifestPath)) {
         throw new Error(
-            `No manifest.json in ${bundleDir}. Run \`rebase build\` first.`
+            `No manifest.json in ${bundleDir}. Run \`corabase build\` first.`
         );
     }
     let manifest: RebaseBundleManifest;
@@ -174,7 +174,7 @@ export function bundleDeployBody(input: {
     app?: string;
     message?: string;
     /**
-     * Every app this repository declares in `rebase.json`, so the platform can
+     * Every app this repository declares in `corabase.json`, so the platform can
      * register the whole set rather than only the one being deployed.
      */
     declaredApps?: DeclaredApp[];
@@ -220,7 +220,7 @@ export function bundleDeployBody(input: {
     };
 }
 
-/** An app as `rebase.json` declares it, reduced to what the registry stores. */
+/** An app as `corabase.json` declares it, reduced to what the registry stores. */
 export interface DeclaredApp {
     name: string;
     type: string;
@@ -358,8 +358,8 @@ export function pendingHostNotices(hosts: DeployHost[]): Array<{ headline: strin
                         "Create these records with your DNS provider:",
                         ...records.map(record => `  ${record.type}  ${record.name}  →  ${record.values.join(", ")}`)
                     ]
-                    : ["See the records it needs with `rebase cloud domains list`."]),
-                `Then run \`rebase cloud domains verify ${host}\`.`
+                    : ["See the records it needs with `corabase cloud domains list`."]),
+                `Then run \`corabase cloud domains verify ${host}\`.`
             ]
         }));
 }

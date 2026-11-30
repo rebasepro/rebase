@@ -24,7 +24,7 @@ import {
     type TimeBucket,
     type TimeSeries,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { SectionBlock, SpecimenLabel } from "./SectionBlock";
 
 const USD: Intl.NumberFormatOptions = { style: "currency", currency: "USD", maximumFractionDigits: 0 };

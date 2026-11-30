@@ -10,7 +10,7 @@
  * has neither.
  */
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import type { PushService } from "@rebasepro/types";
+import type { PushService } from "@corabase/types";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import type { PushStore } from "./push-store";

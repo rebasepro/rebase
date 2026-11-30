@@ -1,5 +1,5 @@
 ---
-sourceHash: 1f366d80a819f849
+sourceHash: 82c2508b43a8a072
 title: Esecuzione di più istanze
 sidebar_label: Più istanze
 description: Ogni elemento di stato che un processo Corabase mantiene per sé e l'impostazione per condividerlo — cosa configurare prima che una seconda replica, un rolling deploy o un deployment frazionato riceva traffico.
@@ -17,8 +17,8 @@ Consulta l'elenco sottostante prima che la seconda istanza riceva traffico. Ness
 
 | Cosa | Per processo per impostazione predefinita | Cosa lo condivide |
 | --- | --- | --- |
-| Segreti di firma | Generati per processo in fase di sviluppo | `JWT_SECRET` e `REBASE_SERVICE_KEY`, impostati esplicitamente e **identici** ovunque |
-| Contatori di rate-limit | In memoria | `REBASE_RATE_LIMIT_STORE=sql` |
+| Segreti di firma | Generati per processo in fase di sviluppo | `JWT_SECRET` e `CORABASE_SERVICE_KEY`, impostati esplicitamente e **identici** ovunque |
+| Contatori di rate-limit | In memoria | `CORABASE_RATE_LIMIT_STORE=sql` |
 | Indirizzo del client dietro un proxy | `TRUSTED_PROXY_HOPS=0` | Il numero di proxy a monte, uguale ovunque |
 | Sottoscrizioni alle tabelle | Condivise tramite il database quando il CDC è attivo | `REALTIME_CDC=auto` (impostazione predefinita) |
 | Canali broadcast e presenza | In memoria | `REALTIME_CHANNEL_BUS=postgres` |
@@ -26,8 +26,8 @@ Consulta l'elenco sottostante prima che la seconda istanza riceva traffico. Ness
 | Caricamenti ripristinabili (TUS) in corso | Il disco dell'istanza, in `STORAGE_PATH/.tus-uploads` | Un volume condiviso su `STORAGE_PATH`, o sticky session |
 | Trasformazioni di immagini | Una cache interna al processo | `STORAGE_RENDITION_CACHE=true` |
 | Vista Logs di Studio | Un buffer circolare delle ultime 10.000 righe | Nulla — invia stdout a un aggregatore di log |
-| Timer dei cron | Ogni processo che esegue lo scheduler | Rivendicati nel database: una sola esecuzione per slot. `REBASE_CRON_SCHEDULER` sceglie dove risiedono i timer |
-| Audit RLS pianificato | Ogni processo a cui è assegnato | `REBASE_RLS_AUDIT=false` su tutte le istanze tranne una |
+| Timer dei cron | Ogni processo che esegue lo scheduler | Rivendicati nel database: una sola esecuzione per slot. `CORABASE_CRON_SCHEDULER` sceglie dove risiedono i timer |
+| Audit RLS pianificato | Ogni processo a cui è assegnato | `CORABASE_RLS_AUDIT=false` su tutte le istanze tranne una |
 | L'`index.html` di un'app statica | Letto una sola volta per processo | Riavvia ogni istanza quando la build cambia |
 | `/metrics` | Ogni processo conta le proprie | Effettua lo scraping di ogni istanza |
 
@@ -35,11 +35,11 @@ Le sezioni seguenti spiegano cosa fa ciascun elemento se lasciato a livello di s
 
 ## Segreti di firma
 
-`JWT_SECRET` firma ogni sessione e `REBASE_SERVICE_KEY` autentica le chiamate server-to-server. In fase di sviluppo, ciascun processo genera i propri se non sono impostati, quindi un token emesso da un processo viene rifiutato dal successivo. L'ambiente di produzione rifiuta già l'avvio senza `JWT_SECRET` (senza `REBASE_SERVICE_KEY` si avvia senza alcuna chiave di servizio); ciò che conta con più processi è che ognuno riceva gli **stessi** valori — provenienti da un unico segreto, non uno per replica.
+`JWT_SECRET` firma ogni sessione e `CORABASE_SERVICE_KEY` autentica le chiamate server-to-server. In fase di sviluppo, ciascun processo genera i propri se non sono impostati, quindi un token emesso da un processo viene rifiutato dal successivo. L'ambiente di produzione rifiuta già l'avvio senza `JWT_SECRET` (senza `CORABASE_SERVICE_KEY` si avvia senza alcuna chiave di servizio); ciò che conta con più processi è che ognuno riceva gli **stessi** valori — provenienti da un unico segreto, non uno per replica.
 
 ## Limiti di frequenza e indirizzo del client
 
-I limitatori di frequenza (rate limiter) — il budget per chiamante sulle API di dati, archiviazione e funzioni, nonché i limitatori di autenticazione su accesso, reimpostazione della password, codici monouso e tentativi MFA — contano in memoria per impostazione predefinita. Un processo non può vedere quanti peer ha, quindi tre repliche con la configurazione predefinita applicheranno ogni limite con una tolleranza tripla. Imposta `REBASE_RATE_LIMIT_STORE=sql` e i contatori risiederanno invece nel database. Fino a quando la relativa tabella non esiste (un backend con `REBASE_PROVISION=false` prima di un'esecuzione di provisioning, o un ruolo del database che non può crearla), o quando un conteggio non può essere letto, ciascun processo effettua il conteggio nella propria memoria locale, come da comportamento predefinito, registrando l'evento nei log.
+I limitatori di frequenza (rate limiter) — il budget per chiamante sulle API di dati, archiviazione e funzioni, nonché i limitatori di autenticazione su accesso, reimpostazione della password, codici monouso e tentativi MFA — contano in memoria per impostazione predefinita. Un processo non può vedere quanti peer ha, quindi tre repliche con la configurazione predefinita applicheranno ogni limite con una tolleranza tripla. Imposta `CORABASE_RATE_LIMIT_STORE=sql` e i contatori risiederanno invece nel database. Fino a quando la relativa tabella non esiste (un backend con `CORABASE_PROVISION=false` prima di un'esecuzione di provisioning, o un ruolo del database che non può crearla), o quando un conteggio non può essere letto, ciascun processo effettua il conteggio nella propria memoria locale, come da comportamento predefinito, registrando l'evento nei log.
 
 Dietro un load balancer, il limiter necessita anche del reale indirizzo del client, che arriva nell'header `X-Forwarded-For`. `TRUSTED_PROXY_HOPS` specifica quanti proxy oltrepassare; con il valore predefinito `0`, ogni richiesta sembra provenire dal load balancer e tutti i client condividono lo stesso bucket. Consulta [Configurazione](/docs/getting-started/configuration/#runtime-behaviour).
 
@@ -63,13 +63,13 @@ La vista Logs di Studio legge un buffer circolare delle ultime 10.000 righe di l
 
 ## Cron e coda dei job
 
-Ogni processo che esegue lo scheduler dei cron attiva i propri timer, e l'esecuzione viene prima rivendicata nel database, garantendo così che uno slot venga eseguito **una sola volta**, indipendentemente da quanti processi scattino per esso. La sospensione di un job e il lease che impedisce a un trigger manuale di interferire con un'esecuzione in corso sono condivisi nello stesso modo. Non c'è nulla da configurare, purché il database sia Postgres. `REBASE_CRON_SCHEDULER` e `REBASE_JOB_WORKERS` definiscono quali processi eseguono effettivamente i timer e i worker — consulta [Processi frazionati](/docs/deployment/split-processes/).
+Ogni processo che esegue lo scheduler dei cron attiva i propri timer, e l'esecuzione viene prima rivendicata nel database, garantendo così che uno slot venga eseguito **una sola volta**, indipendentemente da quanti processi scattino per esso. La sospensione di un job e il lease che impedisce a un trigger manuale di interferire con un'esecuzione in corso sono condivisi nello stesso modo. Non c'è nulla da configurare, purché il database sia Postgres. `CORABASE_CRON_SCHEDULER` e `CORABASE_JOB_WORKERS` definiscono quali processi eseguono effettivamente i timer e i worker — consulta [Processi frazionati](/docs/deployment/split-processes/).
 
-L'audit RLS pianificato fa eccezione: non viene rivendicato, quindi ogni processo a cui è assegnato esegue la scansione secondo il proprio timer. Si tratta di un comportamento ridondante piuttosto che non sicuro; imposta `REBASE_RLS_AUDIT=false` su tutte le istanze tranne una.
+L'audit RLS pianificato fa eccezione: non viene rivendicato, quindi ogni processo a cui è assegnato esegue la scansione secondo il proprio timer. Si tratta di un comportamento ridondante piuttosto che non sicuro; imposta `CORABASE_RLS_AUDIT=false` su tutte le istanze tranne una.
 
 ## App statiche
 
-Un processo che gestisce il frontend o il CMS (`REBASE_SERVE_STATIC`, attivo per impostazione predefinita) legge l'`index.html` di ciascuna app una sola volta e lo mantiene in memoria. La sostituzione della build su un volume condiviso non ha effetto su un processo in esecuzione: questo continuerà a servire il vecchio documento, che fa riferimento a chunk che potrebbero non esistere più. Rilascia una nuova build riavviando o aggiornando a rotazione ogni istanza — operazione che una nuova immagine o bundle esegue comunque. Con una CDN a monte e `REBASE_SERVE_STATIC=false`, questo non si applica.
+Un processo che gestisce il frontend o il CMS (`CORABASE_SERVE_STATIC`, attivo per impostazione predefinita) legge l'`index.html` di ciascuna app una sola volta e lo mantiene in memoria. La sostituzione della build su un volume condiviso non ha effetto su un processo in esecuzione: questo continuerà a servire il vecchio documento, che fa riferimento a chunk che potrebbero non esistere più. Rilascia una nuova build riavviando o aggiornando a rotazione ogni istanza — operazione che una nuova immagine o bundle esegue comunque. Con una CDN a monte e `CORABASE_SERVE_STATIC=false`, questo non si applica.
 
 ## Metriche
 
@@ -77,4 +77,4 @@ Un processo che gestisce il frontend o il CMS (`REBASE_SERVE_STATIC`, attivo per
 
 ## Provisioning all'avvio
 
-Ogni istanza esegue il passaggio additivo sullo schema all'avvio (`REBASE_MIGRATE_ON_BOOT=ensure`). Istanze con lo stesso ruolo possono eseguirlo contemporaneamente: è progettato per tollerare che un peer crei la stessa tabella un istante prima. In un deployment frazionato, esattamente un solo ruolo effettua il provisioning mentre tutti gli altri impostano `none` — consulta [Processi frazionati](/docs/deployment/split-processes/).
+Ogni istanza esegue il passaggio additivo sullo schema all'avvio (`CORABASE_MIGRATE_ON_BOOT=ensure`). Istanze con lo stesso ruolo possono eseguirlo contemporaneamente: è progettato per tollerare che un peer crei la stessa tabella un istante prima. In un deployment frazionato, esattamente un solo ruolo effettua il provisioning mentre tutti gli altri impostano `none` — consulta [Processi frazionati](/docs/deployment/split-processes/).

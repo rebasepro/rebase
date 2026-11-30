@@ -1,5 +1,5 @@
 /**
- * `rebase cloud notifications`: the exact requests each action makes, and the
+ * `corabase cloud notifications`: the exact requests each action makes, and the
  * refusals that keep a wrong line off the network.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -19,7 +19,7 @@ import * as context from "./context";
 import { fakeCloudClient } from "../../../test/helpers/cloud-client";
 import { notificationsCommand, parseNotificationEvents } from "./notifications";
 
-const argv = (...words: string[]) => ["node", "rebase", "cloud", "notifications", ...words];
+const argv = (...words: string[]) => ["node", "corabase", "cloud", "notifications", ...words];
 
 /** Run `run` in JSON mode and return the single JSON value it printed, and whether it exited. */
 async function capture(run: () => Promise<unknown>): Promise<{ out: Record<string, unknown>; exited: boolean }> {

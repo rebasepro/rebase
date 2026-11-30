@@ -1,11 +1,11 @@
 /**
  * One answer to "where are this project's tables", for every command.
  *
- * `rebase.json` may move the tables directory (`apps.<backend>.tables`). Under
- * the old layout the runtime, `rebase build` and `rebase generate view`
+ * `corabase.json` may move the tables directory (`apps.<backend>.tables`). Under
+ * the old layout the runtime, `corabase build` and `corabase generate view`
  * honoured the moved config package while `verify`, `doctor`, `generate-sdk`,
  * `console` and dev's regeneration read the conventional directory regardless
- * — so `rebase verify` passed over no tables at all. Every one of them asks
+ * — so `corabase verify` passed over no tables at all. Every one of them asks
  * `resolveSchemaDir` now.
  */
 import fs from "fs";
@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSchemaDir, resolveTablesDir, SCHEMA_DIR_FLAG, schemaDirArgs, schemaDirFlag } from "./schema-dir";
 import { doctorDriverArgs } from "../commands/doctor";
 import { runVerify, verifyCommand } from "../commands/verify";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 import { TYPES_SOURCE, writeTableModules } from "../../test/helpers/project";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +25,7 @@ const PACKAGE_ROOT = path.resolve(HERE, "..", "..");
 let root: string;
 
 function manifest(backend: Record<string, unknown>): void {
-    fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify({ rebase: "^2", apps: { backend: { type: "backend", runtime: "managed", ...backend } } }));
+    fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^2", apps: { backend: { type: "backend", runtime: "managed", ...backend } } }));
 }
 
 beforeEach(() => {
@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 describe("resolveSchemaDir", () => {
-    it("follows the backend's tables directory in rebase.json", () => {
+    it("follows the backend's tables directory in corabase.json", () => {
         manifest({ tables: "db/tables" });
         expect(resolveTablesDir(root)).toBe("db/tables");
         expect(resolveSchemaDir(root)).toBe(path.join(root, "db", "tables"));
@@ -47,7 +47,7 @@ describe("resolveSchemaDir", () => {
     it("is backend/schema for a conventional project, and without a manifest", () => {
         manifest({});
         expect(resolveSchemaDir(root)).toBe(path.join(root, "backend", "schema"));
-        fs.rmSync(path.join(root, "rebase.json"));
+        fs.rmSync(path.join(root, "corabase.json"));
         expect(resolveSchemaDir(root)).toBe(path.join(root, "backend", "schema"));
     });
 
@@ -88,12 +88,12 @@ describe("schemaDirArgs: the driver is told where they are", () => {
 
     it("reaches doctor's driver line", () => {
         manifest({ tables: "db/tables" });
-        expect(doctorDriverArgs(["node", "rebase", "doctor"], root, root))
+        expect(doctorDriverArgs(["node", "corabase", "doctor"], root, root))
             .toEqual(["doctor", "--schema-dir", path.join(root, "db", "tables")]);
     });
 });
 
-describe("rebase verify in a project that moved its tables", () => {
+describe("corabase verify in a project that moved its tables", () => {
     it("reads the declared directory by default instead of passing over none", async () => {
         manifest({ tables: "db/tables" });
         writeTableModules(path.join(root, "db", "tables"), [defineTable("notes", {
@@ -105,7 +105,7 @@ describe("rebase verify in a project that moved its tables", () => {
         const cwd = process.cwd();
         process.chdir(root);
         try {
-            await verifyCommand(["node", "rebase", "verify", "--json"]);
+            await verifyCommand(["node", "corabase", "verify", "--json"]);
         } finally {
             process.chdir(cwd);
             process.exitCode = undefined;

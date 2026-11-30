@@ -1,5 +1,5 @@
 ---
-sourceHash: f57a8ae030d7e978
+sourceHash: 80b2647dbe7f212d
 title: Datos tipados del lado del servidor
 sidebar_label: Datos tipados del lado del servidor
 description: "Registra tu tipo Database generado una sola vez, y context.data, rebase.dataAsAdmin y el rebase que recibe una función o cron se tiparán a partir de él: filas, filtros, ordenamientos, includes y datos de entrada de escritura."
@@ -24,7 +24,7 @@ tu propio módulo `backend/schema`, que no necesita una ejecución de generació
 ## Registrar la `Database` generada
 
 ```bash
-rebase generate-sdk --register
+corabase generate-sdk --register
 ```
 
 Además del SDK en `generated/sdk/`, esto escribe dos archivos en
@@ -34,7 +34,7 @@ declara el registro:
 ```ts
 import type { Database } from "./database.types";
 
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         database: Database;
     }
@@ -48,17 +48,17 @@ registro en lugar de importarse desde `generated/sdk/`, que está fuera del
 mismo que hacía antes. `--register` se niega a sobrescribir un `register.ts` que no
 haya escrito él mismo.
 
-El flag se recuerda en `rebase.json` como `"registerDatabase": true` en la
-aplicación de backend, de modo que cada `rebase generate-sdk` posterior, y cada `rebase dev` ante cada
+El flag se recuerda en `corabase.json` como `"registerDatabase": true` en la
+aplicación de backend, de modo que cada `corabase generate-sdk` posterior, y cada `corabase dev` ante cada
 cambio en `backend/schema/`, mantiene ambos archivos actualizados. El `.gitignore`
 del scaffold ignora los directorios `generated/`, por lo que un clon limpio no tendrá ninguno
-de los dos archivos hasta que algo los vuelva a escribir. `rebase build` (y
-`rebase cloud deploy`, que compila el mismo bundle) los escribe a partir de las
-tablas antes de compilar, por lo que un trabajo de CI que ejecute `rebase build` en un clon
+de los dos archivos hasta que algo los vuelva a escribir. `corabase build` (y
+`corabase cloud deploy`, que compila el mismo bundle) los escribe a partir de las
+tablas antes de compilar, por lo que un trabajo de CI que ejecute `corabase build` en un clon
 limpio compilará hooks tipados. Un paso de CI que compile el backend de otra manera
-(`tsc`, `pnpm build`) aún necesita ejecutar `rebase generate-sdk` primero, o de lo contrario los hooks
+(`tsc`, `pnpm build`) aún necesita ejecutar `corabase generate-sdk` primero, o de lo contrario los hooks
 que leen filas tipadas se compilarán contra el `context.data` sin tipar y fallarán. Un proyecto
-sin `rebase.json` seguirá registrándose mientras
+sin `corabase.json` seguirá registrándose mientras
 `backend/generated/register.ts` esté allí. Para volver a los datos del lado del servidor
 sin tipar, elimina `registerDatabase` y borra `backend/generated/`.
 
@@ -69,7 +69,7 @@ y se tipa directamente a partir de sus `defineTable`:
 
 ```ts
 // backend/rebase-env.d.ts
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         tables: typeof import("./schema");
     }
@@ -93,7 +93,7 @@ propio esquema genera un ciclo que TypeScript rechaza.
 
 ```ts
 // backend/schema/orders.ts — a hook
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -118,7 +118,7 @@ inexistente) en ese hook es un error de tipo.
 
 ```ts
 // backend/functions/stats.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/", async (c) => {
@@ -132,7 +132,7 @@ export default defineFunction((app, { rebase }) => {
 
 ```ts
 // backend/crons/cleanup.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     name: "Cleanup",
@@ -177,7 +177,7 @@ Un helper que recibe `context.data` o `rebase.dataAsAdmin` nombra el
 tipo registrado, de modo que se mantiene tipado y acepta ambos:
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@rebasepro/types";
+import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
 
 export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });

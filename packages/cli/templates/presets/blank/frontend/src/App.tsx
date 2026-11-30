@@ -2,16 +2,16 @@ import "@fontsource/jetbrains-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { ErrorBoundary } from "@corabase/ui";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { usersCms } from "./cms/users";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";
 
-// `rebase dev` injects VITE_API_URL with the port it actually bound, and that
+// `corabase dev` injects VITE_API_URL with the port it actually bound, and that
 // port is derived from this project's path rather than fixed — so a
 // `http://localhost:3001` fallback here names a port nothing is listening on.
 // A deployed build serves the admin from the same origin as the API, where an

@@ -1,5 +1,5 @@
 /**
- * What `rebase cloud projects create` records as a project's location.
+ * What `corabase cloud projects create` records as a project's location.
  *
  * `provider`/`region` on a project are a REQUEST, not a fact: nothing downstream
  * reads them to pick a deploy target — that comes from the project's cluster

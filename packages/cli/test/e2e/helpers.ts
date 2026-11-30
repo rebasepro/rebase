@@ -29,13 +29,13 @@ export const repoRoot = path.resolve(cliRoot, "../..");
  * A test run under pnpm leaks `npm_*`/`PNPM_*` into every child, which changes
  * how the scaffolded project resolves its own package manager.
  *
- * REBASE_E2E short-circuits the registry lookup in init: the versions in the
+ * CORABASE_E2E short-circuits the registry lookup in init: the versions in the
  * working tree are usually unpublished, and without this the scaffold refuses
  * to pin them.
  *
- * REBASE_TELEMETRY_DISABLED is set here as well as in vitest.e2e.config.ts,
+ * CORABASE_TELEMETRY_DISABLED is set here as well as in vitest.e2e.config.ts,
  * because this helper's whole job is to curate what a spawned CLI sees and
- * this suite spawns `rebase init` for real. Inheriting it from the runner
+ * this suite spawns `corabase init` for real. Inheriting it from the runner
  * would work today and stop working the moment anyone runs one of these files
  * some other way — and the failure is silent, landing rows in the production
  * telemetry table rather than breaking a test.
@@ -52,8 +52,8 @@ export function getCleanEnv(): Record<string, string> {
             delete cleanEnv[key];
         }
     }
-    cleanEnv.REBASE_E2E = "true";
-    cleanEnv.REBASE_TELEMETRY_DISABLED = "1";
+    cleanEnv.CORABASE_E2E = "true";
+    cleanEnv.CORABASE_TELEMETRY_DISABLED = "1";
     return cleanEnv;
 }
 
@@ -97,7 +97,7 @@ export function killTree(
 }
 
 /**
- * Point every `@rebasepro/*` dependency at the working tree.
+ * Point every `@corabase/*` dependency at the working tree.
  *
  * Without this the scaffold installs whatever is on the registry, so the suite
  * would test the last release instead of the code under test.
@@ -118,16 +118,16 @@ export function linkLocalPackages(projectPath: string) {
         if (!fs.existsSync(pkgPath)) continue;
         const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
 
-        // Point @rebasepro/* at the working tree, and — crucially — pin hono and
-        // drizzle-orm to the SAME physical copies `@rebasepro/server`'s dist was
+        // Point @corabase/* at the working tree, and — crucially — pin hono and
+        // drizzle-orm to the SAME physical copies `@corabase/server`'s dist was
         // compiled against. Left to the registry, the scaffold's `^4.x` resolves
         // to whatever hono published most recently; a second, newer hono under a
         // workspace child is a structurally-incompatible `Hono<>` type, so the
         // scaffold's `tsc --noEmit` fails with an error that has nothing to do
         // with the code under test and reappears every time hono ships a minor.
         const linkFor = (name: string): string | undefined => {
-            if (name.startsWith("@rebasepro/")) {
-                return `link:${path.join(repoRoot, "packages", name.replace("@rebasepro/", ""))}`;
+            if (name.startsWith("@corabase/")) {
+                return `link:${path.join(repoRoot, "packages", name.replace("@corabase/", ""))}`;
             }
             if (name === "hono") return `link:${honoPath}`;
             if (name === "drizzle-orm") return `link:${drizzlePath}`;
@@ -234,7 +234,7 @@ async function reserveFreePort(): Promise<number> {
  * it had neither.
  *
  * The templates ship `PORT=3001`, which is also the port a developer's own
- * `rebase dev` sits on — so a local demo server and the scaffolded project want
+ * `corabase dev` sits on — so a local demo server and the scaffolded project want
  * the same socket. The suite used to take the port out of the server's banner,
  * which sounds safer than hardcoding it but is not: the banner said 3001 while a
  * *two-day-old* backend held 3001, so every request went there. It answered
@@ -249,9 +249,9 @@ async function reserveFreePort(): Promise<number> {
  */
 export async function startBackend(projectDir: string, env: Record<string, string>, timeoutMs = 90_000): Promise<RunningBackend> {
     const assignedPort = await reserveFreePort();
-    // `rebase dev --backend-only` from the PROJECT ROOT, not `pnpm run dev` inside
+    // `corabase dev --backend-only` from the PROJECT ROOT, not `pnpm run dev` inside
     // `backend/`. 3fbe27a2b moved the scaffolded backend onto the managed runtime
-    // and removed its `dev` script — the project root's `rebase dev` runs it now —
+    // and removed its `dev` script — the project root's `corabase dev` runs it now —
     // so the old invocation died with ERR_PNPM_NO_SCRIPT before a server ever
     // started, taking all seven tests in this suite with it.
     //
@@ -278,7 +278,7 @@ export async function startBackend(projectDir: string, env: Record<string, strin
         const onData = (data: Buffer) => {
             buffer += data.toString();
             // Strip ANSI before matching: the banner now reaches us via
-            // `rebase dev`, which prefixes and colours each child line, and a
+            // `corabase dev`, which prefixes and colours each child line, and a
             // colour escape landing inside the URL would silently defeat the
             // regex — the suite would then fail on the 90s timeout rather than
             // on anything describing the cause.
@@ -355,7 +355,7 @@ export interface AuthedUser {
  * Read a variable out of a scaffolded project's `.env`.
  *
  * A regex rather than a dotenv parse, because the two values this needs are
- * written by `rebase init` itself, on a line of their own, unquoted.
+ * written by `corabase init` itself, on a line of their own, unquoted.
  */
 export function readEnvVar(projectDir: string, name: string): string | undefined {
     const envPath = path.join(projectDir, ".env");
@@ -369,8 +369,8 @@ export function readEnvVar(projectDir: string, name: string): string | undefined
  * The account the quickstart tells a reader to create, so a later boot in the
  * same suite can sign in as it again.
  *
- * Deliberately not `admin@example.com`: that is what `rebase init` writes into
- * `.env` as `REBASE_ADMIN_EMAIL`, and a suite that used it would pass whether
+ * Deliberately not `admin@example.com`: that is what `corabase init` writes into
+ * `.env` as `CORABASE_ADMIN_EMAIL`, and a suite that used it would pass whether
  * the account came from the documented sign-up or from a seed that should not
  * have run in development.
  */
@@ -385,7 +385,7 @@ export const FIRST_ADMIN = { email: "first@example.test", password: "StrongPass3
  * checks it is testing the documented path rather than "some account exists".
  *
  * This replaced a helper that signed in as an account the runtime seeded from
- * `REBASE_ADMIN_EMAIL` at every boot. That seed is the production contract: it
+ * `CORABASE_ADMIN_EMAIL` at every boot. That seed is the production contract: it
  * exists because a public host answers before its operator has typed anything.
  * Running it in development too spent the bootstrap window before the developer
  * opened the app, so the documented sign-up produced a role-less account — and

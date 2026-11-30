@@ -21,8 +21,8 @@
  * at boot by the schema ensure. Without the excludes a desired state that omits
  * an object reads to Atlas as an instruction to drop it.
  */
-import { REBASE_ADMIN_REQUEST_ROLE, REBASE_ADMIN_ROLE } from "@rebasepro/types";
-import { adminRequestPolicyName } from "@rebasepro/utils";
+import { CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE } from "@corabase/types";
+import { adminRequestPolicyName } from "@corabase/utils";
 import { ADMIN_POLICY_ROLE_SQL } from "../rls-bootstrap-sql";
 import {
     fuzzyColumnDefinition,
@@ -48,7 +48,7 @@ import { tableIndexStatements } from "../table-index";
 import { quoteSqlLiteral } from "./plan-schema";
 import { triggerStatements } from "./updated-at-trigger";
 import { VIEW_ROWS_COMMENT_PREFIX, viewRowsName } from "./view-names";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 import type { ColumnPlan, PgType, PolicyPlan, SchemaPlan, TablePlan, ViewPlan } from "./types";
 
 /** What `schema.sql` may leave out, because another file owns it. */
@@ -184,8 +184,8 @@ export const renderPolicyStatements = (
     // to DELETE keeps its name, and the SELECT companion would go on admitting
     // every admin to every row nobody may read now. Dropped then, by a check in
     // the statement itself, so the DDL heals whoever runs it.
-    const keepsCompanion = policy.adminRequestCompanion !== undefined && policy.roles.includes(REBASE_ADMIN_ROLE);
-    const isCompanion = policy.roles.includes(REBASE_ADMIN_REQUEST_ROLE);
+    const keepsCompanion = policy.adminRequestCompanion !== undefined && policy.roles.includes(CORABASE_ADMIN_ROLE);
+    const isCompanion = policy.roles.includes(CORABASE_ADMIN_REQUEST_ROLE);
     const companionName = adminRequestPolicyName(policy.name);
     const companion = isCompanion
         ? []
@@ -209,7 +209,7 @@ function mismatchedCompanionDropSql(table: Pick<TablePlan, "schema" | "table">, 
     return `DO $rebase_companion$ BEGIN IF EXISTS (SELECT 1 FROM pg_policies p ` +
         `WHERE p.schemaname = ${literal(table.schema)} AND p.tablename = ${literal(table.table)} AND p.policyname = ${literal(name)} ` +
         `AND NOT (p.cmd = ${literal(operation.toUpperCase())} AND p.permissive = 'PERMISSIVE' ` +
-        `AND p.roles = ARRAY[${literal(REBASE_ADMIN_REQUEST_ROLE)}]::name[] ` +
+        `AND p.roles = ARRAY[${literal(CORABASE_ADMIN_REQUEST_ROLE)}]::name[] ` +
         `AND COALESCE(p.qual, 'true') = 'true' AND COALESCE(p.with_check, 'true') = 'true')) ` +
         `THEN EXECUTE ${literal(`DROP POLICY ${ident(name)} ON ${ident(table.schema)}.${ident(table.table)}`)}; END IF; END $rebase_companion$;`;
 }
@@ -409,7 +409,7 @@ export function renderPostgresDdl(plan: SchemaPlan, options: DdlRenderOptions = 
  * policy names it (`rls.adminPolicies: "public"`).
  */
 export function adminRolePreamble(plan: SchemaPlan): string {
-    const named = plan.tables.some(table => table.policies.some(policy => policy.roles.includes(REBASE_ADMIN_ROLE)));
+    const named = plan.tables.some(table => table.policies.some(policy => policy.roles.includes(CORABASE_ADMIN_ROLE)));
     return named ? `${ADMIN_POLICY_ROLE_SQL};\n\n` : "";
 }
 
@@ -722,7 +722,7 @@ export function renderViewsDdl(plan: SchemaPlan): string {
             ddl += `        EXECUTE ${tag}${statement}${tag};\n`;
         }
         if (view.materialized) {
-            ddl += `        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = ${literal(REBASE_USER_ROLE)}) THEN EXECUTE ${literal(`REVOKE ALL ON ${rows} FROM ${REBASE_USER_ROLE}`)}; END IF;\n`;
+            ddl += `        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = ${literal(CORABASE_USER_ROLE)}) THEN EXECUTE ${literal(`REVOKE ALL ON ${rows} FROM ${CORABASE_USER_ROLE}`)}; END IF;\n`;
         }
         ddl += "    END IF;\n";
     }

@@ -31,7 +31,7 @@ jest.mock("drizzle-orm/node-postgres", () => ({
     drizzle: jest.fn().mockImplementation(() => ({ __drizzleMock: true }))
 }));
 
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
 }));
 

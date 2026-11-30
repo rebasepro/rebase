@@ -1,10 +1,10 @@
 /**
  * The collections-to-tables codemod's key table, held to the real surface.
  *
- * The codemod (`rebase migrate collections-to-tables`) routes every legacy
+ * The codemod (`corabase migrate collections-to-tables`) routes every legacy
  * `admin` key and presentation field to a `customizeTable` option. It cannot
  * import the option lists — the CLI is a BaaS package and may not import
- * `@rebasepro/cms-types` — so it keeps its own table
+ * `@corabase/cms-types` — so it keeps its own table
  * (`packages/cli/src/codemod/collections-to-tables/vocabulary.ts`). This test
  * is what keeps that table honest, reading every side as source:
  *
@@ -17,7 +17,7 @@
  *   key (`propertiesOrder` → `fieldOrder`), the codemod sends it there;
  * - every rule key the codemod renames in project code (`RULE_KEY_RENAMES`:
  *   `existsIn({ collection` → `table`, `membership: { collection` → `table`)
- *   lands on a member of the rule type in `@rebasepro/types`, and the old key
+ *   lands on a member of the rule type in `@corabase/types`, and the old key
  *   is no longer one.
  */
 import { test } from "node:test";

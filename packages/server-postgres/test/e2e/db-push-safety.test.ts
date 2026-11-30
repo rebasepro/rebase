@@ -1,5 +1,5 @@
 /**
- * E2E test for `rebase db push`'s destructive-change safety gate.
+ * E2E test for `corabase db push`'s destructive-change safety gate.
  *
  * The highest silent-data-loss risk in the product was `db push` running
  * `atlas schema apply --auto-approve` with no confirmation — a removed field
@@ -30,7 +30,7 @@ const monorepoRoot = path.resolve(pkgRoot, "../..");  // repo root
 /** The `tasks` table; `withNote` toggles the destructive column. */
 function tasksTableTs(withNote: boolean): string {
     const note = withNote ? "        note: col.text(),\n" : "";
-    return `import { col, defineTable } from "@rebasepro/types";
+    return `import { col, defineTable } from "@corabase/types";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -54,7 +54,7 @@ function schemaIndex(...names: string[]): string {
  * block reads, so retyping it collides with the generated search column.
  */
 function pricesTableTs(opts: { precision: number; scale: number; nicknameMax: number; ratingRequired?: boolean }): string {
-    return `import { col, defineTable } from "@rebasepro/types";
+    return `import { col, defineTable } from "@corabase/types";
 
 export const prices = defineTable("prices", {
     columns: {
@@ -75,7 +75,7 @@ export const prices = defineTable("prices", {
  */
 function notesTableTs(ownerType: "varchar" | "text" | "integer"): string {
     const owner = ownerType === "varchar" ? "col.varchar({ length: 64 })" : ownerType === "text" ? "col.text()" : "col.integer()";
-    return `import { col, defineTable } from "@rebasepro/types";
+    return `import { col, defineTable } from "@corabase/types";
 
 export const notes = defineTable("notes", {
     columns: {
@@ -102,8 +102,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema modules import `@rebasepro/types` from outside the workspace;
-    // the typecheck config maps every `@rebasepro/*` onto source, so the driver
+    // The schema modules import `@corabase/types` from outside the workspace;
+    // the typecheck config maps every `@corabase/*` onto source, so the driver
     // and the modules share one copy of the builders.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
@@ -152,7 +152,7 @@ describe("db push destructive-change gate E2E", () => {
     }, 30_000);
 
     /**
-     * Run `rebase db push` NON-INTERACTIVELY (stdin ignored ⇒ not a TTY) so
+     * Run `corabase db push` NON-INTERACTIVELY (stdin ignored ⇒ not a TTY) so
      * the gate's non-interactive branch is exercised. `reject: false` lets us
      * assert on the exit code; `all: true` merges stdout+stderr for message
      * checks.
@@ -446,7 +446,7 @@ describe("db push destructive-change gate E2E", () => {
         await dropScratchDatabases();
         for (const file of fs.readdirSync(schemaDir)) fs.rmSync(path.join(schemaDir, file));
         fs.writeFileSync(path.join(schemaDir, "index.ts"), schemaIndex("memos"));
-        const memos = (author: string) => `import { col, defineTable, sql } from "@rebasepro/types";
+        const memos = (author: string) => `import { col, defineTable, sql } from "@corabase/types";
 
 export const memos = defineTable("memos", {
     columns: {
@@ -480,7 +480,7 @@ export const memos = defineTable("memos", {
         await dropScratchDatabases();
         for (const file of fs.readdirSync(schemaDir)) fs.rmSync(path.join(schemaDir, file));
         fs.writeFileSync(path.join(schemaDir, "index.ts"), schemaIndex("memos"));
-        fs.writeFileSync(path.join(schemaDir, "memos.ts"), `import { col, defineTable } from "@rebasepro/types";
+        fs.writeFileSync(path.join(schemaDir, "memos.ts"), `import { col, defineTable } from "@corabase/types";
 
 export const memos = defineTable("memos", {
     columns: {
@@ -533,7 +533,7 @@ CREATE TRIGGER memos_shout BEFORE INSERT ON public.memos FOR EACH ROW EXECUTE FU
     }, 200_000);
 
     it("refuses to re-key a table non-interactively, then re-keys it with --allow-destructive", async () => {
-        const translationsTs = (localeIsKey: boolean) => `import { col, defineTable } from "@rebasepro/types";
+        const translationsTs = (localeIsKey: boolean) => `import { col, defineTable } from "@corabase/types";
 
 export const translations = defineTable("translations", {
     columns: {

@@ -1,11 +1,11 @@
 ---
-sourceHash: 1a1c30127d3baf12
+sourceHash: 0b11e8ecbececd54
 title: Firestore aux côtés de Postgres
 sidebar_label: Firebase
 description: "Affichez les collections Firestore dans le CMS aux côtés de vos tables Postgres : defineFirestoreCollection, useFirestoreDataSource, externalCollections, et les références croisées entre documents Firestore et lignes Postgres dans les deux sens."
 ---
 
-`@rebasepro/firebase` permet au CMS de lire et d'écrire dans les collections Firestore directement
+`@corabase/firebase` permet au CMS de lire et d'écrire dans les collections Firestore directement
 depuis le navigateur, via le SDK Firebase, aux côtés des tables servies par votre backend
 Corabase. Une seule navigation, une seule recherche, un seul sélecteur de références : un
 opérateur n'a pas besoin de savoir dans quel moteur réside un enregistrement.
@@ -24,7 +24,7 @@ régie par les **Firebase Security Rules**, écrites et déployées dans Firebas
 ## Installation
 
 ```bash
-pnpm add @rebasepro/firebase firebase
+pnpm add @corabase/firebase firebase
 ```
 
 Dépendances de type peer dependencies : `firebase` (10, 11 ou 12), `react` ≥ 19, `react-dom` ≥ 19, et
@@ -34,7 +34,7 @@ Dépendances de type peer dependencies : `firebase` (10, 11 ou 12), `react` ≥ 
 
 ```ts
 // frontend/src/cms/events.ts
-import { defineFirestoreCollection } from "@rebasepro/firebase";
+import { defineFirestoreCollection } from "@corabase/firebase";
 
 const eventTraces = defineFirestoreCollection({
     slug: "fs_event_traces",
@@ -92,11 +92,11 @@ collection à `<RebaseCMS externalCollections>`.
 // frontend/src/App.tsx
 import React from "react";
 import { initializeApp } from "firebase/app";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
-import { useFirestoreDataSource } from "@rebasepro/firebase";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
+import { useFirestoreDataSource } from "@corabase/firebase";
 import { postsCms } from "./cms/posts";
 import { customersCms } from "./cms/customers";
 import { firestoreEvents } from "./cms/events";
@@ -174,7 +174,7 @@ le panneau :
 
 ```ts
 // backend/schema/customers.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const customers = defineTable("customers", {
     columns: {
@@ -189,7 +189,7 @@ export const customers = defineTable("customers", {
 
 ```tsx
 // frontend/src/cms/customers.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { customers } from "../../../backend/schema/customers";
 
 export const customersCms = customizeTable<typeof customers>("customers", {
@@ -212,7 +212,7 @@ Firebase Auth, routage et collections fournies, sans aucun backend Corabase.
 
 ```tsx
 import React from "react";
-import { RebaseFirebaseApp, defineFirestoreCollection } from "@rebasepro/firebase";
+import { RebaseFirebaseApp, defineFirestoreCollection } from "@corabase/firebase";
 
 const firebaseConfig = { projectId: "acme-ops", apiKey: "…", appId: "…" };
 

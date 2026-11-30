@@ -1,5 +1,5 @@
-import type { PolicyExpression, SecurityOperation, SecurityRule, TableDescriptor } from "@rebasepro/types";
-import { hasAdminRole } from "@rebasepro/types";
+import type { PolicyExpression, SecurityOperation, SecurityRule, TableDescriptor } from "@corabase/types";
+import { hasAdminRole } from "@corabase/types";
 
 import { evaluatePolicy, type TriState } from "../util/policy/evaluatePolicy";
 import { securityRuleToConditions } from "../util/policy/securityRuleToConditions";

@@ -5,7 +5,7 @@
  * what to put on screen — a table's rows, a row's form, or an app the model
  * wrote.
  *
- * The view (`@rebasepro/cms/mcp-view`) mounts the project's own admin app —
+ * The view (`@corabase/cms/mcp-view`) mounts the project's own admin app —
  * or a bare one — with a data driver that calls this endpoint's tools, and
  * renders it from these descriptors exactly as the admin panel renders the
  * tables `GET /api/schema/tables` serves: projected by the CMS, with the
@@ -26,7 +26,7 @@
  *
  * @module
  */
-import type { TableDescriptor, UiPreferences } from "@rebasepro/types";
+import type { TableDescriptor, UiPreferences } from "@corabase/types";
 import { serializeTables, type SchemaView } from "../api/schema-tables.js";
 
 /** The ways a table block lays out its rows, as the admin panel names them. */
@@ -36,7 +36,7 @@ export type McpViewMode = (typeof VIEW_MODES)[number];
 /**
  * The version of {@link McpViewPayload}. A view refuses a payload of another
  * version rather than misdraw it; bump it whenever the shape changes, in step
- * with `PAYLOAD_VERSION` in `@rebasepro/cms/mcp-view` (the view's address
+ * with `PAYLOAD_VERSION` in `@corabase/cms/mcp-view` (the view's address
  * carries its document's hash, so a host fetches the new view with the new
  * listing).
  *
@@ -93,7 +93,7 @@ export interface McpViewGrant {
  * data the collection editor and the views save (`UiTablePreferences`), for
  * the tables in the payload only. The view folds them over the projected
  * tables and the project's code customizations exactly as the admin panel
- * does (`composeCollections` in `@rebasepro/cms`): `file` as
+ * does (`composeCollections` in `@corabase/cms`): `file` as
  * `<RebaseCMS uiConfig>`, then `workspace`, then `user`.
  *
  * Presentation, not permission: a column a preference marks read-only is

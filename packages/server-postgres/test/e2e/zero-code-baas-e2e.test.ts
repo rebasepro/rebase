@@ -11,7 +11,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer } from "node:http";
 import { Hono } from "hono";
-import { isSQLAdmin, type TableDescriptor } from "@rebasepro/types";
+import { isSQLAdmin, type TableDescriptor } from "@corabase/types";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";

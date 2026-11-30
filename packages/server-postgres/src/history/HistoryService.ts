@@ -1,14 +1,14 @@
 import { sql } from "drizzle-orm";
-import { ApiError, logger } from "@rebasepro/server";
-import type { EntityHistoryEntry } from "@rebasepro/types";
+import { ApiError, logger } from "@corabase/server";
+import type { EntityHistoryEntry } from "@corabase/types";
 
 export type {
     RecordHistoryParams,
     FetchHistoryOptions,
     HistoryRetentionConfig
-} from "@rebasepro/types";
-import type { RecordHistoryParams, FetchHistoryOptions, HistoryRetentionConfig } from "@rebasepro/types";
-import { firstSqlRow, sqlRows } from "@rebasepro/common";
+} from "@corabase/types";
+import type { RecordHistoryParams, FetchHistoryOptions, HistoryRetentionConfig } from "@corabase/types";
+import { firstSqlRow, sqlRows } from "@corabase/common";
 import { currentWriteScope } from "../services/write-transaction-scope";
 import { RECORD_HISTORY_FUNCTION, historyStampSql, type HistoryDb, type HistoryTableState } from "./ensure-history-table";
 
@@ -93,7 +93,7 @@ export class HistoryService {
             `Table "${collection}" keeps history (\`history: true\`), but this database is missing ` +
             `${this.unavailable} — no backend with history enabled has provisioned it. The write was refused ` +
             "rather than made without its audit entry; reads still work. Provision it by starting the backend " +
-            "once with `history` enabled and `provision: true` (`rebase dev` does).",
+            "once with `history` enabled and `provision: true` (`corabase dev` does).",
             "HISTORY_UNAVAILABLE"
         );
     }
@@ -287,7 +287,7 @@ export class HistoryService {
 
     /**
      * Every entry's `values` and `previous_values`, of every row, a page at a
-     * time in id order — for a whole-store sweep. `rebase storage orphans`
+     * time in id order — for a whole-store sweep. `corabase storage orphans`
      * reads it because a history revert restores the values an entry holds,
      * so a file only an entry names is still in use.
      */
@@ -355,7 +355,7 @@ export class HistoryService {
      * so a row nobody writes again — every deleted one — kept its history for
      * good, whatever `ttlDays` said. This is the other half: the backend runs
      * it once an hour, on one instance of the fleet (see
-     * `startHistoryRetentionSweep` in `@rebasepro/server`).
+     * `startHistoryRetentionSweep` in `@corabase/server`).
      *
      * In batches of {@link PRUNE_BATCH_SIZE}, each its own statement, repeated
      * until one comes back short: a first sweep over a year of backlog is many

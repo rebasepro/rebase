@@ -1,6 +1,6 @@
 import React from "react";
 import { ErrorTooltip } from "./ErrorTooltip";
-import { AlertTriangleIcon, Button, Typography, iconSize } from "@rebasepro/ui";
+import { AlertTriangleIcon, Button, Typography, iconSize } from "@corabase/ui";
 import { useTranslation } from "../hooks/useTranslation";
 
 /**

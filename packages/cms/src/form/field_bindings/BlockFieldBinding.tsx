@@ -1,8 +1,8 @@
 import type { FieldProps, FormContext, PropertyFieldBindingProps } from "../../types/fields";
-import type { ArrayProperty, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, Property } from "@corabase/cms-types";
 import React, { useCallback, useEffect, useState } from "react";
 
-import { FormexController, getIn, useFormexGetter, useFormexSelector } from "@rebasepro/forms";
+import { FormexController, getIn, useFormexGetter, useFormexSelector } from "@corabase/forms";
 
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
@@ -10,12 +10,12 @@ import { PropertyFieldBinding } from "../PropertyFieldBinding";
 import { EnumValuesChip } from "../../preview";
 
 ;
-import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE, getDefaultValueFor } from "@rebasepro/cms-types";
+import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE, getDefaultValueFor } from "@corabase/cms-types";
 import { getIconForProperty } from "../../util/property_utils";
-import { cls, ExpandablePanel, paperMixin, Select, SelectItem, Typography } from "@rebasepro/ui";
-import { isDisabled, useTranslation } from "@rebasepro/app";
+import { cls, ExpandablePanel, paperMixin, Select, SelectItem, Typography } from "@corabase/ui";
+import { isDisabled, useTranslation } from "@corabase/app";
 import { ArrayContainer, ArrayEntryParams } from "../../components/ArrayContainer";
-import { mergeDeep } from "@rebasepro/utils";
+import { mergeDeep } from "@corabase/utils";
 
 /**
  * If the `oneOf` property is specified, this fields render each array entry as

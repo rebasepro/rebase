@@ -1,16 +1,16 @@
 /**
- * `@rebasepro/server/functions` — the portable authoring surface.
+ * `@corabase/server/functions` — the portable authoring surface.
  *
  * Everything a custom function needs, and nothing that ties it to one runtime.
- * Import from here rather than from `@rebasepro/server`:
+ * Import from here rather than from `@corabase/server`:
  *
  * ```ts
- * import { defineFunction, requireAuth, getUser, rebase } from "@rebasepro/server/functions";
+ * import { defineFunction, requireAuth, getUser, rebase } from "@corabase/server/functions";
  * ```
  *
  * ## Why this entry point exists
  *
- * `@rebasepro/server` is a single barrel over the whole framework: the boot
+ * `@corabase/server` is a single barrel over the whole framework: the boot
  * sequence, the collection loader, the backup routes, the SPA server, the
  * WebSocket layer. Importing one name from it pulls `@hono/node-server`, `ws`,
  * `jsonwebtoken`, Drizzle and a dozen modules that open files. On Node that
@@ -20,7 +20,7 @@
  * but Node, no matter how portable the function's own code was.
  *
  * That is not a limitation you can lift later. `import { defineFunction } from
- * "@rebasepro/server"` is the line in every function file, every template and
+ * "@corabase/server"` is the line in every function file, every template and
  * every documentation page; changing it afterwards is a breaking change for
  * everyone who has written one. The entry point has to exist before the code
  * that would depend on it does.

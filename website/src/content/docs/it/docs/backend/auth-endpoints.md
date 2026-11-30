@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b74a8342e32e244
+sourceHash: 6d49f568fa3740ee
 title: Endpoint di autenticazione e token
 sidebar_label: Endpoint di autenticazione
 description: Le route di autenticazione montate dal backend Corabase, la struttura delle loro risposte, l'autenticazione a più fattori, il contesto del database visualizzato da una policy, JWKS e chiavi di servizio.
@@ -68,7 +68,7 @@ l'utente stesso. Vedi [Ruoli e scope](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/users/:uid` | Legge un utente |
 | `PUT` | `/api/admin/users/:uid` | Aggiorna un utente. `{ disabled: true }` disattiva l'account senza eliminarlo: ogni accesso e refresh viene rifiutato (`ACCOUNT_DISABLED`), le sue sessioni vengono terminate e ogni token in suo possesso viene rifiutato; `false` lo riattiva |
 | `DELETE` | `/api/admin/users/:uid` | Elimina un utente. Le sue sessioni vengono terminate e qualsiasi access token in suo possesso viene rifiutato da quella richiesta in poi |
-| `POST` | `/api/admin/users/:uid/reset-password` | Reimposta la password di un utente senza richiedere quella attuale. `rebase auth reset-password` effettua questa chiamata e scrive direttamente sul database solo quando il backend non è raggiungibile; in entrambi i casi le sessioni dell'account vengono terminate |
+| `POST` | `/api/admin/users/:uid/reset-password` | Reimposta la password di un utente senza richiedere quella attuale. `corabase auth reset-password` effettua questa chiamata e scrive direttamente sul database solo quando il backend non è raggiungibile; in entrambi i casi le sessioni dell'account vengono terminate |
 | `DELETE` | `/api/admin/users/:uid/mfa` | Rimuove i secondi fattori e i codici di recupero di un utente e termina le sue sessioni — per chi ha perso entrambi |
 | `GET` | `/api/admin/roles` | `admin` e i ruoli dichiarati dalla tabella degli utenti, con i rispettivi scope |
 | `POST` | `/api/admin/bootstrap` | Consente al primo utente registrato di richiedere il ruolo di admin se non ne esiste ancora nessuno. Rifiutato in produzione — vedi [Bootstrap del primo utente](/docs/backend/authentication/#first-user-bootstrap) |
@@ -150,7 +150,7 @@ La risposta è `200` con un esito per account, in ordine:
 }
 ```
 
-`rebase users import <file>` invia un file CSV o JSON in questo modo, 100 account
+`corabase users import <file>` invia un file CSV o JSON in questo modo, 100 account
 alla volta, e `client.admin.importUsers(users, { dryRun })` è la chiamata corrispondente nell'SDK.
 
 ### Password policy
@@ -173,7 +173,7 @@ specifica. Non viene mai memorizzato. L'importazione del pannello di amministraz
 lo invia per ogni riga che contiene una `password`. L'accesso non verifica mai la
 policy, quindi le password precedenti continuano a funzionare. Per impostare regole
 personalizzate, passa `auth.hooks.validatePasswordStrength` da un backend [espulso (ejected)](/docs/backend/authentication/#configuration).
-Il primo admin inizializzato da `REBASE_ADMIN_PASSWORD` è soggetto a una regola diversa:
+Il primo admin inizializzato da `CORABASE_ADMIN_PASSWORD` è soggetto a una regola diversa:
 almeno 12 caratteri e nient'altro.
 
 ### Formato della risposta
@@ -482,7 +482,7 @@ Per la comunicazione server-to-server (es. cron job, servizi esterni), configura
 
 ```typescript
 auth: {
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     // ...
 }
 ```
@@ -491,7 +491,7 @@ I client si autenticano con l'header `Authorization: Bearer <service-key>`.
 
 ### Chiave interna generata a ogni avvio (Per-Boot Key)
 
-Se `REBASE_SERVICE_KEY` non è specificata nella configurazione, Corabase genera automaticamente una chiave casuale **interna per ciascun avvio (per-boot key)**. 
+Se `CORABASE_SERVICE_KEY` non è specificata nella configurazione, Corabase genera automaticamente una chiave casuale **interna per ciascun avvio (per-boot key)**. 
 
 Questa chiave non viene mai registrata nei log e non lascia mai il processo. Viene utilizzata dal singleton `rebase` per autenticarsi presso le API del control-plane del server stesso (auth, storage, ecc.). Ciò garantisce che i task amministrativi (come l'invio di un'email di benvenuto o la generazione di un URL di storage) funzionino sempre fin dal primo momento sia in sviluppo che in produzione, senza richiedere la gestione manuale delle chiavi.
 

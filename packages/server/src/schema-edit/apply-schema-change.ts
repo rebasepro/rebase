@@ -31,7 +31,7 @@ import type {
     SchemaChangeFile,
     SchemaChangePlan,
     ClassifiedSchemaChanges
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** The working tree the commit lands in. */
 export interface SchemaEditRepository {

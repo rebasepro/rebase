@@ -1,14 +1,14 @@
-import type { ArrayProperty, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, StringProperty } from "@corabase/cms-types";
 import * as React from "react";
 import { useMemo } from "react";
 
-import { StorageConfig, Entity } from "@rebasepro/cms-types";
+import { StorageConfig, Entity } from "@corabase/cms-types";
 import { PreviewSize } from "../../../types";
 import { useDropzone } from "react-dropzone";
 import { PropertyPreview } from "../../../preview";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { cls, IconButton, PencilIcon, Typography } from "@rebasepro/ui";
-import { useSnackbarController, useStorageSource, useTranslation, StorageFieldItem, useStorageUploadController, StorageSourceContext } from "@rebasepro/app";
+import { ErrorBoundary } from "@corabase/ui";
+import { cls, IconButton, PencilIcon, Typography } from "@corabase/ui";
+import { useSnackbarController, useStorageSource, useTranslation, StorageFieldItem, useStorageUploadController, StorageSourceContext } from "@corabase/app";
 import { getThumbnailMeasure } from "../../../preview/util";
 import { StorageUploadProgress } from "../../../form/components/StorageUploadProgress";
 import { useCollectionRegistryController } from "../../../hooks/navigation/contexts/CollectionRegistryContext";

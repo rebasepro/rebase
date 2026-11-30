@@ -1,5 +1,5 @@
 ---
-sourceHash: 37529ca70076b6a4
+sourceHash: 1ab7cac9e587d505
 title: "Autenticação Multifator"
 sidebar_label: "Autenticação Multifator"
 description: "Fatores TOTP com o SDK do Corabase: cadastrar um, o segundo passo de um login, códigos de recuperação e remoção de um fator."
@@ -48,7 +48,7 @@ await client.auth.mfa.verify(factor.id, "418293");
 Um login em uma conta com MFA cadastrado não retorna nenhuma sessão. Ele é recusado com `401 MFA_REQUIRED`, e os `details` do erro trazem um `mfaToken` e os `factors` verificados da conta. Passe esse token para `challenge` e `verifyChallenge` para obter a sessão:
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 type MfaRequired = {
     mfaToken: string;

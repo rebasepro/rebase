@@ -2,7 +2,7 @@
  * A table's row-level security as the rules the panel gates its controls by.
  *
  * The panel hides Create, Edit and Delete through `checkOperation`
- * (`@rebasepro/common`), which reads `securityRules` — and which treats a
+ * (`@corabase/common`), which reads `securityRules` — and which treats a
  * collection with **no** rules as open to everyone. So the rules projected here
  * are the *effective* ones: what the author declared plus what Corabase injects
  * into Postgres beside them, computed by the same `getEffectiveSecurityRules`
@@ -14,13 +14,13 @@ import type {
     RedactedSecurityRule,
     SecurityRule,
     TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     PostgresCollectionConfig,
     PostgresProperties
-} from "@rebasepro/cms-types";
-import { isRedactedSecurityRule, policy } from "@rebasepro/types";
-import { getEffectiveSecurityRules } from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
+import { isRedactedSecurityRule, policy } from "@corabase/types";
+import { getEffectiveSecurityRules } from "@corabase/cms-types";
 
 /**
  * A rule as the evaluator should read it.

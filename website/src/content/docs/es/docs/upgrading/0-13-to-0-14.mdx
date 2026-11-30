@@ -1,5 +1,5 @@
 ---
-sourceHash: f34316652649f295
+sourceHash: 480d4455469fe1fa
 slug: es/docs/upgrading/0-13-to-0-14
 title: Actualización de 0.13 a 0.14
 sidebar_label: 0.13 → 0.14
@@ -33,11 +33,11 @@ Por lo tanto, `GET /api/data/users` respondía con `displayName` mientras que `G
 + ?where={"authorId":["==",3]}
 ```
 
-**La base de datos no cambia.** Las columnas permanecen en snake_case, `\d posts` sigue mostrando `author_id`, no se ejecuta ninguna migración y `rebase doctor` no reporta desviaciones (drift).
+**La base de datos no cambia.** Las columnas permanecen en snake_case, `\d posts` sigue mostrando `author_id`, no se ejecuta ninguna migración y `corabase doctor` no reporta desviaciones (drift).
 
 ### Qué debes hacer
 
-**Vuelve a ejecutar `rebase generate-sdk`.** `row.author_id` dejará de compilar y `row.authorId` pasará a ser válido; el compilador señalará cada punto de llamada por ti. Esta es la mitad que no tienes que buscar.
+**Vuelve a ejecutar `corabase generate-sdk`.** `row.author_id` dejará de compilar y `row.authorId` pasará a ser válido; el compilador señalará cada punto de llamada por ti. Esta es la mitad que no tienes que buscar.
 
 **Luego busca la mitad que el compilador no puede ver.** Claves de `where` y `orderBy` escritas a mano, consumidores directos de `fetch` y cualquier cosa que lea una fila por clave:
 
@@ -50,7 +50,7 @@ Una clave de filtro que ya no se resuelva devolverá un **400 con `UNKNOWN_FILTE
 
 ### Si tu proyecto fue generado mediante introspección en lugar de crearse manualmente
 
-Este es el cambio individual más grande para ti. `rebase schema introspect` ya no replica los nombres de columna en las respuestas de red: una columna `customer_id` se genera como una propiedad `customerId` con `columnName: "customer_id"`, y se expone, filtra y ordena como `customerId`. **Volver a ejecutar la introspección es lo que produce las nuevas colecciones.** La columna, las restricciones y las políticas permanecen intactas.
+Este es el cambio individual más grande para ti. `corabase schema introspect` ya no replica los nombres de columna en las respuestas de red: una columna `customer_id` se genera como una propiedad `customerId` con `columnName: "customer_id"`, y se expone, filtra y ordena como `customerId`. **Volver a ejecutar la introspección es lo que produce las nuevas colecciones.** La columna, las restricciones y las políticas permanecen intactas.
 
 > Una clave de propiedad que *tú* escribiste sigue siendo tu clave, independientemente de su formato. Nada convertirá a camelCase un nombre que alguien ya eligió; solo las dos fuentes que nunca tuvieron un nombre asignado. No existe emisión dual de claves ni flags de compatibilidad, porque servir ambas variantes mantendría ambas convenciones de forma permanente, lo cual era precisamente el defecto.
 
@@ -84,7 +84,7 @@ grep -rn "signInAnonymously\|/auth/anonymous" src/ config/ frontend/
 
 ---
 
-## 13. `@rebasepro/client-postgres` ha sido eliminado
+## 13. `@corabase/client-postgres` ha sido eliminado
 
 Elimínalo de `package.json`. Si importabas desde él, el SDK accede a Postgres mediante el cliente habitual; no hay un paquete separado que instalar.
 

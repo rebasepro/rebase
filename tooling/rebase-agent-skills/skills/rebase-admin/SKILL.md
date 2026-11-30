@@ -3,34 +3,34 @@ name: rebase-admin
 description: Guide for navigating the Corabase admin panel, opening entities in side drawers, building URLs, embedding collection panels, using the collection registry, and programmatic navigation. Use this skill when an agent or user needs to navigate to a collection view, open an entity in the side panel/drawer, build admin URLs, embed a collection inside a custom page, use the entity selection dialog, or access admin-specific controllers.
 ---
 
-# Corabase Admin (`@rebasepro/cms`)
+# Corabase Admin (`@corabase/cms`)
 
-The `@rebasepro/cms` package provides the admin-panel layer for Corabase. It handles collection views, entity editing, navigation, side panels (drawers), URL routing, breadcrumbs, and the full admin context. This skill covers the **programmatic APIs** for navigating and interacting with the admin.
+The `@corabase/cms` package provides the admin-panel layer for Corabase. It handles collection views, entity editing, navigation, side panels (drawers), URL routing, breadcrumbs, and the full admin context. This skill covers the **programmatic APIs** for navigating and interacting with the admin.
 
 > **IMPORTANT FOR AGENTS:** All hooks in this skill must be called **inside** the `<RebaseShell>` component tree. They rely on React contexts provided by `<RebaseNavigation>`, `<SidePanelProvider>`, and `<RebaseRouteDefs>`. In a page of your own app with no shell, a `CollectionsProvider` provides the collection, URL, side-panel and side-dialog controllers instead (0.25+, see §4).
 
-> **Customizing the admin** — a settings page, a dashboard, a bulk action, an approval queue, a master-detail page, a new view mode, a replaced screen? Read the **`rebase-customize-admin`** skill first. It is one short page — building blocks, hooks, places — and points at tested recipes shipped in `node_modules/@rebasepro/cms/recipes`.
+> **Customizing the admin** — a settings page, a dashboard, a bulk action, an approval queue, a master-detail page, a new view mode, a replaced screen? Read the **`rebase-customize-admin`** skill first. It is one short page — building blocks, hooks, places — and points at tested recipes shipped in `node_modules/@corabase/cms/recipes`.
 
-> **Building the view itself?** This skill covers navigation and admin plumbing. For what the view should *look* like, read the **`rebase-design-language`** skill first — custom views render inside the admin shell and must match it. It ships whole-view skeletons and points at the UI reference (`UIReferenceView`, from `@rebasepro/app/debug`).
+> **Building the view itself?** This skill covers navigation and admin plumbing. For what the view should *look* like, read the **`rebase-design-language`** skill first — custom views render inside the admin shell and must match it. It ships whole-view skeletons and points at the UI reference (`UIReferenceView`, from `@corabase/app/debug`).
 
 ## Quick Reference — Common Tasks
 
 | Task | Hook / Component | Package |
 |------|-----------------|---------|
-| Open entity in side drawer | `useSidePanel()` | `@rebasepro/cms` |
-| Navigate to a collection view | `useUrlController()` | `@rebasepro/cms` |
-| Look up a collection by slug | `useCollectionRegistryController()` | `@rebasepro/cms` |
-| Embed a collection in a custom page | `<CollectionPanel>` | `@rebasepro/cms` |
-| One record's form in your own page | `<RecordForm>` | `@rebasepro/cms` |
-| One record, read-only, in your own page | `<RecordDetail>` | `@rebasepro/cms` |
-| One value of a row, drawn as the admin draws it | `<FieldValue>` | `@rebasepro/cms` |
-| Add custom top-level views | `<RebaseCMS views={[...]}>` | `@rebasepro/cms` |
+| Open entity in side drawer | `useSidePanel()` | `@corabase/cms` |
+| Navigate to a collection view | `useUrlController()` | `@corabase/cms` |
+| Look up a collection by slug | `useCollectionRegistryController()` | `@corabase/cms` |
+| Embed a collection in a custom page | `<CollectionPanel>` | `@corabase/cms` |
+| One record's form in your own page | `<RecordForm>` | `@corabase/cms` |
+| One record, read-only, in your own page | `<RecordDetail>` | `@corabase/cms` |
+| One value of a row, drawn as the admin draws it | `<FieldValue>` | `@corabase/cms` |
+| Add custom top-level views | `<RebaseCMS views={[...]}>` | `@corabase/cms` |
 | Replace how one field is edited or shown | `fields: { <key>: { Field, Preview } }` in `customizeTable` | see §12 |
-| Open an entity selection dialog | `useSelectionDialog()` | `@rebasepro/cms` |
-| Open a custom side dialog | `useSideDialogsController()` | `@rebasepro/cms` |
-| Set breadcrumbs | `useBreadcrumbsController()` | `@rebasepro/cms` |
-| Access full admin context | `useAdminContext()` | `@rebasepro/cms` |
-| Access navigation state & views | `useNavigationStateController()` | `@rebasepro/cms` |
+| Open an entity selection dialog | `useSelectionDialog()` | `@corabase/cms` |
+| Open a custom side dialog | `useSideDialogsController()` | `@corabase/cms` |
+| Set breadcrumbs | `useBreadcrumbsController()` | `@corabase/cms` |
+| Access full admin context | `useAdminContext()` | `@corabase/cms` |
+| Access navigation state & views | `useNavigationStateController()` | `@corabase/cms` |
 
 ---
 
@@ -39,7 +39,7 @@ The `@rebasepro/cms` package provides the admin-panel layer for Corabase. It han
 Use `useSidePanel()` to open, replace, or close entity side panels (the sliding drawer that shows entity forms).
 
 ```typescript
-import { useSidePanel } from "@rebasepro/cms";
+import { useSidePanel } from "@corabase/cms";
 ```
 
 ### SidePanelController Interface
@@ -153,7 +153,7 @@ sidePanel.replace({
 Use `useUrlController()` to build URLs and navigate programmatically within the admin.
 
 ```typescript
-import { useUrlController } from "@rebasepro/cms";
+import { useUrlController } from "@corabase/cms";
 ```
 
 ### UrlController Interface
@@ -239,7 +239,7 @@ urlController.navigate(urlController.homeUrl);
 Use `useCollectionRegistryController()` to look up registered collections by slug.
 
 ```typescript
-import { useCollectionRegistryController } from "@rebasepro/cms";
+import { useCollectionRegistryController } from "@corabase/cms";
 ```
 
 ### CollectionRegistryController Interface
@@ -306,7 +306,7 @@ registry.collections?.forEach(c => {
 `CollectionPanel` is a high-level wrapper for embedding collection views inside custom pages (dashboards, home pages, entity detail views). Name the collection by `path` (registered with `<RebaseCMS>`), or hand it over as a value with `collection` (0.25+) — then it works in a page of your own app too, with no CMS around it (see *Outside the CMS* below).
 
 ```typescript
-import { CollectionPanel } from "@rebasepro/cms";
+import { CollectionPanel } from "@corabase/cms";
 ```
 
 ### CollectionPanelProps
@@ -426,8 +426,8 @@ works; a data router is not required), at any path. A router is required:
 there is no router-less mode.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
-import { CollectionPanel, RecordForm } from "@rebasepro/cms";
+import { Rebase } from "@corabase/app";
+import { CollectionPanel, RecordForm } from "@corabase/cms";
 
 <Rebase client={client} authController={authController}>
     <BrowserRouter>
@@ -445,7 +445,7 @@ import { CollectionPanel, RecordForm } from "@rebasepro/cms";
 
 - `RecordForm` props (0.29+): `fields?: string[]` shows only those fields,
   in that order; its children replace the generated fields with your JSX,
-  where `<FormField name="title"/>` (`@rebasepro/cms`) draws one field;
+  where `<FormField name="title"/>` (`@corabase/cms`) draws one field;
   `compact?: boolean` is the dense form (no rail, no record metadata, medium
   controls); `collectionOverrides?: Partial<AdminCollection>` applies over the
   registered collection, as on `CollectionPanel`. With `fields` or children the
@@ -473,7 +473,7 @@ import { CollectionPanel, RecordForm } from "@rebasepro/cms";
   under it:
 
 ```tsx
-import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
+import { CollectionPanel, CollectionsProvider } from "@corabase/cms";
 
 <CollectionsProvider tableCustomizations={[postsCms, authorsCms]}>
     <CollectionPanel collection="posts"/>
@@ -498,7 +498,7 @@ import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
 Use `useSelectionDialog()` to open a side dialog for picking rows (same mechanism used by reference fields). The rows come back as the server sends them, with their ids beside them.
 
 ```typescript
-import { useSelectionDialog } from "@rebasepro/cms";
+import { useSelectionDialog } from "@corabase/cms";
 ```
 
 ### Usage
@@ -526,7 +526,7 @@ The hook accepts `SelectionProps` with `path` made optional (`string | false`), 
 Use `useSideDialogsController()` to open arbitrary side panels with custom React content. This is the lower-level mechanism behind entity side panels.
 
 ```typescript
-import { useSideDialogsController } from "@rebasepro/cms";
+import { useSideDialogsController } from "@corabase/cms";
 ```
 
 ### SideDialogsController Interface
@@ -597,7 +597,7 @@ sideDialogs.open({
 Use `useBreadcrumbsController()` to read or set the breadcrumb trail.
 
 ```typescript
-import { useBreadcrumbsController } from "@rebasepro/cms";
+import { useBreadcrumbsController } from "@corabase/cms";
 ```
 
 ### BreadcrumbsController Interface
@@ -637,7 +637,7 @@ breadcrumbs.set({
 Use `useNavigationStateController()` to access registered views, loading state, and trigger navigation refresh.
 
 ```typescript
-import { useNavigationStateController } from "@rebasepro/cms";
+import { useNavigationStateController } from "@corabase/cms";
 ```
 
 ### NavigationStateController Interface
@@ -671,7 +671,7 @@ type NavigationStateController = {
 Use `useAdminContext()` to get the full admin context combining the core `RebaseContext` with all admin-specific controllers.
 
 ```typescript
-import { useAdminContext } from "@rebasepro/cms";
+import { useAdminContext } from "@corabase/cms";
 ```
 
 ### AdminContext Type
@@ -699,7 +699,7 @@ context.authController; // from RebaseContext
 context.data;           // flat rows from RebaseContext, as useRows and client.data return them
 ```
 
-> **TIP:** Use `useAdminContext()` instead of `useRebaseContext()` when you need admin controllers (side panels, navigation, URL). Use `useRebaseContext()` from `@rebasepro/app` when you only need core context (auth, data, storage).
+> **TIP:** Use `useAdminContext()` instead of `useRebaseContext()` when you need admin controllers (side panels, navigation, URL). Use `useRebaseContext()` from `@corabase/app` when you only need core context (auth, data, storage).
 
 ---
 
@@ -708,7 +708,7 @@ context.data;           // flat rows from RebaseContext, as useRows and client.d
 ### Navigate to a collection and open an entity
 
 ```tsx
-import { useUrlController, useSidePanel } from "@rebasepro/cms";
+import { useUrlController, useSidePanel } from "@corabase/cms";
 
 function navigateAndOpen() {
     const urlController = useUrlController();
@@ -728,7 +728,7 @@ function navigateAndOpen() {
 ### Open entity from a custom view without navigating
 
 ```tsx
-import { useSidePanel } from "@rebasepro/cms";
+import { useSidePanel } from "@corabase/cms";
 
 function MyCustomView() {
     const sidePanel = useSidePanel();
@@ -748,7 +748,7 @@ function MyCustomView() {
 ### Programmatic entity creation from a custom view
 
 ```tsx
-import { useSidePanel } from "@rebasepro/cms";
+import { useSidePanel } from "@corabase/cms";
 
 function CreateButton() {
     const sideEntity = useSidePanel();
@@ -921,7 +921,7 @@ root.render(<RouterProvider router={router}/>);
 ```
 
 When the admin is the whole frontend, do not hand-write the prefix at all: set
-`apps.<name>.path` in `rebase.json` and `rebase build` passes it to Vite as
+`apps.<name>.path` in `corabase.json` and `corabase build` passes it to Vite as
 `base`, which the scaffold's `main.tsx` already reads back out of
 `import.meta.env.BASE_URL` and gives to the router as `basename`.
 
@@ -943,7 +943,7 @@ To replace how a single field is edited or displayed, give the column a componen
 
 ```tsx
 // frontend/src/cms/exercises.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { exercises } from "../../../backend/schema/exercises";
 import BodyPartsField from "../BodyPartsField";
 import BodyPartsPreview from "../BodyPartsPreview";
@@ -963,8 +963,8 @@ The component itself is ordinary React, in `frontend/`:
 
 ```tsx
 // frontend/src/BodyPartsField.tsx
-import type { FieldProps } from "@rebasepro/cms";
-import type { ArrayProperty } from "@rebasepro/cms-types";
+import type { FieldProps } from "@corabase/cms";
+import type { ArrayProperty } from "@corabase/cms-types";
 
 export default function BodyPartsField({ value, setValue, property, error, disabled }: FieldProps<ArrayProperty>) {
     return null; // …your editor
@@ -973,7 +973,7 @@ export default function BodyPartsField({ value, setValue, property, error, disab
 
 ```tsx
 // frontend/src/BodyPartsPreview.tsx
-import type { FieldPreviewProps } from "@rebasepro/cms-types";
+import type { FieldPreviewProps } from "@corabase/cms-types";
 
 export default function BodyPartsPreview({ value, property, size }: FieldPreviewProps) {
     return null; // …your read-only rendering
@@ -987,7 +987,7 @@ Read the enum values, labels and limits off the `property` argument rather than 
 
 ## Exported Components
 
-The admin package exports the following components (from `@rebasepro/cms`):
+The admin package exports the following components (from `@corabase/cms`):
 
 | Component | Description |
 |-----------|-------------|
@@ -1022,7 +1022,7 @@ The admin package exports the following components (from `@rebasepro/cms`):
 > `"Collection.Card"`, `"Entity.Form"`, `"Entity.SidePanel"` and
 > `"Entity.MissingReference"` are string keys in the `OverridableComponentName`
 > union — what you pass to `components={{ … }}` to *replace* a component. There
-> is no `import { EntityPreview } from "@rebasepro/cms"`; the component that
+> is no `import { EntityPreview } from "@corabase/cms"`; the component that
 > ships is `EntityPreviewBinding`. Importing a slot name gets you `undefined`.
 > Each name's default component, and the file to copy it from, is the table in
 > the `rebase-customize-admin` skill ("Copying a built-in part").
@@ -1069,7 +1069,7 @@ import {
     deleteEntityAction,
     unlinkEntityAction, // 0.26+: removes a row from a junction-backed tab, deleting nothing
     resetPasswordAction
-} from "@rebasepro/cms";
+} from "@corabase/cms";
 ```
 
 These are pre-built `EntityAction` objects that can be added to a collection's `entityActions` array.

@@ -1,4 +1,4 @@
-import type { ArrayProperty, Properties, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, Properties, Property } from "@corabase/cms-types";
 
 /**
  * A JSON document — an object or a list — in the one line a table cell or a

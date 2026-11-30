@@ -1,9 +1,9 @@
 
 import { describe, it, expect } from "@jest/globals";
 import { acceptsAutoLimit, buildExplainSql, COLUMN_WIDTHS_REMEMBERED, formatSql, groupSchemaRows, keepLatestColumnWidths, rememberColumnWidth, needsDestructiveConfirmation, quoteIdentifier, quoteTableName, resolveCellEdit, resolveQueryCollections, resultsToCsv, toCsv, withAutoLimit, type ResultProvenance } from "./sql_utils";
-import { col, defineTable } from "@rebasepro/types";
-import type { SqlScriptColumn, SqlScriptTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import type { SqlScriptColumn, SqlScriptTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 /**
  * The provenance below is what Postgres 18 reports for each query — the

@@ -1,5 +1,5 @@
 ---
-sourceHash: 56c7fa4e2a1de122
+sourceHash: 009bff56e8a0888d
 title: Hooks globales del backend
 sidebar_label: Hooks globales
 description: "Aplica hooks de ciclo de vida transversales a cada tabla a nivel de servidor: exporta hooks desde backend/hooks.ts, con la misma estructura TableHooks que usan los propios hooks de una tabla."
@@ -8,7 +8,7 @@ description: "Aplica hooks de ciclo de vida transversales a cada tabla a nivel d
 ## Descripción general
 
 Corabase ejecuta los hooks de tabla en dos niveles, ambos del tipo `TableHooks` de
-`@rebasepro/server/schema`:
+`@corabase/server/schema`:
 
 - **[Hooks de tabla](/docs/collections/callbacks)**: la clave `hooks` de un `defineTable`. Se ejecutan únicamente para esa tabla.
 - **Hooks globales**: exportados como `hooks` desde `backend/hooks.ts`. Se activan en **cada** tabla, en cada ruta de datos (API REST, WebSocket / tiempo real, MCP, `rebase.dataAsAdmin` en el servidor). El único escritor que no ven es el sistema de autenticación: el registro, el inicio de sesión OAuth y la administración de usuarios por parte del admin escriben filas de usuario directamente y ejecutan los [hooks de autenticación](/docs/backend/authentication/) (`afterUserCreate`, …) en su lugar.
@@ -39,7 +39,7 @@ El mapa completo se encuentra en [Visión general del backend](/docs/backend/#wh
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values }) {
@@ -53,7 +53,7 @@ export const hooks: TableHooks = {
 };
 ```
 
-`hooks` toma un único conjunto. Para mantener separadas distintas responsabilidades, escribe cada una como su propio conjunto y pasa `composeTableHooks(tenantScope, auditTrail)` desde `@rebasepro/common`: se combinan exactamente igual que los niveles anteriores. Consulta [Combinar conjuntos de hooks](/docs/collections/callbacks/#combining-hook-sets).
+`hooks` toma un único conjunto. Para mantener separadas distintas responsabilidades, escribe cada una como su propio conjunto y pasa `composeTableHooks(tenantScope, auditTrail)` desde `@corabase/common`: se combinan exactamente igual que los niveles anteriores. Consulta [Combinar conjuntos de hooks](/docs/collections/callbacks/#combining-hook-sets).
 Lo mismo aplica para `backend.setTableHooks(slug, hooks)`, que reemplaza los hooks declarados por una tabla: pasa `composeTableHooks(declared, yours)` para conservarlos.
 
 ---
@@ -136,7 +136,7 @@ Cada hook recibe un único objeto de propiedades (props). Campos comunes:
 
 **Todos los hooks en la lista a continuación son esperados (`await`), y todos ellos excepto `afterSaveError` se ejecutan dentro de la transacción que realiza la escritura.** No existe un nivel de tipo "disparar y olvidar": la fila y todo lo que hicieron sus hooks se confirman (commit) juntos o no se confirma nada.
 
-- **`beforeSave`, `beforeDelete`** — si el hook lanza un error (`throw`), la operación es rechazada con un HTTP 400 que incluye tu mensaje y el código `CALLBACK_REJECTED`, y la escritura en la base de datos nunca ocurre. Lanza un `RebaseApiError` de `@rebasepro/types` para elegir el código de estado tú mismo — consulta [Hooks de tabla](/docs/collections/callbacks#beforesave). Un `beforeDelete` que *devuelve* `false` es el mismo rechazo pero sin mensaje, y responde **403** con ese código.
+- **`beforeSave`, `beforeDelete`** — si el hook lanza un error (`throw`), la operación es rechazada con un HTTP 400 que incluye tu mensaje y el código `CALLBACK_REJECTED`, y la escritura en la base de datos nunca ocurre. Lanza un `RebaseApiError` de `@corabase/types` para elegir el código de estado tú mismo — consulta [Hooks de tabla](/docs/collections/callbacks#beforesave). Un `beforeDelete` que *devuelve* `false` es el mismo rechazo pero sin mensaje, y responde **403** con ese código.
 - **`afterRead`** — la fila devuelta (o fila transformada) es lo que recibe el llamador, y solo el llamador: en una escritura da forma a la respuesta, mientras que `afterSave`, `beforeDelete`, `afterDelete` y el historial reciben la fila tal como fue almacenada — un valor enmascarado nunca se registra ni se restaura en la columna. Su transacción es `READ ONLY` — consulta [más abajo](#afterread-no-puede-escribir).
 - **`afterSave`, `afterDelete`** — se ejecutan *antes* del commit, de forma esperada (`await`). Un error lanzado aquí revierte la fila y responde con el mismo **400 `CALLBACK_REJECTED`**, con `details.stage` indicando el hook. Mantienen la transacción abierta mientras se ejecutan, por lo que uno lento mantendrá un bloqueo activo.
 - **`afterSaveError`** — se ejecuta cuando el guardado falló, al salir. En una solicitud, se ejecuta después de que la transacción de la escritura fallida haya sido revertida, con un `context` cuyas llamadas son cada una una transacción propia, de modo que cualquier trabajo que encole para reportar el fallo se conserva. Si este hook lanza un error, se registra en el log; el llamador recibe el error original del guardado.
@@ -167,7 +167,7 @@ Cualquier cosa lenta, o cualquier cosa que no se pueda deshacer si la transacci�
 |---|---|
 | Llamar a un tercero, enviar un correo, generar un archivo | [Encola un job](/docs/backend/jobs). Un job encolado en una transacción que se revierte nunca fue encolado — que es el comportamiento deseado. |
 | Notificar a otros procesos que algo ocurrió | Publica en un [canal de tiempo real](/docs/backend/realtime) después de que la escritura retorne, no desde dentro del hook. |
-| Trabajar en una [función personalizada](/docs/backend/custom-functions) que el llamador no necesita esperar | `waitUntil(c, promise)` de `@rebasepro/server/functions` — se ejecuta después de la respuesta y el host espera a que termine antes de apagarse. |
+| Trabajar en una [función personalizada](/docs/backend/custom-functions) que el llamador no necesita esperar | `waitUntil(c, promise)` de `@corabase/server/functions` — se ejecuta después de la respuesta y el host espera a que termine antes de apagarse. |
 
 La regla general: si el trabajo aún debe ocurrir cuando la escritura se deshace, no es parte de la escritura, por lo que no va dentro del hook.
 
@@ -198,7 +198,7 @@ export const hooks: TableHooks = {
 ```typescript
 // backend/functions/read-article.ts — served at /api/functions/read-article/:id
 // ✓ The read and the audit row are two operations, and only the second writes.
-import { defineFunction, getUserId, requireAuth, requireDriver } from "@rebasepro/server/functions";
+import { defineFunction, getUserId, requireAuth, requireDriver } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/:id", requireAuth, async (c) => {
@@ -221,7 +221,7 @@ Redactar direcciones de correo electrónico para llamadas de usuarios no adminis
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values, context }) {
@@ -240,7 +240,7 @@ Registra cada eliminación, en todas las tablas, en una tabla `audit_log`. Dado 
 
 ```typescript no-verify
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     async afterDelete({ table, id, values, context }) {
@@ -265,7 +265,7 @@ Ten en cuenta lo que esto aporta y lo que cuesta: si la fila de auditoría no se
 Los hooks globales se activan para todas las tablas. Para limitar la lógica a una sola tabla, comprueba `table.slug` o `path`:
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     beforeSave({ table, values }) {

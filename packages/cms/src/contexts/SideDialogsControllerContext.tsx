@@ -1,4 +1,4 @@
-import type { SideDialogsController } from "@rebasepro/cms-types";
+import type { SideDialogsController } from "@corabase/cms-types";
 import React from "react";
 ;
 

@@ -1,5 +1,5 @@
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@rebasepro/types";
+import { RebaseClientError } from "@corabase/types";
 
 /** Where the subscription is made: a service worker registration. */
 export interface PushRegistrationOptions {

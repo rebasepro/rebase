@@ -9,13 +9,13 @@
  * evaluated.
  *
  * So the runtime evaluates, and the file is for readers who do not. That the
- * two agree is what `rebase resources --check` gates.
+ * two agree is what `corabase resources --check` gates.
  *
  * `backend/resources.ts` is imported directly, by the path the bundle names,
  * so a project gets its resources without having to re-export them anywhere.
  */
 import { pathToFileURL } from "url";
-import { buildResourceGraph, type ResourceGraph } from "@rebasepro/types";
+import { buildResourceGraph, type ResourceGraph } from "@corabase/types";
 import { logger } from "../utils/logger.js";
 import type { LoadedBundle } from "./bundle.js";
 

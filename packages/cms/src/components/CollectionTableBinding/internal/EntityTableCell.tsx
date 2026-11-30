@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { cls, Tooltip, iconSize } from "@rebasepro/ui";
-import { ErrorBoundary, MinusCircleIcon } from "@rebasepro/ui";
-import { getRowHeight, TableSize } from "@rebasepro/app";
-import { ErrorTooltip } from "@rebasepro/app";
+import { cls, Tooltip, iconSize } from "@corabase/ui";
+import { ErrorBoundary, MinusCircleIcon } from "@corabase/ui";
+import { getRowHeight, TableSize } from "@corabase/app";
+import { ErrorTooltip } from "@corabase/app";
 import { TableCellOpener, TableCellOpenerKind } from "./TableCellOpener";
 import { RowEntityPreviewLayout } from "../../EntityPreviewNesting";
 

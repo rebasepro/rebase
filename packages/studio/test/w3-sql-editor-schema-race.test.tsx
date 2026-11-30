@@ -37,7 +37,7 @@ const databaseAdmin: Record<string, unknown> = {
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => lookupEn(key) ?? key,
         i18n: { language: "en" }
@@ -56,8 +56,8 @@ jest.mock("@rebasepro/app", () => ({
 }));
 
 // The kit's stub, with a menu item that can be pressed.
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         MenuItem: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) =>
             <button type="button" role="menuitem" onClick={onClick}>{children}</button>

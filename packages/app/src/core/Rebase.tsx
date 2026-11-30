@@ -1,12 +1,12 @@
 "use client";
 import type { RebaseProps } from "./RebaseProps";
-import type { CustomizationController, RebasePlugin, AnySlotContribution } from "@rebasepro/cms-types";
-import type { ComponentOverrideMap } from "@rebasepro/cms-types";
+import type { CustomizationController, RebasePlugin, AnySlotContribution } from "@corabase/cms-types";
+import type { ComponentOverrideMap } from "@corabase/cms-types";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { buildThemeStyleSheet, CenteredView, deriveRebaseTheme, TooltipProvider, Typography } from "@rebasepro/ui";
-import { AccessSimulation, User, DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, StorageSource, StorageSourceDefinition, DEFAULT_STORAGE_SOURCE_KEY } from "@rebasepro/types";
-import { RebaseContext, UNRENDERED_SLOTS, CollectionRegistryController, CollectionRegistry, collectionEntityDataOptions, buildRebaseData, wrapAsEntityData, RebaseData } from "@rebasepro/cms-types";
+import { buildThemeStyleSheet, CenteredView, deriveRebaseTheme, TooltipProvider, Typography } from "@corabase/ui";
+import { AccessSimulation, User, DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, StorageSource, StorageSourceDefinition, DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
+import { RebaseContext, UNRENDERED_SLOTS, CollectionRegistryController, CollectionRegistry, collectionEntityDataOptions, buildRebaseData, wrapAsEntityData, RebaseData } from "@corabase/cms-types";
 import { PluginProviderStack } from "./PluginProviderStack";
 import { PluginLifecycleManager } from "./PluginLifecycleManager";
 import { warnDeprecatedPluginKeys } from "./deprecated_plugin_keys";
@@ -30,7 +30,7 @@ import { SchemaDriftProvider } from "../components/SchemaDriftBanner";
 import { GlobalComponentOverrideProvider } from "../contexts/ComponentOverrideContext";
 import { useBuildModeController } from "../hooks/useBuildModeController";
 import type { ModeController } from "../hooks/useModeController";
-import type { AuthController } from "@rebasepro/cms-types";
+import type { AuthController } from "@corabase/cms-types";
 import { useRebaseEmbedHost } from "./embed_host";
 import { useBuildAdminModeController } from "../hooks/useBuildAdminModeController";
 import { useBuildLocalConfigurationPersistence } from "../hooks/useBuildLocalConfigurationPersistence";
@@ -65,7 +65,7 @@ import { useEffectiveRoleState } from "./effective_role_state";
  * predicate makes the check *be* the narrowing, so the five method reads below
  * are checked against the interface they came from.
  */
-function canExecuteSql(ws: object): ws is import("@rebasepro/types").DatabaseAdmin {
+function canExecuteSql(ws: object): ws is import("@corabase/types").DatabaseAdmin {
     return typeof (ws as { executeSql?: unknown }).executeSql === "function";
 }
 
@@ -225,7 +225,7 @@ export function Rebase<USER extends User, DB = unknown>(props: RebaseProps<USER,
         }
     }), []);
     // The data layer's hooks, built from those resolvers: rows addressed by
-    // their collection's key and converted to its view model (`@rebasepro/cms-types`).
+    // their collection's key and converted to its view model (`@corabase/cms-types`).
     const entityDataOptions = useMemo(
         () => collectionEntityDataOptions(collectionResolvers.resolveCollection, { resolveDataPath: collectionResolvers.resolveDataPath }),
         [collectionResolvers]

@@ -1,7 +1,7 @@
 
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorBubbleItem } from "../components/editor-bubble-item";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 
 import {
     Button,
@@ -18,7 +18,7 @@ import {
     Popover,
     QuoteIcon,
     TypeIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { useProseMirrorContext } from "../hooks/useProseMirrorContext";
 import { isNodeActive } from "../utils/prosemirror-utils";
 import { schema } from "../schema";

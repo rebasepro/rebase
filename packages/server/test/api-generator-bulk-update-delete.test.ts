@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";
-import type { DataDriver, DeleteManyProps, SaveProps, UpdateManyProps } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, DeleteManyProps, SaveProps, UpdateManyProps } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import type { HonoEnv } from "../src/api/types";
 import { tablesFromCollections } from "./helpers/tables";

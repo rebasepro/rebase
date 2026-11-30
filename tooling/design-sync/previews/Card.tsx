@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Typography, Chip, FolderKanbanIcon, cls } from "@rebasepro/ui";
+import { Card, Typography, Chip, FolderKanbanIcon, cls } from "@corabase/ui";
 
 export const ProjectCard = () => (
     <div className="p-4 w-72">

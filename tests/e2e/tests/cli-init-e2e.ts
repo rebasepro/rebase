@@ -78,7 +78,7 @@ exitCode: code || 0 });
 /**
  * Kill a spawned server *and everything it started*.
  *
- * `cp.kill()` signals only the direct child. `rebase dev` is a supervisor: it
+ * `cp.kill()` signals only the direct child. `corabase dev` is a supervisor: it
  * spawns the backend and the frontend, which spawn `tsx watch` in turn. Kill
  * the supervisor alone and the grandchildren are reparented to init and run
  * forever — this suite left backends alive for days, holding ports 3098/3099
@@ -112,10 +112,10 @@ export function listenersOn(port: number): Set<number> {
  * Kill whatever is still holding the dev server's own ports.
  *
  * `killTree` signals the process group, which is right and still not enough:
- * `rebase dev` supervises a Vite that ends up outside that group, so a frontend
+ * `corabase dev` supervises a Vite that ends up outside that group, so a frontend
  * survived every run of this suite. One of them held port 5173 for hours with its
  * project directory already deleted, and the next thing to want 5173 — the
- * Playwright suite, or another `rebase dev` — either failed or, worse, talked to
+ * Playwright suite, or another `corabase dev` — either failed or, worse, talked to
  * it and reported someone else's app as the result.
  *
  * Two conditions must both hold before this sends SIGKILL, and the second one is
@@ -123,7 +123,7 @@ export function listenersOn(port: number): Set<number> {
  * use, and it was not already listening there beforehand.
  *
  * Filtering on "any new listener" is the obvious version and it is wrong. A
- * developer's `rebase dev` runs `tsx watch`, so editing a watched file restarts it
+ * developer's `corabase dev` runs `tsx watch`, so editing a watched file restarts it
  * under a *new pid* — which, mid-run, is indistinguishable from a leak by pid
  * alone. That happened while this was being written: a demo server picked up a new
  * pid on its own unrelated port. Matching the port as well means the only
@@ -144,7 +144,7 @@ export function reapDevPorts(ports: Array<number | undefined>, before: Set<numbe
 
 process.env.PW_TEST_SCREENSHOT_NO_FONTS_READY = "1";
 
-export const rootDir = process.env.REBASE_ROOT_DIR || process.cwd();
+export const rootDir = process.env.CORABASE_ROOT_DIR || process.cwd();
 export const cliBin = path.join(rootDir, "packages", "cli", "bin", "rebase.js");
 const projectPath = path.join(rootDir, "test-cli-init-project");
 
@@ -152,12 +152,12 @@ const projectPath = path.join(rootDir, "test-cli-init-project");
  * The CLI *inside* a scaffolded project — the one a real user runs.
  *
  * Everything after `init` has to go through this rather than {@link cliBin},
- * and the reason is not tidiness. The monorepo CLI resolves `@rebasepro/server`
+ * and the reason is not tidiness. The monorepo CLI resolves `@corabase/server`
  * to `packages/cli/node_modules/...`; the project resolves it to its own
  * installed tarball. Booting the project with the monorepo CLI therefore loads
  * **two copies of the server package**, and `configureJwt()` writes a
  * module-level `jwtConfig` — so the secret lands in the copy the CLI booted
- * while `@rebasepro/server-postgres`, resolved from the project, verifies
+ * while `@corabase/server-postgres`, resolved from the project, verifies
  * against the copy that never got it.
  *
  * That is why the WebSocket layer logged "JWT secret not configured" on every
@@ -216,7 +216,7 @@ export function getCleanEnv(): Record<string, string> {
             delete cleanEnv[key];
         }
     }
-    cleanEnv.REBASE_E2E = "true";
+    cleanEnv.CORABASE_E2E = "true";
     return cleanEnv;
 }
 
@@ -243,7 +243,7 @@ export function packLocalPackages(projectPath: string): Record<string, string> {
     const packageTarballs: Record<string, string> = {};
 
     // 1. Pre-calculate the absolute path to each package's expected tarball.
-    //    Keyed on the package NAME, never the directory: `@rebasepro/agent-skills`
+    //    Keyed on the package NAME, never the directory: `@corabase/agent-skills`
     //    lives in `tooling/rebase-agent-skills`, and deriving one from the other
     //    is the assumption that broke everything upstream of this file.
     const tarballName = (name: string) => `${name.replace("@", "").replace("/", "-")}-${tempVersion}.tgz`;
@@ -264,18 +264,18 @@ export function packLocalPackages(projectPath: string): Record<string, string> {
         const pkgObj = JSON.parse(origPkgJson);
         pkgObj.version = tempVersion;
 
-        // Rewrite any workspace/registry dependency on @rebasepro/* to the absolute tarball path
+        // Rewrite any workspace/registry dependency on @corabase/* to the absolute tarball path
         const updateDeps = (deps: Record<string, string> | undefined, dev = false) => {
             if (!deps) return;
             for (const name of Object.keys(deps)) {
-                if (name.startsWith("@rebasepro/")) {
+                if (name.startsWith("@corabase/")) {
                     const tarballPath = packageTarballPaths[name];
                     if (tarballPath) {
                         deps[name] = tarballPath;
                     } else if (dev) {
                         // A devDependency is only ever installed in this repo,
                         // never for a consumer. An unpacked one is a private,
-                        // build-only package (`@rebasepro/mcp-apps`, which the
+                        // build-only package (`@corabase/mcp-apps`, which the
                         // server's build inlines), so it has no place in the
                         // tarball's manifest.
                         delete deps[name];
@@ -347,8 +347,8 @@ export function rewritePackagesToTarballs(projectPath: string, packageTarballs: 
         const updateDeps = (deps: Record<string, string> | undefined) => {
             if (!deps) return;
             for (const [name, version] of Object.entries(deps)) {
-                if (name.startsWith("@rebasepro/")) {
-                    const pkgName = name.replace("@rebasepro/", "");
+                if (name.startsWith("@corabase/")) {
+                    const pkgName = name.replace("@corabase/", "");
                     const tarballFile = fs.readdirSync(tarballsDir).find(f => {
                         const regex = new RegExp(`^rebasepro-${pkgName}-\\d`);
                         return regex.test(f);
@@ -374,13 +374,13 @@ export function rewritePackagesToTarballs(projectPath: string, packageTarballs: 
                 pkg.pnpm = {};
             }
 
-            // Build relative path overrides for @rebasepro/* packages
+            // Build relative path overrides for @corabase/* packages
             const rootOverrides: Record<string, string> = {};
             for (const tarballFile of fs.readdirSync(tarballsDir)) {
                 const match = tarballFile.match(/^rebasepro-(.+?)-\d/);
                 if (match) {
                     const pkgName = match[1];
-                    rootOverrides[`@rebasepro/${pkgName}`] = `file:./tarballs/${tarballFile}`;
+                    rootOverrides[`@corabase/${pkgName}`] = `file:./tarballs/${tarballFile}`;
                 }
             }
 
@@ -395,7 +395,7 @@ export function rewritePackagesToTarballs(projectPath: string, packageTarballs: 
             }
             pkg.devDependencies["hono"] = "^4.12.10";
             pkg.devDependencies["drizzle-orm"] = "^0.44.4";
-            pkg.devDependencies["@rebasepro/cli"] = rootOverrides["@rebasepro/cli"];
+            pkg.devDependencies["@corabase/cli"] = rootOverrides["@corabase/cli"];
         }
 
         fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 4), "utf-8");
@@ -424,7 +424,7 @@ export function modifyDockerfilesForTarballs(projectPath: string) {
 /**
  * Refuse to start when something already owns the port this suite tests on.
  *
- * `rebase dev --port 3099` falls back to another port when 3099 is taken, but
+ * `corabase dev --port 3099` falls back to another port when 3099 is taken, but
  * every assertion here is hardcoded to 3099 — so the suite would quietly test
  * whatever *other* server happened to be listening. That is not hypothetical:
  * a dev server left running in a git worktree held 3099 and the browser step
@@ -464,11 +464,11 @@ export async function assertPortFree(port: number): Promise<void> {
  * the *previous* line and swallowed the newline, welding the variable onto the
  * comment above it:
  *
- *     # Generate with: node -e "..."REBASE_SERVICE_KEY=mysupersecretkey...
+ *     # Generate with: node -e "..."CORABASE_SERVICE_KEY=mysupersecretkey...
  *
  * dotenv reads that as a comment, so the variable was never set. The failure
  * then surfaced nowhere near the cause: the server auto-generated its own
- * REBASE_SERVICE_KEY and answered every service-key request with a 401.
+ * CORABASE_SERVICE_KEY and answered every service-key request with a 401.
  */
 function setEnvVar(content: string, name: string, value: string): string {
     const assignment = `${name}=${value}`;
@@ -542,8 +542,8 @@ function readEnvVar(projectPath: string, name: string): string | undefined {
 }
 
 export function configureServiceKey(projectPath: string, key: string) {
-    if (!writeEnvVar(projectPath, "REBASE_SERVICE_KEY", key)) return;
-    console.log("🔑 Configured REBASE_SERVICE_KEY in .env file");
+    if (!writeEnvVar(projectPath, "CORABASE_SERVICE_KEY", key)) return;
+    console.log("🔑 Configured CORABASE_SERVICE_KEY in .env file");
 }
 
 export function configureAllowLocalhostInEnv(projectPath: string) {
@@ -583,7 +583,7 @@ function modifyDockerComposePort(projectPath: string) {
     // `CORS_ORIGINS` is `${CORS_ORIGINS:?…}` in the compose file — required, with
     // no default, deliberately: "an API that guesses its allowed origins is one
     // that eventually allows the wrong one". Unlike JWT_SECRET and
-    // REBASE_SERVICE_KEY, which `rebase init` generates, this one is the
+    // CORABASE_SERVICE_KEY, which `corabase init` generates, this one is the
     // deployer's choice — and in this step the deployer is us. Without it
     // `docker compose build` refuses to interpolate and Step 9 dies before it
     // builds anything.
@@ -603,11 +603,11 @@ function createBooksCollection(projectPath: string) {
     // with `defineTable` and its `rls`, and how it looks in the admin panel in
     // frontend/src/cms with `customizeTable`, importing the table as a type.
     //
-    // Both are compiled during the Docker build — the backend by `rebase build`,
+    // Both are compiled during the Docker build — the backend by `corabase build`,
     // the customization by the frontend's `tsc` — so this is the end-to-end proof
     // that a field the table does not have fails the build rather than being
     // silently ignored, and that the type-only import reaches a generated project.
-    fs.writeFileSync(path.join(schemaDir, "books.ts"), `import { defineTable, col } from "@rebasepro/server/schema";
+    fs.writeFileSync(path.join(schemaDir, "books.ts"), `import { defineTable, col } from "@corabase/server/schema";
 
 export const books = defineTable("books", {
     columns: {
@@ -627,7 +627,7 @@ export const books = defineTable("books", {
     ), "utf-8");
 
     const cmsDir = path.join(projectPath, "frontend", "src", "cms");
-    fs.writeFileSync(path.join(cmsDir, "books.tsx"), `import { customizeTable } from "@rebasepro/cms";
+    fs.writeFileSync(path.join(cmsDir, "books.tsx"), `import { customizeTable } from "@corabase/cms";
 import type { books } from "../../../backend/schema/books";
 
 export const booksCms = customizeTable<typeof books>("books", {
@@ -906,7 +906,7 @@ force: true });
             env: cleanEnv
         });
 
-        // 7. Start the local dev server using 'rebase dev'
+        // 7. Start the local dev server using 'corabase dev'
         console.log("\n🖥️ Step 7: Starting local development server...");
         await assertPortFree(backendPort);
         // Captured before anything of ours listens, so teardown can tell our
@@ -994,7 +994,7 @@ force: true });
          * `posts` ships with the scaffold. Boot creates its table either way;
          * what was missing was `backend/src/schema.generated.ts`, which the
          * template ships as `export const tables = {}` and which only
-         * `rebase db push` used to replace — a command the managed PGlite path
+         * `corabase db push` used to replace — a command the managed PGlite path
          * never runs, and the path every new project takes.
          *
          * A 500 here means the generated schema is stale again. A 200 means a
@@ -1009,7 +1009,7 @@ force: true });
             throw new Error(
                 `The default scaffold could not serve its own 'posts' collection: `
                 + `HTTP ${stockRead.status} — ${body.slice(0, 300)}\n`
-                + "This is the first-run regression: `rebase dev` must generate the Drizzle schema "
+                + "This is the first-run regression: `corabase dev` must generate the Drizzle schema "
                 + "on the managed database path, or every data read 500s on a fresh project."
             );
         }
@@ -1038,8 +1038,8 @@ height: 800 }
              * Bootstrap, rather than sign in.
              *
              * In development the first account to register is the admin: the
-             * `REBASE_ADMIN_*` pair `rebase init` writes into `.env` is the
-             * production seed, and a `rebase dev` boot leaves the window open on
+             * `CORABASE_ADMIN_*` pair `corabase init` writes into `.env` is the
+             * production seed, and a `corabase dev` boot leaves the window open on
              * purpose — so the panel's first screen on a stock scaffold is the
              * "Welcome!" setup form, and that is what this walks. (For a while the
              * seed ran in development too, and this signed in as it; that made
@@ -1162,7 +1162,7 @@ timeout: 10000 });
         // Build the runtime image THIS checkout produces, under the tag the
         // scaffolded compose file names.
         //
-        // The compose file says `image: rebasepro/server:${REBASE_VERSION}` and
+        // The compose file says `image: rebasepro/server:${CORABASE_VERSION}` and
         // nothing else, because a self-hoster pulls a published image rather
         // than building one. Letting CI pull it too would invert what this test
         // is for: it would validate the last *release* while the code under test
@@ -1173,7 +1173,7 @@ timeout: 10000 });
         // Building from infra/docker/server.Dockerfile is what makes Step 9 a test.
         // Compose's default pull policy is `missing`, so a locally tagged image
         // is used as-is and no registry is contacted.
-        const runtimeVersion = readEnvVar(projectPath, "REBASE_VERSION") ?? "latest";
+        const runtimeVersion = readEnvVar(projectPath, "CORABASE_VERSION") ?? "latest";
         console.log(`Building the runtime image from this checkout (rebasepro/server:${runtimeVersion})...`);
         await execa("docker", [
             "build",
@@ -1191,7 +1191,7 @@ timeout: 10000 });
         // declares `build:`.
         //
         // NOTE: this is the managed compose file. Nothing in this suite runs
-        // `rebase eject`, and `docker compose build` with no `-f` never reads
+        // `corabase eject`, and `docker compose build` with no `-f` never reads
         // `docker-compose.custom.yml` — the ejected IMAGE is still built by
         // nothing, here or anywhere.
         //
@@ -1222,16 +1222,16 @@ timeout: 10000 });
         // Step 9 predates that design: it was written when compose built a
         // backend image out of the project's own source, so there was nothing to
         // produce beforehand. The runtime image replaced that, and the compose
-        // header spells the sequence out — `rebase build`, then db, then migrate,
+        // header spells the sequence out — `corabase build`, then db, then migrate,
         // then up — but this step was never taught the first line.
-        console.log("Building the project bundle (rebase build)...");
+        console.log("Building the project bundle (corabase build)...");
         await execa(projectCliBin, ["build"], {
             cwd: projectPath,
             stdio: "inherit",
             env: cleanEnv
         });
         if (!fs.existsSync(path.join(projectPath, "dist-bundle"))) {
-            throw new Error("`rebase build` produced no dist-bundle — the runtime has nothing to boot.");
+            throw new Error("`corabase build` produced no dist-bundle — the runtime has nothing to boot.");
         }
         // The admin a scaffold actually ships, held to the rule the monorepo's
         // own build is (`pnpm check:bundle`): nothing meant to load on demand —
@@ -1267,7 +1267,7 @@ timeout: 10000 });
 
         // Remove any stack from a previous run, VOLUMES INCLUDED.
         //
-        // `rebase init` generates a fresh DATABASE_PASSWORD every run, but a
+        // `corabase init` generates a fresh DATABASE_PASSWORD every run, but a
         // Postgres container only honours POSTGRES_PASSWORD when it initialises
         // an empty data directory — an existing `postgres_data` volume keeps the
         // password it was created with. So a second run on the same machine
@@ -1306,7 +1306,7 @@ timeout: 10000 });
         // authenticating as anyone.
         //
         // Read from `docker-compose.yml` and NOT from `.env`, which is the
-        // near-miss worth spelling out: this suite runs `rebase init` against
+        // near-miss worth spelling out: this suite runs `corabase init` against
         // its *own* Postgres container, so the generated `.env` holds that
         // container's URL — role `rebase`, correctly, because that is the role
         // `startPgContainer` creates. It says nothing about the compose stack
@@ -1315,10 +1315,10 @@ timeout: 10000 });
         // below — read the value, do not restate it — applied to the file that
         // actually owns this one.
         //
-        // `REBASE_DB_USER`, not `POSTGRES_USER`: the compose database now has a
+        // `CORABASE_DB_USER`, not `POSTGRES_USER`: the compose database now has a
         // separate superuser (`postgres`, no network password) and the app role
         // is the non-superuser its init script creates.
-        const composeDbUser = readComposeEnv(projectPath, "REBASE_DB_USER") ?? "rebase_app";
+        const composeDbUser = readComposeEnv(projectPath, "CORABASE_DB_USER") ?? "rebase_app";
         console.log(`Compose database role: ${composeDbUser}`);
 
         // Wait for DB to be healthy
@@ -1371,7 +1371,7 @@ timeout: 10000 });
             // Poll for health rather than sleeping at it.
             //
             // The runtime installs the bundle's declared dependencies on first
-            // boot — `rebase build` emits a package.json, not a node_modules —
+            // boot — `corabase build` emits a package.json, not a node_modules —
             // so the container is busy for however long that install takes. A
             // fixed 15s wait then a single fetch turned "still installing" into
             // `TypeError: fetch failed`, with the container perfectly healthy a

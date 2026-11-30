@@ -1,4 +1,4 @@
-import type { Property } from "@rebasepro/cms-types";
+import type { Property } from "@corabase/cms-types";
 import {
     SUMMARY_RANK,
     canSummariseProperty,

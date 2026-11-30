@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { SidePanelBindingProps } from "@rebasepro/cms-types";
+import type { SidePanelBindingProps } from "@corabase/cms-types";
 
 /**
  * The collection count after a record is created in the side panel.
@@ -31,7 +31,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 const count = jest.fn<() => Promise<number>>();
 const openPanel = jest.fn<(props: SidePanelBindingProps) => void>();
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const tableController = {
         data: [],
         dataLoading: false,
@@ -67,7 +67,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useAdminContext", () => ({ useAdminContext: () => ({}) }));

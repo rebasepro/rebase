@@ -24,7 +24,7 @@ jest.mock("../src/services/dataService", () => ({
 
 import http from "http";
 import WebSocket from "ws";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { createPostgresWebSocket } from "../src/websocket";
 import { RealtimeService } from "../src/services/realtimeService";
 import { FixtureTableRegistry } from "./helpers/tables";

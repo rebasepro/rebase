@@ -1,7 +1,7 @@
 /**
  * No documentation page teaches `defineFunction` from the package root.
  *
- * Custom functions have their own entry point, `@rebasepro/server/functions`,
+ * Custom functions have their own entry point, `@corabase/server/functions`,
  * and the reason is portability rather than tidiness: the root reaches the
  * whole framework — boot, the collection loader, the backup routes, the SPA
  * server, `@hono/node-server`, `ws`, `jsonwebtoken`, Drizzle — so a function
@@ -11,14 +11,14 @@
  *
  * Both resolve, which is what makes this the quiet kind of wrong: two pages gave
  * opposite instructions — `backend/custom-functions.md` said "Import from
- * `@rebasepro/server/functions`, not from `@rebasepro/server`" while
+ * `@corabase/server/functions`, not from `@corabase/server`" while
  * `troubleshooting.md` said "Author with `defineFunction(...)` from
- * `@rebasepro/server`" — and the reader who followed the second one lost
+ * `@corabase/server`" — and the reader who followed the second one lost
  * portability with no error anywhere to tell them.
  *
  * ## What counts
  *
- * A line that names `defineFunction` and also names `@rebasepro/server` without
+ * A line that names `defineFunction` and also names `@corabase/server` without
  * the `/functions` subpath. Line-scoped deliberately: it catches the prose
  * sentence and the fenced import alike, and it does not fire on the page that
  * names the root precisely in order to warn against it, because that sentence
@@ -45,8 +45,8 @@ const NC = "[0m";
 
 /** The authoring helper and the subpath that carries it. */
 const HELPER = "defineFunction";
-const ROOT_PACKAGE = "@rebasepro/server";
-const SUBPATH = "@rebasepro/server/functions";
+const ROOT_PACKAGE = "@corabase/server";
+const SUBPATH = "@corabase/server/functions";
 
 /**
  * Every documentation surface, in every locale.
@@ -77,7 +77,7 @@ function docFiles(root) {
  * import and the English sentence, on one line.
  *
  * Ordered, and that is what keeps it honest. `cron-jobs.md` describes the
- * singleton with "the same object `import { rebase } from "@rebasepro/server"`
+ * singleton with "the same object `import { rebase } from "@corabase/server"`
  * returns, and the same one `defineFunction` hands its callback" — the package
  * and the helper on one wrapped line, teaching nothing about how to import the
  * helper. Requiring the helper *before* the specifier tells the two apart.
@@ -92,7 +92,7 @@ const INLINE = new RegExp(
 );
 
 /**
- * A multi-line `import { … } from "@rebasepro/server"` naming the helper.
+ * A multi-line `import { … } from "@corabase/server"` naming the helper.
  *
  * The line rule cannot see this one, and it is the shape a longer import list
  * takes as soon as a formatter wraps it.

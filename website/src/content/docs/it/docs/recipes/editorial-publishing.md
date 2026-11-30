@@ -1,5 +1,5 @@
 ---
-sourceHash: d2c2b3b840ad0c6d
+sourceHash: abe658ed75ee94ac
 title: "Ricetta: Pubblicazione editoriale"
 sidebar_label: Pubblicazione editoriale
 description: "Gestisci un blog o una redazione su Corabase: autori ed editor, revisione, pubblicazione programmata, bozze di post pubblicati, anteprime, traduzioni, libreria multimediale, blocchi di contenuto, feed, note editoriali e importazione da WordPress."
@@ -41,7 +41,7 @@ il testo alternativo e i crediti associati:
 
 ```ts
 // backend/schema/media.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const media = defineTable("media", {
     columns: {
@@ -66,7 +66,7 @@ dalla tua [autorizzazione di archiviazione](/docs/backend/storage-authorization/
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel, json, policy } from "@rebasepro/server/schema";
+import { defineTable, col, rel, json, policy } from "@corabase/server/schema";
 import { media } from "./media";
 
 export const posts = defineTable("posts", {
@@ -130,7 +130,7 @@ E come il pannello li mostra — una bacheca per stato, due pulsanti e due sched
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import PostPreview from "../editorial/PostPreview";
 import EditorialNotes from "../editorial/EditorialNotes";
@@ -213,7 +213,7 @@ quelli per cui `unpublishAt` è già trascorso:
 
 ```typescript
 // backend/crons/publish-scheduled.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 type Post = { id: string; status: string; publishAt: string | null; unpublishAt: string | null };
 
@@ -251,7 +251,7 @@ memorizzale in una seconda tabella con le stesse colonne:
 
 ```ts
 // backend/schema/post_drafts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { posts } from "./posts";
 
 export const postDrafts = defineTable("post_drafts", {
@@ -268,7 +268,7 @@ export const postDrafts = defineTable("post_drafts", {
 
 ```tsx
 // frontend/src/cms/post_drafts.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { postDrafts } from "../../../backend/schema/post_drafts";
 
 export const postDraftsCms = customizeTable<typeof postDrafts>("post_drafts", {
@@ -296,7 +296,7 @@ Quindi, assegna a `posts` un'azione che crei una bozza a partire da un post pubb
 `draftChanges` agli `entityActions` di `postsCms`:
 
 ```typescript
-import type { TableEntityAction } from "@rebasepro/cms-types";
+import type { TableEntityAction } from "@corabase/cms-types";
 
 export const draftChanges: TableEntityAction = {
     key: "draft-changes",
@@ -323,8 +323,8 @@ mostrando così il post come apparirà prima che venga salvato:
 
 ```tsx
 // frontend/src/editorial/PostPreview.tsx
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
-import { Container, Typography } from "@rebasepro/ui";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
+import { Container, Typography } from "@corabase/ui";
 
 type Block = { type: string; value?: Record<string, unknown> };
 
@@ -361,7 +361,7 @@ Le note tra autore ed editor sono righe a sé stanti, mostrate all'interno del p
 
 ```ts
 // backend/schema/post_notes.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const postNotes = defineTable("post_notes", {
     columns: {
@@ -383,9 +383,9 @@ Escludila dal menu laterale (drawer) con `hideFromNavigation: true` nel relativo
 ```tsx
 // frontend/src/editorial/EditorialNotes.tsx
 import { useState } from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
-import { useRowWrites, useRows } from "@rebasepro/app";
-import { Button, Container, TextField, Typography } from "@rebasepro/ui";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
+import { useRowWrites, useRows } from "@corabase/app";
+import { Button, Container, TextField, Typography } from "@corabase/ui";
 
 type Note = { id: number; postId: string; body: string; createdBy: string; createdAt: string };
 
@@ -425,7 +425,7 @@ i post pubblicati:
 
 ```typescript
 // backend/functions/site.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 type Post = {
     id: string;

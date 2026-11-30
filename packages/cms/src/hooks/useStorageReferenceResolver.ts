@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
-import { parseStorageReference, storageTargetOfDownloadUrl, type StorageReferenceTarget } from "@rebasepro/types";
-import { useStorageSource, useStorageSources } from "@rebasepro/app";
+import { parseStorageReference, storageTargetOfDownloadUrl, type StorageReferenceTarget } from "@corabase/types";
+import { useStorageSource, useStorageSources } from "@corabase/app";
 
 /**
  * Exchanges a storage reference for a URL to render now.

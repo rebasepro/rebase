@@ -11,7 +11,7 @@
  * Around it were six other spellings of "is this true" — `=== "true"`,
  * `=== "1"`, `!== "false"`, `!== "0"`, `1|true|yes`, `1|true|yes|on` — each
  * deciding a different variable, no two agreeing on `0`, `yes` or `TRUE`.
- * `@rebasepro/types` owns the one parser now; this holds the source to it.
+ * `@corabase/types` owns the one parser now; this holds the source to it.
  *
  * ## Findings
  *
@@ -26,7 +26,7 @@
  *
  * Only `process.env.NAME` and `hostEnv().NAME` are held to the second rule.
  * `env.NAME` is as often the *parsed* env, where the value is a boolean already
- * and `if (env.REBASE_SERVE_STATIC)` is right. A raw injected bag tested for
+ * and `if (env.CORABASE_SERVE_STATIC)` is right. A raw injected bag tested for
  * truthiness is the one shape a source scan cannot tell apart — the `bucket`
  * resolver's `!env.FORCE_LOCAL_STORAGE` was one — which is why
  * `packages/server/test/init-storage.test.ts` holds both readers of that
@@ -76,9 +76,9 @@ const RAW = new RegExp(String.raw`(parseEnvBoolean\(\s*|delete\s+)?${RAW_ENV}${K
  */
 const EXEMPT = new Map([
     [
-        "packages/server/src/utils/logger.ts REBASE_LOG_RAW_QUERIES",
-        "inlined into the portable `@rebasepro/server/functions` entry, which bundles everything but " +
-            "hono — importing `@rebasepro/types` there would inline its kind registry with it. An exact " +
+        "packages/server/src/utils/logger.ts CORABASE_LOG_RAW_QUERIES",
+        "inlined into the portable `@corabase/server/functions` entry, which bundles everything but " +
+            "hono — importing `@corabase/types` there would inline its kind registry with it. An exact " +
             "\"true\" fails closed, and the flag only un-redacts SQL outside production."
     ]
 ]);

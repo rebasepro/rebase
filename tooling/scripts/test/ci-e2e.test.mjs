@@ -33,15 +33,15 @@ function fakeExec(failing = new Map()) {
 
 test("a failing suite does not stop the ones after it, and the run still fails", () => {
     const suites = [
-        { pkg: "@rebasepro/server-postgres", script: "test:e2e" },
-        { pkg: "@rebasepro/rls-check", script: "test:e2e" },
-        { pkg: "@rebasepro/cli", script: "test:e2e" }
+        { pkg: "@corabase/server-postgres", script: "test:e2e" },
+        { pkg: "@corabase/rls-check", script: "test:e2e" },
+        { pkg: "@corabase/cli", script: "test:e2e" }
     ];
     const { ran, exec } = fakeExec(new Map([["server-postgres", 1]]));
     const results = runSuites(suites, { exec });
 
     assert.equal(ran.length, 3, "every suite ran");
-    assert.ok(ran[1].includes("rls-check") && ran[2].includes("@rebasepro/cli"));
+    assert.ok(ran[1].includes("rls-check") && ran[2].includes("@corabase/cli"));
     assert.deepEqual(results.map((r) => r.ok), [false, true, true]);
 });
 
@@ -56,7 +56,7 @@ test("inside one suite, a failed step ends that suite and only that suite", () =
         {
             name: "admin",
             steps: [
-                { cwd: "app", command: ["pnpm", "exec", "rebase", "db", "push", "--yes"] },
+                { cwd: "app", command: ["pnpm", "exec", "corabase", "db", "push", "--yes"] },
                 { cwd: ".", command: ["pnpm", "exec", "playwright", "test"] }
             ]
         },
@@ -65,7 +65,7 @@ test("inside one suite, a failed step ends that suite and only that suite", () =
     const { ran, exec } = fakeExec(new Map([["db push", 1]]));
     const results = runSuites(suites, { exec });
 
-    assert.deepEqual(ran, ["pnpm exec rebase db push --yes", "pnpm run verify:corpus"]);
+    assert.deepEqual(ran, ["pnpm exec corabase db push --yes", "pnpm run verify:corpus"]);
     assert.equal(results[0].ok, false);
     assert.match(results[0].failedStep, /db push/);
     assert.equal(results[1].ok, true);
@@ -92,11 +92,11 @@ test("the vitest lane runs each package on its own, with no retries", () => {
     // The suites the job is for, including the CLI's managed-database suite,
     // which said "CI runs both" and was run by nothing.
     assert.deepEqual(vitest.suites.map(suiteName), [
-        "pnpm --filter @rebasepro/server-postgres run test:e2e --retry=0",
-        "pnpm --filter @rebasepro/plugin-review run test:e2e --retry=0",
-        "pnpm --filter @rebasepro/rls-check run test:e2e --retry=0",
-        "pnpm --filter @rebasepro/cli run test:e2e --retry=0",
-        "pnpm --filter @rebasepro/cli run test:integration --retry=0"
+        "pnpm --filter @corabase/server-postgres run test:e2e --retry=0",
+        "pnpm --filter @corabase/plugin-review run test:e2e --retry=0",
+        "pnpm --filter @corabase/rls-check run test:e2e --retry=0",
+        "pnpm --filter @corabase/cli run test:e2e --retry=0",
+        "pnpm --filter @corabase/cli run test:integration --retry=0"
     ]);
 });
 

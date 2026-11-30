@@ -1,7 +1,7 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { constraintShapesChild } from "./constraint_shapes_child";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "status" accepts only 'draft', 'published', 'archived' (a CHECK the database enforces); a closed set on a text column is not declared yet (`.oneOf()` there waits on `text-one-of`), so the API leaves it to the database.
 //   - "tier" accepts only 'free', 'pro', 'enterprise' (a CHECK the database enforces); a closed set on a text column is not declared yet (`.oneOf()` there waits on `text-one-of`), so the API leaves it to the database.
 //   - "visibility" accepts only 'public', 'private' (a CHECK the database enforces); a closed set on a text column is not declared yet (`.oneOf()` there waits on `text-one-of`), so the API leaves it to the database.

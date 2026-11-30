@@ -14,7 +14,7 @@ import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { Hono } from "hono";
-import { createBuiltinAuthAdapter } from "@rebasepro/server";
+import { createBuiltinAuthAdapter } from "@corabase/server";
 import { PostgresAuthRepository } from "../src/auth/services";
 import { honoRouter } from "./helpers/hono-router";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";

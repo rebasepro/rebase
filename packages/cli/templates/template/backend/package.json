@@ -4,12 +4,12 @@
     "description": "Corabase backend with PostgreSQL",
     "type": "module",
     "scripts": {
-        "build": "rebase schema generate && tsc && rebase normalize-imports dist"
+        "build": "corabase schema generate && tsc && corabase normalize-imports dist"
     },
     "dependencies": {
-        "@rebasepro/server": "workspace:*",
-        "@rebasepro/server-postgres": "workspace:*",
-        "@rebasepro/types": "workspace:*",
+        "@corabase/server": "workspace:*",
+        "@corabase/server-postgres": "workspace:*",
+        "@corabase/types": "workspace:*",
         "drizzle-orm": "^0.45.2",
         "hono": "^4.12.27",
         "@hono/node-server": "^2.0.12",

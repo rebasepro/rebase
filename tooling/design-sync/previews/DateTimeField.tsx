@@ -1,5 +1,5 @@
 import React from "react";
-import { DateTimeField } from "@rebasepro/ui";
+import { DateTimeField } from "@corabase/ui";
 
 export const Modes = () => (
     <div className="flex flex-col gap-3 w-[320px] p-4">

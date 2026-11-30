@@ -8,7 +8,7 @@ import {
     DollarSignIcon,
     AlertTriangleIcon,
     TrendingUpIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /* ── Types ────────────────────────────────────────────── */
 

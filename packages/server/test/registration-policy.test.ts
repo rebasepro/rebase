@@ -307,7 +307,7 @@ describe("in production, an empty table is not a prize", () => {
         expect(res.status).toBe(403);
         const body = await res.json() as { error: { code: string; message: string } };
         expect(body.error.code).toBe("SETUP_REQUIRED");
-        expect(body.error.message).toContain("REBASE_ADMIN_EMAIL");
+        expect(body.error.message).toContain("CORABASE_ADMIN_EMAIL");
         expect(repo.setUserRoles).not.toHaveBeenCalled();
     });
 

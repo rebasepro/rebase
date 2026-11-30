@@ -19,8 +19,8 @@ import {
     type IncludeSpec,
     type NonColumnFieldPath,
     type NullsPlacement
-} from "@rebasepro/types";
-import { mergeIncludeSpecs, normalizeOrderBy } from "@rebasepro/common";
+} from "@corabase/types";
+import { mergeIncludeSpecs, normalizeOrderBy } from "@corabase/common";
 
 /**
  * SDK Query Builder — returns flat rows (`FindResult<M>`) instead of

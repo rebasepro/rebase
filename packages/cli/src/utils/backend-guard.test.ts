@@ -1,6 +1,6 @@
 /**
- * The static read of a frontend's Vite config that `rebase build` (refuses),
- * `rebase dev` (warns) and `rebase verify` (`cms-backend-guard-missing`) share:
+ * The static read of a frontend's Vite config that `corabase build` (refuses),
+ * `corabase dev` (warns) and `corabase verify` (`cms-backend-guard-missing`) share:
  * does the frontend build with `rebaseBackendGuard()`?
  */
 import fs from "fs";
@@ -17,14 +17,14 @@ const TEMPLATE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const read = (text: string) => readViteConfigGuard(tsm, "vite.config.ts", text).state;
 
 describe("readViteConfigGuard", () => {
-    it("is guarded when the guard is imported from @rebasepro/app/vitePlugin and called — by name, aliased, or through a namespace", () => {
-        expect(read("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };")).toBe("guarded");
-        expect(read("import { rebaseBackendGuard as guard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [guard({ backendDir: \"../api\" })] };")).toBe("guarded");
-        expect(read("import * as rebase from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebase.rebaseBackendGuard()] };")).toBe("guarded");
+    it("is guarded when the guard is imported from @corabase/app/vitePlugin and called — by name, aliased, or through a namespace", () => {
+        expect(read("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };")).toBe("guarded");
+        expect(read("import { rebaseBackendGuard as guard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [guard({ backendDir: \"../api\" })] };")).toBe("guarded");
+        expect(read("import * as rebase from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebase.rebaseBackendGuard()] };")).toBe("guarded");
     });
 
     it("is missing when the guard is only imported, only mentioned, or imported from elsewhere", () => {
-        expect(read("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [] };")).toBe("missing");
+        expect(read("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [] };")).toBe("missing");
         expect(read("// rebaseBackendGuard()\nexport default { plugins: [] };")).toBe("missing");
         expect(read("import { rebaseBackendGuard } from \"some-fork\";\nexport default { plugins: [rebaseBackendGuard()] };")).toBe("missing");
     });
@@ -59,9 +59,9 @@ describe("backendGuardStates / assertBackendGuarded", () => {
 
     it("reads frontend/ and every static app's root, and refuses a build when one lacks the guard", async () => {
         project({
-            "rebase.json": JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" }, site: { type: "static", root: "site", output: "site/dist" } } }),
+            "corabase.json": JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" }, site: { type: "static", root: "site", output: "site/dist" } } }),
             "backend/schema/index.ts": "",
-            "frontend/vite.config.ts": "import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };",
+            "frontend/vite.config.ts": "import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };",
             "site/vite.config.ts": "export default { plugins: [] };"
         });
         const states = await backendGuardStates(root);

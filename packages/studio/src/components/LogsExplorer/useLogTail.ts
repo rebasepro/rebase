@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useApiBase, useApiConfig } from "@rebasepro/app";
+import { useApiBase, useApiConfig } from "@corabase/app";
 import { AdminRequestError } from "../../utils/adminFetch";
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 

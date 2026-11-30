@@ -19,7 +19,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
 }
 
-/** The skill folders `@rebasepro/agent-skills` ships. */
+/** The skill folders `@corabase/agent-skills` ships. */
 function shippedSkills(): string[] {
     const dir = agentSkillsDir();
     return readdirSync(dir).filter((name) => existsSync(join(dir, name, "SKILL.md"))).sort();

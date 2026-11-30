@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/client",
+  "name": "@corabase/client",
   "version": "0.38.1",
   "description": "Typed TypeScript SDK for Corabase, the open-source Postgres BaaS — CRUD, auth, storage and realtime",
   "keywords": [
@@ -53,9 +53,9 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/utils": "workspace:*"
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/utils": "workspace:*"
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
@@ -93,11 +93,11 @@
     ],
     "testEnvironment": "node",
     "moduleNameMapper": {
-      "^@rebasepro/cms-types$": "<rootDir>/../cms-types/src/index.ts",
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/common$": "<rootDir>/../common/src/index.ts",
-      "^@rebasepro/types$": "<rootDir>/../types/src/index.ts",
-      "^@rebasepro/utils$": "<rootDir>/../utils/src/index.ts"
+      "^@corabase/cms-types$": "<rootDir>/../cms-types/src/index.ts",
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/common$": "<rootDir>/../common/src/index.ts",
+      "^@corabase/types$": "<rootDir>/../types/src/index.ts",
+      "^@corabase/utils$": "<rootDir>/../utils/src/index.ts"
     },
     "testTimeout": 30000,
     "maxWorkers": 4

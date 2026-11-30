@@ -36,7 +36,7 @@ beforeEach(() => {
     vi.spyOn(os, "homedir").mockReturnValue(home);
     vi.resetModules();
     delete process.env.DO_NOT_TRACK;
-    delete process.env.REBASE_TELEMETRY_DISABLED;
+    delete process.env.CORABASE_TELEMETRY_DISABLED;
     delete process.env.CI;
 });
 
@@ -141,10 +141,10 @@ describe("consent gate", () => {
         expect(telemetry.suppressionReason()).not.toBe("ci");
     });
 
-    it("honours REBASE_TELEMETRY_DISABLED", async () => {
+    it("honours CORABASE_TELEMETRY_DISABLED", async () => {
         const telemetry = await load();
         telemetry.setConsent(true);
-        process.env.REBASE_TELEMETRY_DISABLED = "1";
+        process.env.CORABASE_TELEMETRY_DISABLED = "1";
         expect(telemetry.suppressionReason()).toBe("rebase_telemetry_disabled");
     });
 
@@ -242,7 +242,7 @@ ok_key: "c" })).toEqual({ ok_key: "c" });
 describe("failure behaviour", () => {
 
     it("never throws when the collector is unreachable", async () => {
-        // Telemetry failing is not a reason for `rebase dev` to fail.
+        // Telemetry failing is not a reason for `corabase dev` to fail.
         const telemetry = await load();
         telemetry.setConsent(true);
         vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
@@ -267,21 +267,21 @@ describe("endpoint", () => {
     it("is overridable, so an install can point at its own collector", async () => {
         const telemetry = await load();
         expect(telemetry.endpoint()).toBe(telemetry.DEFAULT_TELEMETRY_ENDPOINT);
-        process.env.REBASE_TELEMETRY_ENDPOINT = "https://collector.internal.example.com";
+        process.env.CORABASE_TELEMETRY_ENDPOINT = "https://collector.internal.example.com";
         expect(telemetry.endpoint()).toBe("https://collector.internal.example.com");
-        delete process.env.REBASE_TELEMETRY_ENDPOINT;
+        delete process.env.CORABASE_TELEMETRY_ENDPOINT;
     });
 });
 
 describe("project-level policy", () => {
 
-    /** A scratch project with a rebase.json carrying the given telemetry value. */
+    /** A scratch project with a corabase.json carrying the given telemetry value. */
     function project(value: boolean | undefined): string {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-"));
-        const manifest: Record<string, unknown> = { rebase: "^1",
+        const manifest: Record<string, unknown> = { corabase: "^1",
 apps: {} };
         if (value !== undefined) manifest.telemetry = value;
-        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify(manifest, null, 2), "utf-8");
+        fs.writeFileSync(path.join(dir, "corabase.json"), JSON.stringify(manifest, null, 2), "utf-8");
         return dir;
     }
 
@@ -303,7 +303,7 @@ apps: {} };
 
     it("refuses to let a repository switch sharing ON for anyone", async () => {
         // The asymmetry, and the reason this is not just a per-project mirror of
-        // the machine setting: rebase.json is committed, so a `true` would be one
+        // the machine setting: corabase.json is committed, so a `true` would be one
         // developer consenting for every colleague who later clones it.
         const telemetry = await load();
         const dir = project(true);
@@ -327,12 +327,12 @@ apps: {} };
         const telemetry = await load();
         telemetry.setConsent(true);
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-"));
-        fs.writeFileSync(path.join(dir, "rebase.json"), '{ "rebase": "^1", "telemetry": false, }', "utf-8");
+        fs.writeFileSync(path.join(dir, "corabase.json"), '{ "corabase": "^1", "telemetry": false, }', "utf-8");
         expect(telemetry.suppressionReason(process.env, dir)).toBe("project_opt_out");
     });
 
     it("finds the policy from a subdirectory of the project", async () => {
-        // `rebase dev` run from `backend/` must still see its own repo's opt-out.
+        // `corabase dev` run from `backend/` must still see its own repo's opt-out.
         const telemetry = await load();
         telemetry.setConsent(true);
         const dir = project(false);
@@ -353,7 +353,7 @@ describe("ensureProjectId", () => {
     /** A real project root: what makes it one is the manifest, not `.rebase/`. */
     function projectDir(files: Record<string, string> = {}): string {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-pid-"));
-        fs.writeFileSync(path.join(dir, "rebase.json"), '{"rebase":"^1","apps":{}}', "utf-8");
+        fs.writeFileSync(path.join(dir, "corabase.json"), '{"corabase":"^1","apps":{}}', "utf-8");
         for (const [name, content] of Object.entries(files)) {
             fs.mkdirSync(path.join(dir, ".rebase"), { recursive: true });
             fs.writeFileSync(path.join(dir, ".rebase", name), content, "utf-8");
@@ -365,7 +365,7 @@ describe("ensureProjectId", () => {
         JSON.parse(fetchMock.mock.calls[call][1].body).projectId;
 
     it("creates .rebase/ in a project that has none yet", async () => {
-        // `rebase init` does not create it — that only happens when a scaffold
+        // `corabase init` does not create it — that only happens when a scaffold
         // is linked to Corabase Cloud. Requiring it meant every self-hosted
         // project reported no projectId for ever, which broke the funnel this
         // id exists for.
@@ -385,9 +385,9 @@ describe("ensureProjectId", () => {
         // The id lived in `.rebase/state.json`, which is the dev server's
         // runtime file: it is rewritten on every start and deleted on every
         // shutdown. So each restart minted a new id, and one checkout read as
-        // a new project every time `rebase dev` came back up.
+        // a new project every time `corabase dev` came back up.
         const telemetry = await load();
-        const { cleanupDevPortFile } = await import("@rebasepro/server");
+        const { cleanupDevPortFile } = await import("@corabase/server");
         telemetry.setConsent(true);
         const dir = projectDir();
         const fetchMock = vi.fn().mockResolvedValue({ ok: true });

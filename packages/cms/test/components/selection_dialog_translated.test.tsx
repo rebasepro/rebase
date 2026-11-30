@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * The relation picker speaks the admin's language.
@@ -37,7 +37,7 @@ jest.mock("../../src/components/CollectionTableBinding", () => ({
     CollectionRowActions: () => null
 }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const analytics = { onAnalyticsEvent: () => undefined };
     const data = { table: () => ({}) };
     const tableController = {};
@@ -59,11 +59,11 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { SelectionTableBinding } from "../../src/components/ReferenceTable/SelectionTableBinding";
 
 beforeAll(() => {

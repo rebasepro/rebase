@@ -1,14 +1,14 @@
 import { describe, expect, it } from "@jest/globals";
 import path from "node:path";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
 import { openApiDocument, schemaOf, type JsonSchema, type OpenApiDocument } from "./helpers/server-b-g1-openapi";
-// The SDK generator, by path: `@rebasepro/codegen` is not a dependency of this
+// The SDK generator, by path: `@corabase/codegen` is not a dependency of this
 // package and must not become one for a test. The point of the suite is that
 // the two generators describe the same collection, so it has to run both.
 import { generateTypedefs } from "../../codegen/src/generate-types";
-import { compileTables } from "@rebasepro/common";
+import { compileTables } from "@corabase/common";
 import { tablesFrom, tablesFromCollections } from "./helpers/tables";
 import { compileLoadedSchema, loadBackendSchema } from "../src/schema/load-schema";
 
@@ -195,7 +195,7 @@ describe("a relation in the document", () => {
     });
 });
 
-describe("the scaffold every `rebase init` produces", () => {
+describe("the scaffold every `corabase init` produces", () => {
     // The tables themselves, not a fixture shaped like them: `posts` declares
     // both a `belongsTo` and a `manyToMany`, and its `id` is an identity
     // integer. Loaded from the template's backend/schema the way boot loads it,

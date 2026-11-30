@@ -16,7 +16,7 @@
  *   renaming either.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import {
     ensureTables,

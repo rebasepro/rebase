@@ -11,7 +11,7 @@ const NO = new Set(["false", "0", "no", "off"]);
  *
  * ```ts
  * parseEnvBoolean(env.FORCE_LOCAL_STORAGE) === true            // off unless said
- * parseEnvBoolean(env.REBASE_MCP_OPEN_REGISTRATION) !== false  // on unless said
+ * parseEnvBoolean(env.CORABASE_MCP_OPEN_REGISTRATION) !== false  // on unless said
  * ```
  *
  * It exists because every reader used to spell this itself, and they
@@ -21,9 +21,9 @@ const NO = new Set(["false", "0", "no", "off"]);
  * here", switched the production storage guard off and sent uploads to a
  * container filesystem the next redeploy erased. Beside it, `=== "true"` made
  * `DISABLE_DB_ROLE_SWITCHING=1` do nothing and `!== "false"` made
- * `REBASE_MCP_OPEN_REGISTRATION=0` leave registration open.
+ * `CORABASE_MCP_OPEN_REGISTRATION=0` leave registration open.
  *
- * The boot schemas in `@rebasepro/server` (`loadEnv`, `loadBootEnv`) accept a
+ * The boot schemas in `@corabase/server` (`loadEnv`, `loadBootEnv`) accept a
  * strict subset — `true`, `false` and blank — and refuse any other value
  * before the server starts. On that subset they read exactly what this reads,
  * so a variable a schema declares and something else reads lazily cannot mean

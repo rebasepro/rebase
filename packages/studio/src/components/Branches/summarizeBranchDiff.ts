@@ -1,4 +1,4 @@
-import type { BranchSchemaChange } from "@rebasepro/types";
+import type { BranchSchemaChange } from "@corabase/types";
 
 export interface BranchDiffGuide {
     /** Destructive or potentially breaking changes (drops, column/constraint alterations). */

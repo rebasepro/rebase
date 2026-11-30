@@ -9,12 +9,12 @@
  * Corabase came to make twelve tables with `CREATE TABLE` in a function: every
  * rule against it was in `cloud/`, and the agent never went there.
  *
- * So `rebase init` and `rebase skills install` write a marked block into the
+ * So `corabase init` and `corabase skills install` write a marked block into the
  * repository root's `CLAUDE.md` and `AGENTS.md`: where the project is, and the
  * scaffold's "Before you write any code" rules, read from the template so there
  * is one copy to keep true. A file that is not there is created; one that is
  * gets the block appended, or replaced between its markers on a later run.
- * `REBASE_ROOT_RULES=0` (any off spelling `parseEnvBoolean` reads) turns it
+ * `CORABASE_ROOT_RULES=0` (any off spelling `parseEnvBoolean` reads) turns it
  * off, for a root whose agent files are kept by hand — and for this package's
  * tests, which scaffold inside this repository.
  *
@@ -27,10 +27,13 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { spawnSync } from "child_process";
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
-export const ROOT_POINTER_START = "<!-- rebase:project -->";
-export const ROOT_POINTER_END = "<!-- /rebase:project -->";
+export const ROOT_POINTER_START = "<!-- corabase:project -->";
+export const ROOT_POINTER_END = "<!-- /corabase:project -->";
+/** The markers before the rename to Corabase (2026-11-30): a block between them is replaced in place. */
+const LEGACY_ROOT_POINTER_START = "<!-- rebase:project -->";
+const LEGACY_ROOT_POINTER_END = "<!-- /rebase:project -->";
 export const ROOT_POINTER_FILES = ["CLAUDE.md", "AGENTS.md"] as const;
 
 const RULES_HEADING = "## Before you write any code";
@@ -63,7 +66,7 @@ export function rootPointerBlock(relativeDir: string, rules: string): string {
     const dir = relativeDir.split(path.sep).join("/");
     return [
         ROOT_POINTER_START,
-        "<!-- Written by `rebase init` and `rebase skills install`: edits between these markers are overwritten. -->",
+        "<!-- Written by `corabase init` and `corabase skills install`: edits between these markers are overwritten. -->",
         "## Corabase project",
         "",
         `\`${dir}/\` is a Corabase project. Before you change anything in it, read \`${dir}/ai-instructions.md\`; the rules below hold even before you do. Their paths are relative to \`${dir}/\`.`,
@@ -86,6 +89,10 @@ function occurrences(text: string, marker: string): number {
  * second run finds it unchanged.
  */
 export function withRootPointer(text: string, block: string): string | null {
+    // A block written before the rename is read as this one, so it is replaced, not doubled.
+    if (!text.includes(ROOT_POINTER_START) && text.includes(LEGACY_ROOT_POINTER_START)) {
+        text = text.replace(LEGACY_ROOT_POINTER_START, ROOT_POINTER_START).replace(LEGACY_ROOT_POINTER_END, ROOT_POINTER_END);
+    }
     const eol = text.includes("\r\n") ? "\r\n" : "\n";
     const lines = block.replace(/\r?\n/g, eol);
     const starts = occurrences(text, ROOT_POINTER_START);
@@ -133,7 +140,7 @@ export interface RootPointerResult {
  */
 export function writeRootPointers(projectDir: string, templateDir: string): RootPointerResult {
     const result: RootPointerResult = { changed: [], untouched: [], refused: null };
-    if (parseEnvBoolean(process.env.REBASE_ROOT_RULES) === false) return result;
+    if (parseEnvBoolean(process.env.CORABASE_ROOT_RULES) === false) return result;
     const root = enclosingRepositoryRoot(projectDir);
     if (!root) return result;
     result.refused = rootPointerRefusal(root, projectDir);

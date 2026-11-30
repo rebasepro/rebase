@@ -6,7 +6,7 @@ locals {
 
   # Can the pinned runtime fetch its own bundle?
   #
-  # `bundle_url` sets REBASE_BUNDLE_URL and nothing else: there is no fetch step
+  # `bundle_url` sets CORABASE_BUNDLE_URL and nothing else: there is no fetch step
   # in this module, by design, because the runtime is supposed to do it. That
   # capability landed after 0.16.0. At or below it the entrypoint looks only for
   # a bundle already on disk and exits with `No bundle found at /bundle.` before
@@ -75,23 +75,23 @@ locals {
 
   bundle_env = local.uses_bundle_url ? merge(
     {
-      REBASE_BUNDLE_URL = var.bundle_url
+      CORABASE_BUNDLE_URL = var.bundle_url
       # A fixed directory, not a fresh temp dir per boot: a restart then costs a
       # manifest check rather than a download and an `npm ci`. It lives on the
       # attached volume so a host rebuild does not re-pay either.
-      REBASE_BUNDLE_FETCH_DIR = "/bundle-cache"
+      CORABASE_BUNDLE_FETCH_DIR = "/bundle-cache"
     },
-    var.bundle_token == null ? {} : { REBASE_BUNDLE_TOKEN = var.bundle_token }
+    var.bundle_token == null ? {} : { CORABASE_BUNDLE_TOKEN = var.bundle_token }
   ) : {}
 
   runtime_env = merge(
     {
       DATABASE_URL           = local.database_url
       JWT_SECRET             = local.jwt_secret
-      REBASE_SERVICE_KEY     = local.service_key
+      CORABASE_SERVICE_KEY     = local.service_key
       CORS_ORIGINS           = join(",", var.cors_origins)
       PORT                   = "8080"
-      REBASE_MIGRATE_ON_BOOT = var.migrate_on_boot
+      CORABASE_MIGRATE_ON_BOOT = var.migrate_on_boot
       # Caddy is the only thing in front of the runtime, and it appends the
       # caller to X-Forwarded-For. Without this every request looks like it came
       # from the Caddy container and all callers share one rate-limit bucket.
@@ -105,8 +105,8 @@ locals {
       DISABLE_SELF_REGISTRATION = var.allow_self_registration ? "false" : "true"
     },
     local.seed_admin ? {
-      REBASE_ADMIN_EMAIL    = var.admin_email
-      REBASE_ADMIN_PASSWORD = local.admin_password
+      CORABASE_ADMIN_EMAIL    = var.admin_email
+      CORABASE_ADMIN_PASSWORD = local.admin_password
     } : {},
     local.storage_env,
     local.bundle_env,
@@ -152,7 +152,7 @@ locals {
         # run without crossing a mount boundary. Mounting the old path leaves it
         # treating the volume as unused and restart-looping.
         volumes = ["${local.data_root}/postgres:/var/lib/postgresql"]
-        # Bound to loopback: reachable through an SSH tunnel for `rebase db push`,
+        # Bound to loopback: reachable through an SSH tunnel for `corabase db push`,
         # not from the internet. The firewall blocks 5432 too — this is the
         # second lock, for the day someone widens the first.
         ports = ["127.0.0.1:5432:5432"]
@@ -456,7 +456,7 @@ resource "hcloud_server" "this" {
       error_message = <<-EOT
         Set exactly one of `bundle_url` or `image`.
 
-        `bundle_url` points the published runtime at a `rebase build` tarball it
+        `bundle_url` points the published runtime at a `corabase build` tarball it
         fetches on every start — the same mechanism the Helm chart and Cloud Run
         use. `image` runs an image with the bundle already baked in. Setting
         both is ambiguous; setting neither leaves the runtime with no project to
@@ -470,7 +470,7 @@ resource "hcloud_server" "this" {
         `bundle_url` needs a runtime that fetches its own bundle, and
         `rebasepro/server:${var.runtime_version}` cannot.
 
-        This module sets REBASE_BUNDLE_URL and relies on the runtime to download
+        This module sets CORABASE_BUNDLE_URL and relies on the runtime to download
         the tarball at boot. That landed after 0.16.0. At or below it the
         entrypoint looks only for a bundle already on disk and exits with
         `No bundle found at /bundle.` — so this apply would succeed and leave a

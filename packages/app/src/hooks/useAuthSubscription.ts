@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { deepEqual } from "fast-equals";
-import { AuthClient, User } from "@rebasepro/types";
-import { AuthController } from "@rebasepro/cms-types";
+import { AuthClient, User } from "@corabase/types";
+import { AuthController } from "@corabase/cms-types";
 import { bindSessionCachesToUser, clearSessionCaches } from "../auth/session_caches";
 
 /**

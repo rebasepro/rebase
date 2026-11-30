@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * That the published `@rebasepro/ui` tree-shakes: an app importing one helper
+ * That the published `@corabase/ui` tree-shakes: an app importing one helper
  * from it gets that helper, not the kit.
  *
  * It did not. The kit was built to a single `dist/index.es.js`, and inside one
  * module a bundler may only drop statements it can prove pure. The kit's top
  * level is about a hundred un-annotated `React.memo(...)` / `forwardRef(...)`
  * calls plus a few module-scope objects, none provably pure, so all of it
- * stayed: `import { cls } from "@rebasepro/ui"` cost 925 kB minified (277 kB
+ * stayed: `import { cls } from "@corabase/ui"` cost 925 kB minified (277 kB
  * gzipped), the same as `import { Button }`. `sideEffects` in package.json
  * could not help — it lets a bundler skip whole modules, and there was one.
  *
@@ -114,7 +114,7 @@ async function bundledBytes(name) {
 
 for (const name of PROBES) {
     const bytes = await bundledBytes(name);
-    const line = `import { ${name} } from "@rebasepro/ui" → ${kB(bytes)} (budget ${kB(BUDGET)})`;
+    const line = `import { ${name} } from "@corabase/ui" → ${kB(bytes)} (budget ${kB(BUDGET)})`;
     if (bytes > BUDGET) {
         failures.push(`${line}. The dist no longer tree-shakes: check that packages/ui/vite.config.ts still ` +
             `builds with \`preserveModules\`, and that package.json \`sideEffects\` lists only the CSS.`);
@@ -124,7 +124,7 @@ for (const name of PROBES) {
 }
 
 if (failures.length > 0) {
-    console.error(red(`\n✖ @rebasepro/ui dist\n`));
+    console.error(red(`\n✖ @corabase/ui dist\n`));
     for (const failure of failures) console.error(`   ${red("·")} ${failure}\n`);
     process.exit(1);
 }

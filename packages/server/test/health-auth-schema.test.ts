@@ -1,5 +1,5 @@
 import { createHealthCheck } from "../src/init/health";
-import type { AuthSchemaHealth, DataDriver } from "@rebasepro/types";
+import type { AuthSchemaHealth, DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
 /**

@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { HistoryService } from "../src/history/HistoryService";
 import { historyUnavailableReason } from "../src/history/ensure-history-table";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

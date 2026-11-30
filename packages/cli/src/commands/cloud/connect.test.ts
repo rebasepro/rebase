@@ -1,5 +1,5 @@
 /**
- * `rebase cloud connect`, run through the real dispatcher against a stand-in
+ * `corabase cloud connect`, run through the real dispatcher against a stand-in
  * control plane.
  *
  * What matters: one command adds a self-hosted instance and hands over the two
@@ -77,7 +77,7 @@ function respond(method: string, url: URL, body: unknown): Response {
         instances.set(instance.id, instance);
         return json(200, {
             instance,
-            env: { REBASE_PLATFORM_TOKEN_KEY: KEY, REBASE_PLATFORM_TOKEN_AUDIENCE: AUDIENCE },
+            env: { CORABASE_PLATFORM_TOKEN_KEY: KEY, CORABASE_PLATFORM_TOKEN_AUDIENCE: AUDIENCE },
             created: !existing
         });
     }
@@ -107,10 +107,10 @@ beforeEach(() => {
     home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-connect-home-")));
     cwd = process.cwd();
     process.chdir(home);
-    savedEnv = { HOME: process.env.HOME, REBASE_TOKEN: process.env.REBASE_TOKEN, REBASE_JSON: process.env.REBASE_JSON };
+    savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
-    process.env.REBASE_TOKEN = CP_TOKEN;
-    delete process.env.REBASE_JSON;
+    process.env.CORABASE_TOKEN = CP_TOKEN;
+    delete process.env.CORABASE_JSON;
     savedIsTTY = process.stdin.isTTY;
 
     sent = [];
@@ -146,23 +146,23 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `rebase cloud connect …` with `--json` and return its one JSON value. */
+/** Run `corabase cloud connect …` with `--json` and return its one JSON value. */
 async function runJson(...words: string[]): Promise<Record<string, unknown>> {
-    await cloudCommand("connect", ["node", "rebase", "cloud", "connect", ...words, "--url", CP, "--json"]);
+    await cloudCommand("connect", ["node", "corabase", "cloud", "connect", ...words, "--url", CP, "--json"]);
     return JSON.parse(stdout.join(""));
 }
 
 /** Run it as a person at a terminal would, and return what it printed on both streams. */
 async function runHuman(...words: string[]): Promise<{ out: string; err: string }> {
-    process.env.REBASE_JSON = "0";
-    await cloudCommand("connect", ["node", "rebase", "cloud", "connect", ...words, "--url", CP]);
+    process.env.CORABASE_JSON = "0";
+    await cloudCommand("connect", ["node", "corabase", "cloud", "connect", ...words, "--url", CP]);
     return { out: stdout.join("\n"), err: stderr.join("\n") };
 }
 
 const creates = () => sent.filter(r => r.method === "POST" && r.path === "/api/functions/linked-instances");
 const checksSent = () => sent.filter(r => r.path.endsWith("/check"));
 
-describe("rebase cloud connect <url>", () => {
+describe("corabase cloud connect <url>", () => {
     it("adds the instance's origin, named after its host, and prints the variables and the check", async () => {
         const out = await runJson("your-app.com/admin?x=1");
 
@@ -170,7 +170,7 @@ describe("rebase cloud connect <url>", () => {
         expect(creates()[0].body).toEqual({ url: "https://your-app.com", name: "your-app.com" });
         expect(creates()[0].bearer).toBe(CP_TOKEN);
         expect(out.created).toBe(true);
-        expect(out.env).toEqual({ REBASE_PLATFORM_TOKEN_KEY: KEY, REBASE_PLATFORM_TOKEN_AUDIENCE: AUDIENCE });
+        expect(out.env).toEqual({ CORABASE_PLATFORM_TOKEN_KEY: KEY, CORABASE_PLATFORM_TOKEN_AUDIENCE: AUDIENCE });
         expect((out.instance as Instance).url).toBe("https://your-app.com");
         expect(out.check).toEqual({ ok: false, reason: "not_configured", message: "No platform key set" });
     });
@@ -250,12 +250,12 @@ describe("what a person sees", () => {
 
         expect(out).toContain("✓ Added https://your-app.com to your Corabase account as \"your-app.com\".");
         // Flush left, unquoted: pasteable into a .env, a compose file or a shell.
-        expect(out.split("\n")).toContain(`REBASE_PLATFORM_TOKEN_KEY=${KEY}`);
-        expect(out.split("\n")).toContain(`REBASE_PLATFORM_TOKEN_AUDIENCE=${AUDIENCE}`);
+        expect(out.split("\n")).toContain(`CORABASE_PLATFORM_TOKEN_KEY=${KEY}`);
+        expect(out.split("\n")).toContain(`CORABASE_PLATFORM_TOKEN_AUDIENCE=${AUDIENCE}`);
         expect(out).toContain("Then restart it.");
         // --no-wait: the one check up front, and no polling after it.
         expect(checksSent()).toHaveLength(1);
-        expect(err).toContain("rebase cloud connect your-app.com");
+        expect(err).toContain("corabase cloud connect your-app.com");
         expect(err).not.toContain("Waiting for");
     });
 
@@ -310,14 +310,14 @@ describe("what a person sees", () => {
 
         expect(err).toContain("https://your-app.com is already connected to your Corabase account.");
         expect(out).toContain("Connected. Ask Claude about your-app.com");
-        expect(out).not.toContain("REBASE_PLATFORM_TOKEN_KEY=");
+        expect(out).not.toContain("CORABASE_PLATFORM_TOKEN_KEY=");
     });
 });
 
 describe("writing ./.env", () => {
     it("asks, then sets both keys: replaced where set, appended where not, every other byte kept", async () => {
         process.stdin.isTTY = true;
-        const before = "# my app\nDATABASE_URL=postgres://u:p@h/db\nREBASE_PLATFORM_TOKEN_KEY=old\n\nOTHER='x y'\n";
+        const before = "# my app\nDATABASE_URL=postgres://u:p@h/db\nCORABASE_PLATFORM_TOKEN_KEY=old\n\nOTHER='x y'\n";
         fs.writeFileSync(path.join(home, ".env"), before);
         const prompt = vi.spyOn(inquirer, "prompt").mockResolvedValue({ write: true });
 
@@ -327,8 +327,8 @@ describe("writing ./.env", () => {
 
         expect(prompt).toHaveBeenCalledTimes(2);
         expect(fs.readFileSync(path.join(home, ".env"), "utf8")).toBe(
-            `# my app\nDATABASE_URL=postgres://u:p@h/db\nREBASE_PLATFORM_TOKEN_KEY=${KEY}\n\nOTHER='x y'\n` +
-            `REBASE_PLATFORM_TOKEN_AUDIENCE=${AUDIENCE}\n`
+            `# my app\nDATABASE_URL=postgres://u:p@h/db\nCORABASE_PLATFORM_TOKEN_KEY=${KEY}\n\nOTHER='x y'\n` +
+            `CORABASE_PLATFORM_TOKEN_AUDIENCE=${AUDIENCE}\n`
         );
     });
 
@@ -357,7 +357,7 @@ describe("writing ./.env", () => {
     });
 });
 
-describe("rebase cloud connect --list / --remove", () => {
+describe("corabase cloud connect --list / --remove", () => {
     it("lists the linked instances", async () => {
         await runJson("your-app.com");
         stdout = [];

@@ -38,8 +38,8 @@ export interface CronJobDefinition<DB = RegisteredDatabase> {
      *
      * Optional because the loader has always treated it that way
      * (`definition.name ?? loaded.id`), while this declared it required. So a
-     * cron without one ran happily under `rebase dev` and then failed
-     * `rebase build` with "Property 'name' is missing" — the dev loop and the
+     * cron without one ran happily under `corabase dev` and then failed
+     * `corabase build` with "Property 'name' is missing" — the dev loop and the
      * build disagreeing about whether the project compiles, which is the worst
      * place for a type to be stricter than the code.
      */
@@ -158,7 +158,7 @@ export interface CronJobContext<DB = RegisteredDatabase> {
 
     /**
      * The server-side Corabase singleton — the **same object** `import { rebase }
-     * from "@rebasepro/server"` returns, and the same one `defineFunction`
+     * from "@corabase/server"` returns, and the same one `defineFunction`
      * hands its callback. Spelled the same way here so that one thing has one
      * name across every server-side authoring surface.
      *

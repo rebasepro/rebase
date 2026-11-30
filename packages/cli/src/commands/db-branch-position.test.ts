@@ -12,7 +12,7 @@
  *  - **list** — `rebase.branches` lives in the database branches are made
  *    *from*, and a branch is a `CREATE DATABASE … TEMPLATE` copy. So `list` on
  *    a branch read that copy's snapshot and said `No branches found. Create one
- *    with: rebase db branch create <name>`, one command after `switch` had said
+ *    with: corabase db branch create <name>`, one command after `switch` had said
  *    `● On branch feature_x`.
  */
 import path from "path";
@@ -32,7 +32,7 @@ vi.mock("../utils/project", async importOriginal => ({
     findEnvFile: () => path.join(SCRATCH, ".env"),
     readEnvFile: () => ({ DATABASE_URL: PARENT_URL }),
     resolveTsx: () => "/bin/true",
-    getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+    getActiveBackendPlugin: () => "@corabase/server-postgres",
     resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
 }));
 
@@ -65,7 +65,7 @@ vi.mock("../dev-db/prepare", () => ({
         description: "the configured database"
     })),
     managedNotices: () => [],
-    DEV_DATABASE_KIND_ENV: "REBASE_DEV_DATABASE_KIND",
+    DEV_DATABASE_KIND_ENV: "CORABASE_DEV_DATABASE_KIND",
     devDatabaseKind: () => "external" as const,
     // `--docker` wins, as it does on a stock scaffold, whose .env names no
     // DATABASE_URL; without it the checkout's own database does.
@@ -128,7 +128,7 @@ describe("deleting the branch you are standing on", () => {
         await dbCommand("branch", argv("db", "branch", "delete", "feature_x")).catch(() => undefined);
 
         expect(printed()).toContain('You are on branch "feature_x"');
-        expect(printed()).toContain("rebase db branch switch --off");
+        expect(printed()).toContain("corabase db branch switch --off");
     });
 
     it("never says `Cannot delete the main database`, which was about another database", async () => {
@@ -199,7 +199,7 @@ describe("listing branches from a branch", () => {
         const refused = await dbCommand("branch", argv("db", "branch", "list", "--json")).catch((error: unknown) => error);
 
         expect(refused).toMatchObject({ isUsageError: true });
-        expect(String(refused)).toContain("`rebase db branch list` has no option --json");
+        expect(String(refused)).toContain("`corabase db branch list` has no option --json");
         expect(vi.mocked(console.log).mock.calls).toEqual([]);
         expect(driverLine()).toEqual([]);
     });
@@ -264,18 +264,18 @@ describe("the other branch actions from a branch", () => {
     it("`prune` tells the driver the database this checkout is on, so it keeps it", async () => {
         await dbCommand("branch", argv("db", "branch", "prune", "--older-than", "0d", "--yes")).catch(() => undefined);
 
-        expect(driverEnv().REBASE_ACTIVE_BRANCH_DATABASE).toBe("rb_feature_x");
+        expect(driverEnv().CORABASE_ACTIVE_BRANCH_DATABASE).toBe("rb_feature_x");
 
         active = null;
         await dbCommand("branch", argv("db", "branch", "prune", "--older-than", "0d", "--yes")).catch(() => undefined);
-        expect(driverEnv().REBASE_ACTIVE_BRANCH_DATABASE).toBeUndefined();
+        expect(driverEnv().CORABASE_ACTIVE_BRANCH_DATABASE).toBeUndefined();
     });
 
     // Every branch had the same bullet in `list`, the current one included.
     it("`list` tells the driver the database this checkout is on, so it marks it", async () => {
         await dbCommand("branch", argv("db", "branch", "list")).catch(() => undefined);
 
-        expect(driverEnv().REBASE_ACTIVE_BRANCH_DATABASE).toBe("rb_feature_x");
+        expect(driverEnv().CORABASE_ACTIVE_BRANCH_DATABASE).toBe("rb_feature_x");
     });
 
     it("adds nothing when the checkout is not on a branch", async () => {
@@ -290,14 +290,14 @@ describe("the other branch actions from a branch", () => {
 /**
  * `--docker` on a `db` subcommand used to resolve a URL and start nothing.
  *
- * `rebase db branch list --docker` on a stock scaffold answered `✗ Failed
+ * `corabase db branch list --docker` on a stock scaffold answered `✗ Failed
  * query: CREATE SCHEMA IF NOT EXISTS rebase` and `connect ECONNREFUSED
  * 127.0.0.1:5436` — two lines, no diagnosis box — while the managed-database
- * refusal that sends the reader to `--docker` says "`rebase dev --docker`
+ * refusal that sends the reader to `--docker` says "`corabase dev --docker`
  * starts one, and branches work against it".
  */
 describe("`db … --docker`", () => {
-    it("runs the same ensure step `rebase dev --docker` runs", async () => {
+    it("runs the same ensure step `corabase dev --docker` runs", async () => {
         await dbCommand("branch", argv("db", "branch", "list", "--docker")).catch(() => undefined);
 
         expect(ensureSpy).toHaveBeenCalledOnce();
@@ -305,7 +305,7 @@ describe("`db … --docker`", () => {
             projectRoot: SCRATCH,
             databaseUrl: "postgresql://u:p@127.0.0.1:5435/rebase",
             disabled: false,
-            // Never a push: `rebase db push --docker` is one, and it runs next.
+            // Never a push: `corabase db push --docker` is one, and it runs next.
             hasTables: false
         });
     });

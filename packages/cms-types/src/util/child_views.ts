@@ -1,6 +1,6 @@
 import {
     getDataSourceCapabilities
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     CollectionConfig,
     getDeclaredSubcollections,
@@ -13,7 +13,7 @@ import {
 import {
     ResolvedRelation
 } from "../types/relation_kinds";
-import { mergeDeep } from "@rebasepro/utils";
+import { mergeDeep } from "@corabase/utils";
 import { isJunctionBackedRelation, resolveCollectionRelations } from "./collection_relations";
 import { resolveRelation } from "./resolve_relation";
 

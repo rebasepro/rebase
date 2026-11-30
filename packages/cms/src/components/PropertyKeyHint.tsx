@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useTranslation } from "@rebasepro/app";
-import { CheckIcon, cls, CopyIcon } from "@rebasepro/ui";
+import { useTranslation } from "@corabase/app";
+import { CheckIcon, cls, CopyIcon } from "@corabase/ui";
 
 /**
  * A property's key, shown beside its label while the label is hovered, and
@@ -10,7 +10,7 @@ import { CheckIcon, cls, CopyIcon } from "@rebasepro/ui";
  * this replaces wrapped the field's control as well as its label, so it opened
  * the moment a field took focus and sat on top of the label of the very field
  * being filled in. Closing again on blur, it was also what threw Tab out of the
- * dialog (see `useRestoreInterruptedFocus` in `@rebasepro/ui`). A key a
+ * dialog (see `useRestoreInterruptedFocus` in `@corabase/ui`). A key a
  * developer copies now and then is not worth a layer over the form.
  *
  * Revealed by hovering the nearest `group/label` ancestor, after a pause, so a

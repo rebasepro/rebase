@@ -19,7 +19,7 @@ import type { AuthRepository } from "./interfaces";
 import { redactRefreshToken } from "./cookie-utils";
 import { judgeAccessToken } from "./token-revocation";
 import { resolveAuthHooks } from "./auth-hooks";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 
 /**
  * How many failed verifications one challenge tolerates before it is spent.

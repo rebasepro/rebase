@@ -3,8 +3,8 @@ import { Hono } from "hono";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import type { BackendBootstrapper, DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";

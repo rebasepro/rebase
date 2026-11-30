@@ -1,4 +1,4 @@
-import type { FilterValues, QueryNarrowing, TableHooks, TableRow, User } from "@rebasepro/types";
+import type { FilterValues, QueryNarrowing, TableHooks, TableRow, User } from "@corabase/types";
 
 import { toFilterTuples } from "../data/filter-conditions";
 
@@ -12,7 +12,7 @@ import { toFilterTuples } from "../data/filter-conditions";
  * other:
  *
  * ```ts
- * import { composeTableHooks } from "@rebasepro/common";
+ * import { composeTableHooks } from "@corabase/common";
  *
  * export const posts = defineTable("posts", {
  *     // …

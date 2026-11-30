@@ -19,7 +19,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { ensureTables, type Queryable } from "../../src/schema/ensure-tables.js";
@@ -29,7 +29,7 @@ import {
     AppRoleSetupError,
     detectConnectionPosture,
     ensureAppRole,
-    REBASE_USER_ROLE,
+    CORABASE_USER_ROLE,
     type RawSqlRunner
 } from "../../src/security/rls-enforcement.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
@@ -99,8 +99,8 @@ describe.each([
         const realtime = new RealtimeService(db, registry);
         driver = new PostgresBackendDriver(db, realtime, registry);
         realtime.setDataDriver(driver);
-        driver.rlsUserRole = REBASE_USER_ROLE;
-        realtime.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
+        realtime.rlsUserRole = CORABASE_USER_ROLE;
 
         // Seeded as the owner, which bypasses RLS.
         await pool.query("INSERT INTO public.notes (id, body, owner_id) VALUES ('n1', 'mine', 'u1'), ('n2', 'theirs', 'u2')");
@@ -121,8 +121,8 @@ describe.each([
 
     it(setOption ? "holds the membership WITH SET, which MEMBER alone never was" : "holds a plain membership", async () => {
         const { rows } = await pool.query(
-            `SELECT pg_has_role('gen_user', '${REBASE_USER_ROLE}', 'MEMBER') AS member` +
-            (setOption ? `, pg_has_role('gen_user', '${REBASE_USER_ROLE}', 'SET') AS can_set` : "")
+            `SELECT pg_has_role('gen_user', '${CORABASE_USER_ROLE}', 'MEMBER') AS member` +
+            (setOption ? `, pg_has_role('gen_user', '${CORABASE_USER_ROLE}', 'SET') AS can_set` : "")
         );
         expect(rows[0]).toEqual(setOption ? { member: true, can_set: true } : { member: true });
     });
@@ -132,7 +132,7 @@ describe.each([
         // without the switch (16) or not at all (15), and no way to grant it.
         await admin.query("CREATE ROLE other_app LOGIN PASSWORD 'secret' NOSUPERUSER NOBYPASSRLS");
         await admin.query("GRANT ALL ON DATABASE default_db TO other_app");
-        if (setOption) await admin.query(`GRANT ${REBASE_USER_ROLE} TO other_app WITH SET FALSE`);
+        if (setOption) await admin.query(`GRANT ${CORABASE_USER_ROLE} TO other_app WITH SET FALSE`);
 
         const other = new pg.Client({
             connectionString: `postgresql://other_app:secret@localhost:${container.port}/default_db?sslmode=disable`
@@ -149,10 +149,10 @@ describe.each([
             await admin.query(instructions.slice(instructions.indexOf("DO $rebase_role$")));
             await ensureAppRole(runSql, []);
             await other.query("BEGIN");
-            await other.query(`SELECT set_config('role', '${REBASE_USER_ROLE}', true)`);
+            await other.query(`SELECT set_config('role', '${CORABASE_USER_ROLE}', true)`);
             const { rows } = await other.query("SELECT current_user AS role");
             await other.query("ROLLBACK");
-            expect(rows).toEqual([{ role: REBASE_USER_ROLE }]);
+            expect(rows).toEqual([{ role: CORABASE_USER_ROLE }]);
         } finally {
             await other.end();
         }

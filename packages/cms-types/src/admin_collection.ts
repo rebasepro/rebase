@@ -3,7 +3,7 @@
  *
  * A collection is one file. Schema, security rules and callbacks sit at the top
  * level, where the backend reads them; everything the admin panel renders sits
- * under `admin`. `@rebasepro/types` does not declare that field at all — naming a
+ * under `admin`. `@corabase/types` does not declare that field at all — naming a
  * kanban column definition would drag `React.ReactNode` back into the BaaS
  * contract, and a server has no use for one. `augment.ts` in this package declares
  * it, by declaration merging, onto core's `CollectionConfig`. So this is the other
@@ -19,7 +19,7 @@ import type {
     FilterValues,
     OrderBySpec,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     CollectionCallbacks
 } from "./types/entity_callbacks";
@@ -76,7 +76,7 @@ export type PropertyPath<M> =
  * against `M`.
  *
  * `EntityDisplay` is generic over the path type so that
- * `@rebasepro/cms-types`' two halves do not import each other in a cycle;
+ * `@corabase/cms-types`' two halves do not import each other in a cycle;
  * this alias is what an authoring site actually names.
  */
 export type CollectionDisplay<
@@ -140,7 +140,7 @@ export type AdminCollectionOptions<
      *
      * Either a Lucide icon name (`"FileText"`, `"ShoppingCart"`) or a rendered
      * element. Prefer the name: it survives serialization, so the collection file
-     * stays loadable by the backend and by `rebase generate-sdk`, and it is what
+     * stays loadable by the backend and by `corabase generate-sdk`, and it is what
      * the schema editor writes back.
      */
     icon?: string | React.ReactNode;
@@ -643,7 +643,7 @@ export type AdminCollectionOptions<
  * A project opts its program in with one line, once:
  *
  * ```ts
- * /// <reference types="@rebasepro/cms-types" />
+ * /// <reference types="@corabase/cms-types" />
  * ```
  *
  * after which `admin` is typed on every collection and every property. Without it,
@@ -764,8 +764,8 @@ export function resolveAdminCollection<
  * {@link ADMIN_COLLECTION_KEYS} found at the top level is moved down, so a
  * round trip through the panel does not leave the file flat.
  *
- * The nesting itself lives in `@rebasepro/types` because the schema editor in
- * `@rebasepro/server` — which cannot import this package — has to do exactly the
+ * The nesting itself lives in `@corabase/types` because the schema editor in
+ * `@corabase/server` — which cannot import this package — has to do exactly the
  * same thing when it writes a collection file back to disk. Two copies of the
  * rule disagreed on which side wins, and the disagreement was invisible.
  */

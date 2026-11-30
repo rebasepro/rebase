@@ -18,7 +18,7 @@ export const canLayOutOffThread = (): boolean =>
  * Lay a graph out in a worker of its own, which ends with the layout.
  *
  * The worker is inlined into the bundle (`?worker&inline`) rather than emitted
- * as a file beside it: `@rebasepro/studio` is a library, and a worker file
+ * as a file beside it: `@corabase/studio` is a library, and a worker file
  * would be found only by an app bundler that rewrites
  * `new URL(…, import.meta.url)` inside dependencies, which Vite's dependency
  * pre-bundling does not. Imported on first use, so a page that never lays a

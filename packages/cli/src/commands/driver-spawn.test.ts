@@ -4,7 +4,7 @@
  * `spawnDriverCli` used to start the driver through the `tsx` binary — pnpm's
  * `.bin/tsx` shell shim, then tsx's CLI in one Node, which spawns a second Node
  * with tsx's loader to run the script. A shell and a Node start (~50–100 ms)
- * on every driver run, and `rebase dev` makes one on every start and every
+ * on every driver run, and `corabase dev` makes one on every start and every
  * collection save. Spawning `node --import <tsx's loader>` runs the same
  * loader in one process.
  */
@@ -24,7 +24,7 @@ vi.mock("../utils/project", async importOriginal => {
         requireBackendDir: () => path.join(scratch, "backend"),
         findEnvFile: () => null,
         resolveTsx: () => tsxBin,
-        getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+        getActiveBackendPlugin: () => "@corabase/server-postgres",
         resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.ts"
     };
 });
@@ -51,7 +51,7 @@ afterEach(() => {
 
 describe("spawnDriverCli", () => {
     it("runs the driver as one Node with tsx's loader, not through the tsx binary", async () => {
-        await runDriverSchemaCommand(["node", "rebase", "schema", "generate"], { quiet: true });
+        await runDriverSchemaCommand(["node", "corabase", "schema", "generate"], { quiet: true });
 
         expect(execaSpy).toHaveBeenCalledTimes(1);
         const { file: command, args } = spawnCall(execaSpy.mock.calls[0]) ?? { file: "", args: [] };

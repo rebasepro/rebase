@@ -1,5 +1,5 @@
 ---
-sourceHash: e99254b334523a38
+sourceHash: deffdce61c695fe0
 title: Indice degli endpoint
 sidebar_label: Indice degli endpoint
 description: Tutte le route HTTP montate da un backend Corabase — data, auth, storage, admin, meta — con il gate di ciascuna e la pagina di spiegazione.
@@ -7,7 +7,7 @@ description: Tutte le route HTTP montate da un backend Corabase — data, auth, 
 
 Tutte le route montate dal server, in un'unica tabella, con i requisiti per raggiungerle.
 
-I percorsi presuppongono il `basePath` predefinito di `/api`; `REBASE_BASE_PATH` li sposta tutti insieme. `/health`, `/livez` e `/metrics` risiedono volutamente al di fuori di esso, poiché un orchestratore esegue probe su `/health` e non dovrebbe dover conoscere il percorso di base. `/health` è *anche* montato al suo interno, in modo che `/api/health` risponda allo stesso modo anziché restituire un errore 404 proprio nel momento in cui qualcuno sta verificando se il server è attivo.
+I percorsi presuppongono il `basePath` predefinito di `/api`; `CORABASE_BASE_PATH` li sposta tutti insieme. `/health`, `/livez` e `/metrics` risiedono volutamente al di fuori di esso, poiché un orchestratore esegue probe su `/health` e non dovrebbe dover conoscere il percorso di base. `/health` è *anche* montato al suo interno, in modo che `/api/health` risponda allo stesso modo anziché restituire un errore 404 proprio nel momento in cui qualcuno sta verificando se il server è attivo.
 
 Un gate — `tooling/scripts/docs-verify/check-endpoint-index.mjs` — confronta questa tabella con le route registrate dal sorgente, impedendo che una nuova superficie venga aggiunta senza comparire qui.
 
@@ -140,8 +140,8 @@ Tutto ciò che si trova sotto `/api/admin` richiede uno scope del piano amminist
 | `DELETE` | `/api/admin/storage/orphans?scan=:id` | `database:write` | Elimina in background gli orfani di una scansione completata, `202`. Ciascun file viene ricontrollato rispetto a ogni riga e voce cronologica, e richiesto nuovamente subito prima di essere eliminato. L'esito corrisponde a `deletion` nel record della scansione. `409` con `STORAGE_SCAN_NOT_COMPLETE`, `STORAGE_SCAN_INCOMPLETE`, `STORAGE_SCAN_EXPIRED` o `STORAGE_SCAN_DELETION_STARTED` |
 | `GET` | `/api/admin/storage/orphans` | `database:read` | Deprecato: la scansione avviene all'interno della richiesta, `?storageId=&olderThanHours=`. Risponde con `Deprecation: true`. Usa `POST /orphans/scans` |
 | `DELETE` | `/api/admin/storage/orphans` | `database:write` | Deprecato, senza `?scan=`: esegue nuovamente la scansione ed elimina all'interno della richiesta. `409 STORAGE_SCAN_INCOMPLETE` quando non è stato possibile leggere una tabella |
-| `POST` | `/api/admin/storage/move` | `database:write` | Copia una cartella in un'altra sorgente con le stesse chiavi, una pagina per chiamata — ciò che invia `rebase storage move`; `400 STORAGE_SAME_LOCATION` per `deleteSource` tra due sorgenti archiviate nella stessa posizione |
-| `POST` | `/api/admin/storage/move/verify` | `database:write` | Elenca nuovamente la sorgente dopo uno spostamento, con lo stesso corpo della richiesta, una pagina per chiamata: `{ checked, notMoved: [{ key, reason }], cursor? }` — ogni file ancora presente nella sorgente con `deleteSource`, ogni file di cui la destinazione non ha una copia senza di esso. `rebase storage move` lo interroga al completamento dello spostamento |
+| `POST` | `/api/admin/storage/move` | `database:write` | Copia una cartella in un'altra sorgente con le stesse chiavi, una pagina per chiamata — ciò che invia `corabase storage move`; `400 STORAGE_SAME_LOCATION` per `deleteSource` tra due sorgenti archiviate nella stessa posizione |
+| `POST` | `/api/admin/storage/move/verify` | `database:write` | Elenca nuovamente la sorgente dopo uno spostamento, con lo stesso corpo della richiesta, una pagina per chiamata: `{ checked, notMoved: [{ key, reason }], cursor? }` — ogni file ancora presente nella sorgente con `deleteSource`, ogni file di cui la destinazione non ha una copia senza di esso. `corabase storage move` lo interroga al completamento dello spostamento |
 | `GET` | `/api/admin/logs` | `logs:read` | Il buffer dei log recenti |
 | `GET` | `/api/admin/logs/latest` | `logs:read` | Le voci di log più recenti |
 | `GET` | `/api/admin/logs/stream` | `logs:read` | Server-sent events |
@@ -157,8 +157,8 @@ Tutto ciò che si trova sotto `/api/admin` richiede uno scope del piano amminist
 | `POST` | `/api/admin/branches/:name/merge` | `database:write` | Scrive le righe del branch nel genitore, `{ expectedFingerprint, onConflict?, skipBlocked? }`; `409` se uno dei due lati è cambiato rispetto al diff o se le righe sono in conflitto |
 | `GET` | `/api/admin/schema/status` | `schema:read` | [Modifica dello schema in tempo reale](/docs/backend/live-schema-editing/) |
 | `POST` | `/api/admin/schema/plan` | `schema:read` | Pianifica una modifica; non ne applica alcuna |
-| `POST` | `/api/admin/schema/apply` | `schema:write` | Solo un utente umano, a meno che non sia abilitato `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` |
-| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Pianifica l'allentamento di `NOT NULL` e l'eliminazione delle colonne non dichiarate indicate in `drop`, per [schema reconcile](/docs/cli/schema/#rebase-schema-reconcile); non ne applica alcuna |
+| `POST` | `/api/admin/schema/apply` | `schema:write` | Solo un utente umano, a meno che non sia abilitato `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` |
+| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Pianifica l'allentamento di `NOT NULL` e l'eliminazione delle colonne non dichiarate indicate in `drop`, per [schema reconcile](/docs/cli/schema/#corabase-schema-reconcile); non ne applica alcuna |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Applica un piano di riconciliazione, solo se il relativo `digest` corrisponde al valore `confirm` inviato |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Esegue nuovamente l'introspezione di PostgreSQL e ricarica REST, Realtime, OpenAPI, policy di storage, webhook, ruoli e job pianificati sul posto, senza riavvio |
 | `GET` | `/api/admin/db/tables` | `database:read` | Elenca le tabelle PostgreSQL dell'utente con colonne, indici, policy RLS e overlay `rebase.table_meta` |
@@ -282,7 +282,7 @@ Un deployment senza archiviazione configurata risponde su questo prefisso con un
 
 ## Push
 
-Montato solo con `push: true` (`REBASE_PUSH=true`). Con il push attivo ma senza chiavi configurate, ogni route risponde con `503 PUSH_NOT_CONFIGURED`. Le chiavi API e la chiave di servizio vengono rifiutate: una sottoscrizione appartiene al browser di una persona.
+Montato solo con `push: true` (`CORABASE_PUSH=true`). Con il push attivo ma senza chiavi configurate, ogni route risponde con `503 PUSH_NOT_CONFIGURED`. Le chiavi API e la chiave di servizio vengono rifiutate: una sottoscrizione appartiene al browser di una persona.
 
 | Metodo | Percorso | Gate | Dettagli |
 |---|---|---|---|
@@ -316,16 +316,16 @@ Una route per ciascun `defineRpc` esportato da `backend/schema/index.ts`, quindi
 | `GET` | `/api/docs` | di default il pubblico dell'endpoint dello schema (401 anonimo a meno che non sia impostato `schemaTables.public`, 403 per una credenziale priva di scope di schema o dati); none quando `enableSwagger` è `true`; il gate admin quando `false` | Il documento OpenAPI 3.0 delle tabelle descritte al chiamante da `GET /api/schema/tables` (tutte con `enableSwagger: true`). `404 DOCS_UNAVAILABLE` quando non è configurata alcuna autenticazione |
 | `GET` | `/api/swagger` | none | Swagger UI. Solo quando `enableSwagger` è `true`, e mai in produzione |
 | `GET` | `/api/meta/schema-version` | none | L'hash dello schema da cui è stato compilato questo backend e la versione del runtime, e nient'altro |
-| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` — ogni tabella così come la vede un amministratore, l'input di `rebase generate-sdk --from`. `404` quando non è configurata alcuna autenticazione |
-| `GET` | `/metrics` | `REBASE_METRICS_TOKEN` se impostato | Metriche Prometheus, quando `REBASE_METRICS=true` |
-| `GET` | `/metrics/history` | `REBASE_METRICS_TOKEN` se impostato | Le serie storiche registrate utilizzate dai grafici di Studio. `501` su un runtime privo di backend |
-| `GET` | `/metrics/history/batch` | `REBASE_METRICS_TOKEN` se impostato | Fino a 16 serie registrate contemporaneamente, `?series=<a>,<b>&minutes=<n>&bucket=<1\|5\|30\|180>`, raggruppate in bucket. Include richieste al minuto ed errori per superficie. `501` su un runtime privo di backend |
+| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` — ogni tabella così come la vede un amministratore, l'input di `corabase generate-sdk --from`. `404` quando non è configurata alcuna autenticazione |
+| `GET` | `/metrics` | `CORABASE_METRICS_TOKEN` se impostato | Metriche Prometheus, quando `CORABASE_METRICS=true` |
+| `GET` | `/metrics/history` | `CORABASE_METRICS_TOKEN` se impostato | Le serie storiche registrate utilizzate dai grafici di Studio. `501` su un runtime privo di backend |
+| `GET` | `/metrics/history/batch` | `CORABASE_METRICS_TOKEN` se impostato | Fino a 16 serie registrate contemporaneamente, `?series=<a>,<b>&minutes=<n>&bucket=<1\|5\|30\|180>`, raggruppate in bucket. Include richieste al minuto ed errori per superficie. `501` su un runtime privo di backend |
 
 Le connessioni WebSocket arrivano come upgrade HTTP sullo stesso server anziché su un percorso dedicato — vedi [Realtime](/docs/backend/realtime/).
 
 ## Superficie MCP
 
-Montata solo quando `REBASE_MCP_ENABLED=true`, che richiede anche `REBASE_PUBLIC_URL` — vedi [Configurazione](/docs/getting-started/configuration/#mcp-surface). Disattivata per impostazione predefinita: nessun `REBASE_ROLE` la abilita automaticamente, poiché concede l'accesso al progetto a software di terze parti e questa è una decisione riservata a un utente.
+Montata solo quando `CORABASE_MCP_ENABLED=true`, che richiede anche `CORABASE_PUBLIC_URL` — vedi [Configurazione](/docs/getting-started/configuration/#mcp-surface). Disattivata per impostazione predefinita: nessun `CORABASE_ROLE` la abilita automaticamente, poiché concede l'accesso al progetto a software di terze parti e questa è una decisione riservata a un utente.
 
 I documenti `.well-known` risiedono nell'**origin**, non sotto `basePath`: RFC 8414 e RFC 9728 definiscono tali percorsi rispetto all'origine, e un client li recupera prima di possedere qualsiasi token.
 
@@ -336,7 +336,7 @@ I documenti `.well-known` risiedono nell'**origin**, non sotto `basePath`: RFC 8
 | `POST` | `/mcp` | OAuth bearer, o una chiave API | L'endpoint del protocollo MCP. Agisce **come l'utente autenticato** (o come l'entità per cui agisce la chiave), quindi ogni lettura e scrittura è soggetta alla stessa RLS. Gli scope `data:*` determinano quali strumenti vengono offerti |
 | `GET` | `/mcp` | OAuth bearer, o una chiave API | Risponde con `405` e `Allow: POST, DELETE`: questo server non apre stream avviati dal server. Il token viene verificato prima, quindi uno mancante o scaduto riceve invece la richiesta `401` |
 | `DELETE` | `/mcp` | none | Risponde con `204`. L'endpoint non mantiene alcuna sessione, quindi non c'è nulla da terminare |
-| `POST` | `/api/oauth/register` | rate-limited | Registrazione dinamica dei client secondo RFC 7591. Rifiutato quando `REBASE_MCP_OPEN_REGISTRATION=false` |
+| `POST` | `/api/oauth/register` | rate-limited | Registrazione dinamica dei client secondo RFC 7591. Rifiutato quando `CORABASE_MCP_OPEN_REGISTRATION=false` |
 | `GET` | `/api/oauth/authorize` | session | La schermata di consenso a cui viene reindirizzato un client |
 | `POST` | `/api/oauth/authorize/decision` | session | La risposta dell'utente — approva o nega |
 | `POST` | `/api/oauth/token` | credenziali client + PKCE | Scambia un codice di autorizzazione o effettua il refresh |
@@ -344,7 +344,7 @@ I documenti `.well-known` risiedono nell'**origin**, non sotto `basePath`: RFC 8
 | `GET` | `/api/oauth/grants` | session | Quali client questo utente ha autorizzato |
 | `DELETE` | `/api/oauth/grants/:clientId` | session | Ne revoca uno, consentendo all'utente di annullare un consenso senza richiedere un amministratore |
 
-L'endpoint MCP del pannello di amministrazione non fa parte di questa superficie: accetta la sessione del pannello di amministrazione, mai un token OAuth, ed è montato insieme alle route di amministrazione indipendentemente dall'impostazione di `REBASE_MCP_ENABLED`, su un driver che applica la RLS a ogni chiamata.
+L'endpoint MCP del pannello di amministrazione non fa parte di questa superficie: accetta la sessione del pannello di amministrazione, mai un token OAuth, ed è montato insieme alle route di amministrazione indipendentemente dall'impostazione di `CORABASE_MCP_ENABLED`, su un driver che applica la RLS a ogni chiamata.
 
 | Metodo | Percorso | Gate | Dettagli |
 |---|---|---|---|

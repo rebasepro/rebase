@@ -1,5 +1,5 @@
 /**
- * `rebase db pull --anonymize`, when the anonymize pass does not succeed.
+ * `corabase db pull --anonymize`, when the anonymize pass does not succeed.
  *
  * The pass threw, so the command skipped its own verdict and the role re-grant
  * and left whatever the pass had not reached — real emails — in the local
@@ -68,8 +68,8 @@ vi.mock("pg", () => {
 });
 
 // The re-grant's driver, which is not what is under test and is slow to load.
-vi.mock("@rebasepro/server-postgres", () => ({
-    REBASE_USER_ROLE: "rebase_user",
+vi.mock("@corabase/server-postgres", () => ({
+    CORABASE_USER_ROLE: "rebase_user",
     cliRlsSettings: () => ({ roles: ["rebase_user"], defaultRole: "rebase_user", provisionRole: "auto", grants: "schema" }),
     readRecordedRequestRoles: async () => undefined,
     detectConnectionPosture: async () => ({ privileged: false }),
@@ -91,7 +91,7 @@ class Exit extends Error {
     }
 }
 
-describe("rebase db pull --anonymize, when the pass does not succeed", () => {
+describe("corabase db pull --anonymize, when the pass does not succeed", () => {
     let printed: string[];
 
     beforeEach(() => {
@@ -114,8 +114,7 @@ describe("rebase db pull --anonymize, when the pass does not succeed", () => {
         fs.rmSync(state.root, { recursive: true, force: true });
     });
 
-    const pull = () => dbCommand("pull", [
-        "node", "rebase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--anonymize", "--yes"
+    const pull = () => dbCommand("pull", ["node", "corabase", "db", "pull", "--from", "postgresql://u:pw@prod.example.com/app", "--anonymize", "--yes"
     ]);
 
     it("says which tables it emptied, and exits 1, when the pass fails and rolls back", async () => {
@@ -158,7 +157,7 @@ describe("rebase db pull --anonymize, when the pass does not succeed", () => {
         const output = printed.join("\n");
         expect(output).toContain("ECONNREFUSED");
         expect(output).toContain("UN-ANONYMIZED");
-        expect(output).toContain("rebase db reset --yes");
+        expect(output).toContain("corabase db reset --yes");
         expect(output).not.toContain("✓ Local database now holds a copy");
     });
 

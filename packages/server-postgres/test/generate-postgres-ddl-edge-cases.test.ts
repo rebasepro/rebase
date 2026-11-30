@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { generatePostgresDdl, generatePostgresPoliciesDdl } from "../src/schema/generate-postgres-ddl-logic";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { compileSet } from "./helpers/plan-tables";

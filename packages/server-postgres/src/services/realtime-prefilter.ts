@@ -1,4 +1,4 @@
-import type { ColumnType, IncludeSpec } from "@rebasepro/types";
+import type { ColumnType, IncludeSpec } from "@corabase/types";
 import type { RuntimeTable } from "../model/runtime-table";
 
 /**

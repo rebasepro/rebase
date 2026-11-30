@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render } from "@testing-library/react";
-import type { AdminCollection, EntityAction, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityAction, Entity } from "@corabase/cms-types";
 
 /**
  * The list view's rows are memoised, and a render of the list that changes no
@@ -22,8 +22,8 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
 const mockCounts = { rowRenders: 0, renderedIds: [] as string[] };
 
-jest.mock("@rebasepro/app", () => {
-    const actual = jest.requireActual("@rebasepro/app") as Record<string, unknown>;
+jest.mock("@corabase/app", () => {
+    const actual = jest.requireActual("@corabase/app") as Record<string, unknown>;
     const auth = { user: null };
     const analytics = {};
     const customization = { plugins: [], propertyConfigs: {}, locale: undefined, entityActions: [], resolvedSlots: [] };

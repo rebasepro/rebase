@@ -8,7 +8,7 @@ import {
 import { ADMIN_COLLECTION_KEYS, ADMIN_PROPERTY_KEYS } from "../src/admin_block";
 // There is no separate admin authoring type: `augment.ts` declares `admin` onto
 // `CollectionConfig` itself, so core's type *is* the nested authoring shape.
-import type { CollectionConfig } from "@rebasepro/cms-types";
+import type { CollectionConfig } from "@corabase/cms-types";
 
 /**
  * `ADMIN_COLLECTION_KEYS` is the same list as `AdminCollectionOptions`, in data
@@ -71,7 +71,7 @@ describe("ADMIN_COLLECTION_KEYS", () => {
  * The property-level twin, for the same reason and with the same hole in the
  * type check: `satisfies` catches a key that is not an option, and nothing
  * catches an option that never made the list. Here the quiet consequence is the
- * boot-time validator in `@rebasepro/server` calling a real presentation key
+ * boot-time validator in `@corabase/server` calling a real presentation key
  * left at the top of a property "unrecognised" — a warning instead of the
  * migration hint it should be printing.
  */
@@ -110,7 +110,7 @@ describe("ADMIN_PROPERTY_KEYS", () => {
         // `sortable` was on this list and has moved: it is drag-to-reorder in
         // the form, read only by `RepeatFieldBinding`, and says nothing about
         // the data. `propertiesOrder` and `keyValue` look like the same case
-        // and are not — `sortProperties` in `@rebasepro/common` reads the
+        // and are not — `sortProperties` in `@corabase/common` reads the
         // first, and the OpenAPI generator reads the second.
         for (const key of contractKeys) {
             expect(ADMIN_PROPERTY_KEYS as readonly string[]).not.toContain(key);
@@ -208,7 +208,7 @@ describe("toAdminCollectionConfig", () => {
         // flat name (`setFieldValue("defaultViewMode", …)`), leave `values.admin`
         // holding the copy the collection was loaded with, then nest on save.
         // Resolving that conflict towards the block reverts every presentation
-        // edit, and the schema editor in `@rebasepro/server` — a second copy of
+        // edit, and the schema editor in `@corabase/server` — a second copy of
         // this same nesting — used to do exactly that.
         const edited: AdminCollection = {
             ...resolveAdminCollection(nested()),

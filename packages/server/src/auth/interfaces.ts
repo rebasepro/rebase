@@ -4,7 +4,7 @@ import { z } from "zod";
  * Authentication Abstraction Interfaces
  *
  * These interfaces define the contracts for authentication-related operations.
- * `@rebasepro/server-postgres` implements them; a custom repository may store
+ * `@corabase/server-postgres` implements them; a custom repository may store
  * user, role, and token data elsewhere.
  */
 

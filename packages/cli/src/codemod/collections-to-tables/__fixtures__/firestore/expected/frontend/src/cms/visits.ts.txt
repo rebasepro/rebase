@@ -1,4 +1,4 @@
-import { defineFirestoreCollection } from "@rebasepro/firebase";
+import { defineFirestoreCollection } from "@corabase/firebase";
 import notesCollection from "./notes";
 
 /** Store visits, with their notes as a subcollection. */

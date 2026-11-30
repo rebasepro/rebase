@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
-import type { UserConfigurationPersistence } from "@rebasepro/cms-types";
-import type { UiTablePreferences } from "@rebasepro/types";
-import { isUiTablePreferences, mergeUiTablePreferences } from "@rebasepro/types";
-import { stripCollectionPath } from "@rebasepro/cms-types";
-import { isArrayValue, readStoredJson, writeStoredJson } from "@rebasepro/utils";
+import type { UserConfigurationPersistence } from "@corabase/cms-types";
+import type { UiTablePreferences } from "@corabase/types";
+import { isUiTablePreferences, mergeUiTablePreferences } from "@corabase/types";
+import { stripCollectionPath } from "@corabase/cms-types";
+import { isArrayValue, readStoredJson, writeStoredJson } from "@corabase/utils";
 
 /** The key a table's preferences are stored under in this browser. */
 const storageKeyOf = (slug: string): string => `table_preferences::${stripCollectionPath(slug)}`;

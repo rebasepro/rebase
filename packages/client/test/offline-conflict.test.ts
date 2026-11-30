@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { fakeTableClient } from "./support/fake-table";
 import { OfflineManager, type ConflictResolution } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";

@@ -1,5 +1,5 @@
 import { Transport } from "./transport";
-import { RebaseApiError, type BackupDownloadLink, type BackupListing } from "@rebasepro/types";
+import { RebaseApiError, type BackupDownloadLink, type BackupListing } from "@corabase/types";
 
 export interface CreateBackupsOptions {
     backupsPath?: string;

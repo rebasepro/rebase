@@ -1,5 +1,5 @@
 ---
-sourceHash: 672544756a4dc974
+sourceHash: 17c570bd03cfcf85
 title: Agregaciones y búsqueda
 sidebar_label: Agregaciones y búsqueda
 description: "Cuenta, suma y agrupa con el SDK, filtra dentro de columnas JSON y ejecuta búsquedas vectoriales y de texto completo desde el cliente."
@@ -349,13 +349,13 @@ que sigue siendo exacto.
   con ninguna de las opciones, sugiriendo ambas vías de solución.
 
 La columna, su índice ANN y ese `CREATE EXTENSION` se generan en
-`.rebase/sql/vector.sql`, junto a `schema.sql` y `policies.sql`, y `rebase db push`
+`.rebase/sql/vector.sql`, junto a `schema.sql` y `policies.sql`, y `corabase db push`
 los aplica por ti. Disponen de un archivo propio porque Atlas —el motor detrás
 de `db push`— calcula sus diferencias materializando `schema.sql` en una base de
 datos temporal que borra al inicio de cada ejecución, por lo que un `VECTOR(n)`
 allí se resolvería frente a una base de datos que nunca podría tener pgvector.
 
-`rebase db generate` añade ese archivo a la migración que genera, de modo que una
+`corabase db generate` añade ese archivo a la migración que genera, de modo que una
 migración reproducida en una base de datos limpia también construya la columna.
 Un cambio únicamente en la propiedad vectorial no produce ninguna migración,
 porque el esquema sobre el que Atlas calcula diferencias no ha cambiado; `db generate`

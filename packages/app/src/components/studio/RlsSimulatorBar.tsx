@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { hasAdminRole } from "@rebasepro/types";
+import { hasAdminRole } from "@corabase/types";
 import { useRlsSimulation } from "../../contexts/RlsSimulationContext";
 import { useAuthController } from "../../hooks/useAuthController";
 

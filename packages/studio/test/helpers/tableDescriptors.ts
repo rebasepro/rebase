@@ -1,5 +1,5 @@
-import type { TableDescriptorsState, TableDescriptorsUnavailableReason } from "@rebasepro/app";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptorsState, TableDescriptorsUnavailableReason } from "@corabase/app";
+import type { TableDescriptor } from "@corabase/types";
 
 const reload = () => undefined;
 

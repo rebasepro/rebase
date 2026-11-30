@@ -1,4 +1,4 @@
-// Mock for @rebasepro/editor to avoid ESM issues in Jest tests
+// Mock for @corabase/editor to avoid ESM issues in Jest tests
 module.exports = {
     Editor: () => null,
     EditorContent: () => null,

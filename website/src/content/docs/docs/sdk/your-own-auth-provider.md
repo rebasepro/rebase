@@ -11,7 +11,7 @@ needed: for every HTTP request, and every time the realtime socket
 authenticates.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 

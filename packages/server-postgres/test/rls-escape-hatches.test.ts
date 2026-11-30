@@ -5,11 +5,11 @@
  * Postgres (PGlite).
  */
 import { PGlite } from "@electric-sql/pglite";
-import { logger } from "@rebasepro/server";
-import { revokeInternalTableSql, tableEffectiveRules } from "@rebasepro/common";
+import { logger } from "@corabase/server";
+import { revokeInternalTableSql, tableEffectiveRules } from "@corabase/common";
 import { compileRulePolicies, getEffectiveSecurityRules, liftedPolicyTable } from "./helpers/legacy-policies";
-import { resetDeclaredResources, database } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { resetDeclaredResources, database } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     assertRecordedRequestRoles,
     authContextStatement,
@@ -136,7 +136,7 @@ describe("the admin-request companions (rebase_admin_request)", () => {
 
     it("drop the companion of every policy that no longer earns one, wherever policies are written", async () => {
         const { generatePostgresPoliciesDdl } = await import("../src/schema/generate-postgres-ddl-logic");
-        const { adminRequestPolicyName } = await import("@rebasepro/utils");
+        const { adminRequestPolicyName } = await import("@corabase/utils");
         const narrowed: LegacyCollectionConfig = {
             ...tasks,
             securityRules: [
@@ -202,12 +202,12 @@ describe("resolveRlsSettings", () => {
     });
 
     it("takes the environment over the code, and refuses a mistyped value at boot", () => {
-        const env: Record<string, string> = { REBASE_RLS_REQUEST_ROLE: "acme_user", REBASE_RLS_GRANTS: "managed" };
+        const env: Record<string, string> = { CORABASE_RLS_REQUEST_ROLE: "acme_user", CORABASE_RLS_GRANTS: "managed" };
         const merged = rlsConfigFromEnv({ requestRole: "other_user", sharedRole: "refuse" }, (name) => env[name]);
         expect(merged).toEqual({ requestRole: "acme_user", grants: "managed", sharedRole: "refuse" });
         expect(resolveRlsSettings(merged).nonDefaults).toEqual(["requestRole=acme_user", "grants=managed", "sharedRole=refuse"]);
-        expect(() => rlsConfigFromEnv(undefined, (name) => name === "REBASE_RLS_GRANTS" ? "everything" : undefined))
-            .toThrow(/REBASE_RLS_GRANTS: "everything" is not one of/);
+        expect(() => rlsConfigFromEnv(undefined, (name) => name === "CORABASE_RLS_GRANTS" ? "everything" : undefined))
+            .toThrow(/CORABASE_RLS_GRANTS: "everything" is not one of/);
     });
 });
 
@@ -289,7 +289,7 @@ describe("the recorded request roles", () => {
             const holds = await roleHoldsTableGrants(run(pg), ["public"]);
             expect(holds).toBe(true);
             expect(() => assertRecordedRequestRoles(["acme_user"], undefined, holds))
-                .toThrow(/rebase db request-role migrate --to acme_user/);
+                .toThrow(/corabase db request-role migrate --to acme_user/);
             expect(() => assertRecordedRequestRoles(["b", "a"], ["a", "b"], true)).not.toThrow();
         } finally {
             await pg.close();
@@ -310,7 +310,7 @@ describe("another login on the role", () => {
     });
 });
 
-describe("rebase db request-role migrate", () => {
+describe("corabase db request-role migrate", () => {
     it("gives the new role every grant and policy the old one held here, records it, and leaves the old one", async () => {
         const pg = await appDatabase();
         try {
@@ -467,7 +467,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
     });
 
     it("stay TO public for a caller that does not switch admins — an older driver under a newer runtime", () => {
-        // The managed runtime supplies @rebasepro/common to bundles that vendor
+        // The managed runtime supplies @corabase/common to bundles that vendor
         // an older driver; that driver never runs admins as `<role>_admin`.
         expect(compileRulePolicies(tasks, { operation: "select", roles: ["admin"] })[0].roles).toEqual(["public"]);
     });
@@ -487,7 +487,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
             .toEqual([["authenticated", "authenticated_admin"]]);
         expect(resolveRlsSettings({ adminPolicies: "public" }).adminRoles.size).toBe(0);
         expect(resolveRlsSettings({ adminPolicies: "public" }).nonDefaults).toEqual(["adminPolicies=public"]);
-        expect(rlsConfigFromEnv(undefined, (name) => name === "REBASE_RLS_ADMIN_POLICIES" ? "public" : undefined))
+        expect(rlsConfigFromEnv(undefined, (name) => name === "CORABASE_RLS_ADMIN_POLICIES" ? "public" : undefined))
             .toEqual({ adminPolicies: "public" });
         expect(() => resolveRlsSettings({ requestRole: "r".repeat(60) })).toThrow(/at most 57 bytes/);
     });
@@ -796,7 +796,7 @@ describe("the server-or-admin policies (rls.adminPolicies)", () => {
     });
 });
 
-describe("rebase doctor --database", () => {
+describe("corabase doctor --database", () => {
     it("names what a shared database needs, with the setting that fits Corabase to it", async () => {
         const pg = await appDatabase();
         try {

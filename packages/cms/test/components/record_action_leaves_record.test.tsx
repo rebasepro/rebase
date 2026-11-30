@@ -5,7 +5,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { AdminCollection, EntityAction } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityAction } from "@corabase/cms-types";
 
 /**
  * A record's own actions leave the record when they ask to.
@@ -21,7 +21,7 @@ import type { AdminCollection, EntityAction } from "@rebasepro/cms-types";
 
 const entity = { id: "7", path: "posts", values: { title: "Hello" } };
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const context = {};
     const data = { table: () => ({}) };
     const overrides: Record<string, unknown> = {
@@ -35,7 +35,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
@@ -74,7 +74,7 @@ jest.mock("../../src/components/SideDialogs", () => {
     return { useSideDialogContext: () => context };
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@rebasepro/app";
+import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { DetailViewBinding } from "../../src/components/DetailViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";

@@ -40,7 +40,7 @@ class Analytics {
                 });
             }
 
-            // Copy command tracking (e.g. "pnpm dlx @rebasepro/cli init")
+            // Copy command tracking (e.g. "pnpm dlx @corabase/cli init")
             const copyBtn = target.closest("[data-track-copy]") as HTMLElement | null;
             if (copyBtn) {
                 const section = copyBtn.getAttribute("data-track-copy");

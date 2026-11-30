@@ -5,7 +5,7 @@ import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { PostgresProperties, Entity } from "@rebasepro/cms-types";
+import type { PostgresProperties, Entity } from "@corabase/cms-types";
 
 /**
  * The collection view shows what it is given now, not what it was given first.
@@ -65,7 +65,7 @@ jest.mock("react-use-measure", () => {
     };
 });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const ReactActual = jest.requireActual("react") as typeof React;
     const translation = { t: (key: string) => key };
     const data = { table: () => ({ count: async () => 1, find: async () => ({ data: [] }) }) };
@@ -126,7 +126,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

@@ -12,16 +12,16 @@ differently.
 
 The architecture enforces this at two levels. **No server package imports a UI
 package** at runtime, and — since the 0.11 split — **no core package names React even
-in a type position**. `@rebasepro/types` is the BaaS contract;
-`@rebasepro/cms-types` holds the React layer and depends on it, never the reverse.
-`@rebasepro/client` is isomorphic with zero UI dependencies, and every backend
+in a type position**. `@corabase/types` is the BaaS contract;
+`@corabase/cms-types` holds the React layer and depends on it, never the reverse.
+`@corabase/client` is isomorphic with zero UI dependencies, and every backend
 subsystem is independently gated by config.
 
 That second level was missing for a long time and the gap was invisible: every React
-import in `@rebasepro/types` is erased at build, so the runtime guard passed while 13
+import in `@corabase/types` is erased at build, so the runtime guard passed while 13
 shipped `.d.ts` files began with `import React from "react"` and `@types/react` was a
 devDependency only. A BaaS install had nothing to resolve them against. The split
-moved the React half into `@rebasepro/cms-types`, and `check:types-headless` (under
+moved the React half into `@corabase/cms-types`, and `check:types-headless` (under
 *What enforces this*) is the guard that now catches a React mention in a core
 package.
 
@@ -36,7 +36,7 @@ project makes, and neither choice involves the admin panel.
 `defineAuthTable` and `defineView` results, and optionally `defaultRls`. Every
 table states a row-level security posture — a list of rules, `"admin-only"`, or
 `"inherit"` — and a table without one is a type error and a boot error. The
-builders come from `@rebasepro/server/schema`, an entry that loads nothing of the
+builders come from `@corabase/server/schema`, an entry that loads nothing of the
 server.
 
 ```ts
@@ -51,7 +51,7 @@ initializeRebaseBackend({
 At boot the definitions are compiled into `TableDescriptor`s — fail closed: one
 `SchemaDefinitionError` names every problem. The descriptors are what REST,
 realtime, MCP, OpenAPI and `GET /api/schema/tables` serve, what the schema version
-hashes, and what `rebase generate-sdk` reads.
+hashes, and what `corabase generate-sdk` reads.
 
 **Introspected**: no `backend/schema/index.ts`, and no `tables`. The adapter is
 asked to describe the database (`introspectTables`), and every table it may serve
@@ -117,8 +117,8 @@ What it never loads: the admin SPA (`serveSPA` is never called) and every React
 package. The schema-editor routes exist only where there is a `backend/schema` to
 write to.
 
-Install: `@rebasepro/server` + a driver (`@rebasepro/server-postgres`) +
-`@rebasepro/client` for the SDK. No `react` in the dependency tree.
+Install: `@corabase/server` + a driver (`@corabase/server-postgres`) +
+`@corabase/client` for the SDK. No `react` in the dependency tree.
 
 The SDK needs nothing generated or declared:
 
@@ -129,7 +129,7 @@ await rebase.data.table("authors").create({ name: "Ada" });
 ```
 
 Typed accessors (`rebase.data.posts`) work the same way; the optional `tables`
-map only exists to pin non-obvious slugs. `rebase generate-sdk` adds types if you
+map only exists to pin non-obvious slugs. `corabase generate-sdk` adds types if you
 want them, and a project that declares its tables can type data with no codegen at
 all by registering `Register.tables`.
 
@@ -146,7 +146,7 @@ backend/schema (rls) → compiled policies → policies.sql → db push / boot �
 
 `rls` is a **source for policy generation**, not a runtime check. That is why
 fixing a definition cannot fix a database that already has the old policy until
-boot or `db push` re-applies it, and why `rebase doctor --policies` exists.
+boot or `db push` re-applies it, and why `corabase doctor --policies` exists.
 
 The project default lives with the tables, in `backend/schema/index.ts`:
 
@@ -166,7 +166,7 @@ running server.
 
 `backend/schema` is loaded by Node — boot, `db push`, `generate-sdk`, the doctor —
 so **a table file never imports a UI package.** It imports
-`@rebasepro/server/schema` (or `@rebasepro/types`), other table files and local
+`@corabase/server/schema` (or `@corabase/types`), other table files and local
 non-UI helpers. Hooks are server code and stay there; their code never reaches the
 wire, where a descriptor only says which hooks exist.
 
@@ -185,7 +185,7 @@ own files say how a table differs from that default:
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { MarkdownField } from "../fields/MarkdownField";
 
@@ -200,27 +200,27 @@ export const postsCms = customizeTable<typeof posts>("posts", {
 
 Components are imported by value: these files run only in Vite/React.
 Firestore collections, which the browser reads directly, are declared here too
-(`defineFirestoreCollection` from `@rebasepro/firebase`). What the panel calls a
+(`defineFirestoreCollection` from `@corabase/firebase`). What the panel calls a
 **collection** is a table as it shows it, or one of these.
 
 How a person resized or reordered a table is a UI preference, never a schema edit:
 saved per user and per workspace, through `/api/admin/ui-config`, over the code's
 customizations.
 
-Install: the BaaS set plus `@rebasepro/app`, `@rebasepro/cms`, `@rebasepro/ui`,
-`@rebasepro/forms`.
+Install: the BaaS set plus `@corabase/app`, `@corabase/cms`, `@corabase/ui`,
+`@corabase/forms`.
 
 ## 3. Full mode — Studio
 
 Studio is the **BaaS console**: SQL editor, schema visualizer, RLS editor, storage
 browser, logs, API explorer, API keys, backups, cron. Its views target the BaaS
 control plane, not the CMS — it talks to the backend over HTTP through
-`@rebasepro/client`, reads the schema from `GET /api/schema/tables`
-(`useTableDescriptors`), and `@rebasepro/cms` is an *optional* peer dependency it
+`@corabase/client`, reads the schema from `GET /api/schema/tables`
+(`useTableDescriptors`), and `@corabase/cms` is an *optional* peer dependency it
 never imports.
 
 Where Studio wants CMS capabilities (jumping from a SQL result to an entity, say) it
-asks for them through the **Studio bridge** (`useStudioBridge` in `@rebasepro/app`),
+asks for them through the **Studio bridge** (`useStudioBridge` in `@corabase/app`),
 whose context defaults to `NOOP_BRIDGE`. With a CMS present the app provides the real
 controllers and the views light up; without one they no-op and Studio stays a pure
 database console.
@@ -256,7 +256,7 @@ Full            studio → app, client, cms-types, common, types, ui, utils
 ```
 
 `agent-skills` is the one published package outside `packages/`: it lives in
-`tooling/rebase-agent-skills/` and holds the skills `rebase skills install` copies.
+`tooling/rebase-agent-skills/` and holds the skills `corabase skills install` copies.
 
 Names describe **role**, not position or framework. `server` pairs with `client`;
 `app` is the runtime that `cms`, `studio` and the plugins register into. React is a
@@ -281,11 +281,11 @@ from the framework. BaaS deployments simply never call it.
 ## Scaffolding
 
 ```bash
-rebase init my-app --headless      # backend alone, no backend/schema: tables introspected
-rebase init my-app                 # backend/ (tables in backend/schema) + frontend/ (default)
+corabase init my-app --headless      # backend alone, no backend/schema: tables introspected
+corabase init my-app                 # backend/ (tables in backend/schema) + frontend/ (default)
 ```
 
-Without `--headless`, `rebase init` asks. `dev`, `build`, and `start` detect a missing
+Without `--headless`, `corabase init` asks. `dev`, `build`, and `start` detect a missing
 `frontend/` and run backend-only.
 
 ---
@@ -302,8 +302,8 @@ Without `--headless`, `rebase init` asks. `dev`, `build`, and `start` detect a m
   React type reached through an alias, which a text scan cannot see. The two are
   complementary: the scan cannot see through an alias, the fixture cannot see an unused
   import.
-- `pnpm run check:templates` — compiles every scaffold `rebase init` writes, once per
-  preset (`blog`, `ecommerce`, `blank`) and for `--headless`, laid out as `rebase init`
+- `pnpm run check:templates` — compiles every scaffold `corabase init` writes, once per
+  preset (`blog`, `ecommerce`, `blank`) and for `--headless`, laid out as `corabase init`
   lays it out — tables, resources, storage, functions and every `customizeTable`
   against its table — and checks every table states its `rls` and the frontend imports
   the backend as types only. Nothing else checked them fast: the only thing that compiled a template was the CMS
@@ -312,7 +312,7 @@ Without `--headless`, `rebase init` asks. `dev`, `build`, and `start` detect a m
 - `pnpm run check:headless` — imports every `backend/schema` module (the demo's, the
   template's and each preset's), the `resources` / `storage` / `hooks` modules beside
   them, and every server package under a Node loader hook that throws on `react`, `react-dom`, `react-router` (or
-  `react-router-dom`), or any `@rebasepro/{cms,cms-common,ui,app,studio,forms}`
+  `react-router-dom`), or any `@corabase/{cms,cms-common,ui,app,studio,forms}`
   (the list is `FORBIDDEN_PACKAGES` in `tooling/scripts/headless-guard/forbid-ui-hook.mjs`).
   Runs in CI before the build, reads
   source directly, needs no build step. Add new server packages to
@@ -334,7 +334,7 @@ Without `--headless`, `rebase init` asks. `dev`, `build`, and `start` detect a m
 - A driver that cannot introspect fails at boot rather than serving
   nothing: reporting no tables means it never looked, so `init` throws and names
   it. An empty database is different — that warns and boots.
-- `rebase doctor --policies` diffs `pg_policies` against the policies your tables' `rls` generates,
+- `corabase doctor --policies` diffs `pg_policies` against the policies your tables' `rls` generates,
   and exits non-zero on drift. **RLS fails silently by design**: a policy that never
   matches filters every row, and an empty table is indistinguishable from a table with
   no data. Policies live in Postgres and the definition is only their source, so a stale

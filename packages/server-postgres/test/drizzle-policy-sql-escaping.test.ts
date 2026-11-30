@@ -12,7 +12,7 @@
  * The equivalence asserted here is the point — not the escaping mechanics but
  * the invariant that both generators carry the same SQL, whatever is in it.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { generatePolicyStatements } from "../src/schema/generate-postgres-ddl-logic";
 import { compileSet } from "./helpers/plan-tables";

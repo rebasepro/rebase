@@ -1,5 +1,5 @@
-import type { CollectionConfig, Properties, Property, ResolvedRelation } from "@rebasepro/cms-types";
-import { rowToViewModel, fieldKeyForColumn, resolveCollectionRelations, EntityRelation } from "@rebasepro/cms-types";
+import type { CollectionConfig, Properties, Property, ResolvedRelation } from "@corabase/cms-types";
+import { rowToViewModel, fieldKeyForColumn, resolveCollectionRelations, EntityRelation } from "@corabase/cms-types";
 
 /**
  * A record's values from the admin's view model (`entity.values`), as the

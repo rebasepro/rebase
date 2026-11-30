@@ -1,4 +1,4 @@
-import { col, defineAuthTable, json, sql } from "@rebasepro/types";
+import { col, defineAuthTable, json, sql } from "@corabase/types";
 
 /**
  * `rebase.users` as auth creates it, as a `defineAuthTable`.

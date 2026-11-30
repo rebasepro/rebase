@@ -1,5 +1,5 @@
 ---
-sourceHash: 82a980153b52c78c
+sourceHash: b654a43e57373140
 title: Interroger les données
 sidebar_label: Interroger les données
 description: Opérations CRUD, query builder fluide, opérateurs de filtrage, tri, sélection de colonnes et agrégats avec le SDK typé Corabase.
@@ -52,7 +52,7 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
@@ -204,7 +204,7 @@ await client.data.products.find({
 Chaque champ dans `where` est combiné avec un AND. Pour relier des conditions par un OR, ou pour inverser un groupe, construisez une **condition logique** à l'aide des helpers `or`, `and`, `not` et `cond` exportés par le SDK :
 
 ```typescript
-import { or, and, not, cond } from "@rebasepro/client";
+import { or, and, not, cond } from "@corabase/client";
 
 const { data } = await client.data.products.find({
     logical: or(

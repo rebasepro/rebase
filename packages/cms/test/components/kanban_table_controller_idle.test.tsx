@@ -46,7 +46,7 @@ const tableController = {
 };
 const useDataTableController = jest.fn((_props: { enabled?: boolean }) => tableController);
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key }),
         useData: () => ({ table: () => ({ count: async () => 0, find: async () => ({ data: [] }) }) }),
@@ -63,7 +63,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useAdminContext", () => ({ useAdminContext: () => ({}) }));

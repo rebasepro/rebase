@@ -1,17 +1,17 @@
 import type { FieldProps } from "../../types/fields";
-import type { ArrayProperty, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, StringProperty } from "@corabase/cms-types";
 import React, { useCallback, useState } from "react";
 
-import { StorageConfig } from "@rebasepro/cms-types";
+import { StorageConfig } from "@corabase/cms-types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { useDropzone } from "react-dropzone";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 
-import { isDisabled, isReadOnly } from "@rebasepro/app";
+import { isDisabled, isReadOnly } from "@corabase/app";
 import { getIconForProperty } from "../../util/property_utils";
-import { useAuthController, useSnackbarController, useStorageSource, useTranslation } from "@rebasepro/app";
-import { StorageSourceContext } from "@rebasepro/app";
+import { useAuthController, useSnackbarController, useStorageSource, useTranslation } from "@corabase/app";
+import { StorageSourceContext } from "@corabase/app";
 import {
     closestCenter,
     DndContext,
@@ -29,7 +29,7 @@ import {
     useSortable
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { StorageFieldItem, useStorageUploadController } from "@rebasepro/app";
+import { StorageFieldItem, useStorageUploadController } from "@corabase/app";
 import { StorageUploadProgress } from "../components/StorageUploadProgress";
 import { StorageItemPreview } from "../components/StorageItemPreview";
 import {
@@ -38,7 +38,7 @@ import {
     fieldBackgroundHoverMixin,
     fieldBackgroundMixin,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // Height comes from the thumbnails now. It used to be a flat `min-h-[254px]`
 // on top of another 250px inside, so a field holding one small image

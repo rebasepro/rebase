@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import type { DatabaseHealthSample, SQLAdmin } from "@rebasepro/types";
+import type { DatabaseHealthSample, SQLAdmin } from "@corabase/types";
 import { MetricsRegistry } from "./index";
 import {
     applyHealthSample,

@@ -1,5 +1,5 @@
 ---
-sourceHash: c26e358d70b93640
+sourceHash: 4c723af5203de1ed
 title: Relaciones en el panel de administración
 sidebar_label: Relaciones en el panel de administración
 description: "Cómo representa el CMS las relaciones de una tabla: un selector para belongsTo, una pestaña bajo el registro para cada relación to-many, filas propias frente a compartidas, las mismas reglas a través de REST y las opciones de customizeTable para campos de relación."
@@ -17,7 +17,7 @@ descriptor y representa cada una según lo que es:
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -108,7 +108,7 @@ que ya existe.
 
 ```tsx
 // frontend/src/cms/articles.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { articles } from "../../../backend/schema/articles";
 
 export const articlesCms = customizeTable<typeof articles>("articles", {

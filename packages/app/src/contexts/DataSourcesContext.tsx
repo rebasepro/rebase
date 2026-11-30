@@ -1,6 +1,6 @@
 import React from "react";
-import { DataSourceDefinition } from "@rebasepro/types";
-import { RebaseData } from "@rebasepro/cms-types";
+import { DataSourceDefinition } from "@corabase/types";
+import { RebaseData } from "@corabase/cms-types";
 
 /**
  * The data-source configuration provided to `<Rebase>`: the declared

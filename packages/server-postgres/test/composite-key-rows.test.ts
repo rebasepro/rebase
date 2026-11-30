@@ -17,9 +17,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import type { OrderByTuple } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { cursorToStartAfter, decodeCursor } from "@rebasepro/common";
+import type { OrderByTuple } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { cursorToStartAfter, decodeCursor } from "@corabase/common";
 
 import { readCatalogueSchema } from "../src/schema/catalogue-schema";
 import type { Queryable } from "../src/schema/introspect-runtime";

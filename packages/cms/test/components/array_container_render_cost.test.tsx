@@ -15,8 +15,8 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { act, render } from "@testing-library/react";
 
 const mockHashCalls = { count: 0 };
-jest.mock("@rebasepro/utils", () => {
-    const actual = jest.requireActual("@rebasepro/utils") as Record<string, unknown> & {
+jest.mock("@corabase/utils", () => {
+    const actual = jest.requireActual("@corabase/utils") as Record<string, unknown> & {
         getHashValue: (v: unknown) => string | null
     };
     return {
@@ -28,16 +28,16 @@ jest.mock("@rebasepro/utils", () => {
     };
 });
 
-jest.mock("@rebasepro/app", () => {
-    const actual = jest.requireActual("@rebasepro/app") as Record<string, unknown>;
+jest.mock("@corabase/app", () => {
+    const actual = jest.requireActual("@corabase/app") as Record<string, unknown>;
     return { ...actual, useTranslation: () => ({ t: (key: string) => key }) };
 });
 
 // Each item's options button is drawn inside one Tooltip: counting Tooltip
 // renders counts item-chrome renders.
 const mockTooltipRenders = { count: 0 };
-jest.mock("@rebasepro/ui", () => {
-    const actual = jest.requireActual("@rebasepro/ui") as Record<string, unknown> & {
+jest.mock("@corabase/ui", () => {
+    const actual = jest.requireActual("@corabase/ui") as Record<string, unknown> & {
         Tooltip: React.ComponentType<Record<string, unknown>>
     };
     const mockReact = jest.requireActual("react") as typeof React;
@@ -92,7 +92,7 @@ describe("ArrayContainer", () => {
 
         mockHashCalls.count = 0;
         const { rerender, container } = render(<Harness value={value} tick={0}/>);
-        // If this is 0 the module no longer hashes through `@rebasepro/utils`
+        // If this is 0 the module no longer hashes through `@corabase/utils`
         // and the assertion below proves nothing: point the mock at it.
         expect(mockHashCalls.count).toBeGreaterThanOrEqual(2000);
         expect(container.querySelectorAll("span[data-tick]").length).toBe(2000);

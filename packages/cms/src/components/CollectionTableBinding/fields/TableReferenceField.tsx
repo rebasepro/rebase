@@ -4,11 +4,11 @@ import React, { useCallback, useEffect } from "react";
 import { deepEqual as equal } from "fast-equals"
 
 import { ReferencePreview } from "../../../preview";
-import { FilterValues } from "@rebasepro/types";
-import { CollectionSize, AdminCollection, EntityReference, Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { CollectionSize, AdminCollection, EntityReference, Entity } from "@corabase/cms-types";
 
 import { getPreviewSizeFrom } from "../../../preview/util";
-import { useComponentOverride, ErrorView, CollectionScopeProvider } from "@rebasepro/app";
+import { useComponentOverride, ErrorView, CollectionScopeProvider } from "@corabase/app";
 import { useCollectionRegistryController } from "../../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../../../hooks/useReferencePaths";
 import { CompactEntityCellField } from "./CompactEntityCellField";

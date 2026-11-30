@@ -7,7 +7,7 @@
  *
  * @example
  * ```ts
- * import { createCustomAuthAdapter } from "@rebasepro/server";
+ * import { createCustomAuthAdapter } from "@corabase/server";
  *
  * const auth = createCustomAuthAdapter({
  *   verifyRequest: async (request) => {
@@ -30,7 +30,7 @@ import type {
     AuthAdapter,
     AuthAdapterCapabilities,
     CustomAuthAdapterOptions
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * Create a custom auth adapter from minimal options.

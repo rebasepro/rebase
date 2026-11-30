@@ -16,7 +16,7 @@
  * on `NEW`, `TG_ARGV`, and the `BEFORE UPDATE` timing are all server behaviour.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     generatePostgresDdl,
     generatePostgresTriggersDdl

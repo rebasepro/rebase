@@ -14,8 +14,8 @@
  */
 import { describe, it, expect, beforeAll, afterAll, jest } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { col, defineTable, rel, type IncludeSpec } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel, type IncludeSpec } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";

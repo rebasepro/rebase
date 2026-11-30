@@ -7,7 +7,7 @@ import {
 } from "./scale-to-zero";
 import { CronScheduler } from "./cron-scheduler";
 import { logger } from "../utils/logger";
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 import type { LoadedCronJob } from "./cron-loader";
 
 // ─── Helpers ────────────────────────────────────────────────────────

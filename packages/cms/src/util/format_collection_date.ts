@@ -1,5 +1,5 @@
-import type { Property } from "@rebasepro/cms-types";
-import { formatRelativeTime, type RelativeTimeLabels } from "@rebasepro/utils";
+import type { Property } from "@corabase/cms-types";
+import { formatRelativeTime, type RelativeTimeLabels } from "@corabase/utils";
 import { getDatePropertyMode, getDatePropertyTimezone } from "../preview/util";
 
 export type FormatCollectionDateOptions = {

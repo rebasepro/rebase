@@ -1,5 +1,5 @@
 /**
- * `@rebasepro/cms/mcp-view`: a project's admin app, inside an MCP App view.
+ * `@corabase/cms/mcp-view`: a project's admin app, inside an MCP App view.
  *
  * A client like Claude shows what the show_* tools open (a table's rows, a
  * record, an app the model wrote) in a sandboxed frame next to the
@@ -19,13 +19,13 @@
  *
  * ```ts
  * // the project's view entry (the Vite plugin generates it)
- * import { startMcpView } from "@rebasepro/cms/mcp-view";
+ * import { startMcpView } from "@corabase/cms/mcp-view";
  * startMcpView({ mountApp: () => import("./main") });
  * ```
  *
  * The app mounts as it does on its own page; `<Rebase>`, `<RebaseCMS>`,
  * `<RebaseStudio>` and `<RebaseShell>` find the embed host this sets
- * (`setRebaseEmbedHost` in `@rebasepro/app`) and stand in what the frame
+ * (`setRebaseEmbedHost` in `@corabase/app`) and stand in what the frame
  * cannot give them: data through the tools, the tables from the result, the
  * person already signed in, no routes, no network.
  *
@@ -33,10 +33,10 @@
  */
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { getTitlePropertyKeyForValues, looksLikeIdentifierValue, setRebaseEmbedHost, type RebaseEmbedHost } from "@rebasepro/app";
-import type { AdminCollection, AuthController } from "@rebasepro/cms-types";
-import type { SecurityOperation, SecurityRule, User } from "@rebasepro/types";
-import { Alert } from "@rebasepro/ui";
+import { getTitlePropertyKeyForValues, looksLikeIdentifierValue, setRebaseEmbedHost, type RebaseEmbedHost } from "@corabase/app";
+import type { AdminCollection, AuthController } from "@corabase/cms-types";
+import type { SecurityOperation, SecurityRule, User } from "@corabase/types";
+import { Alert } from "@corabase/ui";
 import { McpAppBridge, type HostContext, type ToolResult, type ViewBridge } from "./bridge";
 import { createToolDriver, describeChanges, describeRefusal, needsConfirmation, type ToolDriver, type ViewChange, type WriteFailure, type WriteIntent } from "./tool_driver";
 import { findCollection, parseResult, type Screen, type TableGrant } from "./payload";

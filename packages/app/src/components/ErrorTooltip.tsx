@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, TooltipProps } from "@rebasepro/ui";
+import { Tooltip, TooltipProps } from "@corabase/ui";
 
 export function ErrorTooltip(props: TooltipProps) {
     return (

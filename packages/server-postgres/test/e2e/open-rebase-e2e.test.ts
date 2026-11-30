@@ -24,10 +24,10 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { printIndexModule, printTableModule, printTableSource } from "@rebasepro/common";
-import { collectionsToTableDefs } from "@rebasepro/common/migrate";
-import { logger } from "@rebasepro/server";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { printIndexModule, printTableModule, printTableSource } from "@corabase/common";
+import { collectionsToTableDefs } from "@corabase/common/migrate";
+import { logger } from "@corabase/server";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
@@ -208,7 +208,7 @@ describe("openRebase (E2E)", () => {
             vi.stubEnv("REALTIME_CHANNEL_BUS", "postgres");
             vi.stubEnv("DATABASE_READ_URL", "postgresql://nobody@127.0.0.1:1/nowhere");
             vi.stubEnv("REALTIME_MAX_SUBSCRIPTIONS_PER_SOCKET", "not-a-number");
-            vi.stubEnv("REBASE_DB_POOL_MAX", "1");
+            vi.stubEnv("CORABASE_DB_POOL_MAX", "1");
             try {
                 const before = await catalogue(client);
                 const rebase = await openRebase({ databaseUrl: urlFor(container, "untouched"), tables: tablesFromCollections([notesCollection]).tables });
@@ -447,7 +447,7 @@ describe("openRebase (E2E)", () => {
             expect(await catalogue(observer)).toEqual(before);
         });
 
-        describe("rebase console --eval (the driver's half)", () => {
+        describe("corabase console --eval (the driver's half)", () => {
             let schemaDir: string;
             /** A project whose one table keeps history. */
             let auditedDir: string;
@@ -463,7 +463,7 @@ describe("openRebase (E2E)", () => {
                 fs.rmSync(path.dirname(path.dirname(auditedDir)), { recursive: true, force: true });
             });
 
-            /** One `rebase console --eval`, as the driver runs it: exit code and both streams. */
+            /** One `corabase console --eval`, as the driver runs it: exit code and both streams. */
             async function evalInConsole(code: string, dir = schemaDir): Promise<{ code: number; stdout: string; stderr: string }> {
                 const stdout: string[] = [];
                 const stderr: string[] = [];
@@ -604,7 +604,7 @@ describe("openRebase (E2E)", () => {
             });
 
             it("with piped input, runs each line after the one before has settled, without colours", async () => {
-                // Every line in one write, as `printf '…' | rebase console`
+                // Every line in one write, as `printf '…' | corabase console`
                 // delivers them: the second reads what the first awaited.
                 const input = new PassThrough();
                 const output = new PassThrough();
@@ -653,7 +653,7 @@ describe("openRebase (E2E)", () => {
                     fs.rmSync(projectDir, { recursive: true, force: true });
                 });
 
-                /** `rebase console …` through the driver's entry point, from source, in the project directory. */
+                /** `corabase console …` through the driver's entry point, from source, in the project directory. */
                 function runConsole(args: string[], options: { env?: Record<string, string>; stdin?: string } = {}): Promise<{ code: number | null; stdout: string; stderr: string }> {
                     const env: Record<string, string> = {};
                     for (const [key, value] of Object.entries(process.env)) {
@@ -661,7 +661,7 @@ describe("openRebase (E2E)", () => {
                     }
                     Object.assign(env, {
                         DATABASE_URL: urlFor(container, "app"),
-                        // `@rebasepro/*` from this checkout's source, as the vitest aliases do.
+                        // `@corabase/*` from this checkout's source, as the vitest aliases do.
                         TSX_TSCONFIG_PATH: path.resolve(packageRoot, "../../tsconfig.typecheck.json")
                     }, options.env);
                     return new Promise((resolve, reject) => {
@@ -762,10 +762,10 @@ describe("openRebase (E2E)", () => {
                     expect(result.stdout).not.toContain("\u001b[");
                     expect(result.stdout).not.toMatch(/\[INFO\]/);
                     // The banner is the console talking about itself: stderr,
-                    // so `printf '…' | rebase console > out` holds only answers.
-                    expect(result.stdout).not.toContain("rebase console —");
+                    // so `printf '…' | corabase console > out` holds only answers.
+                    expect(result.stdout).not.toContain("corabase console —");
                     expect(result.stdout).not.toContain("Try:");
-                    expect(result.stderr).toContain("rebase console —");
+                    expect(result.stderr).toContain("corabase console —");
                 }, 60_000);
             });
 

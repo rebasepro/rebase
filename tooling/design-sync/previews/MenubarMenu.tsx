@@ -8,7 +8,7 @@ import {
     MenubarItem,
     MenubarSeparator,
     MenubarShortcut
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // MenubarMenu groups one trigger with its content — it never renders
 // visibly different itself, so the two useful states are "menu closed"

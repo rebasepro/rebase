@@ -1,16 +1,16 @@
 ---
-sourceHash: f3538d71b8d21ca0
+sourceHash: 5cbeeb3598857423
 title: Intégrer le pilote Postgres
 sidebar_label: Intégrer le pilote Postgres
-description: Ouvrez le pilote de données et le socket temps réel de @rebasepro/server-postgres dans Express, Fastify ou Node standard, sans le serveur Corabase — réplicas de lecture, Drizzle et vidage de connexions inclus.
+description: Ouvrez le pilote de données et le socket temps réel de @corabase/server-postgres dans Express, Fastify ou Node standard, sans le serveur Corabase — réplicas de lecture, Drizzle et vidage de connexions inclus.
 ---
 
-Un cran en dessous d'un [serveur personnalisé](/docs/backend/custom-server/), `@rebasepro/server-postgres` fonctionne entièrement sans le serveur Corabase. Il dépend de Drizzle et du `http.Server` de Node, ce qui vous permet d'ouvrir le pilote de données et le socket temps réel dans Express, Fastify ou Node standard. À ce niveau, vous assemblez le backend vous-même : il n'y a pas de routes d'authentification, pas de stockage et pas d'API d'administration, à moins que vous ne les construisiez.
+Un cran en dessous d'un [serveur personnalisé](/docs/backend/custom-server/), `@corabase/server-postgres` fonctionne entièrement sans le serveur Corabase. Il dépend de Drizzle et du `http.Server` de Node, ce qui vous permet d'ouvrir le pilote de données et le socket temps réel dans Express, Fastify ou Node standard. À ce niveau, vous assemblez le backend vous-même : il n'y a pas de routes d'authentification, pas de stockage et pas d'API d'administration, à moins que vous ne les construisiez.
 
 ## Installation
 
 ```bash
-npm install @rebasepro/server-postgres @rebasepro/types express pg drizzle-orm
+npm install @corabase/server-postgres @corabase/types express pg drizzle-orm
 ```
 
 ## Ouverture du pilote et du socket
@@ -27,7 +27,7 @@ import {
     createPostgresWebSocket,
     openPostgresDriver,
     postgresDriverConfigFromEnv
-} from "@rebasepro/server-postgres";
+} from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 async function startServer() {
@@ -115,10 +115,10 @@ async function startServer() {
 startServer();
 ```
 
-`./tables` est un de vos modules qui compile vos `defineTable` avec `compileSchema` de `@rebasepro/common` : le descripteur de chaque table avec ses hooks, à partir duquel le pilote construit son modèle d'exécution ([Scripts](/docs/backend/scripts/#openrebase) prend la même liste) :
+`./tables` est un de vos modules qui compile vos `defineTable` avec `compileSchema` de `@corabase/common` : le descripteur de chaque table avec ses hooks, à partir duquel le pilote construit son modèle d'exécution ([Scripts](/docs/backend/scripts/#openrebase) prend la même liste) :
 
 ```typescript
-import { compileSchema } from "@rebasepro/common";
+import { compileSchema } from "@corabase/common";
 import { products, orders } from "./schema";
 
 export const tables = compileSchema([products, orders]);
@@ -126,7 +126,7 @@ export const tables = compileSchema([products, orders]);
 
 `openPostgresDriver` est ce que `createPostgresAdapter` exécute au démarrage du serveur Corabase, après que `postgresDriverConfigFromEnv` a chargé l'environnement dans la configuration. Son second argument indique ce qu'il faut ouvrir : les `tables`, si l'ouverture peut exécuter son propre DDL (`provision`, par défaut `true`), et le rôle que ce processus joue dans le temps réel (`realtime: false` pour aucun).
 
-Il ne crée aucune table applicative, donc sur une base de données qui n'en possède pas, `POST /api/products` répondra `500` « Table not found for 'products' (table: products) ». Créez d'abord les tables. `rebase db push` s'en charge depuis un projet Corabase dont le `backend/schema` les déclare. Dans ce serveur, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` avant `openPostgresDriver` ajoute les tables et les colonnes manquantes dans la base de données, tout comme le fait le démarrage du serveur Corabase, sans modifier ce qui existe déjà.
+Il ne crée aucune table applicative, donc sur une base de données qui n'en possède pas, `POST /api/products` répondra `500` « Table not found for 'products' (table: products) ». Créez d'abord les tables. `corabase db push` s'en charge depuis un projet Corabase dont le `backend/schema` les déclare. Dans ce serveur, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` avant `openPostgresDriver` ajoute les tables et les colonnes manquantes dans la base de données, tout comme le fait le démarrage du serveur Corabase, sans modifier ce qui existe déjà.
 
 ## Connexions aux réplicas de lecture
 Définissez `readConnectionString` dans la configuration du pilote, ou la variable d'environnement `DATABASE_READ_URL`, que le démarrage du serveur et `postgresDriverConfigFromEnv` y lisent, et le pilote ouvrira un second pool de connexions vers votre réplica de lecture, accessible sous `internals.readDb`. Les lectures vont vers le réplica ; les écritures restent sur le primaire.

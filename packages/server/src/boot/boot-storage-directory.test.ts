@@ -7,7 +7,7 @@ import {
     BUNDLE_FORMAT_VERSION,
     RUNTIME_CONTRACT_VERSION,
     type StorageSourceDefinition
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import type { HonoEnv } from "../api/types";
 import { errorHandler } from "../api/errors";
@@ -22,17 +22,17 @@ import type { EnvBag } from "./sources";
 /**
  * Where local uploads land when `STORAGE_PATH` names no directory.
  *
- * `rebase dev` boots a view over the project's source, so its uploads were in
- * `<project>/uploads`. `rebase start` boots `<project>/dist-bundle`, and its
+ * `corabase dev` boots a view over the project's source, so its uploads were in
+ * `<project>/uploads`. `corabase start` boots `<project>/dist-bundle`, and its
  * uploads were in `dist-bundle/uploads`: a file uploaded under dev answered 404
  * under start, on the same database, and a file uploaded under start was
- * deleted by the next `rebase build`, which writes `dist-bundle/` afresh, while
+ * deleted by the next `corabase build`, which writes `dist-bundle/` afresh, while
  * the row naming it stayed.
  *
  * Each test drives the storage step `bootFromBundle` runs and serves the result
  * through the real storage routes.
  */
-describe("local uploads, under rebase dev and rebase start", () => {
+describe("local uploads, under corabase dev and corabase start", () => {
     let scratch: string;
     let project: string;
 
@@ -40,16 +40,16 @@ describe("local uploads, under rebase dev and rebase start", () => {
         scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-boot-uploads-"));
         project = path.join(scratch, "my-app");
         fs.mkdirSync(project);
-        fs.writeFileSync(path.join(project, "rebase.json"), "{}\n");
+        fs.writeFileSync(path.join(project, "corabase.json"), "{}\n");
     });
 
     afterEach(async () => {
-        const { resetDeclaredResources } = await import("@rebasepro/types");
+        const { resetDeclaredResources } = await import("@corabase/types");
         resetDeclaredResources();
         fs.rmSync(scratch, { recursive: true, force: true });
     });
 
-    /** A backend bundle's directory, written the way `rebase build` writes it: removed first. */
+    /** A backend bundle's directory, written the way `corabase build` writes it: removed first. */
     const writeBundle = (dir: string): LoadedBundle => {
         fs.rmSync(dir, { recursive: true, force: true });
         fs.mkdirSync(dir, { recursive: true });
@@ -67,15 +67,15 @@ describe("local uploads, under rebase dev and rebase start", () => {
         return loadBundle(dir);
     };
 
-    /** `rebase build`, then the bundle `rebase start` boots. */
+    /** `corabase build`, then the bundle `corabase start` boots. */
     const build = (): LoadedBundle => writeBundle(path.join(project, "dist-bundle"));
 
-    /** The bundle `rebase dev` boots. */
+    /** The bundle `corabase dev` boots. */
     const dev = (): LoadedBundle => createSourceBundle({ projectRoot: project });
 
     /** What `config/resources.ts` declares, evaluated the way boot evaluates it. */
-    const declare = async (body: (types: typeof import("@rebasepro/types")) => void): Promise<StorageSourceDefinition[]> => {
-        const types = await import("@rebasepro/types");
+    const declare = async (body: (types: typeof import("@corabase/types")) => void): Promise<StorageSourceDefinition[]> => {
+        const types = await import("@corabase/types");
         types.resetDeclaredResources();
         body(types);
         return graphToStorageSources(types.buildResourceGraph());
@@ -112,7 +112,7 @@ describe("local uploads, under rebase dev and rebase start", () => {
         return body.data.items.map(item => item.fullPath);
     };
 
-    it("serves under rebase start what rebase dev stored, and both survive the next build", async () => {
+    it("serves under corabase start what corabase dev stored, and both survive the next build", async () => {
         const underDev = await serve(dev());
         expect(await upload(underDev.app, "author_pictures/ada.txt")).toBe(201);
 
@@ -127,7 +127,7 @@ describe("local uploads, under rebase dev and rebase start", () => {
         expect(fs.readdirSync(path.join(project, "dist-bundle"))).toEqual(["manifest.json"]);
     });
 
-    it("keeps a named local bucket beside the project's uploads/ too, as rebase dev does", async () => {
+    it("keeps a named local bucket beside the project's uploads/ too, as corabase dev does", async () => {
         const definitions = await declare(({ bucket }) => { bucket("media", { engine: "local" }); });
 
         const underDev = await serve(dev(), {}, definitions);
@@ -150,7 +150,7 @@ describe("local uploads, under rebase dev and rebase start", () => {
             .toMatchObject({ type: "local", basePath: volume });
     });
 
-    it("names the files an earlier rebase start left inside the bundle, which the next build deletes", async () => {
+    it("names the files an earlier corabase start left inside the bundle, which the next build deletes", async () => {
         const bundle = build();
         const left = path.join(bundle.dir, "uploads", "default", "docs");
         fs.mkdirSync(left, { recursive: true });

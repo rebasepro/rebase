@@ -13,8 +13,8 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { integer, pgTable, serial, timestamp, varchar } from "drizzle-orm/pg-core";
-import type { User } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyCollectionCallbacks } from "@rebasepro/common/migrate";
+import type { User } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyCollectionCallbacks } from "@corabase/common/migrate";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

@@ -11,13 +11,13 @@
  */
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
-import type { AdminCollection, AnalyticsController, RebaseContext, Entity } from "@rebasepro/cms-types";
-import type { BoardItem } from "@rebasepro/ui";
+import type { AdminCollection, AnalyticsController, RebaseContext, Entity } from "@corabase/cms-types";
+import type { BoardItem } from "@corabase/ui";
 import type { BoardDataController } from "../../src/components/CollectionViewBinding/useBoardDataController";
 
 const snackbarOpen = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     saveEntityWithCallbacks: async ({ afterSaveError }: { afterSaveError?: (e: Error) => void }) => {
         const error = new Error("permission denied for table tasks");
         afterSaveError?.(error);

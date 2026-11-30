@@ -1,11 +1,11 @@
 import type { FieldProps } from "../../types/fields";
-import type { Property } from "@rebasepro/cms-types";
+import type { Property } from "@corabase/cms-types";
 import React from "react";
 
 import { PropertyPreview } from "../../preview";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
-import { cls, ErrorBoundary, InputLabel } from "@rebasepro/ui";
+import { cls, ErrorBoundary, InputLabel } from "@corabase/ui";
 import { getIconForProperty } from "../../util/property_utils";
 import { readOnlyLabelsInside } from "../label_placement";
 

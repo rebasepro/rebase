@@ -1,7 +1,7 @@
 
 import React, { createContext } from "react";
-import { CollectionRegistryController } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { CollectionRegistryController } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export const CollectionRegistryContext = createContext<CollectionRegistryController>({
     getCollection: () => undefined,

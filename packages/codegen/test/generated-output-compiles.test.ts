@@ -3,8 +3,8 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import * as ts from "typescript";
-import { compileTables } from "@rebasepro/common";
-import { col, defineTable, json, rel, type TableDescriptor } from "@rebasepro/types";
+import { compileTables } from "@corabase/common";
+import { col, defineTable, json, rel, type TableDescriptor } from "@corabase/types";
 import { generateTypedefs, CodegenError } from "../src/generate-types";
 import { rawTable } from "./helpers/tables";
 
@@ -288,7 +288,7 @@ function compileWithConsumer(source: string, consumer: string): string[] {
 /**
  * `include`, typed against the relations a project actually declares.
  *
- * `IncludeSpec` in `@rebasepro/types` is deliberately unconstrained — a
+ * `IncludeSpec` in `@corabase/types` is deliberately unconstrained — a
  * hand-written row type has no relations in it to check against — so a typo in
  * an `include` was a runtime 400 (and, before that, a silently missing field).
  * The generated file is the one place the *graph* is known, so the narrowing

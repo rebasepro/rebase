@@ -1,12 +1,12 @@
 import { renderHook } from "@testing-library/react";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
-import type { EntityTableController, Properties, StringProperty } from "@rebasepro/cms-types";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
+import type { EntityTableController, Properties, StringProperty } from "@corabase/cms-types";
 import { mapPropertiesToConfigs, mapPropertyToConfig } from "../../src/util/propertyConfigMapper";
 import { createStaticDataController, useCollectionDataController } from "../../src/util/dataControllerAdapter";
 import { fakeTableController } from "../helpers/fakes";
 
 /**
- * The four adapters that feed `CollectionView` from `@rebasepro/ui` are
+ * The four adapters that feed `CollectionView` from `@corabase/ui` are
  * deprecated with it: `CollectionPanel` renders a collection without them.
  * Each still returns what it did, and warns exactly once, naming the
  * replacement.

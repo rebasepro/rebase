@@ -4,7 +4,7 @@ sidebar_label: MCP tool reference
 description: Every tool the Corabase MCP server registers, by group — what each one needs and does, and which ones the loopback gate refuses against a non-local project.
 ---
 
-The tools [`@rebasepro/mcp`](/docs/ai/mcp) offers an assistant. How it connects,
+The tools [`@corabase/mcp`](/docs/ai/mcp) offers an assistant. How it connects,
 which credential it holds and how the [loopback gate](/docs/ai/mcp#the-loopback-gate)
 decides what ⚠ means are on the [MCP server](/docs/ai/mcp) page.
 
@@ -136,14 +136,14 @@ refuses writes.
 
 ## Corabase Cloud (9)
 
-Spawn `rebase cloud … --json` in the active project directory, against the
+Spawn `corabase cloud … --json` in the active project directory, against the
 project it is linked to, with the CLI's own credential. See
 [Corabase Cloud](/docs/ai/mcp#corabase-cloud) for what they act on and why none of
 them is gated.
 
 | Tool | Required | Description |
 |---|---|---|
-| `rebase_cloud_provision` | — | A live backend with no account (`rebase cloud init --claim`): the live URL, the admin URL and a claim URL (`name`, `deploy`, `confirm`). Without `confirm: true` it only says what it would do |
+| `rebase_cloud_provision` | — | A live backend with no account (`corabase cloud init --claim`): the live URL, the admin URL and a claim URL (`name`, `deploy`, `confirm`). Without `confirm: true` it only says what it would do |
 | `rebase_cloud_status` | — | The linked project's URL, status, last deploy, runtime, database, storage, and its claim URL while unclaimed |
 | `rebase_cloud_deploy` | — | Deploy and follow it to the end (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). A production deploy without `confirm: true` only says what it would do |
 | `rebase_cloud_logs` | — | One snapshot of the runtime log, or the latest build log (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Never follows |

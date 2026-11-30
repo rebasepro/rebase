@@ -149,7 +149,7 @@ describe("who sees Connect AI", () => {
 describe("what it hands each client", () => {
     it("gives Claude Code the published URL, under the project's name", async () => {
         const api = nextApi();
-        // Published under another address than the API's: a proxy, or REBASE_PUBLIC_URL.
+        // Published under another address than the API's: a proxy, or CORABASE_PUBLIC_URL.
         backend({ metadata: { status: 200, body: { resource: "https://shop.rebase.website/mcp" } } });
         renderButton(api);
         fireEvent.click(await screen.findByRole("button", { name: "mcp_connect" }));
@@ -174,7 +174,7 @@ describe("what it hands each client", () => {
         expect(screen.queryByRole("tab", { name: "Claude" })).toBeNull();
         expect(screen.queryByRole("tab", { name: "ChatGPT" })).toBeNull();
         expect(screen.getByText("mcp_connect_remote_only_local")).toBeTruthy();
-        // Local: the name says so, as `rebase mcp connect` names it.
+        // Local: the name says so, as `corabase mcp connect` names it.
         expect(screen.getByText("claude mcp add --transport http shop-local http://localhost:3609/mcp")).toBeTruthy();
     });
 });

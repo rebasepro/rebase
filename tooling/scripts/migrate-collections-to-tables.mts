@@ -1,10 +1,10 @@
 /**
  * The collections-to-tables codemod, run from this repository.
  *
- * The same library as `rebase migrate collections-to-tables`
+ * The same library as `corabase migrate collections-to-tables`
  * (packages/cli/src/codemod/collections-to-tables) — this entry exists so a
  * project inside the monorepo (`app/`, `saas/`, a template, an example) can be
- * migrated against the workspace's SOURCE: every `@rebasepro/*` import the
+ * migrated against the workspace's SOURCE: every `@corabase/*` import the
  * project's modules make is pointed at `packages/<name>/src`, so the run never
  * reads a stale `dist`. A user's project runs the CLI command instead.
  *
@@ -19,15 +19,15 @@ import { printCollectionsToTablesHelp, runCollectionsToTables } from "../../pack
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** `@rebasepro/<name>` → `packages/<name>/src/index.ts`, and the `@rebasepro/server/schema` entry. */
+/** `@corabase/<name>` → `packages/<name>/src/index.ts`, and the `@corabase/server/schema` entry. */
 function workspaceAliases(): Record<string, string> {
     const aliases: Record<string, string> = {};
     for (const name of fs.readdirSync(path.join(ROOT, "packages"))) {
         const source = path.join(ROOT, "packages", name, "src", "index.ts");
-        if (fs.existsSync(source)) aliases[`@rebasepro/${name}`] = source;
+        if (fs.existsSync(source)) aliases[`@corabase/${name}`] = source;
     }
     const schemaEntry = path.join(ROOT, "packages", "server", "src", "schema", "index.ts");
-    if (fs.existsSync(schemaEntry)) aliases["@rebasepro/server/schema"] = schemaEntry;
+    if (fs.existsSync(schemaEntry)) aliases["@corabase/server/schema"] = schemaEntry;
     return aliases;
 }
 

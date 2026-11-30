@@ -1,9 +1,9 @@
 /**
- * `rebase cloud access …` and `rebase cloud access invites …`.
+ * `corabase cloud access …` and `corabase cloud access invites …`.
  *
  * Pinned: the exact request each action sends to the control plane
  * (`project-access` and `invites`, project-scoped); every change takes a login
- * session, never REBASE_TOKEN; a bad role or action is refused before any
+ * session, never CORABASE_TOKEN; a bad role or action is refused before any
  * call; removing someone whose access comes from the organization is refused
  * with the command that does it; changes ask first; an older control plane is
  * `not_served`; `--json` is one JSON value.
@@ -98,7 +98,7 @@ async function run(...words: string[]): Promise<{ out: string; exited: boolean }
     return { out: chunks.join(""), exited };
 }
 
-describe("rebase cloud access", () => {
+describe("corabase cloud access", () => {
     it("lists who can reach the project with GET project-access/<project>", async () => {
         const { out, exited } = await run("--json");
         expect(exited).toBe(false);
@@ -183,7 +183,7 @@ describe("rebase cloud access", () => {
     });
 });
 
-describe("rebase cloud access invites", () => {
+describe("corabase cloud access invites", () => {
     it("lists the project's pending invitations with GET invites/project/<project>", async () => {
         const { out } = await run("invites", "--json");
         expect(invoke).toHaveBeenCalledWith("invites", undefined, { method: "GET", path: "project/proj-1" });

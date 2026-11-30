@@ -1,4 +1,4 @@
-import type { FirebaseCollectionConfig } from "@rebasepro/types";
+import type { FirebaseCollectionConfig } from "@corabase/types";
 import visitsCollection from "./visits";
 import { getPagesCollection } from "./pages";
 

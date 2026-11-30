@@ -1,4 +1,4 @@
-import type { NavigationStateController } from "@rebasepro/cms-types";
+import type { NavigationStateController } from "@corabase/cms-types";
 import React, { createContext } from "react";
 
 

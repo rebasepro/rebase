@@ -12,7 +12,7 @@
  * The guard is over every relation kind at once: each is declared on the same
  * collection, the original is read back the way the admin reads it, the copy is
  * built by the rule the admin's form applies (`getCopyValues` in
- * `@rebasepro/cms-types`, unit-tested there over the same five kinds: the key
+ * `@corabase/cms-types`, unit-tested there over the same five kinds: the key
  * and every link whose key is on the other row are dropped), and afterwards every row
  * that existed before must be exactly as it was. What the copy may carry — its
  * own `belongsTo` key and new `manyToMany` links — is asserted too, so the fix
@@ -25,8 +25,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { RelationKind } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { RelationKind } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";

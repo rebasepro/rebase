@@ -18,8 +18,8 @@ import {
     type TableDescriptor,
     type UiPreferences,
     type WhereFilterOp
-} from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+} from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { isRecord, type ToolResult } from "./bridge";
 import { DEFAULT_ACTIONS, textOf, type SeedPage, type ToolAction, type ViewActions } from "./tool_driver";
 

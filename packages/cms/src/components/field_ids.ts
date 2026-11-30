@@ -1,5 +1,5 @@
-import type { ArrayProperty, NumberProperty, Property, StringProperty } from "@rebasepro/cms-types";
-import { isPropertyBuilder } from "@rebasepro/cms-types";
+import type { ArrayProperty, NumberProperty, Property, StringProperty } from "@corabase/cms-types";
+import { isPropertyBuilder } from "@corabase/cms-types";
 
 /**
  * The id of the widget a property is edited with, decided from the property

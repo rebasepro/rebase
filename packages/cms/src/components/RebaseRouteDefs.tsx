@@ -6,8 +6,8 @@ import {
     UserSettingsView,
     NotFoundPage,
     useComponentOverride
-} from "@rebasepro/app";
-import { CircularProgressCenter } from "@rebasepro/ui";
+} from "@corabase/app";
+import { CircularProgressCenter } from "@corabase/ui";
 
 import { ContentHomePage as DefaultHomePage } from "./HomePage/ContentHomePage";
 
@@ -15,7 +15,7 @@ import { RebaseRoute } from "../routes/RebaseRoute";
 import { CustomViewRoute } from "../routes/CustomViewRoute";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 import { useEffect } from "react";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import { useBreadcrumbsController } from "../hooks/useBreadcrumbsController";
 
 function SettingsView() {

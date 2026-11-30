@@ -8,7 +8,7 @@
  *
  * The guard that shipped was `args.includes("apply") || args.includes("diff")`,
  * which cannot tell `schema apply` from `migrate apply` — so both
- * `rebase db generate` and `rebase db migrate` exited 1 for every project
+ * `corabase db generate` and `corabase db migrate` exited 1 for every project
  * declaring a `search` block, from the day search shipped until it was
  * measured three weeks later. Nothing covered the argv, so nothing said so.
  *
@@ -41,7 +41,7 @@ describe("--exclude goes only where Atlas accepts it", () => {
 
     it("`migrate apply` never does either — it is not `schema apply`", () => {
         // The subcommand word is the same; the domain is what distinguishes
-        // them, and a guard that reads only `args` took `rebase db migrate`
+        // them, and a guard that reads only `args` took `corabase db migrate`
         // down alongside `db generate`.
         const argv = build("migrate", ["apply", "--dir", "file://drizzle/migrations"]);
         expect(argv).not.toContain("--exclude");
@@ -148,7 +148,7 @@ describe("the connection flags each subcommand needs", () => {
  * On the managed development database every connection is the same session.
  *
  * PGlite is one session behind a socket server that takes four connections,
- * and a running `rebase dev` holds two. `migrate apply` opened three — its
+ * and a running `corabase dev` holds two. `migrate apply` opened three — its
  * own, one for the advisory lock, and one for the revisions table — so the
  * third was closed unanswered: `Error: postgres: querying system variables:
  * EOF`, six times out of six. A session-level advisory lock taken on a session

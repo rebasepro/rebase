@@ -15,12 +15,24 @@ import { detectPackageManager, getPMCommands } from "./package-manager";
 import { switchOn } from "./args";
 
 /** The authored project manifest. Its presence alone marks a project root. */
-export const MANIFEST_FILENAME = "rebase.json";
+export const MANIFEST_FILENAME = "corabase.json";
+
+/** The manifest's name before the rename to Corabase (2026-11-30): still read. */
+export const LEGACY_MANIFEST_FILENAME = "rebase.json";
+
+/** The manifest in `dir`: `corabase.json`, else a `rebase.json` from before the rename, else null. */
+export function manifestFileIn(dir: string): string | null {
+    for (const name of [MANIFEST_FILENAME, LEGACY_MANIFEST_FILENAME]) {
+        const file = path.join(dir, name);
+        if (fs.existsSync(file)) return file;
+    }
+    return null;
+}
 
 /**
  * Walk up from `startDir` to find the Corabase project root.
  *
- * A directory is the root when it holds a `rebase.json`, or when it holds a
+ * A directory is the root when it holds a `corabase.json`, or when it holds a
  * `package.json` that either lists `backend` as a workspace or sits beside a
  * `backend/` directory.
  *
@@ -30,7 +42,7 @@ export const MANIFEST_FILENAME = "rebase.json";
  * required beside it, so a stray `backend/` folder deep inside some unrelated
  * tree does not make its parent a project.
  *
- * `rebase.json` is checked first and needs no `package.json` beside it, because
+ * `corabase.json` is checked first and needs no `package.json` beside it, because
  * the conventions below all describe a repository that *contains the backend*.
  * A repository holding only a frontend — the normal shape once a project's apps
  * live in separate repositories — matches none of them, so without this the
@@ -41,7 +53,7 @@ export function findProjectRoot(startDir: string = process.cwd()): string | null
     const root = path.parse(dir).root;
 
     while (dir !== root) {
-        if (fs.existsSync(path.join(dir, MANIFEST_FILENAME))) {
+        if (manifestFileIn(dir)) {
             return dir;
         }
 
@@ -82,7 +94,7 @@ export function findBackendDir(projectRoot: string): string | null {
 }
 
 /**
- * Detect the active backend plugin (e.g. @rebasepro/server-postgres) from the backend's package.json.
+ * Detect the active backend plugin (e.g. @corabase/server-postgres) from the backend's package.json.
  */
 export function getActiveBackendPlugin(backendDir: string): string | null {
     const pkgPath = path.join(backendDir, "package.json");
@@ -93,16 +105,16 @@ export function getActiveBackendPlugin(backendDir: string): string | null {
         const deps = { ...pkg.dependencies,
 ...pkg.devDependencies };
 
-        // Collect all @rebasepro/server-* driver plugins (exclude server itself)
+        // Collect all @corabase/server-* driver plugins (exclude server itself)
         const candidates = Object.keys(deps).filter(
-            dep => dep.startsWith("@rebasepro/server-") && dep !== "@rebasepro/server"
+            dep => dep.startsWith("@corabase/server-") && dep !== "@corabase/server"
         );
 
         if (candidates.length === 0) return null;
 
         // Prefer server-postgres — it's the primary supported driver
-        if (candidates.includes("@rebasepro/server-postgres")) {
-            return "@rebasepro/server-postgres";
+        if (candidates.includes("@corabase/server-postgres")) {
+            return "@corabase/server-postgres";
         }
 
         // Fallback: return the first candidate that actually has a CLI entry point
@@ -141,9 +153,9 @@ export function resolvePluginCliScript(backendDir: string, pluginName: string): 
 
     candidates.push(
         // For monorepo dev mode:
-        path.resolve(backendDir, "..", "..", "..", "packages", pluginName.replace("@rebasepro/", ""), "src", "cli.ts"),
-        path.resolve(backendDir, "..", "..", "packages", pluginName.replace("@rebasepro/", ""), "src", "cli.ts"),
-        path.resolve(backendDir, "..", "packages", pluginName.replace("@rebasepro/", ""), "src", "cli.ts")
+        path.resolve(backendDir, "..", "..", "..", "packages", pluginName.replace("@corabase/", ""), "src", "cli.ts"),
+        path.resolve(backendDir, "..", "..", "packages", pluginName.replace("@corabase/", ""), "src", "cli.ts"),
+        path.resolve(backendDir, "..", "packages", pluginName.replace("@corabase/", ""), "src", "cli.ts")
     );
 
     for (const candidate of candidates) {
@@ -254,7 +266,7 @@ export function resolveTsx(projectRoot: string): string | null {
  * relay — pnpm's `.bin/tsx` shell shim, then tsx's CLI in one Node, which
  * spawns a second Node with this same loader to run the script — so spawning
  * through it costs a shell and a Node start (~50–100 ms) on every hop, and
- * `rebase dev` pays a hop on every start and every collection save.
+ * `corabase dev` pays a hop on every start and every collection save.
  *
  * Resolved the way Node resolves the package, from the project first — the
  * backend, where a scaffold declares tsx, then the root and everything above it
@@ -334,7 +346,7 @@ export function validateTsxInstallation(tsxBinPath: string): string | null {
  * Six commands each had their own wording for the same state, and none of them
  * named the remedy:
  *
- *   ✗ Could not find CLI entry point for @rebasepro/server-postgres.
+ *   ✗ Could not find CLI entry point for @corabase/server-postgres.
  *   ✗ Could not find tsx binary.
  *   ✗ Could not find tsx binary for backend.
  *
@@ -390,7 +402,7 @@ export interface JsonFailureIssue {
  * human sentence it never sees. That contract used to hold for exactly one
  * failure of each command — the one that goes through `requireProjectRoot` —
  * while every other exit of the *same* command wrote human text to stderr and
- * left stdout empty. So `rebase status --json` was parseable outside a project
+ * left stdout empty. So `corabase status --json` was parseable outside a project
  * and unparseable inside a broken one, which is the case a caller actually has
  * to handle.
  *
@@ -429,7 +441,7 @@ export function requireProjectRoot(): string {
     const root = findProjectRoot();
     if (!root) {
         if (wantsJsonOutput()) {
-            // `rebase status --json` outside a project wrote four grey lines to
+            // `corabase status --json` outside a project wrote four grey lines to
             // stderr and nothing at all to stdout, so the agent or CI step that
             // asked for JSON got an empty parse and no reason.
             failAsJson(
@@ -442,13 +454,13 @@ export function requireProjectRoot(): string {
         // Name what is actually looked for, in the order `findProjectRoot`
         // looks for it. The old wording ("backend/, frontend/, and config/")
         // described neither the manifest — which is the primary marker and the
-        // only one `rebase init` writes — nor a `--headless` project, which has
+        // only one `corabase init` writes — nor a `--headless` project, which has
         // no frontend at all and would read this as "you are in the wrong
         // place" while standing in the right one.
         console.error(chalk.red("✗ Could not find a Corabase project root."));
         console.error(chalk.gray(`  Looked in this directory and every parent for a ${MANIFEST_FILENAME},`));
         console.error(chalk.gray("  a package.json with a \"backend\" workspace, or a package.json next to a backend/."));
-        console.error(chalk.gray("  Run this from inside a project, or create one with `rebase init`."));
+        console.error(chalk.gray("  Run this from inside a project, or create one with `corabase init`."));
         process.exit(1);
     }
     return root;

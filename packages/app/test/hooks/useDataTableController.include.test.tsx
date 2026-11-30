@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { resolveCollectionRelations } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { resolveCollectionRelations } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * What a collection view's reads ask the server to embed.

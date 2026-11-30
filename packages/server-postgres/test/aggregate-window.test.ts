@@ -11,8 +11,8 @@
  * well-formed query that answers the wrong question.
  */
 import { describe, expect, it, jest } from "@jest/globals";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { ApiError } from "@rebasepro/server";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { ApiError } from "@corabase/server";
 import { numeric, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { FetchService } from "../src/services/FetchService";

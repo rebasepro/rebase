@@ -7,13 +7,13 @@
  * shape the code receives.
  */
 import { jest } from "@jest/globals";
-import { createCallContext } from "@rebasepro/common";
-import { wrapAsEntityData } from "@rebasepro/cms-types";
+import { createCallContext } from "@corabase/common";
+import { wrapAsEntityData } from "@corabase/cms-types";
 import type {
     RebaseSdkData,
     StorageSource,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     AdminCollection,
     AdminPostgresCollection,
@@ -39,9 +39,9 @@ import type {
     ResolvedManyToMany,
     Entity,
     RebaseData
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 // The field bindings' own props (with `hideLabel` and the other form-only
-// flags), which `@rebasepro/cms-types`' plugin-facing `FieldProps` leaves out.
+// flags), which `@corabase/cms-types`' plugin-facing `FieldProps` leaves out.
 import type { FieldProps } from "../../src/types/fields";
 import type { CollectionsConfigController } from "../../src/collection_editor/types/config_controller";
 

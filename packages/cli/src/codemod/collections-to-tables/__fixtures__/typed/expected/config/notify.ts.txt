@@ -1,4 +1,4 @@
-import type { TableHookProps } from "@rebasepro/server/schema";
+import type { TableHookProps } from "@corabase/server/schema";
 
 type EntityCallbackContext = TableHookProps["context"];
 

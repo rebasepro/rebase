@@ -17,7 +17,7 @@ web
 The **evaluating developer**, arriving cold. They own a Postgres database or are
 about to, they are comparing against a named alternative (Supabase, Firebase,
 Payload, Directus, Strapi, Hasura, Retool, Django), and they will decide from the
-page whether to run `pnpm dlx @rebasepro/cli init`.
+page whether to run `pnpm dlx @corabase/cli init`.
 What they are worried about, and why that settles the hero, is pinned in
 `SITE-STORY.md` §1, *Who we win first*.
 
@@ -32,7 +32,7 @@ Secondary, and never at the primary developer's expense:
 ## Product Purpose
 
 Turn a cold arrival into a scaffolded project. Every page answers one question
-and ends at the same CTA pair: *Try the demo* + `pnpm dlx @rebasepro/cli init`.
+and ends at the same CTA pair: *Try the demo* + `pnpm dlx @corabase/cli init`.
 
 The docs exist to keep that developer building without leaving.
 
@@ -71,8 +71,8 @@ The docs exist to keep that developer building without leaving.
   run 50/50: `navigation-structure` (the mega-nav against a flat nav) and
   `hero-register` (the home hero's art, subtle against loud).
 - `/dev/demos` is an internal gallery of the site's live demo components.
-- The site consumes the real product packages (`@rebasepro/ui`,
-  `@rebasepro/cms`, `@rebasepro/app`) as workspace dependencies, so demos run
+- The site consumes the real product packages (`@corabase/ui`,
+  `@corabase/cms`, `@corabase/app`) as workspace dependencies, so demos run
   the actual components rather than mockups.
 
 ## Capabilities and Constraints

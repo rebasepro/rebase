@@ -66,8 +66,8 @@ Authentication is configured via the `auth` property of `initializeRebaseBackend
 ### Minimal Example
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 
 await initializeRebaseBackend({
   server,
@@ -76,7 +76,7 @@ await initializeRebaseBackend({
   auth: {
     jwtSecret: process.env.JWT_SECRET!,
     allowRegistration: true,
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     defaultRole: "member",
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -118,12 +118,12 @@ whether the project declares its tables or they are read from the database. If
 the project has another table called `users` that is not the auth table,
 `rebase.users` is not served and the boot says to declare the users table under
 another slug. To add columns, roles or hooks, declare it (the scaffold's
-`backend/schema/users.ts`, or `rebase schema introspect --users`). A backend
+`backend/schema/users.ts`, or `corabase schema introspect --users`). A backend
 whose `auth` is an `AuthAdapter` serves no users table of its own.
 
 ```typescript
 // backend/schema/members.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const members = defineAuthTable("members", {
     columns: {
@@ -173,7 +173,7 @@ When custom hooks (`onCreateUser`, `onResetPassword`) are called, they receive a
 
 > **IMPORTANT FOR AGENTS:** Outside production (`NODE_ENV !== "production"`), the very first user registered (via `POST /auth/register` or OAuth) is automatically promoted to `"admin"`. This prevents the chicken-and-egg problem. All subsequent users receive the `defaultRole`.
 >
-> **In production that window is closed** — whoever reached a public registration form first would own the deployment. An empty production database answers registration with `403 SETUP_REQUIRED` instead. Name the first admin with `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` before the first boot (the account is created only against an empty user table, and the variables are ignored outside production), or assign the `admin` role with the service key.
+> **In production that window is closed** — whoever reached a public registration form first would own the deployment. An empty production database answers registration with `403 SETUP_REQUIRED` instead. Name the first admin with `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` before the first boot (the account is created only against an empty user table, and the variables are ignored outside production), or assign the `admin` role with the service key.
 
 ### Inviting teammates by email
 
@@ -200,10 +200,10 @@ signed-in user.
 ### Creating accounts from the CLI, and importing them
 
 ```bash
-rebase users create ada@example.com --role admin   # emails an invitation
-rebase users create ada@example.com --no-invite    # no password, no email
-rebase users import users.csv --dry-run
-rebase users import users.csv --password-hashes bcrypt
+corabase users create ada@example.com --role admin   # emails an invitation
+corabase users create ada@example.com --no-invite    # no password, no email
+corabase users import users.csv --dry-run
+corabase users import users.csv --password-hashes bcrypt
 ```
 
 - `create` emails an invitation, or prints a temporary password once when no
@@ -339,7 +339,7 @@ You can register any OAuth provider by implementing the `OAuthProvider<T>` inter
 
 ```typescript
 import { z } from "zod";
-import type { OAuthProvider, OAuthProviderProfile } from "@rebasepro/server";
+import type { OAuthProvider, OAuthProviderProfile } from "@corabase/server";
 
 const myProvider: OAuthProvider<{ token: string }> = {
   id: "my-provider",
@@ -627,7 +627,7 @@ A request the key lacks a scope for answers `403 SCOPE_MISSING` with `details.re
 
 `403 PERSONAL_KEYS_DISABLED` unless `auth.personalKeys: true`; `403 PERSONAL_KEY_NEEDS_ACCOUNT` for the service key and guest sessions. Demote the owner and their keys shrink with them; delete the account and they stop.
 
-### Request and response shapes (`@rebasepro/types`)
+### Request and response shapes (`@corabase/types`)
 
 ```typescript
 type ApiKeyKind = "service" | "personal";
@@ -669,13 +669,13 @@ interface ApiKeyMasked {
 
 ```bash
 # A scoped service key (read + write orders, no delete), expiring in 30 days
-rebase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
+corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
 
 # A scheduler that triggers cron jobs
-rebase api-keys create --name "Scheduler" --scopes cron:read,cron:write
+corabase api-keys create --name "Scheduler" --scopes cron:read,cron:write
 
 # CI / migrations: every scope you hold (less keys:*), and the admin RLS role
-rebase api-keys create --name "CI" --full-access --roles admin --expires-in 90
+corabase api-keys create --name "CI" --full-access --roles admin --expires-in 90
 
 # REST
 curl -X POST http://localhost:3000/api/admin/api-keys \
@@ -721,11 +721,11 @@ Old rows (`permissions` + `admin`) are rewritten on boot, never widened: `{colle
 ### CLI
 
 ```bash
-rebase api-keys list
-rebase api-keys scopes                       # every scope, and which you hold
-rebase api-keys create --name "Read Only" --scopes data:read:orders
-rebase api-keys get <key-id>
-rebase api-keys revoke <key-id>
+corabase api-keys list
+corabase api-keys scopes                       # every scope, and which you hold
+corabase api-keys create --name "Read Only" --scopes data:read:orders
+corabase api-keys get <key-id>
+corabase api-keys revoke <key-id>
 ```
 
 `--scopes` (comma-separated or repeated), `--full-access`, `--roles`, `--rate-limit`, `--expires-in <days>`, `--expires-at <ISO date>`. `--permissions`, `--admin` and `--expires` are gone.
@@ -912,8 +912,8 @@ const unsubscribe = auth.onAuthStateChange((event, session) => {
 ### Client Types
 
 ```typescript
-// `User` and `RebaseSession` are exported from `@rebasepro/client` — you do
-// not need `@rebasepro/types` in package.json to name them.
+// `User` and `RebaseSession` are exported from `@corabase/client` — you do
+// not need `@corabase/types` in package.json to name them.
 type User = {
   readonly uid: string;
   readonly displayName: string | null;
@@ -939,7 +939,7 @@ type AuthChangeEvent = "SIGNED_IN" | "SIGNED_OUT" | "TOKEN_REFRESHED" | "USER_UP
 ### Custom Storage Backends
 
 ```typescript
-import { createMemoryStorage, createCookieStorage } from "@rebasepro/client";
+import { createMemoryStorage, createCookieStorage } from "@corabase/client";
 
 // In-memory (Node.js / SSR)
 const auth = createAuth(transport, {
@@ -983,7 +983,7 @@ or an API key can see; the answers are not the same as an end user's.
 
 ## Rate Limiting
 
-Corabase uses a sliding-window rate limiter. The auth limiters below key by IP (a few also by recipient address or user); the data limiter keys by API key, then user, then IP. Counts live in process memory unless `rateLimit.store` is set or `REBASE_RATE_LIMIT_STORE=sql`.
+Corabase uses a sliding-window rate limiter. The auth limiters below key by IP (a few also by recipient address or user); the data limiter keys by API key, then user, then IP. Counts live in process memory unless `rateLimit.store` is set or `CORABASE_RATE_LIMIT_STORE=sql`.
 
 ### Pre-configured Limiters
 
@@ -1021,7 +1021,7 @@ API keys have their own per-key rate limiter. The `rate_limit` on each key speci
 ### Rate limiting
 
 Configure it on the backend, with `rateLimit`. `createRateLimiter` and friends are
-internal plumbing — `@rebasepro/server` deliberately does not republish them at the
+internal plumbing — `@corabase/server` deliberately does not republish them at the
 package root, because the limits a backend author actually wants are these:
 
 ```typescript no-verify
@@ -1082,7 +1082,7 @@ interface AuthenticatedUser {
 The simplest way to plug an existing auth system into Corabase. Only `verifyRequest` is required:
 
 ```typescript
-import { createCustomAuthAdapter } from "@rebasepro/server";
+import { createCustomAuthAdapter } from "@corabase/server";
 import jwt from "jsonwebtoken";
 
 const auth = createCustomAuthAdapter({
@@ -1122,7 +1122,7 @@ const auth = createCustomAuthAdapter({
   userManagement: { ... },
 
   // Optional: static service key
-  serviceKey: process.env.REBASE_SERVICE_KEY,
+  serviceKey: process.env.CORABASE_SERVICE_KEY,
 
   // Optional: override default capabilities
   capabilities: {
@@ -1163,7 +1163,7 @@ The adapter verifies the token; the client has to send it. With your own sign-in
 client:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "https://api.example.com" });
 
@@ -1231,7 +1231,7 @@ Every "may this caller do X?" is answered by a **scope**, `resource:action[:targ
 
 ```typescript
 // backend/schema/users.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -1260,7 +1260,7 @@ Boot refuses:
 
 A role nobody declares (e.g. `editor`) holds no admin-plane scope but still means something to RLS policies. **`schema-admin` no longer exists** — a project that used it declares a role with the scopes it meant (e.g. `schema:read`, `schema:write`, `database:read`, `database:write`).
 
-**App scopes** (`project:deploy`) are held by every signed-in person; they exist so a key can be narrowed to one action. Check them in a function with `requireScope` / `hasScope` / `getScopes` from `@rebasepro/server/functions` (see `rebase-custom-functions`).
+**App scopes** (`project:deploy`) are held by every signed-in person; they exist so a key can be narrowed to one action. Check them in a function with `requireScope` / `hasScope` / `getScopes` from `@corabase/server/functions` (see `rebase-custom-functions`).
 
 ### What `admin` means
 
@@ -1282,7 +1282,7 @@ A role nobody declares (e.g. `editor`) holds no admin-plane scope but still mean
 | Service key `rk_live_…` | `api-key:<id>`, roles `["service", ...key.roles]` | exactly `key.scopes` |
 | Personal key `rk_live_…` | its owner, roles read live | `key.scopes` ∩ owner's current scopes |
 | MCP OAuth token | the user | `data:read|write|delete`, optionally per table |
-| `REBASE_SERVICE_KEY` | `service`, role `admin` | everything |
+| `CORABASE_SERVICE_KEY` | `service`, role `admin` | everything |
 
 ### Admin routes
 
@@ -1370,7 +1370,7 @@ which fire on every data path (REST, realtime, MCP and server-side
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values, context }) {
@@ -1440,7 +1440,7 @@ email: {
 }
 ```
 
-`user.displayName` is user input. In real templates build the HTML with the `html` tagged template from `@rebasepro/server`, which escapes every interpolation, rather than a plain template literal as above. `magicLink`, `emailOtp`, `emailChange` and `emailChangeNotice` templates exist too.
+`user.displayName` is user input. In real templates build the HTML with the `html` tagged template from `@corabase/server`, which escapes every interpolation, rather than a plain template literal as above. `magicLink`, `emailOtp`, `emailChange` and `emailChangeNotice` templates exist too.
 
 ### Custom Email Provider (Non-SMTP)
 

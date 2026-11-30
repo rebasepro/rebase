@@ -1,4 +1,4 @@
-import type { UrlController } from "@rebasepro/cms-types";
+import type { UrlController } from "@corabase/cms-types";
 import React, { createContext } from "react";
 
 

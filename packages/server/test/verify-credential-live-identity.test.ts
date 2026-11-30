@@ -18,8 +18,8 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
-import type { BackendBootstrapper, DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     createJwtService,
     createRebaseBackend,

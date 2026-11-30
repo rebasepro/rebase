@@ -1,7 +1,7 @@
 
 import React, { MouseEventHandler, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FilterValues } from "@rebasepro/types";
-import { CollectionSize, AdminCollection, Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { CollectionSize, AdminCollection, Entity } from "@corabase/cms-types";
 
 import {
     CollectionRowActions,
@@ -15,20 +15,20 @@ import {
     useDataTableController,
     usePermissions,
     useTranslation
-} from "@rebasepro/app";
-import { ErrorView } from "@rebasepro/app";
-import { Button, DialogActions, PlusIcon, Typography, useElementWidth } from "@rebasepro/ui";
-import { IconForView } from "@rebasepro/app";
+} from "@corabase/app";
+import { ErrorView } from "@corabase/app";
+import { Button, DialogActions, PlusIcon, Typography, useElementWidth } from "@corabase/ui";
+import { IconForView } from "@corabase/app";
 import { useEntitySelectionController } from "../CollectionViewBinding/useSelectionController";
 import { CollectionViewLayoutContext, LARGE_COLLECTION_WIDTH, useCollectionLargeLayout } from "../CollectionViewBinding/useCollectionLargeLayout";
 
-import { useColumnIds } from "@rebasepro/app";
+import { useColumnIds } from "@corabase/app";
 import { useSideDialogContext } from "../SideDialogs";
-import { useAnalyticsController } from "@rebasepro/app";
+import { useAnalyticsController } from "@corabase/app";
 import { useUrlController } from "../../hooks/navigation/contexts/UrlContext";
 import { useSidePanel } from "../../hooks/useSidePanel";
 import { findEntitiesByIds } from "../../util/find_entities_by_ids";
-import { entityOfRow, rowOfEntity } from "@rebasepro/app";
+import { entityOfRow, rowOfEntity } from "@corabase/app";
 
 /** Stable identity, so the effect that propagates the picks does not re-fire. */
 const EMPTY_ENTITIES: Entity<any>[] = [];

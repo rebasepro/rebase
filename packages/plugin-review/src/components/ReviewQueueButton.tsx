@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, IconButton, Sheet, Typography, XIcon, ListTodoIcon, iconSize } from "@rebasepro/ui";
+import { Button, IconButton, Sheet, Typography, XIcon, ListTodoIcon, iconSize } from "@corabase/ui";
 import type { ReviewConfig } from "../config/types";
 import { useReviewApi } from "../hooks/useReviewApi";
 import { useReviewTranslation } from "../i18n";

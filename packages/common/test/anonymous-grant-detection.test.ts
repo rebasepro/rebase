@@ -1,6 +1,6 @@
 import { sqlToPolicy, findAnonymousGrants } from "../src/index";
 import { policyToPostgres } from "./helpers/legacy-policies";
-import { policy, type PolicyExpression } from "@rebasepro/types";
+import { policy, type PolicyExpression } from "@corabase/types";
 
 /**
  * The anonymous-grant detector, on the two inputs it used to get wrong.

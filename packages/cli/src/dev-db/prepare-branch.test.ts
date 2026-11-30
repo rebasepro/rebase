@@ -5,7 +5,7 @@
  * returned an empty environment for every external database, on the reasoning
  * that the child would find the connection string in `.env` or the shell. A
  * branch URL is in neither — it is derived from the base at resolution time —
- * so `rebase db backup` on a switched checkout still reported
+ * so `corabase db backup` on a switched checkout still reported
  * `Database: leadgen`. The switch was real and changed nothing.
  */
 
@@ -54,7 +54,7 @@ describe("prepareDatabaseEnv with a branch active", () => {
         const prepared = await prepareDatabaseEnv(root);
 
         expect(prepared.env[BRANCH_PARENT_DATABASE_ENV]).toBe("leadgen");
-        expect(BRANCH_PARENT_DATABASE_ENV).toBe("REBASE_BRANCH_PARENT_DATABASE");
+        expect(BRANCH_PARENT_DATABASE_ENV).toBe("CORABASE_BRANCH_PARENT_DATABASE");
     });
 
     it("names the branch in the line commands print", async () => {
@@ -109,7 +109,7 @@ describe("prepareDatabaseEnv with a branch active", () => {
 /**
  * A switch on Postgres in Docker, the setup the docs send you to for branching.
  *
- * `rebase dev --docker` is remembered, so the scaffold's `.env` keeps
+ * `corabase dev --docker` is remembered, so the scaffold's `.env` keeps
  * `DATABASE_URL` commented out and every command reaches the compose database.
  * The branch was derived from `.env` alone, so on exactly this project `switch`
  * said "every rebase command in this checkout now uses it" and then `db url`,
@@ -151,12 +151,12 @@ describe("a branch on Postgres in Docker", () => {
         expect(parsed.searchParams.get("sslmode")).toBe("disable");
     };
 
-    it("is what every command resolves after `rebase dev --docker`", () => {
+    it("is what every command resolves after `corabase dev --docker`", () => {
         recordLastDevDatabase(root, "docker");
 
         const database = resolveProjectDatabase(root);
 
-        // Still Docker: `rebase dev --docker` starts the container for it, and
+        // Still Docker: `corabase dev --docker` starts the container for it, and
         // records Docker as what the other commands follow.
         expect(database).toMatchObject({ kind: "docker", source: "last-dev" });
         onBranch(database.kind === "docker" ? database.url : null);
@@ -180,7 +180,7 @@ describe("a branch on Postgres in Docker", () => {
         onBranch(databaseUrl(resolveProjectDatabase(root, { flagDocker: true })));
     });
 
-    it("is what `rebase dev --docker` starts and serves", async () => {
+    it("is what `corabase dev --docker` starts and serves", async () => {
         // `dev` resolves with its own flags and without the record.
         const options = { flagDocker: true, followLastDev: false };
 
@@ -188,7 +188,7 @@ describe("a branch on Postgres in Docker", () => {
         onBranch((await prepareDatabaseEnv(root, options)).env.DATABASE_URL);
     });
 
-    it("is what `rebase status` reads, from .env and not this shell", () => {
+    it("is what `corabase status` reads, from .env and not this shell", () => {
         recordLastDevDatabase(root, "docker");
         process.env.DATABASE_URL = "postgresql://u:pw@staging:5432/app";
 

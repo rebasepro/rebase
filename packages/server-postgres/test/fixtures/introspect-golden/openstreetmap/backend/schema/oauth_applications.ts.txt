@@ -1,9 +1,9 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { oauthAccessGrants } from "./oauth_access_grants";
 import { oauthAccessTokens } from "./oauth_access_tokens";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "owner_type" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "name" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "uid" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.

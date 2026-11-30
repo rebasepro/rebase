@@ -1,5 +1,5 @@
-import { CollectionConfig } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { CollectionConfig } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { getDisplayPropertyKey } from "./entity-display";
 
 /**

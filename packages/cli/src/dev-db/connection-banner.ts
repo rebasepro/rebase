@@ -9,7 +9,7 @@
  *       …
  *
  * The driver prints it for the commands it runs (`cli-errors.ts` in
- * `@rebasepro/server-postgres`, which its entry does not export); this is the
+ * `@corabase/server-postgres`, which its entry does not export); this is the
  * same box for the commands the CLI answers in its own process — `db pull`
  * and `auth reset-password`'s database fallback — as plain lines for the
  * caller to print. Never with the connection string in it: it carries the
@@ -107,12 +107,12 @@ export function connectionFailureBanner(
     if (closed) {
         return banner(`Database "${closed}" at ${host} is closed to new connections`, said, [
             "It is set to refuse every new connection (ALLOW_CONNECTIONS false).",
-            "`rebase db branch create --force` closes its source for the copy, and one",
+            "`corabase db branch create --force` closes its source for the copy, and one",
             "stopped before it finished (a closed terminal, a kill) leaves it closed.",
             options.consequence,
             "",
             "Nothing in it is lost. Open it again with:",
-            "  rebase db branch list      (every rebase db branch command opens it first)",
+            "  corabase db branch list      (every corabase db branch command opens it first)",
             "or run this, connected to the server's postgres database:",
             `  ALTER DATABASE "${closed.replace(/"/g, '""')}" ALLOW_CONNECTIONS true;`
         ]);
@@ -133,7 +133,7 @@ export function connectionFailureBanner(
 
 /**
  * What to do about a database that does not answer, for what named it — the
- * list the driver's banner gives for the same `REBASE_DATABASE_SOURCE`.
+ * list the driver's banner gives for the same `CORABASE_DATABASE_SOURCE`.
  */
 export function connectionRefusedFixes(source: DevDatabaseSource): string[] {
     switch (source) {
@@ -142,10 +142,10 @@ export function connectionRefusedFixes(source: DevDatabaseSource): string[] {
         case "env-file": return ["Check DATABASE_URL in .env, and that its server is running"];
         case "branch": return [
             "The branch's database is on the server DATABASE_URL names: start that server",
-            "Or leave the branch: rebase db branch switch --off"
+            "Or leave the branch: corabase db branch switch --off"
         ];
         case "docker":
         case "last-dev": return ["docker compose up -d db          (the project's Postgres in Docker)"];
-        case "managed": return ["Restart the managed development database: rebase db stop, then run the command again"];
+        case "managed": return ["Restart the managed development database: corabase db stop, then run the command again"];
     }
 }

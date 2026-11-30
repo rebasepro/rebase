@@ -4,12 +4,12 @@
  * a to-many is a tab (`getEntityChildViews`) with the picker beside it hidden.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { RelationDescriptor, TableDescriptor } from "@corabase/types";
 import {
     getChildViewRelationPropertyKeys,
     getEntityChildViews,
     resolveCollectionRelations
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { getDefaultFieldId } from "../../src/components/field_ids";
 import { collectionFromTable, collectionsFromTables } from "../../src/tables";
 import { column, posts, table, tags, users, uuidId } from "./fixtures";

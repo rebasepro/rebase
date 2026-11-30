@@ -1,5 +1,5 @@
 import React from "react";
-import { VirtualTableDateField, cls } from "@rebasepro/ui";
+import { VirtualTableDateField, cls } from "@corabase/ui";
 
 function CellShell({
   selected,

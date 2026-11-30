@@ -1,5 +1,5 @@
 /**
- * Tests for `rebase init` — the project scaffolding command.
+ * Tests for `corabase init` — the project scaffolding command.
  *
  * These verify that init produces a correct, buildable project structure
  * with all placeholders replaced and secrets generated.
@@ -61,7 +61,7 @@ async function simulateInit(projectName: string): Promise<string> {
     // Replace placeholders, using the PRODUCTION list rather than a copy of it.
     // This harness used to keep its own, which was missing `pnpm-workspace.yaml`
     // and `docker-compose.yml` — so every test built on it substituted a
-    // different set of files than `rebase init` does, and could not observe a
+    // different set of files than `corabase init` does, and could not observe a
     // file missing from the real list no matter what it asserted.
     for (const file of TEMPLATE_PLACEHOLDER_FILES) {
         const fullPath = path.join(targetDir, file);
@@ -158,7 +158,7 @@ describe("template structure", () => {
         // It used to. ~190 lines configuring CORS, auth, cookies, storage and
         // history that the managed runtime does not read — the most
         // important-looking file in a new project, and editing it did nothing.
-        // It lives behind `rebase eject` now, which also writes the Dockerfile
+        // It lives behind `corabase eject` now, which also writes the Dockerfile
         // and flips the manifest, so having it means it actually runs.
         expect(fs.existsSync(path.join(TEMPLATE_DIR, "backend", "src", "index.ts"))).toBe(false);
 
@@ -168,8 +168,8 @@ describe("template structure", () => {
     });
 
     it("declares a managed backend and one static app at /", () => {
-        const manifest = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "rebase.json"), "utf8"));
-        expect(manifest.rebase).toBeDefined();
+        const manifest = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "corabase.json"), "utf8"));
+        expect(manifest.corabase).toBeDefined();
         expect(manifest.apps.backend).toEqual({ type: "backend",
 runtime: "managed" });
         expect(manifest.apps.admin).toMatchObject({ type: "static",
@@ -190,7 +190,7 @@ path: "/" });
     });
 
     it("scaffolds NO Dockerfiles, because a managed project builds no image", () => {
-        // `rebase build` produces a bundle and the published runtime boots it —
+        // `corabase build` produces a bundle and the published runtime boots it —
         // the artifact you self-host is the artifact Corabase Cloud runs. The
         // template used to ship a backend image whose CMD ran an entrypoint the
         // managed runtime never loads, and a second nginx image for the SPA the
@@ -199,7 +199,7 @@ path: "/" });
         expect(fs.existsSync(path.join(TEMPLATE_DIR, "frontend", "Dockerfile"))).toBe(false);
         expect(fs.existsSync(path.join(TEMPLATE_DIR, "frontend", "nginx.conf"))).toBe(false);
 
-        // They live behind `rebase eject`, with the compose file that runs them.
+        // They live behind `corabase eject`, with the compose file that runs them.
         const payload = path.resolve(__dirname, "..", "..", "templates", "eject");
         expect(fs.existsSync(path.join(payload, "Dockerfile"))).toBe(true);
         expect(fs.existsSync(path.join(payload, "docker-compose.custom.yml"))).toBe(true);
@@ -308,21 +308,21 @@ const SCHEMA_DIR = path.join(TEMPLATE_DIR, "backend", "schema");
 const CMS_DIR = path.join(TEMPLATE_DIR, "frontend", "src", "cms");
 const PRESETS_DIR = path.join(findCliRoot(), "templates", "presets");
 
-/** A real `rebase init --yes --template <preset>` into the test's directory. */
+/** A real `corabase init --yes --template <preset>` into the test's directory. */
 async function scaffoldPreset(preset: "blog" | "ecommerce" | "blank", name = `${preset}-app`): Promise<string> {
     const target = path.join(tmpDir, name);
-    const previous = process.env.REBASE_E2E;
+    const previous = process.env.CORABASE_E2E;
     // The release probe asks npm whether this version is published; the
     // scaffold under test does not need the answer.
-    process.env.REBASE_E2E = "1";
+    process.env.CORABASE_E2E = "1";
     const log = console.log;
     console.log = () => {};
     try {
-        await createRebaseApp(["node", "rebase", "init", target, "--yes", "--template", preset]);
+        await createRebaseApp(["node", "corabase", "init", target, "--yes", "--template", preset]);
     } finally {
         console.log = log;
-        if (previous === undefined) delete process.env.REBASE_E2E;
-        else process.env.REBASE_E2E = previous;
+        if (previous === undefined) delete process.env.CORABASE_E2E;
+        else process.env.CORABASE_E2E = previous;
     }
     return target;
 }
@@ -344,14 +344,14 @@ describe("template tables", () => {
         expect(files(SCHEMA_DIR)).toEqual(["authors.ts", "index.ts", "posts.ts", "tags.ts", "users.ts"]);
     });
 
-    it("declares each table with defineTable from @rebasepro/server/schema, and users with defineAuthTable", () => {
+    it("declares each table with defineTable from @corabase/server/schema, and users with defineAuthTable", () => {
         for (const file of files(SCHEMA_DIR).filter(f => f !== "index.ts")) {
             const content = fs.readFileSync(path.join(SCHEMA_DIR, file), "utf-8");
-            expect(content, file).toMatch(/from "@rebasepro\/server\/schema";/);
+            expect(content, file).toMatch(/from "@corabase\/server\/schema";/);
             expect(content, file).toMatch(file === "users.ts" ? /defineAuthTable\("users"/ : /defineTable\("/);
             // Mandatory, and a CMS concern never leaks into the backend.
             expect(content, file).toMatch(/\n {4}rls: /);
-            expect(content, file).not.toMatch(/@rebasepro\/cms|admin:|enumLabels|markdown/);
+            expect(content, file).not.toMatch(/@corabase\/cms|admin:|enumLabels|markdown/);
         }
     });
 
@@ -470,12 +470,12 @@ describe("template presets", () => {
 describe("template package.json contracts", () => {
     it("root package.json has all expected scripts", () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-        expect(pkg.scripts.dev).toBe("rebase dev");
+        expect(pkg.scripts.dev).toBe("corabase dev");
         // No --schema-dir: backend/schema is the default, and a path here
         // would be resolved from the root, where these scripts run.
-        expect(pkg.scripts["db:push"]).toBe("rebase db push");
-        expect(pkg.scripts["db:generate"]).toBe("rebase db generate");
-        expect(pkg.scripts["schema:generate"]).toBe("rebase schema generate");
+        expect(pkg.scripts["db:push"]).toBe("corabase db push");
+        expect(pkg.scripts["db:generate"]).toBe("corabase db generate");
+        expect(pkg.scripts["schema:generate"]).toBe("corabase schema generate");
     });
 
     it("root package.json is marked as private", () => {
@@ -490,27 +490,27 @@ describe("template package.json contracts", () => {
 
     it("backend package.json has required dependencies", () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "backend", "package.json"), "utf-8"));
-        expect(pkg.dependencies).toHaveProperty("@rebasepro/server");
-        expect(pkg.dependencies).toHaveProperty("@rebasepro/server-postgres");
+        expect(pkg.dependencies).toHaveProperty("@corabase/server");
+        expect(pkg.dependencies).toHaveProperty("@corabase/server-postgres");
         expect(pkg.dependencies).toHaveProperty("hono");
         expect(pkg.dependencies).toHaveProperty("drizzle-orm");
     });
 
     it("frontend package.json has required dependencies", () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "frontend", "package.json"), "utf-8"));
-        expect(pkg.dependencies).toHaveProperty("@rebasepro/app");
-        // `@rebasepro/cms` used to be a second copy of the `app` assertion, so
+        expect(pkg.dependencies).toHaveProperty("@corabase/app");
+        // `@corabase/cms` used to be a second copy of the `app` assertion, so
         // the panel package the template actually ships went unchecked.
-        expect(pkg.dependencies).toHaveProperty("@rebasepro/cms");
-        expect(pkg.dependencies).toHaveProperty("@rebasepro/client");
+        expect(pkg.dependencies).toHaveProperty("@corabase/cms");
+        expect(pkg.dependencies).toHaveProperty("@corabase/client");
         expect(pkg.dependencies).toHaveProperty("react");
         expect(pkg.dependencies).toHaveProperty("react-dom");
     });
 
-    it("neither workspace depends on @rebasepro/cms-types or a config package", () => {
+    it("neither workspace depends on @corabase/cms-types or a config package", () => {
         for (const ws of ["backend", "frontend"]) {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, ws, "package.json"), "utf-8"));
-            expect(Object.keys(pkg.dependencies), ws).not.toContain("@rebasepro/cms-types");
+            expect(Object.keys(pkg.dependencies), ws).not.toContain("@corabase/cms-types");
             expect(Object.keys(pkg.dependencies).filter(name => name.endsWith("-config")), ws).toEqual([]);
         }
     });
@@ -523,7 +523,7 @@ describe("template package.json contracts", () => {
     });
 
     it("the .gitignore ignores the generated SDK", () => {
-        // `rebase generate-sdk` writes ./generated/sdk from backend/schema.
+        // `corabase generate-sdk` writes ./generated/sdk from backend/schema.
         // A committed copy is a stale copy the moment a table changes.
         const ignore = fs.readFileSync(path.join(TEMPLATE_DIR, "gitignore"), "utf-8");
         expect(ignore).toMatch(/^generated\/$/m);
@@ -544,7 +544,7 @@ describe("template package.json contracts", () => {
     });
 
     it("the .env.example PORT is the one dev.ts treats as unchosen", () => {
-        // `rebase dev` derives a per-project port and warns when .env names a
+        // `corabase dev` derives a per-project port and warns when .env names a
         // different one. Every scaffold ships this line unread, so without a
         // shared constant the warning fired on every first run — and with one,
         // this is what stops the two drifting apart.
@@ -557,11 +557,11 @@ describe("template package.json contracts", () => {
         // first thing a reader then did was replace the one init had written.
         const targetDir = await simulateInit("example-service-key-app");
         await configureEnvFile(targetDir);
-        expect(fs.readFileSync(path.join(targetDir, ".env"), "utf-8")).toMatch(/^REBASE_SERVICE_KEY=\S{40,}$/m);
+        expect(fs.readFileSync(path.join(targetDir, ".env"), "utf-8")).toMatch(/^CORABASE_SERVICE_KEY=\S{40,}$/m);
 
         const example = fs.readFileSync(path.join(TEMPLATE_DIR, "scripts", "example.ts"), "utf-8");
         const header = example.slice(0, example.indexOf("*/"));
-        expect(header).toMatch(/`rebase init` (already )?wrote/);
+        expect(header).toMatch(/`corabase init` (already )?wrote/);
         expect(header).not.toMatch(/^\s*\*\s*Generate a service key:/m);
     });
 
@@ -633,27 +633,27 @@ describe("dual PM compatibility", () => {
             }
         });
 
-        it("dev script uses 'rebase dev'", () => {
+        it("dev script uses 'corabase dev'", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.dev).toBe("rebase dev");
+            expect(pkg.scripts.dev).toBe("corabase dev");
         });
 
-        it("build script uses 'rebase build'", () => {
+        it("build script uses 'corabase build'", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.build).toBe("rebase build");
+            expect(pkg.scripts.build).toBe("corabase build");
         });
 
-        it("start script uses 'rebase start'", () => {
+        it("start script uses 'corabase start'", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.start).toBe("rebase start");
+            expect(pkg.scripts.start).toBe("corabase start");
         });
 
-        // `deploy` deploys. It used to be `rebase build && rebase start` —
+        // `deploy` deploys. It used to be `corabase build && corabase start` —
         // build, then run in the foreground, locally — which is not what anyone
         // typing the word means.
         it("deploy script deploys", () => {
             const pkg = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "package.json"), "utf-8"));
-            expect(pkg.scripts.deploy).toBe("rebase cloud deploy");
+            expect(pkg.scripts.deploy).toBe("corabase cloud deploy");
         });
     });
 
@@ -726,7 +726,7 @@ describe("dual PM compatibility", () => {
     describe("docker-compose is PM-agnostic", () => {
         it("does not reference pnpm or npm directly", () => {
             const compose = fs.readFileSync(path.join(TEMPLATE_DIR, "docker-compose.yml"), "utf-8");
-            // Should use "rebase dev" not "pnpm dev" or "npm run dev"
+            // Should use "corabase dev" not "pnpm dev" or "npm run dev"
             expect(compose).not.toMatch(/\bpnpm\b/);
             expect(compose).not.toMatch(/\bnpm\b/);
         });
@@ -755,7 +755,7 @@ describe(".env.example", () => {
         // must be filled in, that they ship empty, and how to produce a value.
         const envContent = fs.readFileSync(path.join(TEMPLATE_DIR, ".env.example"), "utf-8");
 
-        // DATABASE_URL is deliberately NOT among them: `rebase init` writes it
+        // DATABASE_URL is deliberately NOT among them: `corabase init` writes it
         // commented out, and that is what puts a new project on the managed
         // database. Calling it "required" next to a line the scaffold comments
         // out is the file contradicting itself on its own first section.
@@ -836,24 +836,24 @@ describe(".env.example", () => {
         expect(dbMatch![1]).toContain(`postgresql://rebase_app:${dbPasswordMatch![1]}@`);
     });
 
-    it("configureEnvFile writes a stable REBASE_SERVICE_KEY", async () => {
+    it("configureEnvFile writes a stable CORABASE_SERVICE_KEY", async () => {
         // Left unset, the server auto-generates one per boot and invalidates
         // the previous run's tokens — every restart becomes a silent logout.
         const targetDir = await simulateInit("env-service-key-app");
         await configureEnvFile(targetDir);
 
         const envContent = fs.readFileSync(path.join(targetDir, ".env"), "utf-8");
-        const match = envContent.match(/^REBASE_SERVICE_KEY=(.+)$/m);
+        const match = envContent.match(/^CORABASE_SERVICE_KEY=(.+)$/m);
         expect(match).toBeTruthy();
         expect(match![1].length).toBeGreaterThanOrEqual(32);
         // The commented placeholder must be gone, not merely accompanied.
-        expect(envContent).not.toMatch(/^#\s*REBASE_SERVICE_KEY=/m);
+        expect(envContent).not.toMatch(/^#\s*CORABASE_SERVICE_KEY=/m);
     });
 
     it("configureEnvFile leaves .env readable only by its owner", async () => {
         /*
          * This file carries the generated JWT_SECRET, the database password and
-         * REBASE_SERVICE_KEY — which the API treats as a full admin credential.
+         * CORABASE_SERVICE_KEY — which the API treats as a full admin credential.
          * It was created 0644: `copyFileSync` copies the *source's* permissions
          * and the packaged `.env.example` is world-readable, so on a shared
          * build box or any multi-user machine every local account could read
@@ -872,7 +872,7 @@ describe(".env.example", () => {
          * `docker-compose.yml` declares `CORS_ORIGINS: ${CORS_ORIGINS:?…}` on
          * the `api` service, and Compose interpolates the WHOLE file before it
          * selects services. Left commented out, `docker compose up -d db` —
-         * step 1 of the "Next steps" printed at the end of `rebase init` —
+         * step 1 of the "Next steps" printed at the end of `corabase init` —
          * failed on a variable the `db` service does not use, and so did
          * `docker compose config`. A brand-new project could not run its own
          * first instruction.
@@ -902,7 +902,7 @@ describe(".env.example", () => {
          * bundle is built locally — so `.env` being gitignored saves nobody. A
          * stock scaffold deployed to Cloud served HTML that passed every
          * server-side health check while every XHR from the live site went to
-         * the developer's laptop. `rebase cloud env set VITE_API_URL=…` refuses
+         * the developer's laptop. `corabase cloud env set VITE_API_URL=…` refuses
          * build-time variables, so there was no recovery from the platform side.
          *
          * Empty is the correct value, not a missing one: the client falls back
@@ -933,7 +933,7 @@ describe(".env.example", () => {
     });
 
     it("leaves DATABASE_URL commented out, so a fresh project needs no database", async () => {
-        // The whole point of the managed development database: `rebase dev` is
+        // The whole point of the managed development database: `corabase dev` is
         // the only command a new project needs. An active DATABASE_URL here
         // would send it at a Postgres that nobody has started.
         const targetDir = await simulateInit("env-managed-default-app");
@@ -976,12 +976,12 @@ describe(".env.example", () => {
          *   extra key/value separator "=" in URI query parameter: "options"
          * So `?options=-c%20search_path=public` — what this file used to write —
          * is unusable by every libpq caller: `pg_dump`/`pg_restore` behind
-         * `rebase db backup|restore`, and a plain `psql "$DATABASE_URL"` copied
+         * `corabase db backup|restore`, and a plain `psql "$DATABASE_URL"` copied
          * out of the generated .env. Not a version quirk: 15 through 18 all
          * refuse it.
          *
          * It shipped because node-postgres parses URLs itself and accepts the
-         * literal form, so `rebase dev` and `rebase db push` were fine and
+         * literal form, so `corabase dev` and `corabase db push` were fine and
          * nothing else exercised the URL. `pinSearchPath` — the --database-url
          * branch, covered below — has always encoded it; only this branch did
          * not, and no test compared them.
@@ -1095,12 +1095,12 @@ describe(".env.example", () => {
 
         const envContent = fs.readFileSync(path.join(targetDir, ".env"), "utf-8");
 
-        const email = envContent.match(/^REBASE_ADMIN_EMAIL=(.+)$/m)?.[1];
+        const email = envContent.match(/^CORABASE_ADMIN_EMAIL=(.+)$/m)?.[1];
         expect(email).toBeTruthy();
         // The same shape `z.string().email()` insists on: a dot in the domain.
         expect(email).toMatch(/^[^@\s]+@[^@\s]+\.[^@\s]+$/);
 
-        const password = envContent.match(/^REBASE_ADMIN_PASSWORD=(.+)$/m)?.[1];
+        const password = envContent.match(/^CORABASE_ADMIN_PASSWORD=(.+)$/m)?.[1];
         expect(password!.length).toBeGreaterThanOrEqual(16);
         // Nothing dotenv or Compose would read back as something else: a `#`
         // truncates the line, and whitespace ends the value.
@@ -1110,7 +1110,7 @@ describe(".env.example", () => {
         const other = await simulateInit("env-first-admin-app-2");
         await configureEnvFile(other);
         const otherPassword = fs.readFileSync(path.join(other, ".env"), "utf-8")
-            .match(/^REBASE_ADMIN_PASSWORD=(.+)$/m)?.[1];
+            .match(/^CORABASE_ADMIN_PASSWORD=(.+)$/m)?.[1];
         expect(otherPassword).not.toBe(password);
     });
 
@@ -1124,14 +1124,14 @@ describe(".env.example", () => {
         fs.writeFileSync(
             examplePath,
             fs.readFileSync(examplePath, "utf-8")
-                .replace(/^REBASE_ADMIN_EMAIL=.*$/m, "")
-                .replace(/^REBASE_ADMIN_PASSWORD=.*$/m, "")
+                .replace(/^CORABASE_ADMIN_EMAIL=.*$/m, "")
+                .replace(/^CORABASE_ADMIN_PASSWORD=.*$/m, "")
         );
         await configureEnvFile(targetDir);
 
         const envContent = fs.readFileSync(path.join(targetDir, ".env"), "utf-8");
-        expect(envContent).toMatch(/^REBASE_ADMIN_EMAIL=.+$/m);
-        expect(envContent).toMatch(/^REBASE_ADMIN_PASSWORD=.+$/m);
+        expect(envContent).toMatch(/^CORABASE_ADMIN_EMAIL=.+$/m);
+        expect(envContent).toMatch(/^CORABASE_ADMIN_PASSWORD=.+$/m);
     });
 
     it("configureEnvFile correctly uses provided databaseUrl, pinned to public", async () => {
@@ -1164,7 +1164,7 @@ describe(".env.example", () => {
 
     /**
      * A Postgres on this machine — Homebrew, Postgres.app, a container — has no
-     * TLS, and Atlas, which `rebase db push`, `db generate` and `db migrate` run,
+     * TLS, and Atlas, which `corabase db push`, `db generate` and `db migrate` run,
      * requires it unless the URL says otherwise. headless.md's own command wrote
      * `postgres://u2:u2pass@127.0.0.1:55432/shop?options=…`, the app connected,
      * and the first push died on "pq: SSL is not enabled on the server". The URL
@@ -1198,7 +1198,7 @@ describe(".env.example", () => {
         // A socket directory or another host in the query is the real address.
         ["env-ssl-host-param-app", "postgresql://u:p@localhost/app?host=/var/run/postgresql"]
     ])("configureEnvFile leaves sslmode alone otherwise (%s)", async (name, customDbUrl) => {
-        const { pinSearchPath } = await import("@rebasepro/server-postgres");
+        const { pinSearchPath } = await import("@corabase/server-postgres");
         const targetDir = await simulateInit(name);
         await configureEnvFile(targetDir, customDbUrl);
 
@@ -1209,9 +1209,9 @@ describe(".env.example", () => {
     it("configureEnvFile writes a password with `$` in it exactly as given", async () => {
         // The URL was a `String.replace` replacement string, where `$$`, `$&`,
         // `` $` `` and `$'` are patterns: `pa$$w0rd` reached .env as `pa$w0rd`,
-        // so the first `rebase dev` failed authentication, and `$'` spliced
+        // so the first `corabase dev` failed authentication, and `$'` spliced
         // the rest of the file into the URL.
-        const { pinSearchPath } = await import("@rebasepro/server-postgres");
+        const { pinSearchPath } = await import("@corabase/server-postgres");
         for (const [name, customDbUrl] of [
             ["env-dollar-db-app", "postgresql://app:pa$$w0rd@db.example.com:5432/app"],
             ["env-dollar-quote-db-app", "postgresql://app:x$'y$&z@db.example.com:5432/app"]
@@ -1521,7 +1521,7 @@ describe("baas overlay", () => {
         // Headless is expressed by the manifest and by the absence of a
         // `backend/schema` directory, not by a hand-written entrypoint that
         // passes `mode: "baas"`.
-        const manifest = JSON.parse(fs.readFileSync(path.join(overlay, "rebase.json"), "utf8"));
+        const manifest = JSON.parse(fs.readFileSync(path.join(overlay, "corabase.json"), "utf8"));
 
         expect(manifest.apps.backend).toEqual({ type: "backend",
 runtime: "managed" });
@@ -1541,17 +1541,17 @@ runtime: "managed" });
     it("ships the SDK, which its example script imports", () => {
         const pkg = JSON.parse(fs.readFileSync(path.join(overlay, "package.json"), "utf8"));
 
-        // tooling/scripts/example.ts imports @rebasepro/client; with no frontend in a
+        // tooling/scripts/example.ts imports @corabase/client; with no frontend in a
         // baas project, nothing else would pull it in.
-        expect(pkg.dependencies?.["@rebasepro/client"]).toBeDefined();
+        expect(pkg.dependencies?.["@corabase/client"]).toBeDefined();
         expect(pkg.workspaces).toEqual(["backend"]);
     });
 
     /**
-     * `rebase db push`, `db generate` and `db migrate` run the driver with
+     * `corabase db push`, `db generate` and `db migrate` run the driver with
      * `cwd: backend/` and need the `atlas` binary from that workspace's
-     * `node_modules/.bin`. The overlay ships `"db:migrate": "rebase db migrate"`,
-     * and `init --headless --introspect` ends on "You can now run `rebase db
+     * `node_modules/.bin`. The overlay ships `"db:migrate": "corabase db migrate"`,
+     * and `init --headless --introspect` ends on "You can now run `corabase db
      * generate`", yet its backend did not install Atlas: both failed on "The
      * atlas binary is missing", and the printed fix failed at the project root.
      */
@@ -1563,9 +1563,9 @@ runtime: "managed" });
         const backend = JSON.parse(fs.readFileSync(path.join(root, "backend", "package.json"), "utf8"));
         const shipped = JSON.parse(fs.readFileSync(path.join(TEMPLATE_DIR, "backend", "package.json"), "utf8"));
 
-        const atlasScripts = Object.values<string>(pkg.scripts ?? {}).filter(script => /\brebase db (push|generate|migrate)\b/.test(script));
+        const atlasScripts = Object.values<string>(pkg.scripts ?? {}).filter(script => /\bcorabase db (push|generate|migrate)\b/.test(script));
         expect(atlasScripts.length).toBeGreaterThan(0);
-        // The same range the CMS backend ships, so `rebase upgrade` and the
+        // The same range the CMS backend ships, so `corabase upgrade` and the
         // template gates see one Atlas, not two.
         expect(backend.optionalDependencies?.["@ariga/atlas"]).toBe(shipped.optionalDependencies["@ariga/atlas"]);
         expect(pkg.pnpm?.onlyBuiltDependencies).toContain("@ariga/atlas");
@@ -1626,7 +1626,7 @@ runtime: "managed" });
         const backend = JSON.parse(fs.readFileSync(path.join(overlay, "backend", "package.json"), "utf8"));
         const all = JSON.stringify([pkg.dependencies, pkg.devDependencies, backend.dependencies, backend.devDependencies]);
 
-        for (const ui of ["react", "@rebasepro/cms", "@rebasepro/ui", "@rebasepro/app", "@rebasepro/studio"]) {
+        for (const ui of ["react", "@corabase/cms", "@corabase/ui", "@corabase/app", "@corabase/studio"]) {
             expect(all).not.toContain(`"${ui}"`);
         }
     });
@@ -1895,7 +1895,7 @@ describe("the template's install-script allowlists", () => {
 });
 
 /**
- * `rebase init .` in a freshly cloned repository.
+ * `corabase init .` in a freshly cloned repository.
  *
  * `git clone` of an empty GitHub repository — or `git init` — leaves a
  * directory whose only entry is `.git`, and the help's own example is `rebase
@@ -1953,7 +1953,7 @@ describe("scaffolding into an existing directory", () => {
         expect(text).toContain("README.md");
         expect(text).toContain("src/");
         // Both remedies: somewhere else, or clear the way and rerun.
-        expect(text).toMatch(/rebase init <new-directory>/);
+        expect(text).toMatch(/corabase init <new-directory>/);
         expect(text).toMatch(/run .*again/i);
     });
 
@@ -2004,7 +2004,7 @@ describe("the template's account of what db push is for", () => {
 /**
  * The closing agent step works for whoever reads it.
  *
- * `rebase init --yes` — the agent and CI path — ended with a bare `rebase
+ * `corabase init --yes` — the agent and CI path — ended with a bare `rebase
  * skills install`, which prompts, and so refuses without a TTY ("Cannot
  * prompt … Name the agents"). The reader that most needed the step was handed
  * the one form that cannot run for them.
@@ -2024,12 +2024,12 @@ describe("agentNextSteps", () => {
 
     it("refreshes exactly the agents it set up, Copilot included", () => {
         const text = commands(agentNextSteps(["claude", "copilot"], false, pm)).join("\n");
-        expect(text).toContain("rebase skills install --agent claude,copilot");
-        expect(text).toContain("pnpm exec rebase skills install --agent claude,copilot");
+        expect(text).toContain("corabase skills install --agent claude,copilot");
+        expect(text).toContain("pnpm exec corabase skills install --agent claude,copilot");
     });
 
     it("lets a person at a terminal choose, and offers the MCP server too", () => {
         const text = commands(agentNextSteps([], true, pm)).join("\n");
-        expect(text).toContain("rebase skills install --mcp");
+        expect(text).toContain("corabase skills install --mcp");
     });
 });

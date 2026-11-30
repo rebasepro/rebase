@@ -20,7 +20,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
 import { Hono } from "hono";
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { LocalStorageController } from "../src/storage/LocalStorageController";

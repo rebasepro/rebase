@@ -13,18 +13,18 @@
  * server, a data source that has none) saves unconditionally, as it did.
  */
 import React from "react";
-import type { AdminCollection, FormexController } from "@rebasepro/cms-types";
+import type { AdminCollection, FormexController } from "@corabase/cms-types";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import { RebaseApiError } from "@rebasepro/types";
-import { type Entity } from "@rebasepro/cms-types";
+import { RebaseApiError } from "@corabase/types";
+import { type Entity } from "@corabase/cms-types";
 
 type Row = Record<string, unknown>;
 
 const update = jest.fn<(id: string | number, data: Row, options?: { ifMatch?: string }) => Promise<Entity<Row>>>();
 const snackbar = jest.fn();
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const data = { table: () => ({ update, create: update }) };
     const overrides: Record<string, unknown> = {
         useAuthController: () => ({ user: { uid: "u1", roles: ["admin"] } }),
@@ -38,7 +38,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useSidePanel", () => ({ useSidePanel: () => ({ close: () => undefined }) }));
@@ -57,7 +57,7 @@ jest.mock("../../src/form/EntityForm", () => ({
     }
 }));
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { EntityFormBinding } from "../../src/form/EntityFormBinding";
 import { rowOf, saving } from "../helpers/form_rows";
 import { fakeFormex } from "../helpers/fakes";

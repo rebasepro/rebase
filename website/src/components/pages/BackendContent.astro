@@ -12,7 +12,7 @@ const translatePath = useTranslatedPath(lang);
 
 // Whitespace matters inside <pre>, so every sample lives in frontmatter.
 
-const sdkCode = `<span class="text-tone-500">// generated once by \`rebase generate-sdk\`</span>
+const sdkCode = `<span class="text-tone-500">// generated once by \`corabase generate-sdk\`</span>
 <span class="text-primary-light">import</span> { tablesDictionary, <span class="text-primary-light">type</span> Database } <span class="text-primary-light">from</span> <span class="text-green-400">"./generated/sdk/database.types"</span>;
 
 <span class="text-primary-light">const</span> client = <span class="text-amber-400">createRebaseClient</span>&lt;Database&gt;({
@@ -36,8 +36,8 @@ const restCode = `<span class="text-amber-400">GET</span>  /api/data/orders?stat
 <span class="text-amber-400">PUT</span>  /api/data/orders/42
 <span class="text-amber-400">DEL</span>  /api/data/orders/42`;
 
-const honoCode = `<span class="text-blue-400">import</span> { initializeRebaseBackend } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@rebasepro/server"</span>;
-<span class="text-blue-400">import</span> { createPostgresAdapter } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@rebasepro/server-postgres"</span>;
+const honoCode = `<span class="text-blue-400">import</span> { initializeRebaseBackend } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/server"</span>;
+<span class="text-blue-400">import</span> { createPostgresAdapter } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/server-postgres"</span>;
 
 <span class="text-blue-400">const</span> backend = <span class="text-blue-400">await</span> <span class="text-amber-400">initializeRebaseBackend</span>({
   server,
@@ -78,7 +78,7 @@ const rulesCode = `<span class="text-primary-light">export const</span> <span cl
   ],
 });`;
 
-const policyCode = `<span class="text-tone-500">-- rebase schema generate → db push</span>
+const policyCode = `<span class="text-tone-500">-- corabase schema generate → db push</span>
 <span class="text-primary-light">ALTER TABLE</span> orders <span class="text-primary-light">ENABLE ROW LEVEL SECURITY</span>;
 
 <span class="text-primary-light">CREATE POLICY</span> orders_select_1f4c9ab <span class="text-primary-light">ON</span> orders
@@ -133,7 +133,7 @@ import ChapterRule from "../ChapterRule.astro";
             <p class="mb-10 text-lg leading-8 text-tone-300 lg:text-xl">
                 REST, a typed SDK, realtime over WebSocket, auth, storage and an OpenAPI spec — with every access
                 rule enforced by the database itself. Point it at your own Postgres, or
-                run <code class="font-mono text-tone-200">rebase dev</code> and get one without installing
+                run <code class="font-mono text-tone-200">corabase dev</code> and get one without installing
                 anything. No admin panel required.
             </p>
             <div class="mt-4 max-w-xl">

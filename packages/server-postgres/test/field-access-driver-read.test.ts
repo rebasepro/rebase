@@ -15,8 +15,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { integer, pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import type { DataDriver, User } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, User } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

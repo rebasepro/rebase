@@ -1,5 +1,5 @@
 ---
-sourceHash: 98493666577f1e06
+sourceHash: 59a1cf1812cff3e2
 title: Windows
 sidebar_label: Windows
 description: Instale e execute um projeto Corabase no Windows — o que funciona nativamente, a única ferramenta (Atlas) que precisa de seu próprio binário do Windows para db push, db generate e db migrate, e quando usar o WSL2 em vez disso.
@@ -7,7 +7,7 @@ description: Instale e execute um projeto Corabase no Windows — o que funciona
 
 Um projeto Corabase pode ser instalado e executado no Windows. Uma ferramenta precisa de uma etapa extra: o [Atlas](https://atlasgo.io/), o motor que planeja as migrações de schema. Seu pacote npm, `@ariga/atlas`, inclui compilações apenas para Linux e macOS, portanto, no Windows, você deve instalar o próprio binário do Atlas para Windows.
 
-Apenas três comandos usam o Atlas: [`rebase db push`, `rebase db generate` e `rebase db migrate`](/docs/cli/database/#commands). A execução do aplicativo não o utiliza. O `rebase dev` cria tabelas e colunas ausentes na inicialização sem ele, permitindo que você comece a desenvolver antes de instalá-lo.
+Apenas três comandos usam o Atlas: [`corabase db push`, `corabase db generate` e `corabase db migrate`](/docs/cli/database/#commands). A execução do aplicativo não o utiliza. O `corabase dev` cria tabelas e colunas ausentes na inicialização sem ele, permitindo que você comece a desenvolver antes de instalá-lo.
 
 A CI do Corabase roda em Linux e macOS. Se você quiser que sua máquina corresponda exatamente a um servidor Linux, use o [WSL2](#alternativa-wsl2).
 
@@ -19,7 +19,7 @@ A CI do Corabase roda em Linux e macOS. Se você quiser que sua máquina corresp
 ## 2. Criar o projeto
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 ```
 
 A instalação exibirá uma falha no `preinstall` para `@ariga/atlas`, com `Unsupported platform`, e depois será concluída. Isso é esperado. O scaffold declara `@ariga/atlas` como uma dependência opcional, portanto, em uma plataforma onde ele não pode ser instalado, ele é ignorado e a instalação continua.
@@ -56,11 +56,11 @@ A CLI procura primeiro em `node_modules/.bin` e depois consulta o Windows (`wher
 pnpm run db:push
 ```
 
-O [`rebase doctor`](/docs/cli/#rebase-doctor) também verifica isso. Enquanto o `atlas.exe` não estiver no `PATH`, ele emitirá um aviso com um link para esta página.
+O [`corabase doctor`](/docs/cli/#corabase-doctor) também verifica isso. Enquanto o `atlas.exe` não estiver no `PATH`, ele emitirá um aviso com um link para esta página.
 
 ## Um projeto criado anteriormente
 
-Um projeto gerado por uma versão mais antiga do `@rebasepro/cli` declara `@ariga/atlas` em `dependencies`, e sua instalação falha no Windows com `ELIFECYCLE Command failed with exit code 1`. Mova-o para `optionalDependencies` em `backend/package.json`:
+Um projeto gerado por uma versão mais antiga do `@corabase/cli` declara `@ariga/atlas` em `dependencies`, e sua instalação falha no Windows com `ELIFECYCLE Command failed with exit code 1`. Mova-o para `optionalDependencies` em `backend/package.json`:
 
 ```json
 {

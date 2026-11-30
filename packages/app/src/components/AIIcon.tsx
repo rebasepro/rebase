@@ -1,4 +1,4 @@
-import { Wand2Icon } from "@rebasepro/ui";
+import { Wand2Icon } from "@corabase/ui";
 import React from "react";
 
 export interface AIIconProps {

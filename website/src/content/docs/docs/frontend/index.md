@@ -19,10 +19,10 @@ provider:
 
 ```tsx
 import React from "react";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
 const client = createRebaseClient({
@@ -53,10 +53,10 @@ matter, and adding a feature means adding a component, not rewiring a tree.
 
 | Component | Package | Registers |
 |---|---|---|
-| `<RebaseAuth>` | `@rebasepro/app` | the sign-in screen (`loginView`) |
-| `<RebaseCMS>` | `@rebasepro/cms` | the served tables with their customizations, external collections, custom views, the home page |
-| `<RebaseStudio>` | `@rebasepro/studio` | the developer tools (SQL, RLS, logs, backups…) |
-| `<RebaseShell>` | `@rebasepro/cms` | nothing — it renders the admin from everything above |
+| `<RebaseAuth>` | `@corabase/app` | the sign-in screen (`loginView`) |
+| `<RebaseCMS>` | `@corabase/cms` | the served tables with their customizations, external collections, custom views, the home page |
+| `<RebaseStudio>` | `@corabase/studio` | the developer tools (SQL, RLS, logs, backups…) |
+| `<RebaseShell>` | `@corabase/cms` | nothing — it renders the admin from everything above |
 
 Drop `<RebaseStudio>` and you have a content-only CMS; drop `<RebaseCMS>` and
 you have the developer tools alone. To lay the shell out by hand instead, see
@@ -183,7 +183,7 @@ rows[0].title;
 The admin itself renders an `Entity` view model — the `id` / `path` / `values`
 wrapper its collection views and forms draw from, with dates as `Date`s and a
 relation as an `EntityRelation` (the value classes `EntityRelation`, `EntityReference`,
-`GeoPoint` and `Vector` come from `@rebasepro/cms-types`). Before every write and
+`GeoPoint` and `Vector` come from `@corabase/cms-types`). Before every write and
 every filter the admin converts it to wire values in the browser — relations as
 keys, vectors as number lists, points as `{ latitude, longitude }`, dates as ISO
 text — so the server sees what any other client sends. That layer is the admin's own and is not part of
@@ -371,7 +371,7 @@ Add top-level navigation views for dashboards, tools, or custom pages. An
 nested `admin` block:
 
 ```tsx
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 
 const views: AppView[] = [
     {
@@ -451,7 +451,7 @@ calls its `setMode` from its own theme toggle, and never touches `<html>`,
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, type ModeController } from "@rebasepro/app";
+import { Rebase, type ModeController } from "@corabase/app";
 
 export function App() {
     const [mode, setMode] = useState<"light" | "dark">("light");

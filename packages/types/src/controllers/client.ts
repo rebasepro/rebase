@@ -24,7 +24,7 @@ export type AuthChangeEvent = "SIGNED_IN" | "SIGNED_OUT" | "TOKEN_REFRESHED" | "
  * Standard session interface representing an authenticated state.
  *
  * There is exactly one canonical definition of this type (here in
- * `@rebasepro/types`). The `@rebasepro/client` package re-exports it.
+ * `@corabase/types`). The `@corabase/client` package re-exports it.
  */
 export interface RebaseSession {
     accessToken: string;
@@ -427,7 +427,7 @@ export type RealtimeConnectionState =
 /**
  * Minimal WebSocket client contract exposed on {@link RebaseClient}.
  *
- * The full implementation (`RebaseWebSocketClient` in `@rebasepro/client`)
+ * The full implementation (`RebaseWebSocketClient` in `@corabase/client`)
  * adds subscription helpers, CRUD-over-WS, SQL execution, etc.
  */
 export interface RebaseWebSocket {
@@ -660,7 +660,7 @@ export interface RebaseClient<DB = unknown> {
 
 /**
  * The server-side Corabase surface — the shape of the `rebase` singleton exported
- * from `@rebasepro/server`.
+ * from `@corabase/server`.
  *
  * Narrows {@link RebaseClient} to the guarantees that always hold on the server:
  * the admin-scoped {@link dataAsAdmin} accessor, raw {@link sql}, and the

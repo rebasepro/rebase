@@ -1,5 +1,5 @@
 ---
-sourceHash: 94bbd2e48f24d766
+sourceHash: ceade128ed04a7e8
 title: Realtime su più istanze
 sidebar_label: Realtime su più istanze
 description: "Come i canali broadcast e la presence sopravvivono a più di un processo server: il bus LISTEN/NOTIFY, cosa appartiene a ciascuna istanza e come scrivere il proprio transport."
@@ -94,7 +94,7 @@ Se le richieste continuano a essere elevate, applica un throttle agli eventi dei
 
 ### Monitorare l'attività del bus
 
-Con `REBASE_METRICS=true`, ciascuna istanza riporta ciò che sta gestendo su `/metrics`:
+Con `CORABASE_METRICS=true`, ciascuna istanza riporta ciò che sta gestendo su `/metrics`:
 
 | Metrica | Tipo | Significato |
 |---------|------|-------------|
@@ -113,7 +113,7 @@ Ogni apertura e chiusura di un socket è anche una riga info: `[WebSocket Server
 
 I contatori partono da zero all'avvio dell'istanza e conteggiano i frame, dei quali il bus può raggrupparne diversi in una singola notifica. I messaggi conservati (retained) viaggiano sempre, quindi non vengono mai ignorati. Sul bus `memory` predefinito entrambi rimangono a zero.
 
-Esegui lo scraping di ogni istanza anziché di un load balancer posto davanti a esse: i numeri sono per processo. Un gruppo che rimane su una sola istanza si traduce in una crescita di `skipped` mentre `broadcast` e `presence_diff` rimangono invariati, con i socket distribuiti tra le istanze. I broadcast che aumentano su ogni istanza indicano che i canali le attraversano entrambe o tutte. Su Corabase Cloud, `rebase cloud metrics` mostra gli stessi conteggi per istanza.
+Esegui lo scraping di ogni istanza anziché di un load balancer posto davanti a esse: i numeri sono per processo. Un gruppo che rimane su una sola istanza si traduce in una crescita di `skipped` mentre `broadcast` e `presence_diff` rimangono invariati, con i socket distribuiti tra le istanze. I broadcast che aumentano su ogni istanza indicano che i canali le attraversano entrambe o tutte. Su Corabase Cloud, `corabase cloud metrics` mostra gli stessi conteggi per istanza.
 
 ### Coalescing
 
@@ -140,10 +140,10 @@ Una nota sul deployment: un batch viaggia con una struttura di rete (wire shape)
 
 ## Scrivere il proprio transport
 
-`realtime.bus` accetta qualsiasi oggetto che implementi l'interfaccia `ChannelBus`, consentendo a un transport di essere distribuito come pacchetto a sé stante — `@rebasepro/types` dichiara il contratto e non è richiesto nient'altro per implementarlo:
+`realtime.bus` accetta qualsiasi oggetto che implementi l'interfaccia `ChannelBus`, consentendo a un transport di essere distribuito come pacchetto a sé stante — `@corabase/types` dichiara il contratto e non è richiesto nient'altro per implementarlo:
 
 ```typescript
-import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@rebasepro/types";
+import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@corabase/types";
 
 export class MyChannelBus implements ChannelBus {
     readonly kind = "my-transport";

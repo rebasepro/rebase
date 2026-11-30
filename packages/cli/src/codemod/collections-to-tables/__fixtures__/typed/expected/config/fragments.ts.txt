@@ -1,4 +1,4 @@
-import type { Properties } from "@rebasepro/cms-types";
+import type { Properties } from "@corabase/cms-types";
 
 /** Stamps shared by every table. */
 export const timestamps: Properties = {

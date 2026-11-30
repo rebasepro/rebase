@@ -23,7 +23,7 @@ import userMutesCollection from "./user_mutes";
 import userPreferencesCollection from "./user_preferences";
 import userRolesCollection from "./user_roles";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "email" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "pass_crypt" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "creation_time" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).

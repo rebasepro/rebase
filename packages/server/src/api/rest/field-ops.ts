@@ -1,5 +1,5 @@
-import { FieldOperation, FIELD_OPERATORS, isFieldOperation, type ColumnDescriptor, type TableDescriptor } from "@rebasepro/types";
-import { fieldOperationKind, isColumnFieldOperation, type FieldOperationKind } from "@rebasepro/common";
+import { FieldOperation, FIELD_OPERATORS, isFieldOperation, type ColumnDescriptor, type TableDescriptor } from "@corabase/types";
+import { fieldOperationKind, isColumnFieldOperation, type FieldOperationKind } from "@corabase/common";
 import { ApiError } from "../errors";
 
 /**
@@ -19,7 +19,7 @@ import { ApiError } from "../errors";
  * This module is the *contract* — what the operators are, what shapes they
  * accept, and which columns they are legal on (`fieldOperationKind`, read from
  * the column's descriptor). Compiling one to SQL is the driver's job
- * (`@rebasepro/server-postgres`): a native `text[]` and a jsonb list need
+ * (`@corabase/server-postgres`): a native `text[]` and a jsonb list need
  * different statements.
  *
  * @module
@@ -69,7 +69,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * That is the point: `{ $increment: 1 }` silently stored as a jsonb document on
  * a number column is the failure mode this module exists to make impossible, so
  * an attempted operation that is not a legal one has to be an error rather than
- * a value. The predicate itself lives in `@rebasepro/types` beside the operator
+ * a value. The predicate itself lives in `@corabase/types` beside the operator
  * list, because the offline queue has to recognise one too and cannot import
  * this package.
  */

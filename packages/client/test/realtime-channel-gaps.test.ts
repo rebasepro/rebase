@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals";
-import type { ChannelHistoryEntry, ChannelMessage } from "@rebasepro/types";
+import type { ChannelHistoryEntry, ChannelMessage } from "@corabase/types";
 import { RebaseRealtimeChannel, type BroadcastEvent, type ChannelTransport } from "../src/realtime-channel";
 
 /**

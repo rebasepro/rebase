@@ -1,5 +1,5 @@
 /**
- * `rebase db pull` into the managed development database (PGlite), against a
+ * `corabase db pull` into the managed development database (PGlite), against a
  * real source Postgres in Docker.
  *
  * The default first-run setup is the managed database, and a pull into it
@@ -10,7 +10,7 @@
  *
  * then "no connection to the server" for everything after it — and the daemon
  * stopped answering altogether, so the command hung on its next query and so
- * did every `rebase` command after it until the daemon was killed. PGlite's
+ * did every `corabase` command after it until the daemon was killed. PGlite's
  * socket server runs each protocol message on its own, so the `CopyData` that
  * follows `COPY … FROM stdin` never reaches the backend that is waiting for it.
  *
@@ -38,7 +38,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** Stands in for `bin/rebase.js`, which the daemon re-invokes: see `daemon.integration.test.ts`. */
 const CLI_ENTRY = path.join(HERE, "__fixtures__", "cli-entry.ts");
 
-const container = `${process.env.REBASE_E2E_CONTAINER_PREFIX || "rebase-pull-managed-it-"}${crypto.randomUUID().slice(0, 8)}`;
+const container = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-pull-managed-it-"}${crypto.randomUUID().slice(0, 8)}`;
 let port = "";
 let work = "";
 let project = "";
@@ -273,7 +273,7 @@ afterAll(async () => {
     await execa("docker", ["rm", "-f", "-v", container], { reject: false });
 });
 
-/** A whole-database pull of `source` into `target`, the steps `rebase db pull` takes. */
+/** A whole-database pull of `source` into `target`, the steps `corabase db pull` takes. */
 async function pullInto(target: string, name: string, source = url("source")) {
     const dumpFile = path.join(work, `${name}.dump`);
     const dumped = await dumpSource({ source, target, anonymize: false, schemas: [] }, dumpFile);
@@ -296,7 +296,7 @@ async function createLatin1Source(): Promise<void> {
     latin1Created = true;
 }
 
-describe("rebase db pull into the managed database", () => {
+describe("corabase db pull into the managed database", () => {
     it("makes the copy a pull into Postgres makes", async () => {
         await sql(url("rebase"), "CREATE DATABASE postgres_copy");
         await sql(url("postgres_copy"), LOCAL);
@@ -350,7 +350,7 @@ describe("rebase db pull into the managed database", () => {
 
         expect(outcome).toMatchObject({ cleared: false, started: false });
         expect(outcome.failure).toContain("COPY");
-        expect(outcome.advice).toContain("rebase db pull --docker");
+        expect(outcome.advice).toContain("corabase db pull --docker");
         expect((await sql(managed, "SELECT count(*)::int AS n FROM public.events")).rows).toEqual([{ n: 2345 }]);
     });
 
@@ -364,7 +364,7 @@ describe("rebase db pull into the managed database", () => {
 
         expect(outcome).toMatchObject({ cleared: false, started: false });
         expect(outcome.failure).toContain("LATIN1");
-        expect(outcome.advice).toContain("rebase db pull --docker");
+        expect(outcome.advice).toContain("corabase db pull --docker");
         expect((await sql(managed, "SELECT count(*)::int AS n FROM public.events")).rows).toEqual([{ n: 2345 }]);
         expect(await sessionSettings(managed)).toEqual([]);
     });

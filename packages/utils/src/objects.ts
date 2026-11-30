@@ -19,7 +19,7 @@ export const isNaN = (obj: unknown): boolean => obj !== obj;
 /**
  * Segments that reach the prototype chain rather than a property of the object.
  *
- * The twin of this function in `@rebasepro/forms` could be made to write onto
+ * The twin of this function in `@corabase/forms` could be made to write onto
  * `Object.prototype` through a path of `__proto__.x`. This copy survives the
  * write by accident — its `clone` always spreads into a fresh object, while the
  * form engine's has a "preserve class instances" branch that hands back

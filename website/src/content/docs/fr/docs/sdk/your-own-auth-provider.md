@@ -1,5 +1,5 @@
 ---
-sourceHash: a8b85fb92057e104
+sourceHash: a4bac6fd9cd60be7
 title: Votre propre fournisseur d'authentification
 sidebar_label: Votre propre fournisseur d'authentification
 description: "Authentifier le SDK Corabase avec votre propre fournisseur — Clerk, Firebase Auth ou une session existante — via un getter de token, sur HTTP et le socket temps réel."
@@ -8,7 +8,7 @@ description: "Authentifier le SDK Corabase avec votre propre fournisseur — Cle
 Lorsque les utilisateurs se connectent avec votre propre fournisseur (Clerk, Firebase Auth ou une session déjà existante dans votre application), `client.auth` n'intervient pas. Fournissez plutôt au client un getter pour le token du fournisseur. Il est sollicité chaque fois qu'un token est nécessaire : pour chaque requête HTTP et chaque fois que le socket temps réel s'authentifie.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 

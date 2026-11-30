@@ -29,7 +29,7 @@ import {
     WhereFilterOp,
     LogicalCondition,
     FilterCondition
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     serializeFilter,
     deserializeFilter,

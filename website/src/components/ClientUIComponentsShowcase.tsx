@@ -55,7 +55,7 @@ import {
     TextField,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import React, { useState } from "react";
 
 export default function ClientUIComponentsShowcase({

@@ -8,7 +8,7 @@
  * context would be testing the fake.
  */
 import { Hono, type ExecutionContext } from "hono";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { fakeDataDriver } from "../../test/helpers/server-b-fakes";
 import {
@@ -271,14 +271,14 @@ describe("configuration", () => {
     // refuses routes added afterwards.
     it("reads the host's environment through the context", async () => {
         const app = new Hono<HonoEnv>();
-        process.env.REBASE_TEST_PORTABLE = "  spaced  ";
-        process.env.REBASE_TEST_BLANK = "   ";
+        process.env.CORABASE_TEST_PORTABLE = "  spaced  ";
+        process.env.CORABASE_TEST_BLANK = "   ";
         try {
             app.get("/env", c => c.json({
-                value: env(c, "REBASE_TEST_PORTABLE"),
-                blank: env(c, "REBASE_TEST_BLANK") ?? null,
-                missing: env(c, "REBASE_TEST_ABSENT") ?? null,
-                present: "REBASE_TEST_PORTABLE" in getEnv(c)
+                value: env(c, "CORABASE_TEST_PORTABLE"),
+                blank: env(c, "CORABASE_TEST_BLANK") ?? null,
+                missing: env(c, "CORABASE_TEST_ABSENT") ?? null,
+                present: "CORABASE_TEST_PORTABLE" in getEnv(c)
             }));
             const body = await (await app.request("/env")).json();
             // Trimmed, because a value with surrounding whitespace is a
@@ -290,16 +290,16 @@ describe("configuration", () => {
             expect(body.missing).toBeNull();
             expect(body.present).toBe(true);
         } finally {
-            delete process.env.REBASE_TEST_PORTABLE;
-            delete process.env.REBASE_TEST_BLANK;
+            delete process.env.CORABASE_TEST_PORTABLE;
+            delete process.env.CORABASE_TEST_BLANK;
         }
     });
 
     it("requireEnv names the variable it wanted", async () => {
         const app = new Hono<HonoEnv>();
         app.get("/required", c => {
-            expect(() => requireEnv(c, "REBASE_TEST_DEFINITELY_ABSENT"))
-                .toThrow(/REBASE_TEST_DEFINITELY_ABSENT/);
+            expect(() => requireEnv(c, "CORABASE_TEST_DEFINITELY_ABSENT"))
+                .toThrow(/CORABASE_TEST_DEFINITELY_ABSENT/);
             return c.text("ok");
         });
         expect((await app.request("/required")).status).toBe(200);

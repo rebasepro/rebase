@@ -73,15 +73,15 @@ for (const filePath of files) {
     }
 
     if (content.includes("iconSize") && !content.match(/import\s.*iconSize/)) {
-        // Try to add to existing @rebasepro/ui import
-        const uiImportRe = /import\s*\{([^}]+)\}\s*from\s*["']@rebasepro\/ui["']/;
+        // Try to add to existing @corabase/ui import
+        const uiImportRe = /import\s*\{([^}]+)\}\s*from\s*["']@corabase\/ui["']/;
         const match = content.match(uiImportRe);
         if (match) {
             const existingImports = match[1];
             if (!existingImports.includes("iconSize")) {
                 content = content.replace(
                     uiImportRe,
-                    `import {${existingImports}, iconSize } from "@rebasepro/ui"`
+                    `import {${existingImports}, iconSize } from "@corabase/ui"`
                 );
             }
         } else {
@@ -92,7 +92,7 @@ for (const filePath of files) {
                 if (/^import\s/.test(importLines[i])) lastImportIdx = i;
             }
             if (lastImportIdx >= 0) {
-                importLines.splice(lastImportIdx + 1, 0, 'import { iconSize } from "@rebasepro/ui";');
+                importLines.splice(lastImportIdx + 1, 0, 'import { iconSize } from "@corabase/ui";');
                 content = importLines.join("\n");
             }
         }

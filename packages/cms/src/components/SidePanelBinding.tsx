@@ -1,20 +1,20 @@
 
-import type { SidePanelBindingProps, AdminCollection } from "@rebasepro/cms-types";
+import type { SidePanelBindingProps, AdminCollection } from "@corabase/cms-types";
 import { hasEntityId } from "../util/identity";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { OnSavedParams } from "../types/components/EntityFormProps";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { IconButton, Maximize2Icon, XIcon } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
+import { IconButton, Maximize2Icon, XIcon } from "@corabase/ui";
 import { EditViewBinding } from "./EditViewBinding";
 import { DetailViewBinding } from "./DetailViewBinding";
 import { useSideDialogContext } from "./SideDialogs";
 import { useNavigate } from "react-router";
-import { useComponentOverride, useTranslation } from "@rebasepro/app";
+import { useComponentOverride, useTranslation } from "@corabase/app";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useSidePanel } from "../hooks/useSidePanel";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
-import { resolveDefaultSelectedView } from "@rebasepro/app";
+import { resolveDefaultSelectedView } from "@corabase/app";
 
 /**
  * This is the component in charge of rendering the side dialog used

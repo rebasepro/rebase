@@ -1,21 +1,21 @@
 /**
  * The admin's view model of the rows the data layer serves.
  *
- * `@rebasepro/common`'s data layer (`buildRebaseData`, `wrapAsEntityData`)
+ * `@corabase/common`'s data layer (`buildRebaseData`, `wrapAsEntityData`)
  * serves rows as the wire has them; the panel registers the conversions its
  * collections need through `EntityDataOptions` — built here from a collection
  * resolver by {@link collectionEntityDataOptions}.
  *
  * @module
  */
-import { JUNCTION_PIVOT_KEY } from "@rebasepro/types";
+import { JUNCTION_PIVOT_KEY } from "@corabase/types";
 import { EntityReference, EntityRelation, GeoPoint, Vector } from "../types/entity_values";
 import { type CollectionConfig } from "../types/collections";
-import { toWireKey } from "@rebasepro/utils";
+import { toWireKey } from "@corabase/utils";
 import {
     buildCompositeId,
     type PrimaryKeyInfo
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     type EntityDataOptions
 } from "./entity_data";

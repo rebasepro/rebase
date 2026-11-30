@@ -21,7 +21,7 @@
  * ## Scope
  *
  * Both source trees, because one catalogue serves both: the strings live in
- * `@rebasepro/app` and the admin's components are the largest consumer of them.
+ * `@corabase/app` and the admin's components are the largest consumer of them.
  *
  * Only literal keys — `t("save")`, not `t(dynamicKey)` or `` t(`x_${n}`) ``.
  * A dynamic key cannot be checked from here, and pretending otherwise would

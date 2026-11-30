@@ -14,7 +14,7 @@
  */
 
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import type { AccessModel } from "@rebasepro/types";
+import type { AccessModel } from "@corabase/types";
 import { ApiError, errorHandler } from "../../api/errors";
 import { createRequireAuth } from "../middleware";
 import { accessOf, callerScopes, requireScopeByMethod } from "../access";
@@ -85,7 +85,7 @@ const rejectApiKeyAuth: MiddlewareHandler<HonoEnv> = async (c, next) => {
         // reserved, so `env set` refuses it.
         throw ApiError.forbidden(
             "API keys cannot manage API keys. Authenticate as a person, or use the service key — " +
-            "REBASE_SERVICE_KEY in this server's environment, or `rebase cloud env reveal REBASE_SERVICE_KEY` " +
+            "CORABASE_SERVICE_KEY in this server's environment, or `corabase cloud env reveal CORABASE_SERVICE_KEY` " +
             "on Corabase Cloud.",
             "API_KEY_SELF_MANAGEMENT_FORBIDDEN"
         );

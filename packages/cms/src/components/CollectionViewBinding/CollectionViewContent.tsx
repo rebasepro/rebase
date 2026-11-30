@@ -1,6 +1,6 @@
 import React, { useContext, useLayoutEffect } from "react";
-import type { CollectionCustomViewParams } from "@rebasepro/cms-types";
-import { cls, ErrorBoundary, Typography } from "@rebasepro/ui";
+import type { CollectionCustomViewParams } from "@corabase/cms-types";
+import { cls, ErrorBoundary, Typography } from "@corabase/ui";
 import { CollectionCardViewBinding } from "./CollectionCardViewBinding";
 import { CollectionListViewBinding } from "./CollectionListViewBinding";
 import { CollectionBoardViewBinding } from "./CollectionBoardViewBinding";

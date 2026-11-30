@@ -1,20 +1,20 @@
 import React, { PropsWithChildren } from "react";
 
 import type { CollectionActionsProps } from "../collections";
-import type { EntityStatus } from "@rebasepro/types";
+import type { EntityStatus } from "@corabase/types";
 import type { InferPropertyType, Property } from "./properties";
 import type { FormContext } from "./entity_views";
 import type { RebaseContext } from "../rebase_context";
 import type { NavigationGroupMapping, AppView } from "../controllers/navigation";
 
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import type { AnySlotContribution } from "./slots";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Props interface for custom field components.
  *
- * The `@rebasepro/cms` package re-exports a narrower version of this
+ * The `@corabase/cms` package re-exports a narrower version of this
  * interface that adds `formex` and layout-specific fields. This base
  * definition captures the core contract that every field renderer must
  * satisfy, regardless of where it is rendered.

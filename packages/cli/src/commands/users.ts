@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase users <action>
+ * CLI command: corabase users <action>
  *
  * The accounts of a running app, through its `/api/admin/users`, `/roles` and
  * `/guests` routes — the ones the admin panel's user screen uses. The same
@@ -13,7 +13,7 @@
 import fs from "fs";
 import type arg from "arg";
 import chalk from "chalk";
-import { IMPORTED_PASSWORD_HASH_ALGORITHMS, MAX_USERS_PER_IMPORT, type ImportedPasswordHashAlgorithm, type ImportUserOutcome, type ImportUsersResult } from "@rebasepro/types";
+import { IMPORTED_PASSWORD_HASH_ALGORITHMS, MAX_USERS_PER_IMPORT, type ImportedPasswordHashAlgorithm, type ImportUserOutcome, type ImportUsersResult } from "@corabase/types";
 
 import { parseCommandArgs, UsageError, wantsHelp } from "../utils/args";
 import { unknownCommand } from "../utils/unknown-command";
@@ -122,7 +122,7 @@ async function resolveUid(target: ProjectTarget, ref: string): Promise<string> {
     const match = users.find(user => stringOf(user.email)?.toLowerCase() === wanted);
     const uid = match ? stringOf(match.uid ?? match.id) : undefined;
     if (!uid) {
-        fail(`No account has the email ${ref} on ${target.label}.`, "`rebase users list --search <text>` searches by email and name.", "not_found");
+        fail(`No account has the email ${ref} on ${target.label}.`, "`corabase users list --search <text>` searches by email and name.", "not_found");
     }
     return uid;
 }
@@ -188,7 +188,7 @@ async function getUser(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     }));
     const ref = parsedLine(() => {
-        if (!positionals[0]) throw new UsageError("rebase users get needs a uid or an email: rebase users get <uid|email>.");
+        if (!positionals[0]) throw new UsageError("corabase users get needs a uid or an email: corabase users get <uid|email>.");
         return positionals[0];
     });
     const target = await projectTarget(flags, { command: "users get" });
@@ -223,7 +223,7 @@ async function createUser(rawArgs: string[]): Promise<void> {
     }));
     const email = parsedLine(() => {
         const value = flags["--email"] ?? positionals[0];
-        if (!value || !value.includes("@")) throw new UsageError("rebase users create needs an email: rebase users create <email> [--role admin].");
+        if (!value || !value.includes("@")) throw new UsageError("corabase users create needs an email: corabase users create <email> [--role admin].");
         return value.trim();
     });
     const target = await projectTarget(flags, { command: "users create" });
@@ -323,7 +323,7 @@ async function importUsers(rawArgs: string[]): Promise<void> {
     }));
     const { file, rows } = parsedLine(() => {
         const path = positionals[0];
-        if (!path) throw new UsageError("rebase users import needs a file: rebase users import <users.csv|users.json> (- for stdin).");
+        if (!path) throw new UsageError("corabase users import needs a file: corabase users import <users.csv|users.json> (- for stdin).");
         const format = flags["--format"] ?? (path.endsWith(".csv") ? "csv" : path.endsWith(".ndjson") || path.endsWith(".jsonl") ? "ndjson" : "json");
         if (!["json", "ndjson", "csv"].includes(format)) throw new UsageError(`--format takes json, ndjson or csv (got "${format}").`);
         let text: string;
@@ -432,7 +432,7 @@ async function updateUser(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     }));
     const ref = parsedLine(() => {
-        if (!positionals[0]) throw new UsageError("rebase users update needs a uid or an email: rebase users update <uid|email> --role admin.");
+        if (!positionals[0]) throw new UsageError("corabase users update needs a uid or an email: corabase users update <uid|email> --role admin.");
         if (flags["--disable"] && flags["--enable"]) throw new UsageError("--disable and --enable contradict each other.");
         if (flags["--role"] && (flags["--add-role"] || flags["--remove-role"])) {
             throw new UsageError("--role sets the whole list; --add-role and --remove-role change it. Use one or the other.");
@@ -491,7 +491,7 @@ async function deleteUser(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     }));
     const ref = parsedLine(() => {
-        if (!positionals[0]) throw new UsageError("rebase users delete needs a uid or an email: rebase users delete <uid|email>.");
+        if (!positionals[0]) throw new UsageError("corabase users delete needs a uid or an email: corabase users delete <uid|email>.");
         return positionals[0];
     });
     const target = await projectTarget(flags, { command: "users delete" });
@@ -515,7 +515,7 @@ export const RESET_PASSWORD_FLAGS = {
 /**
  * Reset an account's password: an emailed reset invitation, or — with
  * `--password`, or when no email can be sent — a password set now. Exported
- * for `rebase auth reset-password`, the older spelling, which keeps its
+ * for `corabase auth reset-password`, the older spelling, which keeps its
  * direct-database fallback for a server that is not running.
  */
 export async function resetPassword(rawArgs: string[], command: "users reset-password"): Promise<void> {
@@ -528,7 +528,7 @@ export async function resetPassword(rawArgs: string[], command: "users reset-pas
     }));
     const ref = parsedLine(() => {
         const value = flags["--email"] ?? positionals[0];
-        if (!value) throw new UsageError(`rebase ${command} needs an email or uid: rebase ${command} <email|uid> [--password <new>].`);
+        if (!value) throw new UsageError(`corabase ${command} needs an email or uid: corabase ${command} <email|uid> [--password <new>].`);
         return value;
     });
     const target = await projectTarget(flags, { command });
@@ -557,7 +557,7 @@ async function resetMfa(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     }));
     const ref = parsedLine(() => {
-        if (!positionals[0]) throw new UsageError("rebase users mfa-reset needs a uid or an email.");
+        if (!positionals[0]) throw new UsageError("corabase users mfa-reset needs a uid or an email.");
         return positionals[0];
     });
     const target = await projectTarget(flags, { command: "users mfa-reset" });
@@ -639,7 +639,7 @@ async function guests(rawArgs: string[]): Promise<void> {
 
     if (action === "delete") {
         const uid = parsedLine(() => {
-            if (!positionals[1]) throw new UsageError("rebase users guests delete needs the guest's uid.");
+            if (!positionals[1]) throw new UsageError("corabase users guests delete needs the guest's uid.");
             return positionals[1];
         });
         await confirmDestructive({ yes: flags["--yes"] === true, prompt: `Delete the guest ${uid} on ${target.label}?` });
@@ -650,7 +650,7 @@ async function guests(rawArgs: string[]): Promise<void> {
 
     if (action === "prune") {
         if (!before) parsedLine(() => {
-            throw new UsageError("rebase users guests prune needs --older-than <age> (e.g. 30d): the guests not seen since then are deleted.");
+            throw new UsageError("corabase users guests prune needs --older-than <age> (e.g. 30d): the guests not seen since then are deleted.");
         });
         const cutoff = before ?? new Date();
         const listed = await requestJson(target, `${ADMIN}/guests`, "Failed to count guests", { query: { lastSeenBefore: cutoff.toISOString(), limit: "1" } });
@@ -737,10 +737,10 @@ function printUsersHelp(): void {
         actions: USERS_ACTIONS,
         notes: [
             "Examples:",
-            "  rebase users create ada@example.com --role admin",
-            "  rebase users import users.csv --dry-run   (columns: id, email, display_name, created_at, email_verified, roles, password_hash)",
-            "  rebase users update bob@example.com --add-role editor",
-            "  rebase users guests prune --older-than 30d --yes",
+            "  corabase users create ada@example.com --role admin",
+            "  corabase users import users.csv --dry-run   (columns: id, email, display_name, created_at, email_verified, roles, password_hash)",
+            "  corabase users update bob@example.com --add-role editor",
+            "  corabase users guests prune --older-than 30d --yes",
             "No caller may grant a role above its own, or act on an account that outranks it — the server refuses both."
         ]
     });

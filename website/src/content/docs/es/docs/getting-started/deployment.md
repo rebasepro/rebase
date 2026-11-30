@@ -1,5 +1,5 @@
 ---
-sourceHash: ac787b9e2b500acf
+sourceHash: 97540f6129807d49
 title: Despliegue
 sidebar_label: Despliegue
 description: Despliega tu proyecto Corabase en producción usando Docker, plataformas en la nube o configuraciones manuales.
@@ -16,7 +16,7 @@ No hay un servicio de administración independiente: el panel de administración
 
 | Tipo de proyecto | La URL raíz muestra | El panel de administración está en |
 |------------------|---------------------|-----------------------------------|
-| Estructura predeterminada (`rebase init`) | El panel de administración | `/` — el frontend **es** la administración |
+| Estructura predeterminada (`corabase init`) | El panel de administración | `/` — el frontend **es** la administración |
 | Frontend de producto personalizado | Tu aplicación | Donde sea que lo montes, comúnmente `/admin` — consulta [Cambiar la URL base](#cambiar-la-url-base) |
 | Administración como una aplicación en su propio nombre de host | Tu aplicación | `https://admin.example.com/`, servido por el mismo servidor — consulta [Cambiar la URL base](#cambiar-la-url-base) |
 | Proyecto solo de backend | Nada (solo API) | No desplegado |
@@ -29,7 +29,7 @@ Un despliegue nuevo en **producción** no ofrece una pantalla de inicialización
 
 El proyecto generado ya incluye un `docker-compose.yml` funcional — **ese
 archivo es el que se debe usar para un proyecto generado con scaffolding**, tal como está,
-en lugar de escribirlo a mano o copiarlo de otra parte. `rebase init` completó sus secretos, su
+en lugar de escribirlo a mano o copiarlo de otra parte. `corabase init` completó sus secretos, su
 primera cuenta de administrador y su versión fija de runtime, y el propio control de aceptación
 del framework lo arranca en cada push. Ejecuta **dos** contenedores:
 Postgres y el runtime publicado de Corabase con tu bundle compilado montado en
@@ -43,11 +43,11 @@ un agrupador de conexiones (connection pooler) y la ejecución de funciones y el
 procesos independientes.
 
 ```bash
-rebase build          # produces ./dist-bundle
+corabase build          # produces ./dist-bundle
 docker compose up -d
 ```
 
-`rebase build` primero, siempre: el servicio `api` monta `./dist-bundle`, y
+`corabase build` primero, siempre: el servicio `api` monta `./dist-bundle`, y
 sin él, el contenedor se inicia contra un directorio vacío.
 
 La estructura del archivo generado:
@@ -65,7 +65,7 @@ services:
 
   api:
     # The published runtime. Upgrading Corabase is a tag change, not a rebuild.
-    image: rebasepro/server:${REBASE_VERSION:-latest}
+    image: rebasepro/server:${CORABASE_VERSION:-latest}
     depends_on:
       db:
         condition: service_healthy
@@ -75,15 +75,15 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY:?set REBASE_SERVICE_KEY in .env}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY:?set CORABASE_SERVICE_KEY in .env}
       CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in .env}
       # This service runs in production, where the first account to register is
       # not promoted to admin. So the admin is named instead.
-      REBASE_ADMIN_EMAIL: ${REBASE_ADMIN_EMAIL:?set REBASE_ADMIN_EMAIL in .env}
-      REBASE_ADMIN_PASSWORD: ${REBASE_ADMIN_PASSWORD:?set REBASE_ADMIN_PASSWORD in .env}
+      CORABASE_ADMIN_EMAIL: ${CORABASE_ADMIN_EMAIL:?set CORABASE_ADMIN_EMAIL in .env}
+      CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env}
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
     volumes:
-      # Your built project, from `rebase build`. Read-only: the build vendors
+      # Your built project, from `corabase build`. Read-only: the build vendors
       # the bundle's dependencies by default, so nothing has to write here.
       - ./dist-bundle:/bundle:ro
 
@@ -91,14 +91,14 @@ volumes:
   postgres_data:
 ```
 
-Consulta [Tu primer administrador](#tu-primer-administrador) a continuación para conocer las tres líneas `REBASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION`.
+Consulta [Tu primer administrador](#tu-primer-administrador) a continuación para conocer las tres líneas `CORABASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION`.
 
-El bundle se monta en modo de solo lectura. `rebase build` instala las dependencias declaradas
+El bundle se monta en modo de solo lectura. `corabase build` instala las dependencias declaradas
 del proyecto en `dist-bundle` a menos que pases `--no-vendor`, en cuyo caso el
 runtime las instala en cada inicio y el montaje debe tener permisos de escritura — elimina
 el `:ro`. Consulta [Autohospedaje](/docs/deployment/self-hosting/#dependencies).
 
-`rebase init` escribe todo esto en `.env` por ti, incluyendo una contraseña de
+`corabase init` escribe todo esto en `.env` por ti, incluyendo una contraseña de
 administrador generada. Cada una se declara con `${VAR:?…}`, por lo que si falta alguna,
 la pila se detiene con un mensaje indicándola en lugar de iniciar algo a medio configurar —
 y Compose interpola todo el archivo antes de seleccionar los servicios, por lo que una variable
@@ -110,7 +110,7 @@ primer administrador](#tu-primer-administrador).
 ### El esquema
 
 El runtime crea las tablas que faltan durante el arranque, **incluidas las que declara `backend/schema`** —
-`REBASE_MIGRATE_ON_BOOT` tiene como valor predeterminado `ensure`, que es aditivo en todo el
+`CORABASE_MIGRATE_ON_BOOT` tiene como valor predeterminado `ensure`, que es aditivo en todo el
 esquema y aplica la seguridad a nivel de fila (RLS) con él. Un primer `docker compose up`
 contra una base de datos vacía se iniciará sirviendo tus tablas.
 
@@ -134,7 +134,7 @@ la imagen de runtime se distribuye sin la CLI.
 
 ## Tu primer administrador
 
-**Define `REBASE_ADMIN_EMAIL` y `REBASE_ADMIN_PASSWORD` antes del primer arranque.**
+**Define `CORABASE_ADMIN_EMAIL` y `CORABASE_ADMIN_PASSWORD` antes del primer arranque.**
 Todas las guías de plataformas en este sitio apuntan aquí, porque este es el único paso que
 no tiene recuperación desde el exterior.
 
@@ -160,17 +160,17 @@ rechaza el registro de inicialización con `SETUP_REQUIRED`, una cuenta creada
 mediante registro abierto es una cuenta ordinaria, `GET /api/auth/config` nunca
 anuncia `needsSetup`, y `POST /api/admin/bootstrap` lo rechaza.
 
-`rebase dev` lee el mismo `.env` e ignora deliberadamente ambas variables, y
+`corabase dev` lee el mismo `.env` e ignora deliberadamente ambas variables, y
 así lo indica en el arranque: localmente el primer registro sigue siendo la forma de entrar. Los valores
-que escribió `rebase init` pertenecen al arranque en producción. Sembrar los datos en ambos lados
+que escribió `corabase init` pertenecen al arranque en producción. Sembrar los datos en ambos lados
 consumiría la ventana antes de que el desarrollador hubiera abierto la aplicación, que es lo que hacía que el
 primer paso del inicio rápido produjera una cuenta sin rol.
 
 Eso deja dos formas de acceder, ninguna de las cuales es una carrera:
 
 ```bash
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=<at least 12 characters>
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=<at least 12 characters>
 DISABLE_SELF_REGISTRATION=true
 ```
 
@@ -200,7 +200,7 @@ Antes de desplegar en producción, asegúrate de:
 
 | Elemento | Detalles |
 |----------|----------|
-| **Primer administrador** | Define `REBASE_ADMIN_EMAIL` y `REBASE_ADMIN_PASSWORD` **antes del primer arranque**, y `DISABLE_SELF_REGISTRATION=true`. En producción, la primera cuenta que se registra no se promueve — consulta [Tu primer administrador](#tu-primer-administrador). |
+| **Primer administrador** | Define `CORABASE_ADMIN_EMAIL` y `CORABASE_ADMIN_PASSWORD` **antes del primer arranque**, y `DISABLE_SELF_REGISTRATION=true`. En producción, la primera cuenta que se registra no se promueve — consulta [Tu primer administrador](#tu-primer-administrador). |
 | **NODE_ENV** | `NODE_ENV=production`. Es lo que cierra la ventana de inicialización, rechaza el almacenamiento de archivos local, requiere `CORS_ORIGINS` y desactiva la documentación de OpenAPI. Un despliegue dejado con el valor predeterminado se ejecuta en modo de desarrollo. |
 | **Esquema de base de datos** | El arranque crea tus tablas declaradas y su RLS de forma aditiva. Ejecuta `pnpm run db:push` (o `pnpm run db:migrate`) para cualquier cambio que no sea puramente aditivo. |
 | **JWT_SECRET** | Utiliza una cadena aleatoria criptográficamente segura (≥ 32 caracteres). Nunca la reutilices entre entornos. |
@@ -219,7 +219,7 @@ compilador ni forma de cargar un **módulo nativo** — cualquier cosa que distr
 `.node` precompilado. El más común con diferencia es `sharp`, que también es la dependencia
 obvia para cualquier cosa que sirva imágenes.
 
-`rebase cloud deploy` rechaza esto antes de la subida en lugar de después:
+`corabase cloud deploy` rechaza esto antes de la subida en lugar de después:
 
 ```
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -246,7 +246,7 @@ sistema de archivos, secretos, almacenamiento y red de salida.
 En producción, el backend puede servir el frontend como una SPA estática:
 
 ```typescript
-import { serveSPA } from "@rebasepro/server";
+import { serveSPA } from "@corabase/server";
 import path from "path";
 
 // After initializeRebaseBackend()
@@ -285,9 +285,9 @@ Cloud Run y otras plataformas serverless son sin estado (stateless). Usa **almac
 ## Cambiar la URL base
 
 Si deseas que la administración se ejecute en una subruta (por ejemplo, `/admin`), cambia el
-`path` de la aplicación en `rebase.json`, y su `cms` con él:
+`path` de la aplicación en `corabase.json`, y su `cms` con él:
 
-```json title="rebase.json"
+```json title="corabase.json"
 "admin": {
     "type": "static",
     "root": "frontend",
@@ -311,7 +311,7 @@ también en `/api` en ese nombre de host. Consulta
 para saber cómo se enrutan las solicitudes y qué hace un despliegue de Corabase Cloud con el
 nombre de host.
 
-`rebase build` pasa `path` a Vite como `base` (a través de `REBASE_APP_BASE`), Vite lo devuelve
+`corabase build` pasa `path` a Vite como `base` (a través de `CORABASE_APP_BASE`), Vite lo devuelve
 como `import.meta.env.BASE_URL`, y el `main.tsx` generado ya lo
 suministra al router — de modo que los assets, las rutas y el servidor coinciden
 sin tener que escribir el prefijo tres veces:

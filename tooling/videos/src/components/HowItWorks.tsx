@@ -14,7 +14,7 @@ const STEPS = [
     title: "Connect your Postgres",
     description:
       "Point Corabase at any existing Postgres database. It introspects your schema — tables, types, relations — instantly.",
-    code: "$ npx @rebasepro/cli init",
+    code: "$ npx @corabase/cli init",
     icon: "🔌"
   },
   {

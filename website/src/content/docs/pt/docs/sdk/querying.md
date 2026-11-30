@@ -1,5 +1,5 @@
 ---
-sourceHash: 82a980153b52c78c
+sourceHash: b654a43e57373140
 title: Consultando Dados
 sidebar_label: Consultando Dados
 description: Operações CRUD, construtor de consultas fluente, operadores de filtro, ordenação, seleção de colunas e agregações com o SDK tipado do Corabase.
@@ -52,7 +52,7 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
@@ -229,7 +229,7 @@ OR, ou para negar um grupo, construa uma **condição lógica** com os utilitár
 `or`, `and`, `not` e `cond` exportados pelo SDK:
 
 ```typescript
-import { or, and, not, cond } from "@rebasepro/client";
+import { or, and, not, cond } from "@corabase/client";
 
 const { data } = await client.data.products.find({
     logical: or(

@@ -2,7 +2,7 @@
  * E2E: a database closed to new connections is answered as one that is down,
  * and the log says which database it is and what opens it.
  *
- * `rebase db branch create --force` closes its source (`ALLOW_CONNECTIONS
+ * `corabase db branch create --force` closes its source (`ALLOW_CONNECTIONS
  * false`) for the copy, and one killed part-way leaves it closed. A running app
  * on it then met SQLSTATE 55000 on every new connection, `database "x" is not
  * currently accepting connections`, and answered signed-in requests `503
@@ -22,7 +22,7 @@ import type { AddressInfo } from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
 import pg from "pg";
 import { Hono } from "hono";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
@@ -151,7 +151,7 @@ describe("the database is closed to new connections (E2E)", () => {
     it("says which database is closed, and what opens it", () => {
         const line = logged.find(message => message.includes('Database "app" is closed to new connections'));
         expect(line, logged.join("\n")).toBeDefined();
-        expect(line).toContain("rebase db branch list");
+        expect(line).toContain("corabase db branch list");
         expect(line).toContain('ALTER DATABASE "app" ALLOW_CONNECTIONS true');
         expect(logged.join("\n")).not.toMatch(/ROLE_LOOKUP_FAILED|Could not judge an access token; refusing it$/m);
     });

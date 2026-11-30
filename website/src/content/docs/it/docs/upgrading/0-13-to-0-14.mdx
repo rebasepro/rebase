@@ -1,5 +1,5 @@
 ---
-sourceHash: f34316652649f295
+sourceHash: 480d4455469fe1fa
 slug: it/docs/upgrading/0-13-to-0-14
 title: Aggiornamento da 0.13 a 0.14
 sidebar_label: 0.13 → 0.14
@@ -33,11 +33,11 @@ Di conseguenza `GET /api/data/users` restituiva `displayName`, mentre `GET /api/
 + ?where={"authorId":["==",3]}
 ```
 
-**Il database non cambia.** Le colonne rimangono in snake_case, `\d posts` mostra ancora `author_id`, non viene eseguita alcuna migrazione e `rebase doctor` non segnala alcun disallineamento.
+**Il database non cambia.** Le colonne rimangono in snake_case, `\d posts` mostra ancora `author_id`, non viene eseguita alcuna migrazione e `corabase doctor` non segnala alcun disallineamento.
 
 ### Cosa devi fare
 
-**Esegui nuovamente `rebase generate-sdk`.** `row.author_id` smette di compilare e `row.authorId` comincia a farlo — il compilatore individua per te ogni punto di chiamata. Questa è la metà del lavoro che non devi cercare manualmente.
+**Esegui nuovamente `corabase generate-sdk`.** `row.author_id` smette di compilare e `row.authorId` comincia a farlo — il compilatore individua per te ogni punto di chiamata. Questa è la metà del lavoro che non devi cercare manualmente.
 
 **Quindi trova la metà che il compilatore non può vedere.** Chiavi `where` e `orderBy` scritte a mano, chiamate dirette tramite `fetch` e qualsiasi cosa legga una riga per chiave:
 
@@ -50,7 +50,7 @@ Una chiave di filtro che non si risolve più restituisce un errore **400 con `UN
 
 ### Se il tuo progetto è stato creato tramite introspezione anziché scritto manualmente
 
-Questa è la modifica principale per te. `rebase schema introspect` non riflette più i nomi delle colonne sul payload di rete: una colonna `customer_id` viene generata come proprietà `customerId` associata a `columnName: "customer_id"`, e viene restituita, filtrata e ordinata come `customerId`. **Eseguire nuovamente l'introspezione è ciò che produce le nuove collezioni.** La colonna, i vincoli e le policy rimangono invariati.
+Questa è la modifica principale per te. `corabase schema introspect` non riflette più i nomi delle colonne sul payload di rete: una colonna `customer_id` viene generata come proprietà `customerId` associata a `columnName: "customer_id"`, e viene restituita, filtrata e ordinata come `customerId`. **Eseguire nuovamente l'introspezione è ciò che produce le nuove collezioni.** La colonna, i vincoli e le policy rimangono invariati.
 
 > Una chiave di proprietà scritta da *te* rimane la tua chiave, qualunque sia la sua forma. Nulla converte in camelCase un nome che qualcuno ha già scelto — solo le due origini che non hanno mai avuto un nome da usare. Non vi è alcuna emissione a doppia chiave né alcun flag di compatibilità, poiché servire entrambe le grafie lascerebbe entrambe le convenzioni attive in modo permanente, il che costituiva il difetto originario.
 
@@ -84,7 +84,7 @@ grep -rn "signInAnonymously\|/auth/anonymous" src/ config/ frontend/
 
 ---
 
-## 13. `@rebasepro/client-postgres` è stato rimosso
+## 13. `@corabase/client-postgres` è stato rimosso
 
 Rimuovilo da `package.json`. Se lo importavi nel codice, l'SDK comunica con Postgres tramite il client ordinario — non c'è alcun pacchetto separato da installare.
 

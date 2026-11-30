@@ -5,7 +5,7 @@ import type {
     DataDriver,
     InitializedDriver,
     RealtimeProvider
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { AuthRepository } from "../../src/auth/interfaces";
 import type { EmailService } from "../../src/email";
 

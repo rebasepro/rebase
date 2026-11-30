@@ -1,5 +1,5 @@
 ---
-sourceHash: c7041e851067e9d3
+sourceHash: 36e17d8331ca956b
 title: Runtime und Bundles
 sidebar_label: Runtime & Bundles
 description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versionierte Runtime aufgeteilt wird und warum diese Trennung Upgrades, Multi-Repo-Apps und Managed Hosting ermöglicht.
@@ -10,7 +10,7 @@ description: Wie ein Corabase-Projekt in ein Projekt-Bundle und eine versioniert
 Ein Corabase-Deployment besteht aus zwei Dingen, nicht nur einem:
 
 - **Das Bundle** — Ihr Projekt. Kompilierte Tabellen, Hooks, Funktionen und Cron-Jobs sowie ein generiertes Manifest, das beschreibt, was diese benötigen.
-- **Die Runtime** — die Engine. `@rebasepro/server`, ausgeliefert als veröffentlichtes `rebasepro/server`-Container-Image.
+- **Die Runtime** — die Engine. `@corabase/server`, ausgeliefert als veröffentlichtes `rebasepro/server`-Container-Image.
 
 Sie werden separat gebaut, versioniert und ausgeliefert. Genau aus dieser Entscheidung ergibt sich alles Weitere auf dieser Seite: Da die Engine nicht fest in Ihr Anwendungs-Image integriert ist, kann sie unter Ihrem Projekt ausgetauscht werden – für einen Sicherheits-Fix, eine Leistungsverbesserung oder ein neues Feature –, ohne dass von Ihnen geschriebener Code neu gebaut werden muss.
 
@@ -19,7 +19,7 @@ Sie werden separat gebaut, versioniert und ausgeliefert. Genau aus dieser Entsch
   ───────────────                 ──────────────              ─────────────────
   backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
-  rebase.json                     dist-bundle/manifest.json
+  corabase.json                     dist-bundle/manifest.json
 ```
 
 Die Runtime, die Sie selbst hosten, ist dieselbe Runtime, die Corabase Cloud ausführt. Es gibt keinen separaten „Platform“-Build, und nichts aus dem Managed-Angebot bleibt jemandem vorenthalten, der `docker compose up` ausführt.
@@ -27,7 +27,7 @@ Die Runtime, die Sie selbst hosten, ist dieselbe Runtime, die Corabase Cloud aus
 ## Ein Bundle bauen
 
 ```bash
-rebase build
+corabase build
 ```
 
 Dies regeneriert das Datenbankschema aus Ihren Tabellen, führt eine Typprüfung durch, kompiliert sie, löst Import-Spezifizierer auf, sodass Node die Ausgabe direkt laden kann, und schreibt `dist-bundle/` mit folgendem Inhalt:
@@ -71,17 +71,17 @@ Es lohnt sich, das Manifest zu verstehen, denn es ist genau das, was eine Runtim
 ## Ein Bundle ausführen
 
 ```bash
-rebase start                       # locally
+corabase start                       # locally
 docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
 ```
 
-`rebase start` lädt das Bundle im selben Prozess (in-process), sodass Signale und Stack-Traces Sie direkt erreichen. Lokal verlinkt es Ihre bereits installierten Abhängigkeiten in das Bundle, sodass keine zweite Installation nötig ist; ein Deployment installiert stattdessen die eigene `package.json` des Bundles.
+`corabase start` lädt das Bundle im selben Prozess (in-process), sodass Signale und Stack-Traces Sie direkt erreichen. Lokal verlinkt es Ihre bereits installierten Abhängigkeiten in das Bundle, sodass keine zweite Installation nötig ist; ein Deployment installiert stattdessen die eigene `package.json` des Bundles.
 
 ## Kompatibilität
 
 Zwei Versionsnummern bestimmen, ob ein Bundle und eine Runtime zusammenarbeiten können, und es handelt sich dabei bewusst nicht um die Paketversion.
 
-**`bundleFormat`** ist das On-Disk-Layout. Eine Runtime verweigert ein neueres Format, anstatt es nur teilweise zu laden. Ein älteres Bundle auf einer neueren Runtime funktioniert weiterhin, sofern das Layout dies zulässt — das ist der Zweck dieser Trennung — mit einer Ausnahme: **Ein Bundle im Format 1 oder Format 2 wird von einer 0.31-Runtime verweigert**. Diese Bundles enthalten `config/collections` — `defineCollection`-Objekte — und eine Runtime, die nur `backend/schema` liest, hat keine Möglichkeit, diese einzulesen; das Starten eines solchen Bundles würde die Datenbank introspektieren, anstatt die deklarierten Tabellen bereitzustellen. Die Fehlermeldung benennt die Lösung: Führen Sie [`rebase migrate collections-to-tables`](/docs/cli/schema/#rebase-migrate) auf dem Quellcode des Projekts aus und bauen Sie das Bundle anschließend neu.
+**`bundleFormat`** ist das On-Disk-Layout. Eine Runtime verweigert ein neueres Format, anstatt es nur teilweise zu laden. Ein älteres Bundle auf einer neueren Runtime funktioniert weiterhin, sofern das Layout dies zulässt — das ist der Zweck dieser Trennung — mit einer Ausnahme: **Ein Bundle im Format 1 oder Format 2 wird von einer 0.31-Runtime verweigert**. Diese Bundles enthalten `config/collections` — `defineCollection`-Objekte — und eine Runtime, die nur `backend/schema` liest, hat keine Möglichkeit, diese einzulesen; das Starten eines solchen Bundles würde die Datenbank introspektieren, anstatt die deklarierten Tabellen bereitzustellen. Die Fehlermeldung benennt die Lösung: Führen Sie [`corabase migrate collections-to-tables`](/docs/cli/schema/#corabase-migrate) auf dem Quellcode des Projekts aus und bauen Sie das Bundle anschließend neu.
 
 **`runtime.contract`** ist die Schnittstelle zwischen einem Bundle und der Engine; mit Version 0.31 wurde diese auf `2` geändert. Innerhalb einer Major-Version des Contracts bleibt jedes Bundle, das validiert wurde, weiterhin gültig. Patches und Minor-Versionen sind Drop-in-kompatibel; eine Major-Version ist es nicht, und eine Runtime verweigert ein Bundle aus einer anderen Major-Version, anstatt zu starten und sich später fehlerhaft zu verhalten.
 
@@ -93,9 +93,9 @@ image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched
 
 ## Die Entwicklung nutzt denselben Pfad
 
-`rebase dev` startet dieselbe Runtime über Ihrem TypeScript-Quellcode anstelle eines kompilierten Bundles. Hot-Reload funktioniert weiterhin, und die Entwicklung spiegelt die Produktion zuverlässig wider, da beide denselben Boot-Pfad durchlaufen, anstatt zwei Implementierungen zu nutzen, die auseinanderdriften können.
+`corabase dev` startet dieselbe Runtime über Ihrem TypeScript-Quellcode anstelle eines kompilierten Bundles. Hot-Reload funktioniert weiterhin, und die Entwicklung spiegelt die Produktion zuverlässig wider, da beide denselben Boot-Pfad durchlaufen, anstatt zwei Implementierungen zu nutzen, die auseinanderdriften können.
 
-Ein Projekt, das Funktionen benötigt, die die Standard-Runtime nicht bietet, kann dennoch eine eigene `backend/src/index.ts` schreiben und den Server als Bibliothek importieren. `rebase dev` erkennt dies und führt es aus. Siehe [Benutzerdefinierter Server](/docs/backend/custom-server/) — Sie verlieren dabei die Standard-Runtime, nicht jedoch die API-Oberfläche.
+Ein Projekt, das Funktionen benötigt, die die Standard-Runtime nicht bietet, kann dennoch eine eigene `backend/src/index.ts` schreiben und den Server als Bibliothek importieren. `corabase dev` erkennt dies und führt es aus. Siehe [Benutzerdefinierter Server](/docs/backend/custom-server/) — Sie verlieren dabei die Standard-Runtime, nicht jedoch die API-Oberfläche.
 
 ## Was die Runtime aus der Umgebung liest
 
@@ -107,10 +107,10 @@ Die Runtime wird vollständig über Umgebungsvariablen konfiguriert, da dies von
 | `JWT_SECRET` | Signierungs-Secret, mindestens 32 Zeichen. In der Produktion erforderlich. |
 | `CORS_ORIGINS` | Kommagetrennte Origins, die die API aufrufen dürfen. In der Produktion erforderlich. |
 | `PORT` | Port, an den gebunden werden soll. Standardmäßig lokal `3001`, im Image `8080`. |
-| `REBASE_SERVICE_KEY` | Server-zu-Server-Schlüssel, der Administratorzugriff gewährt. |
-| `REBASE_METRICS` | `true`, um Prometheus-Metriken unter `/metrics` bereitzustellen. |
-| `REBASE_MIGRATE_ON_BOOT` | `ensure` — überall der Standard, einschließlich Produktion — führt den additiven Bereitstellungslauf aus; `none` lässt das Schema unverändert. Jeder andere Wert verweigert das Booten, und das Runtime-Image verweigert auch `push`. |
-| `REBASE_SERVE_STATIC` | Liefert die statischen Assets des Bundles aus diesem Prozess aus. Standardmäßig aktiviert. |
+| `CORABASE_SERVICE_KEY` | Server-zu-Server-Schlüssel, der Administratorzugriff gewährt. |
+| `CORABASE_METRICS` | `true`, um Prometheus-Metriken unter `/metrics` bereitzustellen. |
+| `CORABASE_MIGRATE_ON_BOOT` | `ensure` — überall der Standard, einschließlich Produktion — führt den additiven Bereitstellungslauf aus; `none` lässt das Schema unverändert. Jeder andere Wert verweigert das Booten, und das Runtime-Image verweigert auch `push`. |
+| `CORABASE_SERVE_STATIC` | Liefert die statischen Assets des Bundles aus diesem Prozess aus. Standardmäßig aktiviert. |
 
 Mehrere Datenbanken und mehrere Buckets werden konfiguriert, indem der Source-Key als Suffix an die Variable angehängt wird — siehe [Mehrere Datenbanken und Buckets](/docs/backend/multiple-sources/).
 
@@ -123,4 +123,4 @@ Mehrere Datenbanken und mehrere Buckets werden konfiguriert, indem der Source-Ke
 | `GET /api/meta/schema-version` | Die aktuelle Schema-Version. Nicht authentifiziert — es ist ein Versionsstempel, kein Schema. |
 | `GET /api/schema/tables` | Die Tabellen, wie der jeweilige Aufrufer sie sehen darf — die Grundlage für das Rendering des Admin-Panels. Siehe [Endpunkte](/docs/backend/endpoints/#schema). |
 | `GET /api/meta/contract` | Die Schema-Version, die Runtime und jede Tabelle aus Administratorsicht. Erfordert `schema:read`. |
-| `GET /metrics` | Prometheus-Metriken, wenn `REBASE_METRICS=true`. |
+| `GET /metrics` | Prometheus-Metriken, wenn `CORABASE_METRICS=true`. |

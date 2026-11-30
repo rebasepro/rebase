@@ -86,7 +86,7 @@ describe("STORAGE_DOWNLOAD_TOKEN_TTL", () => {
     beforeEach(() => {
         process.env.NODE_ENV = "production";
         process.env.JWT_SECRET = "j".repeat(48);
-        process.env.REBASE_SERVICE_KEY = "s".repeat(48);
+        process.env.CORABASE_SERVICE_KEY = "s".repeat(48);
         process.env.CORS_ORIGINS = "https://app.example.com";
         process.env.DATABASE_URL = "postgresql://db.example.com:5432/app";
     });

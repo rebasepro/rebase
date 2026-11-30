@@ -1,11 +1,11 @@
-import type { PushSender } from "@rebasepro/types";
+import type { PushSender } from "@corabase/types";
 
 /**
  * `push` in the backend options: Web Push notifications to browsers.
  *
  * `push: true` is the whole setup in development. The keys come from
- * `REBASE_VAPID_PUBLIC_KEY`, `REBASE_VAPID_PRIVATE_KEY` and
- * `REBASE_VAPID_SUBJECT`, and outside production a pair is generated and
+ * `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` and
+ * `CORABASE_VAPID_SUBJECT`, and outside production a pair is generated and
  * kept when they are unset.
  */
 export interface PushOptions {

@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { StorageListResult } from "@rebasepro/types";
+import type { StorageListResult } from "@corabase/types";
 import { useEnTranslation } from "./en-translation";
 
 /**
@@ -35,7 +35,7 @@ function folder(names: string[], options: { failingUploads?: string[] } = {}) {
 let store = folder([]);
 const snackbarOpen = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useStorageSource: () => store,
     useStorageSources: () => ({ registry: {}, sources: { default: store } }),

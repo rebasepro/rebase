@@ -15,7 +15,7 @@
  * {@link RuntimeOwnership}.
  */
 
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
 /**
  * A mountable HTTP surface.
@@ -141,7 +141,7 @@ const DEFAULT_OFF: readonly RuntimeSurface[] = ["mcp"] as const;
 
 /** The environment {@link resolveSurfaces} reads, for the surfaces a variable can switch. */
 export interface SurfaceEnv {
-    REBASE_MCP_ENABLED?: string;
+    CORABASE_MCP_ENABLED?: string;
 }
 
 /**
@@ -161,14 +161,14 @@ export function resolveSurfaces(options?: RuntimeSurfaceOptions, env: SurfaceEnv
     for (const surface of ALL_RUNTIME_SURFACES) {
         resolved[surface] = options?.[surface] ?? !DEFAULT_OFF.includes(surface);
     }
-    // `mcp` is documented as switched on by `REBASE_MCP_ENABLED`, and the
+    // `mcp` is documented as switched on by `CORABASE_MCP_ENABLED`, and the
     // containerized boot path reads it (`resolveRole`). A backend built in
     // code — `initializeRebaseBackend`, `createRebaseBackend` — passed only its
     // own options here, so following the documentation left `/mcp` a bare 404
     // with nothing in the log. The variable now answers for a caller that did
     // not decide; a `surfaces.mcp` in code still wins.
     if (options?.mcp === undefined) {
-        const fromEnv = parseEnvBoolean(env.REBASE_MCP_ENABLED);
+        const fromEnv = parseEnvBoolean(env.CORABASE_MCP_ENABLED);
         if (fromEnv !== undefined) resolved.mcp = fromEnv;
     }
     return resolved;
@@ -176,9 +176,9 @@ export function resolveSurfaces(options?: RuntimeSurfaceOptions, env: SurfaceEnv
 
 /** The environment {@link resolveOwnership} reads. */
 export interface OwnershipEnv {
-    REBASE_CRON_SCHEDULER?: string;
-    REBASE_JOB_WORKERS?: string;
-    REBASE_RLS_AUDIT?: string;
+    CORABASE_CRON_SCHEDULER?: string;
+    CORABASE_JOB_WORKERS?: string;
+    CORABASE_RLS_AUDIT?: string;
 }
 
 /**
@@ -188,19 +188,19 @@ export interface OwnershipEnv {
  * `options` decide.
  */
 export function resolveOwnership(options?: RuntimeOwnershipOptions, env: OwnershipEnv = {}): ResolvedOwnership {
-    // `REBASE_CRON_SCHEDULER` is documented as deciding whether this process
+    // `CORABASE_CRON_SCHEDULER` is documented as deciding whether this process
     // runs the timers, and the containerized boot path reads it (`resolveRole`).
     // A backend built in code read only its options, so `=false` left every job
     // firing. An `ownership.cronScheduler` in code still wins.
     //
-    // `REBASE_JOB_WORKERS` and `REBASE_RLS_AUDIT` are the same story: the
-    // split-process docs tell the api process to set `REBASE_JOB_WORKERS=false`,
+    // `CORABASE_JOB_WORKERS` and `CORABASE_RLS_AUDIT` are the same story: the
+    // split-process docs tell the api process to set `CORABASE_JOB_WORKERS=false`,
     // and a backend built in code went on draining the queue. Same order for
     // all three — the option in code, then the variable, then owning it.
     return {
-        cronScheduler: options?.cronScheduler ?? parseEnvBoolean(env.REBASE_CRON_SCHEDULER) ?? true,
-        jobWorkers: options?.jobWorkers ?? parseEnvBoolean(env.REBASE_JOB_WORKERS) ?? true,
-        rlsAudit: options?.rlsAudit ?? parseEnvBoolean(env.REBASE_RLS_AUDIT) ?? true
+        cronScheduler: options?.cronScheduler ?? parseEnvBoolean(env.CORABASE_CRON_SCHEDULER) ?? true,
+        jobWorkers: options?.jobWorkers ?? parseEnvBoolean(env.CORABASE_JOB_WORKERS) ?? true,
+        rlsAudit: options?.rlsAudit ?? parseEnvBoolean(env.CORABASE_RLS_AUDIT) ?? true
     };
 }
 

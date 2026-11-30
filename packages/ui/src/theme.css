@@ -3,7 +3,7 @@
  *
  * This lives in its own file for one reason: Tailwind only picks up `@theme`
  * from an UNLAYERED import. Consumers that pull the component styles in with
- * `@import "@rebasepro/ui/index.css" layer(base)` — which the marketing site
+ * `@import "@corabase/ui/index.css" layer(base)` — which the marketing site
  * and the docs both do, to keep component CSS below their own utilities — get
  * the layer wrapped around everything transitively, and the theme silently
  * does not register. That is why the font stacks used to be copy-pasted into
@@ -11,8 +11,8 @@
  *
  * Import this file unlayered, alongside the layered index.css:
  *
- *     @import "@rebasepro/ui/theme.css";
- *     @import "@rebasepro/ui/index.css" layer(base);
+ *     @import "@corabase/ui/theme.css";
+ *     @import "@corabase/ui/index.css" layer(base);
  * ------------------------------------------------------------------------- */
 
 @theme {

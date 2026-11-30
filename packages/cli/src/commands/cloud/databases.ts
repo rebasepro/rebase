@@ -1,5 +1,5 @@
 /**
- * `rebase cloud db` — database + backup management for a project.
+ * `corabase cloud db` — database + backup management for a project.
  *
  *   db list                The project's database server and every database on it
  *   db create              Attach a managed or bring-your-own database
@@ -110,7 +110,7 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
             printDbHelp();
             break;
         default:
-            fail(`Unknown db command: ${subcommand}`, "Run `rebase cloud db --help`.", "unknown_command");
+            fail(`Unknown db command: ${subcommand}`, "Run `corabase cloud db --help`.", "unknown_command");
     }
 }
 
@@ -136,7 +136,7 @@ maxPositionals: 0 });
                 console.log(chalk.bold(`  🗄  Databases — project ${projectRef}`));
                 console.log("");
                 if (dbs.length === 0) {
-                    console.log(chalk.gray("  No database attached. Add one with `rebase cloud db create`."));
+                    console.log(chalk.gray("  No database attached. Add one with `corabase cloud db create`."));
                     console.log("");
                     return;
                 }
@@ -155,7 +155,7 @@ maxPositionals: 0 });
                         console.log(`  ${chalk.bold(n.key)}  ${chalk.gray(`database ${n.databaseName} · ${n.envVar}`)}  ${state}`);
                         if (n.message) console.log(chalk.yellow(`      └ ${n.message}`));
                     }
-                    console.log(chalk.gray("  Connect to one with `rebase cloud db connect --database <key>`."));
+                    console.log(chalk.gray("  Connect to one with `corabase cloud db connect --database <key>`."));
                 } else if (dbs.length > 0) {
                     console.log(chalk.gray("  More databases: declare database(\"analytics\") in config/resources.ts and deploy;"));
                     console.log(chalk.gray("  each is made on this server and bound as DATABASE_URL__<KEY>."));
@@ -224,7 +224,7 @@ async function firstAttachedDatabase(
 /**
  * Attach a database row to a project.
  *
- * Extracted so `rebase cloud projects create` can do it in the same breath as
+ * Extracted so `corabase cloud projects create` can do it in the same breath as
  * creating the project — see `--db` there. Two call sites, one insert, so the
  * shape of the row cannot drift between "attached at creation" and "attached
  * afterwards".
@@ -241,7 +241,7 @@ export async function attachDatabaseRow(
     }), "database");
 }
 
-/** What `rebase cloud db create` parses. Exported so its help page cannot drift. */
+/** What `corabase cloud db create` parses. Exported so its help page cannot drift. */
 export const CREATE_DATABASE_FLAGS = {
     "--type": String,
     "--connection-string": String,
@@ -283,7 +283,7 @@ async function createDatabase(rawArgs: string[]): Promise<void> {
             `Project ${projectRef} already has a ${existing.type ?? "database"} database server attached (${existing.id}).`,
             "A project has one database server. For more databases, declare them in config/resources.ts — "
             + "export const analytics = database(\"analytics\") — and deploy: each is made on that server and bound "
-            + "as DATABASE_URL__<KEY>. `rebase cloud db list` shows them.",
+            + "as DATABASE_URL__<KEY>. `corabase cloud db list` shows them.",
             "database_exists"
         );
     }
@@ -361,8 +361,8 @@ connectionString });
         () => {
             keyValues([["ID", String(created.id)]]);
             if (waited?.note) note(chalk.gray(waited.note));
-            else if (type === "byodb") note(chalk.gray("Verify it with `rebase cloud db test`."));
-            else note(chalk.gray("It is created at your first deploy — run `rebase cloud deploy` next."));
+            else if (type === "byodb") note(chalk.gray("Verify it with `corabase cloud db test`."));
+            else note(chalk.gray("It is created at your first deploy — run `corabase cloud deploy` next."));
             noteBlank();
         },
         {
@@ -400,7 +400,7 @@ export async function waitForDatabase(
             waited: false,
             connectionStatus: "untested",
             note: "Nothing to wait for: a managed database is created at the project's first deploy. "
-                + "Run `rebase cloud deploy` next; `rebase cloud db test` only answers after that."
+                + "Run `corabase cloud deploy` next; `corabase cloud db test` only answers after that."
         };
     }
 
@@ -418,7 +418,7 @@ connectionStatus: "connected" };
         if (Date.now() - started > opts.timeoutMs) {
             fail(
                 `The database did not become reachable within ${Math.round(opts.timeoutMs / 1000)}s.`,
-                "Run `rebase cloud db test` for the connection log.",
+                "Run `corabase cloud db test` for the connection log.",
                 "timeout"
             );
         }
@@ -490,7 +490,7 @@ interface DbInfoResponse {
 }
 
 /**
- * `rebase cloud db info [--reveal] [--database <key>]` — where a project's
+ * `corabase cloud db info [--reveal] [--database <key>]` — where a project's
  * database actually lives. `--database` names one of its other databases,
  * which share the server: only the database in the URL differs.
  *
@@ -556,7 +556,7 @@ path: databaseInfoPath(projectId, database) });
                     console.log(chalk.gray("  deployed backend uses, and it resolves to nothing from here. To reach this"));
                     console.log(chalk.gray("  database from this machine, open a tunnel:"));
                     console.log("");
-                    console.log(`    ${chalk.cyan("rebase cloud db connect")}`);
+                    console.log(`    ${chalk.cyan("corabase cloud db connect")}`);
                     const pf = info.directAccess.kubectl;
                     if (pf) {
                         // Only ever present for a cluster the customer owns,
@@ -613,7 +613,7 @@ const PITR_ACTIONS = ["status", "restore", "cutover", "discard"] as const;
  * `db backup [action] [filename]`, resolved in one strict parse.
  *
  * Both halves were reachable by the old operand filter, and both are
- * destructive: `rebase cloud db backup -p acme` read `--project`'s value as the
+ * destructive: `corabase cloud db backup -p acme` read `--project`'s value as the
  * ACTION (falling through to a list, so the flag silently changed what ran),
  * and `db backup restore -p acme` read it as the FILENAME — a restore staged
  * over the live database, named after the project slug. An undeclared flag was
@@ -673,7 +673,7 @@ backup: res.backup ?? null }
 
         if (action === "restore") {
             const filename = backupFile;
-            if (!filename) fail("Usage: rebase cloud db backup restore <filename>", undefined, "usage");
+            if (!filename) fail("Usage: corabase cloud db backup restore <filename>", undefined, "usage");
             await confirmDestructive({
                 yes: Boolean(args["--yes"]),
                 prompt: `Restore "${filename}" over the current database for project ${projectRef}?`
@@ -721,7 +721,7 @@ message: res.message ?? null });
 
         if (action === "download") {
             const filename = backupFile;
-            if (!filename) fail("Usage: rebase cloud db backup download <filename>", undefined, "usage");
+            if (!filename) fail("Usage: corabase cloud db backup download <filename>", undefined, "usage");
             const res = await client.functions.invoke<{ url: string; name: string; size: number }>("backup", undefined, {
                 method: "GET",
                 path: `download/${projectId}/${encodeURIComponent(filename)}`
@@ -763,9 +763,9 @@ path: `list/${projectId}` }
                     // This lists manual dumps only. Saying "no backups" to a
                     // project with daily base backups and continuous WAL read
                     // as having none at all.
-                    console.log(chalk.gray("  No manual backups. Create one with `rebase cloud db backup create`."));
+                    console.log(chalk.gray("  No manual backups. Create one with `corabase cloud db backup create`."));
                     console.log(chalk.gray("  Automated daily backups and point-in-time recovery are listed separately:"));
-                    console.log(chalk.gray("  `rebase cloud db backup status` and `rebase cloud db pitr status`."));
+                    console.log(chalk.gray("  `corabase cloud db backup status` and `corabase cloud db pitr status`."));
                     console.log("");
                     return;
                 }
@@ -786,7 +786,7 @@ backups: res.backups ?? [] }
 /* ─── PITR (point-in-time recovery) ────────────────────────────── */
 
 /**
- * `rebase cloud db pitr <status|restore|cutover|discard>`.
+ * `corabase cloud db pitr <status|restore|cutover|discard>`.
  *
  * A PITR restore is STAGED, not applied: `restore` creates a recovered copy of
  * the database beside the live one — the application is NOT repointed and the
@@ -840,7 +840,7 @@ async function pitrCommand(rawArgs: string[]): Promise<void> {
 
         if (action === "restore") {
             const target = args["--target"];
-            if (!target) fail("Usage: rebase cloud db pitr restore --target <ISO timestamp>", undefined, "usage");
+            if (!target) fail("Usage: corabase cloud db pitr restore --target <ISO timestamp>", undefined, "usage");
             await confirmDestructive({
                 yes: Boolean(args["--yes"]),
                 prompt: `Stage a point-in-time recovery of project ${projectRef} at ${target}? (stages a copy; does not repoint your app)`
@@ -858,7 +858,7 @@ acknowledgeNoCutover: true },
                 () => {
                     console.log("");
                     console.log(chalk.yellow(`  ⏳ ${String(res.message ?? "Recovery staged.")}`));
-                    console.log(chalk.gray("  Watch progress with `rebase cloud db pitr status`, then `rebase cloud db pitr cutover --yes`."));
+                    console.log(chalk.gray("  Watch progress with `corabase cloud db pitr status`, then `corabase cloud db pitr cutover --yes`."));
                     console.log("");
                 },
                 res

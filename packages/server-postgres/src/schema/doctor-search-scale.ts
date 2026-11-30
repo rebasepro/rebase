@@ -1,5 +1,5 @@
 /**
- * `rebase doctor`: tables searched by a full scan of a large table.
+ * `corabase doctor`: tables searched by a full scan of a large table.
  *
  * Without a `search` block, a search — the admin's search box, `?searchString=`,
  * `.search()` — is `ILIKE '%term%'` over every text column. A leading `%`
@@ -15,8 +15,8 @@
  * `main()` on import.
  */
 import chalk from "chalk";
-import { isIlikeSearchable } from "@rebasepro/common";
-import type { TableDescriptor } from "@rebasepro/types";
+import { isIlikeSearchable } from "@corabase/common";
+import type { TableDescriptor } from "@corabase/types";
 import { loadTables } from "./load-tables";
 import { buildTableSearchColumnSpec } from "./search-column";
 

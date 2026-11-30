@@ -1,4 +1,4 @@
-import type { SecurityRule } from "@rebasepro/types";
+import type { SecurityRule } from "@corabase/types";
 import { getPolicyNameHash, getPolicyNamesForRule, getPolicyNamesForRules, getPolicySupersededNames } from "../src/policy-names";
 
 describe("getPolicyNamesForRule", () => {
@@ -33,7 +33,7 @@ describe("getPolicyNamesForRule", () => {
     });
 
     /**
-     * These are the names `rebase db push` has already written into real
+     * These are the names `corabase db push` has already written into real
      * databases for the default rule set. They are pinned here because the
      * Studio matches live policies by name: if this derivation drifts, every
      * generated policy silently reappears as hand-written SQL that the UI

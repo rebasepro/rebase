@@ -1,5 +1,5 @@
 ---
-sourceHash: ca9183c91cec0f0c
+sourceHash: 3eefdbce71d8a75d
 title: Configuración de almacenamiento
 sidebar_label: Configuración de almacenamiento
 description: Configure backends de almacenamiento en sistema de archivos local, compatibles con S3 o GCS/Firebase Storage para la subida de archivos, imágenes y contenido multimedia.
@@ -183,7 +183,7 @@ Tres aspectos a tener en cuenta antes de activarlo:
 
 El prefijo no es direccionable desde la API. Leerlo o escribirlo directamente responde **400 `INVALID_STORAGE_KEY`**: cada regla de acceso en el producto — tanto `storageAuthorize` como las políticas declarativas — está escrita contra la clave de *origen*, y una renderización servida bajo su propia ruta respondería a una pregunta que nadie formuló.
 
-`_rebase/maintenance/` está reservado de la misma manera. `rebase storage orphans` guarda allí el registro de cada escaneo, en la fuente que escaneó, de modo que el proceso que ejecuta el escaneo y el que responde a su estado lean el mismo registro. Un llamador que pudiera escribir un registro podría elegir qué elimina una eliminación posterior, por lo que leer, escribir o listar el prefijo también responde 400. Los registros se eliminan 7 días después de haber sido escritos por última vez, cuando comienza el siguiente escaneo de esa fuente.
+`_rebase/maintenance/` está reservado de la misma manera. `corabase storage orphans` guarda allí el registro de cada escaneo, en la fuente que escaneó, de modo que el proceso que ejecuta el escaneo y el que responde a su estado lean el mismo registro. Un llamador que pudiera escribir un registro podría elegir qué elimina una eliminación posterior, por lo que leer, escribir o listar el prefijo también responde 400. Los registros se eliminan 7 días después de haber sido escritos por última vez, cuando comienza el siguiente escaneo de esa fuente.
 
 ### Qué se sirve
 
@@ -207,7 +207,7 @@ La cantidad de un archivo que el servidor retiene a la vez depende de la vía de
 | Variable | Descripción |
 |----------|-------------|
 | `STORAGE_TYPE` | `"local"`, `"s3"` o `"gcs"` |
-| `STORAGE_PATH` | Directorio de almacenamiento local (por defecto: `<project>/uploads`, tanto bajo `rebase dev` como en un servidor generado por `rebase eject`). Una ruta relativa se lee desde el directorio en el que se ejecuta el servidor, que tras `rebase eject` es `backend/`. Un bucket local con nombre guarda sus archivos junto a él, en `<STORAGE_PATH>__<key>`, a menos que `STORAGE_PATH__<KEY>` defina el suyo propio |
+| `STORAGE_PATH` | Directorio de almacenamiento local (por defecto: `<project>/uploads`, tanto bajo `corabase dev` como en un servidor generado por `corabase eject`). Una ruta relativa se lee desde el directorio en el que se ejecuta el servidor, que tras `corabase eject` es `backend/`. Un bucket local con nombre guarda sus archivos junto a él, en `<STORAGE_PATH>__<key>`, a menos que `STORAGE_PATH__<KEY>` defina el suyo propio |
 | `S3_BUCKET` | Nombre del bucket de S3 |
 | `S3_REGION` | Región de AWS (por defecto: `"auto"`) |
 | `S3_ACCESS_KEY_ID` | Clave de acceso de AWS |
@@ -230,13 +230,13 @@ La cantidad de un archivo que el servidor retiene a la vez depende de la vía de
 Un proyecto puede tener más de un bucket. Declare cada uno en `backend/resources.ts` — el único lugar que leen la plataforma, el runtime y la consola:
 
 ```ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Luego ejecute `rebase resources --write`, lo que regenera `rebase.resources.json` para que un host pueda leer su topología sin ejecutar una compilación. Consulte [Múltiples fuentes](/docs/backend/multiple-sources) para bases de datos, buckets y topics juntos.
+Luego ejecute `corabase resources --write`, lo que regenera `rebase.resources.json` para que un host pueda leer su topología sin ejecutar una compilación. Consulte [Múltiples fuentes](/docs/backend/multiple-sources) para bases de datos, buckets y topics juntos.
 
 Cada fuente se configura a partir de los **mismos nombres de variables que llevan su propio sufijo**. La fuente predeterminada no lleva sufijo, por lo que un proyecto de un solo bucket continúa utilizando los nombres simples anteriores y no necesita declarar nada en absoluto, y declarar buckets con nombre junto a ella no los altera ([detalles](/docs/backend/multiple-sources/#which-bucket-receives-an-unqualified-upload)):
 
@@ -285,7 +285,7 @@ export const voice = bucket("voice", { engine: "s3", orphanSweep: { olderThanHou
 export const media = bucket("media", { orphanSweep: true }); // a week, daily at 04:17 UTC
 ```
 
-Cada barrido declarado es un trabajo cron, `storage-orphan-sweep-<bucket>` (`storage-orphan-sweep-default` para el bucket por defecto). Ejecuta el escaneo detrás de `rebase storage orphans --delete`. Ese escaneo lee cada fila de cada tabla y cada entrada del historial, y conserva:
+Cada barrido declarado es un trabajo cron, `storage-orphan-sweep-<bucket>` (`storage-orphan-sweep-default` para el bucket por defecto). Ejecuta el escaneo detrás de `corabase storage orphans --delete`. Ese escaneo lee cada fila de cada tabla y cada entrada del historial, y conserva:
 
 - un archivo que cualquier elemento aún referencie;
 - un archivo más reciente que `olderThanHours` (al menos 24, una semana por defecto);
@@ -298,7 +298,7 @@ Luego comprueba cada archivo de nuevo justo antes de eliminarlo. Establezca `sch
 El frontend obtiene las fuentes del servidor desde `GET /api/storage/sources`, por lo que una fuente `server` no necesita ninguna entrada. Pase `storageSources` al proveedor `<Rebase>` para una fuente `direct`, que realiza la subida directamente a su proveedor, o para configurar usted mismo una etiqueta o transporte:
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 
 <Rebase
     apiUrl="https://api.example.com"

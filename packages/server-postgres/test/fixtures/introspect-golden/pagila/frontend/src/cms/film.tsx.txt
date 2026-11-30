@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { film } from "../../../backend/schema/film";
 
 export const filmCms = customizeTable<typeof film>("film", {

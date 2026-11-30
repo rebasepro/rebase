@@ -1,5 +1,5 @@
 ---
-sourceHash: da0e92b405afdeed
+sourceHash: 02e4b5ef1046a661
 title: Escritura de datos
 sidebar_label: Escritura de datos
 description: create, upsert, update y delete con el SDK — operaciones de campo, escrituras condicionales, claves de idempotencia, escrituras por lotes y escritura entre tablas en una sola transacción.
@@ -172,7 +172,7 @@ y purga las filas marcadas.
 si la fila ha cambiado desde que la leyó:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
@@ -196,7 +196,7 @@ las ediciones condicionales pueden encadenarse sin una lectura intermedia. La fi
 recibe un callback de `listenById()` contiene la versión que muestra ese cuadro (frame):
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 let shown: Record<string, unknown> | undefined;
 client.data.posts.listenById(1, (post) => {

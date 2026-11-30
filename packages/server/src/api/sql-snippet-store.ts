@@ -12,9 +12,9 @@
  *
  * @module
  */
-import type { DataDriver } from "@rebasepro/types";
-import { hasAdminRole, isSQLAdmin } from "@rebasepro/types";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { hasAdminRole, isSQLAdmin } from "@corabase/types";
+import { revokeInternalTableSql } from "@corabase/common";
 import { createDdlBootstrapper, type SqlExec } from "../boot/ddl-bootstrap.js";
 
 export type SqlSnippetVisibility = "personal" | "team";

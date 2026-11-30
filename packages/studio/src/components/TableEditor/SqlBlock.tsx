@@ -1,6 +1,6 @@
 import React from "react";
-import { cls, CopyIcon, IconButton, iconSize, Tooltip, Typography } from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+import { cls, CopyIcon, IconButton, iconSize, Tooltip, Typography } from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 
 /** SQL to read and copy: a well with the statements in the mono face and a copy button. */
 export function SqlBlock({ sql, className, maxHeight = "max-h-80" }: { sql: string; className?: string; maxHeight?: string }) {

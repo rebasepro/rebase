@@ -13,7 +13,7 @@ import {
     deployHostsFrom,
     pendingHostNotices
 } from "./bundle-deploy";
-import type { RebaseBundleManifest } from "@rebasepro/types";
+import type { RebaseBundleManifest } from "@corabase/types";
 
 let scratch: string;
 
@@ -52,8 +52,8 @@ describe("readBundleManifest", () => {
         expect(m.runtime.range).toBe("^1");
     });
 
-    it("explains a missing manifest, pointing at rebase build", () => {
-        expect(() => readBundleManifest(scratch)).toThrow(/rebase build/);
+    it("explains a missing manifest, pointing at corabase build", () => {
+        expect(() => readBundleManifest(scratch)).toThrow(/corabase build/);
     });
 
     it("rejects a document that is not a bundle manifest", () => {
@@ -99,7 +99,7 @@ message: "ship it" });
 });
 
 /**
- * A managed upload carries the tree `rebase build` vendored and no other, so a
+ * A managed upload carries the tree `corabase build` vendored and no other, so a
  * new instance untars and boots instead of installing (see packBundleForUpload).
  */
 describe("packing a bundle for upload", () => {
@@ -365,7 +365,7 @@ describe("pendingHostNotices", () => {
         expect(notice.details).toEqual([
             "Create these records with your DNS provider:",
             "  A  admin.example.com  →  203.0.113.7, 203.0.113.8",
-            "Then run `rebase cloud domains verify admin.example.com`."
+            "Then run `corabase cloud domains verify admin.example.com`."
         ]);
     });
 });

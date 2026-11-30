@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
     ErrorView: ({ error }: { error: unknown }) => <div role="alert">{String(error)}</div>
 }));

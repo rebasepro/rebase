@@ -1,5 +1,5 @@
-import { AlertCircleIcon, IconButton } from "@rebasepro/ui";
-import { ErrorTooltip, useTranslation } from "@rebasepro/app";
+import { AlertCircleIcon, IconButton } from "@corabase/ui";
+import { ErrorTooltip, useTranslation } from "@corabase/app";
 import { useCallback, useEffect, useRef } from "react";
 
 export interface EntityTableCellActionsProps {

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useApiBase, useApiConfig } from "@rebasepro/app";
+import { useApiBase, useApiConfig } from "@corabase/app";
 import {
     DEFAULT_REVIEW_FUNCTION_NAME,
     type ReviewConfig,

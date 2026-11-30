@@ -12,7 +12,7 @@
  * `registration-policy.ts` makes for the predicate itself.
  */
 
-import type { AuthAdapterCapabilities } from "@rebasepro/types";
+import type { AuthAdapterCapabilities } from "@corabase/types";
 import { isAnonymousAuthOpen, isRegistrationOpen } from "./registration-policy";
 
 /** Everything the built-in payload is derived from. */

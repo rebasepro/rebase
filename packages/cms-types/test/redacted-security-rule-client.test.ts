@@ -1,14 +1,14 @@
-import { isRedactedSecurityRule } from "@rebasepro/types";
-import type { SecurityRule, User } from "@rebasepro/types";
-import type { CollectionConfig, AuthState } from "@rebasepro/cms-types";
-import { securityRuleToConditions } from "@rebasepro/common";
-import { checkOperation } from "@rebasepro/cms-types";
+import { isRedactedSecurityRule } from "@corabase/types";
+import type { SecurityRule, User } from "@corabase/types";
+import type { CollectionConfig, AuthState } from "@corabase/cms-types";
+import { securityRuleToConditions } from "@corabase/common";
+import { checkOperation } from "@corabase/cms-types";
 
 /**
  * The marker `GET /api/schema/tables` serves in place of a rule whose SQL it
  * withheld (`{ …targeting, redacted: true }`), in the panel's client-side
  * evaluator: it answers "unknown" exactly as for a raw rule. That nothing ever
- * compiles a policy from it is tested in `@rebasepro/common`.
+ * compiles a policy from it is tested in `@corabase/common`.
  */
 
 function caller(roles: string[], uid = "u-1"): AuthState<User> {

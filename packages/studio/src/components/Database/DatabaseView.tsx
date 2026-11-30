@@ -17,8 +17,8 @@ import {
     Tooltip,
     Typography,
     ZapIcon
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { asNumber, asString, asStringArray, isRecord, useAdminFetch } from "../../utils/adminFetch";
 import { formatBytes, formatCount } from "./format";
 import { AdvisorsSection } from "./AdvisorsSection";

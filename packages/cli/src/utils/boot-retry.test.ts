@@ -1,7 +1,7 @@
 /**
  * A backend that lost its database while booting is booted again.
  *
- * A `rebase db branch create --force` that landed while the backend booted
+ * A `corabase db branch create --force` that landed while the backend booted
  * left it down: `Failed to start the Corabase runtime … terminating connection
  * due to administrator command (57P01)`, then "The backend did not come back
  * up after 30s. Fix the error above; the watcher restarts it on the next

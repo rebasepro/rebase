@@ -11,7 +11,7 @@ statement, on every route — REST, realtime, MCP, the CMS and SQL run as the
 caller — because the rules are in the database, not in application code.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -45,7 +45,7 @@ release covers `defaultSecurityRules` and `disableDefaultPolicies`.
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | Row-level security on, and only the admin baseline policies: the `admin` role and the server's own code reach rows. Every other caller gets no rows, and their writes are refused. |
-| `"external"` | Postgres enforces row-level security with policies managed outside Corabase: SQL migrations, Supabase, Terraform, a DBA. Corabase writes no RLS or policy DDL for the table and never prunes its policies; boot and `rebase doctor` still check that RLS is enabled on it. |
+| `"external"` | Postgres enforces row-level security with policies managed outside Corabase: SQL migrations, Supabase, Terraform, a DBA. Corabase writes no RLS or policy DDL for the table and never prunes its policies; boot and `corabase doctor` still check that RLS is enabled on it. |
 | `"unmanaged"` | No row-level security in Postgres: the app enforces access with sign-in, roles, scopes and hooks. Corabase writes no RLS or policy DDL, serves the table, and names it once at boot. Refused on the users table and with `rlsRequired: true`. |
 | `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`. Refused when there is none. |
 | a list of rules | The policies to generate, one or more. `[]` is refused: write `"admin-only"` to lock a table to admins. |
@@ -66,7 +66,7 @@ shows when to use each.
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { posts } from "./posts";
 export { comments } from "./comments";
@@ -80,7 +80,7 @@ export const defaultRls: DefaultRls = [
 `defaultRls` is `"admin-only"` or a non-empty list of rules. It applies only to
 tables that write `"inherit"`; a table with rules of its own takes none of
 these, and the two lists are never merged. `rls: "inherit"` with no `defaultRls`
-exported stops `rebase db generate`, `rebase db push` and boot with an error
+exported stops `corabase db generate`, `corabase db push` and boot with an error
 that says to export one.
 
 ## Policies a table gets without writing them
@@ -106,7 +106,7 @@ keeps the restrictive gates, so the table has exactly the rules you wrote. It
 is refused together with `"admin-only"`, which is the baseline and nothing else:
 the pair would leave a table no caller can reach, admins included.
 
-The generated DDL marks every injected policy, and `rebase db push` restores one
+The generated DDL marks every injected policy, and `corabase db push` restores one
 dropped by hand.
 
 ## Rule forms
@@ -152,14 +152,14 @@ they produce a condition no user meets. Almost every project wants `roles`.
 The 0.30 compiler read only one clause of a rule and knew no `access` value but
 `"public"`, so four shapes now grant something different — a bare
 `access: "authenticated"` granted nothing and admits every signed-in caller
-now. `rebase migrate collections-to-tables` lists each one under "Review before
+now. `corabase migrate collections-to-tables` lists each one under "Review before
 deploying"; see [the upgrade guide](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning).
 :::
 
 ### Owner
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const notes = defineTable("notes", {
     columns: {
@@ -203,7 +203,7 @@ The **shorthand** is a plain object of column keys and literal values. It holds
 when each column equals its value, and a `null` value means `IS NULL`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const reports = defineTable("reports", {
     columns: {
@@ -228,13 +228,13 @@ compiled: a key that names no column is refused, with the table and the key in
 the error.
 
 A **structured** condition is built with `policy`, imported from
-`@rebasepro/types`. It compiles to SQL for the database and is evaluated in
+`@corabase/types`. It compiles to SQL for the database and is evaluated in
 JavaScript by the CMS, so the CMS never offers an action the database will
 refuse:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
-import { policy } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/server/schema";
+import { policy } from "@corabase/types";
 
 export const documents = defineTable("documents", {
     columns: {
@@ -302,7 +302,7 @@ the caller is available as `rebase.uid()`, `rebase.roles()` (comma-separated
 roles) and `rebase.jwt()` (the token's claims as `jsonb`):
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -342,7 +342,7 @@ expand a policy whose subquery leads back to a table it is already expanding. A
 `team_members` rule with `EXISTS (SELECT 1 FROM team_members …)` then fails every
 statement it guards with `infinite recursion detected in policy for relation
 "team_members"` (42P17), for signed-in users, the service key and `dataAsAdmin`
-alike. `rebase verify` reports each such rule as an error. Move the read into a
+alike. `corabase verify` reports each such rule as an error. Move the read into a
 `SECURITY DEFINER` function with `SET search_path = ''`, which Postgres does not
 expand, create it with your own SQL, and call it from the rule:
 `using: "public.is_team_manager({team_id})"`.
@@ -385,8 +385,8 @@ A table cannot become reachable by accident:
 - **In the editor**, `rls` is required and `[]` is not a valid value.
 - **When the module loads**, `defineTable` throws when `rls` is missing, empty
   or not one of the postures, so JavaScript and casts are caught too.
-- **When the schema is compiled** — `rebase db generate`, `rebase db push`,
-  `rebase doctor` and server boot — the schema is refused for `"inherit"`
+- **When the schema is compiled** — `corabase db generate`, `corabase db push`,
+  `corabase doctor` and server boot — the schema is refused for `"inherit"`
   without a `defaultRls`, `"admin-only"` with `defaultPolicies: false`, and a
   rule that names a column the table does not have (in `ownerField`, a
   shorthand key or a `policy.field()`). A typo in a rule would otherwise reach
@@ -412,7 +412,7 @@ otherwise the API answers 401 first. It then runs with `rebase.uid()` set to
 A contact form takes inserts from anyone and is read by admins only:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const contactMessages = defineTable("contact_messages", {
     columns: {
@@ -435,7 +435,7 @@ rows lets them read every column of those rows, salary included. Per-column
 rules are [`.access()`](/docs/collections/field-access/) on the column:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const staff = defineTable("staff", {
     columns: {

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { ArrayProperty, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, StringProperty } from "@corabase/cms-types";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
 
@@ -21,7 +21,7 @@ import { render } from "@testing-library/react";
  * asked.
  */
 
-const actualApp = jest.requireActual("@rebasepro/app") as Record<string, unknown>;
+const actualApp = jest.requireActual("@corabase/app") as Record<string, unknown>;
 
 /** `multipleFilesSupported` for the property under test, set per case. */
 let multipleFilesSupported = false;
@@ -29,13 +29,13 @@ let multipleFilesSupported = false;
 /**
  * Four hooks replaced, the other 190-odd exports left alone.
  *
- * A `{...requireActual(), override}` spread cannot do it here: `@rebasepro/app`
+ * A `{...requireActual(), override}` spread cannot do it here: `@corabase/app`
  * has circular internal imports, so when the factory runs — during the
  * component's own `require` — the real module's exports are only half
  * populated, and the spread copies the half. A proxy defers each lookup to the
  * moment it is read, by which time the module is whole.
  */
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useAuthController: () => ({ user: null }),
         useSnackbarController: () => ({ open: jest.fn() }),
@@ -55,7 +55,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_target, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
@@ -107,7 +107,7 @@ describe("a storage field's file picker", () => {
     });
 });
 
-// Guards the mock: if `@rebasepro/app` stops exporting the controller this
+// Guards the mock: if `@corabase/app` stops exporting the controller this
 // file replaces, the replacement silently becomes a new export instead of an
 // override, and both cases above would then exercise the real one.
 it("overrides a hook that exists", () => {

@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { BreadcrumbContext } from "../contexts/BreacrumbsContext";
-import { BreadcrumbEntry, BreadcrumbsController } from "@rebasepro/cms-types";
+import { BreadcrumbEntry, BreadcrumbsController } from "@corabase/cms-types";
 
 export type { BreadcrumbEntry, BreadcrumbsController };
 

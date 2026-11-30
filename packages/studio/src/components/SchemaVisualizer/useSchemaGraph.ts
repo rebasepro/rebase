@@ -1,8 +1,8 @@
 import { useMemo, useState, useCallback, useEffect } from "react";
 import type { Node, Edge } from "@xyflow/react";
 import { MarkerType } from "@xyflow/react";
-import { columnTypeLabel } from "@rebasepro/types";
-import type { ColumnDescriptor, ColumnType, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import { columnTypeLabel } from "@corabase/types";
+import type { ColumnDescriptor, ColumnType, RelationDescriptor, TableDescriptor } from "@corabase/types";
 import {
     cachedLayout,
     getCardinalityLabel,

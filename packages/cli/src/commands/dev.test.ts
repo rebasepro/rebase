@@ -26,7 +26,7 @@ import type { PreparedDatabase } from "../dev-db/prepare";
 import { validateManifest } from "../manifest";
 
 /**
- * `rebase dev` must notice a function or cron that did not exist when it
+ * `corabase dev` must notice a function or cron that did not exist when it
  * started.
  *
  * tsx restarts on changes to what the entrypoint imports, and the runtime does
@@ -39,8 +39,8 @@ import { validateManifest } from "../manifest";
  */
 describe("devWatchIncludes", () => {
     const paths = {
-        REBASE_DEV_FUNCTIONS: "backend/functions",
-        REBASE_DEV_CRONS: "backend/crons"
+        CORABASE_DEV_FUNCTIONS: "backend/functions",
+        CORABASE_DEV_CRONS: "backend/crons"
     };
 
     it("watches the functions and crons directories, absolute", () => {
@@ -52,8 +52,8 @@ describe("devWatchIncludes", () => {
 
     it("honours a manifest that moved the directories", () => {
         expect(devWatchIncludes("/srv/app", {
-            REBASE_DEV_FUNCTIONS: "services/api/handlers",
-            REBASE_DEV_CRONS: "services/api/schedules"
+            CORABASE_DEV_FUNCTIONS: "services/api/handlers",
+            CORABASE_DEV_CRONS: "services/api/schedules"
         })).toEqual([
             path.join("/srv/app", "services", "api", "handlers"),
             path.join("/srv/app", "services", "api", "schedules")
@@ -61,7 +61,7 @@ describe("devWatchIncludes", () => {
     });
 
     it("drops an entry the manifest did not resolve", () => {
-        expect(devWatchIncludes("/srv/app", { REBASE_DEV_FUNCTIONS: "backend/functions" }))
+        expect(devWatchIncludes("/srv/app", { CORABASE_DEV_FUNCTIONS: "backend/functions" }))
             .toEqual([path.join("/srv/app", "backend", "functions")]);
     });
 });
@@ -72,14 +72,14 @@ describe("devWatchIncludes", () => {
  * The runtime `import()`s the schema, so tsx tracked it as a dependency and
  * restarted the moment a file was saved — before dev had regenerated
  * `schema.generated.ts`. That boot logged "schema.generated.ts no longer
- * describes the database … Run `rebase schema generate`" (the command dev was
+ * describes the database … Run `corabase schema generate`" (the command dev was
  * running at that moment), and the regeneration then rewrote the file and
  * restarted the backend a second time. The schema directory is dev's to
  * react to: tsx is told to leave it alone, and dev restarts the backend once,
  * after the regeneration, through a trigger file tsx watches.
  */
 describe("devWatchArgs", () => {
-    const paths = { REBASE_DEV_FUNCTIONS: "backend/functions", REBASE_DEV_CRONS: "backend/crons" };
+    const paths = { CORABASE_DEV_FUNCTIONS: "backend/functions", CORABASE_DEV_CRONS: "backend/crons" };
 
     it("hands the schema directory to dev, and watches the trigger instead", () => {
         const args = devWatchArgs("/srv/app", paths, "entry.mjs", "/tmp/rebase-dev/x/restart");
@@ -129,7 +129,7 @@ describe("devWatchArgs", () => {
     it("does not restart on dependency churn or a dotfile in a directory outside backend/, under the real tsx", async () => {
         const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-dev-watch-scope-")));
         const tsxCli = createRequire(import.meta.url).resolve("tsx/cli");
-        const moved = { REBASE_DEV_FUNCTIONS: "services/functions" };
+        const moved = { CORABASE_DEV_FUNCTIONS: "services/functions" };
         try {
             const dependency = path.join(root, "services", "functions", "node_modules", "dep", "index.js");
             fs.mkdirSync(path.dirname(dependency), { recursive: true });
@@ -175,7 +175,7 @@ describe("devWatchArgs", () => {
     }, 30_000);
 
     /**
-     * Under `rebase dev`, an `.env` edit restarted Vite and not the backend:
+     * Under `corabase dev`, an `.env` edit restarted Vite and not the backend:
      * the server reads the file at boot, tsx watches only what the entry
      * imports, and `STORAGE_PATH__MEDIA` had no effect until a watched file
      * changed.
@@ -289,7 +289,7 @@ describe("devWatchArgs", () => {
 });
 
 /**
- * One driver process for the schema on a `rebase dev` start, not two.
+ * One driver process for the schema on a `corabase dev` start, not two.
  *
  * Dev regenerates `schema.generated.ts` before the database, then used to run
  * the driver's `schema stale --fix` too — which compares that file against the
@@ -481,7 +481,7 @@ force: true });
  * This page advertised `--port, -p` while the spec has only ever declared `-P`
  * — the same shape as the `auth` bug, where a `-p` that was documented and
  * undeclared was pushed into the positionals. Here it was silent rather than
- * destructive: `rebase dev -p 4000`, typed straight off this page, started on
+ * destructive: `corabase dev -p 4000`, typed straight off this page, started on
  * the project's default port and said nothing about the flag it ignored.
  */
 describe("readEnvValue", () => {
@@ -489,7 +489,7 @@ describe("readEnvValue", () => {
         // The scaffold ships `VITE_API_URL=` empty and a commented line right
         // under it. The old `\\s*(.+?)\\s*$` let the leading `\\s*` eat the
         // newline, so this returned "# VITE_GOOGLE_CLIENT_ID=" — and every
-        // first `rebase dev` warned that a variable nobody had set was being
+        // first `corabase dev` warned that a variable nobody had set was being
         // ignored.
         const env = [
             "VITE_API_URL=",
@@ -530,7 +530,7 @@ describe("the dev help and the dev flag spec", () => {
             printed.push(String(message));
         });
         try {
-            await devCommand(["node", "rebase", "dev", "--help"]);
+            await devCommand(["node", "corabase", "dev", "--help"]);
         } finally {
             spy.mockRestore();
         }
@@ -555,7 +555,7 @@ describe("the dev help and the dev flag spec", () => {
             printed.push(String(message));
         });
         try {
-            await devCommand(["node", "rebase", "dev", "--help"]);
+            await devCommand(["node", "corabase", "dev", "--help"]);
         } finally {
             spy.mockRestore();
         }
@@ -576,20 +576,20 @@ describe("the dev help and the dev flag spec", () => {
         // What it switched on is the default now. A generic "unknown option"
         // would send the reader hunting for the right spelling of a flag that
         // no longer has one.
-        await expect(devCommand(["node", "rebase", "dev", flag]))
+        await expect(devCommand(["node", "corabase", "dev", flag]))
             .rejects.toThrow(/--generate` is gone.*Drop the flag/s);
     });
 
     // Off is not the removed flag asked for: no "is gone", only the refusal
     // any undeclared flag gets.
     it("does not read --generate=false as asking for the removed flag", async () => {
-        const refused = await devCommand(["node", "rebase", "dev", "--generate=false"]).catch((error: unknown) => error);
+        const refused = await devCommand(["node", "corabase", "dev", "--generate=false"]).catch((error: unknown) => error);
         expect(String(refused)).not.toContain("is gone");
         expect(String(refused)).toContain("has no option --generate");
     });
 
-    it("names only rebase.json keys the manifest carries", async () => {
-        // "Which database" listed `devDatabase: "docker"` in rebase.json as
+    it("names only corabase.json keys the manifest carries", async () => {
+        // "Which database" listed `devDatabase: "docker"` in corabase.json as
         // rung 5. The manifest never modelled the key and no caller read it,
         // so a project that set it got the managed database anyway.
         const printed: string[] = [];
@@ -597,7 +597,7 @@ describe("the dev help and the dev flag spec", () => {
             printed.push(String(message));
         });
         try {
-            await devCommand(["node", "rebase", "dev", "--help"]);
+            await devCommand(["node", "corabase", "dev", "--help"]);
         } finally {
             spy.mockRestore();
         }
@@ -605,8 +605,8 @@ describe("the dev help and the dev flag spec", () => {
         // eslint-disable-next-line no-control-regex
         const help = printed.join("\n").replace(/\x1b\[[0-9;]*m/g, "");
         for (const [, key, value] of help.matchAll(/(\w+): "([^"]*)"\)? in rebase\.json/g)) {
-            const { manifest } = validateManifest({ rebase: "^1", apps: {}, [key]: value });
-            expect(manifest && key in manifest, `--help names "${key}" in rebase.json, which the manifest drops`).toBe(true);
+            const { manifest } = validateManifest({ corabase: "^1", apps: {}, [key]: value });
+            expect(manifest && key in manifest, `--help names "${key}" in corabase.json, which the manifest drops`).toBe(true);
         }
         expect(help).not.toContain("devDatabase");
     });
@@ -614,7 +614,7 @@ describe("the dev help and the dev flag spec", () => {
     it("reads --no-db in exactly one place", () => {
         // The flag used to be read twice: once to disable the preflight, once
         // not at all for the managed database, which starts on the *other*
-        // branch. So `rebase dev --no-db` wrote .rebase/pglite/, booted a
+        // branch. So `corabase dev --no-db` wrote .rebase/pglite/, booted a
         // daemon and served against it — the one database a scaffolded project
         // would otherwise get, started by the flag that asks for none. Two
         // reads of the same flag are two things that have to agree; one is not.
@@ -629,7 +629,7 @@ describe("the dev help and the dev flag spec", () => {
     });
 
     it("names every rung of the port ladder, and which PORT is read", async () => {
-        // `getting-started/configuration.md` said `rebase dev` ignores `PORT`.
+        // `getting-started/configuration.md` said `corabase dev` ignores `PORT`.
         // It is precedence rung 2 — for a `PORT` in the *shell*; a `PORT` in
         // `.env` really is ignored, because the port is resolved before the
         // file is loaded. Neither the doc nor this page distinguished the two,
@@ -639,7 +639,7 @@ describe("the dev help and the dev flag spec", () => {
             printed.push(String(message));
         });
         try {
-            await devCommand(["node", "rebase", "dev", "--help"]);
+            await devCommand(["node", "corabase", "dev", "--help"]);
         } finally {
             spy.mockRestore();
         }
@@ -678,7 +678,7 @@ describe("the dev help and the dev flag spec", () => {
             printed.push(String(message));
         });
         try {
-            await devCommand(["node", "rebase", "dev", "--help"]);
+            await devCommand(["node", "corabase", "dev", "--help"]);
         } finally {
             spy.mockRestore();
         }
@@ -721,9 +721,9 @@ describe("portMovedNotice", () => {
 
 describe("schemaPushArgv", () => {
     /**
-     * The first `rebase dev --docker` of a fresh scaffold used to start the
+     * The first `corabase dev --docker` of a fresh scaffold used to start the
      * container and then kill itself. The push ran in-process with
-     * `["node","rebase","db","push"]` — an argv naming no database — so
+     * `["node", "corabase","db","push"]` — an argv naming no database — so
      * `runDriverDbCommand` re-resolved from a `.env` whose `DATABASE_URL` is
      * commented out, decided "managed PGlite", and refused a command that was
      * never meant for PGlite. The container it had just started was two lines
@@ -732,19 +732,19 @@ describe("schemaPushArgv", () => {
     it("names the database the preflight resolved", () => {
         const url = "postgresql://rebase_app:pw@127.0.0.1:5435/rebase";
 
-        expect(schemaPushArgv(url)).toEqual(["node", "rebase", "db", "push", "--database-url", url]);
+        expect(schemaPushArgv(url)).toEqual(["node", "corabase", "db", "push", "--database-url", url]);
     });
 
     it("says nothing when there is no database to name", () => {
         // `ensureDevDatabase` never reaches a push in this state; the argv stays
         // the plain one rather than carrying an empty flag value.
-        expect(schemaPushArgv(undefined)).toEqual(["node", "rebase", "db", "push"]);
+        expect(schemaPushArgv(undefined)).toEqual(["node", "corabase", "db", "push"]);
     });
 
     it("keeps the argv shape every command in this CLI receives", () => {
         // The driver slices the process argument vector, so the first two
         // entries are not decoration.
-        expect(schemaPushArgv("postgres://u@127.0.0.1:5432/db").slice(0, 2)).toEqual(["node", "rebase"]);
+        expect(schemaPushArgv("postgres://u@127.0.0.1:5432/db").slice(0, 2)).toEqual(["node", "corabase"]);
     });
 });
 
@@ -815,7 +815,7 @@ describe("pinnedPortRefusal", () => {
     /**
      * `--port` used to be advice. `resolveStartPort` returned the number, the
      * banner printed it, and the server walked past the collision to the next
-     * free port — so with a backend already on 3140, `rebase dev --port 3140`
+     * free port — so with a backend already on 3140, `corabase dev --port 3140`
      * announced 3140, served on 3142, and a `curl localhost:3140` answered 200
      * from the *other* project. Dev ports are derived per project, which is
      * exactly why the number somebody types is so often another Corabase backend.
@@ -867,7 +867,7 @@ describe("pinnedPortRefusal", () => {
  * The banner's app lines, for projects whose apps are not all on the project's
  * own host.
  *
- * `rebase dev` runs one frontend — Vite in `frontend/`, at the root of a
+ * `corabase dev` runs one frontend — Vite in `frontend/`, at the root of a
  * localhost port — whatever address the manifest declares for it. The banner
  * used to build the CMS line by appending the declared value to the local URL,
  * which for an app on its own hostname prints
@@ -880,7 +880,7 @@ describe("the banner's app lines", () => {
     const frontendDir = path.join(root, "frontend");
 
     function shapeOf(apps: Record<string, unknown>): ReturnType<typeof devStaticShape> {
-        const { manifest, issues } = validateManifest({ rebase: "^1", apps });
+        const { manifest, issues } = validateManifest({ corabase: "^1", apps });
         expect(issues).toEqual([]);
         if (!manifest) throw new Error("the fixture manifest did not validate");
         return devStaticShape(manifest, root, frontendDir);
@@ -890,7 +890,7 @@ describe("the banner's app lines", () => {
     const values = (lines: Array<[string, string]>): string[] => lines.map(([label, value]) => `${label}${value}`.trim());
 
     it("names a no-build static app as served by the backend, and never a built one", () => {
-        // A plain HTML site was served by `rebase start` and by nothing in `rebase dev`.
+        // A plain HTML site was served by `corabase start` and by nothing in `corabase dev`.
         const shape = shapeOf({
             web: { type: "static", root: "web", output: "web", path: "/", spa: false },
             admin: { type: "static", root: "frontend", output: "frontend/dist", path: "/admin" }
@@ -943,7 +943,7 @@ describe("the banner's app lines", () => {
         expect(values(lines)).toContain("https://admin.example.com/cms when deployed");
     });
 
-    it("sends a CMS in an app `rebase dev` does not run to where it is deployed, and says so", () => {
+    it("sends a CMS in an app `corabase dev` does not run to where it is deployed, and says so", () => {
         // The dadaki shape: the site is `frontend/`, the admin is its own app on
         // its own hostname. A localhost CMS URL here would be answered by the
         // site's SPA fallback — the wrong app, looking like a broken CMS.
@@ -954,7 +954,7 @@ describe("the banner's app lines", () => {
         const lines = appBannerLines(LOCAL, API, shape);
 
         expect(lines).toContainEqual(["➜ CMS:   ", "https://admin.dadaki.com"]);
-        expect(values(lines)).toContain('(app "admin" — rebase dev only starts frontend/)');
+        expect(values(lines)).toContain('(app "admin" — corabase dev only starts frontend/)');
         expect(values(lines).filter(v => v.startsWith("➜ CMS")).join()).not.toContain("localhost");
     });
 
@@ -966,9 +966,9 @@ describe("the banner's app lines", () => {
         expect(appBannerLines(LOCAL, API, shape)).toContainEqual(["➜ CMS:   ", "/staff"]);
     });
 
-    it("prints an admin app declared at /admin at Vite's root, where `rebase dev` serves it", () => {
-        // `rebase apps add admin` beside a site at `/` declares this shape.
-        // `rebase dev` runs the app with base "/", so `<vite>/admin` was a
+    it("prints an admin app declared at /admin at Vite's root, where `corabase dev` serves it", () => {
+        // `corabase apps add admin` beside a site at `/` declares this shape.
+        // `corabase dev` runs the app with base "/", so `<vite>/admin` was a
         // route the admin's own router does not have.
         const shape = shapeOf({
             site: { type: "static", root: "site", output: "site", path: "/", spa: false },
@@ -1006,17 +1006,17 @@ describe("the banner's app lines", () => {
 describe("devSwitchesMcpOn", () => {
     it("switches /mcp on when nobody has decided", () => {
         expect(devSwitchesMcpOn({}, undefined)).toBe(true);
-        expect(devSwitchesMcpOn({}, "PORT=3001\n# REBASE_MCP_ENABLED=false\n")).toBe(true);
-        expect(devSwitchesMcpOn({}, "REBASE_MCP_ENABLED=\n")).toBe(true);
+        expect(devSwitchesMcpOn({}, "PORT=3001\n# CORABASE_MCP_ENABLED=false\n")).toBe(true);
+        expect(devSwitchesMcpOn({}, "CORABASE_MCP_ENABLED=\n")).toBe(true);
     });
 
     it("leaves a decision in .env to answer, false included: a variable it set would outrank the file", () => {
-        expect(devSwitchesMcpOn({}, "REBASE_MCP_ENABLED=false\n")).toBe(false);
-        expect(devSwitchesMcpOn({}, "REBASE_MCP_ENABLED=true\n")).toBe(false);
+        expect(devSwitchesMcpOn({}, "CORABASE_MCP_ENABLED=false\n")).toBe(false);
+        expect(devSwitchesMcpOn({}, "CORABASE_MCP_ENABLED=true\n")).toBe(false);
     });
 
     it("leaves a decision in the shell to answer", () => {
-        expect(devSwitchesMcpOn({ REBASE_MCP_ENABLED: "false" }, undefined)).toBe(false);
+        expect(devSwitchesMcpOn({ CORABASE_MCP_ENABLED: "false" }, undefined)).toBe(false);
     });
 });
 
@@ -1034,7 +1034,7 @@ describe("mcpMountedUrl", () => {
     });
 
     it("is undefined for any other line, so the banner shows MCP only once it mounted", () => {
-        expect(mcpMountedUrl("[mcp] Surface enabled but REBASE_PUBLIC_URL is not set — not mounting.", api)).toBeUndefined();
+        expect(mcpMountedUrl("[mcp] Surface enabled but CORABASE_PUBLIC_URL is not set — not mounting.", api)).toBeUndefined();
         expect(mcpMountedUrl("Server running at http://localhost:3914", api)).toBeUndefined();
     });
 });
@@ -1046,7 +1046,7 @@ describe("mcpBannerLines", () => {
         const api = app.find(([label]) => label.startsWith("➜ API:"));
         expect(mcp[0].length).toBe(api?.[0].length);
         expect(mcp).toEqual([expect.stringMatching(/^➜ MCP:\s+$/), "http://localhost:3914/mcp"]);
-        expect(hint[1]).toContain("rebase mcp connect");
+        expect(hint[1]).toContain("corabase mcp connect");
 
         const headless: Array<[string, string]> = [["➜ API:      ", "http://localhost:3914"]];
         expect(mcpBannerLines("http://localhost:3914/mcp", headless)[0][0]).toBe("➜ MCP:      ");

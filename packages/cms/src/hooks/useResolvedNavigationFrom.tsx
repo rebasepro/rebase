@@ -1,9 +1,9 @@
 
-import type { EntityCustomView, AdminCollection } from "@rebasepro/cms-types";
-import { SDKTableClient, User } from "@rebasepro/types";
-import { RebaseContext, Entity } from "@rebasepro/cms-types";
+import type { EntityCustomView, AdminCollection } from "@corabase/cms-types";
+import { SDKTableClient, User } from "@corabase/types";
+import { RebaseContext, Entity } from "@corabase/cms-types";
 import { useEffect, useState, useMemo } from "react";
-import { getNavigationEntriesFromPath } from "@rebasepro/app";
+import { getNavigationEntriesFromPath } from "@corabase/app";
 import { useAdminContext } from "./useAdminContext";
 
 /**

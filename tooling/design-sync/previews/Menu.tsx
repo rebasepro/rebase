@@ -11,7 +11,7 @@ import {
     SettingsIcon,
     LogOutIcon,
     MoreVerticalIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // Open by default so the card shows the menu surface rather than a bare
 // trigger. Ported from UIReferenceView's App Bar section (DefaultAppBar).

@@ -4,8 +4,8 @@
 import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, waitFor } from "@testing-library/react";
-import type { DownloadConfig } from "@rebasepro/types";
-import type { AuthController } from "@rebasepro/cms-types";
+import type { DownloadConfig } from "@corabase/types";
+import type { AuthController } from "@corabase/cms-types";
 
 /**
  * A thumbnail remembers the URL it last drew, per path, so a remount draws at
@@ -28,7 +28,7 @@ const getSignedUrl = jest.fn((key: string): Promise<DownloadConfig> => {
     return new Promise(resolve => pending.push({ user, resolve: () => resolve(config) }));
 });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const source = { getSignedUrl };
     const sources = { registry: {}, sources: {} };
     const overrides: Record<string, unknown> = {
@@ -39,11 +39,11 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { AuthControllerContext } from "@rebasepro/app";
+import { AuthControllerContext } from "@corabase/app";
 import { StorageThumbnail } from "../../src/preview/components/StorageThumbnail";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
 

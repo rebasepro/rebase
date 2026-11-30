@@ -7,7 +7,7 @@
  * the database. Both are true however many orders there are, and both follow
  * every write to the collection made in the admin.
  *
- * It draws with the metric blocks of `@rebasepro/ui` — `KpiGrid` / `KpiTile`
+ * It draws with the metric blocks of `@corabase/ui` — `KpiGrid` / `KpiTile`
  * for the figure, `ChartCard` / `BarChart` for the groups — which are what the
  * admin's own dashboards are drawn with, in its tokens and dark mode. The
  * total opens the collection, and each bar opens it filtered to its group,
@@ -21,11 +21,11 @@
  * `COLLECTION` / `GROUP_FIELD` to your own.
  */
 import React from "react";
-import type { AppView } from "@rebasepro/cms";
-import { useAggregate, useRowCount } from "@rebasepro/app";
-import { useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard, Container, KpiGrid, KpiTile, Typography } from "@rebasepro/ui";
-import type { Bar } from "@rebasepro/ui";
+import type { AppView } from "@corabase/cms";
+import { useAggregate, useRowCount } from "@corabase/app";
+import { useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard, Container, KpiGrid, KpiTile, Typography } from "@corabase/ui";
+import type { Bar } from "@corabase/ui";
 
 const COLLECTION = "orders";
 const GROUP_FIELD = "status";

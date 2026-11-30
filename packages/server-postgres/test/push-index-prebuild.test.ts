@@ -1,5 +1,5 @@
 /**
- * Which foreign-key indexes `rebase db push` builds before Atlas plans.
+ * Which foreign-key indexes `corabase db push` builds before Atlas plans.
  *
  * The derived index on an existing table was left to Atlas, which builds it
  * with a plain `CREATE INDEX` inside the push's transaction — holding the
@@ -8,7 +8,7 @@
  * on a column it already has, and nothing else.
  */
 import { PGlite } from "@electric-sql/pglite";
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { ensureTables, type Queryable } from "../src/schema/ensure-tables";
 import { missingForeignKeyIndexes } from "../src/schema/push-index-prebuild";
 import { compileSet } from "./helpers/plan-tables";

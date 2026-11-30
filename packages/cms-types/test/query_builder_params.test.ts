@@ -1,5 +1,5 @@
-import type { WhereFilterOp } from "@rebasepro/types";
-import { TableAccessor } from "@rebasepro/cms-types";
+import type { WhereFilterOp } from "@corabase/types";
+import { TableAccessor } from "@corabase/cms-types";
 import { QueryBuilder } from "../src/data/query_builder";
 
 /** A jest mock typed as the function it stands in for. */
@@ -7,7 +7,7 @@ const mockOf = <F extends (...args: never[]) => unknown>() => jest.fn<ReturnType
 
 /**
  * The admin accessor's builder: what it collects, and what it hands its
- * accessor's `find` / `listen`. (Moved from `@rebasepro/client`'s tests with
+ * accessor's `find` / `listen`. (Moved from `@corabase/client`'s tests with
  * the builder; the client's own builder, `SDKQueryBuilder`, keeps the cases
  * that read the collected params through its query string.)
  */

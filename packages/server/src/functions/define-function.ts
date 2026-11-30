@@ -1,5 +1,5 @@
 import { Hono, type MiddlewareHandler } from "hono";
-import type { RebaseServerClient, RegisteredDatabase } from "@rebasepro/types";
+import type { RebaseServerClient, RegisteredDatabase } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { rebase } from "../singleton";
 import { isHonoLike } from "./hono-like";
@@ -70,11 +70,11 @@ export interface DefineFunctionOptions {
      * How long one request to this function may run, in milliseconds, before
      * it is answered `504 FUNCTION_TIMEOUT` and `getSignal(c)` is aborted. It
      * replaces the server-wide timeout (30 s by default,
-     * `REBASE_FUNCTIONS_TIMEOUT_MS`) for this function only, longer or
+     * `CORABASE_FUNCTIONS_TIMEOUT_MS`) for this function only, longer or
      * shorter, and counts from the moment the request reached the functions
      * router.
      *
-     * The server caps it at `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s by
+     * The server caps it at `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS` (300 s by
      * default): a function file cannot hold a request open for longer than
      * the server allows. Work that takes longer belongs in a job.
      *
@@ -90,7 +90,7 @@ function declaredTimeoutMs(options: DefineFunctionOptions): number | undefined {
     if (typeof value !== "number" || !Number.isFinite(value) || value < 1) {
         throw new TypeError(
             `defineFunction: \`timeoutMs\` is a number of milliseconds above 0 (got ${String(value)}). ` +
-            "A function cannot switch its timeout off; the server caps it at REBASE_FUNCTIONS_MAX_TIMEOUT_MS."
+            "A function cannot switch its timeout off; the server caps it at CORABASE_FUNCTIONS_MAX_TIMEOUT_MS."
         );
     }
     return Math.floor(value);
@@ -113,7 +113,7 @@ function declaredTimeoutMs(options: DefineFunctionOptions): number | undefined {
  * // their own docs give: this subpath pulls in nothing Node-only, and
  * // `app.use("/*", requireAuth)` covers only the routes declared *below* it,
  * // so a route appended later at the bottom of the file is unprotected.
- * import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+ * import { defineFunction, requireAuth } from "@corabase/server/functions";
  *
  * export default defineFunction((app, { rebase }) => {
  *     app.get("/home", requireAuth, async (c) => {

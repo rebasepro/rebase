@@ -45,7 +45,7 @@ let tokenProvider: () => Promise<string | null> = async () => "token";
 // `useApiConfig` deliberately returns a fresh object every call, the way an
 // un-memoized provider would: depending on that identity is a reconnect per
 // render, and a stable mock would hide it.
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useApiConfig: () => ({
         apiUrl: "http://api.test",
         apiPath: "/api",

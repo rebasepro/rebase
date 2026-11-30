@@ -9,11 +9,11 @@
  * the form's pickers, relation previews and table cells, the row codec.
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import type { AdminCollection, RelationProperty } from "@rebasepro/cms-types";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { getEntityChildViews, resolveCollectionRelations } from "@rebasepro/cms-types";
-import { getAdminEntityChildViews, getFormFieldKeys, getRedundantChildViewColumnIds } from "@rebasepro/app";
+import type { AdminCollection, RelationProperty } from "@corabase/cms-types";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { getEntityChildViews, resolveCollectionRelations } from "@corabase/cms-types";
+import { getAdminEntityChildViews, getFormFieldKeys, getRedundantChildViewColumnIds } from "@corabase/app";
 import { composeCollections } from "../../src/hooks/navigation/compose_collections";
 import { customizeTable } from "../../src/tables/customize_table";
 

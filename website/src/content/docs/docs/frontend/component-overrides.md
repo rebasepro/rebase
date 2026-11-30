@@ -21,7 +21,7 @@ Component overrides can be applied **globally** at the application level (on the
 To override components globally across your entire application, pass a `components` object to the root `<Rebase>` provider.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
@@ -66,7 +66,7 @@ the file runs only in the browser.
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ProductCustomForm } from "../components/ProductCustomForm";
 import { ProductsEmptyState } from "../components/ProductsEmptyState";
@@ -165,19 +165,19 @@ Your replacement receives the same props the built-in component was given. The
 override map does not name a props type per key — `ComponentOverride<P>` defaults
 `P` to `Record<string, unknown>` — so type the parameter yourself, or pass a type
 argument, when you want the props checked. A few of the built-ins do export a
-props type you can import and reuse: `CollectionViewProps` (`@rebasepro/ui`);
+props type you can import and reuse: `CollectionViewProps` (`@corabase/ui`);
 `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps`
-and `FilterFieldBindingProps` (`@rebasepro/cms-types`); `EntityFormProps`,
+and `FilterFieldBindingProps` (`@corabase/cms-types`); `EntityFormProps`,
 `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`,
 `DetailViewBindingProps`, `DrawerNavigationItemProps` and
-`DrawerNavigationGroupProps` (`@rebasepro/cms`); `LoginViewProps`
-(`@rebasepro/app`). The rest have no exported props type — write the shape you
+`DrawerNavigationGroupProps` (`@corabase/cms`); `LoginViewProps`
+(`@corabase/app`). The rest have no exported props type — write the shape you
 actually read.
 
 ### What a `Collection.View` override must honour
 
 `Collection.View` is what a `CollectionPanel` draws, so the panel's props reach
-your override as `CollectionViewBindingProps` (`@rebasepro/cms`), spread over the
+your override as `CollectionViewBindingProps` (`@corabase/cms`), spread over the
 collection's own. A replacement that ignores them breaks every page that embeds
 the collection. Honour at least these:
 

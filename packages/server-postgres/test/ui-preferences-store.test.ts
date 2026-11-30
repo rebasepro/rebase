@@ -10,8 +10,8 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 
 import { createUiPreferencesStore, type UiPreferencesStore } from "../../server/src/ui-config/ui-preferences-store";
 
@@ -30,9 +30,9 @@ let store: UiPreferencesStore;
 
 beforeEach(async () => {
     db = new PGlite();
-    await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN`);
+    await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
     await db.exec("CREATE SCHEMA IF NOT EXISTS rebase");
-    await db.exec(`GRANT USAGE ON SCHEMA rebase TO ${REBASE_USER_ROLE}; ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT SELECT ON TABLES TO ${REBASE_USER_ROLE}`);
+    await db.exec(`GRANT USAGE ON SCHEMA rebase TO ${CORABASE_USER_ROLE}; ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT SELECT ON TABLES TO ${CORABASE_USER_ROLE}`);
     const created = createUiPreferencesStore(pgliteDriver(db));
     if (!created) throw new Error("createUiPreferencesStore returned null for a SQL-capable driver");
     store = created;
@@ -48,7 +48,7 @@ describe("the UI preferences store", () => {
         const present = await db.query<{ present: string | null }>("SELECT to_regclass('rebase.ui_preferences')::text AS present");
         expect(present.rows[0].present).toBe("rebase.ui_preferences");
         const readable = await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${REBASE_USER_ROLE}', 'rebase.ui_preferences', 'SELECT') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.ui_preferences', 'SELECT') AS holds`
         );
         expect(readable.rows[0].holds).toBe(false);
         await store.ensureTables();

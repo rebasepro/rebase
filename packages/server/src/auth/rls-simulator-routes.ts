@@ -25,7 +25,7 @@ import {
     type AccessSimulation,
     type DataDriver,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { scopeDataDriver } from "./rls-scope";

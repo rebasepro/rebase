@@ -1,6 +1,6 @@
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import type { FieldProps } from "../../types/fields";
-import type { NumberProperty, StringProperty } from "@rebasepro/cms-types";
+import type { NumberProperty, StringProperty } from "@corabase/cms-types";
 import React, { useCallback, useContext } from "react";
 
 import { FieldHelperText } from "../components/FieldHelperText";
@@ -8,8 +8,8 @@ import { LabelWithIcon } from "../components/LabelWithIcon";
 import { FormDensityContext } from "../FormFieldsContext";
 import { EnumValuesChip } from "../../preview";
 import { getIconForProperty } from "../../util/property_utils";
-import { cls, IconButton, Select, SelectItem, XIcon } from "@rebasepro/ui";
-import { resolveEnumValues } from "@rebasepro/cms-types";
+import { cls, IconButton, Select, SelectItem, XIcon } from "@corabase/ui";
+import { resolveEnumValues } from "@corabase/cms-types";
 
 /**
  * If `enumValues` are set in the string config, this field renders a select

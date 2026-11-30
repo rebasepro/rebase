@@ -1,8 +1,8 @@
-import type { NavigationEntry } from "@rebasepro/cms-types";
+import type { NavigationEntry } from "@corabase/cms-types";
 import { useNavigate } from "react-router";
 ;
-import { Chip, Collapse, iconSize, StarIcon } from "@rebasepro/ui";
-import { useUserConfigurationPersistence } from "@rebasepro/app";
+import { Chip, Collapse, iconSize, StarIcon } from "@corabase/ui";
+import { useUserConfigurationPersistence } from "@corabase/app";
 import { useNavigationStateController } from "../../hooks/navigation/contexts/NavigationStateContext";
 
 function NavigationChip({ entry }: { entry: NavigationEntry }) {

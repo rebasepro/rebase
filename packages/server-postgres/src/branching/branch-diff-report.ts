@@ -1,7 +1,7 @@
-import type { BranchDiff } from "@rebasepro/types";
+import type { BranchDiff } from "@corabase/types";
 
 /**
- * `rebase db branch diff` without `--json`: what the branch changed, a line a
+ * `corabase db branch diff` without `--json`: what the branch changed, a line a
  * change, plain text — the CLI colours nothing it would have to strip for a
  * pipe.
  */

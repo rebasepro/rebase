@@ -6,7 +6,7 @@
  * `config/collections` project as it stood when the plan goldens were recorded
  * (`app/config` and `packages/cli/templates/template/config` at 7081747fad,
  * each CLI preset laid out the way `applyPreset` left it), the collections
- * `rebase schema introspect` generated from `test/fixtures/real-schemas/*.json`
+ * `corabase schema introspect` generated from `test/fixtures/real-schemas/*.json`
  * at that commit, and the Schema-as-Code docs sample. The live projects have
  * since moved to the table model; these copies are the legacy model's last
  * residence, so the goldens keep an input that cannot move under them.
@@ -18,10 +18,10 @@
  *     leave the packages. They are still type-checked, against the frozen
  *     model: `packages/common/test/migrate/legacy-model-corpus.test.ts`
  *     compiles every file here (and the codemod's legacy fixtures) with that
- *     line stripped, which is the proof that `@rebasepro/common/migrate`'s
+ *     line stripped, which is the proof that `@corabase/common/migrate`'s
  *     frozen model says everything a 0.30 project said.
- *   - Imports of `@rebasepro/types`, `@rebasepro/common` and
- *     `@rebasepro/cms-types` point here instead. All of them were type-only
+ *   - Imports of `@corabase/types`, `@corabase/common` and
+ *     `@corabase/cms-types` point here instead. All of them were type-only
  *     except `defineCollection`, which at 7081747fad was
  *     `resolveResourceRefs(collection)` — the identity for a collection that
  *     holds no resource handle, which none of these do.
@@ -30,7 +30,7 @@
  * finds it (the docs gate evaluated it with an identity `defineCollection` too).
  *
  * This module names the frozen model's types under the names the inputs
- * import (type-only: nothing of `@rebasepro/common/migrate` is loaded when a
+ * import (type-only: nothing of `@corabase/common/migrate` is loaded when a
  * corpus directory is evaluated).
  */
 import type {
@@ -39,8 +39,8 @@ import type {
     LegacyEnumValueConfig,
     LegacyWithAdminCollectionConfig,
     LegacyWithAdminPostgresCollectionConfig
-} from "@rebasepro/common/migrate";
-import type { RebaseCallContext, SecurityRule as KernelSecurityRule } from "@rebasepro/types";
+} from "@corabase/common/migrate";
+import type { RebaseCallContext, SecurityRule as KernelSecurityRule } from "@corabase/types";
 
 /** A Postgres collection as the inputs wrote it: `admin` blocks included (cms-types was installed). */
 export type PostgresCollectionConfig = LegacyWithAdminPostgresCollectionConfig;

@@ -1,5 +1,5 @@
 ---
-sourceHash: 6c20228a92368bc2
+sourceHash: 3866e26dbb3cbaf8
 slug: fr/docs/upgrading/0-24-to-0-25
 title: Mise à niveau de 0.24 à 0.25
 sidebar_label: 0.24 → 0.25
@@ -13,11 +13,11 @@ Voici les entrées `### Breaking` qu'apporte la version 0.25 pour une applicatio
 Les trois premières découlent des travaux d'optimisation des performances : le commutateur count sur les listes REST, le listing des collections MCP et les traductions de l'interface d'administration. Le reste provient du nettoyage du backlog : des refus plus stricts au démarrage et sur `OPTIONS`, le chemin cron et les lectures hors ligne du SDK, le registre des sources de stockage, les props inutilisées du kit d'interface utilisateur, l'upsert sur la collection des utilisateurs, une lecture spécifiant à la fois `page` et `offset`, ainsi que les noms de stratégie par défaut sur les tables longues. Les trois dernières sont des décisions produit : la durée de session par défaut, la politique de mot de passe sur un mot de passe choisi par un administrateur, et une chaîne vide sur un champ obligatoire. Trois suppressions suivent : deux exports client qui n'étaient que des moteurs internes, un hook admin dont rien n'a besoin, et une option de stockage qui n'atteignait aucun client. La dernière est la source de stockage par défaut, que la déclaration d'un bucket nommé ne déplace plus.
 
 :::tip[Après la mise à jour, redémarrez la base de données gérée]
-La base de données de développement gérée survit à `rebase dev` : une base démarrée
+La base de données de développement gérée survit à `corabase dev` : une base démarrée
 par la 0.24 garde le proxy de connexions de la 0.24 et, avec lui, un bug que la
-0.25 corrige : à côté d'un `rebase dev` en cours, une instruction en échec pouvait
+0.25 corrige : à côté d'un `corabase dev` en cours, une instruction en échec pouvait
 laisser la requête suivante de cette connexion sans aucune ligne. Lancez une fois
-`rebase db stop` après la mise à jour ; la commande suivante la redémarre avec la 0.25.
+`corabase db stop` après la mise à jour ; la commande suivante la redémarre avec la 0.25.
 :::
 
 :::note[Comportements modifiés et noms obsolètes]
@@ -28,9 +28,9 @@ La version 0.25 modifie également le comportement de quelques appels existants,
 - **`rebase.auth`, `rebase.admin`, `rebase.functions` et `rebase.cron` sur le serveur atteignent les routes du backend dans le même processus (in-process),** de sorte que les middlewares ajoutés à votre propre application Hono ne s'exécutent plus dessus.
 - **Le socket temps réel ne répond qu'à son propre chemin** (`/` pour une API sur `/api`). Un client qui contactait un autre chemin sur le même serveur reçoit une 404, ou atteint votre propre écouteur `upgrade`.
 - **Le socket obtient son jeton de la même manière que HTTP,** de sorte que `client.setAuthTokenGetter()` l'authentifie désormais, et après une déconnexion, il ne bascule plus vers l'option `token`.
-- **Le répertoire d'un bucket local nommé se trouve à côté de `STORAGE_PATH`,** sous la forme `<STORAGE_PATH>__<key>`, et non à côté du chemin de base du runtime lui-même. Si vous définissez `STORAGE_PATH` et qu'un bucket local nommé contient déjà des fichiers, le démarrage désigne l'ancien répertoire, et `STORAGE_PATH__<KEY>` continue de le servir. Un fichier compose issu de `rebase init` ou `rebase eject` monte son volume sur `/uploads`. Ce volume ne contient que le bucket par défaut, et l'utilisateur de l'image ne peut pas y écrire. Montez-le sur `/storage` avec `STORAGE_PATH: /storage/uploads`, comme le font les nouveaux fichiers compose.
+- **Le répertoire d'un bucket local nommé se trouve à côté de `STORAGE_PATH`,** sous la forme `<STORAGE_PATH>__<key>`, et non à côté du chemin de base du runtime lui-même. Si vous définissez `STORAGE_PATH` et qu'un bucket local nommé contient déjà des fichiers, le démarrage désigne l'ancien répertoire, et `STORAGE_PATH__<KEY>` continue de le servir. Un fichier compose issu de `corabase init` ou `corabase eject` monte son volume sur `/uploads`. Ce volume ne contient que le bucket par défaut, et l'utilisateur de l'image ne peut pas y écrire. Montez-le sur `/storage` avec `STORAGE_PATH: /storage/uploads`, comme le font les nouveaux fichiers compose.
 - **Un service qu'appelle une requête et qui est injoignable reçoit pour réponse `503 SERVICE_UNAVAILABLE`,** comme un bucket S3 hors service ou un hôte qu'une fonction appelle avec `fetch()`. C'était une `500` dont le code était l'erreur de socket (`ECONNREFUSED`), ou `INTERNAL_ERROR`.
-- **`rebase db push` conserve les contraintes CHECK et EXCLUDE de la table d'une collection,** alors que le premier push après `rebase schema introspect` les supprimait. La vérification de destruction de données compte désormais aussi la suppression de l'une d'elles, de sorte que `rebase db migrate --refuse-destructive` s'arrête sur une migration qui en supprime une. Supprimez à la main une contrainte dont vous ne voulez plus.
+- **`corabase db push` conserve les contraintes CHECK et EXCLUDE de la table d'une collection,** alors que le premier push après `corabase schema introspect` les supprimait. La vérification de destruction de données compte désormais aussi la suppression de l'une d'elles, de sorte que `corabase db migrate --refuse-destructive` s'arrête sur une migration qui en supprime une. Supprimez à la main une contrainte dont vous ne voulez plus.
 
 Ces noms fonctionnent toujours, émettent un avertissement unique à l'exécution et disposent d'un remplaçant :
 
@@ -67,14 +67,14 @@ Consultez [Skipping the count](/docs/backend/api/#skipping-the-count).
 
 **Ce qu'il faut changer :** rien pour un assistant, qui lit le texte. Un programme qui lisait le listing depuis `structuredContent` doit désormais analyser le bloc de texte ; son contenu est identique. Consultez [The remote endpoint](/docs/ai/mcp/#the-remote-endpoint).
 
-## 70. `@rebasepro/app` n'exporte plus `es`
+## 70. `@corabase/app` n'exporte plus `es`
 
 Le point d'entrée du package réexportait la table de traduction espagnole, `es`, ce qui incluait les chaînes espagnoles dans chaque bundle généré à partir de celui-ci. Les traductions autres que l'anglais sont désormais récupérées lorsqu'un utilisateur sélectionne sa langue, et `es` n'est plus exporté. `en` l'est toujours.
 
 **Ce qu'il faut changer :** rien, sauf si vous importiez `es`. Pour modifier les chaînes de l'interface d'administration, passez des surcharges à `<Rebase translations={…}>` ; pour figer la langue, passez `locale`.
 
 ```bash
-grep -rnE "import \{[^}]*\bes\b[^}]*\} from \"@rebasepro/app\"" --exclude-dir=node_modules .
+grep -rnE "import \{[^}]*\bes\b[^}]*\} from \"@corabase/app\"" --exclude-dir=node_modules .
 ```
 
 ## 71. Une requête `OPTIONS` simple vers une route sans gestionnaire renvoie une 404
@@ -178,11 +178,11 @@ Sur une table dont le nom comporte 42 octets ou plus, les trois stratégies admi
 
 **Qui est concerné :** un projet possédant un nom de table de 42 octets ou plus, ainsi que tout élément faisant référence à ces stratégies par leur nom, comme une migration ou un script qui les supprime. Les anciens noms n'ont jamais existé dans la base de données.
 
-**Ce qu'il faut changer :** rien pour la base de données. Le prochain démarrage ou `rebase db push` supprime la stratégie tronquée et crée une stratégie par opération. Mettez à jour tout script qui mentionne les anciens noms de stratégies.
+**Ce qu'il faut changer :** rien pour la base de données. Le prochain démarrage ou `corabase db push` supprime la stratégie tronquée et crée une stratégie par opération. Mettez à jour tout script qui mentionne les anciens noms de stratégies.
 
 ## 80. Les sessions durent 30 jours d'inactivité par défaut
 
-La durée de vie par défaut du refresh token est désormais de 30 jours sur tous les points d'entrée. Un serveur démarré avec le runtime `rebase-server` (ou `rebase start`) utilisait 400 jours dès lors que `JWT_REFRESH_EXPIRES_IN` n'était pas défini ; une configuration manuelle avec `initializeRebaseBackend` utilisait déjà 30 jours.
+La durée de vie par défaut du refresh token est désormais de 30 jours sur tous les points d'entrée. Un serveur démarré avec le runtime `rebase-server` (ou `corabase start`) utilisait 400 jours dès lors que `JWT_REFRESH_EXPIRES_IN` n'était pas défini ; une configuration manuelle avec `initializeRebaseBackend` utilisait déjà 30 jours.
 
 La durée de vie est glissante : chaque rafraîchissement émet un jeton valable pour 30 jours supplémentaires, de sorte qu'un utilisateur qui ouvre l'application au moins une fois par mois reste connecté. Un utilisateur inactif pendant plus longtemps doit se reconnecter. Les jetons émis avant la mise à niveau conservent la date d'expiration avec laquelle ils ont été émis jusqu'à leur prochain rafraîchissement.
 
@@ -218,7 +218,7 @@ Une écriture envoyant `""` pour une propriété `string` dotée de `validation.
 
 **Ce qu'il faut changer :** envoyer une valeur, omettre la clé lors de la création lorsqu'une `defaultValue` doit s'appliquer, ou retirer `required` des champs qui peuvent légitimement être vides. Les collections qui déclarent un `beforeSave` ne sont pas vérifiées à la frontière (le hook pouvant renseigner la valeur), comme auparavant. Le code serveur écrivant in-process (`rebase.dataAsAdmin`) n'est pas concerné.
 
-## 83. `QueryBuilder` et `createBackups` ne sont plus exportés depuis `@rebasepro/client`
+## 83. `QueryBuilder` et `createBackups` ne sont plus exportés depuis `@corabase/client`
 
 Tous deux étaient les moteurs sous-jacents aux appels clients.
 
@@ -230,7 +230,7 @@ Tous deux étaient les moteurs sous-jacents aux appels clients.
 
 `client.ws` est inchangé.
 
-## 84. `useBackendStorageSource` est retiré de `@rebasepro/app`
+## 84. `useBackendStorageSource` est retiré de `@corabase/app`
 
 ```ts
 // before

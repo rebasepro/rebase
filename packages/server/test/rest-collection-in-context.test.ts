@@ -4,8 +4,8 @@ import { Hono } from "hono";
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
-import type { DataDriver, RestFetchService } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, RestFetchService } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections } from "./helpers/tables";
 
 /**

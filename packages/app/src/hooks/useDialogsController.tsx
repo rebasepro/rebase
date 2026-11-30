@@ -1,4 +1,4 @@
-import type { DialogsController } from "@rebasepro/cms-types";
+import type { DialogsController } from "@corabase/cms-types";
 import { useContext } from "react";
 import { DialogsControllerContext } from "../contexts/DialogsProvider";
 ;

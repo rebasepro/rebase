@@ -29,14 +29,14 @@ const TARGETS: Target[] = [
         label: "dt.vps.label",
         subtitle: "dt.vps.sub",
         lines: [
-            { kind: "cmd", text: "rebase build" },
+            { kind: "cmd", text: "corabase build" },
             { kind: "out", text: "tables        12 compiled" },
             { kind: "out", text: "bundle        dist-bundle/  (format 3)" },
             { kind: "cmd", text: "rsync -a dist-bundle docker-compose.yml root@box.example.eu:/srv/api/" },
             { kind: "cmd", text: "ssh root@box.example.eu 'cd /srv/api && docker compose up -d'" },
             { kind: "out", text: "✔ db    postgres:18-alpine   healthy" },
             { kind: "out", text: "✔ api   rebasepro/server     listening on :8080" },
-            { kind: "cmd", text: "DATABASE_URL=$PROD_DATABASE_URL rebase db push" },
+            { kind: "cmd", text: "DATABASE_URL=$PROD_DATABASE_URL corabase db push" },
             { kind: "out", text: "dry run    12 tables, 34 policies, 0 destructive changes" },
             { kind: "out", text: "applied    RLS enabled on every table" },
             { kind: "ok", text: "GET https://api.example.eu/health  →  200 OK" }
@@ -47,10 +47,10 @@ const TARGETS: Target[] = [
         label: "dt.compose.label",
         subtitle: "dt.compose.sub",
         lines: [
-            { kind: "cmd", text: "rebase build" },
+            { kind: "cmd", text: "corabase build" },
             { kind: "cmd", text: "docker compose up -d db" },
             { kind: "out", text: "✔ db    postgres:18-alpine   healthy" },
-            { kind: "cmd", text: "rebase db push" },
+            { kind: "cmd", text: "corabase db push" },
             { kind: "out", text: "applied    12 tables, 34 policies" },
             { kind: "cmd", text: "docker compose up" },
             { kind: "out", text: "api   bundle mounted at /bundle" },
@@ -63,7 +63,7 @@ const TARGETS: Target[] = [
         label: "dt.image.label",
         subtitle: "dt.image.sub",
         lines: [
-            { kind: "cmd", text: "rebase build" },
+            { kind: "cmd", text: "corabase build" },
             { kind: "cmd", text: "npm install --omit=dev --prefix dist-bundle" },
             { kind: "note", text: "# Dockerfile" },
             { kind: "note", text: "#   FROM rebasepro/server:0.38.1" },
@@ -79,7 +79,7 @@ const TARGETS: Target[] = [
         label: "dt.metal.label",
         subtitle: "dt.metal.sub",
         lines: [
-            { kind: "cmd", text: "npm install -g @rebasepro/server @rebasepro/server-postgres" },
+            { kind: "cmd", text: "npm install -g @corabase/server @corabase/server-postgres" },
             { kind: "cmd", text: "rsync -a dist-bundle/ deploy@rack.internal:/srv/myapp/dist-bundle/" },
             { kind: "cmd", text: "ssh deploy@rack.internal 'systemctl start rebase'" },
             { kind: "note", text: "# rebase.service" },

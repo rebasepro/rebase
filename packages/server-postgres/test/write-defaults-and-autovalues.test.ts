@@ -1,5 +1,5 @@
-import { User } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { User } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";

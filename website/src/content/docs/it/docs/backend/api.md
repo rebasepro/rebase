@@ -1,5 +1,5 @@
 ---
-sourceHash: 94c6c327bc4729a8
+sourceHash: 95c05dec9e2e0f38
 title: REST API
 sidebar_label: REST API
 description: Endpoint API REST generati automaticamente per ogni tabella, con filtri, ordinamento, paginazione e inclusione delle relazioni.
@@ -11,7 +11,7 @@ Corabase genera automaticamente un'API completa a partire dalle tue tabelle:
 
 - **API REST** — Endpoint CRUD per ogni tabella su `/api/data/:slug`
 - **Specifica OpenAPI** — Specifica machine-readable su `/api/docs`, servita a ogni chiamante autenticato per le tabelle che è autorizzato a visualizzare
-- **Swagger UI** — Explorer interattivo delle API su `/api/swagger`, quando il documento viene pubblicato (`REBASE_ENABLE_SWAGGER=true`, al di fuori della produzione)
+- **Swagger UI** — Explorer interattivo delle API su `/api/swagger`, quando il documento viene pubblicato (`CORABASE_ENABLE_SWAGGER=true`, al di fuori della produzione)
 
 Non è richiesto alcun codice — [dichiara le tue tabelle](/docs/schema/) e l'API comparirà automaticamente.
 
@@ -350,10 +350,10 @@ Ogni hook viene atteso in modo asincrono (`await`), e qualsiasi eccezione genera
 |--------|----------|----------------|-------------|
 | `GET` | `/health` e `/api/health` | nessuna | Verifica di liveness/readiness |
 | `GET` | `/api/docs` | per impostazione predefinita, gli stessi chiamanti a cui `GET /api/schema/tables` descrive le tabelle (401 per anonimi a meno che `schemaTables.public` non sia attivo); nessuna se `enableSwagger` è `true`; autorizzazione admin se è `false` | La specifica JSON di OpenAPI 3.0 — per impostazione predefinita solo le tabelle, colonne e relazioni che l'endpoint di schema descrive a quel chiamante. `404 DOCS_UNAVAILABLE` se l'autenticazione non è configurata |
-| `GET` | `/api/swagger` | nessuna | Swagger UI. Servita solo quando `enableSwagger` è `true` (`REBASE_ENABLE_SWAGGER=true`), e mai in produzione |
+| `GET` | `/api/swagger` | nessuna | Swagger UI. Servita solo quando `enableSwagger` è `true` (`CORABASE_ENABLE_SWAGGER=true`), e mai in produzione |
 | `GET` | `/api/meta/schema-version` | nessuna | L'hash dello schema da cui è stato compilato il backend e la versione di runtime — volutamente non autenticato e privo di dettagli descrittivi dello schema |
-| `GET` | `/api/meta/contract` | `schema:read`: un admin, la service key o una chiave API che possiede questo scope | La versione dello schema, il runtime e ogni tabella secondo la visibilità dell'amministratore, per `rebase generate-sdk --from`. Fail-closed: `404` se l'autenticazione non è configurata |
-| `GET` | `/metrics` | `REBASE_METRICS_TOKEN` se impostato | Metriche Prometheus, se `REBASE_METRICS=true` |
+| `GET` | `/api/meta/contract` | `schema:read`: un admin, la service key o una chiave API che possiede questo scope | La versione dello schema, il runtime e ogni tabella secondo la visibilità dell'amministratore, per `corabase generate-sdk --from`. Fail-closed: `404` se l'autenticazione non è configurata |
+| `GET` | `/metrics` | `CORABASE_METRICS_TOKEN` se impostato | Metriche Prometheus, se `CORABASE_METRICS=true` |
 
 ## OpenAPI / Swagger
 
@@ -383,7 +383,7 @@ Richiede lo scope **`schema:read`**, posseduto dagli amministratori, e nelle ins
 GET /api/meta/schema-version
 ```
 
-Per esaminare la struttura degli endpoint anziché lo schema sottostante, il documento OpenAPI è disponibile su `GET /api/docs`: effettuando l'accesso, si ottiene il documento relativo alle tabelle visibili. Swagger UI su `/api/swagger` viene servita solo se il documento è pubblicato con `REBASE_ENABLE_SWAGGER=true`, al di fuori della produzione.
+Per esaminare la struttura degli endpoint anziché lo schema sottostante, il documento OpenAPI è disponibile su `GET /api/docs`: effettuando l'accesso, si ottiene il documento relativo alle tabelle visibili. Swagger UI su `/api/swagger` viene servita solo se il documento è pubblicato con `CORABASE_ENABLE_SWAGGER=true`, al di fuori della produzione.
 
 ## Passaggi successivi
 

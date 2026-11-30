@@ -9,46 +9,46 @@ the CLI's codemod. **Do not hand-port collections**: the codemod proves the
 result generates byte-identical SQL, which a hand port cannot.
 
 Signs a project needs this: a `config/` directory with `collections/`,
-`import { defineCollection } from "@rebasepro/cms-types"`, a
+`import { defineCollection } from "@corabase/cms-types"`, a
 `virtual:rebase-collections` import in `frontend/src/App.tsx`,
 `<RebaseCMS collections={…}>`, or `client.data.collection("…")` calls.
 
 ## The steps
 
-First bump every `@rebasepro` package in every workspace package to the
-release being migrated to (`pnpm -r up "@rebasepro/*@0.31.0"`, then
+First bump every `@corabase` package in every workspace package to the
+release being migrated to (`pnpm -r up "@corabase/*@0.31.0"`, then
 `pnpm install`), so the types the codemod reads are the new ones. A project on a
 release before 0.30 applies the code changes of the intermediate upgrade
 guides first: the codemod loads its `config/` and the SQL check passes, but that
-check compares the new compiler with itself — only `rebase db push --dry-run`
+check compares the new compiler with itself — only `corabase db push --dry-run`
 against the database proves the DDL.
 
-Run every command from the project root (where `rebase.json` is), on a clean
+Run every command from the project root (where `corabase.json` is), on a clean
 git tree: a run refuses a dirty tree unless `--force` is given, so the diff it
 leaves is exactly the migration.
 
 ```bash
 # 1. See the plan. Writes nothing; lists every file, refusal and manual step.
-rebase migrate collections-to-tables --dry-run
+corabase migrate collections-to-tables --dry-run
 
 # 2. Migrate. Writes the files, then reads them back through the new pipeline:
 #    DDL, policies, search, vector, triggers, views and the Drizzle schema must be
 #    byte-identical to what config/collections generated, or every file is put back.
-rebase migrate collections-to-tables
+corabase migrate collections-to-tables
 
 # 3. Read "Review before deploying: these rules change meaning" (printed last).
 
 # 4. After the manual steps (below), check again while config/ is still there.
-rebase migrate collections-to-tables --check      # --accept-rule-changes once step 3 is reviewed
+corabase migrate collections-to-tables --check      # --accept-rule-changes once step 3 is reviewed
 
 # 5. Against the project's database: neither should report a difference.
-rebase db push --dry-run     # "No changes: the database already matches these tables."
-rebase doctor --policies     # no policy drift
+corabase db push --dry-run     # "No changes: the database already matches these tables."
+corabase doctor --policies     # no policy drift
 ```
 
 `--json` prints one JSON document instead (files, refusals, notes, manual
 steps, the SQL check, `ruleChanges`), which is the form to parse. `--skip-sdk-calls` leaves
-the project's SDK calls alone (step 2 otherwise runs `rebase migrate sdk-calls`
+the project's SDK calls alone (step 2 otherwise runs `corabase migrate sdk-calls`
 as part of the migration). An optional positional argument names the project
 directory.
 
@@ -100,9 +100,9 @@ or that carry an invalid `access` / `mode` / `operation(s)` / `roles`, are
 | `frontend/src/cms/<table>.tsx` | `customizeTable(...)`, only for a collection whose presentation (`admin` block, labels, enum colours, custom fields) was not the default |
 | `frontend/src/cms/<name>.ts` | `defineFirestoreCollection(...)`, for `engine: "firestore"` collections |
 | `frontend/src/cms/ui-config.json` | `{ "tables": {} }` when missing, passed to `<RebaseCMS uiConfig>` where it rewrites the scaffold's mount |
-| `frontend/vite.config.ts` | `rebaseBackendGuard()` added to a scaffold's plugins (a manual step otherwise); `rebase build` refuses a frontend without it |
+| `frontend/vite.config.ts` | `rebaseBackendGuard()` added to a scaffold's plugins (a manual step otherwise); `corabase build` refuses a frontend without it |
 | `backend/resources.ts`, `backend/storage.ts`, `backend/generated/register.ts` | their `config/` counterparts |
-| `rebase.json`, `package.json`, `pnpm-workspace.yaml`, `backend/tsconfig.json` | without the config package |
+| `corabase.json`, `package.json`, `pnpm-workspace.yaml`, `backend/tsconfig.json` | without the config package |
 
 ## The manual steps it prints
 
@@ -128,7 +128,7 @@ meet:
   "../backend/schema/posts"`), or its type only from frontend code.
 - **Replace the collection-model type …** — moved code that names a
   collection-model type with type arguments (callback props and the like) takes
-  the table-model type from `@rebasepro/server/schema` instead: `TableHooks`,
+  the table-model type from `@corabase/server/schema` instead: `TableHooks`,
   `TableBeforeSaveProps`, `TableHookProps["context"]`, `InferRow<typeof posts>`.
 - **Replace … in …** — a use of a collection-model server API in your own code
   (`initializeRebaseBackend({ collectionsDir })`, …), with the line numbers and
@@ -139,15 +139,15 @@ meet:
 - **Relation renamed in …**, **Check `fields.<key>.dynamicProps` of …**,
   **Child collections of …** — read the customization it names and confirm it
   still says what was meant.
-- **Point backend/tsconfig.json at the backend only**, **Add @rebasepro/server
+- **Point backend/tsconfig.json at the backend only**, **Add @corabase/server
   to the backend** — package wiring.
 - **Add `rebaseBackendGuard()`** — when `vite.config.ts` is not the scaffold's:
-  `import { rebaseBackendGuard } from "@rebasepro/app/vitePlugin"` and add
+  `import { rebaseBackendGuard } from "@corabase/app/vitePlugin"` and add
   `rebaseBackendGuard()` to `plugins`. Value imports of `backend/` must become
   `import type`.
-- **Regenerate the typed SDK** — `rebase generate-sdk`; generated SDK files are
+- **Regenerate the typed SDK** — `corabase generate-sdk`; generated SDK files are
   never rewritten by the codemod.
-- **Refresh the project's agent skills** — `rebase skills install --agent <found>`
+- **Refresh the project's agent skills** — `corabase skills install --agent <found>`
   (`--force` for edited files), when the project holds installed skills.
 - **The project's own modules in `config/` stay.** Corabase reads nothing from
   `config/` any more, but does not forbid it: the codemod removes only
@@ -179,21 +179,21 @@ when `config/` loads (carried as their expression, never frozen), admin code
 destructuring `({ entity })` (→ `{ row, id }`, or listed), and the backend's
 emit path when `backend/tsconfig.json` stops including `../config`. Steps name
 the module that mounts the panel when it is not `App.tsx`, every static app of
-`rebase.json` without `rebaseBackendGuard()`, build/deploy files that still
+`corabase.json` without `rebaseBackendGuard()`, build/deploy files that still
 name the config package, and code importing the removed `collections` export
 or reading `config/collections` as text. A `config/` module nothing imports any
 more joins the `git rm` line; after that line, `--check` reports
 `already-migrated`. Repeated manual steps are printed grouped, one step listing
 every file; `--json` keeps each.
 
-## SDK calls in your own code: `rebase migrate sdk-calls`
+## SDK calls in your own code: `corabase migrate sdk-calls`
 
 Part of step 2 unless `--skip-sdk-calls`; run it alone on a project already
 migrated, or after merging a branch that still uses the old names:
 
 ```bash
-rebase migrate sdk-calls --dry-run   # what would change
-rebase migrate sdk-calls             # rewrite (clean git tree, or --force)
+corabase migrate sdk-calls --dry-run   # what would change
+corabase migrate sdk-calls             # rewrite (clean git tree, or --force)
 ```
 
 It rewrites, in the project's own code (never in generated files):
@@ -209,7 +209,7 @@ It rewrites, in the project's own code (never in generated files):
 | `maxCachedQueriesPerCollection` / `maxCachedRowsPerCollection` | `…PerTable` |
 | `backend.setCollectionCallbacks(slug, cb)` | `backend.setTableHooks(slug, hooks)` (props adapted) |
 | `storageAuthorize` data `.collection` | `.table` |
-| an import of a name that moved to another package (`StringProperty` from `@rebasepro/types`, `resolveCollectionRelations` from `@rebasepro/common`, the lift from `@rebasepro/common`, …) | the same import from `@rebasepro/cms-types`, `@rebasepro/cms` or `@rebasepro/common/migrate`, merged into an import of it the file has |
+| an import of a name that moved to another package (`StringProperty` from `@corabase/types`, `resolveCollectionRelations` from `@corabase/common`, the lift from `@corabase/common`, …) | the same import from `@corabase/cms-types`, `@corabase/cms` or `@corabase/common/migrate`, merged into an import of it the file has |
 | `reviewSecurityRules`, `assertUploadWithinPropertyLimits`, `UPLOAD_COLLECTION_FIELD`, `UPLOAD_PROPERTY_FIELD` | `reviewRls`, `assertUploadWithinColumnLimits`, `UPLOAD_TABLE_FIELD`, `UPLOAD_COLUMN_FIELD` (every reference in the file) |
 
 The full list of moved and removed names is the docs page "Imports that moved
@@ -266,7 +266,7 @@ For reading old code, issues and blog posts:
 | `auth: { … }` collection | `defineAuthTable("users", { …, auth: { … } })` |
 | `view: { query }` collection | `defineView("name", { query, columns })` |
 | `engine: "firestore"` collection | `defineFirestoreCollection(…)` in `frontend/src/cms/`, passed as `externalCollections` |
-| `--collections <dir>`, `collectionsDir` | `--schema-dir <dir>`, `schemaDir`; `rebase.json` key `tables` |
+| `--collections <dir>`, `collectionsDir` | `--schema-dir <dir>`, `schemaDir`; `corabase.json` key `tables` |
 | `policy.existsIn({ collection })`, `tenant.from.membership.collection` | `policy.existsIn({ table })`, `…membership.table` |
 | MCP `list_collections` / `query_collection` / `*_document` | `list_tables` / `query_table` / `*_row` |
 | MongoDB data source | retired; Postgres only on the server |
@@ -274,16 +274,16 @@ For reading old code, issues and blog posts:
 ## The agent skills
 
 The skill that taught collections, `rebase-collections`, is now `rebase-tables`.
-`rebase skills install` replaces it: the installer removes a Corabase skill the
+`corabase skills install` replaces it: the installer removes a Corabase skill the
 package no longer ships (one it recorded, or a `rebase-collections` body still
 carrying its own name) and keeps anything you wrote or edited.
 
 ## Verify
 
-After the manual steps: `rebase migrate collections-to-tables --check`
-(SQL still identical; rule changes reviewed), `rebase db push --dry-run` and
-`rebase doctor --policies` against the database (no change, no drift),
-`rebase verify` (the tables compile, and `frontend/src/cms` matches them —
+After the manual steps: `corabase migrate collections-to-tables --check`
+(SQL still identical; rule changes reviewed), `corabase db push --dry-run` and
+`corabase doctor --policies` against the database (no change, no drift),
+`corabase verify` (the tables compile, and `frontend/src/cms` matches them —
 including `cms-backend-guard-missing` and `cms-ui-config-not-mounted`), the project's own
 typecheck and tests, then `pnpm dev` and open the panel — every table should be
 listed, with the customizations applied.

@@ -1,5 +1,5 @@
 import React from "react";
-import { BooleanSwitchWithLabel } from "@rebasepro/ui";
+import { BooleanSwitchWithLabel } from "@corabase/ui";
 
 export const States = () => (
     <div className="flex flex-col gap-3 w-[340px] p-4">

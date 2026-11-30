@@ -1,5 +1,5 @@
 /**
- * `rebase cloud settings` — a project's editable configuration.
+ * `corabase cloud settings` — a project's editable configuration.
  *
  *   settings                 Show the current settings
  *   settings set [flags]     Update name / branch / repo / subdomain / platform rebuilds / Studio access
@@ -50,7 +50,7 @@ export async function settingsCommand(action: string | undefined, rawArgs: strin
             printSettingsHelp();
             break;
         default:
-            fail(`Unknown settings command: ${action}`, "Run `rebase cloud settings --help`.", "unknown_command");
+            fail(`Unknown settings command: ${action}`, "Run `corabase cloud settings --help`.", "unknown_command");
     }
 }
 
@@ -131,7 +131,7 @@ export function buildSettingsPatch(args: {
     return patch;
 }
 
-/** What `rebase cloud settings set` parses. Its page is the group's own. */
+/** What `corabase cloud settings set` parses. Its page is the group's own. */
 export const SET_SETTINGS_FLAGS = {
     "--name": String,
     "--subdomain": String,

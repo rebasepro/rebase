@@ -12,7 +12,7 @@ import {
     Properties,
     EntityReference,
     type Entity
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 // ─────────────────────────────────────────────────────────────
 // isPropertyBuilder

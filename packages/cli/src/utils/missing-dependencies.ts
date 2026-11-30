@@ -1,15 +1,15 @@
 /**
  * The hint for a project whose dependencies were never installed.
  *
- * `rebase init --yes` scaffolds without installing, and `rebase cloud init
+ * `corabase init --yes` scaffolds without installing, and `corabase cloud init
  * --claim` deploys straight after. Run in that order, every schema module fails
- * to import with "Cannot find module '@rebasepro/server/schema'", which reads
+ * to import with "Cannot find module '@corabase/server/schema'", which reads
  * like a broken schema rather than a missing `npm install`. When the failures
  * are about Corabase's own packages, say what to run.
  */
 import { detectPackageManager, getPMCommands } from "./package-manager";
 
-const MISSING_REBASE_MODULE = /Cannot find module '@rebasepro\//;
+const MISSING_REBASE_MODULE = /Cannot find module '@(?:corabase|rebasepro)\//;
 
 export function missingDependenciesHint(
     messages: readonly string[],

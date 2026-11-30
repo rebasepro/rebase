@@ -13,7 +13,7 @@
  * first-class developer surface — this pins it to the truth.
  */
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { openApiDocument, schemaOf } from "./helpers/server-b-g1-openapi";
 import { tablesFromCollections } from "./helpers/tables";
 

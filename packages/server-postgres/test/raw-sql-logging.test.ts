@@ -63,12 +63,12 @@ function makeService(): DataService {
 describe("raw SQL is only printed when asked for", () => {
     const before = {
         nodeEnv: process.env.NODE_ENV,
-        raw: process.env.REBASE_LOG_RAW_QUERIES,
+        raw: process.env.CORABASE_LOG_RAW_QUERIES,
         level: process.env.LOG_LEVEL
     };
 
     beforeEach(() => {
-        delete process.env.REBASE_LOG_RAW_QUERIES;
+        delete process.env.CORABASE_LOG_RAW_QUERIES;
         process.env.NODE_ENV = "development";
         process.env.LOG_LEVEL = "info";
     });
@@ -76,8 +76,8 @@ describe("raw SQL is only printed when asked for", () => {
     afterEach(() => {
         if (before.nodeEnv === undefined) delete process.env.NODE_ENV;
         else process.env.NODE_ENV = before.nodeEnv;
-        if (before.raw === undefined) delete process.env.REBASE_LOG_RAW_QUERIES;
-        else process.env.REBASE_LOG_RAW_QUERIES = before.raw;
+        if (before.raw === undefined) delete process.env.CORABASE_LOG_RAW_QUERIES;
+        else process.env.CORABASE_LOG_RAW_QUERIES = before.raw;
         if (before.level === undefined) delete process.env.LOG_LEVEL;
         else process.env.LOG_LEVEL = before.level;
     });
@@ -97,7 +97,7 @@ describe("raw SQL is only printed when asked for", () => {
     it("stays quiet with the switch on but the level above debug", async () => {
         // Two independent gates, and both have to be open: the switch says the
         // statement may be shown at all, the level says debug lines are wanted.
-        process.env.REBASE_LOG_RAW_QUERIES = "true";
+        process.env.CORABASE_LOG_RAW_QUERIES = "true";
         const capture = captureConsole();
         try {
             await makeService().executeSql("SELECT 1");
@@ -109,7 +109,7 @@ describe("raw SQL is only printed when asked for", () => {
     });
 
     it("prints the statement when the switch and the level are both set", async () => {
-        process.env.REBASE_LOG_RAW_QUERIES = "true";
+        process.env.CORABASE_LOG_RAW_QUERIES = "true";
         process.env.LOG_LEVEL = "debug";
         const capture = captureConsole();
         try {
@@ -123,7 +123,7 @@ describe("raw SQL is only printed when asked for", () => {
 
     it("never prints in production, whatever the switch says", async () => {
         process.env.NODE_ENV = "production";
-        process.env.REBASE_LOG_RAW_QUERIES = "true";
+        process.env.CORABASE_LOG_RAW_QUERIES = "true";
         process.env.LOG_LEVEL = "debug";
         const capture = captureConsole();
         try {

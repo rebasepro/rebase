@@ -3,12 +3,12 @@ import React, { useEffect } from "react";
 import { renderSkeletonImageThumbnail } from "../property_previews/SkeletonPropertyComponent";
 import { UrlComponentPreview } from "./UrlComponentPreview";
 import { knownStorageRenditionUrl, storageRenditionUrl } from "./storageRenditions";
-import { AuthControllerContext, useStorageSource, useStorageSources, useTranslation } from "@rebasepro/app";
-import { createDownloadUrlCache } from "@rebasepro/common";
-import { resolveStorageSource, FileType } from "@rebasepro/cms-types";
-import { DownloadConfig } from "@rebasepro/types";
+import { AuthControllerContext, useStorageSource, useStorageSources, useTranslation } from "@corabase/app";
+import { createDownloadUrlCache } from "@corabase/common";
+import { resolveStorageSource, FileType } from "@corabase/cms-types";
+import { DownloadConfig } from "@corabase/types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
-import { cls, ImageOffIcon, iconSize, Skeleton, Tooltip, Typography } from "@rebasepro/ui";
+import { cls, ImageOffIcon, iconSize, Skeleton, Tooltip, Typography } from "@corabase/ui";
 import { getThumbnailMeasure } from "../util";
 type StorageThumbnailProps = {
     storagePathOrDownloadUrl: string;

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { Hono } from "hono";
-import type { BackendBootstrapper, CompiledTable, SchemaChangePlan, TableDescriptor } from "@rebasepro/types";
+import type { BackendBootstrapper, CompiledTable, SchemaChangePlan, TableDescriptor } from "@corabase/types";
 
 import { initializeRebaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
@@ -38,7 +38,7 @@ beforeEach(() => {
     policyWrites.length = 0;
     fixture = writeSchemaFixture();
     const git = (...args: string[]) => execFileSync("git", args, { cwd: fixture.root, stdio: "pipe" });
-    fs.writeFileSync(path.join(fixture.root, "rebase.json"), "{}\n");
+    fs.writeFileSync(path.join(fixture.root, "corabase.json"), "{}\n");
     git("init", "-q");
     git("add", "-A");
     git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "init");

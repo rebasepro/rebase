@@ -1,7 +1,7 @@
 import React from "react";
 
-import { IconButton, iconSize, PanelLeftOpenIcon, Tooltip } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { IconButton, iconSize, PanelLeftOpenIcon, Tooltip } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 /**
  * Brings the list back beside a record that was opened full screen.

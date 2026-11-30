@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import type { DatabaseAdapter, DatabaseAdapterInitConfig } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DatabaseAdapter, DatabaseAdapterInitConfig } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
@@ -75,17 +75,17 @@ async function boot(adapter: DatabaseAdapter, extra: Partial<RebaseBackendConfig
 }
 
 const originalNodeEnv = process.env.NODE_ENV;
-const originalMode = process.env.REBASE_MIGRATE_ON_BOOT;
+const originalMode = process.env.CORABASE_MIGRATE_ON_BOOT;
 
 beforeEach(() => {
     process.env.NODE_ENV = "test";
-    delete process.env.REBASE_MIGRATE_ON_BOOT;
+    delete process.env.CORABASE_MIGRATE_ON_BOOT;
 });
 
 afterEach(() => {
     process.env.NODE_ENV = originalNodeEnv;
-    if (originalMode === undefined) delete process.env.REBASE_MIGRATE_ON_BOOT;
-    else process.env.REBASE_MIGRATE_ON_BOOT = originalMode;
+    if (originalMode === undefined) delete process.env.CORABASE_MIGRATE_ON_BOOT;
+    else process.env.CORABASE_MIGRATE_ON_BOOT = originalMode;
     jest.restoreAllMocks();
 });
 
@@ -126,13 +126,13 @@ describe("initializeRebaseBackend provisions the collection schema", () => {
     });
 
     it("reports the reason to the driver when it declines", async () => {
-        process.env.REBASE_MIGRATE_ON_BOOT = "none";
+        process.env.CORABASE_MIGRATE_ON_BOOT = "none";
         const rec = recorder();
         await boot(recordingAdapter(rec));
 
         expect(rec.schemaCalls).toBe(0);
         expect(rec.initConfig?.schemaProvisioning?.attempted).toBe(false);
-        expect(rec.initConfig?.schemaProvisioning?.reason).toContain("REBASE_MIGRATE_ON_BOOT=none");
+        expect(rec.initConfig?.schemaProvisioning?.reason).toContain("CORABASE_MIGRATE_ON_BOOT=none");
     });
 
     it("does not create tables for a project that introspects its collections", async () => {

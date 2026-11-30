@@ -7,18 +7,18 @@
  * a message that is safe and helpful to show to end-users.
  */
 
-import { DATABASE_UNAVAILABLE_MESSAGE, declaredErrorAnswer, isDatabaseUnreachable, logger } from "@rebasepro/server";
-import type { TableDescriptor } from "@rebasepro/types";
-import { columnBySqlName, keyForColumn } from "@rebasepro/common";
-import { toWireKey } from "@rebasepro/utils";
+import { DATABASE_UNAVAILABLE_MESSAGE, declaredErrorAnswer, isDatabaseUnreachable, logger } from "@corabase/server";
+import type { TableDescriptor } from "@corabase/types";
+import { columnBySqlName, keyForColumn } from "@corabase/common";
+import { toWireKey } from "@corabase/utils";
 import { extractCauseMessage } from "./error-cause";
 
 /**
  * Shape of a deliberate client-facing error — `ApiError` from
- * `@rebasepro/server`, `RebaseApiError` from `@rebasepro/types`, or anything
+ * `@corabase/server`, `RebaseApiError` from `@corabase/types`, or anything
  * else carrying a 4xx `statusCode`.
  *
- * Matched structurally rather than with `instanceof`: `@rebasepro/server` can
+ * Matched structurally rather than with `instanceof`: `@corabase/server` can
  * be loaded twice (published dist vs. workspace source), which breaks class
  * identity — `PersistService` hedges against the same thing by also accepting
  * `name === "ApiError"`.
@@ -116,7 +116,7 @@ export function reachedDatabase(error: unknown): boolean {
 }
 
 // In its own module so the driver CLI can use it without loading the server
-// (this file imports `@rebasepro/server`).
+// (this file imports `@corabase/server`).
 export { extractCauseMessage };
 
 /**
@@ -332,8 +332,8 @@ export function pgFieldViolations(
  * migrates — the wrong way.
  */
 const SCHEMA_BEHIND =
-    "Check that the database is up to date with backend/schema: `rebase db push` in development, " +
-    "or `rebase db migrate` where migrations are used.";
+    "Check that the database is up to date with backend/schema: `corabase db push` in development, " +
+    "or `corabase db migrate` where migrations are used.";
 
 /**
  * Translate a raw PostgreSQL error into a user-friendly message.
@@ -522,7 +522,7 @@ export function sanitizeErrorForClient(
     // "Check server logs" would discard the only diagnosis the caller gets
     // (e.g. the offending filter field and the collection's valid ones).
     // Log level follows the same convention as the HTTP error handler in
-    // @rebasepro/server: routine outcomes at debug, everything else at warn.
+    // @corabase/server: routine outcomes at debug, everything else at warn.
     const clientError = asClientFacingError(error);
     if (clientError) {
         const line = `[API ${clientError.statusCode} ${clientError.code ?? "BAD_REQUEST"}] in "${context}": ${clientError.message}`;

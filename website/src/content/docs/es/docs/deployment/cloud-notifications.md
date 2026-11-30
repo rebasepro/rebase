@@ -1,5 +1,5 @@
 ---
-sourceHash: df27f3733e1f3c5f
+sourceHash: 473cf90265d893c4
 title: Notificaciones de Cloud
 sidebar_label: Notificaciones
 description: Cómo Corabase Cloud avisa a las personas cuando falla un despliegue, se detienen las copias de seguridad, se rechaza un pago o el uso supera el 80 % — webhooks firmados a Slack, Discord o cualquier URL, y correo por persona.
@@ -18,11 +18,11 @@ o a cualquier URL https, desde **Settings → Notifications** en la consola
 o con la CLI:
 
 ```bash
-rebase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
-rebase cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
-rebase cloud notifications test <id>
-rebase cloud notifications            # each destination, and how its last delivery went
-rebase cloud notifications remove <id>
+corabase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX
+corabase cloud notifications add https://ops.example.com/rebase --events deploy.failed,backup.unhealthy
+corabase cloud notifications test <id>
+corabase cloud notifications            # each destination, and how its last delivery went
+corabase cloud notifications remove <id>
 ```
 
 Los eventos son `deploy.failed` (el valor por defecto), `deploy.succeeded`,
@@ -61,7 +61,7 @@ Los webhooks funcionan en cualquier caso.
 Cada evento llega una sola vez a cada persona o destino, por muchas veces que se informe. No se informa de un
 despliegue cancelado por una persona ni de una actualización de la plataforma que tuvo éxito.
 
-`rebase cloud webhooks` está retirado. Nunca entregó nada, y ahora cada
+`corabase cloud webhooks` está retirado. Nunca entregó nada, y ahora cada
 acción termina con salida 1 y el código `command_retired`. Para recibir un POST cuando cambian filas
 en las tablas de tu propia app, usa un `WebhookDispatcher` en el código de tu app (consulta
 [la receta de webhooks](/docs/recipes/webhooks/)).

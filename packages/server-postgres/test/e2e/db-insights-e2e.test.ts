@@ -5,7 +5,7 @@
  *     server that does not load the library
  *  2. Activity: a running query is listed with its duration, a session waiting
  *     on a lock names its blocker, and cancel / terminate reach the backend
- *  3. The security advisors load `@rebasepro/rls-check` as the server does
+ *  3. The security advisors load `@corabase/rls-check` as the server does
  *
  * Requires Docker.
  */
@@ -14,7 +14,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer } from "node:http";
 import { Hono } from "hono";
 import pg from "pg";
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";

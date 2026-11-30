@@ -1,13 +1,13 @@
 ---
-sourceHash: b14125a72276830d
+sourceHash: f43516e59b6d88f3
 title: "Recette : Tableau de bord personnalisé"
 sidebar_label: Tableau de bord personnalisé
-description: "Créez une page de tableau de bord avec des tuiles KPI et des graphiques — chiffres calculés en SQL, affichés avec les blocs de @rebasepro/ui."
+description: "Créez une page de tableau de bord avec des tuiles KPI et des graphiques — chiffres calculés en SQL, affichés avec les blocs de @corabase/ui."
 ---
 
 ## Vue d'ensemble
 
-Un tableau de bord se compose de trois éléments : une fonction backend qui calcule les chiffres en SQL, un composant qui les charge avec `useInsightData` et les affiche à l'aide des blocs de `@rebasepro/ui`, et un emplacement pour le présenter — ici, une page dédiée dans le volet latéral.
+Un tableau de bord se compose de trois éléments : une fonction backend qui calcule les chiffres en SQL, un composant qui les charge avec `useInsightData` et les affiche à l'aide des blocs de `@corabase/ui`, et un emplacement pour le présenter — ici, une page dédiée dans le volet latéral.
 
 Effectuez les calculs sur le serveur. Récupérer les lignes dans le navigateur pour les additionner n'est approprié que tant que la table tient sur une seule page de résultats ; au-delà, le total sera silencieusement erroné.
 
@@ -17,7 +17,7 @@ Une route par élément affiché par la page, exécutée en tant qu'utilisateur 
 
 ```ts
 // functions/dashboard.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.use("/*", requireAuth);
@@ -60,10 +60,10 @@ export default defineFunction((app, { rebase }) => {
 `useInsightData(key, load)` effectue le chargement une seule fois par clé et par utilisateur connecté, et chaque composant lisant la même clé partage le résultat. Les blocs gèrent d'eux-mêmes leurs états de chargement, d'erreur et de données vides :
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
@@ -156,10 +156,10 @@ Définir `pinToBottom` sur l'une des vues d'un groupe épingle l'ensemble du gro
 
 ## Naviguer depuis une vue personnalisée
 
-Un composant de vue ne reçoit aucune prop. Pour naviguer vers un autre endroit — une autre vue personnalisée, une collection, une entité — faites appel à `useUrlController`, exporté depuis `@rebasepro/cms` :
+Un composant de vue ne reçoit aucune prop. Pour naviguer vers un autre endroit — une autre vue personnalisée, une collection, une entité — faites appel à `useUrlController`, exporté depuis `@corabase/cms` :
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
+import { useUrlController } from "@corabase/cms";
 
 function DashboardView() {
     const urlController = useUrlController();
@@ -189,8 +189,8 @@ Construisez le chemin plutôt que de le coder en dur : les URL de collection son
 `BarChart` affiche les catégories sous forme de barres avec leurs valeurs à côté. En fournissant `onBarClick`, chaque ligne devient un bouton : ouvrez la liste filtrée selon ce que la barre comptabilise, ou un enregistrement individuel dans le panneau latéral.
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard } from "@rebasepro/ui";
+import { useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard } from "@corabase/ui";
 
 function OrdersByStatus({ counts, loading }: { counts?: Record<string, number>; loading: boolean }) {
     const urls = useUrlController();

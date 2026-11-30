@@ -1,4 +1,4 @@
-import { CollectionRegistry, CollectionConfig } from "@rebasepro/cms-types";
+import { CollectionRegistry, CollectionConfig } from "@corabase/cms-types";
 
 /**
  * A Firestore collection may declare where its driver stores it.

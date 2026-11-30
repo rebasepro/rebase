@@ -20,7 +20,7 @@ vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     return { ...actual, homedir: () => `${actual.tmpdir()}/rebase-mcp-scope-test-home` };
 });
-vi.mock("@rebasepro/client", () => ({ createRebaseClient: () => ({}) }));
+vi.mock("@corabase/client", () => ({ createRebaseClient: () => ({}) }));
 
 import { spawn } from "node:child_process";
 import { toolCallHandler } from "./helpers/server-handlers";
@@ -110,7 +110,7 @@ describe("readCloudLink", () => {
     it("reads the link at the project root above a subdirectory, and ignores a self-hosted link", () => {
         const root = mkdtempSync(join(tmpdir(), "rebase-scope-link-"));
         try {
-            writeFileSync(join(root, "rebase.json"), "{}");
+            writeFileSync(join(root, "corabase.json"), "{}");
             mkdirSync(join(root, ".rebase"));
             mkdirSync(join(root, "backend", "functions"), { recursive: true });
             writeFileSync(join(root, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
@@ -136,7 +136,7 @@ describe("the server, booted the way a machine-wide install runs", () => {
         saved = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : null;
         agentDir = mkdtempSync(join(tmpdir(), "rebase-scope-agent-"));
         tripDir = realpathSync(mkdtempSync(join(tmpdir(), "rebase-scope-trip-")));
-        writeFileSync(join(tripDir, "rebase.json"), "{}");
+        writeFileSync(join(tripDir, "corabase.json"), "{}");
         mkdirSync(join(tripDir, ".rebase"));
         writeFileSync(join(tripDir, ".rebase", "cloud.json"), JSON.stringify({ url: "https://app.corabase.dev", projectId: TRIP, slug: "triptelier" }));
         writeFileSync(registryPath, JSON.stringify({
@@ -167,7 +167,7 @@ describe("the server, booted the way a machine-wide install runs", () => {
 
     async function boot() {
         // The install's own directory, as the user-level config sets it.
-        vi.stubEnv("REBASE_PROJECT_DIR", agentDir);
+        vi.stubEnv("CORABASE_PROJECT_DIR", agentDir);
         vi.resetModules();
         return await import("../src/index");
     }

@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import type { LegacyCollectionConfig, LegacyManyToManyRelation } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyManyToManyRelation } from "@corabase/common/migrate";
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { RelationWriteService } from "../src/services/RelationWriteService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

@@ -29,7 +29,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { Hono } from "hono";
-import { isPublicStorageKey } from "@rebasepro/types";
+import { isPublicStorageKey } from "@corabase/types";
 import { HonoEnv } from "../../src/api/types";
 import { errorHandler } from "../../src/api/errors";
 import { LocalStorageController } from "../../src/storage/LocalStorageController";

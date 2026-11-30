@@ -5,10 +5,10 @@ import React from "react";
 import { describe, expect, test, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 
-// Mock @rebasepro/app hooks and LoginView component. The gate also asks
+// Mock @corabase/app hooks and LoginView component. The gate also asks
 // `readEmailLinkAction` whether the page is an emailed verification link;
 // it answers "no link" unless a test says otherwise.
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useRebaseRegistry: jest.fn(),
     useAuthController: jest.fn(),
     // One stub for both kinds of test: it reads the link from the URL as the
@@ -23,9 +23,9 @@ jest.mock("@rebasepro/app", () => ({
     LoginView: ({ authController }: any) => <div data-testid="login-view">Login View</div>
 }));
 
-// Mock some of @rebasepro/ui components that require theme context or specific providers
-jest.mock("@rebasepro/ui", () => {
-    const original = jest.requireActual<typeof import("@rebasepro/ui")>("@rebasepro/ui");
+// Mock some of @corabase/ui components that require theme context or specific providers
+jest.mock("@corabase/ui", () => {
+    const original = jest.requireActual<typeof import("@corabase/ui")>("@corabase/ui");
     return {
         ...original,
         Tooltip: ({ children, title }: any) => (
@@ -61,8 +61,8 @@ import { FieldCaption } from "../../src/components/FieldCaption";
 import { RebaseAuthGate } from "../../src/components/RebaseAuthGate";
 import { PropertyKeyHint } from "../../src/components/PropertyKeyHint";
 import { PropertyConfigBadge } from "../../src/components/PropertyConfigBadge";
-import { useRebaseRegistry, useAuthController, readEmailLinkAction } from "@rebasepro/app";
-import { PropertyConfig, type RebaseRegistryController } from "@rebasepro/cms-types";
+import { useRebaseRegistry, useAuthController, readEmailLinkAction } from "@corabase/app";
+import { PropertyConfig, type RebaseRegistryController } from "@corabase/cms-types";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
 
 /** The registry with nothing registered but what a test passes; registering does nothing. */

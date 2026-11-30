@@ -1,6 +1,6 @@
 import { MiddlewareHandler } from "hono";
 import { getConnInfo } from "@hono/node-server/conninfo";
-import { isAnonymousUid, type DataRateLimitCaller } from "@rebasepro/types";
+import { isAnonymousUid, type DataRateLimitCaller } from "@corabase/types";
 import { HonoEnv } from "../api/types";
 import { MemoryRateLimitStore, RateLimitDecision, RateLimitStore } from "./rate-limit-store";
 import { extractBearerToken } from "./bearer-token";
@@ -74,7 +74,7 @@ export interface RateLimiterOptions {
      * cannot tell from a request whether a proxy put that header there or the
      * caller did, so the number of hops is a deployment fact that has to be
      * declared. It previously defaulted to `1`, and nothing in the repo ever
-     * set it — so on any directly-exposed server (`rebase dev`, a self-hosted
+     * set it — so on any directly-exposed server (`corabase dev`, a self-hosted
      * `rebase-server`, a passthrough load balancer) one header gave every
      * IP-keyed limiter an effective limit of one request per attacker-chosen
      * value.

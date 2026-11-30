@@ -23,7 +23,7 @@ const mockRegistry: { studioConfig: unknown; cmsConfig: unknown } = {
     cmsConfig: { collectionEditor: {} }
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }
@@ -123,17 +123,17 @@ describe("StudioHomePage Component", () => {
         expect(container.textContent).toContain("tables: tablesDictionary,");
     });
 
-    it("says the SDK comes from `rebase dev`, without npx, and queries through typed accessors", () => {
-        // It told a scaffold to run `npx rebase generate-sdk` (scaffolds are
-        // pnpm, and `rebase dev` already writes the SDK), imported a path no
+    it("says the SDK comes from `corabase dev`, without npx, and queries through typed accessors", () => {
+        // It told a scaffold to run `npx corabase generate-sdk` (scaffolds are
+        // pnpm, and `corabase dev` already writes the SDK), imported a path no
         // scaffold has, and queried `rebase.data.collection('posts')`, which
         // the client no longer has and a blank project has no table for.
         const { container } = render(<StudioHomePage />);
         const text = container.textContent ?? "";
 
-        expect(text).toContain("rebase dev");
+        expect(text).toContain("corabase dev");
         expect(text).toContain("generated/sdk");
-        expect(text).toContain("rebase generate-sdk");
+        expect(text).toContain("corabase generate-sdk");
         expect(text).not.toContain("npx");
         expect(text).not.toContain(".collection(");
         expect(text).toContain("rebase.data.users.find();");

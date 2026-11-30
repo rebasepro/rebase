@@ -1,8 +1,8 @@
 
-import type { PropertyConfig, AdminCollection, Properties, MapProperty, Property } from "@rebasepro/cms-types";
+import type { PropertyConfig, AdminCollection, Properties, MapProperty, Property } from "@corabase/cms-types";
 import React from "react";
 
-import { isPropertyBuilder } from "@rebasepro/cms-types";
+import { isPropertyBuilder } from "@corabase/cms-types";
 import {
     AlignLeftIcon,
     CalendarIcon,
@@ -19,8 +19,8 @@ import {
     TextIcon,
     UploadIcon,
     VoteIcon
-} from "@rebasepro/ui";
-import type { IconSize, LucideIcon } from "@rebasepro/ui";
+} from "@corabase/ui";
+import type { IconSize, LucideIcon } from "@corabase/ui";
 
 /**
  * Resolve a size value (string token or number) to a numeric pixel value

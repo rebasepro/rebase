@@ -17,7 +17,7 @@
  * Why bother now: the alternative is discovering it per-file, later, across a
  * codebase already written against the assumption. The scan is cheap, the
  * output is short, and the habits it nudges — importing from
- * `@rebasepro/server/functions`, reading configuration inside the handler — are
+ * `@corabase/server/functions`, reading configuration inside the handler — are
  * better on Node too.
  *
  * @module
@@ -171,7 +171,7 @@ function imports(source: string): Array<{ specifier: string; line: number; typeO
  *
  * Matched on the specifier's last path segment — `../config/resources`,
  * `../../config/resources.js`, `@app/config/resources` — because that is the
- * one convention `rebase resources` reads declarations from, and a function
+ * one convention `corabase resources` reads declarations from, and a function
  * importing a handle from anywhere else has put its declaration somewhere
  * the graph does not look. Type-only imports are skipped: they reach nothing
  * at runtime.
@@ -261,17 +261,17 @@ export function analyseFunctionSource(source: string, name: string, file: string
 
         const pkg = packageOf(specifier);
 
-        // The exact specifier, not the package: `@rebasepro/server/functions`
+        // The exact specifier, not the package: `@corabase/server/functions`
         // is the portable subpath and is the thing being recommended.
-        if (specifier === "@rebasepro/server") {
+        if (specifier === "@corabase/server") {
             // Not a portability problem in itself — the root barrel works
             // perfectly on Node — but it is the single edit that would let this
             // file move, and it is one line.
             issues.push({
                 kind: "root-barrel-import",
                 line,
-                message: "imports from \"@rebasepro/server\" — the whole framework, Node-only. "
-                    + "Use \"@rebasepro/server/functions\" for the authoring surface.",
+                message: "imports from \"@corabase/server\" — the whole framework, Node-only. "
+                    + "Use \"@corabase/server/functions\" for the authoring surface.",
                 actionable: false
             });
             continue;

@@ -79,7 +79,7 @@ describe("a script that builds a backend and never mounts it (E2E)", () => {
         Object.assign(env, {
             DATABASE_URL: container.connectionString,
             LOG_LEVEL: "info",
-            // `@rebasepro/*` from this checkout's source, as the vitest aliases do.
+            // `@corabase/*` from this checkout's source, as the vitest aliases do.
             TSX_TSCONFIG_PATH: path.resolve(packageRoot, "../../tsconfig.typecheck.json")
         });
         return new Promise((resolve, reject) => {

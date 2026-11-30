@@ -104,13 +104,13 @@
     },
     {
       "title": "Replace the bundled file typed/web/vendor/client.min.js",
-      "detail": "typed/web/vendor/client.min.js is bundled or minified JavaScript (a line longer than 2000 characters), which the rewrite never edits: its names are the bundle's own. It mentions `collection`. If it is a build of a @rebasepro package (a vendored @rebasepro/client, say), replace it with the same package's 0.31 build; if it is a build of your own code, rebuild it after migrating the source it came from.",
+      "detail": "typed/web/vendor/client.min.js is bundled or minified JavaScript (a line longer than 2000 characters), which the rewrite never edits: its names are the bundle's own. It mentions `collection`. If it is a build of a @corabase package (a vendored @corabase/client, say), replace it with the same package's 0.31 build; if it is a build of your own code, rebuild it after migrating the source it came from.",
       "file": "typed/web/vendor/client.min.js"
     },
     {
       "title": "Regenerate the typed SDK",
-      "detail": "frontend/src/generated/sdk/database.types.ts is generated SDK output from before the rename; the rewrite never edits generated files. Once the legacy files are removed (the `git rm` line this run prints — the command refuses a project that still has config/collections), run `rebase generate-sdk` (with the same output path and options as before) to write it again.",
-      "snippet": "rebase generate-sdk"
+      "detail": "frontend/src/generated/sdk/database.types.ts is generated SDK output from before the rename; the rewrite never edits generated files. Once the legacy files are removed (the `git rm` line this run prints — the command refuses a project that still has config/collections), run `corabase generate-sdk` (with the same output path and options as before) to write it again.",
+      "snippet": "corabase generate-sdk"
     }
   ],
   "notes": [],

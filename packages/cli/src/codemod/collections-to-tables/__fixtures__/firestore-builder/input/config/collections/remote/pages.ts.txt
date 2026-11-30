@@ -1,4 +1,4 @@
-import type { FirebaseCollectionConfig } from "@rebasepro/types";
+import type { FirebaseCollectionConfig } from "@corabase/types";
 
 /** One collection per locale: built by a call, there is no literal per collection. */
 export function getPagesCollection(locale: string): FirebaseCollectionConfig {

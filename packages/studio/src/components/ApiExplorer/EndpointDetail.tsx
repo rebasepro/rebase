@@ -8,7 +8,7 @@ import {
     SlidersHorizontalIcon,
     Typography,
     UploadIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import type { ParsedEndpoint, OpenApiSpec, OpenApiSchema } from "./types";
 import { resolveRef, resolveRefName } from "./parseSpec";
 

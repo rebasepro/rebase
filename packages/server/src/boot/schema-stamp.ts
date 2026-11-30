@@ -43,7 +43,7 @@
  *
  * ## A driver that predates this
  *
- * The image supplies `@rebasepro/server`; the *driver* comes from the bundle,
+ * The image supplies `@corabase/server`; the *driver* comes from the bundle,
  * pinned to whatever the project's package.json asked npm for. So a current
  * runtime routinely runs against a driver older than itself, and that driver has
  * neither hook. Absence is treated as "this driver does not record a version" —
@@ -52,7 +52,7 @@
  * supply. It starts working when the project's driver is next updated. See
  * `version-skew.ts` for the general shape of this problem.
  */
-import { computeSchemaVersion, LEGACY_SCHEMA_VERSION_PREFIX, type TableDescriptor } from "@rebasepro/types";
+import { computeSchemaVersion, LEGACY_SCHEMA_VERSION_PREFIX, type TableDescriptor } from "@corabase/types";
 
 import { logger } from "../utils/logger";
 
@@ -146,10 +146,10 @@ export type SchemaMismatchPolicy = "warn" | "refuse";
  * wrong — and for CI, where the window does not exist.
  */
 export function resolveSchemaMismatchPolicy(
-    env: { REBASE_REQUIRE_SCHEMA_MATCH?: string } = process.env
+    env: { CORABASE_REQUIRE_SCHEMA_MATCH?: string } = process.env
 ): SchemaMismatchPolicy {
-    const raw = (env.REBASE_REQUIRE_SCHEMA_MATCH ?? "").trim().toLowerCase();
-    // Blank is unset, not false: `REBASE_REQUIRE_SCHEMA_MATCH=${SOMETHING}` with
+    const raw = (env.CORABASE_REQUIRE_SCHEMA_MATCH ?? "").trim().toLowerCase();
+    // Blank is unset, not false: `CORABASE_REQUIRE_SCHEMA_MATCH=${SOMETHING}` with
     // SOMETHING undefined is the ordinary way to write a compose file, and it is
     // how the platform neutralises a tenant's own variable.
     return raw === "true" || raw === "1" ? "refuse" : "warn";
@@ -169,8 +169,8 @@ export function describeMismatch(databaseVersion: string, processVersion: string
             `  The schema model changed in 0.31: versions are computed from the compiled tables (backend/schema), ` +
             `not from backend/schema, so every database reports this once and it says nothing about drift.\n` +
             `  Restamp it by provisioning once with this runtime — boot the process that owns the schema ` +
-            `(REBASE_ROLE=api, or the migration Job) with provisioning on, or run \`rebase db push\`. ` +
-            `With REBASE_REQUIRE_SCHEMA_MATCH=true, restamp before rolling the other processes.`
+            `(CORABASE_ROLE=api, or the migration Job) with provisioning on, or run \`corabase db push\`. ` +
+            `With CORABASE_REQUIRE_SCHEMA_MATCH=true, restamp before rolling the other processes.`
         );
     }
     return (
@@ -180,8 +180,8 @@ export function describeMismatch(databaseVersion: string, processVersion: string
         `policies that have not been applied —\n` +
         `  the first is a SQL error on one route, the second is an empty result with a 200. A process running ` +
         `behind is normal during a rollout.\n` +
-        `  Roll the process that owns the schema first (REBASE_ROLE=api, or the migration Job), then the rest. ` +
-        `Set REBASE_REQUIRE_SCHEMA_MATCH=true to refuse the boot instead of warning.`
+        `  Roll the process that owns the schema first (CORABASE_ROLE=api, or the migration Job), then the rest. ` +
+        `Set CORABASE_REQUIRE_SCHEMA_MATCH=true to refuse the boot instead of warning.`
     );
 }
 

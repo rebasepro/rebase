@@ -1,5 +1,5 @@
 ---
-sourceHash: bbe811696d5a81cb
+sourceHash: fc8673b7a4572c4c
 title: Límites de tasa en funciones
 sidebar_label: Límites de tasa en funciones
 description: "rateLimit y checkRateLimit para funciones personalizadas: respuestas 429 con Retry-After, contabilizadas en el propio almacén del backend para que las réplicas compartan una misma cuota."
@@ -8,7 +8,7 @@ description: "rateLimit y checkRateLimit para funciones personalizadas: respuest
 Para una ruta que tiene un coste por llamada (una API de pago, un correo electrónico, una notificación), `rateLimit` es un middleware que responde con `429` y `Retry-After`, y `checkRateLimit` toma la decisión dentro de un controlador, usando cualquier clave:
 
 ```typescript
-import { defineFunction, rateLimit, checkRateLimit } from "@rebasepro/server/functions";
+import { defineFunction, rateLimit, checkRateLimit } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post("/invite", rateLimit({ name: "invite", limit: 40, windowMs: 3_600_000 }), (c) => c.json({ ok: true }));
@@ -19,6 +19,6 @@ export default defineFunction((app) => {
 });
 ```
 
-Los conteos residen donde el backend almacena los suyos: por proceso de forma predeterminada, compartidos entre réplicas con `REBASE_RATE_LIMIT_STORE=sql` (consulta [Configuración](/docs/getting-started/configuration/) y [Ejecutar múltiples instancias](/docs/deployment/multiple-instances/)). Un `Map` en el ámbito del módulo solo cuenta por proceso. La clave predeterminada, `clientAddress(c)`, sigue a `TRUSTED_PROXY_HOPS`, nunca una cabecera escrita por quien realiza la llamada.
+Los conteos residen donde el backend almacena los suyos: por proceso de forma predeterminada, compartidos entre réplicas con `CORABASE_RATE_LIMIT_STORE=sql` (consulta [Configuración](/docs/getting-started/configuration/) y [Ejecutar múltiples instancias](/docs/deployment/multiple-instances/)). Un `Map` en el ámbito del módulo solo cuenta por proceso. La clave predeterminada, `clientAddress(c)`, sigue a `TRUSTED_PROXY_HOPS`, nunca una cabecera escrita por quien realiza la llamada.
 
 Para conocer el resto de posibilidades que ofrece una función, consulta [Funciones personalizadas](/docs/backend/custom-functions/).

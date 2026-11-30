@@ -1,5 +1,5 @@
-import { isPolicyShorthand } from "@rebasepro/types";
-import type { PolicyCondition, PolicyExpression, SecurityRule, TenantSource } from "@rebasepro/types";
+import { isPolicyShorthand } from "@corabase/types";
+import type { PolicyCondition, PolicyExpression, SecurityRule, TenantSource } from "@corabase/types";
 
 /**
  * The legacy spellings of the rule vocabulary, rewritten as the table model

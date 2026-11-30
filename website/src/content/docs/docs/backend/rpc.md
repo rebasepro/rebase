@@ -21,7 +21,7 @@ exports them:
 
 ```typescript
 // backend/schema/rpc.ts
-import { defineRpc, json } from "@rebasepro/server/schema";
+import { defineRpc, json } from "@corabase/server/schema";
 
 export const getPublicProposal = defineRpc("get_public_proposal", {
     access: "public",
@@ -91,7 +91,7 @@ A signed-in call sends its token as on every other route. The arguments can be
 typed from the declaration, which the frontend imports as a type only:
 
 ```typescript
-import type { RpcArgs } from "@rebasepro/server/schema";
+import type { RpcArgs } from "@corabase/server/schema";
 import type { myTrips } from "../../backend/schema/rpc";
 
 const args: RpcArgs<typeof myTrips> = { limit: 20 };
@@ -157,7 +157,7 @@ still passes the tables' insert and update policies as the caller.
 Every `public` RPC is limited per caller (by user id when signed in, by address
 otherwise): 120 calls a minute unless it declares `rateLimit`. The count lives
 where the backend keeps its [function rate limits](/docs/backend/function-rate-limits/),
-so `REBASE_RATE_LIMIT_STORE=sql` shares it across replicas. Past it the call
+so `CORABASE_RATE_LIMIT_STORE=sql` shares it across replicas. Past it the call
 answers `429 RATE_LIMITED` with `Retry-After`. Calls also spend the caller's
 data API budget. An `authenticated` RPC is limited only when it declares
 `rateLimit`.
@@ -172,7 +172,7 @@ Every RPC code is listed under [Errors](/docs/backend/errors/#sql-functions-as-r
 ## On the managed runtime and Corabase Cloud
 
 Nothing to configure: the declarations are part of `backend/schema`, which
-`rebase build` puts in the bundle, and the runtime reads them where it reads
+`corabase build` puts in the bundle, and the runtime reads them where it reads
 the tables. The function itself must exist in the database the deployment uses.
 
 An ejected backend that passes `schemaDir` reads them from the same index; one
@@ -183,7 +183,7 @@ await initializeRebaseBackend({ app, server, tables, rpc: [getPublicProposal, my
 ```
 
 RPCs are part of the data surface: a process that does not serve `/api/data`
-(`REBASE_ROLE=functions`) does not serve `/api/rpc`, and they run on the
+(`CORABASE_ROLE=functions`) does not serve `/api/rpc`, and they run on the
 default database.
 
 ## What it does not do

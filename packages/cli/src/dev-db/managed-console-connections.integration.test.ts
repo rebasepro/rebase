@@ -1,8 +1,8 @@
 /**
- * `rebase console` on the managed database while other clients hold
+ * `corabase console` on the managed database while other clients hold
  * connections to it.
  *
- * Against a PGlite with two other clients attached — a running `rebase dev` —
+ * Against a PGlite with two other clients attached — a running `corabase dev` —
  * it failed with `read ECONNRESET`, logged as one line holding the whole stack
  * as JSON. Two causes, measured apart here: the socket server leaked a slot to
  * every client that died mid-response, so "two attached" was really more
@@ -12,7 +12,7 @@
  *
  * Built as the daemon builds it (PGlite, the socket server with the same
  * limit, the notification proxy in front), with the driver's own CLI run from
- * source, as `rebase console` spawns it.
+ * source, as `corabase console` spawns it.
  */
 import fs from "fs";
 import os from "os";
@@ -30,17 +30,17 @@ const REPO = path.resolve(__dirname, "..", "..", "..", "..");
 const DRIVER_CLI = path.join(REPO, "packages", "server-postgres", "src", "cli.ts");
 const TSX = path.join(REPO, "node_modules", ".bin", "tsx");
 
-// From `@rebasepro/types`, which exports the builders and which the driver's
+// From `@corabase/types`, which exports the builders and which the driver's
 // tsx resolves to source through the repository's typecheck config.
 const tasks = `
-import { defineTable, col } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/types";
 export const tasks = defineTable("tasks", {
     columns: { id: col.uuid().primaryKey(), title: col.varchar({ length: 255 }) },
     rls: "admin-only"
 });
 `;
 
-describe("rebase console against the managed database beside other clients", () => {
+describe("corabase console against the managed database beside other clients", () => {
     let db: { close(): Promise<void> };
     let server: { stop(): Promise<void> };
     let proxy: NotificationProxy;
@@ -99,15 +99,15 @@ describe("rebase console against the managed database beside other clients", () 
         if (project) fs.rmSync(project, { recursive: true, force: true });
     });
 
-    /** `rebase console -e <code>` as the CLI spawns it on the managed database. */
+    /** `corabase console -e <code>` as the CLI spawns it on the managed database. */
     const consoleEval = (code: string) => execa(TSX, [DRIVER_CLI, "console", "--eval", code], {
         cwd: path.join(project, "backend"),
         reject: false,
         env: {
             DATABASE_URL: url,
-            REBASE_DEV_DATABASE_KIND: "managed",
+            CORABASE_DEV_DATABASE_KIND: "managed",
             // What the CLI hands every child on the managed database.
-            REBASE_DB_POOL_MAX: "1",
+            CORABASE_DB_POOL_MAX: "1",
             LOG_LEVEL: "info",
             // The code under test, not the last build.
             TSX_TSCONFIG_PATH: path.join(REPO, "tsconfig.typecheck.json")
@@ -130,9 +130,9 @@ describe("rebase console against the managed database beside other clients", () 
         expect(result.exitCode).toBe(1);
         expect(result.stdout).toBe("");
         expect(result.stderr).toContain("no free connection");
-        expect(result.stderr).toContain("rebase dev");
+        expect(result.stderr).toContain("corabase dev");
         // The console's own remedy, now that the proxy refuses with SQLSTATE 53300.
-        expect(result.stderr).toContain("Close another `rebase console`, psql or database GUI");
+        expect(result.stderr).toContain("Close another `corabase console`, psql or database GUI");
         // Not a serialised error: no stack, no JSON.
         expect(result.stderr).not.toMatch(/"stack"|\n\s+at /);
     });

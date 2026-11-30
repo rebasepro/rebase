@@ -10,7 +10,7 @@ relation, change a type) and apply the change to your PostgreSQL database.
 ## Overview
 
 The tables are TypeScript, in `backend/schema/`: one `defineTable` (or
-`defineAuthTable` / `defineView`) per file, from `@rebasepro/server/schema`,
+`defineAuthTable` / `defineView`) per file, from `@corabase/server/schema`,
 each exported from `backend/schema/index.ts`. Only what `index.ts` exports is
 served; a table defined in a sibling file and not exported is an error. In
 this repository `app/backend/schema/` is the worked example, and the authoring
@@ -18,7 +18,7 @@ types are in `packages/types/src/schema/`.
 
 Applying a change is two steps:
 
-1. **Tables → Drizzle schema**: `rebase schema generate` compiles
+1. **Tables → Drizzle schema**: `corabase schema generate` compiles
    `backend/schema/` and writes `backend/src/schema.generated.ts`.
 2. **Drizzle schema → database**: one of the paths in "Which one do I use?"
    below.
@@ -27,21 +27,21 @@ Applying a change is two steps:
 
 - **Boot, on its own.** The backend applies the additive part at every start,
   on any database — missing tables, columns and enum types, and the RLS
-  policies (`REBASE_MIGRATE_ON_BOOT=ensure`, the default). Under `rebase dev`
+  policies (`CORABASE_MIGRATE_ON_BOOT=ensure`, the default). Under `corabase dev`
   an added column or table needs nothing else: saving the file regenerates the
   schema and restarts the backend. Boot never drops, renames or narrows.
-- **`rebase db push`, in development.** It syncs the schema straight to the
+- **`corabase db push`, in development.** It syncs the schema straight to the
   database, drops and renames included, behind its destructive-change gate.
   Use it on a database you do not migrate.
-- **`rebase db generate` + `rebase db migrate`, in production.** The change is
+- **`corabase db generate` + `corabase db migrate`, in production.** The change is
   a reviewed SQL file in version control, applied in order. On a deployed
-  backend, `rebase schema reconcile` handles what boot will not relax (see
+  backend, `corabase schema reconcile` handles what boot will not relax (see
   "Removing a Column" below).
 - **Moving a booted database onto migrations takes one baseline.** Boot or
   `db push` already created the tables the first migration creates, so
-  `rebase db migrate` on a database with no migration history stops before
+  `corabase db migrate` on a database with no migration history stops before
   running anything and prints the command to run, version filled in:
-  `rebase db migrate --baseline <version>`. It records that migration and the
+  `corabase db migrate --baseline <version>`. It records that migration and the
   ones before it as applied and runs the rest. Agents: show the human that
   command; the baseline is their decision. `db push` on a database that records
   migrations says so in one line, because the next migration that makes the
@@ -50,38 +50,38 @@ Applying a change is two steps:
 Every command that reads the tables (`schema generate`, `db generate`,
 `db push`, `doctor`, `verify`, boot) compiles them first and stops with a
 `SchemaDefinitionError` listing every problem, each with the table, the column
-and what to write instead. `rebase verify` is the fast check after an edit.
+and what to write instead. `corabase verify` is the fast check after an edit.
 All of them take `--schema-dir <dir>` for a schema directory other than
-`backend/schema` (or `rebase.json`'s `apps.<backend>.tables`).
+`backend/schema` (or `corabase.json`'s `apps.<backend>.tables`).
 
 ```mermaid
 graph LR
-    A[backend/schema/*.ts] -->|rebase schema generate| B[schema.generated.ts]
-    B -->|rebase db push| C[(Dev Database)]
-    B -->|rebase db generate| D[./drizzle/migrations/*.sql]
-    D -->|rebase db migrate| E[(Prod Database)]
+    A[backend/schema/*.ts] -->|corabase schema generate| B[schema.generated.ts]
+    B -->|corabase db push| C[(Dev Database)]
+    B -->|corabase db generate| D[./drizzle/migrations/*.sql]
+    D -->|corabase db migrate| E[(Prod Database)]
 ```
 
 ## Quick Start (Development)
 
-For rapid development, use `rebase db push` which applies changes directly without migration files:
+For rapid development, use `corabase db push` which applies changes directly without migration files:
 
 ```bash
 # 1. Edit the table in backend/schema/ (add a column, a relation, …)
 # 2. Check it compiles
 // turbo
-rebase verify
+corabase verify
 # 3. Regenerate the Drizzle schema
 // turbo
-rebase schema generate
+corabase schema generate
 
 # 4. Push changes directly to database (prints the SQL first with --dry-run)
 // turbo
-rebase db push
+corabase db push
 ```
 
 > [!TIP]
-> Use `rebase db push` during development for fast iteration. It directly syncs your schema to the database without creating migration files.
+> Use `corabase db push` during development for fast iteration. It directly syncs your schema to the database without creating migration files.
 
 ## Production Workflow (With Migrations)
 
@@ -92,7 +92,7 @@ For production deployments, use migrations for version-controlled, reviewable ch
 Edit the table's file, e.g. `backend/schema/posts.ts`:
 
 ```typescript
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { authors } from "./authors";
 
 export const posts = defineTable("posts", {
@@ -123,14 +123,14 @@ migration.
 
 ```bash
 // turbo
-rebase schema generate
+corabase schema generate
 ```
 
 ### 3. Generate SQL Migration Files
 
 ```bash
 // turbo
-rebase db generate
+corabase db generate
 ```
 
 This creates timestamped `.sql` files in `./drizzle/migrations`. **Review them before applying!**
@@ -138,10 +138,10 @@ This creates timestamped `.sql` files in `./drizzle/migrations`. **Review them b
 ### 4. Apply Migrations
 
 ```bash
-rebase db migrate
+corabase db migrate
 ```
 
-`rebase db migrate --refuse-destructive` dry-runs the pending files and applies
+`corabase db migrate --refuse-destructive` dry-runs the pending files and applies
 nothing when one drops or narrows data. For a database boot has already set
 up, see the baseline in "Which one do I use?" above.
 
@@ -152,15 +152,15 @@ up, see the baseline in "Which one do I use?" above.
 
 | Command | Description | When to Use |
 |---------|-------------|-------------|
-| `rebase verify` | Compile the tables; report what the server would refuse; check `frontend/src/cms` against them (`cms-*`) | After every edit, CI |
-| `rebase schema generate` | `backend/schema` → Drizzle schema | Always first step |
-| `rebase schema introspect` | DB → `defineTable` files in `backend/schema` | Adopting an existing database |
-| `rebase db push` | Apply schema directly to DB | Development |
-| `rebase db generate` | Create SQL migration files | Production prep |
-| `rebase db migrate` | Run pending migrations | Production deploy |
-| `rebase db backup` | Snapshot before a risky change | Before destructive pushes |
-| `rebase doctor` | Report table ↔ database drift | Debugging, CI |
-| `rebase migrate collections-to-tables` | Move a project from `config/collections` to `backend/schema`; read its "Review before deploying" section, then `rebase db push --dry-run` and `rebase doctor --policies` must show no difference | Once, on upgrade |
+| `corabase verify` | Compile the tables; report what the server would refuse; check `frontend/src/cms` against them (`cms-*`) | After every edit, CI |
+| `corabase schema generate` | `backend/schema` → Drizzle schema | Always first step |
+| `corabase schema introspect` | DB → `defineTable` files in `backend/schema` | Adopting an existing database |
+| `corabase db push` | Apply schema directly to DB | Development |
+| `corabase db generate` | Create SQL migration files | Production prep |
+| `corabase db migrate` | Run pending migrations | Production deploy |
+| `corabase db backup` | Snapshot before a risky change | Before destructive pushes |
+| `corabase doctor` | Report table ↔ database drift | Debugging, CI |
+| `corabase migrate collections-to-tables` | Move a project from `config/collections` to `backend/schema`; read its "Review before deploying" section, then `corabase db push --dry-run` and `corabase doctor --policies` must show no difference | Once, on upgrade |
 
 ## Common Scenarios
 
@@ -168,10 +168,10 @@ up, see the baseline in "Which one do I use?" above.
 
 ```bash
 # Development
-rebase schema generate && rebase db push
+corabase schema generate && corabase db push
 
 # Production
-rebase schema generate && rebase db generate && rebase db migrate
+corabase schema generate && corabase db generate && corabase db migrate
 ```
 
 ### Removing a Column, or Making One Nullable
@@ -181,7 +181,7 @@ leaves the column `NOT NULL`, and removing a column from `columns` leaves it
 behind with its data. If that column was `NOT NULL` with no default, every
 insert then fails on a field nobody can send. Boot reports both on every start.
 
-`rebase schema reconcile` is the reviewed step for these, and it works on
+`corabase schema reconcile` is the reviewed step for these, and it works on
 Corabase Cloud too, because it runs through the deployed backend rather than a
 database URL:
 
@@ -189,18 +189,18 @@ database URL:
 # 1. Deploy the table change first. Reconcile plans against what the backend runs.
 # 2. Review and apply: relaxes NOT NULL on nullable columns, and on undeclared columns that
 #    block inserts (their data stays), and lists every undeclared column.
-rebase schema reconcile
+corabase schema reconcile
 # 3. Drop a column no table declares. Name each one. The plan shows how many rows hold a value.
-rebase schema reconcile --drop voice_cache.wav
+corabase schema reconcile --drop voice_cache.wav
 ```
 
 It prints the plan and applies it only after you type `yes`. The server runs
 the plan only on the digest of the plan you read, so if anything changed in
-between it refuses and shows the new plan. It needs `REBASE_SERVICE_KEY` in
+between it refuses and shows the new plan. It needs `CORABASE_SERVICE_KEY` in
 `.env`. Agents: show the human the plan and let them run the `--drop`. Never
 pass `--yes` on their behalf.
 
-Locally, `rebase db push` does the same through its destructive-change gate.
+Locally, `corabase db push` does the same through its destructive-change gate.
 
 ### Changing a Column Type
 
@@ -208,9 +208,9 @@ Locally, `rebase db push` does the same through its destructive-change gate.
 > Changing existing column types may cause data loss. Review the generated migration carefully!
 
 1. Change the builder (`col.integer()` → `col.bigint({ mode: "number" })`, `col.varchar({ length: 100 })` → `col.text()`, …)
-2. Run `rebase schema generate` → `rebase db generate`
+2. Run `corabase schema generate` → `corabase db generate`
 3. **Review the migration SQL** for any `ALTER COLUMN` or `DROP COLUMN` statements
-4. Run `rebase db migrate` only if you're satisfied with the changes
+4. Run `corabase db migrate` only if you're satisfied with the changes
 
 Renaming a column's key renames the SQL column too, which `db push` plans as a
 drop and an add. To rename only the wire name, keep the SQL name as the
@@ -225,7 +225,7 @@ builder's leading argument: `col.text("old_name")`.
 2. Export it from `backend/schema/index.ts`: `export { <name> } from "./<table>";`.
    The order of the exports is the order the CMS lists the tables in until a
    customization says otherwise.
-3. Run `rebase schema generate` → `rebase db push` (dev) or `rebase db generate` → `rebase db migrate` (prod)
+3. Run `corabase schema generate` → `corabase db push` (dev) or `corabase db generate` → `corabase db migrate` (prod)
 4. Optionally, `frontend/src/cms/<table>.tsx` with `customizeTable`, added to
    `<RebaseCMS tableCustomizations>`. Without it the table is shown as derived.
 
@@ -238,7 +238,7 @@ relation's name. The target is a thunk, `() => users`, so two tables may point
 at each other in either import order, with no type annotation.
 
 ```typescript
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { authors } from "./authors";
 import { tags } from "./tags";
 import { comments } from "./comments";
@@ -289,7 +289,7 @@ it. Both are drops and adds to `db push`. Write `localKey` / `foreignKey` /
 
 ### Unmapped Tables Are Never Touched
 
-`rebase db push` applies the schema with **Atlas**, which works from a desired
+`corabase db push` applies the schema with **Atlas**, which works from a desired
 state — so anything in the database and absent from that state is a candidate
 for a drop. Three layers stop that from reaching a table Corabase does not own:
 
@@ -322,7 +322,7 @@ them.
 ### Introspecting a Database
 
 To adopt an existing database, use:
-`rebase schema introspect`
+`corabase schema introspect`
 
 This writes one `defineTable(...)` module per table into `backend/schema/`
 (or `--schema-dir <dir>`), and adds an export line to `index.ts` for each, from the
@@ -334,9 +334,9 @@ needs the rows.
 
 ### "DATABASE_URL is not set"
 
-A scaffolded project leaves `DATABASE_URL` unset on purpose: `rebase dev` and
-the `rebase db` commands find the managed development database (PGlite, under
-`.rebase/`) themselves, and `rebase db url` prints the one in use. Set it only
+A scaffolded project leaves `DATABASE_URL` unset on purpose: `corabase dev` and
+the `corabase db` commands find the managed development database (PGlite, under
+`.rebase/`) themselves, and `corabase db url` prints the one in use. Set it only
 for a PostgreSQL of your own — in the project root's `.env`:
 
 ```env
@@ -348,7 +348,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/rebase
 If you see errors about migrations already existing:
 - Check the `./drizzle/migrations` folder for existing migration files
 - Clean up old migrations if needed
-- Use `rebase db push` for development to avoid migration file buildup
+- Use `corabase db push` for development to avoid migration file buildup
 
 ### Tables Being Dropped Unexpectedly
 
@@ -361,5 +361,5 @@ in it:
   name with `table: "old_name"`.
 - Re-run without `--allow-destructive` / `--yes` so the gate prompts instead of
   applying.
-- Take a backup first: `rebase db backup`.
+- Take a backup first: `corabase db backup`.
 

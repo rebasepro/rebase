@@ -1,8 +1,8 @@
 ---
-sourceHash: 7d3ae3f3075d49a8
+sourceHash: f8f069fd2c363f14
 title: Geräte-Anmeldung
 sidebar_label: Geräte-Anmeldung
-description: "Ermöglichen Sie einem Terminal oder einem anderen Gerät ohne Browser die Anmeldung über einen Browser: ein kurzer Code, ein Link und die Bestätigung durch einen angemeldeten Benutzer. RFC 8628 Device Authorization Grant, wie er von rebase cloud login verwendet wird."
+description: "Ermöglichen Sie einem Terminal oder einem anderen Gerät ohne Browser die Anmeldung über einen Browser: ein kurzer Code, ein Link und die Bestätigung durch einen angemeldeten Benutzer. RFC 8628 Device Authorization Grant, wie er von corabase cloud login verwendet wird."
 ---
 
 Ein Terminal, eine TV-App oder ein Skript verfügt über keinen eigenen Browser,
@@ -11,7 +11,7 @@ und die Eingabe eines Passworts sollte dabei vermieden werden. Die Geräte-Anmel
 ist: Das Gerät zeigt einen kurzen Code und einen Link an, die Person bestätigt
 dies dort, und das Gerät erhält als Antwort eine Sitzung. Dies folgt RFC 8628,
 dem OAuth 2.0 Device Authorization Grant; auf diese Weise meldet sich
-`rebase cloud login` bei Corabase Cloud an.
+`corabase cloud login` bei Corabase Cloud an.
 
 ```ts
 auth: {
@@ -86,5 +86,5 @@ aktiviert ist.
 
 Weiterführend: die übrigen [`auth`-Optionen](/docs/backend/authentication/), der
 [Endpunkt-Index](/docs/backend/endpoints/) und die [Fehlercodes](/docs/backend/errors/),
-die die Bestätigungsrouten zurückgeben, sowie [`rebase cloud login`](/docs/cli/cloud/),
+die die Bestätigungsrouten zurückgeben, sowie [`corabase cloud login`](/docs/cli/cloud/),
 das sich auf diese Weise anmeldet.

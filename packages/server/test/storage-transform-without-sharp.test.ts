@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { Hono } from "hono";
-import type { DownloadConfig, StorageListResult, UploadFileProps, UploadFileResult } from "@rebasepro/types";
+import type { DownloadConfig, StorageListResult, UploadFileProps, UploadFileResult } from "@corabase/types";
 
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";

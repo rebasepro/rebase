@@ -1,4 +1,4 @@
-import { StorageSource } from "@rebasepro/types";
+import { StorageSource } from "@corabase/types";
 import { StorageSourceContext } from "../contexts/StorageSourceContext";
 import { useContext } from "react";
 

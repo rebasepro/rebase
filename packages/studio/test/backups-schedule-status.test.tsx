@@ -22,7 +22,7 @@ function t(key: string, values?: Record<string, string>): string {
     return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => values?.[name] ?? "");
 }
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t, i18n: { language: "en" } }),
     useRebaseClient: () => ({ backups: { list, download: jest.fn() } }),
     useSnackbarController: () => ({ open: jest.fn() })

@@ -27,14 +27,14 @@ image:
 
 # ─── Your project ──────────────────────────────────────────────────────────
 #
-# The runtime is the image; your project is the bundle (`rebase build` →
+# The runtime is the image; your project is the bundle (`corabase build` →
 # ./dist-bundle). Two ways to get it into the pod:
 #
 #   mode: image  — you built an image FROM rebasepro/server with the bundle
 #                  baked in (COPY dist-bundle /bundle). Set image.repository to
 #                  yours. Nothing else to configure; this is the sturdiest.
 #   mode: url    — the stock image, and the runtime fetches the tarball itself
-#                  at every pod start (REBASE_BUNDLE_URL). No init container is
+#                  at every pod start (CORABASE_BUNDLE_URL). No init container is
 #                  involved. Good for a control plane; needs the URL to stay
 #                  reachable for the life of the deployment, not just the first
 #                  boot — every restart, eviction and scale-out re-fetches.
@@ -82,8 +82,8 @@ config:
   # empty; nothing is left to be claimed.
   #
   # Set `adminEmail` and `adminPassword` (min 12 characters), or point
-  # `existingSecret` at a Secret carrying REBASE_ADMIN_EMAIL and
-  # REBASE_ADMIN_PASSWORD. Change the password after the first sign-in.
+  # `existingSecret` at a Secret carrying CORABASE_ADMIN_EMAIL and
+  # CORABASE_ADMIN_PASSWORD. Change the password after the first sign-in.
   #
   # To run an open sign-up instead, set `allowSelfRegistration: true` and leave
   # the two above empty — but understand that the first person to reach the
@@ -100,7 +100,7 @@ config:
   # them, and one set here either does nothing (split, where the chart writes
   # its own value after yours and wins) or takes effect and should not
   # (unsplit, where nothing overrides it). The second is the dangerous half:
-  # REBASE_ROLE=worker gives a pod that serves no HTTP, and because /livez and
+  # CORABASE_ROLE=worker gives a pod that serves no HTTP, and because /livez and
   # /health both answer on every role, every probe passes and the rollout
   # reports success. Use `split` and the per-unit blocks instead.
   env: {}
@@ -112,7 +112,7 @@ existingSecret: ""
 # An opt-in Model Context Protocol endpoint at `/mcp`, so an AI client can read
 # and write this project **as the signed-in user** over OAuth.
 #
-# It lives here rather than in `config.env` because `REBASE_MCP_ENABLED` is a
+# It lives here rather than in `config.env` because `CORABASE_MCP_ENABLED` is a
 # topology variable — the deployer's to own, not the project's — and
 # `_validate.tpl` refuses it there. That is not bookkeeping: this surface issues
 # credentials to third-party software, and a release should say so in its values
@@ -133,7 +133,7 @@ mcp:
 
 # ─── Topology ──────────────────────────────────────────────────────────────
 #
-# `split: false` runs one Deployment serving everything — REBASE_ROLE unset,
+# `split: false` runs one Deployment serving everything — CORABASE_ROLE unset,
 # exactly today's process. Setting it true splits the surfaces across the units
 # enabled below, and the chart then wires the roles, the schema ownership, the
 # proxy hop count and the shared rate-limit store for you.
@@ -174,7 +174,7 @@ api:
 
 
 # Custom functions in their own process. Only meaningful when split is true.
-# Off under split, the api runs REBASE_ROLE=all and serves them itself.
+# Off under split, the api runs CORABASE_ROLE=all and serves them itself.
 functions:
   enabled: false
   replicas: 1
@@ -243,17 +243,17 @@ preStopDrainSeconds: 5
 # ─── Schema ────────────────────────────────────────────────────────────────
 #
 # `false` when the database's schema may only change through your own change
-# process. Every unit then boots with REBASE_PROVISION=false and changes nothing
+# process. Every unit then boots with CORABASE_PROVISION=false and changes nothing
 # in the database: no table, column, policy, role or grant, the framework's own
 # included. The migration Job below is not rendered; run the provisioning step
-# yourself (the same image, REBASE_PROVISION_ONLY=true, REBASE_PROVISION_SQL_OUT
+# yourself (the same image, CORABASE_PROVISION_ONLY=true, CORABASE_PROVISION_SQL_OUT
 # to keep the SQL it ran) under that process before every upgrade. See
 # https://corabase.dev/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database
 provision: true
 
 # Otherwise exactly one thing provisions the collection schema. With this
 # enabled it is a Job that runs before the pods roll, and every unit — the api
-# included — boots with REBASE_MIGRATE_ON_BOOT=none, so nothing on the request
+# included — boots with CORABASE_MIGRATE_ON_BOOT=none, so nothing on the request
 # path owns the collection schema. The pods still keep the framework's own
 # tables (auth, API keys, jobs, cron) current at boot; `provision: false` above
 # is what stops that too.
@@ -266,7 +266,7 @@ migrationJob:
   # only mode the runtime image accepts: `push` — which also applies collection
   # schema changes — is destructive and is refused at boot, because a pod
   # starting unattended cannot dry-run a change, refuse it, or back up first.
-  # Run `rebase db push` from a checkout or CI for those, where it does all three.
+  # Run `corabase db push` from a checkout or CI for those, where it does all three.
   mode: ensure
   backoffLimit: 3
   resources:
@@ -327,7 +327,7 @@ ingress:
   # nginx defaults this to 1m and answers anything larger with its own HTML 413,
   # before the request reaches the runtime — where a useful JSON error lives.
   # Deliberately above the larger of the runtime's two limits:
-  #   - maxBodySize (REBASE_MAX_BODY_SIZE), 10 MB by default, on every route;
+  #   - maxBodySize (CORABASE_MAX_BODY_SIZE), 10 MB by default, on every route;
   #   - storage maxFileSize, 50 MB by default, on POST /storage/upload alone,
   #     which is exempt from the first. The admin panel uploads through it.
   # Below 50m, uploads the runtime would accept get nginx's HTML 413 instead.

@@ -24,7 +24,7 @@ export type RateLimitStoreKind = "memory" | "sql";
 /** The environment this module reads. Narrowed so it can be called with a literal. */
 export interface RateLimitStoreEnv {
     /** `memory` (default) or `sql`. */
-    REBASE_RATE_LIMIT_STORE?: string;
+    CORABASE_RATE_LIMIT_STORE?: string;
 }
 
 /**
@@ -46,21 +46,21 @@ export class RateLimitStoreConfigurationError extends Error {
  * A misspelled value **refuses to boot** rather than falling back to memory.
  * Every other outcome here is silent — the whole failure mode of this setting is
  * that nothing looks wrong — so the one moment it can be caught is the moment it
- * is read. `REBASE_RATE_LIMIT_STORE=postgres` is the obvious thing to type and
+ * is read. `CORABASE_RATE_LIMIT_STORE=postgres` is the obvious thing to type and
  * would otherwise be a per-replica limit wearing the shape of a shared one.
  *
  * A blank or whitespace-only value is *unset*, not invalid:
- * `REBASE_RATE_LIMIT_STORE=${SOMETHING}` with `SOMETHING` undefined is the
+ * `CORABASE_RATE_LIMIT_STORE=${SOMETHING}` with `SOMETHING` undefined is the
  * ordinary way to write a compose file, and it is how the platform neutralises a
  * tenant's own variable.
  */
 export function resolveRateLimitStoreKind(env: RateLimitStoreEnv): RateLimitStoreKind {
-    const raw = (env.REBASE_RATE_LIMIT_STORE ?? "").trim().toLowerCase();
+    const raw = (env.CORABASE_RATE_LIMIT_STORE ?? "").trim().toLowerCase();
     if (raw === "") return "memory";
     if (raw === "memory" || raw === "sql") return raw;
 
     throw new RateLimitStoreConfigurationError(
-        `REBASE_RATE_LIMIT_STORE="${raw}" is not a rate-limit store.`,
+        `CORABASE_RATE_LIMIT_STORE="${raw}" is not a rate-limit store.`,
         'Use "sql" to share counts across processes, or "memory" (the default) to keep them ' +
         "in this process. A deployment running more than one replica or more than one role " +
         'wants "sql" — otherwise each process enforces the whole limit by itself.'

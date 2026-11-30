@@ -2,9 +2,9 @@
 import React, { useRef, useEffect, useImperativeHandle, useState } from "react";
 import Editor, { Monaco, OnMount } from "@monaco-editor/react";
 import type { editor } from "monaco-editor";
-import { cls, defaultBorderMixin, FileIcon } from "@rebasepro/ui";
-import { useModeController } from "@rebasepro/app";
-import { ALL_WHERE_FILTER_OPS } from "@rebasepro/types";
+import { cls, defaultBorderMixin, FileIcon } from "@corabase/ui";
+import { useModeController } from "@corabase/app";
+import { ALL_WHERE_FILTER_OPS } from "@corabase/types";
 import type { MonacoEditorHandle } from "../SQLEditor/MonacoEditor";
 import type { TableInfo } from "./table_access";
 
@@ -48,14 +48,14 @@ interface MonacoTypeScriptApi {
 /**
  * Ambient type definitions for the Corabase client SDK injected into Monaco.
  *
- * Hand-mirrored from `@rebasepro/client`, so it drifts: this block spent long
+ * Hand-mirrored from `@corabase/client`, so it drifts: this block spent long
  * enough declaring the ten Firestore-era filter operators and a
  * `where?: Record<string, string>` that the editor was autocompleting a query
  * shape the server rejects. The operator union is interpolated from
  * {@link ALL_WHERE_FILTER_OPS} for that reason — it is the one part that cannot
  * fall behind. The rest still has to be kept in step by hand.
  */
-const REBASE_CLIENT_TYPES = `
+const CORABASE_CLIENT_TYPES = `
 // ─── Corabase Client SDK Type Definitions ─────────────────────────────
 
 /** A flat database row with the id merged at the top level. */
@@ -400,7 +400,7 @@ export const JSMonacoEditor = ({
 
             // Inject the Corabase Client SDK type definitions
             ts.typescriptDefaults.addExtraLib(
-                REBASE_CLIENT_TYPES,
+                CORABASE_CLIENT_TYPES,
                 "ts:rebase-client.d.ts"
             );
 

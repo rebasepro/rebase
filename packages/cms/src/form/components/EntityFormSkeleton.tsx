@@ -1,9 +1,9 @@
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
-import type { EntityStatus } from "@rebasepro/types";
-import type { ResolvedFormField, ResolvedFormSection } from "@rebasepro/app";
+import type { AdminCollection, Property } from "@corabase/cms-types";
+import type { EntityStatus } from "@corabase/types";
+import type { ResolvedFormField, ResolvedFormSection } from "@corabase/app";
 import React, { useMemo, useRef } from "react";
-import { getFormFieldKeys, resolveFormLayout, useTranslation } from "@rebasepro/app";
-import { cls, defaultBorderMixin, Skeleton, Typography } from "@rebasepro/ui";
+import { getFormFieldKeys, resolveFormLayout, useTranslation } from "@corabase/app";
+import { cls, defaultBorderMixin, Skeleton, Typography } from "@corabase/ui";
 import { PropertyKeyHint } from "../../components/PropertyKeyHint";
 import { isSelfLabellingProperty, spanClass } from "./FieldBlock";
 import { labelsInsideControl } from "../label_placement";

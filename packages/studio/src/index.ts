@@ -1,5 +1,5 @@
 // ─── Bridge ─────────────────────────────────────────────────────────
-// Re-export the Studio Bridge from @rebasepro/app.
+// Re-export the Studio Bridge from @corabase/app.
 // The bridge lives in core so both studio and admin can access it
 // without circular dependencies.
 export {
@@ -10,12 +10,12 @@ export {
     useStudioUrlController,
     useStudioNavigationState,
     useStudioBreadcrumbs
-} from "@rebasepro/app";
+} from "@corabase/app";
 export type {
     StudioBridge,
     BreadcrumbEntry,
     BreadcrumbsController
-} from "@rebasepro/app";
+} from "@corabase/app";
 
 // ─── Studio Entry Point ─────────────────────────────────────────────
 // Only export the lightweight orchestrator & home page.
@@ -27,7 +27,7 @@ export * from "./components/RebaseStudioApp";
 export * from "./components/StudioHomePage";
 
 // ─── The tools themselves are not importable ────────────────────────
-// This used to recommend `@rebasepro/studio/components/SQLEditor/SQLEditor`,
+// This used to recommend `@corabase/studio/components/SQLEditor/SQLEditor`,
 // which is not a path this package exports: following it fails at resolution
 // with ERR_PACKAGE_PATH_NOT_EXPORTED, and there is nothing to configure that
 // would make it work.

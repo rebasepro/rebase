@@ -1,5 +1,5 @@
 /**
- * End-to-end for the headless scaffold: `rebase init --headless`.
+ * End-to-end for the headless scaffold: `corabase init --headless`.
  *
  * Scaffolds a headless project the way a user would, installs it from real
  * tarballs, points it at a database whose tables it has never been told about,
@@ -197,12 +197,12 @@ async function run() {
 
         // ── 5. Boot ──────────────────────────────────────────────────────
         console.log("\n🚀 Step 5: Booting the API...");
-        // Stop if something else owns the port: `rebase dev` would fall back to
+        // Stop if something else owns the port: `corabase dev` would fall back to
         // another one and every assertion below would hit the wrong server.
         await assertPortFree(backendPort);
-        // `rebase dev` otherwise derives a per-project port, so pin one.
+        // `corabase dev` otherwise derives a per-project port, so pin one.
         // The project's own CLI, not the monorepo's: booting through the latter
-        // loads a second copy of @rebasepro/server, and module-level state like
+        // loads a second copy of @corabase/server, and module-level state like
         // the JWT config then lands in whichever copy called `configureJwt`.
         // See `projectCliBin` in cli-init-e2e.ts.
         devProcess = execa(path.join(projectPath, "node_modules", ".bin", "rebase"), ["dev", "--port", String(backendPort)], {
@@ -252,7 +252,7 @@ async function run() {
 
         // The API document goes to the callers `GET /schema/tables` describes
         // the tables to, each the document of what that endpoint describes to
-        // them, and the Swagger UI is off — unless REBASE_ENABLE_SWAGGER=true
+        // them, and the Swagger UI is off — unless CORABASE_ENABLE_SWAGGER=true
         // publishes both (checked after the SDK step, on a second boot).
         const swagger = await fetch(`${base}/api/swagger`);
         check("Swagger UI is not served by default", swagger.status === 404, `status ${swagger.status}`);
@@ -280,12 +280,12 @@ async function run() {
         // ── 7. The SDK, with no collections defined anywhere ──────────────
         // The whole baas promise: a user never learns what a collection is.
         // Run it as a real script inside the scaffolded project, so it proves
-        // @rebasepro/client resolves from a baas install — not just that the
+        // @corabase/client resolves from a baas install — not just that the
         // API answers curl.
         console.log("\n📦 Step 7: Using the SDK against the derived API...");
         const sdkScript = path.join(projectPath, "sdk-check.ts");
         fs.writeFileSync(sdkScript, `
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const rebase = createRebaseClient({ baseUrl: "${base}", token: "${serviceKey}" });
 
@@ -319,8 +319,8 @@ process.exit(0);
         check("SDK reads and writes with zero collections configured", sdkOk);
         fs.rmSync(sdkScript, { force: true });
 
-        // ── 8. REBASE_ENABLE_SWAGGER=true publishes the document and the UI ─
-        console.log("\n📖 Step 8: Booting again with REBASE_ENABLE_SWAGGER=true...");
+        // ── 8. CORABASE_ENABLE_SWAGGER=true publishes the document and the UI ─
+        console.log("\n📖 Step 8: Booting again with CORABASE_ENABLE_SWAGGER=true...");
         killTree(devProcess, "SIGTERM");
         devProcess = undefined;
         const freedBy = Date.now() + 30_000;
@@ -330,17 +330,17 @@ process.exit(0);
         await assertPortFree(backendPort);
         devProcess = execa(path.join(projectPath, "node_modules", ".bin", "rebase"), ["dev", "--port", String(backendPort)], {
             cwd: projectPath,
-            env: { ...cleanEnv, REBASE_ENABLE_SWAGGER: "true" },
+            env: { ...cleanEnv, CORABASE_ENABLE_SWAGGER: "true" },
             stdio: "inherit",
             detached: true
         }) as unknown as { pid?: number; kill(signal?: string): void };
         const upAgain = await waitForApi(`${base}/health`);
         check("API boots again with swagger on", upAgain);
-        if (!upAgain) throw new Error("API never became healthy with REBASE_ENABLE_SWAGGER=true");
+        if (!upAgain) throw new Error("API never became healthy with CORABASE_ENABLE_SWAGGER=true");
 
         const swaggerOn = await fetch(`${base}/api/swagger`);
         const swaggerHtml = await swaggerOn.text().catch(() => "");
-        check("Swagger UI is served with REBASE_ENABLE_SWAGGER=true",
+        check("Swagger UI is served with CORABASE_ENABLE_SWAGGER=true",
             swaggerOn.status === 200 && swaggerHtml.includes("swagger-ui"), `status ${swaggerOn.status}`);
         const publicDocs = await fetch(`${base}/api/docs`);
         check("and the document is published to an anonymous caller", publicDocs.status === 200, `status ${publicDocs.status}`);

@@ -18,7 +18,7 @@ is a `defineTable` with three things added:
 
 ```ts
 // backend/schema/users.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -81,7 +81,7 @@ Sign-in still works; declare the users table yourself, under another slug, to
 manage users as a collection.
 
 To add columns, roles or hooks, declare it: start from the scaffold's
-`backend/schema/users.ts`, or run `rebase schema introspect --users` against a
+`backend/schema/users.ts`, or run `corabase schema introspect --users` against a
 database that already has `rebase.users`. Both match the table auth creates (a
 `text` key and every auth column), so `db push` changes nothing in it, and a
 migration from `db generate` creates it with `IF NOT EXISTS`. Then add your own
@@ -113,7 +113,7 @@ covers what each scope grants and how keys and tokens narrow it.
 
 ```ts
 import { randomBytes } from "node:crypto";
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const members = defineAuthTable("members", {
     columns: {

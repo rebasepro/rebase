@@ -3,7 +3,7 @@ import { logger, setLogOutput } from "../src/index";
 
 /**
  * `setLogOutput("stderr")`: every log line on stderr, for a process whose
- * stdout is its answer. `rebase console --eval "…" | jq .` read an
+ * stdout is its answer. `corabase console --eval "…" | jq .` read an
  * `ℹ️ [INFO] 🔐 RLS enforcement active…` line as the start of its JSON.
  */
 describe("setLogOutput", () => {

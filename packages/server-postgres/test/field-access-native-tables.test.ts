@@ -18,8 +18,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uuid, vector } from "drizzle-orm/pg-core";
-import { col, defineAuthTable, defineTable, rel, type DataDriver, type User } from "@rebasepro/types";
-import { apiHiddenKeys, compileSchema } from "@rebasepro/common";
+import { col, defineAuthTable, defineTable, rel, type DataDriver, type User } from "@corabase/types";
+import { apiHiddenKeys, compileSchema } from "@corabase/common";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { buildTableRegistry } from "../src/model/build-registry";

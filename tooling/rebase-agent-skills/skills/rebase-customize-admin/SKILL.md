@@ -14,8 +14,8 @@ There are three things to know:
 
 1. **Building blocks** you render: `CollectionPanel`, `RecordForm`,
    `FormField`, `RecordDetail`, `FieldValue`, `CollectionsProvider`,
-   `RebaseAuthGate` (`@rebasepro/cms`), `LoginView`
-   (`@rebasepro/app`) and the UI kit (`@rebasepro/ui`: `SplitView` for
+   `RebaseAuthGate` (`@corabase/cms`), `LoginView`
+   (`@corabase/app`) and the UI kit (`@corabase/ui`: `SplitView` for
    master-detail, `KpiGrid` / `KpiTile` / `ChartCard` / `BarChart` /
    `TimeSeriesChart` for figures, and `Button`, `Card`, `Typography`,
    `TextField`, `Select`, `Chip`, `Container`, …).
@@ -28,8 +28,8 @@ There are three things to know:
 2. **Hooks**: `useRows`, `useRow`, `useRowCount`, `useAggregate`,
    `useRowWrites` for data, `useRebaseContext().data` for the same rows outside
    React state, then `useAuthController`, `useSnackbarController`,
-   `usePermissions` (`@rebasepro/app`); `useSidePanel`, `useUrlController`,
-   `useCollectionRegistryController`, `resolveSelection` (`@rebasepro/cms`).
+   `usePermissions` (`@corabase/app`); `useSidePanel`, `useUrlController`,
+   `useCollectionRegistryController`, `resolveSelection` (`@corabase/cms`).
 3. **Places**: a page (`<RebaseCMS views>`), a collection view mode
    (`collectionViews` + `customViews` in the table's `customizeTable`), a
    toolbar button (`Actions`), a record button (`entityActions`), a record tab
@@ -93,15 +93,15 @@ Tested recipes ship inside the installed package. **Read the matching one
 before writing anything** — it uses the APIs of the version the project has:
 
 ```
-node_modules/@rebasepro/cms/recipes/README.md         ← the full reference
-node_modules/@rebasepro/cms/recipes/site-settings.tsx  ← singleton / settings page
-node_modules/@rebasepro/cms/recipes/my-preferences.tsx ← per-user settings (record keyed by uid)
-node_modules/@rebasepro/cms/recipes/bulk-set-status.tsx ← toolbar action over selected rows
-node_modules/@rebasepro/cms/recipes/approval-queue.tsx ← Approve / Reject on every row and card, a count of what is left
-node_modules/@rebasepro/cms/recipes/master-detail.tsx  ← a list beside the picked record's form (SplitView)
-node_modules/@rebasepro/cms/recipes/calendar-view.tsx  ← a new collection view mode
-node_modules/@rebasepro/cms/recipes/orders-dashboard.tsx ← KPI tile and bar chart over a count and an aggregate
-node_modules/@rebasepro/cms/recipes/custom-login.tsx   ← replacing a built-in screen
+node_modules/@corabase/cms/recipes/README.md         ← the full reference
+node_modules/@corabase/cms/recipes/site-settings.tsx  ← singleton / settings page
+node_modules/@corabase/cms/recipes/my-preferences.tsx ← per-user settings (record keyed by uid)
+node_modules/@corabase/cms/recipes/bulk-set-status.tsx ← toolbar action over selected rows
+node_modules/@corabase/cms/recipes/approval-queue.tsx ← Approve / Reject on every row and card, a count of what is left
+node_modules/@corabase/cms/recipes/master-detail.tsx  ← a list beside the picked record's form (SplitView)
+node_modules/@corabase/cms/recipes/calendar-view.tsx  ← a new collection view mode
+node_modules/@corabase/cms/recipes/orders-dashboard.tsx ← KPI tile and bar chart over a count and an aggregate
+node_modules/@corabase/cms/recipes/custom-login.tsx   ← replacing a built-in screen
 ```
 
 Copy the closest recipe into the project's frontend, rename, adapt. Recipes
@@ -161,17 +161,17 @@ import only package entry points, so they compile as copied.
   (`onRowClick`, `highlightedIds`) as `master` and an `RecordForm` or
   `RecordDetail` as `detail`. It lays out by its container's width, so it
   drills down in a narrow frame by itself; give its parent a height.
-- **Draw with `@rebasepro/ui`** so the page matches the admin (see the
+- **Draw with `@corabase/ui`** so the page matches the admin (see the
   `rebase-design-language` skill). For KPIs and charts, use the metric blocks
-  from `@rebasepro/ui` (`KpiGrid`, `KpiTile`, `ChartCard`, `BarChart`,
+  from `@corabase/ui` (`KpiGrid`, `KpiTile`, `ChartCard`, `BarChart`,
   `TimeSeriesChart`) and let the database compute the numbers: `useRowCount`
   and `useAggregate` (`count`/`sum`/`avg`/`min`/`max`, grouped), never a
   reduce over rows read into the browser. For figures one aggregate cannot
-  express, `useInsightData` from `@rebasepro/plugin-insights` runs SQL on the
+  express, `useInsightData` from `@corabase/plugin-insights` runs SQL on the
   server — the `rebase-dashboards` skill is the whole method.
 - **When a built-in part almost fits, override or wrap it** with
   `<Rebase components={{ "<Name>": { Component, wrap? } }}>`. The names are
-  the type `OverridableComponentName` from `@rebasepro/cms`. Prefer `wrap: true`:
+  the type `OverridableComponentName` from `@corabase/cms`. Prefer `wrap: true`:
   you keep the original inside yours and still get its fixes on upgrade. When
   wrapping is not enough, copy the original and change the copy — see
   "Copying a built-in part" below. The props your component receives are the
@@ -185,7 +185,7 @@ import only package entry points, so they compile as copied.
 
 The npm packages ship `dist`, not source. The source of a part, at the version
 the project has, is in https://github.com/rebasepro/rebase at tag
-`v<installed version>` (read the version from `node_modules/@rebasepro/cms/package.json`).
+`v<installed version>` (read the version from `node_modules/@corabase/cms/package.json`).
 The table and the copyability below are 0.26+; at an older tag most parts
 import internals, and a file may sit elsewhere — find it by its
 `useComponentOverride("<Name>", Default)` call.
@@ -218,8 +218,8 @@ import internals, and a file may sit elsewhere — find it by its
 the same way.
 
 To copy one: put the file in the project's frontend, rewrite each relative
-import (`../hooks/…`, `./drawer_expansion`, …) to `@rebasepro/cms` or
-`@rebasepro/app` — everything the file imports is exported from one of them —
+import (`../hooks/…`, `./drawer_expansion`, …) to `@corabase/cms` or
+`@corabase/app` — everything the file imports is exported from one of them —
 change what you came to change, and register the copy under its name in
 `<Rebase components>` (or `components` in a table's `customizeTable` for the
 collection-scoped names: `Collection.*`, `Entity.*`, `EditView.FormActions`,
@@ -240,7 +240,7 @@ reimplement those internals; customize around them:
   `EditView.FormActions`.
 - **`HomePage`** — copyable except its drag-and-drop reordering. A home page of
   your own composes `NavigationGroup`, `NavigationCardBinding` and
-  `FavouritesView` (`@rebasepro/cms`) over
+  `FavouritesView` (`@corabase/cms`) over
   `useNavigationStateController().topLevelNavigation`; to add to the stock one,
   use the `home.cards` slot.
 

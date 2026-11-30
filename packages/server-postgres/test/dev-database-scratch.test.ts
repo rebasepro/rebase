@@ -12,7 +12,7 @@
  *    privilege managed providers withhold — so this is the first thing a
  *    hosted user hits and the one they can act on least.
  *  - **It was never dropped.** One per target, forever, and the only notice was
- *    `rebase db branch prune` reporting "3 Atlas scratch database(s) left over
+ *    `corabase db branch prune` reporting "3 Atlas scratch database(s) left over
  *    from db push".
  */
 import { describeDevDatabaseFailure, ensureDevDatabaseExists, getDevDatabaseUrl } from "../src/cli-helpers";

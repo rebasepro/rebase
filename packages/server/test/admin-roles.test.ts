@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "@jest/globals";
-import { ADMIN_ROLE, ADMIN_SCOPES, BUILT_IN_SCOPES, EMPTY_ACCESS_MODEL, SCOPE_TARGETS, hasAdminRole, scopeGrants, validateScopes } from "@rebasepro/types";
+import { ADMIN_ROLE, ADMIN_SCOPES, BUILT_IN_SCOPES, EMPTY_ACCESS_MODEL, SCOPE_TARGETS, hasAdminRole, scopeGrants, validateScopes } from "@corabase/types";
 import { ADMIN_ROLE_NAME, BUILT_IN_SCOPE_NAMES, heldScopesGrant, holdsAdminRole, scopeGuardProblem } from "../src/auth/admin-roles";
 import { configureAccess } from "../src/auth/access";
 import { createAuthRoutes } from "../src/auth/routes";
@@ -9,7 +9,7 @@ afterEach(() => configureAccess({ model: EMPTY_ACCESS_MODEL }));
 
 /**
  * The portable restatement in `auth/admin-roles.ts` — what the custom-function
- * guards use, because that surface cannot import `@rebasepro/types` — must
+ * guards use, because that surface cannot import `@corabase/types` — must
  * answer exactly as the canonical definitions do.
  */
 describe("the portable admin-role and scope rules", () => {

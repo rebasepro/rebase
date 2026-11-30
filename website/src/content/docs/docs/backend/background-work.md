@@ -7,7 +7,7 @@ description: "Run work after a custom function has answered: waitUntil, what the
 Work that should outlive the response goes in `waitUntil`:
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -33,7 +33,7 @@ A rejection is logged rather than left to the unhandled-rejection handler, so a 
 Code that runs outside any request has no `c` to pass: a module-level initialiser, a helper that routes and crons share, work a cron run starts and does not wait for. Hand `waitUntil` the work alone:
 
 ```typescript no-verify
-import { waitUntil } from "@rebasepro/server/functions";
+import { waitUntil } from "@corabase/server/functions";
 
 let ready: Promise<void> | undefined;
 

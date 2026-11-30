@@ -1,5 +1,5 @@
 
-import type { ViewMode, AdminCollection, CollectionCustomView } from "@rebasepro/cms-types";
+import type { ViewMode, AdminCollection, CollectionCustomView } from "@corabase/cms-types";
 
 /**
  * Query param that carries the active collection view mode across navigations.

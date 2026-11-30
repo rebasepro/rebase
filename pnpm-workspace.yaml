@@ -58,7 +58,7 @@ packages:
   - tooling/rebase-agent-skills
   - app
   - app/*
-  # Not `rebase build`'s output, which carries a package.json of its own:
+  # Not `corabase build`'s output, which carries a package.json of its own:
   # counted as a member, the lockfile recorded it, and the next build's
   # manifest disagreed with what it recorded, so `pnpm install
   # --frozen-lockfile` failed after any local build. Quoted: a bare `!` starts
@@ -67,7 +67,7 @@ packages:
   - website
   - tooling/videos
   - examples/*
-  # The hybrid example is a project laid out as `rebase init` lays one out: its
+  # The hybrid example is a project laid out as `corabase init` lays one out: its
   # backend and frontend are packages of their own.
   - examples/hybrid/*
   # The stock bundle a new Corabase Cloud project runs before its first deploy
@@ -136,7 +136,7 @@ overrides:
   # GHSA-55q2-fjhq-7xh7: an IN_PLACE hook removal left a detached subtree
   # executable. Vulnerable through 3.4.12, so the previous 3.4.11 floor sat
   # inside the range. Reaches a shipped runtime, not just build tooling —
-  # monaco-editor pulls it into @rebasepro/studio.
+  # monaco-editor pulls it into @corabase/studio.
   # Floor raised for the 3.4.13–3.4.16 advisories (IN_PLACE hooks leaving detached
   # nodes, SMIL href guard, SAFE_FOR_TEMPLATES bypass); monaco-editor pins 3.4.8.
   dompurify: ">=3.4.17 <4"
@@ -159,11 +159,11 @@ overrides:
   # Subnet and link-local misclassification. Reaches the control plane through
   # @kubernetes/client-node → socks.
   ip-address: ">=10.7.1 <11"
-  # XSS through the paste handler. Reaches @rebasepro/cms's rich-text editor;
+  # XSS through the paste handler. Reaches @corabase/cms's rich-text editor;
   # the prosemirror plugins (dropcursor, gapcursor) held a 1.42.2 copy.
   prosemirror-view: ">=1.42.3 <2"
   # Quadratic rendering (smartquotes, link references, linkify, inline HTML).
-  # Reaches @rebasepro/cms and @rebasepro/ui, and prosemirror-markdown's copy.
+  # Reaches @corabase/cms and @corabase/ui, and prosemirror-markdown's copy.
   markdown-it: ">=14.3.3 <15"
   # Already floated to 14 (ESM-only) back when this was unbounded; capped there
   # rather than dragged back, since the tree builds and tests green on it.
@@ -205,7 +205,7 @@ overrides:
   # turns a URL check into an SSRF.
   #
   # Not build tooling. It arrives twice: through webpack/Remotion, which is,
-  # and through `@rebasepro/mcp` as a runtime dependency, which ships. An MCP
+  # and through `@corabase/mcp` as a runtime dependency, which ships. An MCP
   # server is handed URLs by a model, so a parser that can be talked into
   # naming the wrong host is exactly the wrong thing to have there.
   fast-uri: ">=3.1.6 <4"
@@ -215,7 +215,7 @@ overrides:
   browserslist: ">=4.28.7 <5"
   # GHSA-x5fp-wj9c-mxmx and -4mjr-xmp4-gh2g: an array-limit bypass through
   # comma-separated bracket keys, and a denial of service through an
-  # attacker-controlled `isBuffer`. Reaches `@rebasepro/mcp` at runtime through
+  # attacker-controlled `isBuffer`. Reaches `@corabase/mcp` at runtime through
   # @modelcontextprotocol/sdk, and express independently.
   qs: ">=6.16.0 <7"
   # removeScripts let executable links and foreign-object HTML through (one

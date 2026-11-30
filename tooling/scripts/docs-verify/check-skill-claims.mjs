@@ -225,17 +225,17 @@ function rules(root) {
 }
 
 /**
- * A skill that claims to list every `rebase db` subcommand has to list them all.
+ * A skill that claims to list every `corabase db` subcommand has to list them all.
  *
  * Two skills carried the enumeration — `rebase-backend-postgres` as a sentence,
  * `rebase-basics/references/cli-commands.md` as a table plus "the driver accepts
  * exactly the subcommands above" — and both stopped at seven while the CLI grew
  * to eleven. `url`, `pull`, `stop` and `reset` were missing from both, so an
- * agent told these are "the whole list" reads `rebase db url` as a typo and
+ * agent told these are "the whole list" reads `corabase db url` as a typo and
  * invents a way to find the connection string.
  *
  * Both claims sat inside `<!-- docs-verify: ignore -->` blocks, because the
- * same paragraph has to name `rebase db studio` in order to say it does not
+ * same paragraph has to name `corabase db studio` in order to say it does not
  * exist — and `check-doc-commands` would flag that. The opt-out is a line
  * range, so silencing the uncheckable half silenced the checkable half with it.
  * This check therefore reads the file whole and ignores those markers: it is
@@ -265,16 +265,16 @@ function checkDbSubcommandCoverage(root, findings) {
         const claim = EXHAUSTIVE.exec(body);
         if (!claim) continue;
         const line = body.slice(0, claim.index).split("\n").length - 1;
-        // `rebase db <sub>` only — the form a reader types. A bare `` `url` ``
+        // `corabase db <sub>` only — the form a reader types. A bare `` `url` ``
         // matches prose about URLs on half these pages, and counting it let a
         // dropped table row pass the mutation test that was meant to prove this
         // rule works.
-        const missing = subcommands.filter((sub) => !new RegExp(`rebase db ${sub}\\b`).test(body));
+        const missing = subcommands.filter((sub) => !new RegExp(`corabase db ${sub}\\b`).test(body));
         if (!missing.length) continue;
         findings.push({
             file: `${rel}:${line + 1}`,
             message:
-                `claims to list every \`rebase db\` subcommand and does not name ` +
+                `claims to list every \`corabase db\` subcommand and does not name ` +
                 `${missing.map((m) => `\`${m}\``).join(", ")}. ` +
                 `db.ts declares ${subcommands.length}: ${subcommands.join(", ")}.`
         });
@@ -381,7 +381,7 @@ function checkComponentNames(root, findings) {
                 if (!near) continue;
                 findings.push({
                     file: `${rel}:${i + 1}`,
-                    message: `\`<${name}>\` is not exported by @rebasepro/cms. Did you mean \`<${near}>\`?`
+                    message: `\`<${name}>\` is not exported by @corabase/cms. Did you mean \`<${near}>\`?`
                 });
             }
         });
@@ -393,7 +393,7 @@ function checkComponentNames(root, findings) {
  *
  * `rebase-local-env-setup` opened with the *framework's* monorepo — `app/`,
  * `packages/`, `app/generated/` — and told the agent to `cp app/.env.example
- * app/.env`. None of those exists in a project `rebase init` writes, which is
+ * app/.env`. None of those exists in a project `corabase init` writes, which is
  * the only project an agent following that skill is ever standing in. The
  * instruction failed, and the agent's next move was to invent a layout.
  *
@@ -402,7 +402,7 @@ function checkComponentNames(root, findings) {
  *
  *  - A `cp` **source** is always a claim that a file is there.
  *  - A `cd` target is checked only when it contains a `/`. A bare `cd my-app`
- *    is the directory `rebase init` just made, not a claim about the layout.
+ *    is the directory `corabase init` just made, not a claim about the layout.
  *  - Anything holding a placeholder (`<`, `$`, `{`, `*`, `~`) or an absolute
  *    path is skipped: it is a shape, not a path.
  */
@@ -430,7 +430,7 @@ function checkScaffoldPaths(root, findings) {
                 findings.push({
                     file: `${rel}:${i + 1}`,
                     message:
-                        `\`${claim}\` does not exist in the project \`rebase init\` writes ` +
+                        `\`${claim}\` does not exist in the project \`corabase init\` writes ` +
                         `(${TEMPLATE}/). A skill's paths are the ones the agent will type.`
                 });
             }
@@ -440,7 +440,7 @@ function checkScaffoldPaths(root, findings) {
 
 /**
  * The `isId` strategies the migration refuses, read out of the lift
- * (`lift-collection.ts`, which `rebase migrate collections-to-tables` runs on a
+ * (`lift-collection.ts`, which `corabase migrate collections-to-tables` runs on a
  * 0.30 collection): every `isId === "<x>"` test whose block opens with
  * `this.refuse(`. The 0.30 config loader that refused them is gone; the lift
  * is where a legacy `isId` is judged now.

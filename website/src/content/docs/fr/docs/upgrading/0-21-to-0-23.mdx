@@ -1,5 +1,5 @@
 ---
-sourceHash: 5a1b0eaf68fab44e
+sourceHash: 47f5ec410a9af093
 slug: fr/docs/upgrading/0-21-to-0-23
 title: Mise à niveau de 0.21 vers 0.23
 sidebar_label: 0.21 → 0.23
@@ -42,8 +42,8 @@ Voir [Clés d'API](/docs/backend/api-keys/#data). Depuis la 0.24, la même règl
 
 ## 34. Une variable d'environnement numérique qui n'est pas un nombre fait échouer le démarrage
 
-`PORT`, `SMTP_PORT`, `REBASE_MAX_BODY_SIZE` et les variables `DB_POOL_*` laissaient
-passer `NaN`, ou lisaient une valeur vide comme `0`. Un `REBASE_MAX_BODY_SIZE` vide
+`PORT`, `SMTP_PORT`, `CORABASE_MAX_BODY_SIZE` et les variables `DB_POOL_*` laissaient
+passer `NaN`, ou lisaient une valeur vide comme `0`. Un `CORABASE_MAX_BODY_SIZE` vide
 supprimait la limite de corps de chaque route, et un `PORT` vide faisait écouter un serveur de production
 sur un port aléatoire. Une valeur vide signifie désormais non définie et prend la
 valeur par défaut, un `0` explicite compte toujours, et tout ce qui n'est pas un nombre arrête
@@ -53,7 +53,7 @@ le démarrage, en nommant la variable.
 valeur, ou retirez-la.
 
 ```bash
-grep -nE "^(PORT|SMTP_PORT|REBASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
+grep -nE "^(PORT|SMTP_PORT|CORABASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
 ```
 
 ## 35. Une durée de session que le signeur de jetons ne sait pas lire empêche le démarrage

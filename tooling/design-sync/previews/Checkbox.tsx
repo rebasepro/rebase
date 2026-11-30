@@ -1,5 +1,5 @@
 import React from "react";
-import { Checkbox } from "@rebasepro/ui";
+import { Checkbox } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Form Inputs" section.
 export const States = () => (

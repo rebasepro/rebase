@@ -5,13 +5,13 @@
  * The check accepted commands the CLI rejects, in four ways:
  *
  *   - Subcommands were every `case "x":` anywhere in a command's module, so an
- *     inner switch counted too: `rebase apps backend` (a `switch (app.type)`
- *     case) and `rebase cloud list` (a case of `cloud projects`) passed, and
+ *     inner switch counted too: `corabase apps backend` (a `switch (app.type)`
+ *     case) and `corabase cloud list` (a case of `cloud projects`) passed, and
  *     both exit 1.
  *   - `telemetry` dispatches subcommands and was not in the map at all.
  *   - A command whose spec declares no flags was "not flag-checked", and the
  *     `generate-sdk` spec lives in `cli.ts`, which was never read — so
- *     `rebase generate-sdk --ouput` passed.
+ *     `corabase generate-sdk --ouput` passed.
  *   - A fence indented under a list item was never read as commands.
  *
  * Run: node --test tooling/scripts/test/
@@ -117,7 +117,7 @@ function fixture(doc) {
         "packages/cli/src/commands/cloud/index.ts": CLOUD,
         "packages/cli/src/commands/telemetry.ts": TELEMETRY,
         "packages/cli/src/commands/dev.ts": DEV,
-        "packages/mcp/package.json": JSON.stringify({ name: "@rebasepro/mcp", bin: { "rebase-mcp": "bin/rebase-mcp.js" } }),
+        "packages/mcp/package.json": JSON.stringify({ name: "@corabase/mcp", bin: { "rebase-mcp": "bin/rebase-mcp.js" } }),
         "tooling/rebase-agent-skills/guide.md": doc
     };
     for (const [file, contents] of Object.entries(files)) {
@@ -135,12 +135,12 @@ const findingsFor = (doc) =>
 test("commands the CLI dispatches pass", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
-        "rebase apps list --json\n" +
-        "rebase cloud projects list\n" +
-        "rebase cloud deploy\n" +
-        "rebase telemetry enable\n" +
-        "rebase generate-sdk -o ./sdk\n" +
-        "rebase dev -P 3005\n" +
+        "corabase apps list --json\n" +
+        "corabase cloud projects list\n" +
+        "corabase cloud deploy\n" +
+        "corabase telemetry enable\n" +
+        "corabase generate-sdk -o ./sdk\n" +
+        "corabase dev -P 3005\n" +
         "```\n"
     ), []);
 });
@@ -148,32 +148,32 @@ test("commands the CLI dispatches pass", () => {
 test("a case of an inner switch is not a subcommand", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
-        "rebase apps backend\n" +
-        "rebase cloud list\n" +
-        "rebase cloud create my-app\n" +
+        "corabase apps backend\n" +
+        "corabase cloud list\n" +
+        "corabase cloud create my-app\n" +
         "```\n"
     ), [
-        "2: `rebase apps backend` is not a subcommand of `apps`",
-        "3: `rebase cloud list` is not a subcommand of `cloud`",
-        "4: `rebase cloud create` is not a subcommand of `cloud`"
+        "2: `corabase apps backend` is not a subcommand of `apps`",
+        "3: `corabase cloud list` is not a subcommand of `cloud`",
+        "4: `corabase cloud create` is not a subcommand of `cloud`"
     ]);
 });
 
 test("telemetry's subcommands and flags are checked", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
-        "rebase telemetry frobnicate\n" +
-        "rebase telemetry status --frobnicate\n" +
+        "corabase telemetry frobnicate\n" +
+        "corabase telemetry status --frobnicate\n" +
         "```\n"
     ), [
-        "2: `rebase telemetry frobnicate` is not a subcommand of `telemetry`",
-        "3: `rebase telemetry` does not accept `--frobnicate`"
+        "2: `corabase telemetry frobnicate` is not a subcommand of `telemetry`",
+        "3: `corabase telemetry` does not accept `--frobnicate`"
     ]);
 });
 
 test("generate-sdk's flags are read from cli.ts", () => {
-    assert.deepEqual(findingsFor("```bash\nrebase generate-sdk --ouput ./sdk\n```\n"), [
-        "2: `rebase generate-sdk` does not accept `--ouput`"
+    assert.deepEqual(findingsFor("```bash\ncorabase generate-sdk --ouput ./sdk\n```\n"), [
+        "2: `corabase generate-sdk` does not accept `--ouput`"
     ]);
 });
 
@@ -182,20 +182,20 @@ test("a fence indented under a list item is read", () => {
         "1. Start it:\n" +
         "\n" +
         "   ```bash\n" +
-        "   rebase dev --bogus\n" +
-        "   rebase nosuchcommand\n" +
+        "   corabase dev --bogus\n" +
+        "   corabase nosuchcommand\n" +
         "   ```\n"
     ), [
-        "4: `rebase dev` does not accept `--bogus`",
-        "5: `rebase nosuchcommand` is not a CLI command"
+        "4: `corabase dev` does not accept `--bogus`",
+        "5: `corabase nosuchcommand` is not a CLI command"
     ]);
 });
 
 test("a binary name is refused unless the runner can only run the project's own copy", () => {
-    // `rebase-mcp` is `@rebasepro/mcp`'s binary, and on npm the name belongs
+    // `rebase-mcp` is `@corabase/mcp`'s binary, and on npm the name belongs
     // to somebody else. `pnpm exec` never installs, and `npx --no` (or
     // `--no-install`) refuses to: both run the pinned devDependency or fail.
-    const binary = "`rebase-mcp` is the *binary* name shipped by `@rebasepro/mcp`, not a package on npm";
+    const binary = "`rebase-mcp` is the *binary* name shipped by `@corabase/mcp`, not a package on npm";
     assert.deepEqual(findingsFor(
         "```bash\n" +
         "pnpm exec rebase-mcp\n" +
@@ -204,7 +204,7 @@ test("a binary name is refused unless the runner can only run the project's own 
         "npx rebase-mcp\n" +
         "npx -y rebase-mcp\n" +
         "npm i rebase-mcp\n" +
-        "pnpm add -D @rebasepro/mcp\n" +
+        "pnpm add -D @corabase/mcp\n" +
         "```\n"
     ), [`5: ${binary}`, `6: ${binary}`, `7: ${binary}`]);
 });
@@ -234,7 +234,7 @@ test("a variable the fence fills with `read` is assigned", () => {
     assert.deepEqual(findingsFor(
         "```bash\n" +
         "read -rs STRIPE_KEY   # paste the value\n" +
-        "printf %s \"$STRIPE_KEY\" | rebase cloud deploy\n" +
+        "printf %s \"$STRIPE_KEY\" | corabase cloud deploy\n" +
         "read FIRST SECOND\n" +
         "echo \"$FIRST $SECOND\"\n" +
         "echo \"$NEVER_READ\"\n" +

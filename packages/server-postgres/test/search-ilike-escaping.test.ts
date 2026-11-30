@@ -18,7 +18,7 @@
  * which hardened the offline evaluator against the same pattern shape and noted
  * that on a driver the same expression "occupies a server thread instead".
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { SQL } from "drizzle-orm";
 import { pgTable, PgDialect, serial, text } from "drizzle-orm/pg-core";
 import { DrizzleConditionBuilder, escapeLikePattern } from "../src/utils/drizzle-conditions";

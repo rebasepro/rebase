@@ -16,7 +16,7 @@ import {
     MenubarItemIndicator,
     MenubarRadioGroup,
     MenubarRadioItem
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // Top-level menus open declaratively: `defaultValue` on Menubar naming a
 // `value` on one MenubarMenu. (Before this was fixed, the wrapper forwarded

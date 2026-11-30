@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
-import { FindParams, resolveClientListLimit } from "@rebasepro/types";
-import { Entity, FindResponse } from "@rebasepro/cms-types";
+import { FindParams, resolveClientListLimit } from "@corabase/types";
+import { Entity, FindResponse } from "@corabase/cms-types";
 import { fetchAllEntitiesForExport, MAX_EXPORT_ROWS } from "../../src/data_export/export/fetch_export_data";
 
 /**

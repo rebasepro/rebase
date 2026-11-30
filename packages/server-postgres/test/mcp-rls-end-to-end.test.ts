@@ -24,10 +24,10 @@ import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { sql as drizzleSql } from "drizzle-orm";
 import { pgTable, text } from "drizzle-orm/pg-core";
-import { col, defineTable, type DataDriver } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, type DataDriver } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
-import { applyAuthContext, REBASE_USER_ROLE } from "../src/security/rls-enforcement";
+import { applyAuthContext, CORABASE_USER_ROLE } from "../src/security/rls-enforcement";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { RealtimeService } from "../src/services/realtimeService";
@@ -73,7 +73,7 @@ function rlsDriver(): DataDriver {
     registry.registerPgTable(candidatesTable, "candidates");
     const orm = pgliteNodePg(db, { schema: { candidates: candidatesTable } });
     const driver = new PostgresBackendDriver(orm, new RealtimeService(orm, registry), registry);
-    driver.rlsUserRole = REBASE_USER_ROLE;
+    driver.rlsUserRole = CORABASE_USER_ROLE;
     return driver;
 }
 
@@ -92,7 +92,7 @@ async function inContext<T>(
         // in this file is silently skipped.
         await applyAuthContext(tx, {
             uid: user.uid, roles: user.roles ?? [], isAnonymous: user.isAnonymous
-        }, REBASE_USER_ROLE);
+        }, CORABASE_USER_ROLE);
         return body(tx);
     });
 }
@@ -116,7 +116,7 @@ beforeEach(async () => {
     // creates it in a real database.
     await db.exec(`
         CREATE SCHEMA IF NOT EXISTS rebase;
-        CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;
+        CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
         CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text
             LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '') $$;
 
@@ -133,9 +133,9 @@ beforeEach(async () => {
             USING (owner_id = rebase.uid())
             WITH CHECK (owner_id = rebase.uid());
 
-        GRANT USAGE ON SCHEMA public, rebase TO ${REBASE_USER_ROLE};
-        GRANT SELECT, INSERT, UPDATE, DELETE ON candidates TO ${REBASE_USER_ROLE};
-        GRANT EXECUTE ON FUNCTION rebase.uid() TO ${REBASE_USER_ROLE};
+        GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};
+        GRANT SELECT, INSERT, UPDATE, DELETE ON candidates TO ${CORABASE_USER_ROLE};
+        GRANT EXECUTE ON FUNCTION rebase.uid() TO ${CORABASE_USER_ROLE};
 
         INSERT INTO candidates (id, name, stage, owner_id) VALUES
             ('a1', 'Ada',    'interview', 'user-1'),

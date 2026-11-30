@@ -21,8 +21,8 @@ import { describe, it, expect } from "@jest/globals";
  */
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import type { BackendBootstrapper } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import * as os from "os";

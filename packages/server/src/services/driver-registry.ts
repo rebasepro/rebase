@@ -11,7 +11,7 @@
  * - Collections without `databaseId` fallback to "(default)"
  */
 
-import { DataDriver } from "@rebasepro/types";
+import { DataDriver } from "@corabase/types";
 import { logger } from "../utils/logger";
 
 /**

@@ -11,7 +11,7 @@
  */
 import { describe, it, expect, beforeAll, afterEach } from "@jest/globals";
 import { Hono } from "hono";
-import { EMPTY_ACCESS_MODEL, type DataDriver } from "@rebasepro/types";
+import { EMPTY_ACCESS_MODEL, type DataDriver } from "@corabase/types";
 import type { ApiKeyStore } from "../src/auth/api-keys/api-key-store";
 import type { ApiKey } from "../src/auth/api-keys/api-key-types";
 import type { ApiKeyIdentity } from "../src/auth/api-keys/api-key-middleware";

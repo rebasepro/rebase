@@ -1,5 +1,5 @@
 ---
-sourceHash: 8361698c6e191ecf
+sourceHash: bd5f6422a1716d29
 slug: it/docs/upgrading/0-17-to-0-18
 title: Aggiornare da 0.17 a 0.18
 sidebar_label: 0.17 → 0.18
@@ -93,7 +93,7 @@ ometteva la relazione passava il controllo dei tipi e poi falliva sul database.
 
 L'avvio rifiuta la vecchia chiave per nome anziché ignorarla. Il codice che
 chiedeva a una relazione se fosse obbligatoria ora usa
-`import { isRelationRequired, relationDeclaringProperty } from "@rebasepro/common"`.
+`import { isRelationRequired, relationDeclaringProperty } from "@corabase/common"`.
 
 ## 24. Un `belongsTo` obbligatorio cancella con `RESTRICT`, non `CASCADE`
 
@@ -105,7 +105,7 @@ predefinito è `RESTRICT`: l'eliminazione fallisce e indica il vincolo. Le
 relazioni opzionali non cambiano (`SET NULL`), e neppure la tabella di giunzione
 di un `manyToMany` (`CASCADE` — la riga che elimina è il collegamento).
 
-**Questa è una modifica DDL.** Il prossimo `rebase db push` pianifica un
+**Questa è una modifica DDL.** Il prossimo `corabase db push` pianifica un
 `DROP CONSTRAINT` / `ADD CONSTRAINT` per ogni relazione obbligatoria che non ha
 mai indicato un `onDelete`, e dopo di essa le cancellazioni del padre iniziano a
 fallire dove prima andavano in cascata.
@@ -117,11 +117,11 @@ fallire dove prima andavano in cascata.
 + relation: { kind: "belongsTo", onDelete: "cascade", target: () => authors }
 ```
 
-Poi leggi il piano prima di applicarlo — `rebase db push` stampa le istruzioni.
+Poi leggi il piano prima di applicarlo — `corabase db push` stampa le istruzioni.
 
 ## 25. Il minimo di Node è `>=22.22.0`
 
-In 0.17.3 ogni pacchetto pubblicato dichiarava `>=20` — `@rebasepro/cli` non
+In 0.17.3 ogni pacchetto pubblicato dichiarava `>=20` — `@corabase/cli` non
 dichiarava alcun `engines` — e su `main` tutti dichiarano `>=22.22.0`. L'unica
 fonte è il `.nvmrc` del repository.
 
@@ -142,18 +142,18 @@ rimasta sull'oggetto come alias a runtime. Ora viene cancellata al boot:
 dove intendi quello del chiamante. Il codice tipizzato riceveva l'errore già dal
 cambio di tipo; quello che si rompe adesso è il codice non tipizzato, e
 l'`ai-instructions.md` di uno scaffold che dice ancora a un assistente di usare
-`rebase.data.<slug>` — `rebase init` riscrive quel file, quindi rigeneralo o
+`rebase.data.<slug>` — `corabase init` riscrive quel file, quindi rigeneralo o
 correggi la regola a mano. Il codice browser non cambia: `rebase.data` nell'SDK
 tipizzato è il piano dell'utente e resta.
 
-## 27. `@rebasepro/cli` pubblica tre export
+## 27. `@corabase/cli` pubblica tre export
 
 `src/index.ts` riesportava sedici moduli e metteva 95 nomi su npm. Ora esporta
 `entry`, `manifest` e `bundle`.
 
-**Cosa cambiare:** nulla, a meno che tu non faccia `import` da `@rebasepro/cli`
+**Cosa cambiare:** nulla, a meno che tu non faccia `import` da `@corabase/cli`
 — cosa improbabile, dato che non lo facevano né questo repository né il control
-plane. Se lo fai, la CLI è un binario: invoca `rebase <command>` come processo
+plane. Se lo fai, la CLI è un binario: invoca `corabase <command>` come processo
 invece di chiamare le sue funzioni di comando, le cui firme non sono mai state un
 contratto.
 
@@ -163,21 +163,21 @@ contratto.
 `react >=19.0.0`, un intervallo la cui metà inferiore non può soddisfare `app` e
 `cms` a 19.2.7 — quindi un installer che sceglieva 19.0.0 produceva un albero che
 si risolveva pulito e si rompeva al render. Tutti e cinque dicono `^19.2.7`. Il
-peer `typescript` di `@rebasepro/app` passa da `>=5.0.0` a `^6.0.0`.
+peer `typescript` di `@corabase/app` passa da `>=5.0.0` a `^6.0.0`.
 
 **Cosa cambiare:** stai su React 19.2.7 o successivo, e su TypeScript 6 se usi il
-plugin Vite di `@rebasepro/app`. Se la tua installazione risolveva React 19.0.x
+plugin Vite di `@corabase/app`. Se la tua installazione risolveva React 19.0.x
 vedrai ora un avviso di peer finché non sali di versione; quell'avviso è l'albero
 che stavi già eseguendo, detto ad alta voce.
 
-## 29. `rebase cloud webhooks create` prende `--endpoint`
+## 29. `corabase cloud webhooks create` prende `--endpoint`
 
 `--url` nomina il control plane per tutti i comandi di questa famiglia, quindi il
 secondo `--url` che questo dichiarava per l'endpoint del cliente non poteva mai
 vincere: l'esempio documentato inviava l'URL del webhook al client come host su
 cui autenticarsi.
 
-**Cosa cambiare:** `rebase cloud webhooks create --endpoint https://…` in ogni
+**Cosa cambiare:** `corabase cloud webhooks create --endpoint https://…` in ogni
 script che ne crea uno. La vecchia grafia non poteva funzionare, quindi non c'è
 comportamento da preservare — solo righe da correggere.
 
@@ -189,7 +189,7 @@ serializzatore ha costruito la condizione a mano. `serializeFilter({ a: ["gt", 5
 solleva un errore invece di restituire `gte`.
 
 **Cosa cambiare:** solo se chiami direttamente i serializzatori di
-`@rebasepro/common`. Usa i nomi di operatore che i tipi dichiarano (`>`, `>=`,
+`@corabase/common`. Usa i nomi di operatore che i tipi dichiarano (`>`, `>=`,
 `<`, `<=`, …) invece degli short code REST (`gt`, `gte`, …). I query builder e
 l'SDK li scrivevano già così; la novità è che la grafia sbagliata ora lo dice.
 

@@ -15,7 +15,7 @@ global.ResizeObserver = class {
 
 /**
  * `CollectionView` is deprecated in favour of `CollectionPanel` from
- * `@rebasepro/cms`. It still renders, and says so once per page load, however
+ * `@corabase/cms`. It still renders, and says so once per page load, however
  * many times it renders.
  */
 describe("CollectionView (deprecated)", () => {
@@ -38,7 +38,7 @@ describe("CollectionView (deprecated)", () => {
 
         const deprecations = warn.mock.calls.filter(([message]) => String(message).includes("Deprecated"));
         expect(deprecations).toHaveLength(1);
-        expect(String(deprecations[0][0])).toBe("[Corabase] Deprecated: `CollectionView` from @rebasepro/ui is deprecated; use `CollectionPanel` from @rebasepro/cms instead.");
+        expect(String(deprecations[0][0])).toBe("[Corabase] Deprecated: `CollectionView` from @corabase/ui is deprecated; use `CollectionPanel` from @corabase/cms instead.");
         warn.mockRestore();
     });
 });

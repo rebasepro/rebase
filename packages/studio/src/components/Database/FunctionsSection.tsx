@@ -15,8 +15,8 @@ import {
     Tooltip,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asBoolean, asNullableString, asString, isRecord } from "../../utils/adminFetch";
 import { sqlDraftLink } from "./links";
 import { EmptyState, LoadingRow, SectionHeader, SectionLoadFailure, SqlBlock, statementsOf, useConfirmSql } from "./shared";

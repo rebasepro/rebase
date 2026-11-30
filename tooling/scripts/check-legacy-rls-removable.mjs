@@ -33,8 +33,8 @@
  *
  * `saas/backend/scripts/fleet-rls-report.sh` reports zero legacy policies for
  * every managed tenant. That happens one tenant at a time, and only by
- * rebuilding its bundle against `@rebasepro/server-postgres >= 0.14.0` and
- * redeploying: the runtime image supplies `@rebasepro/server` and NOT the
+ * rebuilding its bundle against `@corabase/server-postgres >= 0.14.0` and
+ * redeploying: the runtime image supplies `@corabase/server` and NOT the
  * driver, so no rollout changes it, and boot provisioning is additive — it may
  * create a missing table and may never rewrite an existing policy.
  *
@@ -110,7 +110,7 @@ console.error(`
 
     1. saas/backend/scripts/fleet-rls-report.sh shows LEGACY=0 for every tenant.
     2. Each tenant reached that by a bundle rebuilt against
-       @rebasepro/server-postgres >= 0.14.0 and redeployed — a rollout cannot do
+       @corabase/server-postgres >= 0.14.0 and redeployed — a rollout cannot do
        it, because the image does not supply the driver.
     3. The \`auth\` schema is dropped everywhere. dropLegacyAuthSchema does that
        by itself at the next boot once nothing references it.

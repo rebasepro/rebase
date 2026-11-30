@@ -32,7 +32,7 @@ import {
     type TableThunk,
     type WireColumnDef,
     type WireRelation
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     DEFAULT_SCHEMA_SPECIFIER,
     TABLE_KEY_ORDER,
@@ -45,7 +45,7 @@ import {
     printSchemaValue,
     printTableModule,
     tableIdentifier
-} from "@rebasepro/common";
+} from "@corabase/common";
 
 import { compileSchemaDefs, isSchemaLoadError, loadBackendSchema } from "../schema/load-schema";
 import { createSourceImporter } from "../schema-edit/source-importer";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, isTableDef, json, pgEnum, sql } from "@rebasepro/types";
-import type { AnyColumn, AnyTableDef, ColumnDef } from "@rebasepro/types";
+import { col, defineTable, isTableDef, json, pgEnum, sql } from "@corabase/types";
+import type { AnyColumn, AnyTableDef, ColumnDef } from "@corabase/types";
 
 import { compileTables } from "../../src/schema/compile-tables";
 import { printColumn } from "../../src/schema/print-column";
@@ -61,7 +61,7 @@ describe("the printer writes the Drizzle spelling", () => {
         });
         const module = printTableModule(issues);
         expect(module).toBe([
-            "import { defineTable, col, pgEnum } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col, pgEnum } from \"@corabase/server/schema\";",
             "",
             "const issueStatusEnum = pgEnum(\"issue_status_enum\", [\"open\", \"closed\"]);",
             "",

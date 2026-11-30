@@ -90,14 +90,14 @@ describe("a BaaS database whose tables have RLS off (E2E)", () => {
      * The boot log suggested `baas.unprotectedTables: "serve"` as the way to
      * serve them anyway. That is an option of the server entry, so the managed
      * runtime — the one a headless project runs — never reads it: it is
-     * reachable only after `rebase eject`, which headless.md says and the log
+     * reachable only after `corabase eject`, which headless.md says and the log
      * did not.
      */
     it("boot says the setting that serves them anyway is reachable only after eject", () => {
         const skipped = warned.find((message) => message.includes("Not serving"));
         expect(skipped).toBeDefined();
         expect(skipped).toContain("unprotectedTables");
-        expect(skipped).toContain("rebase eject");
+        expect(skipped).toContain("corabase eject");
     });
 
     it("does not say the project serves no tables: the users table is served", async () => {

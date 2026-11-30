@@ -4,13 +4,13 @@
  * The customization model says: when a built-in part does not fit, copy it into
  * your project and change it, and register the copy as its override. A copy only
  * compiles if everything the part imports is reachable from a package entry point
- * — a relative import of something `@rebasepro/cms` or `@rebasepro/app` does not
+ * — a relative import of something `@corabase/cms` or `@corabase/app` does not
  * export has nowhere to point once the file lives in a user's project.
  *
  * For every name in `<Rebase components>` this finds the built-in component
  * (the second argument of its `useComponentOverride("<name>", Default)` call),
  * reads that component's file, and lists each relative import that is not a
- * public export of `@rebasepro/cms` or `@rebasepro/app`. Zero means a copy of
+ * public export of `@corabase/cms` or `@corabase/app`. Zero means a copy of
  * that file compiles once its relative imports are rewritten to package imports.
  *
  * Measured: the default's own file (a `lazyChunk` default is the component it
@@ -37,8 +37,8 @@ const require = createRequire(import.meta.url);
 const ts = require("typescript");
 
 const ENTRIES = {
-    "@rebasepro/cms": path.join(ROOT, "packages/cms/src/index.ts"),
-    "@rebasepro/app": path.join(ROOT, "packages/app/src/index.ts")
+    "@corabase/cms": path.join(ROOT, "packages/cms/src/index.ts"),
+    "@corabase/app": path.join(ROOT, "packages/app/src/index.ts")
 };
 const SEARCHED = ["packages/cms/src", "packages/app/src"];
 

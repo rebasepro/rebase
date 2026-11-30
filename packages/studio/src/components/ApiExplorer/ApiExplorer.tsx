@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useApiBase, useApiConfig, useAuthController, useTranslation } from "@rebasepro/app";
+import { useApiBase, useApiConfig, useAuthController, useTranslation } from "@corabase/app";
 import {
     CircularProgress,
     Typography,
@@ -10,8 +10,8 @@ import {
     defaultBorderMixin,
     SearchBar,
     iconSize
-} from "@rebasepro/ui";
-import { BookOpenIcon, PlayIcon } from "@rebasepro/ui";
+} from "@corabase/ui";
+import { BookOpenIcon, PlayIcon } from "@corabase/ui";
 import { EndpointDetail } from "./EndpointDetail";
 import { TryItPanel } from "./TryItPanel";
 import type { OpenApiSpec, ParsedEndpoint } from "./types";

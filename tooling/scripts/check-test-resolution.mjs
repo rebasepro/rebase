@@ -3,7 +3,7 @@
  * check:test-resolution — every test runner resolves the workspace packages
  * its package depends on to their SOURCE, not their `dist`.
  *
- * A `@rebasepro/*` package's `exports` point at `dist`. A jest or vitest config
+ * A `@corabase/*` package's `exports` point at `dist`. A jest or vitest config
  * with no mapping for one therefore tests the last BUILD of it: in CI that is
  * harmless, because CI builds first, but locally and in a worktree a change to
  * `packages/types` plus a test elsewhere checks whatever was last built. The
@@ -40,8 +40,8 @@ const require = createRequire(import.meta.url);
 export function sourceDependencies(manifest, packagesDir) {
     const declared = { ...manifest.peerDependencies, ...manifest.devDependencies, ...manifest.dependencies };
     return Object.entries(declared)
-        .filter(([name, range]) => name.startsWith("@rebasepro/") && String(range).startsWith("workspace:"))
-        .map(([name]) => [name, path.join(packagesDir, name.slice("@rebasepro/".length), "src")])
+        .filter(([name, range]) => name.startsWith("@corabase/") && String(range).startsWith("workspace:"))
+        .map(([name]) => [name, path.join(packagesDir, name.slice("@corabase/".length), "src")])
         .filter(([, src]) => fs.existsSync(path.join(src, "index.ts")))
         .sort(([a], [b]) => a.localeCompare(b));
 }
@@ -106,7 +106,7 @@ export function vitestMapping(alias, rootDir) {
  * The dependencies a mapping leaves on `dist`: unmapped, or mapped somewhere in
  * the dependency's own directory other than `src`. A mapping to a file outside
  * the dependency (a mock in the testing package's own tree, as studio maps
- * `@rebasepro/ui`) is a deliberate stand-in, not a build, and passes.
+ * `@corabase/ui`) is a deliberate stand-in, not a build, and passes.
  */
 export function unmapped(dependencies, mapping) {
     const inside = (file, dir) => file === dir || file.startsWith(`${dir}${path.sep}`);
@@ -167,7 +167,7 @@ async function main() {
         console.error(`
   A test that imports a package through its dist tests the last build, not the
   code on disk. Map each one to its src: jest
-    "^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
+    "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
   vitest: see workspaceSourceAliases() in packages/cli/vitest.config.ts.`);
         process.exit(1);
     }

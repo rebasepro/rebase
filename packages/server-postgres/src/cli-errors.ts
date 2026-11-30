@@ -196,14 +196,14 @@ function driverReasonLine(err: unknown): string {
 
 /**
  * What named the database a db command connects to, as the CLI resolved it
- * and says in `REBASE_DATABASE_SOURCE`: `flag` (`--database-url`),
+ * and says in `CORABASE_DATABASE_SOURCE`: `flag` (`--database-url`),
  * `environment` (the shell's DATABASE_URL), `env-file` (`.env`), `branch` (a
  * `db branch switch`), `docker` / `last-dev` (the compose `db` service) or
  * `managed` (the managed development database). `undefined` when nothing
  * says — a boot, or the driver run by hand.
  */
 function databaseSource(): string | undefined {
-    const source = process.env.REBASE_DATABASE_SOURCE?.trim();
+    const source = process.env.CORABASE_DATABASE_SOURCE?.trim();
     return source ? source : undefined;
 }
 
@@ -224,11 +224,11 @@ function connectionRefusedFixes(source: string | undefined): string[] {
         case "env-file": return ["Verify DATABASE_URL in your .env file, and that its server is running"];
         case "branch": return [
             "The branch's database is on the server DATABASE_URL in .env names: start that server",
-            "Or leave the branch: rebase db branch switch --off"
+            "Or leave the branch: corabase db branch switch --off"
         ];
         case "docker":
         case "last-dev": return ["docker compose up -d db          (the project's Postgres in Docker)"];
-        case "managed": return ["Restart the managed development database: rebase db stop, then run the command again"];
+        case "managed": return ["Restart the managed development database: corabase db stop, then run the command again"];
         default: return [
             "docker compose up -d db          (the service a Corabase scaffold ships)",
             "brew services start postgresql@18",
@@ -363,18 +363,18 @@ function formatUntrustedCertificateBanner(databaseUrl: string): string {
 /**
  * Format a diagnostic banner for a database closed to new connections.
  *
- * Nothing in a development database closes one but `rebase db branch create
+ * Nothing in a development database closes one but `corabase db branch create
  * --force`, which does it for the length of the copy; one killed before it
  * opened it again leaves the project's database refusing everything. Every
- * `rebase db branch` command opens it again before it does anything else, so
+ * `corabase db branch` command opens it again before it does anything else, so
  * that is the command named — with the statement itself, for a server the CLI
  * cannot reach that way.
  */
 function formatClosedDatabaseBanner(databaseUrl: string, database: string, err?: unknown): string {
     const hostInfo = parseHostInfo(databaseUrl);
     const reopen = databaseSource() === "flag"
-        ? "rebase db branch list --database-url <the same URL>"
-        : "rebase db branch list";
+        ? "corabase db branch list --database-url <the same URL>"
+        : "corabase db branch list";
     return (
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
@@ -383,12 +383,12 @@ function formatClosedDatabaseBanner(databaseUrl: string, database: string, err?:
         `\n` +
         driverReasonLine(err) +
         `  It is set to refuse every new connection (ALLOW_CONNECTIONS false).\n` +
-        `  \`rebase db branch create --force\` closes its source for the copy, and\n` +
+        `  \`corabase db branch create --force\` closes its source for the copy, and\n` +
         `  one stopped before it finished (a closed terminal, a kill) leaves it\n` +
         `  closed. Nothing in it is lost. Open it again with:\n` +
         `\n` +
         `    ${chalk.bold.green(reopen)}\n` +
-        `      (every rebase db branch command opens it before anything else)\n` +
+        `      (every corabase db branch command opens it before anything else)\n` +
         `\n` +
         `  or run this, connected to the server's postgres database:\n` +
         `\n` +
@@ -402,7 +402,7 @@ function formatClosedDatabaseBanner(databaseUrl: string, database: string, err?:
  * Format a diagnostic banner for a dependency-drop failure during `db push`.
  * Explains that the database may be left partially migrated and how to recover.
  *
- * The DROP reads the connection string from `rebase db url`, as the NOT NULL
+ * The DROP reads the connection string from `corabase db url`, as the NOT NULL
  * box's backfill does: on the managed development database `.env` leaves
  * `DATABASE_URL` unset, and the shell has none.
  */
@@ -424,10 +424,10 @@ function formatDependencyDropBanner(manager: ProjectPackageManager = detectProje
         `    1. Inspect the leftover object named in the error above.\n` +
         `    2. Drop it with CASCADE, e.g.:\n` +
         `         psql "$(${projectRebaseCommand(manager)} db url)" -c 'DROP TYPE "<name>" CASCADE;'\n` +
-        `    3. Re-run:  ${chalk.bold.green("rebase db push")}\n` +
+        `    3. Re-run:  ${chalk.bold.green("corabase db push")}\n` +
         `\n` +
-        `  Prefer a safe, versioned workflow? Use ${chalk.bold("rebase db generate")}\n` +
-        `  + ${chalk.bold("rebase db migrate")} instead of push for destructive changes.\n` +
+        `  Prefer a safe, versioned workflow? Use ${chalk.bold("corabase db generate")}\n` +
+        `  + ${chalk.bold("corabase db migrate")} instead of push for destructive changes.\n` +
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`
     );
@@ -555,7 +555,7 @@ export function reportCommandFailure(error: unknown): void {
  * Atlas runs with a teed stderr, so what reaches these is its output as text,
  * not a `pg` error object carrying a `code`. They are deliberately NOT part of
  * `diagnoseDbError`: that one is shared with the boot path, and "record a
- * baseline with `rebase db migrate`" is advice for somebody standing at a
+ * baseline with `corabase db migrate`" is advice for somebody standing at a
  * terminal, not for a container that has just failed to start.
  * ------------------------------------------------------------------------- */
 
@@ -573,7 +573,7 @@ const ATLAS_REVISIONS_TABLE = "atlas_schema_revisions";
  * failure (`pq: type "posts_status" already exists (42710)`, then `sql/migrate:
  * write revision: … current transaction is aborted`) names no way forward.
  *
- * `42701` is the everyday one in development: `rebase dev` adds a new
+ * `42701` is the everyday one in development: `corabase dev` adds a new
  * column at boot, `db generate` writes the migration that adds it, and
  * `db migrate` then finds it there. A column is named `table.column`.
  */
@@ -606,7 +606,7 @@ export function parseFailedMigrationVersion(text: string): string | null {
  * What to do about it: tell Atlas the database is already at a version.
  *
  * Atlas's own mechanism (`migrate apply --baseline <version>`), not a ledger of
- * ours — it writes the revision row Atlas reads, so every later `rebase db
+ * ours — it writes the revision row Atlas reads, so every later `corabase db
  * migrate` is an ordinary one.
  */
 export function formatBaselineRemedy(version: string | null, object?: string, failedVersion?: string | null): string {
@@ -617,7 +617,7 @@ export function formatBaselineRemedy(version: string | null, object?: string, fa
     const onlyTheFailedOne = failedVersion && failedVersion !== version
         ? `  To mark only the migration that failed, and run the ones after it:\n` +
           `\n` +
-          `    ${chalk.bold.green(`rebase db migrate --baseline ${failedVersion}`)}\n` +
+          `    ${chalk.bold.green(`corabase db migrate --baseline ${failedVersion}`)}\n` +
           `\n`
         : "";
     return (
@@ -628,14 +628,14 @@ export function formatBaselineRemedy(version: string | null, object?: string, fa
         `\n` +
         (object ? `  ${chalk.gray(`"${object}" is already there, so the migration cannot create it.`)}\n\n` : "") +
         `  Nothing is wrong with the migration — the database was provisioned\n` +
-        `  another way. Every Corabase boot ensures the schema, and ${chalk.bold("rebase db push")}\n` +
+        `  another way. Every Corabase boot ensures the schema, and ${chalk.bold("corabase db push")}\n` +
         `  applies it directly, so a database that has ever run either one is\n` +
         `  ahead of the migrations recorded on it.\n` +
         `\n` +
         `  Record where it already is, once; the same command then runs the\n` +
-        `  migrations after it, and every later ${chalk.bold("rebase db migrate")} is an ordinary one:\n` +
+        `  migrations after it, and every later ${chalk.bold("corabase db migrate")} is an ordinary one:\n` +
         `\n` +
-        `    ${chalk.bold.green(`rebase db migrate --baseline ${versionToken}`)}\n` +
+        `    ${chalk.bold.green(`corabase db migrate --baseline ${versionToken}`)}\n` +
         `\n` +
         `  The baseline is the version already applied — the numeric prefix of\n` +
         `  the migration file describing what is in the database now. It and\n` +
@@ -663,7 +663,7 @@ export function parseConnectionEof(text: string): boolean {
  *
  * On the managed development database it is almost always the connection
  * limit. PGlite is one session behind a socket server that accepts only a few
- * connections; a running `rebase dev` holds some, `atlas schema apply` opens
+ * connections; a running `corabase dev` holds some, `atlas schema apply` opens
  * two, and the one over the limit is closed unanswered. Measured: with the
  * daemon's limit of four and three held, `db push --dry-run` failed with a
  * bare `Error: EOF`; with two held it passed. The dev server's pool lets an
@@ -673,16 +673,16 @@ export function parseConnectionEof(text: string): boolean {
 export function formatConnectionEofBanner(managed: boolean): string {
     const why = managed
         ? `  The managed development database accepts only a few connections at a\n` +
-          `  time, and a running ${chalk.bold("rebase dev")} holds some of them. Atlas opened one more,\n` +
+          `  time, and a running ${chalk.bold("corabase dev")} holds some of them. Atlas opened one more,\n` +
           `  and it was closed before the database answered.\n`
         : `  The server, or a proxy or pooler in front of it, closed the connection:\n` +
           `  a restart, a connection limit, or a reaper for idle connections.\n`;
     const next = managed
         ? `  Run the command again in a moment: it is safe to repeat, and the dev\n` +
           `  server lets an idle connection go after 30 seconds. If it keeps failing,\n` +
-          `  stop ${chalk.bold("rebase dev")} while you run it.\n`
+          `  stop ${chalk.bold("corabase dev")} while you run it.\n`
         : `  Run the command again: it is safe to repeat. If it keeps failing, check\n` +
-          `  the server's connection limit and that it is up: ${chalk.bold("rebase doctor")}.\n`;
+          `  the server's connection limit and that it is up: ${chalk.bold("corabase doctor")}.\n`;
     return (
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
@@ -719,15 +719,15 @@ export function notNullColumnIsNew(stderr: string, column: string): boolean | nu
 /**
  * `rebase`, spelled the way a project runs it from its own shell: a scaffold
  * keeps the CLI in `node_modules/.bin`, not on PATH, so it is `pnpm exec
- * rebase`, as `rebase start`'s hint and `rebase init`'s next steps spell it.
+ * rebase`, as `corabase start`'s hint and `corabase init`'s next steps spell it.
  */
 function projectRebaseCommand(manager: ProjectPackageManager): string {
     switch (manager) {
-        case "pnpm": return "pnpm exec rebase";
-        case "npm": return "npx rebase";
-        case "yarn": return "yarn rebase";
-        case "bun": return "bunx rebase";
-        default: return "rebase";
+        case "pnpm": return "pnpm exec corabase";
+        case "npm": return "npx corabase";
+        case "yarn": return "yarn corabase";
+        case "bun": return "bunx corabase";
+        default: return "corabase";
     }
 }
 
@@ -754,7 +754,7 @@ function shDoubleQuoted(text: string): string {
  * value was typed with ended the shell's: `= 'tbd'` reached psql as `= tbd`,
  * `column "tbd" does not exist`.
  *
- * `rebase db url`, not `$DATABASE_URL`: on the managed development database
+ * `corabase db url`, not `$DATABASE_URL`: on the managed development database
  * `.env` leaves DATABASE_URL unset, and the shell has none.
  */
 export function backfillCommand(table: string, column: string, manager: ProjectPackageManager): string {
@@ -812,7 +812,7 @@ export function formatNotNullViolationBanner(
         remedies.map((r, i) => `    ${i + 1}. ${r}`).join("") +
         `\n` +
         `  ${chalk.gray("Nothing in this push was applied: Atlas applies it as one transaction.")}\n` +
-        `  ${chalk.gray("`rebase dev` would have kept the column nullable instead:")}\n` +
+        `  ${chalk.gray("`corabase dev` would have kept the column nullable instead:")}\n` +
         `  ${chalk.gray("boot sets NOT NULL only when it is safe.")}\n` +
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`
@@ -828,7 +828,7 @@ export function parseEnumLabelDrop(text: string): { label: string; enumType: str
 /**
  * Why the two paths disagree, and what retiring an option id actually costs.
  *
- * Boot-ensure adds enum labels and never removes one, so `rebase dev` accepts
+ * Boot-ensure adds enum labels and never removes one, so `corabase dev` accepts
  * the very edit that stops `db push` dead. PostgreSQL has no `ALTER TYPE …
  * DROP VALUE`: a label goes only by rewriting the type, which is a data
  * migration and not a schema push.
@@ -845,7 +845,7 @@ export function formatEnumLabelDropBanner(drop: { label: string; enumType: strin
         `  to an enum but never taken out of one, so renaming an id reads as a\n` +
         `  removal and a push cannot carry it.\n` +
         `\n` +
-        `  ${chalk.yellow("Nothing was applied.")} ${chalk.bold("rebase dev")} accepts this same edit — boot adds\n` +
+        `  ${chalk.yellow("Nothing was applied.")} ${chalk.bold("corabase dev")} accepts this same edit — boot adds\n` +
         `  new labels and never removes one — so the two paths disagree by\n` +
         `  design, and the old label would simply have stayed behind, unused.\n` +
         `\n` +
@@ -856,7 +856,7 @@ export function formatEnumLabelDropBanner(drop: { label: string; enumType: strin
         `    1. Add the new id alongside the old one, and push.\n` +
         `    2. Move the rows:  ${chalk.gray(`UPDATE … SET … = '<new>' WHERE … = '${label}';`)}\n` +
         `    3. Rewrite the type, which is what actually drops the label:\n` +
-        `       ${chalk.gray("rebase db generate retire_option && rebase db migrate")}\n` +
+        `       ${chalk.gray("corabase db generate retire_option && corabase db migrate")}\n` +
         `       ${chalk.gray("(a migration can CREATE TYPE …, ALTER TABLE … TYPE … USING, DROP TYPE)")}\n` +
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`
@@ -992,7 +992,7 @@ export function formatGeneratedColumnRefusalBanner(
         `  with its original expression:\n` +
         `\n` +
         `    ${chalk.gray(drop)}\n` +
-        `    ${chalk.gray("rebase db push")}\n` +
+        `    ${chalk.gray("corabase db push")}\n` +
         `\n` +
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`
     );
@@ -1181,7 +1181,7 @@ export function formatForeignGeneratedColumnBanner(
         `  Drop it, push, and put it back:\n` +
         `\n` +
         `    ${chalk.gray(`ALTER TABLE "${first.schema}"."${first.table}" DROP COLUMN "${first.column}";`)}\n` +
-        `    ${chalk.gray("rebase db push")}\n` +
+        `    ${chalk.gray("corabase db push")}\n` +
         `    ${chalk.gray("-- then re-create the column with its original expression")}\n` +
         `\n` +
         `  Or declare it through a ${chalk.bold("search")} block, and Corabase will own it.\n` +

@@ -1,16 +1,16 @@
-# @rebasepro/rls-check
+# @corabase/rls-check
 
 Audit Row-Level Security on any PostgreSQL database. One command, no configuration, no account, nothing to install.
 
 ```sh
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build. It is a command, so that
 matters only if you import it — and on Node `>=22.22.0`, the floor it declares,
 `require()` of it resolves too: Node has supported `require(esm)` from 22.12.
 
-Run it in your project directory and it finds the database itself: `DATABASE_URL`, then `POSTGRES_URL`, then a `.env` beside you. To scan some other database, paste its string at a hidden prompt — `read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check` — so the password lands in neither npm's echo of the command nor your shell history, which is where `DATABASE_URL="…"` typed on the command line, or an argument, would put it.
+Run it in your project directory and it finds the database itself: `DATABASE_URL`, then `POSTGRES_URL`, then a `.env` beside you. To scan some other database, paste its string at a hidden prompt — `read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check` — so the password lands in neither npm's echo of the command nor your shell history, which is where `DATABASE_URL="…"` typed on the command line, or an argument, would put it.
 
 It also takes the connection string as an argument, but prefer not to: npm echoes the command line before the program starts and your shell records it, so the password lands in two places `rls-check` cannot redact. Writing `$DATABASE_URL` there does not help — the shell expands it before npm sees it.
 
@@ -148,7 +148,7 @@ The `Exposed` line is worth reading before the findings: a check that calls a ta
 
 ## The checks
 
-Run `npx @rebasepro/rls-check --list-checks` for the catalog on your installed version.
+Run `npx @corabase/rls-check --list-checks` for the catalog on your installed version.
 
 | id | typical severity | confidence | what it looks for |
 | --- | --- | --- | --- |
@@ -173,8 +173,8 @@ Ids are stable. They go into `--skip` lists and CI baselines, so a rename is tre
 ## Usage
 
 ```
-npx @rebasepro/rls-check [options]          # DATABASE_URL, POSTGRES_URL, then ./.env
-npx @rebasepro/rls-check [connection-string] [options]
+npx @corabase/rls-check [options]          # DATABASE_URL, POSTGRES_URL, then ./.env
+npx @corabase/rls-check [connection-string] [options]
 
   --json                 Machine-readable ScanResult on stdout, and nothing else.
   --format <name>        text (default), json (the same as --json) or agent: one JSON
@@ -239,7 +239,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Audit row-level security
-        run: npx --yes @rebasepro/rls-check --fail-on high --no-color
+        run: npx --yes @corabase/rls-check --fail-on high --no-color
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
@@ -247,13 +247,13 @@ jobs:
 Tighten the gate as you clean up (`--fail-on medium`, then `low`), or hold a line while you work through a backlog:
 
 ```yaml
-        run: npx --yes @rebasepro/rls-check --fail-on high --skip rls-enabled-not-forced
+        run: npx --yes @corabase/rls-check --fail-on high --skip rls-enabled-not-forced
 ```
 
 To keep the machine-readable result as an artifact:
 
 ```yaml
-        run: npx --yes @rebasepro/rls-check --json > rls-report.json
+        run: npx --yes @corabase/rls-check --json > rls-report.json
 ```
 
 ### On a Corabase database, change the rule, not the policy
@@ -341,10 +341,10 @@ Findings are sorted worst-first and then by schema, object and id, so two scans 
 
 ## Agent output
 
-`--format agent` is for a coding agent that runs `npx @rebasepro/rls-check` against the database it is building and then fixes what it finds. It writes one JSON document to stdout and nothing else; the exit code is the same as for any other format.
+`--format agent` is for a coding agent that runs `npx @corabase/rls-check` against the database it is building and then fixes what it finds. It writes one JSON document to stdout and nothing else; the exit code is the same as for any other format.
 
 ```bash
-npx @rebasepro/rls-check --format agent
+npx @corabase/rls-check --format agent
 ```
 
 Every finding names the check id (one of the fifteen `--list-checks` prints) and the failing object, and carries a `remediation` built for that check id:
@@ -382,7 +382,7 @@ What the fields promise:
 - **`sql`** is statements only — no comments to interpret — and is written per check: the table's own owner column (compared as uuid or text, whichever its type allows), the grants that actually reach the exposed roles, the policy's own expression with only the flagged clause rewritten. Applying it clears the finding it is attached to; the test suite holds every check to that against a real PostgreSQL.
 - **`placeholders`** lists the tokens the catalog cannot fill — `<owner_column>` on a table with no column that looks like an owner, `<app_role>` for the role your application connects as. Replace them before running `sql`.
 - **`alternatives`** are fixes for a different intent ("nobody should reach this table at all"), not a second step.
-- **`rebase`** is the same fix as `defineTable("todos", { rls: [...] })` in `backend/schema/`. The rules are type-checked against `SecurityRule` from `@rebasepro/types` in this package's tests. Where `rls` cannot express the fix — grants, views, functions, `FORCE` — `applicable` is `false`, the rules are `null`, and `note` says what Corabase does instead.
+- **`rebase`** is the same fix as `defineTable("todos", { rls: [...] })` in `backend/schema/`. The rules are type-checked against `SecurityRule` from `@corabase/types` in this package's tests. Where `rls` cannot express the fix — grants, views, functions, `FORCE` — `applicable` is `false`, the rules are `null`, and `note` says what Corabase does instead.
 
 Around the findings, the document carries the verdict (`exitCode`, `reason`, `failOn`), `complete` (false when a catalogue read or a check failed), `notes` (the same caveats the text report prints, such as a role to name with `--role`), `diagnostics` and `howToApply`, a paragraph an agent can read as instructions. Every key is always present, with `null` for an absent object, and `formatVersion` changes only when a key is renamed or removed (2 since `rebase.securityRules` became `rebase.rls`). `--json` is unchanged.
 
@@ -402,7 +402,7 @@ Being clear about this is the point of the tool. It is a **static audit of the c
 ## Programmatic use
 
 ```ts
-import { scan, exceedsThreshold } from "@rebasepro/rls-check";
+import { scan, exceedsThreshold } from "@corabase/rls-check";
 
 const result = await scan({
     connectionString: process.env.DATABASE_URL!,

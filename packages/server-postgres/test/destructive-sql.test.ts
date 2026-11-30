@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import {
     detectDestructiveStatements,
     splitSqlStatements,

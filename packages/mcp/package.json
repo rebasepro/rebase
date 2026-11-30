@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/mcp",
+  "name": "@corabase/mcp",
   "version": "0.38.1",
   "description": "Model Context Protocol server for Corabase, the open-source Postgres BaaS — schema, database, document and user tools for AI agents.",
   "keywords": [
@@ -39,6 +39,7 @@
   },
   "type": "module",
   "bin": {
+    "corabase-mcp": "bin/rebase-mcp.js",
     "rebase-mcp": "bin/rebase-mcp.js"
   },
   "scripts": {
@@ -51,8 +52,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
-    "@rebasepro/agent-skills": "workspace:*",
-    "@rebasepro/client": "workspace:*",
+    "@corabase/agent-skills": "workspace:*",
+    "@corabase/client": "workspace:*",
     "dotenv": "^17.4.2"
   },
   "devDependencies": {

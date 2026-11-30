@@ -11,7 +11,7 @@
  * The runtime reads this file at boot and reports, for every declaration,
  * whether it is bound. Nothing here is silent.
  */
-import { bucket, database } from "@rebasepro/types";
+import { bucket, database } from "@corabase/types";
 
 /**
  * The project's database, bound from `DATABASE_URL`.
@@ -38,7 +38,7 @@ export const main = database();
  * plain `S3_BUCKET` / `GCS_BUCKET`; a named one appends its key, so
  * `bucket("media")` reads `S3_BUCKET__MEDIA`. In development an unbound bucket
  * is a local directory until you bind it; in production it is off, and
- * `rebase status` tells you which variable it is waiting on.
+ * `corabase status` tells you which variable it is waiting on.
  *
  * export const files = bucket({ engine: "s3" });
  * export const media = bucket("media", { engine: "s3" });
@@ -81,9 +81,9 @@ export const main = database();
  *
  * Add them to the import above when you declare one — they are named here, not
  * imported, because an import of a symbol nothing uses is an import that breaks
- * the moment the pinned `@rebasepro/types` predates it:
+ * the moment the pinned `@corabase/types` predates it:
  *
- * import { topic, queue } from "@rebasepro/types";
+ * import { topic, queue } from "@corabase/types";
  *
  * export const signups = topic<{ userId: string }>("signups");
  * signups.subscription("send-welcome", async ({ userId }) => { … });
@@ -92,6 +92,6 @@ export const main = database();
  * thumbnails.handler(async ({ key }) => { … });
  *
  * Crons and functions are files: `backend/crons/<name>.ts` and
- * `backend/functions/<name>.ts`. They appear in `rebase resources` under the
+ * `backend/functions/<name>.ts`. They appear in `corabase resources` under the
  * name of the file.
  */

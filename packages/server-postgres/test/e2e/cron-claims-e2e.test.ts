@@ -29,7 +29,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";
@@ -82,8 +82,8 @@ describe("Cron slot claiming across instances (E2E)", () => {
         // pass for the wrong reason.
         await inspector.query(`
             DO $$ BEGIN
-                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${REBASE_USER_ROLE}') THEN
-                    CREATE ROLE ${REBASE_USER_ROLE};
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_USER_ROLE}') THEN
+                    CREATE ROLE ${CORABASE_USER_ROLE};
                 END IF;
             END $$;
         `);
@@ -121,7 +121,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
     describe("cold boot", () => {
         /** Make anything created in `rebase` reachable by the end-user role. */
         const grantByDefault = () => inspector.query(
-            `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${REBASE_USER_ROLE}`
+            `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
         );
 
         it("survives all instances creating the schema and tables at once", async () => {
@@ -171,13 +171,13 @@ describe("Cron slot claiming across instances (E2E)", () => {
             const { rows } = await inspector.query(
                 `SELECT has_table_privilege($1, 'rebase.cron_claims', 'INSERT') AS can_claim,
                         has_table_privilege($1, 'rebase.cron_logs',   'SELECT') AS can_read_logs`,
-                [REBASE_USER_ROLE]
+                [CORABASE_USER_ROLE]
             );
             expect(rows[0].can_claim).toBe(false);
             expect(rows[0].can_read_logs).toBe(false);
 
             await inspector.query(
-                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase REVOKE ALL ON TABLES FROM ${REBASE_USER_ROLE}`
+                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase REVOKE ALL ON TABLES FROM ${CORABASE_USER_ROLE}`
             );
         });
     });
@@ -302,7 +302,7 @@ describe("Cron slot claiming across instances (E2E)", () => {
             // Stand in for the driver's schema-wide grant: anything created in
             // `rebase` from here on reaches the end-user role unless revoked.
             await inspector.query(
-                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${REBASE_USER_ROLE}`
+                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE}`
             );
             await inspector.query("DROP TABLE IF EXISTS rebase.cron_claims, rebase.cron_logs");
 
@@ -311,13 +311,13 @@ describe("Cron slot claiming across instances (E2E)", () => {
             const { rows } = await inspector.query(
                 `SELECT has_table_privilege($1, 'rebase.cron_claims', 'INSERT') AS can_claim,
                         has_table_privilege($1, 'rebase.cron_logs',   'SELECT') AS can_read_logs`,
-                [REBASE_USER_ROLE]
+                [CORABASE_USER_ROLE]
             );
             expect(rows[0].can_claim).toBe(false);
             expect(rows[0].can_read_logs).toBe(false);
 
             await inspector.query(
-                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase REVOKE ALL ON TABLES FROM ${REBASE_USER_ROLE}`
+                `ALTER DEFAULT PRIVILEGES IN SCHEMA rebase REVOKE ALL ON TABLES FROM ${CORABASE_USER_ROLE}`
             );
         });
     });

@@ -3,11 +3,11 @@
  *
  * `publish.yml` takes the bump as a free-text `workflow_dispatch` input
  * defaulting to `"patch"`, and nothing correlates that input with the diff. So a
- * release that removed an export from `@rebasepro/server` ships as 0.13.1, and
+ * release that removed an export from `@corabase/server` ships as 0.13.1, and
  * the number tells every reader it is safe to take.
  *
- * That number is the only signal there is. `rebase init` writes EXACT pins —
- * `"@rebasepro/server": "0.17.3"`, one version for all ten packages, since the
+ * That number is the only signal there is. `corabase init` writes EXACT pins —
+ * `"@corabase/server": "0.17.3"`, one version for all ten packages, since the
  * lockstep set has to move together — so nothing auto-installs and nothing
  * warns: a project upgrades when a person edits the version, and what that
  * person has to go on is the digit that changed and the changelog entry behind
@@ -44,7 +44,7 @@
  *                                       with a warning rather than a failure.
  *
  * A fifth axis asks a different question — not "what did this release break"
- * but "is this release self-consistent". `rebase init` pins every `@rebasepro`
+ * but "is this release self-consistent". `corabase init` pins every `@corabase`
  * dependency, and the scaffold's compose image tag, to the CLI's own version, so
  * a release that ships a template naming something it does not publish produces
  * projects that cannot boot. `check-template-pins.mjs` holds it; unlike the
@@ -348,13 +348,13 @@ export function checkReleaseBump({
     // ── Axis 5: what the scaffold this release ships can import ─
     //
     // Not a diff between two baselines like the three above — a consistency
-    // question about the release itself. `rebase init` pins every `@rebasepro/*`
+    // question about the release itself. `corabase init` pins every `@corabase/*`
     // dependency, and the compose file's image tag, to the CLI's own version. So
     // a release must publish everything its own templates name, or every project
-    // scaffolded from it fails at `rebase dev` and at `docker compose up`, with
+    // scaffolded from it fails at `corabase dev` and at `docker compose up`, with
     // a green build behind it. 0.17.3 is the release that proved it: the
-    // template's `docker-compose.yml` `:?`-requires `REBASE_ADMIN_EMAIL` and
-    // `REBASE_ADMIN_PASSWORD`, and the image at that tag has never heard of
+    // template's `docker-compose.yml` `:?`-requires `CORABASE_ADMIN_EMAIL` and
+    // `CORABASE_ADMIN_PASSWORD`, and the image at that tag has never heard of
     // either — with `DISABLE_SELF_REGISTRATION` defaulting to `true` beside
     // them, a self-host boots with no admin and no way to make one.
     //
@@ -368,9 +368,9 @@ export function checkReleaseBump({
     if (templatePins(version) !== 0) {
         console.error(red(
             "\n✗ The templates this release ships name something it does not publish.\n" +
-            "\n    `rebase init` pins every @rebasepro dependency, and the compose file's image tag, to\n" +
+            "\n    `corabase init` pins every @corabase dependency, and the compose file's image tag, to\n" +
             `    the CLI's own version — ${version} after this release. Every project scaffolded from it\n` +
-            "    would fail at `rebase dev` or at `docker compose up`, with a green build behind it.\n" +
+            "    would fail at `corabase dev` or at `docker compose up`, with a green build behind it.\n" +
             "\n    Fix the template, or add what it names to this release.\n"
         ));
         return 1;
@@ -396,7 +396,7 @@ export function checkReleaseBump({
             console.error(red("✗ The changelog declares a breaking change and the bump is a PATCH.\n"));
             console.error(red(
                 `  ✗ ${CHANGELOG}'s [Unreleased] section has a "### Breaking" heading, so this release\n` +
-                `    breaks something. \`rebase init\` writes exact pins ("${previous}"), so nobody takes\n` +
+                `    breaks something. \`corabase init\` writes exact pins ("${previous}"), so nobody takes\n` +
                 `    ${version} by accident — they take it by reading the number, and a patch says it is\n` +
                 "    safe. Under 0.x the minor is the breaking position: release this as a minor.\n"
             ));
@@ -439,7 +439,7 @@ export function checkReleaseBump({
     const problems = [];
     if (level === "patch") {
         problems.push(
-            `The bump is a PATCH. \`rebase init\` writes exact pins ("${previous}"), so the version\n` +
+            `The bump is a PATCH. \`corabase init\` writes exact pins ("${previous}"), so the version\n` +
             `    number is the whole signal: somebody deciding whether to move to ${version} reads the\n` +
             "    digit that changed. Under 0.x the minor is the breaking position: release this as a\n" +
             "    minor."

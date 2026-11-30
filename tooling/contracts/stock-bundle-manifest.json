@@ -41,7 +41,7 @@
   },
   "deps": {
     "declared": {
-      "@rebasepro/server-postgres": "0.0.0-contract"
+      "@corabase/server-postgres": "0.0.0-contract"
     }
   },
   "build": {

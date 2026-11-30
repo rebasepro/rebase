@@ -20,8 +20,8 @@
  */
 
 import fc from "fast-check";
-import { ALL_WHERE_FILTER_OPS, LIST_OPS, NULL_OPS, type FindParams, type WhereFilterOp } from "@rebasepro/types";
-import { RESERVED_QUERY_KEYS } from "@rebasepro/common";
+import { ALL_WHERE_FILTER_OPS, LIST_OPS, NULL_OPS, type FindParams, type WhereFilterOp } from "@corabase/types";
+import { RESERVED_QUERY_KEYS } from "@corabase/common";
 import { buildAggregateQueryString, buildQueryString } from "../../../client/src/transport";
 import { parseQueryOptions, MAX_LIST_LIMIT } from "../../src/api/rest/query-parser";
 import { DELETED_QUERY_PARAM, HARD_DELETE_QUERY_PARAM } from "../../src/api/rest/soft-delete-params";

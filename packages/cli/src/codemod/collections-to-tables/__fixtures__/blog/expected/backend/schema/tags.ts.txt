@@ -1,4 +1,4 @@
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { tagCallbacks } from "../../config/tag-callbacks";
 
 /** Nothing here is presentation the CMS would not derive: no customization file. */

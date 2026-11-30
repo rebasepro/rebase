@@ -1,8 +1,8 @@
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { createRebaseClient } from "@rebasepro/client";
-import { useFirestoreDataSource } from "@rebasepro/firebase";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { createRebaseClient } from "@corabase/client";
+import { useFirestoreDataSource } from "@corabase/firebase";
+import { ErrorBoundary } from "@corabase/ui";
 import { firebaseApp } from "./firebase";
 import { firestoreEvents } from "./cms/events";
 import { ordersCms } from "./cms/orders";

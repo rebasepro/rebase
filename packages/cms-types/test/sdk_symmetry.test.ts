@@ -1,7 +1,7 @@
 import { buildRebaseData, wrapAsEntityData } from "../src/data/entity_data";
-import { buildSdkData } from "@rebasepro/common";
-import { DataDriver, RebaseSdkData, SDKTableClient } from "@rebasepro/types";
-import { TableAccessor, RebaseData } from "@rebasepro/cms-types";
+import { buildSdkData } from "@corabase/common";
+import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
+import { TableAccessor, RebaseData } from "@corabase/cms-types";
 
 /**
  * Both data namespaces expose collections through a dynamic index signature

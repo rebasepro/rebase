@@ -1,11 +1,11 @@
 /**
- * `rebase start` on the scaffold's own `.env`.
+ * `corabase start` on the scaffold's own `.env`.
  *
- * The scaffold leaves DATABASE_URL commented out — `rebase dev` runs the
+ * The scaffold leaves DATABASE_URL commented out — `corabase dev` runs the
  * project on the managed database without it — so the first `pnpm run build &&
  * pnpm start` stopped on the runtime's `DATABASE_URL: is required` and a link
- * to the self-hosting docs. Nothing mentioned `rebase db url`, or that the
- * database `rebase dev` had been using was one command away.
+ * to the self-hosting docs. Nothing mentioned `corabase db url`, or that the
+ * database `corabase dev` had been using was one command away.
  */
 import fs from "fs";
 import os from "os";
@@ -25,10 +25,10 @@ vi.mock("../utils/project", async importOriginal => ({
     findProjectRoot: () => state.root
 }));
 
-vi.mock("@rebasepro/server", () => ({
+vi.mock("@corabase/server", () => ({
     runFromBundle: async () => {
         state.booted++;
-        state.poolMaxAtBoot = process.env.REBASE_DB_POOL_MAX;
+        state.poolMaxAtBoot = process.env.CORABASE_DB_POOL_MAX;
     }
 }));
 
@@ -50,13 +50,13 @@ class Exit extends Error {
 
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
 
-describe("rebase start without a DATABASE_URL", () => {
+describe("corabase start without a DATABASE_URL", () => {
     let printed: string[];
     const saved = {
         DATABASE_URL: process.env.DATABASE_URL,
-        REBASE_BUNDLE: process.env.REBASE_BUNDLE,
+        CORABASE_BUNDLE: process.env.CORABASE_BUNDLE,
         NODE_ENV: process.env.NODE_ENV,
-        REBASE_DB_POOL_MAX: process.env.REBASE_DB_POOL_MAX
+        CORABASE_DB_POOL_MAX: process.env.CORABASE_DB_POOL_MAX
     };
 
     beforeEach(() => {
@@ -64,10 +64,10 @@ describe("rebase start without a DATABASE_URL", () => {
         state.booted = 0;
         state.poolMaxAtBoot = undefined;
         state.daemonPort = null;
-        delete process.env.REBASE_DB_POOL_MAX;
+        delete process.env.CORABASE_DB_POOL_MAX;
         fs.mkdirSync(path.join(state.root, "dist-bundle"), { recursive: true });
         fs.writeFileSync(path.join(state.root, "dist-bundle", "manifest.json"), JSON.stringify({ entry: {} }));
-        // The scaffold's .env, as `rebase init` writes it: the URL commented out.
+        // The scaffold's .env, as `corabase init` writes it: the URL commented out.
         fs.writeFileSync(path.join(state.root, ".env"), [
             "NODE_ENV=development",
             "PORT=3001",
@@ -95,7 +95,7 @@ describe("rebase start without a DATABASE_URL", () => {
 
     it("says how to run it against the development database, and does not boot", async () => {
         fs.writeFileSync(path.join(state.root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
-        await expect(startCommand(["node", "rebase", "start"])).rejects.toEqual(new Exit(1));
+        await expect(startCommand(["node", "corabase", "start"])).rejects.toEqual(new Exit(1));
 
         const output = printed.join("\n");
         expect(output).toContain("DATABASE_URL is not set");
@@ -106,36 +106,36 @@ describe("rebase start without a DATABASE_URL", () => {
     /**
      * A scaffold has `rebase` in `node_modules/.bin`, not on PATH: the README
      * runs it through scripts (`pnpm dev`), and the CLI's other hints spell a
-     * bare command the package manager's way. The bare `rebase db url` printed
+     * bare command the package manager's way. The bare `corabase db url` printed
      * here answered `command not found`.
      */
     it("spells the command the way this project's package manager runs a local bin", async () => {
         fs.writeFileSync(path.join(state.root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
-        await expect(startCommand(["node", "rebase", "start"])).rejects.toEqual(new Exit(1));
-        expect(printed.join("\n")).toContain('DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec rebase start');
+        await expect(startCommand(["node", "corabase", "start"])).rejects.toEqual(new Exit(1));
+        expect(printed.join("\n")).toContain('DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec corabase start');
     });
 
     it("spells it with npx in an npm project", async () => {
         fs.writeFileSync(path.join(state.root, "package-lock.json"), "{}\n");
-        await expect(startCommand(["node", "rebase", "start"])).rejects.toEqual(new Exit(1));
-        expect(printed.join("\n")).toContain('DATABASE_URL="$(npx rebase db url)" npx rebase start');
+        await expect(startCommand(["node", "corabase", "start"])).rejects.toEqual(new Exit(1));
+        expect(printed.join("\n")).toContain('DATABASE_URL="$(npx corabase db url)" npx corabase start');
     });
 
     it("boots when .env names one", async () => {
         fs.appendFileSync(path.join(state.root, ".env"), "DATABASE_URL=postgresql://u:p@127.0.0.1:5432/app\n");
 
-        await startCommand(["node", "rebase", "start"]);
+        await startCommand(["node", "corabase", "start"]);
 
         expect(state.booted).toBe(1);
         expect(printed.join("\n")).not.toContain("DATABASE_URL is not set");
         expect(state.poolMaxAtBoot).toBeUndefined();
     });
 
-    it("boots on the managed database with the pool `rebase dev` gives it", async () => {
+    it("boots on the managed database with the pool `corabase dev` gives it", async () => {
         state.daemonPort = 54001;
         process.env.DATABASE_URL = "postgresql://postgres@127.0.0.1:54001/postgres?sslmode=disable";
 
-        await startCommand(["node", "rebase", "start"]);
+        await startCommand(["node", "corabase", "start"]);
 
         expect(state.booted).toBe(1);
         expect(state.poolMaxAtBoot).toBe("1");
@@ -153,15 +153,15 @@ describe("missingDatabaseUrl", () => {
         expect(missingDatabaseUrl({ DATABASE_URL: "  " }, "managed", pnpm)).not.toBeNull();
     });
 
-    it("names the Docker database when that is what `rebase dev` runs on", () => {
+    it("names the Docker database when that is what `corabase dev` runs on", () => {
         const text = (missingDatabaseUrl({}, "docker", pnpm) ?? []).join("\n");
         expect(text).toContain("Docker");
-        expect(text).toContain("rebase db url");
+        expect(text).toContain("corabase db url");
     });
 });
 
 /**
- * `rebase start` beside `rebase dev`, on the managed database.
+ * `corabase start` beside `corabase dev`, on the managed database.
  *
  * Its boot logged `❌ rebase.cron_claims is unavailable`, a warning about
  * `cron_job_state` and one about the history sweep, while all of those tables
@@ -170,8 +170,8 @@ describe("missingDatabaseUrl", () => {
  * and dev holds two, so the ones over were refused, and a probe that cannot
  * connect reads as a table that is not there. Measured: three concurrent
  * `SELECT 1 FROM … WHERE false` beside two held connections, one refused with
- * a pool of ten, none with a pool of one. `rebase dev` caps its pool at one
- * (`MANAGED_POOL_MAX`) for this database; `rebase start` now does too.
+ * a pool of ten, none with a pool of one. `corabase dev` caps its pool at one
+ * (`MANAGED_POOL_MAX`) for this database; `corabase start` now does too.
  */
 describe("managedDatabaseRuntimeEnv", () => {
     const daemon = {
@@ -181,9 +181,9 @@ describe("managedDatabaseRuntimeEnv", () => {
     const managed = "postgresql://postgres@127.0.0.1:54001/postgres?sslmode=disable";
 
     it("caps the pool at one connection when DATABASE_URL is this project's managed database", () => {
-        expect(managedDatabaseRuntimeEnv(managed, daemon, {})).toEqual({ REBASE_DB_POOL_MAX: "1" });
+        expect(managedDatabaseRuntimeEnv(managed, daemon, {})).toEqual({ CORABASE_DB_POOL_MAX: "1" });
         expect(managedDatabaseRuntimeEnv("postgresql://postgres@localhost:54003/postgres", daemon, {}))
-            .toEqual({ REBASE_DB_POOL_MAX: "1" });
+            .toEqual({ CORABASE_DB_POOL_MAX: "1" });
     });
 
     it("leaves any other database alone", () => {
@@ -195,6 +195,6 @@ describe("managedDatabaseRuntimeEnv", () => {
     });
 
     it("keeps a ceiling set by hand", () => {
-        expect(managedDatabaseRuntimeEnv(managed, daemon, { REBASE_DB_POOL_MAX: "2" })).toEqual({});
+        expect(managedDatabaseRuntimeEnv(managed, daemon, { CORABASE_DB_POOL_MAX: "2" })).toEqual({});
     });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { savedColumnOrder } from "../../src/components/CollectionViewBinding/fields";
 
 /**

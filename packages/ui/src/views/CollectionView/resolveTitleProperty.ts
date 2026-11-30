@@ -3,7 +3,7 @@ import type { CollectionPropertyConfig } from "./CollectionViewTypes";
 /**
  * Pick the property that acts as a row's title.
  *
- * Headless mirror of the ranking in `@rebasepro/common`: identifiers are kept
+ * Headless mirror of the ranking in `@corabase/common`: identifiers are kept
  * out of the title slot structurally (the id property, images, hidden fields),
  * and among what is left a plain text field beats a description, an enum or a
  * relation. Falls back to the id property only when a collection has nothing

@@ -1,4 +1,4 @@
-# Building with @rebasepro/ui
+# Building with @corabase/ui
 
 The design system behind Corabase — an open-source backend-as-a-service for Postgres
 with an optional admin panel. Expect product surfaces: collections, tables, SQL and

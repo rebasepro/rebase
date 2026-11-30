@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import type { DataDriver, StorageSource, User } from "@rebasepro/types";
-import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, StorageSource, User } from "@corabase/types";
+import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { buildSdkData, createCallContext } from "../src";
 
 /**

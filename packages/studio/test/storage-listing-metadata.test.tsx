@@ -5,7 +5,7 @@ import React from "react";
 import { TestIntersectionObserver } from "./helpers/intersection";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, waitFor, within } from "@testing-library/react";
-import type { DownloadConfig, StorageListResult, StorageReference } from "@rebasepro/types";
+import type { DownloadConfig, StorageListResult, StorageReference } from "@corabase/types";
 import { useEnTranslation } from "./en-translation";
 
 /**
@@ -33,7 +33,7 @@ const source = {
     deleteObject: jest.fn(async () => undefined)
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useStorageSource: () => source,
     useStorageSources: () => ({ registry: {}, sources: { default: source } }),

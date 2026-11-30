@@ -10,7 +10,7 @@ shape built with `json.*`, which types the document the same way and also
 describes it to the server.
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -83,7 +83,7 @@ Fields are optional unless `.required()`. A required key is required in the
 TypeScript type too:
 
 ```ts
-import { col, json } from "@rebasepro/server/schema";
+import { col, json } from "@corabase/server/schema";
 
 const address = json.object({
     street:  json.string().required(),
@@ -112,7 +112,7 @@ write sent, and a field's `.default()` fills it first.
 content. As the items of an array, it is the shape of a block editor:
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {

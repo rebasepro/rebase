@@ -1,5 +1,5 @@
 /**
- * `rebase cloud storage create`, run through the real dispatcher.
+ * `corabase cloud storage create`, run through the real dispatcher.
  *
  * Managed storage reaches a tenant one of two ways: an S3 key (Garage), or a
  * GCS bucket granted to the project's workload identity, which has no key at
@@ -45,11 +45,11 @@ beforeEach(() => {
     home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-storage-home-")));
     cwd = process.cwd();
     process.chdir(home);
-    savedEnv = { HOME: process.env.HOME, REBASE_TOKEN: process.env.REBASE_TOKEN, REBASE_JSON: process.env.REBASE_JSON };
+    savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
-    process.env.REBASE_TOKEN = "rk_live_token";
+    process.env.CORABASE_TOKEN = "rk_live_token";
     // Human output unless a test passes --json: stdout is not a TTY here.
-    process.env.REBASE_JSON = "0";
+    process.env.CORABASE_JSON = "0";
 
     stdout = [];
     stderr = [];
@@ -73,9 +73,9 @@ afterEach(() => {
 });
 
 const create = (...flags: string[]) =>
-    cloudCommand("storage", ["node", "rebase", "cloud", "storage", "create", "--project", "shop", "--url", CP, ...flags]);
+    cloudCommand("storage", ["node", "corabase", "cloud", "storage", "create", "--project", "shop", "--url", CP, ...flags]);
 
-describe("rebase cloud storage create", () => {
+describe("corabase cloud storage create", () => {
     it("says a workload-identity bucket has no key, rather than that one was stored", async () => {
         provisioned = {
             bucketName: "tsp-tenant-0123456789ab", region: "europe-west1",

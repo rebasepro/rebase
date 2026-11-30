@@ -18,7 +18,7 @@ Relations take the same rules as options: `rel.*(target, { access: { read, write
 and `rel.*(target, { private: true })`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const staff = defineTable("staff", {
     columns: {

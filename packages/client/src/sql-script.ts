@@ -1,4 +1,4 @@
-import type { SqlScriptColumn, SqlScriptNotice, SqlScriptResult, SqlScriptTable, SqlStatementResult } from "@rebasepro/types";
+import type { SqlScriptColumn, SqlScriptNotice, SqlScriptResult, SqlScriptTable, SqlStatementResult } from "@corabase/types";
 
 /**
  * Read an `EXECUTE_SQL_SUCCESS` payload for a script run as a

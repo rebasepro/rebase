@@ -16,7 +16,7 @@ import { describe, expect, it, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { eq, getTableColumns } from "drizzle-orm";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { buildBaasSchema, readCatalogueSchema, type CatalogueSchema } from "../src/schema/catalogue-schema";
 import { compileIntrospectedTables, introspectSchema, type Queryable } from "../src/schema/introspect-runtime";
@@ -25,7 +25,7 @@ import { hiddenColumnsOption } from "../src/services/hidden-columns";
 import { patchPgNumericToNumber } from "../src/utils/pg-numeric-number-patch";
 import { assertWritableColumns, tableKeys } from "../src/services/collection-helpers";
 import { buildRuntimeTable } from "../src/model/runtime-table";
-import { compileDescribedTables } from "@rebasepro/common";
+import { compileDescribedTables } from "@corabase/common";
 import { relationalQuery } from "./helpers/spg-a-db";
 import { tablesFromCollections } from "./helpers/tables";
 import { namedCollection } from "./helpers/spg-a-fixtures";
@@ -437,8 +437,8 @@ describe("a write against the catalogue, with a stale schema.generated.ts", () =
             expect(message).toContain("'footnote'");
             // The remedy is to apply the schema, not to regenerate a file the
             // runtime no longer reads.
-            expect(message).toContain("rebase db push");
-            expect(message).not.toContain("rebase schema generate");
+            expect(message).toContain("corabase db push");
+            expect(message).not.toContain("corabase schema generate");
         }
     });
 });

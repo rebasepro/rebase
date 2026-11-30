@@ -1,5 +1,5 @@
 ---
-sourceHash: 9cb7e5e254f5f30c
+sourceHash: 77da137d04b2b261
 title: Tabelas
 sidebar_label: Tabelas
 description: "Declare tabelas do Postgres em backend/schema com defineTable: colunas, relações e uma postura obrigatória de row-level security. Cada tabela se torna SQL, políticas, rotas REST, realtime e MCP, e tipos de SDK."
@@ -12,7 +12,7 @@ disponibiliza a tabela via REST, realtime e MCP, e tipa o SDK.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const posts = defineTable("posts", {
@@ -70,7 +70,7 @@ e nada mais.
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { users } from "./users";
 export { posts } from "./posts";
@@ -85,7 +85,7 @@ export const defaultRls: DefaultRls = [
 `defaultRls` é opcional. Ele só é lido por tabelas que usam
 `rls: "inherit"`; um projeto que nunca define `"inherit"` não precisa dele.
 
-O diretório é `backend/schema`, a menos que o `rebase.json` especifique outro com
+O diretório é `backend/schema`, a menos que o `corabase.json` especifique outro com
 a chave `tables`. A chave `schema` mantém seu significado anterior: o módulo
 gerado do Drizzle.
 
@@ -106,7 +106,7 @@ então, lê as tabelas do banco de dados ativo na inicialização e disponibiliz
 com row-level security habilitado. Consulte [Somente backend](/docs/getting-started/headless/).
 
 Os arquivos de schema são TypeScript puro, sem dependências de servidor:
-`@rebasepro/server/schema` não carrega nada do servidor. Um frontend pode fazer
+`@corabase/server/schema` não carrega nada do servidor. Um frontend pode fazer
 `import type { posts } from "../../backend/schema/posts"` para tipar seu próprio código
 em relação a uma tabela, sem incluir código do backend no bundle do navegador.
 
@@ -114,7 +114,7 @@ em relação a uma tabela, sem incluir código do backend no bundle do navegador
 
 | A partir da declaração | O Corabase gera |
 |---|---|
-| `columns`, `relations`, `indexes` | o `CREATE TABLE`, chaves estrangeiras, tabelas de junção e índices, gravados em `schema.sql` por `rebase db push` e `rebase db generate` |
+| `columns`, `relations`, `indexes` | o `CREATE TABLE`, chaves estrangeiras, tabelas de junção e índices, gravados em `schema.sql` por `corabase db push` e `corabase db generate` |
 | `rls`, `tenant`, a auth table | `ENABLE ROW LEVEL SECURITY` e um `CREATE POLICY` por regra e operação, em `policies.sql` |
 | `search`, colunas vetoriais | a coluna `tsvector` gerada e os índices GIN e ANN |
 | o slug | as rotas REST sob `/api/data/<slug>`, subscrições em realtime, as ferramentas MCP e o documento OpenAPI |
@@ -190,7 +190,7 @@ Não existe uma coluna `id` implícita. Toda tabela deve marcar pelo menos uma c
 `.primaryKey()`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {
@@ -228,8 +228,8 @@ banco de dados. Ele é recusado em três etapas:
    uma coluna que não seja um builder `col.*`, uma relação que não seja o
    resultado de `rel.*`, uma relação com a mesma chave de uma coluna, ou sem um `rls` utilizável. Isso
    também captura código JavaScript e type casts que os tipos não conseguem detectar.
-3. **Quando o schema é compilado.** `rebase db generate`, `rebase db push`,
-   `rebase doctor` e a inicialização do servidor compilam todas as tabelas juntas e interrompem a execução com
+3. **Quando o schema é compilado.** `corabase db generate`, `corabase db push`,
+   `corabase doctor` e a inicialização do servidor compilam todas as tabelas juntas e interrompem a execução com
    um `SchemaDefinitionError` que lista cada problema, indicando a tabela, a
    coluna ou relação, e o que deve ser escrito em vez disso:
 

@@ -1,8 +1,8 @@
 import React, { useEffect, useImperativeHandle, useRef } from "react";
 import Editor, { Monaco, OnMount } from "@monaco-editor/react";
 import type { editor, Position, IRange } from "monaco-editor";
-import { cls, defaultBorderMixin } from "@rebasepro/ui";
-import { useModeController } from "@rebasepro/app";
+import { cls, defaultBorderMixin } from "@corabase/ui";
+import { useModeController } from "@corabase/app";
 
 /**
  * What a host can ask of the editor outside its own key bindings.

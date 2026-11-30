@@ -5,8 +5,8 @@ import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import { render, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import type { DataDriver, RebaseSdkData } from "@rebasepro/types";
-import { Rebase } from "@rebasepro/app";
+import type { DataDriver, RebaseSdkData } from "@corabase/types";
+import { Rebase } from "@corabase/app";
 
 import { RebaseCMS } from "../../src/components/RebaseCMS";
 import { RebaseNavigation } from "../../src/components/RebaseNavigation";

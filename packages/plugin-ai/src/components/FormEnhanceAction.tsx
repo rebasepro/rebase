@@ -13,12 +13,12 @@ import {
     Separator,
     TextareaAutosize,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import {
     AIIcon
-} from "@rebasepro/app";
-import { EntityStatus } from "@rebasepro/types";
-import { PluginFormActionProps, isPropertyBuilder, stripCollectionPath, Properties, Property } from "@rebasepro/cms-types";
+} from "@corabase/app";
+import { EntityStatus } from "@corabase/types";
+import { PluginFormActionProps, isPropertyBuilder, stripCollectionPath, Properties, Property } from "@corabase/cms-types";
 import { useDataEnhancementController } from "./DataEnhancementControllerProvider";
 import { AutofillReviewDialog } from "./AutofillReviewDialog";
 import { SamplePrompt } from "../types/data_enhancement_controller";

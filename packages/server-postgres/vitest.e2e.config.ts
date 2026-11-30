@@ -5,14 +5,14 @@ import { fileURLToPath } from "node:url";
 const pkgSource = (name: string) => fileURLToPath(new URL(`../${name}/src/index.ts`, import.meta.url));
 
 /**
- * `@rebasepro/<name>` → its `src/index.ts`, on an exact match only.
+ * `@corabase/<name>` → its `src/index.ts`, on an exact match only.
  *
  * A string key matches subpaths too, and would rewrite
- * `@rebasepro/server/functions` into `…/server/src/index.ts/functions`. A
+ * `@corabase/server/functions` into `…/server/src/index.ts/functions`. A
  * subpath entry point is left to normal resolution (its `dist`).
  */
 const toSource = (name: string) => ({
-    find: new RegExp(`^@rebasepro/${name}$`),
+    find: new RegExp(`^@corabase/${name}$`),
     replacement: pkgSource(name)
 });
 
@@ -35,8 +35,8 @@ function workspaceDependencies(): string[] {
     };
     return [manifest.dependencies, manifest.devDependencies]
         .flatMap((declared) => Object.entries(declared ?? {}))
-        .filter(([name, range]) => name.startsWith("@rebasepro/") && range.startsWith("workspace:"))
-        .map(([name]) => name.slice("@rebasepro/".length));
+        .filter(([name, range]) => name.startsWith("@corabase/") && range.startsWith("workspace:"))
+        .map(([name]) => name.slice("@corabase/".length));
 }
 
 export default defineConfig({
@@ -67,9 +67,9 @@ export default defineConfig({
             // The subpath a schema file imports, which an exact-match bare
             // name does not reach — before the bare names, which it would not
             // match anyway.
-            { find: /^@rebasepro\/server\/schema$/, replacement: fileURLToPath(new URL("../server/src/schema/index.ts", import.meta.url)) },
+            { find: /^@corabase\/server\/schema$/, replacement: fileURLToPath(new URL("../server/src/schema/index.ts", import.meta.url)) },
             // The legacy model and the lift, which the test helpers import.
-            { find: /^@rebasepro\/common\/migrate$/, replacement: fileURLToPath(new URL("../common/src/migrate/index.ts", import.meta.url)) },
+            { find: /^@corabase\/common\/migrate$/, replacement: fileURLToPath(new URL("../common/src/migrate/index.ts", import.meta.url)) },
             ...workspaceDependencies().map(toSource)
         ]
     }

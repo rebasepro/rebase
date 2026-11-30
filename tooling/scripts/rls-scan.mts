@@ -38,7 +38,7 @@
  *     pnpm rls:check --baseline none --fail-on medium  # audit a database of your own
  *
  * It imports rls-check by PATH, not by package name: inside a git worktree
- * `@rebasepro/rls-check` resolves through node_modules into the primary
+ * `@corabase/rls-check` resolves through node_modules into the primary
  * checkout, so a package-name import would scan with the wrong code. Same
  * reason `tooling/scripts/verify-selfhost.mts` does it.
  */

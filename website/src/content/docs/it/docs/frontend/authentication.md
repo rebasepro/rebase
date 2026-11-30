@@ -1,5 +1,5 @@
 ---
-sourceHash: e7967d4c27a9db2f
+sourceHash: dcbadd16bea65254
 title: Autenticazione e accesso
 sidebar_label: Autenticazione e accesso
 description: Configura l'auth controller, la vista di login e la simulazione dei ruoli nel tuo frontend React Corabase.
@@ -18,8 +18,8 @@ Corabase fornisce componenti e hook React pronti all'uso per l'autenticazione:
 L'hook `useRebaseAuthController` è il fulcro dell'autenticazione lato frontend. Gestisce l'utente corrente, i token e la sessione:
 
 ```typescript
-import { useRebaseAuthController } from "@rebasepro/app";
-import { createRebaseClient } from "@rebasepro/client";
+import { useRebaseAuthController } from "@corabase/app";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
@@ -49,7 +49,7 @@ client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(nul
 ```
 
 L'`authController` accanto ad esso segnala quindi l'utente autenticato del tuo provider
-(un `AuthController` da `@rebasepro/cms-types`) invece di eseguire il wrapping di
+(un `AuthController` da `@corabase/cms-types`) invece di eseguire il wrapping di
 `client.auth`. Anche il backend deve accettare il token: consulta
 [Adattatori di autenticazione personalizzati](/docs/backend/auth-adapters) e
 [Il tuo provider di autenticazione](/docs/sdk/your-own-auth-provider/)
@@ -60,7 +60,7 @@ per la documentazione completa lato client.
 Il componente `LoginView` fornisce un modulo completo di accesso e registrazione:
 
 ```tsx
-import { LoginView } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
 
 function App() {
     if (!authController.user) {

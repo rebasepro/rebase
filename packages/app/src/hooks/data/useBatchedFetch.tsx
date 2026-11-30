@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { FindParams } from "@rebasepro/types";
-import type { AdminCollection, TableAccessor, Entity, FindResponse, RebaseData } from "@rebasepro/cms-types";
-import { resolvePrimaryKeys } from "@rebasepro/cms-types";
+import type { FindParams } from "@corabase/types";
+import type { AdminCollection, TableAccessor, Entity, FindResponse, RebaseData } from "@corabase/cms-types";
+import { resolvePrimaryKeys } from "@corabase/cms-types";
 import { useData } from "./useData";
 import { isConnectionLostError } from "../../util/realtime";
 import type { FetchResult } from "./useFetch";

@@ -1,7 +1,7 @@
 
 import React, { useMemo, useState } from "react";
-import { Chip, cls, defaultBorderMixin, HeartIcon, IconButton, iconSize, SearchBar, Tab, Tabs, Trash2Icon, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Chip, cls, defaultBorderMixin, HeartIcon, IconButton, iconSize, SearchBar, Tab, Tabs, Trash2Icon, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { SchemaBrowser } from "./SchemaBrowser";
 import type { TableInfo } from "./sql_editor_types";
 

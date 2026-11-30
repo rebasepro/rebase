@@ -1,16 +1,16 @@
 /**
  * Collection helpers that only the admin panel needs.
  *
- * These lived in `@rebasepro/common`, which is on the backend's dependency path,
+ * These lived in `@corabase/common`, which is on the backend's dependency path,
  * and they read presentation fields — `defaultSelectedView`, `localChangesBackup`
  * — that now live under a collection's `admin` block. A server has no use for
  * either, and `resolveDefaultSelectedView` was the *only* thing making
- * `@rebasepro/common` name an admin view-model type
+ * `@corabase/common` name an admin view-model type
  * (`DefaultSelectedViewBuilder`), which was the last UI symbol any core package
  * imported.
  */
-import type { ChildViewSource, CollectionConfig } from "@rebasepro/cms-types";
-import { type AdminCollection, type DefaultSelectedViewBuilder, type DefaultSelectedViewParams, resolveAdminCollection, getEntityChildViews } from "@rebasepro/cms-types";
+import type { ChildViewSource, CollectionConfig } from "@corabase/cms-types";
+import { type AdminCollection, type DefaultSelectedViewBuilder, type DefaultSelectedViewParams, resolveAdminCollection, getEntityChildViews } from "@corabase/cms-types";
 
 export function resolveDefaultSelectedView(
     defaultSelectedView: string | DefaultSelectedViewBuilder | undefined,
@@ -42,7 +42,7 @@ export function getLocalChangesBackup(collection: AdminCollection) {
 /**
  * A collection's child collections, as the panel's view model.
  *
- * `getSubcollections` in `@rebasepro/common` returns the contract type, so the
+ * `getSubcollections` in `@corabase/common` returns the contract type, so the
  * children of a resolved collection arrived un-flattened and reading
  * `child.icon` or `child.hideFromNavigation` failed. Resolving is not recursive
  * on purpose — children are fetched lazily through a thunk

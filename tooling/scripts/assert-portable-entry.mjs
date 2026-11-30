@@ -2,7 +2,7 @@
 /**
  * Fail a build whose portable entry point is not portable.
  *
- * `@rebasepro/server/functions` exists so a custom function can be written once
+ * `@corabase/server/functions` exists so a custom function can be written once
  * and run on any JavaScript runtime — Node today, an isolate-based host later,
  * with no change to the function's own code. That promise is only as good as
  * the emitted file, and the ways it can quietly stop being true are all
@@ -275,7 +275,7 @@ for (const arg of files) {
     console.error(`\n${RED}✖ ${label} is not portable${NC} — ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n`);
     for (const problem of problems) console.error(`    ${problem}`);
     console.error(`
-${DIM}This file is what a custom function imports as "@rebasepro/server/functions".
+${DIM}This file is what a custom function imports as "@corabase/server/functions".
 It has to load on a runtime with no Node built-ins, so anything above makes it
 throw on the first import there — while continuing to work perfectly on Node,
 which is why nothing else would have caught it.
@@ -283,7 +283,7 @@ which is why nothing else would have caught it.
 Most likely causes, in order:
   1. A new import in the graph rooted at packages/server/src/functions/index.ts.
      Run the source-level check for a named import chain:
-         pnpm --filter @rebasepro/server test -- portability
+         pnpm --filter @corabase/server test -- portability
   2. An output banner or a resolve condition changed in vite.config.functions.ts.
   3. A host global that moved from inside a function to module scope. Read it
      through utils/host.ts instead.${NC}

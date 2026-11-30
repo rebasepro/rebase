@@ -74,7 +74,7 @@ jest.mock("../src/services/dataService", () => ({
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { transactionalDrizzle } from "./helpers/spg-a-db";
 import { openSocket, type OpenSocket } from "./helpers/spg-a-socket";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PgNotifyListener } from "../src/services/pg-notify-listener";
 import { RealtimeService } from "../src/services/realtimeService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

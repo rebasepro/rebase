@@ -1,5 +1,5 @@
-import type { EffectiveRoleController } from "@rebasepro/cms-types";
-import { warnDeprecated } from "@rebasepro/common";
+import type { EffectiveRoleController } from "@corabase/cms-types";
+import { warnDeprecated } from "@corabase/common";
 import { useEffectiveRoleState } from "../core/effective_role_state";
 
 /**

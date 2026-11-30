@@ -1,4 +1,4 @@
-import { toSnakeCase } from "@rebasepro/utils";
+import { toSnakeCase } from "@corabase/utils";
 
 /**
  * The names a table is reachable under as a property: `client.data.<name>`

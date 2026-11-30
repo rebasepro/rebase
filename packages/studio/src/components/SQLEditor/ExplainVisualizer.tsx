@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { ChevronDownIcon, Chip, cls, Collapse, defaultBorderMixin, iconSize, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { ChevronDownIcon, Chip, cls, Collapse, defaultBorderMixin, iconSize, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { exclusiveTime, nodeBuffers, slowestNodes, type ExplainPlanNode, type ExplainResult } from "../../utils/explain_plan";
 
 export type { ExplainPlanNode };

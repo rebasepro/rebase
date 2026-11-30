@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import type { PostgresPolicy, SecurityRule } from "@rebasepro/types";
-import { getPolicyNamesForRule } from "@rebasepro/utils";
+import type { PostgresPolicy, SecurityRule } from "@corabase/types";
+import { getPolicyNamesForRule } from "@corabase/utils";
 import { applyPolicyEdit } from "../src/components/RLSEditor/policyRules";
 import type { ListedPolicy } from "../src/components/RLSEditor/policyListing";
 

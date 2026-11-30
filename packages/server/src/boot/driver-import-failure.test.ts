@@ -6,8 +6,8 @@
  * that is the right advice. For one that resolved, ran, and threw, it is a
  * false lead that sends the reader to `npm install` a package already sitting
  * on disk — which is exactly how prospector's crash-loop read in the container
- * logs: two log lines blaming a missing `@rebasepro/server-postgres`, while the
- * real fault was a duplicated `@rebasepro/types` throwing out of
+ * logs: two log lines blaming a missing `@corabase/server-postgres`, while the
+ * real fault was a duplicated `@corabase/types` throwing out of
  * `registerResourceKind` before the driver exported anything.
  *
  * The two cases want opposite responses, so the message has to distinguish
@@ -89,7 +89,7 @@ describe("a driver that fails to import", () => {
 
     it("still says to install a driver that really is absent", async () => {
         const failure = await initializeDataSource(
-            source("@rebasepro/definitely-not-a-real-driver"),
+            source("@corabase/definitely-not-a-real-driver"),
             undefined,
             [scratch]
         ).then(() => undefined, (error: Error) => error);
@@ -98,7 +98,7 @@ describe("a driver that fails to import", () => {
         expect(failure!.message).toMatch(/Could not load the database driver/);
         expect(failure).toBeInstanceOf(BundleError);
         const hint = failure instanceof BundleError ? failure.hint ?? "" : "";
-        expect(hint).toMatch(/npm install @rebasepro\/definitely-not-a-real-driver/);
+        expect(hint).toMatch(/npm install @corabase\/definitely-not-a-real-driver/);
     });
 
     /**

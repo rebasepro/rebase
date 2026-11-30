@@ -2,7 +2,7 @@
  * `col.custom(sqlType)` end to end: a type no other builder names is planned.
  *
  * A table holding `inet`, `interval`, `timestamp`, a range and an `inet[]` is
- * created in one database, generated from it (`rebase schema introspect`'s
+ * created in one database, generated from it (`corabase schema introspect`'s
  * generator), and the generated definitions are then pushed into a fresh
  * database (`schema.sql`), booted over (`ensureTables`, which plans
  * nothing on the pushed tables and nothing more on a second boot), rendered as
@@ -16,8 +16,8 @@ import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import { compileSchema } from "@rebasepro/common";
-import { col, defineTable, type AnyTableDef, type AnyViewDef } from "@rebasepro/types";
+import { compileSchema } from "@corabase/common";
+import { col, defineTable, type AnyTableDef, type AnyViewDef } from "@corabase/types";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";

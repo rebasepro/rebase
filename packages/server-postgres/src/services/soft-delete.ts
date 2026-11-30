@@ -1,8 +1,8 @@
 import { and, isNotNull, isNull, SQL } from "drizzle-orm";
 import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 import { getTableColumns } from "drizzle-orm";
-import { softDeleteColumn as softDeleteColumnOf } from "@rebasepro/common";
-import { ApiError } from "@rebasepro/server";
+import { softDeleteColumn as softDeleteColumnOf } from "@corabase/common";
+import { ApiError } from "@corabase/server";
 import type { RuntimeTable } from "../model/runtime-table";
 
 /**

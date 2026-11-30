@@ -1,8 +1,8 @@
 /**
- * Resolves the *public* export surface of the workspace `@rebasepro/*` packages
+ * Resolves the *public* export surface of the workspace `@corabase/*` packages
  * by asking the TypeScript compiler, rather than regexing `index.ts`. Barrels
- * re-export across packages (`@rebasepro/client` republishes types from
- * `@rebasepro/types`), so a textual scan both misses names and invents them.
+ * re-export across packages (`@corabase/client` republishes types from
+ * `@corabase/types`), so a textual scan both misses names and invents them.
  *
  * Two consumers:
  *   - the snippet typechecker, to auto-import SDK symbols a doc used without
@@ -20,34 +20,34 @@ const require = createRequire(import.meta.url);
  * The packages the docs may import from, SDK-first.
  *
  * The order is the contract: when two packages export the same name, `ownerOf`
- * keeps the first, and "import `EntityCollection` from `@rebasepro/client`" is
- * better advice than "from `@rebasepro/inference`". Membership is not a
+ * keeps the first, and "import `EntityCollection` from `@corabase/client`" is
+ * better advice than "from `@corabase/inference`". Membership is not a
  * contract — {@link packageEntries} derives the actual map from each package's
  * own `exports`, so a published subpath cannot be absent from it.
  */
 const PACKAGE_ORDER = [
-    "@rebasepro/client",
-    "@rebasepro/server",
-    "@rebasepro/server-postgres",
-    "@rebasepro/types",
-    "@rebasepro/common",
-    "@rebasepro/utils",
-    "@rebasepro/ui",
-    "@rebasepro/app",
-    "@rebasepro/cms",
+    "@corabase/client",
+    "@corabase/server",
+    "@corabase/server-postgres",
+    "@corabase/types",
+    "@corabase/common",
+    "@corabase/utils",
+    "@corabase/ui",
+    "@corabase/app",
+    "@corabase/cms",
     // The React-flavoured half of the type surface, and the package a scaffold
     // actually installs: `AdminPropertyOptions`, `FieldProps`, `EntityCollection`
-    // and the rest of the admin vocabulary live here, not in `@rebasepro/types`.
-    "@rebasepro/cms-types",
-    "@rebasepro/forms",
-    "@rebasepro/studio",
-    "@rebasepro/codegen",
-    "@rebasepro/inference",
-    "@rebasepro/firebase",
-    "@rebasepro/plugin-ai",
-    "@rebasepro/plugin-insights",
-    "@rebasepro/plugin-review",
-    "@rebasepro/mcp"
+    // and the rest of the admin vocabulary live here, not in `@corabase/types`.
+    "@corabase/cms-types",
+    "@corabase/forms",
+    "@corabase/studio",
+    "@corabase/codegen",
+    "@corabase/inference",
+    "@corabase/firebase",
+    "@corabase/plugin-ai",
+    "@corabase/plugin-insights",
+    "@corabase/plugin-review",
+    "@corabase/mcp"
 ];
 
 /**
@@ -74,10 +74,10 @@ function sourceOfSubpath(target) {
  * package's own `exports` map.
  *
  * Hand-written, this listed one of the workspace's published subpaths.
- * `@rebasepro/cms/editor` and `@rebasepro/cms/collection_editor_ui` were not in
+ * `@corabase/cms/editor` and `@corabase/cms/collection_editor_ui` were not in
  * it, and the name check *skips* a specifier it has no export set for — so four
  * fences in the agent skills importing `RichTextEditor` from
- * `@rebasepro/cms/editor` asserted nothing at all. Deriving the map means a new
+ * `@corabase/cms/editor` asserted nothing at all. Deriving the map means a new
  * subpath is covered the day it is published rather than the day someone
  * notices.
  *

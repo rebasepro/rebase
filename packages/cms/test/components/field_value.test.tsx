@@ -10,10 +10,10 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
-import type { DataDriver } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
-import { CollectionsProvider, FieldValue } from "@rebasepro/cms";
+import type { DataDriver } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
+import { CollectionsProvider, FieldValue } from "@corabase/cms";
 import { fakeStorageSource } from "../helpers/fakes";
 import { NO_TABLES } from "../helpers/tables";
 

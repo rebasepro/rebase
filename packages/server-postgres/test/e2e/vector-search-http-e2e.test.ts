@@ -23,9 +23,9 @@ import type { AddressInfo } from "node:net";
 import pg from "pg";
 import { Hono } from "hono";
 import { getRequestListener } from "@hono/node-server";
-import type { DataDriver, User } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { createRebaseClient } from "@rebasepro/client";
+import type { DataDriver, User } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { createRebaseClient } from "@corabase/client";
 
 import { startPgContainer, stopPgContainer, PGVECTOR_IMAGE, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";

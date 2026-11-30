@@ -22,7 +22,7 @@ you something to import — but the declaration is what registers them.
 
 ```ts
 // backend/resources.ts
-import { bucket, database, queue, topic } from "@rebasepro/types";
+import { bucket, database, queue, topic } from "@corabase/types";
 
 /** The project's database. Reads DATABASE_URL, as it always did. */
 export const main = database();
@@ -48,7 +48,7 @@ Then point a table at one, by handle — the same name, spelled once:
 
 ```ts
 // backend/schema/page_views.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { analytics, media } from "../resources";
 
 export const pageViews = defineTable("page_views", {
@@ -71,7 +71,7 @@ the handle is the one a rename follows and jump-to-definition lands on.
 In a function, the same handles reach the resource:
 
 ```ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 import { analytics, media } from "../resources";
 
 export default defineFunction((app, { rebase }) => {
@@ -92,9 +92,9 @@ refused with an error that lists the ones there are.
 ### Seeing what you declared
 
 ```bash
-rebase resources            # list them
-rebase resources --write    # regenerate rebase.resources.json
-rebase resources --check    # fail if that file is stale
+corabase resources            # list them
+corabase resources --write    # regenerate rebase.resources.json
+corabase resources --check    # fail if that file is stale
 ```
 
 `rebase.resources.json` is **generated** and committed. It is what a host reads
@@ -108,7 +108,7 @@ database, `column:posts.cover` on a bucket, `function:report` on whatever
 the function imports from `resources.ts`. That is the map a console needs to
 answer "what breaks if I remove this".
 
-`rebase status` goes one step further: for every declaration it says whether
+`corabase status` goes one step further: for every declaration it says whether
 the environment binds it, using the same resolvers boot uses, so it cannot
 reassure you about a deployment that is about to refuse to start.
 
@@ -126,7 +126,7 @@ export const objects = bucket("objects", { engine: "custom:minio" });
 
 For driver authors. A resource kind's registered definition is **frozen** once a
 package carrying it has been published: every published driver inlines its own
-copy of `@rebasepro/types`, and the copy compares the shared registry's entry
+copy of `@corabase/types`, and the copy compares the shared registry's entry
 against its own literal and throws on any difference. Editing the literal
 therefore kills every bundle built with an older driver at driver load.
 
@@ -134,7 +134,7 @@ therefore kills every bundle built with an older driver at driver load.
 option keys — without touching the literal any older copy compares:
 
 ```ts
-import { amendResourceKind } from "@rebasepro/types";
+import { amendResourceKind } from "@corabase/types";
 
 amendResourceKind("database", {
     envBases: ["DATABASE_URL", "DATABASE_READ_URL", "ADMIN_CONNECTION_STRING"]
@@ -185,18 +185,18 @@ DATABASE_URL__ANALYTICS=postgres://warehouse.internal/analytics
 
 # Optional, per source:
 DB_POOL_MAX__ANALYTICS=5
-REBASE_DRIVER__ANALYTICS=@rebasepro/server-postgres
+CORABASE_DRIVER__ANALYTICS=@corabase/server-postgres
 ```
 
 The driver is chosen from the declared `engine` — `postgres` is the one Corabase
 ships a server driver for, and the only one a table can be routed to — and
-`REBASE_DRIVER__<KEY>` overrides it for a driver of your own. A Firestore
+`CORABASE_DRIVER__<KEY>` overrides it for a driver of your own. A Firestore
 database is not a backend resource: the CMS reads it from the browser, through
 [`defineFirestoreCollection`](/docs/frontend/firebase/).
-`REBASE_DB_POOL_MAX` is a process-wide ceiling, not a per-source binding, so it
+`CORABASE_DB_POOL_MAX` is a process-wide ceiling, not a per-source binding, so it
 takes no suffix.
 
-In development you set none of this: `rebase dev` serves every declared
+In development you set none of this: `corabase dev` serves every declared
 database from its managed Postgres — a second instance for `analytics`, started
 on demand — and exports `DATABASE_URL__ANALYTICS` itself. A variable you set by
 hand is never overridden.
@@ -237,7 +237,7 @@ export const media = bucket("media", { engine: "s3", default: true });
 
 The default then *is* `media`. Files the default held before stay where they
 are and are no longer served through it, so copy them across first:
-`rebase storage move --from "(default)" --to media`.
+`corabase storage move --from "(default)" --to media`.
 
 Two sources may not share a location. If a named bucket would resolve to the
 default's directory (or one inside it), or to the same object-store bucket on
@@ -357,7 +357,7 @@ from `backend/storage.ts` — a function, because no environment variable can ex
 
 ```ts
 // backend/storage.ts
-import type { StorageAuthorize } from "@rebasepro/types";
+import type { StorageAuthorize } from "@corabase/types";
 
 export const storageAuthorize: StorageAuthorize = async ({ key, user, operation }) => {
     if (!user) return false;
@@ -385,7 +385,7 @@ That volume has to hold every local bucket, not just the default one. A named
 local bucket's directory sits beside the default's, `<STORAGE_PATH>__<key>`.
 With `STORAGE_PATH=/storage/uploads`, `bucket("media", { engine: "local" })`
 writes to `/storage/uploads__media`. Mount the volume on their parent,
-`/storage`, as the compose file `rebase init` writes does, and not on
+`/storage`, as the compose file `corabase init` writes does, and not on
 `STORAGE_PATH` itself. `STORAGE_PATH__MEDIA` sets one bucket's directory
 explicitly. See [Self-hosting](/docs/deployment/self-hosting/#file-storage).
 
@@ -399,7 +399,7 @@ once, with both fixes: bind it (`STORAGE_TYPE=s3` and `S3_BUCKET`, or
 
 In development, a declared bucket nothing binds is a local directory —
 `uploads__media` beside the default `uploads` — whatever engine it declares, so
-`bucket("media", { engine: "s3" })` plus `rebase dev` is enough to upload a
+`bucket("media", { engine: "s3" })` plus `corabase dev` is enough to upload a
 file. Boot says which engine the directory is standing in for, and `rebase
 status` shows it in yellow beside the tick. That never happens in production,
 or on the managed runtime: a bucket invented there would write uploads to a
@@ -425,17 +425,17 @@ creates a database named `analytics` on that server and binds it to your app as
   itself; the data it holds grows the disk, and the disk is billed by size.
   Size the server for all of them under **Compute**.
 - **Backups and recovery.** They are in the server's backups and move with it
-  in a point-in-time recovery. `rebase cloud db backup create --database analytics`
+  in a point-in-time recovery. `corabase cloud db backup create --database analytics`
   takes a dump of one, and restoring that dump writes back into the same database.
-- **Connecting.** `rebase cloud db list` shows them, and `db info`, `db connect`
+- **Connecting.** `corabase cloud db list` shows them, and `db info`, `db connect`
   and `db query` take `--database <key>`:
 
   ```bash
-  rebase cloud db connect --database analytics
+  corabase cloud db connect --database analytics
   ```
 
 - **Removing.** A deploy never deletes a database. One your code stops declaring
-  stays on the server until you run `rebase cloud resources prune database analytics`.
+  stays on the server until you run `corabase cloud resources prune database analytics`.
 
 A variable you set yourself wins: with your own `DATABASE_URL__ANALYTICS` in the
 project's environment the platform creates nothing for that key. A project that
@@ -447,4 +447,4 @@ Buckets work the same way. Once the project's default bucket runs on
 a bucket and key of its own on the next deploy, bound as `S3_BUCKET__MEDIA` and
 the rest of its `__MEDIA` variables. Stored bytes are measured per project,
 across all of its buckets. With buckets of your own, attach each with
-`rebase cloud storage attach --source <key>`.
+`corabase cloud storage attach --source <key>`.

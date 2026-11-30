@@ -38,7 +38,7 @@ render](#what-the-chart-refuses-to-render). Sign in and change the password;
 these values land in a Secret.
 
 Manage them out of band instead by pointing `existingSecret` at a Secret
-carrying `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` alongside
+carrying `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` alongside
 `DATABASE_URL` and the rest.
 
 The chart deploys the **runtime only**. It does not deploy Postgres — use
@@ -88,14 +88,14 @@ for what each role does and why you would separate them.
 What the chart adds over doing it by hand is that it **derives the settings whose
 failure mode is silence**, from the values you already gave it:
 
-- `REBASE_ROLE` per unit — `all` on the api when there is no functions unit, so it still serves your functions
-- `REBASE_MIGRATE_ON_BOOT=none` everywhere, because the migration Job owns the schema
-- `REBASE_CRON_SCHEDULER=false` / `REBASE_JOB_WORKERS=false` on the api once a worker exists
+- `CORABASE_ROLE` per unit — `all` on the api when there is no functions unit, so it still serves your functions
+- `CORABASE_MIGRATE_ON_BOOT=none` everywhere, because the migration Job owns the schema
+- `CORABASE_CRON_SCHEDULER=false` / `CORABASE_JOB_WORKERS=false` on the api once a worker exists
 - `TRUSTED_PROXY_HOPS` on the functions unit
-- `REBASE_RATE_LIMIT_STORE=sql` as soon as a second process serves HTTP
+- `CORABASE_RATE_LIMIT_STORE=sql` as soon as a second process serves HTTP
 
-A wrong `REBASE_ROLE` serves no HTTP while `/health` still answers, so readiness
-passes and every request 404s. A missing `REBASE_MIGRATE_ON_BOOT` is a crash loop
+A wrong `CORABASE_ROLE` serves no HTTP while `/health` still answers, so readiness
+passes and every request 404s. A missing `CORABASE_MIGRATE_ON_BOOT` is a crash loop
 whose reason sits in a log nobody is watching. The chart writes all of them, and
 `config.env` cannot override them.
 
@@ -137,7 +137,7 @@ not restart.
 ## Schema
 
 `migrationJob.enabled` (the default) runs a `pre-install,pre-upgrade` Job that
-provisions and exits, and every pod boots with `REBASE_MIGRATE_ON_BOOT=none`.
+provisions and exits, and every pod boots with `CORABASE_MIGRATE_ON_BOOT=none`.
 Nothing on the request path owns the table schema, which is the cleanest
 available answer to "exactly one process provisions the schema" — it stops being
 a rule anyone has to remember. The pods still keep the framework's own tables
@@ -148,7 +148,7 @@ under your own change process.
 
 `mode: ensure` creates what is missing, additively, and is the only mode the
 runtime image accepts. `push` is refused at boot: applying table schema
-changes is destructive, and `rebase db push` from a checkout or CI dry-runs the
+changes is destructive, and `corabase db push` from a checkout or CI dry-runs the
 change, refuses destructive ones without confirmation, and can take a backup
 first — none of which a pod starting unattended can do.
 

@@ -45,7 +45,7 @@ export function createFunctionRoutes(
     // receiver has to be — but the index of them does not: it is an inventory
     // of every custom endpoint, for whoever asks. `requireAuth` admits any
     // resolved identity (a signed-in user, an API key, the service key), so
-    // `rebase doctor` and `rebase cloud debug` keep their answer; the latter
+    // `corabase doctor` and `corabase cloud debug` keep their answer; the latter
     // already reads a 401 here as "mounted".
     router.get("/", requireAuth, (c) => {
         const at = c.get("mountPath") ?? mountPath;

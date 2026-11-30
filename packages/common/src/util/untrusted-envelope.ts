@@ -26,8 +26,8 @@ function neutraliseMarkers(text: string): string {
  * does not read as one. The source is JSON-escaped (with `<` and `>` too), so
  * it cannot end the opening marker early either.
  *
- * The remote MCP endpoint (`@rebasepro/server`) wraps with this. The local MCP
- * server (`@rebasepro/mcp`) has its own copy, held to this one's output by a
+ * The remote MCP endpoint (`@corabase/server`) wraps with this. The local MCP
+ * server (`@corabase/mcp`) has its own copy, held to this one's output by a
  * test in that package.
  */
 export function untrustedEnvelope(source: string, body: string): string {

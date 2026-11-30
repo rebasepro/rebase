@@ -1,5 +1,5 @@
 import React from "react";
-import { ResizablePanels, Typography, cls, defaultBorderMixin } from "@rebasepro/ui";
+import { ResizablePanels, Typography, cls, defaultBorderMixin } from "@corabase/ui";
 
 // Not portaled — renders inline via flex-basis, but it fills its container
 // (`w-full h-full`), so it needs an explicit-height wrapper to have

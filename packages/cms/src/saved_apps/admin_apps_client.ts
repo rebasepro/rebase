@@ -1,6 +1,6 @@
 /**
  * EXPERIMENTAL. The admin panel's side of `POST /api/admin/apps/mcp`
- * (`mcp/admin-apps-mcp.ts` in `@rebasepro/server`): JSON-RPC to the backend's
+ * (`mcp/admin-apps-mcp.ts` in `@corabase/server`): JSON-RPC to the backend's
  * MCP surface with the admin panel's own session.
  */
 
@@ -18,13 +18,13 @@ export interface AdminAppsClient {
     callTool(name: string, args: Record<string, unknown>): Promise<AdminToolResult>;
     /**
      * The client a saved app's calls go through: every request names the app
-     * (`SAVED_APP_HEADER` in `@rebasepro/server`), so the server confines the
+     * (`SAVED_APP_HEADER` in `@corabase/server`), so the server confines the
      * session to the tables the app declared.
      */
     forApp(appId: string): AdminAppsClient;
 }
 
-/** The header naming the saved app a request is relayed for (`SAVED_APP_HEADER` in `@rebasepro/server`). */
+/** The header naming the saved app a request is relayed for (`SAVED_APP_HEADER` in `@corabase/server`). */
 export const SAVED_APP_HEADER = "x-rebase-saved-app";
 
 export function createAdminAppsClient(

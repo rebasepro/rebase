@@ -1,5 +1,5 @@
 ---
-sourceHash: 76f16feb23d6dc82
+sourceHash: b5f2a8496fefc903
 title: Funções SQL como RPC
 sidebar_label: Funções SQL (RPC)
 description: "Exponha uma função Postgres em POST /api/rpc/<name> com defineRpc: declarada por função, argumentos validados, executada como o chamador sob row-level security, e as públicas com rate limit."
@@ -22,7 +22,7 @@ as exporta:
 
 ```typescript
 // backend/schema/rpc.ts
-import { defineRpc, json } from "@rebasepro/server/schema";
+import { defineRpc, json } from "@corabase/server/schema";
 
 export const getPublicProposal = defineRpc("get_public_proposal", {
     access: "public",
@@ -92,7 +92,7 @@ Uma chamada autenticada envia seu token como em qualquer outra rota. Os argument
 podem ser tipados a partir da declaração, que o frontend importa apenas como tipo:
 
 ```typescript
-import type { RpcArgs } from "@rebasepro/server/schema";
+import type { RpcArgs } from "@corabase/server/schema";
 import type { myTrips } from "../../backend/schema/rpc";
 
 const args: RpcArgs<typeof myTrips> = { limit: 20 };
@@ -158,7 +158,7 @@ escrita ainda passa pelas políticas de inserção e atualização das tabelas c
 Toda RPC `public` é limitada por chamador (pelo ID do usuário quando autenticado, por endereço
 IP caso contrário): 120 chamadas por minuto, a menos que declare `rateLimit`. A contagem reside
 onde o backend armazena seus [rate limits de funções](/docs/backend/function-rate-limits/),
-de modo que `REBASE_RATE_LIMIT_STORE=sql` a compartilha entre réplicas. Ao ultrapassá-lo, a
+de modo que `CORABASE_RATE_LIMIT_STORE=sql` a compartilha entre réplicas. Ao ultrapassá-lo, a
 chamada responde `429 RATE_LIMITED` com `Retry-After`. As chamadas também consomem o limite da
 API de dados do chamador. Uma RPC `authenticated` só é limitada quando declara `rateLimit`.
 
@@ -172,7 +172,7 @@ Todos os códigos de RPC estão listados em [Erros](/docs/backend/errors/#sql-fu
 ## No runtime gerenciado e no Corabase Cloud
 
 Nada a configurar: as declarações fazem parte de `backend/schema`, que o
-`rebase build` inclui no bundle, e o runtime as lê onde lê as tabelas. A função em si
+`corabase build` inclui no bundle, e o runtime as lê onde lê as tabelas. A função em si
 deve existir no banco de dados que o deployment utiliza.
 
 Um backend ejetado que passa `schemaDir` as lê a partir do mesmo índice; um que passa suas
@@ -183,7 +183,7 @@ await initializeRebaseBackend({ app, server, tables, rpc: [getPublicProposal, my
 ```
 
 As RPCs fazem parte da superfície de dados: um processo que não atende `/api/data`
-(`REBASE_ROLE=functions`) não atende `/api/rpc`, e elas são executadas no banco de
+(`CORABASE_ROLE=functions`) não atende `/api/rpc`, e elas são executadas no banco de
 dados padrão.
 
 ## O que ela não faz

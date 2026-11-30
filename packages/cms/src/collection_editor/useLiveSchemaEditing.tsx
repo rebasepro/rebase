@@ -15,7 +15,7 @@
  * said no" reaches the caller as an outcome rather than as silence.
  */
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { lazyChunk } from "@rebasepro/ui";
+import { lazyChunk } from "@corabase/ui";
 
 import {
     createLiveSchemaClient,
@@ -36,7 +36,7 @@ export { SchemaChangeCancelled, isSchemaChangeCancelled } from "./liveSchemaClie
  *
  * This hook is reached from the collections config controller, which is
  * constructed on every admin boot — so a static import would put the dialog and
- * the `@rebasepro/ui` surface it draws on into the **eager** bundle: everything
+ * the `@corabase/ui` surface it draws on into the **eager** bundle: everything
  * a browser downloads before the login screen paints. It cost 14 kB there, for
  * a dialog most sessions never open. The bundle budget caught it.
  */

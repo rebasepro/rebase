@@ -1,6 +1,6 @@
 import React, { Suspense, useEffect, useState } from "react";
-import { hasAdminRole } from "@rebasepro/types";
-import { MCP_METADATA_PATH, mcpUrlFromMetadata } from "@rebasepro/common";
+import { hasAdminRole } from "@corabase/types";
+import { MCP_METADATA_PATH, mcpUrlFromMetadata } from "@corabase/common";
 import { useApiConfig } from "../../hooks/ApiConfigContext";
 import { useAuthController } from "../../hooks/useAuthController";
 
@@ -59,7 +59,7 @@ async function fetchMcpStatus(origin: string): Promise<McpEndpointStatus> {
  *
  * It reads the protected-resource document an MCP client reads before it
  * signs in, so the URL shown is the one the server publishes: right behind a
- * proxy, under `REBASE_PUBLIC_URL`, and on a `rebase dev` port that moved.
+ * proxy, under `CORABASE_PUBLIC_URL`, and on a `corabase dev` port that moved.
  *
  * @group Hooks and utilities
  */

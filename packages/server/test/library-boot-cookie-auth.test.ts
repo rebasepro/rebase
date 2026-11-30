@@ -16,9 +16,9 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import { createRebaseClient } from "@rebasepro/client";
-import { AUTH_FLOW_HEADER } from "@rebasepro/types";
-import type { BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
+import { createRebaseClient } from "@corabase/client";
+import { AUTH_FLOW_HEADER } from "@corabase/types";
+import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import type { AuthHooks } from "../src/auth/auth-hooks";
 import type { RebaseAuthConfig } from "../src/backend/options";

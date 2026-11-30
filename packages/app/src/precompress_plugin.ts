@@ -3,7 +3,7 @@ import path from "path";
 import zlib from "zlib";
 import { promisify } from "util";
 import type { Plugin } from "vite";
-import { isPrecompressibleAsset, PRECOMPRESS_MIN_BYTES } from "@rebasepro/types";
+import { isPrecompressibleAsset, PRECOMPRESS_MIN_BYTES } from "@corabase/types";
 
 const brotli = promisify(zlib.brotliCompress);
 const gzip = promisify(zlib.gzip);
@@ -17,7 +17,7 @@ const gzip = promisify(zlib.gzip);
  * compresses on the fly, and only ever with gzip: `CompressionStream` has no
  * brotli.
  *
- * `rebase build` writes the same siblings when it folds a frontend into a
+ * `corabase build` writes the same siblings when it folds a frontend into a
  * bundle (`precompressStaticAssets` in the CLI). This is for a frontend built
  * by `vite build` alone and served by `serveSPA` — the Corabase Cloud console,
  * the example app — by the same rule, `isPrecompressibleAsset`: hashed, a

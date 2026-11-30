@@ -1,5 +1,5 @@
 ---
-sourceHash: 40cf17487ecdb510
+sourceHash: 6b07c99a3d7571d3
 title: La tabella utenti
 sidebar_label: Tabella utenti
 description: "defineAuthTable dichiara la tabella in cui auth memorizza gli utenti: le colonne necessarie ad auth, un criterio di auto-lettura, colonne di privilegio per soli amministratori e il modello di accesso — ruoli, ambiti dell'app, chiavi personali e hook del ciclo di vita dell'utente."
@@ -19,7 +19,7 @@ tratta di una `defineTable` con tre elementi aggiunti:
 
 ```ts
 // backend/schema/users.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -86,7 +86,7 @@ con un altro slug, per gestire gli utenti come collection.
 
 Per aggiungere colonne, ruoli o hook, dichiarala: parti dal file
 `backend/schema/users.ts` dello scaffold oppure esegui
-`rebase schema introspect --users` su un database che contiene già
+`corabase schema introspect --users` su un database che contiene già
 `rebase.users`. Entrambi corrispondono alla tabella creata da auth (una chiave
 `text` e tutte le colonne di auth), quindi `db push` non vi apporta modifiche e
 una migrazione generata con `db generate` la crea con `IF NOT EXISTS`.
@@ -118,7 +118,7 @@ descrive ciò che ciascun ambito concede e in che modo chiavi e token lo limitan
 
 ```ts
 import { randomBytes } from "node:crypto";
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const members = defineAuthTable("members", {
     columns: {

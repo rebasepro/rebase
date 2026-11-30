@@ -1,7 +1,7 @@
 /**
  * What a runtime loads when it imports the database driver leaves out execa.
  *
- * Every runtime imports `@rebasepro/server-postgres`, and the driver's index
+ * Every runtime imports `@corabase/server-postgres`, and the driver's index
  * re-exports its backup API, so whatever the backup code imports statically is
  * loaded at every boot. execa and its dependencies are about 200 KB of source
  * that V8 then holds for the life of the process, in a runtime that usually

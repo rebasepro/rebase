@@ -2,10 +2,10 @@
  * @jest-environment jsdom
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { MAX_LIST_LIMIT, resolveClientListLimit } from "@rebasepro/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { MAX_LIST_LIMIT, resolveClientListLimit } from "@corabase/types";
 
-// The hook reads its data client and context out of `@rebasepro/app`. Only the
+// The hook reads its data client and context out of `@corabase/app`. Only the
 // bindings it actually imports are provided; anything else in that module
 // would drag the whole runtime into a unit test. The paging engine is the real
 // one — how a column pages is what several of these tests are about.
@@ -13,7 +13,7 @@ const listen = jest.fn();
 const find = jest.fn();
 const count = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useData: () => ({ table: () => ({ listen,
 find,
 count }) }),
@@ -373,7 +373,7 @@ done: 0 });
 find,
 count };
         find.mockResolvedValue({ data: [entity("1", { status: "todo" })] });
-        jest.spyOn(require("@rebasepro/app"), "useData").mockReturnValue({ table: () => noListen });
+        jest.spyOn(require("@corabase/app"), "useData").mockReturnValue({ table: () => noListen });
 
         const { result } = renderBoard();
 
@@ -567,7 +567,7 @@ describe("useBoardDataController — superseded reads", () => {
 
     it("an older search's rows cannot overwrite a newer search's", async () => {
         const noListen = { listen: undefined, find, count };
-        const spy = jest.spyOn(require("@rebasepro/app"), "useData").mockReturnValue({ table: () => noListen });
+        const spy = jest.spyOn(require("@corabase/app"), "useData").mockReturnValue({ table: () => noListen });
         const reads: Record<string, (value: { data: unknown[] }) => void> = {};
         find.mockImplementation((params: any) => new Promise(resolve => {
             reads[params.searchString ?? ""] = resolve;

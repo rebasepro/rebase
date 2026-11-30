@@ -2,7 +2,7 @@
  * The pre-0.31 `admin` blocks, frozen at 0.30 — part of the migration's input
  * format (see `./index.ts`). Nothing at runtime may import it.
  *
- * At 0.30 `@rebasepro/cms-types` declared `admin` on the collection and on
+ * At 0.30 `@corabase/cms-types` declared `admin` on the collection and on
  * every property by declaration merging, with option types that name React.
  * The migration never interprets a value in these blocks: the lift reports the
  * block as presentation (a `ui` note) and the codemod moves its source text,
@@ -13,14 +13,14 @@
  *
  * As at 0.30, the block is not part of the core model: `LegacyCollectionConfig`
  * and the `Legacy…Property` interfaces declare no `admin`, exactly as
- * `@rebasepro/types` did without `@rebasepro/cms-types` installed. The
+ * `@corabase/types` did without `@corabase/cms-types` installed. The
  * `LegacyWithAdmin…` types below are what the augmentation added: a
  * collection, and every property in it, may carry its block. A
  * `LegacyWithAdmin…` value is a `Legacy…` value (the block is one more
  * field), so it goes into the lift unchanged — and a fixture without a block
  * stays assignable to the kernel's own (augmented) types while those exist.
  */
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 import type { LegacyFirebaseCollectionConfig, LegacyPostgresCollectionConfig } from "./collections";
 import type { LegacyArrayProperty, LegacyFirebaseProperty, LegacyMapProperty, LegacyPostgresProperty, LegacyProperty, LegacyPropertyBuilderProps } from "./properties";
@@ -140,7 +140,7 @@ export type LegacyAdminCollectionOptions = { [K in LegacyAdminCollectionKey]?: u
 export type LegacyAdminPropertyOptions = { [K in LegacyAdminPropertyKey]?: unknown };
 
 /**
- * A property as `@rebasepro/cms-types` let it be written at 0.30: with an
+ * A property as `@corabase/cms-types` let it be written at 0.30: with an
  * `admin` block, and with blocks on the properties nested in it.
  *
  * @group Migration
@@ -158,7 +158,7 @@ export type LegacyWithAdminProperty<P extends LegacyProperty = LegacyProperty> =
             : Omit<P, "dynamicProps"> & { admin?: LegacyAdminPropertyOptions; dynamicProps?: LegacyWithAdminDynamicProps };
 
 /**
- * A 0.30 `dynamicProps` builder as `@rebasepro/cms-types` typed it: it returned
+ * A 0.30 `dynamicProps` builder as `@corabase/cms-types` typed it: it returned
  * a partial property that may carry an `admin` block (`{ admin: { readOnly: true } }`).
  *
  * @group Migration
@@ -173,7 +173,7 @@ export type LegacyWithAdminDynamicProps = (props: LegacyPropertyBuilderProps) =>
 export type LegacyWithAdminProperties = { [key: string]: LegacyWithAdminProperty };
 
 /**
- * A Postgres collection as `@rebasepro/cms-types` let it be written at 0.30.
+ * A Postgres collection as `@corabase/cms-types` let it be written at 0.30.
  *
  * @group Migration
  */
@@ -184,7 +184,7 @@ export type LegacyWithAdminPostgresCollectionConfig<M extends Record<string, unk
     };
 
 /**
- * A Firestore collection as `@rebasepro/cms-types` let it be written at 0.30.
+ * A Firestore collection as `@corabase/cms-types` let it be written at 0.30.
  *
  * @group Migration
  */

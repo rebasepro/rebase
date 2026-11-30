@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { render, waitFor } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * The row count shown in the collection toolbar, while a search is active.
@@ -19,7 +19,7 @@ import type { AdminCollection } from "@rebasepro/cms-types";
  */
 const count = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useData: () => ({ table: () => ({ count }) }),
     useDataChangeVersion: () => 0
 }));

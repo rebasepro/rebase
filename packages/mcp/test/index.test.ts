@@ -108,7 +108,7 @@ email: "updated@corabase.dev" }),
     }
 };
 
-vi.mock("@rebasepro/client", () => ({
+vi.mock("@corabase/client", () => ({
     createRebaseClient: () => mockClient
 }));
 
@@ -720,7 +720,7 @@ describe("resolveCliDatabaseUrls", () => {
 
     const asProjectRoot = (dir: string) => {
         mkdirSync(dir, { recursive: true });
-        writeFileSync(join(dir, "rebase.json"), "{}");
+        writeFileSync(join(dir, "corabase.json"), "{}");
         return dir;
     };
 
@@ -801,18 +801,18 @@ describe("childProcessEnv", () => {
 
 describe("assertDestructiveTargetIsLocal", () => {
     const originalDatabaseUrl = process.env.DATABASE_URL;
-    const originalOptOut = process.env.REBASE_MCP_ALLOW_REMOTE_WRITES;
+    const originalOptOut = process.env.CORABASE_MCP_ALLOW_REMOTE_WRITES;
 
     beforeEach(() => {
         delete process.env.DATABASE_URL;
-        delete process.env.REBASE_MCP_ALLOW_REMOTE_WRITES;
+        delete process.env.CORABASE_MCP_ALLOW_REMOTE_WRITES;
     });
 
     afterEach(() => {
         if (originalDatabaseUrl === undefined) delete process.env.DATABASE_URL;
         else process.env.DATABASE_URL = originalDatabaseUrl;
-        if (originalOptOut === undefined) delete process.env.REBASE_MCP_ALLOW_REMOTE_WRITES;
-        else process.env.REBASE_MCP_ALLOW_REMOTE_WRITES = originalOptOut;
+        if (originalOptOut === undefined) delete process.env.CORABASE_MCP_ALLOW_REMOTE_WRITES;
+        else process.env.CORABASE_MCP_ALLOW_REMOTE_WRITES = originalOptOut;
     });
 
     it("refuses a db tool when DATABASE_URL is remote", () => {
@@ -847,9 +847,9 @@ describe("assertDestructiveTargetIsLocal", () => {
             .toThrow(/db\.prod\.example\.com/);
     });
 
-    it("honours the REBASE_MCP_ALLOW_REMOTE_WRITES opt-out", () => {
+    it("honours the CORABASE_MCP_ALLOW_REMOTE_WRITES opt-out", () => {
         process.env.DATABASE_URL = "postgresql://app:pw@db.prod.example.com:5432/app";
-        process.env.REBASE_MCP_ALLOW_REMOTE_WRITES = "true";
+        process.env.CORABASE_MCP_ALLOW_REMOTE_WRITES = "true";
         expect(() => assertDestructiveTargetIsLocal("rebase_db_push")).not.toThrow();
     });
 
@@ -888,7 +888,7 @@ describe("destructive-tool gate via the call handler", () => {
 
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toContain("Refusing to run \"rebase_db_push\"");
-        expect(result.content[0].text).toContain("REBASE_MCP_ALLOW_REMOTE_WRITES");
+        expect(result.content[0].text).toContain("CORABASE_MCP_ALLOW_REMOTE_WRITES");
     });
 
     it("refuses delete_row once the active project points at a remote backend", async () => {
@@ -949,7 +949,7 @@ describe("the db gate checks the DSN the child would actually use", () => {
         vi.clearAllMocks();
         delete process.env.DATABASE_URL;
         projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-gate-"));
-        writeFileSync(join(projectDir, "rebase.json"), "{}");
+        writeFileSync(join(projectDir, "corabase.json"), "{}");
     });
 
     afterEach(async () => {
@@ -1009,7 +1009,7 @@ describe("the db gate checks the DSN the child would actually use", () => {
     });
 
     // A fresh scaffold has no DATABASE_URL: the managed database is the
-    // default. The refusal told the agent to set REBASE_MCP_ALLOW_REMOTE_WRITES
+    // default. The refusal told the agent to set CORABASE_MCP_ALLOW_REMOTE_WRITES
     // — the gate's off switch — or to invent a DATABASE_URL, the opposite of
     // what the skill says about the managed database.
     it("on the managed database, says what the CLI says and never offers the opt-out", async () => {
@@ -1023,7 +1023,7 @@ describe("the db gate checks the DSN the child would actually use", () => {
             expect(result.isError).toBe(true);
             const text = result.content[0].text as string;
             expect(text).toContain("managed development database");
-            expect(text).not.toContain("REBASE_MCP_ALLOW_REMOTE_WRITES");
+            expect(text).not.toContain("CORABASE_MCP_ALLOW_REMOTE_WRITES");
             if (name === "rebase_db_push") expect(text).toContain("rebase_dev_start");
         }
         expect(spawn).not.toHaveBeenCalled();
@@ -1145,7 +1145,7 @@ describe("table resources stay inside the schema directory", () => {
 
     beforeEach(async () => {
         projectDir = mkdtempSync(join(tmpdir(), "rebase-mcp-resources-"));
-        writeFileSync(join(projectDir, "rebase.json"), "{}");
+        writeFileSync(join(projectDir, "corabase.json"), "{}");
         mkdirSync(join(projectDir, "backend", "schema"), { recursive: true });
         mkdirSync(join(projectDir, "backend", "schema_private"), { recursive: true });
         writeFileSync(join(projectDir, "backend", "schema", "index.ts"), "export { posts } from \"./posts\";\n");
@@ -1171,11 +1171,11 @@ describe("table resources stay inside the schema directory", () => {
         expect(result.contents[0].text).toContain("posts");
     });
 
-    it("reads the directory rebase.json names as the backend's tables", async () => {
+    it("reads the directory corabase.json names as the backend's tables", async () => {
         mkdirSync(join(projectDir, "db", "tables"), { recursive: true });
         writeFileSync(join(projectDir, "db", "tables", "orders.ts"), "export const orders = 1;\n");
-        writeFileSync(join(projectDir, "rebase.json"), JSON.stringify({
-            rebase: "^1",
+        writeFileSync(join(projectDir, "corabase.json"), JSON.stringify({
+            corabase: "^1",
             apps: { api: { type: "backend", runtime: "managed", tables: "db/tables" } }
         }));
         expect(findSchemaDir(projectDir)).toBe(resolve(projectDir, "db", "tables"));
@@ -1218,7 +1218,7 @@ describe("a child is not handed the startup .env as if it were the shell", () =>
      */
     const home = join(tmpdir(), "rebase-mcp-test-home");
     const registryPath = join(home, ".rebase", "projects.json");
-    const touched = ["DATABASE_URL", "ADMIN_CONNECTION_STRING", "STARTUP_ONLY_SETTING", "REBASE_MCP_ALLOW_REMOTE_WRITES"];
+    const touched = ["DATABASE_URL", "ADMIN_CONNECTION_STRING", "STARTUP_ONLY_SETTING", "CORABASE_MCP_ALLOW_REMOTE_WRITES"];
     const original = Object.fromEntries(touched.map((key) => [key, process.env[key]]));
     let saved: string | null = null;
     let dirs: string[] = [];
@@ -1248,15 +1248,15 @@ describe("a child is not handed the startup .env as if it were the shell", () =>
     const projectWithEnv = (envFile: string): string => {
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-child-env-"));
         dirs.push(dir);
-        writeFileSync(join(dir, "rebase.json"), "{}");
+        writeFileSync(join(dir, "corabase.json"), "{}");
         writeFileSync(join(dir, ".env"), envFile);
         return dir;
     };
 
     /** Re-import the server as if it had been started in `dir`. */
     async function bootIn(dir: string) {
-        for (const key of ["REBASE_BASE_URL", "REBASE_API_TOKEN", "REBASE_TOKEN"]) vi.stubEnv(key, "");
-        vi.stubEnv("REBASE_PROJECT_DIR", dir);
+        for (const key of ["CORABASE_BASE_URL", "CORABASE_API_TOKEN", "CORABASE_TOKEN"]) vi.stubEnv(key, "");
+        vi.stubEnv("CORABASE_PROJECT_DIR", dir);
         vi.resetModules();
         const mod = await import("../src/index");
         const childProcess = await import("node:child_process");
@@ -1536,7 +1536,7 @@ describe("untrusted-data marking", () => {
 
 describe("the two project layouts", () => {
     /**
-     * `rebase init` puts `backend/` at the project root; this monorepo nests
+     * `corabase init` puts `backend/` at the project root; this monorepo nests
      * everything under `app/`. Three helpers already tried both. Three other
      * places assumed the monorepo's shape, and for every scaffolded project the
      * consequence was not a bad answer but no answer: `rebase://schema` was
@@ -1610,7 +1610,7 @@ describe("the environment block outranks the persisted registry", () => {
         env: Record<string, string>
     ): Promise<typeof import("../src/index")> {
         writeFileSync(registryPath, JSON.stringify(persisted));
-        for (const key of ["REBASE_PROJECT_DIR", "REBASE_BASE_URL", "REBASE_API_TOKEN", "REBASE_TOKEN"]) {
+        for (const key of ["CORABASE_PROJECT_DIR", "CORABASE_BASE_URL", "CORABASE_API_TOKEN", "CORABASE_TOKEN"]) {
             vi.stubEnv(key, env[key] ?? "");
         }
         vi.resetModules();
@@ -1642,9 +1642,9 @@ describe("the environment block outranks the persisted registry", () => {
     it("rebuilds the default project from the environment on every start", async () => {
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
         const mod = await bootWith(persistedDefault(join(dir, "stale")), {
-            REBASE_PROJECT_DIR: dir,
-            REBASE_BASE_URL: "http://localhost:4321",
-            REBASE_API_TOKEN: "rk_env_00000000000000000000000000"
+            CORABASE_PROJECT_DIR: dir,
+            CORABASE_BASE_URL: "http://localhost:4321",
+            CORABASE_API_TOKEN: "rk_env_00000000000000000000000000"
         });
 
         const current = await currentProject(mod);
@@ -1659,7 +1659,7 @@ describe("the environment block outranks the persisted registry", () => {
         // it into a directory it was never issued for is how an admin key ends
         // up pointed at somebody else's backend.
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
-        const mod = await bootWith(persistedDefault(join(dir, "stale")), { REBASE_PROJECT_DIR: dir });
+        const mod = await bootWith(persistedDefault(join(dir, "stale")), { CORABASE_PROJECT_DIR: dir });
 
         const current = await currentProject(mod);
         expect(current.projectDir).toBe(dir);
@@ -1667,36 +1667,36 @@ describe("the environment block outranks the persisted registry", () => {
         rmSync(dir, { recursive: true, force: true });
     });
 
-    it("does not send the local service key to a remote REBASE_BASE_URL", async () => {
-        // `rebase cloud init --claim` (or rebase_cloud_provision with
-        // deploy: false) writes REBASE_BASE_URL for the cloud tenant and mints
-        // no REBASE_API_TOKEN. The .env's REBASE_SERVICE_KEY is this machine's
+    it("does not send the local service key to a remote CORABASE_BASE_URL", async () => {
+        // `corabase cloud init --claim` (or rebase_cloud_provision with
+        // deploy: false) writes CORABASE_BASE_URL for the cloud tenant and mints
+        // no CORABASE_API_TOKEN. The .env's CORABASE_SERVICE_KEY is this machine's
         // dev backend's admin secret; the tenant does not take it, and runs
         // agent-written code that must never see it.
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
-        writeFileSync(join(dir, ".env"), `REBASE_SERVICE_KEY=${"s".repeat(40)}\n`);
+        writeFileSync(join(dir, ".env"), `CORABASE_SERVICE_KEY=${"s".repeat(40)}\n`);
         const warn = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
         const mod = await bootWith(persistedDefault(join(dir, "stale")), {
-            REBASE_PROJECT_DIR: dir,
-            REBASE_BASE_URL: "https://todo-x.rebase.website"
+            CORABASE_PROJECT_DIR: dir,
+            CORABASE_BASE_URL: "https://todo-x.rebase.website"
         });
 
         const current = await currentProject(mod);
         expect(current.baseUrl).toBe("https://todo-x.rebase.website");
         expect(current.hasToken).toBe(false);
         const written = warn.mock.calls.map((c) => String(c[0])).join("");
-        expect(written).toContain("REBASE_API_TOKEN");
+        expect(written).toContain("CORABASE_API_TOKEN");
         expect(written).toContain("todo-x.rebase.website");
         warn.mockRestore();
         rmSync(dir, { recursive: true, force: true });
     });
 
-    it("still uses the local service key for a loopback REBASE_BASE_URL", async () => {
+    it("still uses the local service key for a loopback CORABASE_BASE_URL", async () => {
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-env-"));
-        writeFileSync(join(dir, ".env"), `REBASE_SERVICE_KEY=${"s".repeat(40)}\n`);
+        writeFileSync(join(dir, ".env"), `CORABASE_SERVICE_KEY=${"s".repeat(40)}\n`);
         const mod = await bootWith(persistedDefault(join(dir, "stale")), {
-            REBASE_PROJECT_DIR: dir,
-            REBASE_BASE_URL: "http://localhost:4321"
+            CORABASE_PROJECT_DIR: dir,
+            CORABASE_BASE_URL: "http://localhost:4321"
         });
 
         const current = await currentProject(mod);
@@ -1729,7 +1729,7 @@ describe("the environment block outranks the persisted registry", () => {
             // Same `projectDir` as the remembered entry: the stickiness is
             // legitimate here, which is what makes the warning the right answer
             // rather than the reset the next test covers.
-            { REBASE_PROJECT_DIR: dir, REBASE_BASE_URL: "http://localhost:4321" }
+            { CORABASE_PROJECT_DIR: dir, CORABASE_BASE_URL: "http://localhost:4321" }
         );
         const written = warn.mock.calls.map((c) => String(c[0])).join("");
         expect(written).toContain("\"prod\" is the active one");
@@ -1737,15 +1737,15 @@ describe("the environment block outranks the persisted registry", () => {
         rmSync(dir, { recursive: true, force: true });
     });
 
-    it("does not call the scaffold's relative REBASE_PROJECT_DIR a server bug", async () => {
-        // The scaffolded .mcp.json sets REBASE_PROJECT_DIR: ".", and the raw
+    it("does not call the scaffold's relative CORABASE_PROJECT_DIR a server bug", async () => {
+        // The scaffolded .mcp.json sets CORABASE_PROJECT_DIR: ".", and the raw
         // "." was compared with the resolved directory the default holds.
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-dot-"));
         const cwd = process.cwd();
         process.chdir(dir);
         const warn = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
         try {
-            await bootWith({ activeProject: null, projects: {} }, { REBASE_PROJECT_DIR: "." });
+            await bootWith({ activeProject: null, projects: {} }, { CORABASE_PROJECT_DIR: "." });
             const written = warn.mock.calls.map((c) => String(c[0])).join("");
             expect(written).not.toContain("this is a bug in the server");
         } finally {
@@ -1761,7 +1761,7 @@ describe("the environment block outranks the persisted registry", () => {
         // service key; every other project on the machine then resolved to it.
         const a = mkdtempSync(join(tmpdir(), "rebase-mcp-projA-"));
         const b = mkdtempSync(join(tmpdir(), "rebase-mcp-projB-"));
-        writeFileSync(join(b, "rebase.json"), JSON.stringify({ rebase: "^1", apps: {} }));
+        writeFileSync(join(b, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         const cwd = process.cwd();
         process.chdir(b);
         try {
@@ -1809,7 +1809,7 @@ describe("the environment block outranks the persisted registry", () => {
 
     it("does not persist a derived default back into the machine-wide registry", async () => {
         const b = mkdtempSync(join(tmpdir(), "rebase-mcp-projB-"));
-        writeFileSync(join(b, "rebase.json"), JSON.stringify({ rebase: "^1", apps: {} }));
+        writeFileSync(join(b, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         const cwd = process.cwd();
         process.chdir(b);
         try {
@@ -1834,7 +1834,7 @@ describe("the environment block outranks the persisted registry", () => {
     it("stops targeting a remembered project that belongs to another directory", async () => {
         const a = mkdtempSync(join(tmpdir(), "rebase-mcp-projA-"));
         const b = mkdtempSync(join(tmpdir(), "rebase-mcp-projB-"));
-        writeFileSync(join(b, "rebase.json"), JSON.stringify({ rebase: "^1", apps: {} }));
+        writeFileSync(join(b, "corabase.json"), JSON.stringify({ corabase: "^1", apps: {} }));
         const cwd = process.cwd();
         process.chdir(b);
         try {
@@ -1865,35 +1865,35 @@ describe("the environment block outranks the persisted registry", () => {
 
     it("reports nothing when the environment is silent", () => {
         expect(envDeclaredProject({} as NodeJS.ProcessEnv)).toBeNull();
-        expect(envDeclaredProject({ REBASE_API_TOKEN: "rk_x" } as NodeJS.ProcessEnv)).toEqual({
+        expect(envDeclaredProject({ CORABASE_API_TOKEN: "rk_x" } as NodeJS.ProcessEnv)).toEqual({
             projectDir: undefined,
             baseUrl: undefined,
             token: "rk_x"
         });
     });
 
-    it("never takes the CLI's control-plane token (REBASE_TOKEN) as the app's key", () => {
-        // `init --claim` points REBASE_BASE_URL at a cloud tenant running
+    it("never takes the CLI's control-plane token (CORABASE_TOKEN) as the app's key", () => {
+        // `init --claim` points CORABASE_BASE_URL at a cloud tenant running
         // agent-written code; a deploy token for the person's real projects
         // must not be sent there.
         expect(envDeclaredProject({
-            REBASE_BASE_URL: "https://todo-x.rebase.website",
-            REBASE_TOKEN: "rk_live_control_plane"
+            CORABASE_BASE_URL: "https://todo-x.rebase.website",
+            CORABASE_TOKEN: "rk_live_control_plane"
         } as NodeJS.ProcessEnv)).toEqual({
             projectDir: undefined,
             baseUrl: "https://todo-x.rebase.website",
             token: undefined
         });
-        expect(envDeclaredProject({ REBASE_TOKEN: "rk_live_control_plane" } as NodeJS.ProcessEnv)).toBeNull();
+        expect(envDeclaredProject({ CORABASE_TOKEN: "rk_live_control_plane" } as NodeJS.ProcessEnv)).toBeNull();
     });
 
-    it("says once that REBASE_TOKEN is no longer sent to the app", () => {
+    it("says once that CORABASE_TOKEN is no longer sent to the app", () => {
         const notes: string[] = [];
-        const env = { REBASE_TOKEN: "rk_live_control_plane" } as NodeJS.ProcessEnv;
+        const env = { CORABASE_TOKEN: "rk_live_control_plane" } as NodeJS.ProcessEnv;
         expect(envAppToken(env, (m) => notes.push(m))).toBeUndefined();
         expect(envAppToken(env, (m) => notes.push(m))).toBeUndefined();
         expect(notes.length).toBeLessThanOrEqual(1);
-        expect(envAppToken({ REBASE_API_TOKEN: "rk_app", REBASE_TOKEN: "rk_cp" } as NodeJS.ProcessEnv, (m) => notes.push(m))).toBe("rk_app");
+        expect(envAppToken({ CORABASE_API_TOKEN: "rk_app", CORABASE_TOKEN: "rk_cp" } as NodeJS.ProcessEnv, (m) => notes.push(m))).toBe("rk_app");
     });
 });
 
@@ -2103,8 +2103,8 @@ describe("showing a schema change before making it", () => {
         });
         expect(result.isError).toBe(true);
         expect(result.content[0].text).toContain("not yours to approve");
-        expect(result.content[0].text).toContain("rebase db push --allow-destructive");
-        expect(result.content[0].text).toContain("rebase db backup");
+        expect(result.content[0].text).toContain("corabase db push --allow-destructive");
+        expect(result.content[0].text).toContain("corabase db backup");
     });
 
     it("says nothing about --allow-destructive when the push succeeded", async () => {
@@ -2125,7 +2125,7 @@ describe("error ergonomics", () => {
     it("turns `fetch failed` into the URL it tried and the tool that fixes it", () => {
         const explained = explainToolError(new Error("fetch failed"), "http://localhost:3001");
         expect(explained).toContain("http://localhost:3001");
-        expect(explained).toContain("rebase dev");
+        expect(explained).toContain("corabase dev");
         expect(explained).toContain("rebase_dev_start");
         expect(explained).toContain("rebase_project_current");
     });
@@ -2299,7 +2299,7 @@ describe("error ergonomics", () => {
         expect(written.join("")).toMatch(/^\d+\.\d+\.\d+/);
         written.length = 0;
         expect(answerCliFlags(["--help"])).toBe(true);
-        expect(written.join("")).toContain("npx -y @rebasepro/mcp");
+        expect(written.join("")).toContain("npx -y @corabase/mcp");
         written.length = 0;
         expect(answerCliFlags([])).toBe(false);
         expect(written.join("")).toBe("");
@@ -2340,14 +2340,14 @@ describe("error ergonomics", () => {
 
 describe("the envelope is the remote endpoint's", () => {
     /**
-     * `@rebasepro/server` fences what `/mcp` returns with
-     * `untrustedEnvelope` from `@rebasepro/common`; this package keeps its own
-     * copy, since it does not depend on `@rebasepro/common`. Two fences that
+     * `@corabase/server` fences what `/mcp` returns with
+     * `untrustedEnvelope` from `@corabase/common`; this package keeps its own
+     * copy, since it does not depend on `@corabase/common`. Two fences that
      * drift apart are two contracts for one product, so they are held to one
      * output here: the same text for the same input, but for the id each
      * response mints.
      */
-    it("wraps exactly as @rebasepro/common does", async () => {
+    it("wraps exactly as @corabase/common does", async () => {
         const { untrustedEnvelope: shared } = await import("../../common/src/util/untrusted-envelope");
         const withoutId = (text: string) => text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "ID");
         for (const [source, body] of [
@@ -2366,7 +2366,7 @@ describe("managedDatabaseRefusal", () => {
         // database; the refusal is this server's own gate, and must say so.
         const text = managedDatabaseRefusal("rebase_db_push", "my-app");
         expect(text).not.toMatch(/need a real Postgres/i);
-        expect(text).toContain("rebase db push");
+        expect(text).toContain("corabase db push");
         expect(text).toContain("works on the managed database");
     });
 
@@ -2384,8 +2384,8 @@ describe("rebase_cloud_provision", () => {
         adminUrl: "https://todo-app-k3j9x2ab.rebase.website/",
         claimUrl: `https://app.corabase.dev/claim/rcl_${"a".repeat(48)}`,
         expiresAt: "2026-10-23T12:00:00.000Z",
-        env: { REBASE_BASE_URL: "https://todo-app-k3j9x2ab.rebase.website" },
-        appKey: { ok: true, env: "REBASE_API_TOKEN", scopes: ["data:read", "data:write"], expiresAt: "2026-10-23T12:00:00.000Z" },
+        env: { CORABASE_BASE_URL: "https://todo-app-k3j9x2ab.rebase.website" },
+        appKey: { ok: true, env: "CORABASE_API_TOKEN", scopes: ["data:read", "data:write"], expiresAt: "2026-10-23T12:00:00.000Z" },
         deploy: { ok: true, result: { status: "success" } }
     };
 
@@ -2417,7 +2417,7 @@ describe("rebase_cloud_provision", () => {
         expect(ALL_TOOLS.map((t) => t.name)).toContain("rebase_cloud_provision");
     });
 
-    it("runs `rebase cloud init --claim --json` and returns the claim URL", async () => {
+    it("runs `corabase cloud init --claim --json` and returns the claim URL", async () => {
         cliPrints(JSON.stringify(RESULT, null, 2));
         const result = await call({ name: "Todo app" });
 
@@ -2436,14 +2436,14 @@ describe("rebase_cloud_provision", () => {
             apiTokenInEnv: true
         });
         expect(body.next).toContain("claimUrl");
-        expect(body.next).toContain("REBASE_API_TOKEN");
+        expect(body.next).toContain("CORABASE_API_TOKEN");
     });
 
     it("says when the app's key was not written", async () => {
         cliPrints(JSON.stringify({ ...RESULT, appKey: { ok: false, error: { code: "upstream_error", message: "no" } } }));
         const body = JSON.parse((await call({})).content[0].text);
         expect(body.apiTokenInEnv).toBe(false);
-        expect(body.next).not.toContain("REBASE_API_TOKEN");
+        expect(body.next).not.toContain("CORABASE_API_TOKEN");
     });
 
     it("still returns the claim URL when the deploy failed, as an error", async () => {
@@ -2470,8 +2470,8 @@ describe("rebase_cloud_provision", () => {
         expect(result.isError).toBe(true);
         const text = result.content[0].text;
         // The way forward is the server's own text, before the fenced refusal.
-        expect(text.indexOf("rebase cloud login")).toBeGreaterThanOrEqual(0);
-        expect(text.indexOf("rebase cloud login")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
+        expect(text.indexOf("corabase cloud login")).toBeGreaterThanOrEqual(0);
+        expect(text.indexOf("corabase cloud login")).toBeLessThan(text.indexOf("UNTRUSTED_DATA"));
         expect(text).toContain("not enabled on this control plane");
     });
 
@@ -2515,8 +2515,8 @@ describe("rebase_project_add keeps a project's local credentials local", () => {
     const localProject = (): string => {
         const dir = mkdtempSync(join(tmpdir(), "rebase-mcp-add-"));
         dirs.push(dir);
-        writeFileSync(join(dir, "rebase.json"), "{}");
-        writeFileSync(join(dir, ".env"), `REBASE_SERVICE_KEY=${"s".repeat(40)}\n`);
+        writeFileSync(join(dir, "corabase.json"), "{}");
+        writeFileSync(join(dir, ".env"), `CORABASE_SERVICE_KEY=${"s".repeat(40)}\n`);
         mkdirSync(join(dir, ".rebase"));
         writeFileSync(join(dir, ".rebase", "state.json"), JSON.stringify({ baseUrl: "http://localhost:3001", serviceKey: "k".repeat(40) }));
         return dir;

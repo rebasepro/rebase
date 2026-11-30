@@ -1,5 +1,5 @@
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { getDevDatabaseUrl, getTableIncludesFromTables } from "../src/cli-helpers";
 
 describe("CLI Helpers", () => {

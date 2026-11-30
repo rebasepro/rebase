@@ -1,7 +1,7 @@
 /**
- * `rebase migrate` is findable and says what it does, through the real entry
+ * `corabase migrate` is findable and says what it does, through the real entry
  * point (`entry`, what the bin runs): the top-level help lists both
- * subcommands, `rebase migrate --help` and each subcommand's `--help` say when
+ * subcommands, `corabase migrate --help` and each subcommand's `--help` say when
  * to use `--check` / `--dry-run` / `--force` and what "manual steps" are, and a
  * word that is not a subcommand is answered with the two that are.
  *
@@ -37,20 +37,20 @@ afterEach(() => {
 
 const printed = (spy: MockInstance<typeof console.log>) => spy.mock.calls.map(call => call.map(String).join(" ")).join("\n");
 
-describe("rebase migrate: discoverability", () => {
+describe("corabase migrate: discoverability", () => {
     it("is registered with exactly the two subcommands", () => {
         expect([...MIGRATE_SUBCOMMANDS]).toEqual(["collections-to-tables", "sdk-calls"]);
     });
 
-    it("rebase --help lists both subcommands", async () => {
-        await entry(["node", "rebase", "--help"]);
+    it("corabase --help lists both subcommands", async () => {
+        await entry(["node", "corabase", "--help"]);
         const out = printed(log);
         expect(out).toContain("migrate collections-to-tables");
         expect(out).toContain("migrate sdk-calls");
     });
 
     it.each([["migrate"], ["migrate", "--help"], ["migrate", "help"]])("rebase %s explains both subcommands, the flags and manual steps", async (...words) => {
-        await entry(["node", "rebase", ...words]);
+        await entry(["node", "corabase", ...words]);
         const out = printed(log);
         for (const subcommand of MIGRATE_SUBCOMMANDS) expect(out).toContain(subcommand);
         for (const flag of ["--dry-run", "--check", "--force", "--json"]) expect(out).toContain(flag);
@@ -60,7 +60,7 @@ describe("rebase migrate: discoverability", () => {
     });
 
     it("collections-to-tables --help says when to use it, each flag, and what manual steps are", async () => {
-        await entry(["node", "rebase", "migrate", "collections-to-tables", "--help"]);
+        await entry(["node", "corabase", "migrate", "collections-to-tables", "--help"]);
         const out = printed(log);
         expect(out).toContain("When to use it");
         expect(out).toMatch(/--check\s+On a project already migrated/);
@@ -68,14 +68,14 @@ describe("rebase migrate: discoverability", () => {
         expect(out).toMatch(/--force\s+Run on a dirty git tree/);
         expect(out).toContain("--skip-sdk-calls");
         expect(out).toMatch(/--accept-rule-changes\s+With --check/);
-        expect(out).toContain("rebase db push --dry-run");
-        expect(out).toContain("rebase doctor --policies");
+        expect(out).toContain("corabase db push --dry-run");
+        expect(out).toContain("corabase doctor --policies");
         expect(out).toContain("Manual steps");
         expect(exit).not.toHaveBeenCalled();
     });
 
     it("sdk-calls --help says when to use it, its flags, the rule keys and manual steps", async () => {
-        await entry(["node", "rebase", "migrate", "sdk-calls", "--help"]);
+        await entry(["node", "corabase", "migrate", "sdk-calls", "--help"]);
         const out = printed(log);
         expect(out).toContain("When to use it");
         expect(out).toContain("existsIn({ collection: X })");
@@ -85,7 +85,7 @@ describe("rebase migrate: discoverability", () => {
     });
 
     it("answers a near miss with the correction and names both subcommands", async () => {
-        await expect(entry(["node", "rebase", "migrate", "colections-to-tables"])).rejects.toBeInstanceOf(ExitCalled);
+        await expect(entry(["node", "corabase", "migrate", "colections-to-tables"])).rejects.toBeInstanceOf(ExitCalled);
         const err = printed(error);
         expect(err).toContain("did you mean `collections-to-tables`");
         expect(err).toContain("The subcommands are collections-to-tables and sdk-calls.");
@@ -93,7 +93,7 @@ describe("rebase migrate: discoverability", () => {
     });
 
     it("answers an unknown word with the two subcommands that exist", async () => {
-        await expect(entry(["node", "rebase", "migrate", "frobnicate"])).rejects.toBeInstanceOf(ExitCalled);
+        await expect(entry(["node", "corabase", "migrate", "frobnicate"])).rejects.toBeInstanceOf(ExitCalled);
         const err = printed(error);
         expect(err).toContain("Unknown migrate command \"frobnicate\"");
         expect(err).toContain("The subcommands are collections-to-tables and sdk-calls.");

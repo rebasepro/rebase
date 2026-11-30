@@ -25,7 +25,7 @@
 # must equal the local build's, the boot line carrying this deployment's id,
 # the pod's restart count, the error lines since the deploy, and one SQL query.
 #
-# Uses the signed-in session in ~/.rebase/credentials.json (or REBASE_TOKEN).
+# Uses the signed-in session in ~/.rebase/credentials.json (or CORABASE_TOKEN).
 # Telemetry is disabled for every command. Never inside the repository.
 # Exit status is non-zero when any step fails; the last lines are a table.
 set -uo pipefail
@@ -56,7 +56,7 @@ case "$DIR/" in "$REPO"/*) echo "refusing: $DIR is inside the repository" >&2; e
 APP="$DIR/$SLUG"
 LOGS="$DIR/logs"
 mkdir -p "$LOGS"
-export REBASE_TELEMETRY_DISABLED=1
+export CORABASE_TELEMETRY_DISABLED=1
 
 strip() { sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | tr '\r' '\n'; }
 # One field of a JSON document on stdin, by dotted path; empty when absent.
@@ -112,7 +112,7 @@ teardown() {
     left="$(canary_slugs | tr '\n' ' ')"
     if [ -n "$left" ]; then
         echo "── teardown: FAILED, still listed: $left(log: $LOGS/teardown.log)" >&2
-        echo "   delete by hand: rebase cloud projects delete <slug> --yes" >&2
+        echo "   delete by hand: corabase cloud projects delete <slug> --yes" >&2
         status=1
     else
         echo "── teardown: ok, no canary project is left"
@@ -133,7 +133,7 @@ run_step() {
     echo "── $name: $([ $status = 0 ] && echo ok || echo "FAILED ($status)") (log: $LOGS/$name.log)"
     return $status
 }
-# cloud <args…>: one `rebase cloud` call from the scaffold, stdout only (JSON when piped).
+# cloud <args…>: one `corabase cloud` call from the scaffold, stdout only (JSON when piped).
 cloud() { ( cd "$APP" && "$CLI" cloud "$@" 2>>"$LOGS/cloud.stderr.log" ); }
 
 echo "CLI: $CLI $("$CLI" --version 2>/dev/null | tail -1) ($(command -v "$CLI"))"
@@ -160,7 +160,7 @@ def walk(x):
 try: walk(json.load(sys.stdin))
 except json.JSONDecodeError: pass' "$SLUG"; }
 if [ -z "$who" ]; then
-    record preflight "$(( $(date +%s) - start ))" "FAIL(not signed in: rebase cloud login)"; finish
+    record preflight "$(( $(date +%s) - start ))" "FAIL(not signed in: corabase cloud login)"; finish
 elif [ -z "$ORG_ID" ]; then
     record preflight "$(( $(date +%s) - start ))" "FAIL(no organization named $ORG_NAME; nothing created)"; finish
 fi
@@ -182,7 +182,7 @@ run_step init "$CLI" init "$SLUG" --yes --install || finish
 # ── 2. the path init offers, before linking: it must say what to do ───────
 start=$(date +%s)
 ( cd "$APP" && pnpm run deploy ) > "$LOGS/deploy-unlinked.log" 2>&1
-if strip < "$LOGS/deploy-unlinked.log" | grep -q "rebase cloud link"; then r=ok; else r="FAIL(unlinked deploy did not name \`rebase cloud link\`)"; fi
+if strip < "$LOGS/deploy-unlinked.log" | grep -q "corabase cloud link"; then r=ok; else r="FAIL(unlinked deploy did not name \`corabase cloud link\`)"; fi
 record unlinked-hint "$(( $(date +%s) - start ))" "$r"
 
 # ── 3. link, and check what the link names before anything is uploaded ────

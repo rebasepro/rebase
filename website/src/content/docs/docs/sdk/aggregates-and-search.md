@@ -334,13 +334,13 @@ for every row of the table. Page with `meta.hasMore`, which stays exact.
   ways out.
 
 The column, its ANN index and that `CREATE EXTENSION` are generated into
-`.rebase/sql/vector.sql`, next to `schema.sql` and `policies.sql`, and `rebase db
+`.rebase/sql/vector.sql`, next to `schema.sql` and `policies.sql`, and `corabase db
 push` applies them for you. They have a file of their own because Atlas — the
 engine behind `db push` — computes its diff by materialising `schema.sql` in a
 scratch database it wipes at the start of every run, so a `VECTOR(n)` in there
 is resolved against a database that can never have pgvector.
 
-`rebase db generate` appends that file to the migration it writes, so a
+`corabase db generate` appends that file to the migration it writes, so a
 migration replayed against a fresh database builds the column too. A change to
 the vector property alone produces no migration, because the schema Atlas diffs
 is unchanged — `db generate` says so when it happens.

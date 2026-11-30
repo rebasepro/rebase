@@ -2,7 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 
 import { reportBootFailure } from "../src/boot/boot";
 import { BundleError } from "../src/boot/bundle";
-import { SchemaDefinitionError } from "@rebasepro/common";
+import { SchemaDefinitionError } from "@corabase/common";
 import { SchemaLoadError } from "../src/schema/load-schema";
 import { logger } from "../src/utils/logger";
 
@@ -74,10 +74,10 @@ describe("reportBootFailure", () => {
     it("prints a BundleError's hint after its message", () => {
         const { lines, log } = capture();
 
-        reportBootFailure(new BundleError("No bundle here", "Run `rebase build` first."), log);
+        reportBootFailure(new BundleError("No bundle here", "Run `corabase build` first."), log);
 
         expect(lines.filter(l => l.level === "error").map(l => l.message))
-            .toEqual(["No bundle here", "Run `rebase build` first."]);
+            .toEqual(["No bundle here", "Run `corabase build` first."]);
     });
 
     it("still names the cause chain for a bug", () => {

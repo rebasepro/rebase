@@ -1,5 +1,5 @@
 ---
-sourceHash: 776516fd0baa7e40
+sourceHash: e39c733be20a146f
 title: Tenancy
 sidebar_label: Tenancy
 description: Limita ogni riga di una tabella a un sito, a un'organizzazione o a un workspace con una sola dichiarazione di tenant, applicata tramite la row-level security di Postgres.
@@ -32,7 +32,7 @@ Quando ciascun utente appartiene esattamente a un tenant, inseriscilo nel suo to
 e indica il nome del claim:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -61,7 +61,7 @@ organizzazioni), mantieni le appartenenze in una tabella dedicata:
 
 ```ts
 // backend/schema/site-members.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 // One row per person per site they work on.
 export const siteMembers = defineTable("site_members", {
@@ -78,7 +78,7 @@ export const siteMembers = defineTable("site_members", {
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {

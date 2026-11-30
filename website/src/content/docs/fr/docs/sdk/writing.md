@@ -1,5 +1,5 @@
 ---
-sourceHash: da0e92b405afdeed
+sourceHash: 02e4b5ef1046a661
 title: Écriture de données
 sidebar_label: Écriture de données
 description: create, upsert, update et delete avec le SDK — opérations sur les champs, écritures conditionnelles, clés d'idempotence, écritures par lot et écriture sur plusieurs tables en une seule transaction.
@@ -169,7 +169,7 @@ et purge les lignes marquées.
 été modifiée depuis que vous l'avez lue :
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
@@ -192,7 +192,7 @@ permet d'enchaîner des modifications conditionnelles sans lecture intermédiair
 callback de `listenById()` contient la version affichée par cette trame :
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 let shown: Record<string, unknown> | undefined;
 client.data.posts.listenById(1, (post) => {

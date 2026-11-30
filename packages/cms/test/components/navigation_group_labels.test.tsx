@@ -6,7 +6,7 @@ import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { DrawerNavigationGroup } from "../../src/components/DrawerNavigationGroup";
 import { NavigationGroup } from "../../src/components/HomePage/NavigationGroup";
 import { NAVIGATION_DEFAULT_GROUP_NAME } from "../../src/hooks/navigation/utils";

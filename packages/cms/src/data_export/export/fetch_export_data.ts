@@ -1,5 +1,5 @@
-import { FindParams, MAX_LIST_LIMIT } from "@rebasepro/types";
-import { Entity } from "@rebasepro/cms-types";
+import { FindParams, MAX_LIST_LIMIT } from "@corabase/types";
+import { Entity } from "@corabase/cms-types";
 import { EntityPageAccessor, forEachEntityPage, walkEntityPages } from "../../util/entity_pages";
 
 /**

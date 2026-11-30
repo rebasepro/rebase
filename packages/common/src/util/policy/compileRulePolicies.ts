@@ -1,5 +1,5 @@
-import { declaredRlsPolicyShape, isRedactedSecurityRule, DEFAULT_DATA_SOURCE_KEY, REBASE_ADMIN_REQUEST_ROLE, REBASE_ADMIN_ROLE, RLS_IS_REQUEST_ROLE_SQL, type PolicyExpression, type SecurityOperation, type SecurityRule } from "@rebasepro/types";
-import { adminRequestPolicyName, getPolicyNamesForRule } from "@rebasepro/utils";
+import { declaredRlsPolicyShape, isRedactedSecurityRule, DEFAULT_DATA_SOURCE_KEY, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, RLS_IS_REQUEST_ROLE_SQL, type PolicyExpression, type SecurityOperation, type SecurityRule } from "@corabase/types";
+import { adminRequestPolicyName, getPolicyNamesForRule } from "@corabase/utils";
 import { securityRuleToConditions } from "./securityRuleToConditions";
 import { policyShorthandColumns } from "./policyCondition";
 import { compilePolicyExpression, type PolicyCompileOptions } from "./policyToPostgres";
@@ -31,7 +31,7 @@ export interface CompiledRulePolicy {
      * Set on the companion of an admin-only policy: the same operation, `TO`
      * `rebase_admin_request`, `USING (true)` — so an admin request's plan
      * carries no policy barrier and uses the indexes the owner's does (see
-     * `REBASE_ADMIN_REQUEST_ROLE`). Never written to any other role: where
+     * `CORABASE_ADMIN_REQUEST_ROLE`). Never written to any other role: where
      * that role cannot exist the companion is left out, never moved `TO
      * public` the way an {@link adminTarget} policy is — `TO public USING
      * (true)` would hand every row to everyone.
@@ -104,7 +104,7 @@ export function compileTableRulePolicies(
     const forRequestRoles = (clause: string): string => narrowed ? `(${clause}) AND ${RLS_IS_REQUEST_ROLE_SQL}` : clause;
     // A grant only the server context or an admin can pass goes `TO
     // rebase_admin`, so it is not ORed into a signed-in user's plan, where it
-    // costs the owner index (see `REBASE_ADMIN_ROLE`). In the compiler for the
+    // costs the owner index (see `CORABASE_ADMIN_ROLE`). In the compiler for the
     // reason above: the rule, and so the policy's name, stays as written. Never
     // for a rule naming its own `pgRoles`, and never for a restrictive policy —
     // narrowing whom a restriction applies to would widen everyone else.
@@ -133,7 +133,7 @@ export function compileTableRulePolicies(
             name: policyNames[index],
             operation,
             mode,
-            roles: rule.pgRoles ? [...rule.pgRoles].sort() : [forAdmins ? REBASE_ADMIN_ROLE : "public"],
+            roles: rule.pgRoles ? [...rule.pgRoles].sort() : [forAdmins ? CORABASE_ADMIN_ROLE : "public"],
             ...(forAdmins ? { adminTarget: true as const } : {}),
             using: using === null ? null : forRequestRoles(using),
             withCheck: withCheck === null ? null : forRequestRoles(withCheck)
@@ -153,7 +153,7 @@ export function compileTableRulePolicies(
             name: adminRequestPolicyName(policyNames[index]),
             operation,
             mode: "permissive",
-            roles: [REBASE_ADMIN_REQUEST_ROLE],
+            roles: [CORABASE_ADMIN_REQUEST_ROLE],
             adminRequestTarget: true,
             using: needsUsing ? "true" : null,
             withCheck: needsWithCheck ? "true" : null

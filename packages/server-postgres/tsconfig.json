@@ -28,16 +28,16 @@
     "isolatedModules": true,
 
     "paths": {
-      "@rebasepro/types": [
+      "@corabase/types": [
         "../types/src"
       ],
-      "@rebasepro/common": [
+      "@corabase/common": [
         "../common/src"
       ],
-      "@rebasepro/common/migrate": [
+      "@corabase/common/migrate": [
         "../common/src/migrate"
       ],
-      "@rebasepro/server": [
+      "@corabase/server": [
         "../server/src"
       ]
     }

@@ -9,10 +9,10 @@
  * select overwrote each other.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { DriverAggregate } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { aggregateAlias } from "@rebasepro/types";
-import { ApiError } from "@rebasepro/server";
+import type { DriverAggregate } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { aggregateAlias } from "@corabase/types";
+import { ApiError } from "@corabase/server";
 import { integer, interval, numeric, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { FetchService } from "../src/services/FetchService";

@@ -1,4 +1,4 @@
-import type { CronJobDefinition, RegisteredDatabase } from "@rebasepro/types";
+import type { CronJobDefinition, RegisteredDatabase } from "@corabase/types";
 
 /**
  * Typed authoring helper for a cron job file. Identity at runtime —
@@ -20,7 +20,7 @@ import type { CronJobDefinition, RegisteredDatabase } from "@rebasepro/types";
  *
  * @example
  * ```ts
- * import { defineCron } from "@rebasepro/server";
+ * import { defineCron } from "@corabase/server";
  *
  * export default defineCron({
  *     name: "Nightly cleanup",

@@ -6,7 +6,7 @@ description: Serve MCP from a deployed backend at /mcp, so the people who use yo
 
 :::tip[Connecting Claude to your own projects?]
 That is the [Corabase connector](/docs/ai/rebase-connector/): one connector for
-all of them, and a self-hosted server joins it with `rebase cloud connect`. This
+all of them, and a self-hosted server joins it with `corabase cloud connect`. This
 page is for the people who **use** your app.
 :::
 
@@ -19,46 +19,46 @@ row-level security.
 It is off unless you turn it on, and both variables are required:
 
 ```bash
-REBASE_MCP_ENABLED=true
-REBASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
+CORABASE_MCP_ENABLED=true
+CORABASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
 ```
 
-Without `REBASE_PUBLIC_URL`, a JWT secret, or a data driver that can scope a query
+Without `CORABASE_PUBLIC_URL`, a JWT secret, or a data driver that can scope a query
 to one user, the endpoint declines to mount and says why in the boot log. No
-`REBASE_ROLE` turns it on.
+`CORABASE_ROLE` turns it on.
 
 A deployment that answers on more than one name, such as an old domain kept
 while clients move to a new one, lists the others in
-`REBASE_PUBLIC_URL_ALIASES`:
+`CORABASE_PUBLIC_URL_ALIASES`:
 
 ```bash
-REBASE_PUBLIC_URL=https://app.example.com
-REBASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
+CORABASE_PUBLIC_URL=https://app.example.com
+CORABASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
 ```
 
 A request to an alias gets documents, an issuer and a challenge naming that
 alias, so a client connected under either URL keeps working, and a token minted
 under any of them is accepted. A Host that is not listed is answered as
-`REBASE_PUBLIC_URL`. An entry that is not an origin is skipped with a warning.
+`CORABASE_PUBLIC_URL`. An entry that is not an origin is skipped with a warning.
 
-`rebase dev` is the one exception: it switches `/mcp` on for the server it
+`corabase dev` is the one exception: it switches `/mcp` on for the server it
 starts, and that server names its own address, `http://localhost:<port>`, as
-the public URL, so there is nothing to configure. A `REBASE_MCP_ENABLED` line
+the public URL, so there is nothing to configure. A `CORABASE_MCP_ENABLED` line
 in the shell or in `.env` still decides, `false` included. The dev banner
 prints the endpoint on an `MCP:` line once it has mounted.
 
 ## Connecting a client
 
 ```bash
-rebase mcp connect            # pick the clients to connect, from a list
-rebase mcp connect --client claude-code,cursor
-rebase mcp connect --print    # the URL, the command and the install links; changes nothing
-rebase mcp url                # the URL alone
+corabase mcp connect            # pick the clients to connect, from a list
+corabase mcp connect --client claude-code,cursor
+corabase mcp connect --print    # the URL, the command and the install links; changes nothing
+corabase mcp url                # the URL alone
 ```
 
-`rebase mcp connect` asks the server where `/mcp` is, by reading the document it
+`corabase mcp connect` asks the server where `/mcp` is, by reading the document it
 publishes at `/.well-known/oauth-protected-resource/mcp`, so the URL is right
-behind a proxy, under `REBASE_PUBLIC_URL`, and on a dev port that moved. Then it
+behind a proxy, under `CORABASE_PUBLIC_URL`, and on a dev port that moved. Then it
 connects each client you pick:
 
 | Client | `--client` | What happens |
@@ -75,8 +75,8 @@ they are listed as needing a deployed project. `--client all` names every one.
 With no terminal, or under `--json`, and no `--client`, the command prints what
 `--print` does and connects nothing.
 
-The server it asks is the project's own: `REBASE_BASE_URL`, else the running
-`rebase dev`. `--cloud` asks the Corabase Cloud project the directory is linked
+The server it asks is the project's own: `CORABASE_BASE_URL`, else the running
+`corabase dev`. `--cloud` asks the Corabase Cloud project the directory is linked
 to, and `--url <server>` any backend. A server with `/mcp` off answers nothing
 there, and the command says how to switch it on.
 
@@ -98,7 +98,7 @@ does, with how to turn it on.
 
 - **OAuth, with a consent screen.** A client finds the authorization server
   through `/.well-known/oauth-protected-resource`, registers itself (dynamic
-  registration is on by default; `REBASE_MCP_OPEN_REGISTRATION=false` limits it
+  registration is on by default; `CORABASE_MCP_OPEN_REGISTRATION=false` limits it
   to clients you register), and sends the person to a consent screen that signs
   them in through your existing `/auth/login`. An account with a second factor
   is then asked for its authenticator code or a recovery code, through the
@@ -137,19 +137,19 @@ does, with how to turn it on.
   - `show_app` runs an app the model writes for the task at hand: one React
     component (`code`) and the `tables` it reads. It imports Corabase's
     own packages, so the same code works in your project:
-    - `@rebasepro/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate`
+    - `@corabase/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate`
       and `useRowWrites` over the project's rows;
-    - `@rebasepro/cms`: the admin panel's `CollectionPanel` (with
+    - `@corabase/cms`: the admin panel's `CollectionPanel` (with
       `CollectionToolbar` and its pieces, and `onRowClick`, which hands the
       app the clicked row as `useRows` reads it), `RecordForm` and `FormField`,
       `RecordDetail`, `FieldValue` and `useSidePanel`, each naming its
       table by path, with your custom fields, views and actions;
-    - `@rebasepro/ui`, the whole UI kit, `SplitView` and the KPI tiles and
+    - `@corabase/ui`, the whole UI kit, `SplitView` and the KPI tiles and
       charts included.
 
     The server compiles it first, so a syntax error, a module the view does
-    not serve, or a name it does not serve from `@rebasepro/cms` or
-    `@rebasepro/app` is the call's error, with its line. An error while it
+    not serve, or a name it does not serve from `@corabase/cms` or
+    `@corabase/app` is the call's error, with its line. An error while it
     runs is shown in its place and told to the model with the person's next
     message. An app may use only the tables it lists. Its styles are
     Tailwind's standard utilities, built with the view before any app
@@ -189,11 +189,11 @@ does, with how to turn it on.
   their RLS. The apps live in `rebase.saved_apps`, which the backend creates
   the first time a tool uses it and grants to no end user.
   The admin panel opens the same apps: add `savedAppsView` from
-  `@rebasepro/cms` to your `views`. It runs an app in an iframe sandboxed
+  `@corabase/cms` to your `views`. It runs an app in an iframe sandboxed
   without `allow-same-origin` and with no network of its own, and relays its
   tool calls to `POST /api/admin/apps/mcp`, the same tools for the admin
   panel's session, which is mounted with the admin routes whether or not
-  `REBASE_MCP_ENABLED` is set. The tools' names and shapes may still change.
+  `CORABASE_MCP_ENABLED` is set. The tools' names and shapes may still change.
 - **Grants made before 0.24 keep their reach.** `mcp:read` is read as
   `data:read`, and `mcp:write` as `data:write data:delete`, on stored grants and
   on tokens already issued.

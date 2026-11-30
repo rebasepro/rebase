@@ -1,4 +1,4 @@
-import type { ColumnDescriptor, ColumnStorage, JsonPathStep, TableDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor, ColumnStorage, JsonPathStep, TableDescriptor } from "@corabase/types";
 
 import { walkJsonShape } from "./json-shape";
 

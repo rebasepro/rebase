@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import type { BackendBootstrapper, CronJobDefinition, DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, CronJobDefinition, DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend } from "../src/index";
 import { cronJobsFrom } from "../src/cron/cron-loader";

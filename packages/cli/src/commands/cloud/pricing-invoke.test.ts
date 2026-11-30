@@ -4,8 +4,8 @@
  * `invoke()` URL-encodes the function name, so a slash inside it becomes `%2F`
  * and the route 404s. Both CLI call sites had the slash in the name and both
  * swallowed the failure in a bare `catch {}` whose comment blamed "a control
- * plane without the quote endpoint" — so `rebase cloud billing` and
- * `rebase cloud compute` never printed a price, and the absence looked
+ * plane without the quote endpoint" — so `corabase cloud billing` and
+ * `corabase cloud compute` never printed a price, and the absence looked
  * deliberate. The saas console makes the same call correctly, with a comment
  * explaining exactly this.
  *

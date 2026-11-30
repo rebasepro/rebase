@@ -10,8 +10,8 @@
  */
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { Server } from "http";
-import type { DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 let mockWssInstance: { on: jest.Mock } | null = null;
 

@@ -14,7 +14,7 @@
 import { RelationService } from "../src/services/RelationService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { relationOfTable } from "./helpers/relation-descriptors";
 import { integer, pgTable, text } from "drizzle-orm/pg-core";
 import { arrayRowsFor, recordingDb, type RecordedQuery } from "./helpers/spg-b-recording-db";

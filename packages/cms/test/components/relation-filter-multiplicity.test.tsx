@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { type CollectionConfig, type Relation, EntityRelation } from "@rebasepro/cms-types";
-import type { VirtualTableWhereFilterOp } from "@rebasepro/ui";
+import { type CollectionConfig, type Relation, EntityRelation } from "@corabase/cms-types";
+import type { VirtualTableWhereFilterOp } from "@corabase/ui";
 
 /**
  * How many values the filter is asking for is the operator's business.

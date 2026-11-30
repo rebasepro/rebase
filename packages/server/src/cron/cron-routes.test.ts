@@ -4,7 +4,7 @@ import { CronScheduler } from "./cron-scheduler";
 import { createCronRoutes } from "./cron-routes";
 import type { LoadedCronJob } from "./cron-loader";
 import type { CronRunLease, CronStore } from "./cron-store";
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 
 // ─── Helpers ────────────────────────────────────────────────────────

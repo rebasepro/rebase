@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useRebaseEmbedHost, useTableDescriptors, type TableDescriptorsState } from "@rebasepro/app";
-import type { TableDescriptor } from "@rebasepro/types";
+import { useRebaseEmbedHost, useTableDescriptors, type TableDescriptorsState } from "@corabase/app";
+import type { TableDescriptor } from "@corabase/types";
 
 /**
  * The tables a panel scope renders: the ones handed to it (`tables` on

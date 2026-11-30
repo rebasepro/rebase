@@ -30,7 +30,7 @@ const translatePath = useTranslatedPath(lang);
 // A connection string on the command line is readable in `ps` by every other
 // user on the box, and lands in shell history — this is the form we can put in
 // front of someone about to paste a production credential.
-const RLS_CHECK_COMMAND = "npx @rebasepro/rls-check";
+const RLS_CHECK_COMMAND = "npx @corabase/rls-check";
 
 // The services grid straight under the hero (2026-11-23): every service in the
 // box, named the way a developer searches for it, within the first scroll.
@@ -45,22 +45,22 @@ const SERVICES = [
     { title: "engine.cap.functions.title", desc: "engine.cap.functions.desc", Icon: Code2, handle: "defineFunction()" },
     { title: "engine.cap.jobs.title", desc: "engine.cap.jobs.desc", Icon: Clock, handle: "defineCron()" },
     { title: "engine.cap.vector.title", desc: "engine.cap.vector.desc", Icon: Sparkles, handle: "?vector_search=" },
-    { title: "engine.cap.branches.title", desc: "engine.cap.branches.desc", Icon: GitBranch, handle: "rebase db branch" },
+    { title: "engine.cap.branches.title", desc: "engine.cap.branches.desc", Icon: GitBranch, handle: "corabase db branch" },
     { title: "engine.cap.history.title", desc: "engine.cap.history.desc", Icon: History, handle: "history: true" },
-    { title: "engine.cap.backups.title", desc: "engine.cap.backups.desc", Icon: ArchiveRestore, handle: "rebase db backup" },
-    { title: "caps.panel.title", desc: "caps.panel.desc", Icon: LayoutPanelLeft, handle: "@rebasepro/cms" },
+    { title: "engine.cap.backups.title", desc: "engine.cap.backups.desc", Icon: ArchiveRestore, handle: "corabase db backup" },
+    { title: "caps.panel.title", desc: "caps.panel.desc", Icon: LayoutPanelLeft, handle: "@corabase/cms" },
     { title: "caps.mcp.title", desc: "caps.mcp.desc", Icon: Bot, handle: "/mcp" },
 ] as const;
 
 const SELFHOST_COMMAND = "docker compose up -d";
-const CLOUD_DEPLOY_COMMAND = "rebase cloud deploy";
+const CLOUD_DEPLOY_COMMAND = "corabase cloud deploy";
 
 const CLOUD_PILLARS = [
     { title: "cloud.home.hetzner.title", desc: "cloud.home.hetzner.desc", Icon: Server, handle: "eu-central-1 · fsn1" },
     { title: "cloud.home.storage.title", desc: "cloud.home.storage.desc", Icon: HardDrive, handle: "S3 API · /api/storage" },
     { title: "cloud.home.postgres.title", desc: "cloud.home.postgres.desc", Icon: Database, handle: "PostgreSQL · nbg1 backups" },
     { title: "cloud.home.dials.title", desc: "cloud.home.dials.desc", Icon: SlidersHorizontal, handle: "shared · reserved · dedicated" },
-    { title: "cloud.home.deploys.title", desc: "cloud.home.deploys.desc", Icon: Rocket, handle: "rebase cloud deploy" },
+    { title: "cloud.home.deploys.title", desc: "cloud.home.deploys.desc", Icon: Rocket, handle: "corabase cloud deploy" },
     { title: "cloud.home.exit.title", desc: "cloud.home.exit.desc", Icon: Box, handle: "docker compose up -d" },
 ] as const;
 
@@ -660,19 +660,19 @@ const CLOUD_PILLARS = [
                             <p class="font-mono text-2xs uppercase tracking-[0.18em] text-tone-400">{t("modes.baas.tag")}</p>
                             <h3 class="mt-3 font-headers text-lg">{t("modes.baas.title")}</h3>
                             <p class="mt-2 text-sm text-page-copy leading-relaxed">{t("modes.baas.desc")}</p>
-                            <p class="mt-4 font-mono text-2xs text-tone-400">@rebasepro/server</p>
+                            <p class="mt-4 font-mono text-2xs text-tone-400">@corabase/server</p>
                         </div>
                         <div class="md:border-r border-tone-max/8 py-10 md:px-8 border-t md:border-t-0">
                             <p class="font-mono text-2xs uppercase tracking-[0.18em] text-tone-400">{t("modes.cms.tag")}</p>
                             <h3 class="mt-3 font-headers text-lg">{t("modes.cms.title")}</h3>
                             <p class="mt-2 text-sm text-page-copy leading-relaxed">{t("modes.cms.desc")}</p>
-                            <p class="mt-4 font-mono text-2xs text-tone-400">@rebasepro/cms</p>
+                            <p class="mt-4 font-mono text-2xs text-tone-400">@corabase/cms</p>
                         </div>
                         <div class="py-10 md:pl-8 border-t md:border-t-0 border-tone-max/8">
                             <p class="font-mono text-2xs uppercase tracking-[0.18em] text-tone-400">{t("modes.full.tag")}</p>
                             <h3 class="mt-3 font-headers text-lg">{t("modes.full.title")}</h3>
                             <p class="mt-2 text-sm text-page-copy leading-relaxed">{t("modes.full.desc")}</p>
-                            <p class="mt-4 font-mono text-2xs text-tone-400">@rebasepro/app</p>
+                            <p class="mt-4 font-mono text-2xs text-tone-400">@corabase/app</p>
                         </div>
                     </div>
                     <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">

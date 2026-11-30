@@ -1,5 +1,5 @@
 import React from "react";
-import { TextareaAutosize } from "@rebasepro/ui";
+import { TextareaAutosize } from "@corabase/ui";
 
 // A headless autosizing primitive with no built-in field chrome (see
 // packages/ui/src/components/VirtualTable/fields/VirtualTableInput.tsx — the

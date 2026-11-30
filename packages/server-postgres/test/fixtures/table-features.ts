@@ -5,7 +5,7 @@
  * spelling to be equivalent to, so `table-features.test.ts` holds the planner,
  * both renderers, Postgres (PGlite) and the boot planner to them directly.
  */
-import { col, defineTable, rel, pgEnum, sql } from "@rebasepro/types";
+import { col, defineTable, rel, pgEnum, sql } from "@corabase/types";
 
 /** `.generatedAlwaysAs()`: a column Postgres computes from the row. */
 export const people = defineTable("people", {

@@ -1,4 +1,4 @@
-import { RichTextEditor } from "@rebasepro/cms/editor";
+import { RichTextEditor } from "@corabase/cms/editor";
 
 const sampleContent = `# Getting Started with Corabase
 

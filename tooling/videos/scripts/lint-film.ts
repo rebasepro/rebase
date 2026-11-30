@@ -39,7 +39,7 @@ const STOP = new Set(
 );
 
 const BANNED_ALWAYS = ["this one", "game changer", "game-changer", "seamless", "seamlessly", "supercharge", "blazing", "revolutionary", "next-level", "unlock the power", "magic"];
-const BANNED_EXPLAINER = ["rls-check", "studio", "rebase cloud"];
+const BANNED_EXPLAINER = ["rls-check", "studio", "corabase cloud"];
 
 interface Problem {
     rule: string;

@@ -33,25 +33,25 @@
       "jest"
     ],
     "paths": {
-      "@rebasepro/app": [
+      "@corabase/app": [
         "../app/src"
       ],
-      "@rebasepro/types": [
+      "@corabase/types": [
         "../types/src"
       ],
-      "@rebasepro/ui": [
+      "@corabase/ui": [
         "../ui/src"
       ],
-      "@rebasepro/cms": [
+      "@corabase/cms": [
         "../cms/src"
       ],
-      "@rebasepro/common": [
+      "@corabase/common": [
         "../common/src"
       ],
-      "@rebasepro/common/migrate": [
+      "@corabase/common/migrate": [
         "../common/src/migrate"
       ],
-      "@rebasepro/forms": [
+      "@corabase/forms": [
         "../forms/src"
       ]
     }

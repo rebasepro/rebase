@@ -1,6 +1,6 @@
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
-import { grantExecuteToRequestRolesSql, revokeInternalTableSql, sqlRows, firstSqlRow } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
+import { grantExecuteToRequestRolesSql, revokeInternalTableSql, sqlRows, firstSqlRow } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, hasInCauseChain, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap.js";
 import { currentAmbientTransaction } from "../db/ambient-transaction.js";

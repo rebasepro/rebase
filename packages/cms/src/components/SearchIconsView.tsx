@@ -8,9 +8,9 @@ import {
     LucideIconByName,
     SearchBar,
     Tooltip
-} from "@rebasepro/ui";
-import { iconsSearch } from "@rebasepro/app";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { iconsSearch } from "@corabase/app";
+import { useTranslation } from "@corabase/app";
 
 const UPDATE_SEARCH_INDEX_WAIT_MS = 220;
 

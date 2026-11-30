@@ -1,5 +1,5 @@
 /**
- * `rebase cloud service-key [rotate]`: reading the service key's state and
+ * `corabase cloud service-key [rotate]`: reading the service key's state and
  * rotating it. Pinned: the status read never carries the key; `rotate` asks
  * first (refused without `--yes` where it cannot ask) and calls the rotate
  * route once; `--json` is the control plane's answer; an unknown action is
@@ -8,7 +8,7 @@
  * `--preview <name>`: prints that backend preview's own key from the previews
  * function, never production's; `rotate --preview` asks first and restarts
  * only the preview; an older control plane answers `not_served`; an access
- * token reaches it, as it reaches `env reveal`; `env reveal REBASE_SERVICE_KEY
+ * token reaches it, as it reaches `env reveal`; `env reveal CORABASE_SERVICE_KEY
  * --preview <name>` is the same call.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -31,7 +31,7 @@ import { envCommand } from "./env";
 
 const STATUS = { generation: 2, liveGeneration: 1, rotatedAt: "2026-10-25T10:00:00.000Z", pending: true };
 const ROTATION = { generation: 3, state: "restarting" };
-const PREVIEW_KEY = { preview: "new-quiz", url: "https://songbuzz--new-quiz.rebase.website", key: "REBASE_SERVICE_KEY", value: "rsk_preview_own" };
+const PREVIEW_KEY = { preview: "new-quiz", url: "https://songbuzz--new-quiz.rebase.website", key: "CORABASE_SERVICE_KEY", value: "rsk_preview_own" };
 const PREVIEW_ROTATION = { preview: "new-quiz", url: "https://songbuzz--new-quiz.rebase.website", state: "restarting" };
 
 function argv(...words: string[]): string[] {
@@ -85,7 +85,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("rebase cloud service-key", () => {
+describe("corabase cloud service-key", () => {
     it("reads the state, which never carries the key", async () => {
         const { out, exited } = await stdoutOf(() => serviceKeyCommand(argv("service-key", "--json")));
         expect(exited).toBe(false);
@@ -118,7 +118,7 @@ describe("rebase cloud service-key", () => {
     });
 });
 
-describe("rebase cloud service-key --preview", () => {
+describe("corabase cloud service-key --preview", () => {
     it("prints the preview's own key, from the previews function, never production's", async () => {
         const { out, exited } = await stdoutOf(() => serviceKeyCommand(argv("service-key", "--preview", "New-Quiz", "--json")));
         expect(exited).toBe(false);
@@ -197,9 +197,9 @@ describe("rebase cloud service-key --preview", () => {
     });
 });
 
-describe("rebase cloud env reveal REBASE_SERVICE_KEY --preview", () => {
+describe("corabase cloud env reveal CORABASE_SERVICE_KEY --preview", () => {
     it("is the same call as `service-key --preview`", async () => {
-        const { out, exited } = await stdoutOf(() => envCommand("reveal", argv("env", "reveal", "REBASE_SERVICE_KEY", "--preview", "new-quiz", "--json")));
+        const { out, exited } = await stdoutOf(() => envCommand("reveal", argv("env", "reveal", "CORABASE_SERVICE_KEY", "--preview", "new-quiz", "--json")));
         expect(exited).toBe(false);
         expect(JSON.parse(out)).toEqual(PREVIEW_KEY);
         expect(invoke).toHaveBeenCalledTimes(1);

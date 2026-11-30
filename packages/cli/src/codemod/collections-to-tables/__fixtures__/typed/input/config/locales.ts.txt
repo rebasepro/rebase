@@ -1,4 +1,4 @@
-import type { EnumValueConfig } from "@rebasepro/types";
+import type { EnumValueConfig } from "@corabase/types";
 
 export const LOCALE_ENUM: EnumValueConfig[] = [
     { id: "en", label: "English" },

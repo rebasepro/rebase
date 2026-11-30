@@ -3,7 +3,7 @@
  * Postgres keeps 63 bytes of each name. Distinct in full, one after truncation:
  * the push failed with `type "…" already exists` and nothing said why.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { planCollections } from "./helpers/plan-tables";
 

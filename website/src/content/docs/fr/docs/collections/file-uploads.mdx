@@ -1,5 +1,5 @@
 ---
-sourceHash: 2813a331b4153057
+sourceHash: 226fd814f7bde824
 title: Champs de téléversement de fichiers
 sidebar_label: Téléversements de fichiers
 description: "Comment le CMS affiche une colonne col.storage() sous la forme d'un champ de téléversement : les règles appliquées par le serveur à la colonne, les fonctions spécifiques au navigateur ajoutées par customizeTable, les champs pour fichier unique et fichiers multiples, et le cycle de vie des fichiers stockés."
@@ -27,7 +27,7 @@ téléversements effectués depuis le CMS.
 
 ```ts
 // backend/schema/listings.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {
@@ -59,7 +59,7 @@ réorganisable par glisser-déposer. Chaque option s'applique à chaque fichier.
 
 ```tsx
 // frontend/src/cms/listings.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { listings } from "../../../backend/schema/listings";
 
 export const listingsCms = customizeTable<typeof listings>("listings", {
@@ -135,8 +135,8 @@ donc un nouvel objet et rien ne supprime le précédent : deux lignes pouvant co
 clé, le CMS ne peut pas savoir si un fichier est inutilisé. Les objets vers lesquels aucune ligne
 ne pointe restent dans le bucket et sont facturés jusqu'à ce que vous les supprimiez depuis le
 navigateur de stockage de Studio, avec `client.storage.deleteObject(key)` ou à l'aide d'une
-règle de cycle de vie sur le bucket. `rebase storage orphans` liste les fichiers qu'aucune
-ligne ne mentionne et les supprime avec `--delete` ; voir [la CLI](/docs/cli/#rebase-storage).
+règle de cycle de vie sur le bucket. `corabase storage orphans` liste les fichiers qu'aucune
+ligne ne mentionne et les supprime avec `--delete` ; voir [la CLI](/docs/cli/#corabase-storage).
 
 ## Déplacer une colonne vers un autre bucket
 
@@ -144,7 +144,7 @@ Un champ de fichier stocke la clé de l'objet, pas son bucket. Modifier la `sour
 colonne fait pointer chaque valeur existante vers le nouveau bucket, où ces clés n'existent
 pas, de sorte que les aperçus des fichiers plus anciens renvoient « introuvable ». Copiez
 d'abord les objets vers le nouveau bucket sous les mêmes clés, à l'aide de
-`rebase storage move --from <old> --to <new> --prefix <path>` ou des outils propres au fournisseur,
+`corabase storage move --from <old> --to <new> --prefix <path>` ou des outils propres au fournisseur,
 tels que `aws s3 sync` ou `gcloud storage cp`, ou conservez l'ancien bucket pour les fichiers existants.
 
 ## Prochaines étapes

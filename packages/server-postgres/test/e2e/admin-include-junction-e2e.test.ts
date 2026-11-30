@@ -31,8 +31,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer } from "node:http";
 import pg from "pg";
 import { Hono } from "hono";
-import type { DataDriver, FindParams, SecurityRule } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyPostgresProperty } from "@rebasepro/common/migrate";
+import type { DataDriver, FindParams, SecurityRule } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyPostgresProperty } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";

@@ -1,5 +1,5 @@
 import React from "react";
-import { ErrorBoundary, Typography } from "@rebasepro/ui";
+import { ErrorBoundary, Typography } from "@corabase/ui";
 
 function Boom(): React.ReactElement {
     throw new Error("Failed to load dashboard widgets");

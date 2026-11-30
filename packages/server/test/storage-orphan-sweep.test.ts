@@ -3,7 +3,7 @@
  *
  * Deleting a row leaves its files behind, on purpose (a key may be named by
  * another row, a history entry, or app code). What these pin is that the sweep
- * deletes only what `rebase storage orphans --delete` would: unnamed files past
+ * deletes only what `corabase storage orphans --delete` would: unnamed files past
  * the grace period, nothing at all when a collection cannot be read, and that a
  * declaration it cannot honour is refused out loud rather than swept wrongly.
  */
@@ -11,8 +11,8 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import type { DataDriver, FetchCollectionProps, StorageSourceDefinition } from "@rebasepro/types";
-import { bucket, resetDeclaredResources, declaredStorageSources } from "@rebasepro/types";
+import type { DataDriver, FetchCollectionProps, StorageSourceDefinition } from "@corabase/types";
+import { bucket, resetDeclaredResources, declaredStorageSources } from "@corabase/types";
 import { plainTable, servedTablesFor } from "./helpers/tables";
 
 import { LocalStorageController } from "../src/storage/LocalStorageController";

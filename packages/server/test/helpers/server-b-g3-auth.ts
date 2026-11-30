@@ -1,4 +1,4 @@
-import type { AuthAdapter } from "@rebasepro/types";
+import type { AuthAdapter } from "@corabase/types";
 import { createCustomAuthAdapter } from "../../src/auth/custom-auth-adapter";
 
 /** An auth adapter that signs every request in as the same non-admin editor, as the admin panel's uploads are. */

@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 
 // The full type scale. Ported from UIReferenceView's "Typography" section —
 // the pangram is what makes the Instrument Sans / Inter split legible.

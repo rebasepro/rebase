@@ -24,7 +24,7 @@ vi.mock("node:os", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:os")>();
     return { ...actual, homedir: () => `${actual.tmpdir()}/rebase-mcp-cloud-test-home` };
 });
-vi.mock("@rebasepro/client", () => ({ createRebaseClient: () => ({}) }));
+vi.mock("@corabase/client", () => ({ createRebaseClient: () => ({}) }));
 
 import { spawn } from "node:child_process";
 import { toolCallHandler } from "./helpers/server-handlers";
@@ -246,7 +246,7 @@ describe("cloud tool argv", () => {
     /**
      * After `rebase_project_use_cloud songbuzz`, `rebase_cloud_logs` still asked
      * the directory's link and refused `no_project`, while
-     * `rebase cloud logs --runtime --project songbuzz` worked.
+     * `corabase cloud logs --runtime --project songbuzz` worked.
      */
     it("points the read tools at the project rebase_project_use_cloud selected", () => {
         const id = "aca0185f-0000-4000-8000-000000000000";

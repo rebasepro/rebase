@@ -16,8 +16,8 @@ import {
     type TableDescriptor,
     type TableHooks,
     type TableRegistryInterface
-} from "@rebasepro/types";
-import { createRebaseClient } from "@rebasepro/client";
+} from "@corabase/types";
+import { createRebaseClient } from "@corabase/client";
 import type { HonoEnv } from "../src/api/types";
 import type { RebaseAuthConfig, SchemaTablesOptions } from "../src/backend/options";
 import { initializeRebaseBackend } from "../src/init";

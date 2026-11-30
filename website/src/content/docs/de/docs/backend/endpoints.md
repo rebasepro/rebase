@@ -1,5 +1,5 @@
 ---
-sourceHash: e99254b334523a38
+sourceHash: deffdce61c695fe0
 title: Endpunkt-Index
 sidebar_label: Endpunkt-Index
 description: Jede HTTP-Route, die ein Corabase-Backend bereitstellt – Daten, Auth, Speicher, Admin, Meta – mit dem jeweiligen Gate und der Seite, die sie erklärt.
@@ -7,7 +7,7 @@ description: Jede HTTP-Route, die ein Corabase-Backend bereitstellt – Daten, A
 
 Jede Route, die der Server bereitstellt, in einer Tabelle – zusammen mit den Voraussetzungen, um sie zu erreichen.
 
-Die Pfade setzen den Standard-`basePath` von `/api` voraus; `REBASE_BASE_PATH` verschiebt alle
+Die Pfade setzen den Standard-`basePath` von `/api` voraus; `CORABASE_BASE_PATH` verschiebt alle
 gemeinsam. `/health`, `/livez` und `/metrics` liegen bewusst außerhalb,
 da ein Orchestrator `/health` abfragt und den Basispfad nicht kennen
 muss. `/health` ist *auch* darunter gemountet, sodass `/api/health` auf dieselbe
@@ -161,8 +161,8 @@ eine Tabelle beschränkter Schlüssel erreicht hiervon nichts. Siehe [Rollen und
 | `DELETE` | `/api/admin/storage/orphans?scan=:id` | `database:write` | Löscht die verwaisten Dateien eines abgeschlossenen Scans im Hintergrund, `202`. Jede Datei wird erneut gegen jede Zeile und jeden Historien-Eintrag geprüft und unmittelbar vor dem Löschen nochmals abgefragt. Das Ergebnis ist das Feld `deletion` des Scan-Datensatzes. `409` mit `STORAGE_SCAN_NOT_COMPLETE`, `STORAGE_SCAN_INCOMPLETE`, `STORAGE_SCAN_EXPIRED` oder `STORAGE_SCAN_DELETION_STARTED` |
 | `GET` | `/api/admin/storage/orphans` | `database:read` | Veraltet: der Scan innerhalb der Anfrage, `?storageId=&olderThanHours=`. Antwortet mit `Deprecation: true`. Verwenden Sie `POST /orphans/scans` |
 | `DELETE` | `/api/admin/storage/orphans` | `database:write` | Veraltet, ohne `?scan=`: scannt erneut und löscht innerhalb der Anfrage. `409 STORAGE_SCAN_INCOMPLETE`, wenn eine Tabelle nicht gelesen werden konnte |
-| `POST` | `/api/admin/storage/move` | `database:write` | Kopiert einen Ordner unter denselben Schlüsseln in eine andere Quelle, eine Seite pro Aufruf – was `rebase storage move` sendet; `400 STORAGE_SAME_LOCATION` bei `deleteSource` zwischen zwei Quellen, die am selben Ort speichern |
-| `POST` | `/api/admin/storage/move/verify` | `database:write` | Listet die Quelle nach einem Verschiebevorgang erneut auf, mit demselben Body, eine Seite pro Aufruf: `{ checked, notMoved: [{ key, reason }], cursor? }` – jede Datei, die sich bei `deleteSource` noch in der Quelle befindet; jede Datei, von der das Ziel ohne `deleteSource` keine Kopie hat. `rebase storage move` fragt dies ab, wenn das Verschieben abgeschlossen ist |
+| `POST` | `/api/admin/storage/move` | `database:write` | Kopiert einen Ordner unter denselben Schlüsseln in eine andere Quelle, eine Seite pro Aufruf – was `corabase storage move` sendet; `400 STORAGE_SAME_LOCATION` bei `deleteSource` zwischen zwei Quellen, die am selben Ort speichern |
+| `POST` | `/api/admin/storage/move/verify` | `database:write` | Listet die Quelle nach einem Verschiebevorgang erneut auf, mit demselben Body, eine Seite pro Aufruf: `{ checked, notMoved: [{ key, reason }], cursor? }` – jede Datei, die sich bei `deleteSource` noch in der Quelle befindet; jede Datei, von der das Ziel ohne `deleteSource` keine Kopie hat. `corabase storage move` fragt dies ab, wenn das Verschieben abgeschlossen ist |
 | `GET` | `/api/admin/logs` | `logs:read` | Der Puffer der letzten Protokolle |
 | `GET` | `/api/admin/logs/latest` | `logs:read` | Die neuesten Einträge |
 | `GET` | `/api/admin/logs/stream` | `logs:read` | Server-Sent Events |
@@ -178,8 +178,8 @@ eine Tabelle beschränkter Schlüssel erreicht hiervon nichts. Siehe [Rollen und
 | `POST` | `/api/admin/branches/:name/merge` | `database:write` | Schreibt die Zeilen des Branches in sein übergeordnetes Element, `{ expectedFingerprint, onConflict?, skipBlocked? }`; `409`, wenn sich eine der beiden Seiten seit dem Diff geändert hat oder Zeilen in Konflikt stehen |
 | `GET` | `/api/admin/schema/status` | `schema:read` | [Live-Schema-Bearbeitung](/docs/backend/live-schema-editing/) |
 | `POST` | `/api/admin/schema/plan` | `schema:read` | Plant eine Änderung; wendet niemals eine an |
-| `POST` | `/api/admin/schema/apply` | `schema:write` | Nur eine Person, es sei denn, `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` ist gesetzt |
-| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Plant die Lockerung von `NOT NULL` und das Löschen der in `drop` genannten, nicht deklarierten Spalten für [schema reconcile](/docs/cli/schema/#rebase-schema-reconcile); wendet niemals Änderungen an |
+| `POST` | `/api/admin/schema/apply` | `schema:write` | Nur eine Person, es sei denn, `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` ist gesetzt |
+| `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Plant die Lockerung von `NOT NULL` und das Löschen der in `drop` genannten, nicht deklarierten Spalten für [schema reconcile](/docs/cli/schema/#corabase-schema-reconcile); wendet niemals Änderungen an |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Wendet einen Reconcile-Plan nur an, wenn dessen `digest` mit dem gesendeten `confirm` übereinstimmt |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Introspektiert PostgreSQL erneut und lädt REST, Realtime, OpenAPI, Speicherrichtlinien, Webhooks, Rollen und geplante Jobs direkt ohne Neustart neu |
 | `GET` | `/api/admin/db/tables` | `database:read` | Listet Benutzer-PostgreSQL-Tabellen mit Spalten, Indizes, RLS-Policies und `rebase.table_meta`-Overlays auf |
@@ -326,7 +326,7 @@ mit Ausnahme von `GET /api/storage/sources`, das mit `200` und einer leeren List
 
 ## Push
 
-Nur mit `push: true` (`REBASE_PUSH=true`) bereitgestellt. Wenn Push aktiviert ist, aber keine Schlüssel vorhanden sind,
+Nur mit `push: true` (`CORABASE_PUSH=true`) bereitgestellt. Wenn Push aktiviert ist, aber keine Schlüssel vorhanden sind,
 antwortet jede Route mit `503 PUSH_NOT_CONFIGURED`. API-Schlüssel und der Service-Schlüssel werden
 abgelehnt: Ein Abonnement ist an den Browser einer Person gebunden.
 
@@ -367,20 +367,20 @@ RPC_NOT_FOUND`, selbst wenn die Datenbank eine Funktion dieses Namens besitzt.
 | `GET` | `/api/docs` | standardmäßig dieselbe Zielgruppe wie der Schema-Endpunkt (401 für Anonyme, außer bei `schemaTables.public`, 403 für ein Credential ohne Schema- oder Daten-Scope); none, wenn `enableSwagger` `true` ist; das Admin-Gate, wenn `false` | Das OpenAPI 3.0-Dokument der Tabellen, die `GET /api/schema/tables` für den Aufrufer beschreibt (alle Tabellen bei `enableSwagger: true`). `404 DOCS_UNAVAILABLE`, wenn keine Authentifizierung konfiguriert ist |
 | `GET` | `/api/swagger` | none | Swagger UI. Nur wenn `enableSwagger` `true` ist und niemals in der Produktionsumgebung |
 | `GET` | `/api/meta/schema-version` | none | Der Schema-Hash, aus dem dieses Backend erstellt wurde, und die Runtime-Version, sonst nichts |
-| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` – jede Tabelle, wie ein Administrator sie sieht, die Eingabe für `rebase generate-sdk --from`. `404`, wenn keine Authentifizierung konfiguriert ist |
-| `GET` | `/metrics` | `REBASE_METRICS_TOKEN`, wenn gesetzt | Prometheus-Metriken, wenn `REBASE_METRICS=true` |
-| `GET` | `/metrics/history` | `REBASE_METRICS_TOKEN`, wenn gesetzt | Die aufgezeichneten Zeitreihen hinter den Studio-Diagrammen. `501` auf einer Runtime ohne Backend |
-| `GET` | `/metrics/history/batch` | `REBASE_METRICS_TOKEN`, wenn gesetzt | Bis zu 16 aufgezeichnete Zeitreihen gleichzeitig, `?series=<a>,<b>&minutes=<n>&bucket=<1\|5\|30\|180>`, gebündelt. Beinhaltet Anfragen pro Minute und Fehler pro Oberfläche. `501` auf einer Runtime ohne Backend |
+| `GET` | `/api/meta/contract` | `schema:read` | `{ schemaVersion, runtime: { version, contract }, tables }` – jede Tabelle, wie ein Administrator sie sieht, die Eingabe für `corabase generate-sdk --from`. `404`, wenn keine Authentifizierung konfiguriert ist |
+| `GET` | `/metrics` | `CORABASE_METRICS_TOKEN`, wenn gesetzt | Prometheus-Metriken, wenn `CORABASE_METRICS=true` |
+| `GET` | `/metrics/history` | `CORABASE_METRICS_TOKEN`, wenn gesetzt | Die aufgezeichneten Zeitreihen hinter den Studio-Diagrammen. `501` auf einer Runtime ohne Backend |
+| `GET` | `/metrics/history/batch` | `CORABASE_METRICS_TOKEN`, wenn gesetzt | Bis zu 16 aufgezeichnete Zeitreihen gleichzeitig, `?series=<a>,<b>&minutes=<n>&bucket=<1\|5\|30\|180>`, gebündelt. Beinhaltet Anfragen pro Minute und Fehler pro Oberfläche. `501` auf einer Runtime ohne Backend |
 
 WebSocket-Verbindungen erfolgen als HTTP-Upgrade auf demselben Server und nicht über
 einen eigenen Pfad – siehe [Realtime](/docs/backend/realtime/).
 
 ## MCP-Oberfläche
 
-Nur bereitgestellt, wenn `REBASE_MCP_ENABLED=true` gesetzt ist, was auch
-`REBASE_PUBLIC_URL` erfordert – siehe
+Nur bereitgestellt, wenn `CORABASE_MCP_ENABLED=true` gesetzt ist, was auch
+`CORABASE_PUBLIC_URL` erfordert – siehe
 [Konfiguration](/docs/getting-started/configuration/#mcp-surface). Standardmäßig deaktiviert:
-Keine `REBASE_ROLE` aktiviert dies automatisch, da dadurch Software von Drittanbietern
+Keine `CORABASE_ROLE` aktiviert dies automatisch, da dadurch Software von Drittanbietern
 Zugriff auf das Projekt erhält – eine Entscheidung, die von einer Person getroffen werden muss.
 
 Die `.well-known`-Dokumente liegen am **Origin**, nicht unter `basePath`: RFC 8414
@@ -394,7 +394,7 @@ bevor er ein Token besitzt.
 | `POST` | `/mcp` | OAuth-Bearer oder ein API-Schlüssel | Der MCP-Protokoll-Endpunkt. Agiert **als der angemeldete Benutzer** (oder als die Identität des Schlüssels), sodass jeder Lese- und Schreibvorgang demselben RLS unterliegt. Die `data:*`-Scopes bestimmen, welche Tools angeboten werden |
 | `GET` | `/mcp` | OAuth-Bearer oder ein API-Schlüssel | Antwortet mit `405` und `Allow: POST, DELETE`: Dieser Server öffnet keinen serverinitiierten Stream. Das Token wird zuerst geprüft, sodass ein fehlendes oder abgelaufenes Token stattdessen die `401`-Challenge erhält |
 | `DELETE` | `/mcp` | none | Antwortet mit `204`. Der Endpunkt hält keine Sitzung aufrecht, daher gibt es nichts zu beenden |
-| `POST` | `/api/oauth/register` | ratelimitiert | Dynamische Client-Registrierung nach RFC 7591. Abgelehnt, wenn `REBASE_MCP_OPEN_REGISTRATION=false` |
+| `POST` | `/api/oauth/register` | ratelimitiert | Dynamische Client-Registrierung nach RFC 7591. Abgelehnt, wenn `CORABASE_MCP_OPEN_REGISTRATION=false` |
 | `GET` | `/api/oauth/authorize` | session | Der Zustimmungsbildschirm (Consent Screen), zu dem ein Client weitergeleitet wird |
 | `POST` | `/api/oauth/authorize/decision` | session | Die Antwort der Person darauf – zustimmen oder ablehnen |
 | `POST` | `/api/oauth/token` | Client Credentials + PKCE | Tauscht einen Autorisierungscode aus oder aktualisiert (refresh) |
@@ -404,7 +404,7 @@ bevor er ein Token besitzt.
 
 Der eigene MCP-Endpunkt des Admin-Panels ist nicht Teil dieser Oberfläche: Er verwendet
 die Sitzung des Admin-Panels, niemals ein OAuth-Token, und wird zusammen mit den Admin-Routen
-bereitgestellt – unabhängig davon, ob `REBASE_MCP_ENABLED` gesetzt ist –, auf einem Treiber, der
+bereitgestellt – unabhängig davon, ob `CORABASE_MCP_ENABLED` gesetzt ist –, auf einem Treiber, der
 jeden Aufruf auf RLS beschränkt.
 
 | Methode | Pfad | Gate | Mehr |

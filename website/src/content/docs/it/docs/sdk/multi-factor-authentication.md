@@ -1,5 +1,5 @@
 ---
-sourceHash: 37529ca70076b6a4
+sourceHash: 1ab7cac9e587d505
 title: "Autenticazione a più fattori (MFA)"
 sidebar_label: "Autenticazione a più fattori (MFA)"
 description: "Fattori TOTP con l'SDK di Corabase: registrarne uno, il secondo passo di un accesso, i codici di recupero e la rimozione di un fattore."
@@ -48,7 +48,7 @@ await client.auth.mfa.verify(factor.id, "418293");
 L'accesso a un account con MFA registrata non restituisce alcuna sessione. Viene rifiutato con `401 MFA_REQUIRED`, e i `details` dell'errore contengono un `mfaToken` e i `factors` verificati dell'account. Passa quel token a `challenge` e `verifyChallenge` per ottenere la sessione:
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 type MfaRequired = {
     mfaToken: string;

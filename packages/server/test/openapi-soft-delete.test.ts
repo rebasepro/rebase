@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
 import { tablesFromCollections } from "./helpers/tables";

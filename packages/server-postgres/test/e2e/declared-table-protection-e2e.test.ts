@@ -6,7 +6,7 @@
  *
  * A provisioning boot leaves every declared table with row-level security on
  * and its policies written. A backend that provisions nothing
- * (`provisionSchema: false`, `REBASE_PROVISION=false`) changed nothing and
+ * (`provisionSchema: false`, `CORABASE_PROVISION=false`) changed nothing and
  * checked nothing: after `ALTER TABLE notes DISABLE ROW LEVEL SECURITY`, an
  * `rls: "admin-only"` table handed every row to every signed-in caller.
  * Introspection mode already refused exactly this table.
@@ -29,8 +29,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createServer } from "node:http";
 import pg from "pg";
 import { Hono } from "hono";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";
@@ -82,7 +82,7 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
     let container: PgContainer;
     let admin: pg.Client;
     const editor = { uid: "", token: "" };
-    const originalProvision = process.env.REBASE_PROVISION;
+    const originalProvision = process.env.CORABASE_PROVISION;
 
     async function boot(provisionSchema: boolean, tables = TABLES) {
         const app = new Hono<HonoEnv>();
@@ -168,8 +168,8 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
     }, 240_000);
 
     afterAll(async () => {
-        if (originalProvision === undefined) delete process.env.REBASE_PROVISION;
-        else process.env.REBASE_PROVISION = originalProvision;
+        if (originalProvision === undefined) delete process.env.CORABASE_PROVISION;
+        else process.env.CORABASE_PROVISION = originalProvision;
         await admin?.end().catch(() => {});
         if (container) await stopPgContainer(container.containerName);
     }, 60_000);
@@ -190,8 +190,8 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
         expect((await admin.query("SELECT 1 FROM pg_policies WHERE tablename = 'shared'")).rows).toHaveLength(0);
     });
 
-    it("REBASE_PROVISION=false withholds them the same way", async () => {
-        process.env.REBASE_PROVISION = "false";
+    it("CORABASE_PROVISION=false withholds them the same way", async () => {
+        process.env.CORABASE_PROVISION = "false";
         try {
             const third = await boot(true);
             try {
@@ -200,8 +200,8 @@ describe("a declared table the database does not protect is withheld (E2E)", () 
                 await third.stop();
             }
         } finally {
-            if (originalProvision === undefined) delete process.env.REBASE_PROVISION;
-            else process.env.REBASE_PROVISION = originalProvision;
+            if (originalProvision === undefined) delete process.env.CORABASE_PROVISION;
+            else process.env.CORABASE_PROVISION = originalProvision;
         }
     });
 

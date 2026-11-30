@@ -6,7 +6,7 @@ import type {
     DatabaseAdapter,
     DatabaseAdapterInitConfig,
     InitializedDriver
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { logger } from "../utils/logger";
 import { BundleError } from "./bundle";
 import type { ResolvedDataSourceConfig } from "./sources";
@@ -43,10 +43,10 @@ type DriverAdapterFactory = (config: Record<string, unknown>) => DatabaseAdapter
  * pool to close on shutdown, and how to probe it.
  *
  * Named `DatabaseConnection` until that collided with `DatabaseConnection` in
- * `@rebasepro/types` — an abstract `{ type, isConnected, close() }` that
+ * `@corabase/types` — an abstract `{ type, isConnected, close() }` that
  * a driver's connection implements. The two share no field, and both are public:
- * one is re-exported from `@rebasepro/server`'s index, the other from
- * `@rebasepro/types`, packages that are installed together.
+ * one is re-exported from `@corabase/server`'s index, the other from
+ * `@corabase/types`, packages that are installed together.
  */
 export interface DriverConnection {
     db: unknown;
@@ -125,7 +125,7 @@ export interface BundleSchema {
  * Where to look for packages a bundle brought with it.
  *
  * A driver has to be resolved relative to the **bundle**, not to this package.
- * A bare `import("@rebasepro/server-postgres")` resolves from wherever the
+ * A bare `import("@corabase/server-postgres")` resolves from wherever the
  * runtime itself is installed, which on a real deployment is somewhere else
  * entirely — the runtime image holds the server, the bundle holds the project's
  * dependencies. Resolving from the bundle is also the honest semantics: the
@@ -263,7 +263,7 @@ async function importDriver(packageName: string, resolveFrom: string[] = []): Pr
         // driver that ran and threw is reported as what it is, with where it was
         // found, because that path is usually the whole diagnosis: a driver
         // resolved from the bundle imports the bundle's copy of a runtime
-        // package, and a second copy of `@rebasepro/types` throws out of
+        // package, and a second copy of `@corabase/types` throws out of
         // `registerResourceKind` before the driver exports anything.
         if (!isModuleNotFound(err)) {
             throw new BundleError(
@@ -271,7 +271,7 @@ async function importDriver(packageName: string, resolveFrom: string[] = []): Pr
                 "The driver is installed" + (resolvedDir ? ` at ${resolvedDir}` : "") +
                 ", so this is not a missing dependency — it threw while being imported. " +
                 "A duplicated runtime package is the usual cause: check that " +
-                "`@rebasepro/types` under the bundle is a symlink to the runtime's own copy, " +
+                "`@corabase/types` under the bundle is a symlink to the runtime's own copy, " +
                 "and that the driver's version matches the runtime's.",
                 { cause: err }
             );
@@ -280,7 +280,7 @@ async function importDriver(packageName: string, resolveFrom: string[] = []): Pr
         throw new BundleError(
             `Could not load the database driver "${packageName}": ${message}`,
             `Install it alongside the runtime (e.g. \`npm install ${packageName}\`), ` +
-            "or point the data source at a different driver with REBASE_DRIVER.",
+            "or point the data source at a different driver with CORABASE_DRIVER.",
             { cause: err }
         );
     }

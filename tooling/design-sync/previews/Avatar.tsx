@@ -1,5 +1,5 @@
 import React from "react";
-import { Avatar, Typography } from "@rebasepro/ui";
+import { Avatar, Typography } from "@corabase/ui";
 
 export const Initials = () => (
     <div className="flex items-center gap-4 p-4">

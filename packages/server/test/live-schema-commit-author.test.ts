@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import type { AuthAdapter, AuthUserData, SchemaChangePlan, SchemaEditingAdmin, SQLAdmin, UserManagementAdapter } from "@rebasepro/types";
+import type { AuthAdapter, AuthUserData, SchemaChangePlan, SchemaEditingAdmin, SQLAdmin, UserManagementAdapter } from "@corabase/types";
 
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";

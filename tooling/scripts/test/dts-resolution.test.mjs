@@ -5,8 +5,8 @@
  * discriminator was *value* exports — functions, consts, classes — which is the
  * right signal for a package whose surface is mostly values and blind for one
  * whose surface is mostly types. Breaking a type-only re-export in
- * `@rebasepro/cms` by hand changed no value count, and the gate passed it.
- * `@rebasepro/types`, the package most consumers feel first, was blind along
+ * `@corabase/cms` by hand changed no value count, and the gate passed it.
+ * `@corabase/types`, the package most consumers feel first, was blind along
  * its entire surface for the same reason.
  *
  * That is not a bug a gate can be trusted to avoid twice by inspection, so each
@@ -117,7 +117,7 @@ describe("the defect", () => {
     });
 
     test("a package with no values at all is still checked", () => {
-        // `@rebasepro/types` in miniature: nothing but types, so there is no
+        // `@corabase/types` in miniature: nothing but types, so there is no
         // value surface to compare and the direct diagnostic is the only signal.
         const dir = stagePackage("@fixture/pure-types", {
             "index.d.ts": 'export type { Model } from "./types/index";\n',

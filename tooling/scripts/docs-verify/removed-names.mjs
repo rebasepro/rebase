@@ -32,7 +32,7 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 export const REMOVED_FILE = path.join(import.meta.dirname, "removed-in-0-31.json");
 const BASELINE = "contracts/server.api.txt";
 
-/** `"@rebasepro/types: interface Foo"` → `["@rebasepro/types", "Foo"]`. */
+/** `"@corabase/types: interface Foo"` → `["@corabase/types", "Foo"]`. */
 function splitKey(key) {
     const at = key.indexOf(": ");
     const pkg = key.slice(0, at);

@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase schema reconcile
+ * CLI command: corabase schema reconcile
  *
  * The reviewed step for what boot will not do. Boot only ever adds, so a
  * column made nullable keeps its NOT NULL, and a column removed from a table
@@ -16,14 +16,14 @@
 import arg from "arg";
 import chalk from "chalk";
 import readline from "node:readline/promises";
-import { RebaseApiError } from "@rebasepro/client";
-import type { SchemaReconcilePlan } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/client";
+import type { SchemaReconcilePlan } from "@corabase/types";
 import { PROJECT_TARGET_FLAGS } from "../utils/project-target";
 import { projectTarget } from "../utils/project-command";
 import { UsageError } from "../utils/args";
 import { describeFailure } from "./api-keys";
 
-export const RECONCILE_USAGE = "rebase schema reconcile [--drop <table>.<column>]... [--yes] [--url <server> | --project <slug>]";
+export const RECONCILE_USAGE = "corabase schema reconcile [--drop <table>.<column>]... [--yes] [--url <server> | --project <slug>]";
 
 /** The flags `schema reconcile` takes: `--drop` and every project command's target flags. */
 const RECONCILE_FLAGS = { ...PROJECT_TARGET_FLAGS, "--drop": [String] } satisfies arg.Spec;
@@ -104,7 +104,7 @@ function fail(action: string, error: unknown, baseUrl: string): never {
         console.error(line.startsWith("✗") ? chalk.red(line) : chalk.gray(line));
     }
     if (error instanceof RebaseApiError && error.status === 404) {
-        console.error(chalk.gray("  This backend has no reconcile route: it needs a runtime that has `rebase schema reconcile`."));
+        console.error(chalk.gray("  This backend has no reconcile route: it needs a runtime that has `corabase schema reconcile`."));
     }
     process.exit(1);
 }

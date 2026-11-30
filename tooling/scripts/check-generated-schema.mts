@@ -9,7 +9,7 @@
  * the stale module and refuses to start — on that boot and every boot after it,
  * because the rename is already applied and will not be attempted again.
  *
- * `rebase schema stale` answers exactly this question and `rebase dev` runs it
+ * `corabase schema stale` answers exactly this question and `corabase dev` runs it
  * with `--fix`, which covers a developer's machine. Nothing ran it against
  * *this* repository, whose `app/backend/src/schema.generated.ts` is the file
  * that broke every deploy once already — and which is also the fixture the
@@ -33,9 +33,9 @@
  *
  * The tables are read from `backend/schema` by the driver's own loader
  * (`loadTableSchema`: the server's `loadBackendSchema`, compiled, in slug order), so
- * this gate sees exactly what `rebase schema generate` generates from.
+ * this gate sees exactly what `corabase schema generate` generates from.
  *
- * Fixing a failure is `rebase schema stale --fix` in `app/backend`, then commit
+ * Fixing a failure is `corabase schema stale --fix` in `app/backend`, then commit
  * the regenerated file.
  */
 import fs from "node:fs";
@@ -111,7 +111,7 @@ for (const target of TARGETS) {
 
 if (failed) {
     console.error(
-        "\nRegenerate it: `rebase schema stale --fix` from the backend directory, then commit the result."
+        "\nRegenerate it: `corabase schema stale --fix` from the backend directory, then commit the result."
     );
     process.exit(1);
 }

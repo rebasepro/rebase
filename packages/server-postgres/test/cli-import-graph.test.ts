@@ -1,16 +1,16 @@
 /**
  * The driver CLI starts without loading the server.
  *
- * `src/cli.ts` imported `logger` from `@rebasepro/server` for one debug line.
+ * `src/cli.ts` imported `logger` from `@corabase/server` for one debug line.
  * That import is the whole server bundle (1.2 MB, plus hono, drizzle and zod),
  * and every driver command paid for it before parsing its argv: `db push`,
- * `schema generate`, `doctor`, and the two driver runs in every `rebase dev`
+ * `schema generate`, `doctor`, and the two driver runs in every `corabase dev`
  * start. Under tsx, which is how the CLI always runs the driver, that was
  * ~0.4 s per invocation.
  *
  * Walks the static import graph from `src/cli.ts` — relative imports followed,
  * `import type` and `await import()` skipped, since neither loads anything at
- * startup — and asserts nothing in it imports `@rebasepro/server`.
+ * startup — and asserts nothing in it imports `@corabase/server`.
  */
 import fs from "fs";
 import path from "path";
@@ -67,9 +67,9 @@ describe("the driver CLI's startup import graph", () => {
         expect(graph.size).toBeGreaterThan(10);
     });
 
-    it("does not load @rebasepro/server", () => {
+    it("does not load @corabase/server", () => {
         const importers = [...graph]
-            .filter(([, specifiers]) => specifiers.includes("@rebasepro/server"))
+            .filter(([, specifiers]) => specifiers.includes("@corabase/server"))
             .map(([file]) => path.relative(SRC, file));
         expect(importers).toEqual([]);
     });

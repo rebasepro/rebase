@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, useState } from "react";
-import { cls, ExpandablePanel, IconButton, iconSize, PencilIcon, Typography } from "@rebasepro/ui";
-import { useNavigationGroupLabel, useTranslation } from "@rebasepro/app";
+import { cls, ExpandablePanel, IconButton, iconSize, PencilIcon, Typography } from "@corabase/ui";
+import { useNavigationGroupLabel, useTranslation } from "@corabase/app";
 import { NAVIGATION_DEFAULT_GROUP_NAME } from "../../hooks/navigation/utils";
 
 export function NavigationGroup({

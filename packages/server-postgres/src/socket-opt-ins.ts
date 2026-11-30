@@ -1,5 +1,5 @@
 import { WebSocket } from "ws";
-import { unref } from "@rebasepro/utils";
+import { unref } from "@corabase/utils";
 
 /**
  * Behaviours a client opts into when it opens the socket.

@@ -17,8 +17,8 @@
  * @module
  */
 
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
 import { createCronStore } from "../cron/cron-store";
 import { logger } from "../utils/logger";
 import type { TokenRepository } from "./interfaces";

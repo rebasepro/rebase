@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 
 /**
  * An action's name in a menu and, when it is unavailable and says why, the

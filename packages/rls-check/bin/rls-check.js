@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `npx @rebasepro/rls-check <connection-string>`
+ * `npx @corabase/rls-check <connection-string>`
  *
  * Deliberately thin: no staleness check, no dependency loading, nothing that
  * could add latency or a failure mode to a first-run `npx` on a stranger's

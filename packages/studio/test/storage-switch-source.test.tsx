@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { StorageListResult } from "@rebasepro/types";
+import type { StorageListResult } from "@corabase/types";
 import { useEnTranslation } from "./en-translation";
 
 /**
@@ -30,7 +30,7 @@ function source(files: string[]) {
 const defaultSource = source(["default/logo.png"]);
 const mediaSource = source(["default/logo.png", "default/other.png"]);
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useStorageSource: () => defaultSource,
     useStorageSources: () => ({

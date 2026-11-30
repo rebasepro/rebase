@@ -1,7 +1,7 @@
 # One-click deploy configurations
 
 Platform blueprints for a Corabase project. Each one deploys a project built with
-`rebase build` and started with `rebase start` — the same bundle, the same
+`corabase build` and started with `corabase start` — the same bundle, the same
 runtime, four different hosts.
 
 These live here rather than in the scaffolded project because a config file only
@@ -35,7 +35,7 @@ answers `type "vector" does not exist`. Managed Postgres on Render, Railway, Fly
 and DigitalOcean all ship the extension; you still have to `CREATE EXTENSION`
 it, which Corabase does at boot when the extension is available.
 
-**`JWT_SECRET` and `REBASE_SERVICE_KEY` must be generated, never defaulted.**
+**`JWT_SECRET` and `CORABASE_SERVICE_KEY` must be generated, never defaulted.**
 A blueprint that ships a working literal value is a blueprint that puts that
 value in production. Only Render can generate them: `render.yaml` marks both
 `generateValue`. `fly.toml` sets them with `fly secrets set` in its header.
@@ -56,7 +56,7 @@ the alternative is a permissive default nobody revisits. `render.yaml` and
 yourself), and in production the first account to register is **not** promoted
 to admin: every platform here publishes the deployment's URL the moment it is
 live, so a first-come-first-admin rule would hand the deployment to whoever
-arrived first. The way in is `REBASE_ADMIN_EMAIL` / `REBASE_ADMIN_PASSWORD` (an
+arrived first. The way in is `CORABASE_ADMIN_EMAIL` / `CORABASE_ADMIN_PASSWORD` (an
 address the login route accepts, and at least 12 characters): the runtime
 creates that admin once, at boot, while the user table is still empty, and does
 nothing on every deploy after that. Leave them unset and the deployment comes up
@@ -83,5 +83,5 @@ storage back on, which only keeps files on a durable volume at the storage path.
 The runtime provisions collection tables and their RLS at boot, additively — so
 a first deploy against an empty database comes up serving them. What boot does
 not do is anything destructive: it never alters a column type, drops a column or
-edits an existing enum label. Those go through `rebase db push` from a checkout
+edits an existing enum label. Those go through `corabase db push` from a checkout
 or CI, where the destructive-change gate and a backup are in reach.

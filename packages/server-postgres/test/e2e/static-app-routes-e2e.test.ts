@@ -44,7 +44,7 @@ let output = "";
  * committed, so `node_modules` stays gitignored.
  */
 async function linkDriverIntoFixture(): Promise<void> {
-    const scope = path.join(BUNDLE, "node_modules", "@rebasepro");
+    const scope = path.join(BUNDLE, "node_modules", "@corabase");
     const link = path.join(scope, "server-postgres");
     await fs.mkdir(scope, { recursive: true });
     await fs.rm(link, { force: true, recursive: true });
@@ -59,7 +59,7 @@ function start(): Promise<string> {
             NODE_ENV: "test",
             DATABASE_URL: container.connectionString,
             JWT_SECRET: "static-routes-e2e-secret-at-least-32-chars-long",
-            REBASE_SERVICE_KEY: "static-routes-e2e-service-key-at-least-32-chars",
+            CORABASE_SERVICE_KEY: "static-routes-e2e-service-key-at-least-32-chars",
             PORT: "0",
             LOG_LEVEL: "info"
         },

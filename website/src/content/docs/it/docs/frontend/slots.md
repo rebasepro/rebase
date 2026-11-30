@@ -1,5 +1,5 @@
 ---
-sourceHash: e7695316012aae04
+sourceHash: 06edb406bf5d8d8a
 title: Slot
 sidebar_label: Slot
 description: Riferimento per tutti gli slot dei punti di estensione UI disponibili in Corabase — posizioni con nome in cui è possibile inserire componenti personalizzati.
@@ -9,7 +9,7 @@ description: Riferimento per tutti gli slot dei punti di estensione UI disponibi
 
 Gli slot sono punti di estensione della UI con nome in cui è possibile inserire componenti React personalizzati. Ciascun slot dispone di prop tipizzate specifiche per la sua posizione nell'interfaccia utente. Corabase include 27 slot integrati che coprono la home page, la navigazione, le viste delle collezioni, i form delle entità, la barra dell'applicazione e altro ancora.
 
-Tutti gli slot presenti nella tabella seguente vengono renderizzati. Se registri un componente per uno di essi e non vedi nulla, il problema risiede nel tuo componente o nelle sue prop, non nello slot — `UNRENDERED_SLOTS` in `@rebasepro/cms-types` è vuoto, e un test ricava tale elenco scansionando i punti di rendering, quindi uno slot non può essere dichiarato qui senza averne uno.
+Tutti gli slot presenti nella tabella seguente vengono renderizzati. Se registri un componente per uno di essi e non vedi nulla, il problema risiede nel tuo componente o nelle sue prop, non nello slot — `UNRENDERED_SLOTS` in `@corabase/cms-types` è vuoto, e un test ricava tale elenco scansionando i punti di rendering, quindi uno slot non può essere dichiarato qui senza averne uno.
 
 ## Utilizzo
 
@@ -131,10 +131,10 @@ barra laterale dei filtri in cui effettuare il rendering.
 
 ## Riferimento per le prop degli slot
 
-Tutti i tipi di prop degli slot sono esportati da `@rebasepro/cms-types` e possono essere importati per garantire componenti slot type-safe:
+Tutti i tipi di prop degli slot sono esportati da `@corabase/cms-types` e possono essere importati per garantire componenti slot type-safe:
 
 ```typescript
-import type { CollectionActionsProps, NavigationSlotProps } from "@rebasepro/cms-types";
+import type { CollectionActionsProps, NavigationSlotProps } from "@corabase/cms-types";
 ```
 
 Ciascun tipo di props fornisce l'accesso al contesto pertinente alla posizione dello slot — metadati della collezione, dati dell'entità, stato di navigazione e altro ancora. Fai riferimento alle definizioni dei singoli tipi per i dettagli completi sulle proprietà.

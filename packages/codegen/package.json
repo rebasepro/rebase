@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/codegen",
+  "name": "@corabase/codegen",
   "version": "0.38.1",
   "description": "Generate a typed JS SDK from the table definitions of Corabase, the open-source Postgres BaaS",
   "keywords": [
@@ -44,11 +44,11 @@
     "clean": "rm -rf dist && find ./src -name '*.js' -type f | xargs rm -f"
   },
   "peerDependencies": {
-    "@rebasepro/types": "workspace:*"
+    "@corabase/types": "workspace:*"
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
-    "@rebasepro/types": "workspace:*",
+    "@corabase/types": "workspace:*",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.1.2",
     "jest": "^30.4.2",
@@ -65,6 +65,6 @@
   },
   "gitHead": "d935eefa5aa8d1009a2398cfac2c1e4ee9aeb6b6",
   "dependencies": {
-    "@rebasepro/common": "workspace:*"
+    "@corabase/common": "workspace:*"
   }
 }

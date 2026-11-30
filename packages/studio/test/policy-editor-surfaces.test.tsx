@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { PostgresPolicy } from "@rebasepro/types";
+import type { PostgresPolicy } from "@corabase/types";
 
 /**
  * The policy editor's expression boxes are painted with a surface token.
@@ -17,7 +17,7 @@ import type { PostgresPolicy } from "@rebasepro/types";
  * near-black, so it takes the card surface, the step that matches it.
  */
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }

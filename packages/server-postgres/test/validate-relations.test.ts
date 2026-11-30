@@ -1,7 +1,7 @@
 import { pgTable, primaryKey, text, integer } from "drizzle-orm/pg-core";
 import type { PgTable } from "drizzle-orm/pg-core";
-import type { ColumnDescriptor, JoinStep, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
-import { compileDescribedTables } from "@rebasepro/common";
+import type { ColumnDescriptor, JoinStep, RelationDescriptor, TableDescriptor } from "@corabase/types";
+import { compileDescribedTables } from "@corabase/common";
 
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { findRelationDefects, assertRelationsResolve } from "../src/model/validate-relations";

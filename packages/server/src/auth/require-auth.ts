@@ -1,4 +1,4 @@
-import type { AuthAdapter } from "@rebasepro/types";
+import type { AuthAdapter } from "@corabase/types";
 // Type-only, so it is erased at compile time and creates no runtime cycle with
 // `init.ts` — which imports the two functions below.
 import type { RebaseAuthConfig } from "../backend/options";

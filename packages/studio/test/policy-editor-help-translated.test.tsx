@@ -15,7 +15,7 @@ import { render, screen } from "@testing-library/react";
  * Help" for a screen reader while its visible heading was translated.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const { es: table } = jest.requireActual<{ es: Record<string, string> }>("../../app/src/locales/es");
     const translation = {
         t: (key: string) => table[key] ?? key,

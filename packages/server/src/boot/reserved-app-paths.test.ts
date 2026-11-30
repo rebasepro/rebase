@@ -6,13 +6,13 @@
  * runtime unchecked, and the app was mounted under the API, which answered
  * first: an app nobody could reach, booted without a word. And the CLI checks
  * the default `/api` only — the runtime is the one place that knows
- * `REBASE_BASE_PATH`, so an app at `/v1` with the API moved there was never
+ * `CORABASE_BASE_PATH`, so an app at `/v1` with the API moved there was never
  * caught anywhere.
  */
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@rebasepro/types";
+import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@corabase/types";
 import { BundleError, loadBundle, type LoadedStaticApp } from "./bundle";
 import { staticAppsShadowedByApi } from "./static-routing";
 

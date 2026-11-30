@@ -12,14 +12,14 @@ import type {
     ColumnDescriptor,
     RelationDescriptor,
     TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     AnyCollectionConfig,
     Properties,
     Relation,
     RelationProperty
-} from "@rebasepro/cms-types";
-import { labelFromIdentifier } from "@rebasepro/utils";
+} from "@corabase/cms-types";
+import { labelFromIdentifier } from "@corabase/utils";
 
 import { propertyFromColumn } from "./column_property";
 

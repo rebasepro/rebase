@@ -1,9 +1,9 @@
 /**
- * `rebase dev` reads its children's output a line at a time, across chunks.
+ * `corabase dev` reads its children's output a line at a time, across chunks.
  *
  * A pipe hands over whatever has been written so far, so one line can arrive in
  * two chunks. Split chunk by chunk, "Server running at http://localhost:3001"
- * read as two fragments that neither matched, and `rebase dev` never
+ * read as two fragments that neither matched, and `corabase dev` never
  * announced the backend, never wrote `.rebase-dev-port`, and never started the
  * admin panel.
  */

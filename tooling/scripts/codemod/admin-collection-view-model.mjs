@@ -59,9 +59,9 @@ function processFile(file) {
     );
     if (present.length === 0) return;
 
-    // Drop them from any @rebasepro/types import, then rename every reference.
+    // Drop them from any @corabase/types import, then rename every reference.
     src = src.replace(
-        /(^[ \t]*)(import|export)(\s+type)?\s*\{([^}]*)\}\s*from\s*"@rebasepro\/types";?/gm,
+        /(^[ \t]*)(import|export)(\s+type)?\s*\{([^}]*)\}\s*from\s*"@corabase\/types";?/gm,
         (whole, indent, kind, tkw, list) => {
             const specs = list.split(",").map((s) => s.trim()).filter(Boolean);
             const kept = specs.filter((s) => {
@@ -70,7 +70,7 @@ function processFile(file) {
             });
             if (kept.length === specs.length) return whole;
             if (kept.length === 0) return "";
-            return `${indent}${kind}${tkw ?? ""} { ${kept.join(", ")} } from "@rebasepro/types";`;
+            return `${indent}${kind}${tkw ?? ""} { ${kept.join(", ")} } from "@corabase/types";`;
         }
     );
 
@@ -82,7 +82,7 @@ function processFile(file) {
     // admin-types import when there is one, so a file does not end up with two.
     const needed = present.map((n) => RENAMES.get(n));
     const existing = src.match(
-        /^[ \t]*import(\s+type)?\s*\{([^}]*)\}\s*from\s*"@rebasepro\/cms-types";?/m
+        /^[ \t]*import(\s+type)?\s*\{([^}]*)\}\s*from\s*"@corabase\/cms-types";?/m
     );
     if (existing) {
         const already = existing[2].split(",").map((s) => s.trim());
@@ -92,7 +92,7 @@ function processFile(file) {
         if (missing.length > 0) {
             src = src.replace(
                 existing[0],
-                `import${existing[1] ?? ""} { ${[...already, ...missing].join(", ")} } from "@rebasepro/cms-types";`
+                `import${existing[1] ?? ""} { ${[...already, ...missing].join(", ")} } from "@corabase/cms-types";`
             );
         }
     } else {
@@ -102,7 +102,7 @@ function processFile(file) {
         for (let i = 0; i < lines.length; i++) {
             if (/^\s*(import|export)\b.*from\s*["']/.test(lines[i])) lastImport = i;
         }
-        const statement = `import type { ${needed.join(", ")} } from "@rebasepro/cms-types";`;
+        const statement = `import type { ${needed.join(", ")} } from "@corabase/cms-types";`;
         lines.splice(lastImport + 1, 0, statement);
         src = lines.join("\n");
     }

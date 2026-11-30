@@ -1,7 +1,7 @@
 /**
  * Words on a `db branch` command line that nothing accounts for.
  *
- * `rebase db branch create alpha beta` created `alpha` and discarded `beta`
+ * `corabase db branch create alpha beta` created `alpha` and discarded `beta`
  * silently — verified against a real Postgres. Every shape that produces is
  * quiet and wrong, and the branch name is the thing you type later to switch,
  * delete, or point a deploy at.
@@ -65,7 +65,7 @@ describe("unexpectedBranchArgs", () => {
     });
 
     it.each([["list", "--database-url"], ["prune", "--older-than"]])("accepts %s %s and its value", (action, flag) => {
-        // `--from` was the only flag whose value was skipped, so `rebase db
+        // `--from` was the only flag whose value was skipped, so `corabase db
         // branch list --database-url postgres://…` answered `✗ Unexpected
         // argument: postgres://…` — a line the CLI itself composes when the
         // checkout is on a branch, so `rebase.branches` is read in the parent
@@ -100,7 +100,7 @@ describe("a flag the branch action does not take", () => {
     it("names the flag it is one edit from", () => {
         const message = refusal(["prune", "--older-then", "1d", "--yes"]);
 
-        expect(message).toContain("`rebase db branch prune` has no option --older-then");
+        expect(message).toContain("`corabase db branch prune` has no option --older-then");
         expect(message).toContain("did you mean --older-than?");
         expect(message).toContain("Nothing was run.");
     });
@@ -110,7 +110,7 @@ describe("a flag the branch action does not take", () => {
     });
 
     it("says an action that takes no options takes none", () => {
-        expect(refusal(["list", "--jsn"])).toMatch(/`rebase db branch list` has no option --jsn — it takes no options of its own\./);
+        expect(refusal(["list", "--jsn"])).toMatch(/`corabase db branch list` has no option --jsn — it takes no options of its own\./);
     });
 
     it("lists what the action takes when nothing is close", () => {

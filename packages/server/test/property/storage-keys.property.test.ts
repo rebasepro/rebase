@@ -15,7 +15,7 @@
 
 import fc from "fast-check";
 import path from "node:path";
-import { isPublicStorageKey, isPublicStoragePath, PUBLIC_STORAGE_PREFIX } from "@rebasepro/types";
+import { isPublicStorageKey, isPublicStoragePath, PUBLIC_STORAGE_PREFIX } from "@corabase/types";
 import {
     canonicalStorageKey,
     tryCanonicalStorageKey,

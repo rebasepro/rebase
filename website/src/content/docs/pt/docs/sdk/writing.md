@@ -1,5 +1,5 @@
 ---
-sourceHash: da0e92b405afdeed
+sourceHash: 02e4b5ef1046a661
 title: Gravação de dados
 sidebar_label: Gravação de dados
 description: create, upsert, update e delete com o SDK — operações de campo, gravações condicionais, chaves de idempotência, gravações em lote e gravação entre tabelas em uma única transação.
@@ -170,7 +170,7 @@ e expurga as linhas marcadas.
 alterada desde que você a leu:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
@@ -193,7 +193,7 @@ edições condicionais sejam encadeadas sem uma leitura intermediária. Uma linh
 recebe carrega a versão exibida naquele frame:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 let shown: Record<string, unknown> | undefined;
 client.data.posts.listenById(1, (post) => {

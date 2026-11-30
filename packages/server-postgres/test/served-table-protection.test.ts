@@ -13,8 +13,8 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { RebaseApiError, col, database, defineTable, rel, resetDeclaredResources } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { RebaseApiError, col, database, defineTable, rel, resetDeclaredResources } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { findServedTableProtection, findUnprotectedServedTables, rlsRequiredFor, withheldTableMessage } from "../src/security/served-table-protection";
 import { planTablePolicies } from "../src/schema/generate-postgres-ddl-logic";

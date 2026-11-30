@@ -1,7 +1,7 @@
 import { describe, it, expect, jest } from "@jest/globals";
 import { createAuth, createMemoryStorage } from "../src/auth";
 import { createTransport, RebaseApiError } from "../src/transport";
-import type { AuthChangeEvent, RebaseSession } from "@rebasepro/types";
+import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
 
 /**
  * A sign-in by an account with a second factor does not answer with a session.

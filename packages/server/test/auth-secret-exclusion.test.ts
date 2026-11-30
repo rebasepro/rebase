@@ -1,6 +1,6 @@
 import { describe, expect, it, jest, afterEach } from "@jest/globals";
-import { compileSchema, restrictedKeys } from "@rebasepro/common";
-import { col, defineAuthTable, defineTable } from "@rebasepro/types";
+import { compileSchema, restrictedKeys } from "@corabase/common";
+import { col, defineAuthTable, defineTable } from "@corabase/types";
 
 import { warnOnImplicitAuthSecrets } from "../src/auth/implicit-auth-secrets";
 

@@ -21,7 +21,7 @@ import * as path from "node:path";
 import ts from "typescript";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderDrizzleSchema } from "../src/schema/plan/render-drizzle";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";

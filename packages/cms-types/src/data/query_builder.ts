@@ -1,5 +1,5 @@
-import { FindParams, LogicalCondition, OrderByTuple, WhereFilterOp, WhereValueFor, type ComputedSortField } from "@rebasepro/types";
-import { normalizeOrderBy } from "@rebasepro/common";
+import { FindParams, LogicalCondition, OrderByTuple, WhereFilterOp, WhereValueFor, type ComputedSortField } from "@corabase/types";
+import { normalizeOrderBy } from "@corabase/common";
 import type { FindResponse, QueryBuilderInterface, TableAccessor } from "../types/table_accessor";
 
 /**
@@ -30,7 +30,7 @@ export class QueryBuilder<M extends Record<string, unknown> = Record<string, unk
         // Handle LogicalCondition signature
         if (typeof columnOrCondition === "object" && columnOrCondition !== null && "type" in columnOrCondition) {
             // A second group narrows rather than replaces — see the SDK builder
-            // in `@rebasepro/client`, which had the same defect: every other
+            // in `@corabase/client`, which had the same defect: every other
             // `.where()` adds a condition, so the one that silently dropped the
             // previous group was also the one that widened the result set.
             const next = columnOrCondition as LogicalCondition;

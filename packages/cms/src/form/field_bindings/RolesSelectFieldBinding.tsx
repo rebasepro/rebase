@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import type { ArrayProperty, EnumValues } from "@rebasepro/cms-types";
-import { apiBaseOf, useAuthController, useRebaseClient, useTranslation } from "@rebasepro/app";
+import type { ArrayProperty, EnumValues } from "@corabase/cms-types";
+import { apiBaseOf, useAuthController, useRebaseClient, useTranslation } from "@corabase/app";
 import type { FieldProps } from "../../types/fields";
 import { MultiSelectFieldBinding } from "./MultiSelectFieldBinding";
 

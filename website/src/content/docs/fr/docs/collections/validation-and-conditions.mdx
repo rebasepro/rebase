@@ -1,5 +1,5 @@
 ---
-sourceHash: 84bd0f15d2a016c7
+sourceHash: 2431797374edff59
 title: Validation et conditions
 sidebar_label: Validation & conditions
 description: "Comment le formulaire du CMS affiche les règles d'une colonne — obligatoire, longueur, motif, limites, unicité — où ces règles sont vérifiées, et les champs conditionnels qui deviennent obligatoires, désactivés ou masqués à partir des valeurs de l'enregistrement lui-même."
@@ -13,7 +13,7 @@ non sous la forme d'une requête refusée.
 
 ```ts
 // backend/schema/events.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const events = defineTable("events", {
     columns: {
@@ -76,7 +76,7 @@ procéder, toutes deux dans `customizeTable` :
 
 ```tsx
 // frontend/src/cms/events.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { events } from "../../../backend/schema/events";
 
 export const eventsCms = customizeTable<typeof events>("events", {

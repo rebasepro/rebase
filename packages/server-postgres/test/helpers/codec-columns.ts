@@ -1,6 +1,6 @@
-import { col, defineTable, type AnyColumn, type AnyTableDef, type AnyViewDef, type ColumnDescriptor } from "@rebasepro/types";
-import { type LegacyCollectionConfig, type LegacyPostgresProperty } from "@rebasepro/common/migrate";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, type AnyColumn, type AnyTableDef, type AnyViewDef, type ColumnDescriptor } from "@corabase/types";
+import { type LegacyCollectionConfig, type LegacyPostgresProperty } from "@corabase/common/migrate";
+import { compileSchema } from "@corabase/common";
 import { buildRuntimeTable, type RuntimeTable } from "../../src/model/runtime-table";
 import { FixtureTableRegistry } from "./tables";
 

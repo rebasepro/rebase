@@ -13,7 +13,7 @@
  * with: DDL under every option, policies, search, vector, triggers, views,
  * the Drizzle schema and the boot plans. A single byte of difference fails.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import type { ModuleImporter } from "./load-legacy";
 import type { VerificationResult } from "./types";
@@ -51,10 +51,10 @@ export async function verifyMigration(
     schemaDir: string,
     importModule: ModuleImporter
 ): Promise<VerificationResult> {
-    const { renderSchemaOutputs } = await import("@rebasepro/server-postgres");
-    const { compileLoadedSchema, loadBackendSchema } = await import("@rebasepro/server");
-    const { compileSchema } = await import("@rebasepro/common");
-    const { collectionsToTableDefs } = await import("@rebasepro/common/migrate");
+    const { renderSchemaOutputs } = await import("@corabase/server-postgres");
+    const { compileLoadedSchema, loadBackendSchema } = await import("@corabase/server");
+    const { compileSchema } = await import("@corabase/common");
+    const { collectionsToTableDefs } = await import("@corabase/common/migrate");
     let after: Record<string, string>;
     try {
         // Exactly as the server reads it: the index is authoritative, a sibling

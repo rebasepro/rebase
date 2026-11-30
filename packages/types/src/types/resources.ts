@@ -19,12 +19,12 @@
  * A declaration says a resource *exists* and what shape it has. It never says
  * how to reach it — that is a property of the environment, not of the project,
  * and it differs between a laptop, a self-hosted box and a tenant in the cloud.
- * Binding lives in `@rebasepro/server`'s boot path, where each kind registers
+ * Binding lives in `@corabase/server`'s boot path, where each kind registers
  * the resolver that reads its environment variables, keyed off the logical
  * name declared here.
  *
  * This split is the whole point. Before it, storage topology was hand-written
- * into `rebase.json` while database topology lived in TypeScript, and the
+ * into `corabase.json` while database topology lived in TypeScript, and the
  * boundary between them was a fact about what the control plane could read
  * before a build — a platform implementation detail that a developer had no way
  * to derive. Worse, storage could be declared in *both* places, and the merge
@@ -91,7 +91,7 @@ export interface ResourceKindSpec {
      * The subset of `envBases` that matters for a given engine.
      *
      * The binder reads every base and takes whichever is set — harmless, and it
-     * keeps binding tolerant. A GENERATOR cannot be that relaxed: `rebase eject
+     * keeps binding tolerant. A GENERATOR cannot be that relaxed: `corabase eject
      * infra` writing S3_BUCKET, GCS_BUCKET, STORAGE_BUCKET and
      * STORAGE_PUBLIC_URL for a `local` bucket hands somebody four variables of
      * which three are noise, and a config file full of irrelevant keys is one
@@ -152,7 +152,7 @@ export interface ResourceHandle extends ResourceDeclaration {
     toString(): string;
 }
 
-const BRAND = Symbol.for("@rebasepro/types.resource");
+const BRAND = Symbol.for("@corabase/types.resource");
 
 /** Whether a value is a resource handle rather than a plain string key. */
 export function isResourceHandle(value: unknown): value is ResourceHandle {
@@ -224,7 +224,7 @@ export function resolveResourceRefs<T>(value: T): T {
  *
  * Keyed off `globalThis` through a shared symbol rather than held in a module
  * local, because a module local is per *copy* of this package. A project that
- * ends up with two copies of `@rebasepro/types` — which a partially-linked
+ * ends up with two copies of `@corabase/types` — which a partially-linked
  * `node_modules` produces, and which has already caused a phantom
  * "JWT secret not configured" bug in this repo — would otherwise register into
  * one registry and read from the other, and see an empty graph with nothing
@@ -243,7 +243,7 @@ interface Registry {
     declarations: Map<string, ResourceDeclaration>;
 }
 
-const GLOBAL_KEY = Symbol.for("@rebasepro/types.resourceRegistry");
+const GLOBAL_KEY = Symbol.for("@corabase/types.resourceRegistry");
 
 /**
  * Where kinds live, versioned — and why the version is in the symbol.
@@ -270,7 +270,7 @@ const GLOBAL_KEY = Symbol.for("@rebasepro/types.resourceRegistry");
  * REGISTRATION PROTOCOL is made; a change to a kind's own definition is still
  * `revision`, among peers that share this map.
  */
-const KINDS_KEY = Symbol.for("@rebasepro/types.resourceKinds.v2");
+const KINDS_KEY = Symbol.for("@corabase/types.resourceKinds.v2");
 
 function registry(): Registry {
     const g = globalThis as Record<symbol, unknown>;
@@ -295,7 +295,7 @@ function registry(): Registry {
  * legacy copy registered.
  *
  * The fallback is not for Corabase's own kinds — this copy defines all of those —
- * but for a third-party driver built against an older `@rebasepro/types` that
+ * but for a third-party driver built against an older `@corabase/types` that
  * registers a kind of its own. Dropping it would make that kind invisible and
  * turn `declareResource` into "unknown resource kind" for something genuinely
  * registered.
@@ -381,15 +381,15 @@ export function registerResourceKind(spec: ResourceKindSpec): void {
     }
     const [kept, dropped] = incoming > have ? [spec, existing] : [existing, spec];
     if (kept === spec) kinds.set(spec.kind, spec);
-    // No logger below @rebasepro/server, and this runs in browsers too.
+    // No logger below @corabase/server, and this runs in browsers too.
     console.warn(
         `[resources] Resource kind "${spec.kind}" is registered twice, at revisions ${dropped.revision ?? 0} and ` +
-        `${kept.revision ?? 0}; keeping revision ${kept.revision ?? 0}. The older copy is usually @rebasepro/types ` +
+        `${kept.revision ?? 0}; keeping revision ${kept.revision ?? 0}. The older copy is usually @corabase/types ` +
         "inlined in a driver built before the kind changed — rebuild the project with a current driver to remove it."
     );
 }
 
-/** Every registered kind, for validators and for `rebase doctor`. */
+/** Every registered kind, for validators and for `corabase doctor`. */
 export function resourceKinds(): ResourceKindSpec[] {
     return [...visibleKinds().values()].map(effectiveKind);
 }

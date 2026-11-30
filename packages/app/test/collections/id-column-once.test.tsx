@@ -1,6 +1,6 @@
 import React from "react";
 import { render } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { useColumnIds } from "../../src/components/common/useColumnsIds";
 
 /**

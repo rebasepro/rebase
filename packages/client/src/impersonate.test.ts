@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { IMPERSONATE_HEADER } from "@rebasepro/types";
+import { IMPERSONATE_HEADER } from "@corabase/types";
 import { createTransport } from "./transport";
 import { RebaseWebSocketClient } from "./websocket";
 import { createRebaseClient } from "./index";

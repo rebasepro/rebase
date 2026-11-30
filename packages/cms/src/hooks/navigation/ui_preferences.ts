@@ -14,10 +14,10 @@
  *   beside what the code declares, not instead of it: code can hold objects a
  *   preference cannot, and a preference must not delete them.
  */
-import type { AnyFieldCustomization, EnumLabel, TableCustomizationOptions, UserConfigurationPersistence, EnumValueConditions, PropertyConditions, ColorKey } from "@rebasepro/cms-types";
-import type { UiFieldPreferences, UiPreferences, UiTablePreferences } from "@rebasepro/types";
-import { isUiTablePreferences, mergeUiTablePreferences } from "@rebasepro/types";
-import { stripCollectionPath } from "@rebasepro/cms-types";
+import type { AnyFieldCustomization, EnumLabel, TableCustomizationOptions, UserConfigurationPersistence, EnumValueConditions, PropertyConditions, ColorKey } from "@corabase/cms-types";
+import type { UiFieldPreferences, UiPreferences, UiTablePreferences } from "@corabase/types";
+import { isUiTablePreferences, mergeUiTablePreferences } from "@corabase/types";
+import { stripCollectionPath } from "@corabase/cms-types";
 
 import { customizeTable } from "../../tables/customize_table";
 import { applyTableCustomization, type TableCollection } from "../../tables/apply_customization";

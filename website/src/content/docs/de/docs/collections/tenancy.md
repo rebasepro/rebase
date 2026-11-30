@@ -1,5 +1,5 @@
 ---
-sourceHash: 776516fd0baa7e40
+sourceHash: e39c733be20a146f
 title: Mandantenfähigkeit
 sidebar_label: Mandantenfähigkeit
 description: Beschränken Sie jede Zeile einer Tabelle mit einer einzigen Tenant-Deklaration auf eine Site, Organisation oder einen Workspace, durchgesetzt durch Postgres-Row-Level-Security.
@@ -32,7 +32,7 @@ Wenn jeder Benutzer zu genau einem Mandanten gehört, hinterlegen Sie ihn auf de
 und benennen Sie den Claim:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -61,7 +61,7 @@ Organisationen), führen Sie die Mitgliedschaften in einer eigenen Tabelle:
 
 ```ts
 // backend/schema/site-members.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 // One row per person per site they work on.
 export const siteMembers = defineTable("site_members", {
@@ -78,7 +78,7 @@ export const siteMembers = defineTable("site_members", {
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {

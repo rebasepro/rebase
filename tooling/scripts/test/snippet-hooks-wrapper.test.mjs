@@ -26,7 +26,7 @@ function tableHookNames() {
 }
 
 test("the wrapper types a hooks fragment as TableHooks, the type defineTable's `hooks` takes", () => {
-    assert.match(CALLBACKS_OPEN, /import\("@rebasepro\/types"\)\.TableHooks</);
+    assert.match(CALLBACKS_OPEN, /import\("@corabase\/types"\)\.TableHooks</);
     assert.doesNotMatch(CALLBACKS_OPEN, /CollectionCallbacks/);
     assert.match(TABLE_SRC, /hooks\?: TableHooks</, "defineTable's `hooks` is no longer TableHooks — retarget the wrapper");
 });

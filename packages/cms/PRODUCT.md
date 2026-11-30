@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-`@rebasepro/cms` — the CMS layer of Corabase. Inherits
+`@corabase/cms` — the CMS layer of Corabase. Inherits
 [`/PRODUCT.md`](../../docs/PRODUCT.md) for shared Corabase truth. This file records only
 what is specific to the panel.
 
@@ -51,13 +51,13 @@ being confined to pre-built widgets.
 - The panel ships two modes — CMS and Studio (`"cms" | "studio"`, kept in step
   with the route by `AdminModeSyncer`) — plus a visual collection/schema editor
   for changing the model from the UI.
-- In development `rebase dev` derives both ports from the project's path — the
+- In development `corabase dev` derives both ports from the project's path — the
   frontend in 5173–5372, the API in 3001–3999 — so two projects do not collide;
   auth-gated by `RebaseAuthGate`, laid out as drawer + app bar + scaffold.
 
 ## Capabilities and Constraints
 
-- Sits on `@rebasepro/app` (runtime hooks and providers) and `@rebasepro/ui`
+- Sits on `@corabase/app` (runtime hooks and providers) and `@corabase/ui`
   (design system). It does not own primitives — see the UI coherency rule below.
 - Peer deps: `react` and `react-dom` `^19.2.7`, `react-router` `^8.3.0`; Node
   `>=22.22.0`. Published MIT on the `0.21.x` line; the package ships `dist` only.
@@ -66,7 +66,7 @@ being confined to pre-built widgets.
   view can mean "no rows visible to you", and that distinction is the operator's
   problem to understand.
 - **UI coherency is an enforced project rule**
-  (`.agent/workflows/ui-components.md`): new views use `@rebasepro/ui`
+  (`.agent/workflows/ui-components.md`): new views use `@corabase/ui`
   components rather than raw HTML or ad-hoc classes, and are built against an
   existing reference view for spacing, typography, and patterns.
 - Product UI must not use type below `text-xs` (12px). The sub-`xs` tier in the

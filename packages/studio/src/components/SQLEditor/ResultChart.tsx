@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Select, SelectItem, ToggleButtonGroup, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Select, SelectItem, ToggleButtonGroup, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import type { ResultProvenance } from "../../utils/sql_utils";
 
 export interface ResultChartProps {

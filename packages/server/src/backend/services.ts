@@ -18,7 +18,7 @@
  *
  * @module
  */
-import type { AuthAdapter, QueueRuntime, TableDescriptor, TopicRuntime } from "@rebasepro/types";
+import type { AuthAdapter, QueueRuntime, TableDescriptor, TopicRuntime } from "@corabase/types";
 import type { JwtService } from "../auth/jwt";
 import type { AccessControl } from "../auth/access";
 import type { AuthLimiters } from "../auth/rate-limiter";

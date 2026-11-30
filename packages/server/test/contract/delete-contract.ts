@@ -2,7 +2,7 @@
  * What `DataDriver.delete` must answer, for every driver.
  *
  * Not a test file: a set of assertions a driver's own suite runs against its
- * own database. `@rebasepro/server` depends on no driver, and Postgres needs a
+ * own database. `@corabase/server` depends on no driver, and Postgres needs a
  * container under vitest — so the shared thing is the rule, not the runner.
  *
  * It exists because the rule was previously stated once per driver, in opposite
@@ -13,7 +13,7 @@
  * implementation is a rule each implementation gets to redefine.
  *
  * Deliberately not exported from the package index. It is test scaffolding, and
- * `@rebasepro/server`'s export surface is a compatibility promise to deployed
+ * `@corabase/server`'s export surface is a compatibility promise to deployed
  * bundles (see `api-surface/`).
  */
 

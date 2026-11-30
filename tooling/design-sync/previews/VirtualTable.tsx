@@ -1,6 +1,6 @@
 import React from "react";
-import { VirtualTable, Chip } from "@rebasepro/ui";
-import type { VirtualTableColumn, CellRendererParams } from "@rebasepro/ui";
+import { VirtualTable, Chip } from "@corabase/ui";
+import type { VirtualTableColumn, CellRendererParams } from "@corabase/ui";
 
 type UserRow = { id: string; name: string; role: string; status: string };
 

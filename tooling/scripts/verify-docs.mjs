@@ -3,7 +3,7 @@
  * Docs API-drift verifier.
  *
  * Two stages, cheap-first:
- *   1. `api-names` — every locale. Greps code fences for `@rebasepro/*` imports
+ *   1. `api-names` — every locale. Greps code fences for `@corabase/*` imports
  *      and SDK member calls, and flags identifiers the packages do not export.
  *      Catches the class of bug where a confidently-written API is invented and
  *      then machine-translated into all six locales.
@@ -178,7 +178,7 @@ if (only === "both" || only === "names") {
 if (only === "both" || only === "names") {
     console.log(`\n${YELLOW}━━━ Version pins (all locales + infra) ━━━${NC}`);
     const { findings: bad, scanned, expected } = checkVersionPins(ROOT);
-    console.log(`${DIM}Scanned ${scanned} files against @rebasepro/server ${expected}.${NC}`);
+    console.log(`${DIM}Scanned ${scanned} files against @corabase/server ${expected}.${NC}`);
     if (!bad.length) {
         console.log(`${GREEN}✓ Every version a reader would copy names ${expected}.${NC}`);
     } else {
@@ -523,11 +523,11 @@ if (only === "both" || only === "names") {
     console.log(`\n${YELLOW}━━━ Cloud surface table ━━━${NC}`);
     const { findings: bad, scanned } = checkCloudSurface(ROOT);
     console.log(
-        `${DIM}Compared deployment/cloud.md's surface table, and every \`rebase cloud …\` line on that ` +
+        `${DIM}Compared deployment/cloud.md's surface table, and every \`corabase cloud …\` line on that ` +
             `page and the CLI reference, against ${scanned} CLOUD_GROUPS entries and their --help pages.${NC}`
     );
     if (!bad.length) {
-        console.log(`${GREEN}✓ Every group \`rebase cloud\` dispatches has exactly one row, and every documented line is one the CLI answers.${NC}`);
+        console.log(`${GREEN}✓ Every group \`corabase cloud\` dispatches has exactly one row, and every documented line is one the CLI answers.${NC}`);
     } else {
         findings += bad.length;
         console.log(`${RED}✗ ${bad.length} thing(s) the cloud docs and the CLI disagree about:${NC}`);
@@ -589,7 +589,7 @@ if (only === "both" || only === "names") {
 if (only === "both" || only === "names") {
     console.log(`\n${YELLOW}━━━ Types a fence declares (en + skills) ━━━${NC}`);
     const { findings: bad, scanned, declarations } = checkDeclaredTypes(ROOT);
-    console.log(`${DIM}Read ${scanned} fences; ${declarations} declare the shape of a type a @rebasepro package exports.${NC}`);
+    console.log(`${DIM}Read ${scanned} fences; ${declarations} declare the shape of a type a @corabase package exports.${NC}`);
     if (!bad.length) {
         console.log(`${GREEN}✓ Every member a fence declares on a real type exists there, with the same \`?\`.${NC}`);
     } else {
@@ -623,7 +623,7 @@ if (only === "both" || only === "names") {
     const { findings: bad, scanned } = checkPortableImports(ROOT);
     console.log(`${DIM}Scanned ${scanned} page(s) that mention defineFunction.${NC}`);
     if (!bad.length) {
-        console.log(`${GREEN}✓ Every page imports defineFunction from @rebasepro/server/functions.${NC}`);
+        console.log(`${GREEN}✓ Every page imports defineFunction from @corabase/server/functions.${NC}`);
     } else {
         findings += bad.length;
         console.log(`${RED}✗ ${bad.length} page(s) teach defineFunction from the package root:${NC}`);

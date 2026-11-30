@@ -8,7 +8,7 @@ import {
     type BackendBootstrapper,
     type InitializedDriver,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { initializeRebaseBackend } from "../src/init";
 import { createCustomAuthAdapter } from "../src/auth/custom-auth-adapter";

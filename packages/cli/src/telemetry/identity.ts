@@ -21,7 +21,7 @@ import crypto from "crypto";
  *
  * ## Why `projectId` is not committed
  *
- * `rebase.json` is checked in, and a stable identifier sitting in a public
+ * `corabase.json` is checked in, and a stable identifier sitting in a public
  * repository is a correlation handle for anyone who finds it — it ties a named
  * organisation to whatever that id did. `.rebase/` is gitignored, so the id
  * stays on the machine that generated it. It also makes the unit honest: what
@@ -106,25 +106,25 @@ export const PROJECT_ID_FILE = "telemetry-project.json";
  * The checkout's id, generating one if this project has none.
  *
  * The directory is created when it is missing, but **only** where a
- * `rebase.json` proves this really is a project root. An earlier version
- * required `.rebase/` to already exist, on the assumption that `rebase init`
+ * `corabase.json` proves this really is a project root. An earlier version
+ * required `.rebase/` to already exist, on the assumption that `corabase init`
  * created it — it does not. It is written only when a scaffold is linked to
  * Corabase Cloud, so every self-hosted project reported no `projectId` at all,
  * for ever. That silently broke the funnel this id exists for, on exactly the
  * population the telemetry is meant to learn about.
  *
- * The `rebase.json` check is what keeps the fix from being "scatter `.rebase/`
+ * The `corabase.json` check is what keeps the fix from being "scatter `.rebase/`
  * wherever a command happens to run": no manifest, no project, no directory,
  * and the event simply reports no project.
  *
  * A file of its own, written by nothing else. The id used to be a key in
  * `.rebase/state.json`, which is the dev server's runtime file: rewritten
  * from scratch on every start and deleted on every shutdown. So every
- * restart of `rebase dev` minted a new id, and one checkout read as a new
+ * restart of `corabase dev` minted a new id, and one checkout read as a new
  * project each time — the error this split exists to prevent, by another way.
  */
 export function ensureProjectId(projectRoot: string): string | undefined {
-    if (!fs.existsSync(path.join(projectRoot, "rebase.json"))) return undefined;
+    if (!(fs.existsSync(path.join(projectRoot, "corabase.json")) || fs.existsSync(path.join(projectRoot, "rebase.json")))) return undefined;
 
     const dir = path.join(projectRoot, ".rebase");
     try {

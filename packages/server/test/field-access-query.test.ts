@@ -1,4 +1,4 @@
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { parseQueryOptions } from "../src/api/rest/query-parser";
 import { assertNoHiddenAggregateNames, assertReadableFields, requestViewer } from "../src/api/rest/field-access-query";
 import { ApiError } from "../src/api/errors";

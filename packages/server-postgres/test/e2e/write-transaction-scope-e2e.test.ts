@@ -25,7 +25,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionCallbacks, LegacyCollectionConfig, LegacyStringProperty } from "@rebasepro/common/migrate";
+import type { LegacyCollectionCallbacks, LegacyCollectionConfig, LegacyStringProperty } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";
@@ -34,7 +34,7 @@ import { RealtimeService } from "../../src/services/realtimeService.js";
 import { HistoryService } from "../../src/history/HistoryService.js";
 import { ensureHistoryTableExists } from "../../src/history/ensure-history-table.js";
 import { currentWriteScope } from "../../src/services/write-transaction-scope.js";
-import { ensureAppRole, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { ensureAppRole, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 import { createJobQueue, createJobStore } from "../../../server/src/jobs/index.js";
 import { testUser } from "./test-user.js";
 
@@ -123,7 +123,7 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
             db, new RealtimeService(db, registry), registry,
             undefined, undefined, new HistoryService(db, undefined, historyTable)
         );
-        driver.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
 
         const store = createJobStore(driver)!;
         await store.ensureTable();
@@ -151,9 +151,9 @@ describe("a write's hand-offs share its transaction (E2E)", () => {
         plan = { enqueue: { task: "role-check" } };
         expect(await saveWidget("w-role")).toBeNull();
 
-        expect(seen.role).toBe(REBASE_USER_ROLE);
+        expect(seen.role).toBe(CORABASE_USER_ROLE);
         expect(await count(
-            `SELECT count(*)::int AS c WHERE has_table_privilege('${REBASE_USER_ROLE}', 'rebase.jobs', 'INSERT')`
+            `SELECT count(*)::int AS c WHERE has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.jobs', 'INSERT')`
         )).toBe(0);
     });
 

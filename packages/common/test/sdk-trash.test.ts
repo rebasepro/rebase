@@ -1,5 +1,5 @@
 import { buildSdkData } from "../src/data/sdk-data";
-import { DataDriver, RebaseSdkData, SDKTableClient } from "@rebasepro/types";
+import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * `trash` on the in-process accessor — `context.data.<slug>.trash` in a

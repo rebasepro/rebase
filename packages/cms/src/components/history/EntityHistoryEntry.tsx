@@ -1,16 +1,16 @@
 
 import * as React from "react";
 
-import { ArrowLeftIcon, Chip, cls, defaultBorderMixin, iconSize, Tooltip, Typography } from "@rebasepro/ui";
+import { ArrowLeftIcon, Chip, cls, defaultBorderMixin, iconSize, Tooltip, Typography } from "@corabase/ui";
 import { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { getPropertyInPath } from "../../util/property_utils";
 import { PropertyPreview } from "../../preview/PropertyPreview";
 import { SkeletonPropertyComponent } from "../../preview/property_previews/SkeletonPropertyComponent";
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 import { UserChip } from "./UserChip";
 import { HistoryEntryData } from "../../hooks";
-import { getValueInPath } from "@rebasepro/utils";
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
+import { getValueInPath } from "@corabase/utils";
+import type { AdminCollection, Property } from "@corabase/cms-types";
 
 /**
  * Recursive deep equality for primitives, arrays and plain objects.

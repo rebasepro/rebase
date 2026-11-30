@@ -1,4 +1,4 @@
-import { policy, type PolicyExpression, type SecurityRule } from "@rebasepro/types";
+import { policy, type PolicyExpression, type SecurityRule } from "@corabase/types";
 import type { StateFieldReview } from "./types";
 
 /**
@@ -18,8 +18,8 @@ import type { StateFieldReview } from "./types";
  * @example
  * ```ts
  * // backend/schema/posts.ts
- * import { col, defineTable } from "@rebasepro/server/schema";
- * import { reviewRls } from "@rebasepro/plugin-review/config";
+ * import { col, defineTable } from "@corabase/server/schema";
+ * import { reviewRls } from "@corabase/plugin-review/config";
  * import { review } from "../review";
  *
  * export const posts = defineTable("posts", {

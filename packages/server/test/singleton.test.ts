@@ -1,5 +1,5 @@
 import { rebase, _initRebase, _setRebaseMock, _resetRebaseMock } from "../src/singleton";
-import type { RebaseClient } from "@rebasepro/types";
+import type { RebaseClient } from "@corabase/types";
 
 describe("rebase singleton", () => {
     afterEach(() => {

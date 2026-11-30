@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig, LegacyBeforeSaveProps, LegacyAfterSaveProps, LegacyAfterSaveErrorProps, LegacyAfterReadProps, LegacyBeforeDeleteProps, LegacyAfterDeleteProps, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyBeforeSaveProps, LegacyAfterSaveProps, LegacyAfterSaveErrorProps, LegacyAfterReadProps, LegacyBeforeDeleteProps, LegacyAfterDeleteProps, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { logger } from "../../src/utils/logger";
 
 export const callbacksTestCollection: LegacyPostgresCollectionConfig = {

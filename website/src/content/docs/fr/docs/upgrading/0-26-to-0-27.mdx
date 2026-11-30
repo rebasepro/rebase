@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d31bda68937de77
+sourceHash: 276f0dc726669ed7
 slug: fr/docs/upgrading/0-26-to-0-27
 title: Mise à niveau de 0.26 à 0.27
 sidebar_label: 0.26 → 0.27
@@ -30,7 +30,7 @@ Si vous visiez l'un ou l'autre jour, ne changez rien. Si vous visiez les deux à
 
 ```typescript
 // backend/crons/first-monday.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * 1",
@@ -61,11 +61,11 @@ Une tâche refusée n'est pas enregistrée et ne s'exécute pas, tandis que le r
 
 ## 100. Un déploiement géré ou une prévisualisation échoue lorsqu'un fichier de fonction ou de cron ne se charge pas
 
-Un fichier de fonction ou de cron qui levait une exception ou échouait à l'analyse lors de l'importation était auparavant ignoré, de sorte qu'un déploiement indiquait `✓ Live` et passait ses sondes d'état alors que chaque route de ce fichier renvoyait une 404. Les pods sur Corabase Cloud s'exécutent désormais avec `REBASE_REQUIRE_FILES_LOADED`, sur un runtime qui le prend en charge, ainsi la nouvelle version ne passe jamais à l'état prêt, l'ancienne continue de répondre aux requêtes, et le déploiement s'interrompt en indiquant le fichier et la raison.
+Un fichier de fonction ou de cron qui levait une exception ou échouait à l'analyse lors de l'importation était auparavant ignoré, de sorte qu'un déploiement indiquait `✓ Live` et passait ses sondes d'état alors que chaque route de ce fichier renvoyait une 404. Les pods sur Corabase Cloud s'exécutent désormais avec `CORABASE_REQUIRE_FILES_LOADED`, sur un runtime qui le prend en charge, ainsi la nouvelle version ne passe jamais à l'état prêt, l'ancienne continue de répondre aux requêtes, et le déploiement s'interrompt en indiquant le fichier et la raison.
 
 Un projet en production comportant un tel fichier sera confronté à cette erreur lors de son prochain déploiement. Les déploiements de flotte et les retours en arrière (rollbacks) n'y sont pas soumis. Un fichier qui s'importe sans erreur et n'exporte aucune fonction ni tâche, tel qu'un helper, est toujours ignoré.
 
-**Ce qu'il faut modifier :** déployez, puis corrigez ou supprimez le fichier désigné par le déploiement. En dehors de Corabase Cloud, rien ne change sauf si vous définissez vous-même `REBASE_REQUIRE_FILES_LOADED=true`. Consultez [Environnement et configuration](/docs/getting-started/configuration/).
+**Ce qu'il faut modifier :** déployez, puis corrigez ou supprimez le fichier désigné par le déploiement. En dehors de Corabase Cloud, rien ne change sauf si vous définissez vous-même `CORABASE_REQUIRE_FILES_LOADED=true`. Consultez [Environnement et configuration](/docs/getting-started/configuration/).
 
 ## 101. Un client navigateur utilise l'authentification par cookie par défaut
 

@@ -26,8 +26,8 @@ jest.mock("../src/services/dataService", () => ({
     }))
 }));
 
-import type { CollectionUpdateMeta } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { CollectionUpdateMeta } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { RealtimeService, parseRealtimeTuning, DEFAULT_RECOUNT_MIN_ROWS } from "../src/services/realtimeService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";

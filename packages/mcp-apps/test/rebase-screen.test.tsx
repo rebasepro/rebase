@@ -12,7 +12,7 @@
  *   plan waits for the person's yes, then goes again with the token, and the
  *   model is told what changed.
  * - An app the model wrote runs on the project's data with the packages'
- *   own parts — `@rebasepro/cms`'s blocks, `@rebasepro/app`'s row hooks, the
+ *   own parts — `@corabase/cms`'s blocks, `@corabase/app`'s row hooks, the
  *   UI kit; a change its code makes through `useRowWrites` is asked first,
  *   once, while a save made with the admin's own controls in it is not asked
  *   again; a change
@@ -23,12 +23,12 @@
 import React, { act } from "react";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MCP_APP_MODULES, col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import * as UI from "@rebasepro/ui";
-import { McpAppBridge, startMcpView, type ToolResult } from "@rebasepro/cms/mcp-view";
-import { Rebase } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell, customizeTable } from "@rebasepro/cms";
+import { MCP_APP_MODULES, col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import * as UI from "@corabase/ui";
+import { McpAppBridge, startMcpView, type ToolResult } from "@corabase/cms/mcp-view";
+import { Rebase } from "@corabase/app";
+import { RebaseCMS, RebaseShell, customizeTable } from "@corabase/cms";
 import { createRoot } from "react-dom/client";
 import { SHOW_APP_CODE_GUIDE } from "../../server/src/mcp/show-app-guide";
 import { startGenericView } from "../views/app/main";
@@ -379,8 +379,8 @@ describe("an app the model wrote", () => {
     }
 
     const DESK = `
-import { Button, KpiGrid, KpiTile, Typography } from "@rebasepro/ui";
-import { useRowCount, useRows, useRowWrites } from "@rebasepro/app";
+import { Button, KpiGrid, KpiTile, Typography } from "@corabase/ui";
+import { useRowCount, useRows, useRowWrites } from "@corabase/app";
 
 export default function Desk() {
     const pending = useRowCount("orders", { status: ["==", "pending"] });
@@ -467,8 +467,8 @@ export default function Desk() {
     it("sends nothing the person declines, and the write rejects as not saved", async () => {
         const { calls } = open(appResult(`
 import { useState } from "react";
-import { Button, Typography } from "@rebasepro/ui";
-import { useRowWrites } from "@rebasepro/app";
+import { Button, Typography } from "@corabase/ui";
+import { useRowWrites } from "@corabase/app";
 
 export default function App() {
     const { update } = useRowWrites();
@@ -518,9 +518,9 @@ export default function App() {
 
     it("saves the admin form in it with no confirmation of its own, refreshes its rows and its panel once each, and tells the model", async () => {
         const { calls, context } = open(appResult(`
-import { Typography } from "@rebasepro/ui";
-import { useRows } from "@rebasepro/app";
-import { CollectionPanel, RecordForm } from "@rebasepro/cms";
+import { Typography } from "@corabase/ui";
+import { useRows } from "@corabase/app";
+import { CollectionPanel, RecordForm } from "@corabase/cms";
 
 export default function Desk() {
     const { rows } = useRows("orders", { limit: 10 });
@@ -572,9 +572,9 @@ export default function Desk() {
 
     it("asks once before the change its code makes, and the panel beside it shows the change", async () => {
         const { calls } = open(appResult(`
-import { Button } from "@rebasepro/ui";
-import { useRowWrites } from "@rebasepro/app";
-import { CollectionPanel } from "@rebasepro/cms";
+import { Button } from "@corabase/ui";
+import { useRowWrites } from "@corabase/app";
+import { CollectionPanel } from "@corabase/cms";
 
 export default function Desk() {
     const { update } = useRowWrites();
@@ -602,11 +602,11 @@ export default function Desk() {
         expect(document.querySelector("[role=dialog]")).toBeNull();
     }, 20000);
 
-    it("composes @rebasepro/cms's CollectionPanel with @rebasepro/app's rows", async () => {
+    it("composes @corabase/cms's CollectionPanel with @corabase/app's rows", async () => {
         open(appResult(`
-import { Typography } from "@rebasepro/ui";
-import { useRows } from "@rebasepro/app";
-import { CollectionPanel, FieldValue } from "@rebasepro/cms";
+import { Typography } from "@corabase/ui";
+import { useRows } from "@corabase/app";
+import { CollectionPanel, FieldValue } from "@corabase/cms";
 
 export default function Board() {
     const { rows, total } = useRows("orders");
@@ -627,8 +627,8 @@ export default function Board() {
     it("hands the app the row a click picks, with no read of its own", async () => {
         const { calls } = open(appResult(`
 import { useState } from "react";
-import { Typography } from "@rebasepro/ui";
-import { CollectionPanel } from "@rebasepro/cms";
+import { Typography } from "@corabase/ui";
+import { CollectionPanel } from "@corabase/cms";
 
 export default function Picker() {
     const [picked, setPicked] = useState("nothing");
@@ -651,8 +651,8 @@ export default function Picker() {
 
     it("aggregates with the aggregate tool", async () => {
         const { calls } = open(appResult(`
-import { BarChart } from "@rebasepro/ui";
-import { useAggregate } from "@rebasepro/app";
+import { BarChart } from "@corabase/ui";
+import { useAggregate } from "@corabase/app";
 
 export default function ByStatus() {
     const { result } = useAggregate("orders", { select: [{ fn: "count" }], groupBy: ["status"] });
@@ -666,7 +666,7 @@ export default function ByStatus() {
 
     it("holds the app to the tables it was opened with", async () => {
         const { context, calls } = open(appResult(`
-import { useRows } from "@rebasepro/app";
+import { useRows } from "@corabase/app";
 export default function App() {
     const { rows } = useRows("customers");
     return <p>{rows.length}</p>;
@@ -683,10 +683,10 @@ export default function App() {
 
     it("names an export the kit does not have, and tells the model", async () => {
         const { context } = open(appResult(`
-import { Sparkline } from "@rebasepro/ui";
+import { Sparkline } from "@corabase/ui";
 export default function App() { return <Sparkline />; }`), () => ok({}));
 
-        await findText("The app failed at line 3: \"Sparkline\" is not exported by \"@rebasepro/ui\".");
+        await findText("The app failed at line 3: \"Sparkline\" is not exported by \"@corabase/ui\".");
         expect(context).toHaveBeenCalledWith(expect.stringContaining("Fix the code and call show_app again."));
     }, 20000);
 
@@ -720,10 +720,10 @@ describe("a result it cannot draw", () => {
  */
 describe("show_app's guide", () => {
     const UI_NAMES = new Set(Object.keys(UI));
-    const CMS_NAMES = new Set<string>(MCP_APP_MODULES["@rebasepro/cms"]);
+    const CMS_NAMES = new Set<string>(MCP_APP_MODULES["@corabase/cms"]);
 
     it("names only parts of the kit the kit has", () => {
-        const listed = /- "@rebasepro\/ui", the UI kit: ([^\n]*?), Lucide icons/.exec(SHOW_APP_CODE_GUIDE)?.[1].split(", ") ?? [];
+        const listed = /- "@corabase\/ui", the UI kit: ([^\n]*?), Lucide icons/.exec(SHOW_APP_CODE_GUIDE)?.[1].split(", ") ?? [];
         expect(listed.length).toBeGreaterThan(10);
         expect(listed.filter(name => !UI_NAMES.has(name))).toEqual([]);
         expect(UI_NAMES.has("PlusIcon") && UI_NAMES.has("formatNumber")).toBe(true);

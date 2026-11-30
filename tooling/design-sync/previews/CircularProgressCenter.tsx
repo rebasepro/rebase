@@ -1,5 +1,5 @@
 import React from "react";
-import { CircularProgressCenter } from "@rebasepro/ui";
+import { CircularProgressCenter } from "@corabase/ui";
 
 // CircularProgressCenter's root element is hard-coded to h-screen (it's meant
 // to fill the viewport of a route while data loads), so it is rendered

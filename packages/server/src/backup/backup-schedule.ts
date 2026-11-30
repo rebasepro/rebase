@@ -13,12 +13,12 @@ import type {
     CronJobLogEntry,
     CronJobStatus,
     RejectedCronJob
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { isAlreadyExecutingSkip } from "../cron/cron-scheduler";
 import { logger } from "../utils/logger";
 
 /**
- * The mark `createBackupCron` (in `@rebasepro/server-postgres`) puts on the
+ * The mark `createBackupCron` (in `@corabase/server-postgres`) puts on the
  * definition it returns.
  *
  * A registry symbol, so it is the same value across two installed copies of

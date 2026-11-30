@@ -8,7 +8,7 @@ import { iconKeys } from "../src/icons/icon_keys";
 /**
  * That every icon name the admin can produce still resolves to an icon.
  *
- * `@rebasepro/ui` used to re-export lucide's whole `icons` map. That map holds
+ * `@corabase/ui` used to re-export lucide's whole `icons` map. That map holds
  * a reference to every icon in the library, so exporting it defeated
  * tree-shaking outright — 822 kB in the entry chunk, preloaded before login —
  * and the two callers that used it did so by name lookup, which is the only

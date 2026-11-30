@@ -35,10 +35,10 @@
 
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { PgNotifyListener, type PgNotifyListenerStatus } from "../pg-notify-listener";
 import { ChannelBus, ChannelBusFrame, ChannelBusHandler, frameByteLength } from "./ChannelBus";
-import { unref } from "@rebasepro/utils";
+import { unref } from "@corabase/utils";
 import type { PgSqlDatabase } from "../../interfaces";
 
 /** NOTIFY channel carrying channel-bus frames. */

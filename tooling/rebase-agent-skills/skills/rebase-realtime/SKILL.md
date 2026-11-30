@@ -34,12 +34,12 @@ Realtime is enabled out of the box. There is no flag to flip or service to start
 
 ## Client SDK Subscriptions (Recommended)
 
-The `@rebasepro/client` SDK provides high-level methods with automatic authentication, reconnection, subscription deduplication, and typed responses.
+The `@corabase/client` SDK provides high-level methods with automatic authentication, reconnection, subscription deduplication, and typed responses.
 
 ### Subscribing to a Table — `listen()`
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({
     baseUrl: "http://localhost:3001",
@@ -522,7 +522,7 @@ Or per deployment: `REALTIME_CHANNEL_BUS=postgres`.
 `realtime.bus` accepts either a built-in name or **any `ChannelBus` instance**, so a Redis (or NATS, or anything) transport lives in its own package and plugs in without a framework change:
 
 ```typescript
-import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@rebasepro/types";
+import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@corabase/types";
 
 class MyBus implements ChannelBus {
     constructor(private readonly url: string) {}
@@ -536,7 +536,7 @@ class MyBus implements ChannelBus {
 realtime: { bus: new MyBus(url) }
 ```
 
-The contract is declared in `@rebasepro/types` (`types/channel_bus.ts`) — a transport package depends on that alone, never on `@rebasepro/server-postgres`. Must guarantee: `start()` rejects when unusable, `publish()` reaches all other instances or rejects, `stop()` is idempotent, malformed frames are dropped not thrown. Need **not** guarantee ordering, durability or exactly-once — retained frames dedupe by `seq`, presence diffs are idempotent.
+The contract is declared in `@corabase/types` (`types/channel_bus.ts`) — a transport package depends on that alone, never on `@corabase/server-postgres`. Must guarantee: `start()` rejects when unusable, `publish()` reaches all other instances or rejects, `stop()` is idempotent, malformed frames are dropped not thrown. Need **not** guarantee ordering, durability or exactly-once — retained frames dedupe by `seq`, presence diffs are idempotent.
 
 `REALTIME_CHANNEL_BUS` only names built-ins; it never overrides a supplied instance (it warns if both are set).
 
@@ -842,7 +842,7 @@ creating the client — `createRebaseClient()` takes no `WebSocket` option:
 
 ```typescript
 import WS from "ws";
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 // Node < 22 only. Must run before createRebaseClient().
 globalThis.WebSocket ??= WS as unknown as typeof globalThis.WebSocket;
@@ -962,7 +962,7 @@ This ensures that a subscription to `"posts"` receives updates even when a relat
 
 ### SDK Error Types
 
-The client throws `RebaseApiError` (exported from `@rebasepro/client`) for WebSocket errors — the same class HTTP failures use:
+The client throws `RebaseApiError` (exported from `@corabase/client`) for WebSocket errors — the same class HTTP failures use:
 
 ```typescript
 class RebaseApiError extends Error {
@@ -975,7 +975,7 @@ class RebaseApiError extends Error {
 ### Subscription Error Callbacks
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.products.listen(
     undefined,

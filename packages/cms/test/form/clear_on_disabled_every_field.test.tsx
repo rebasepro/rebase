@@ -15,7 +15,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, render } from "@testing-library/react";
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
@@ -26,13 +26,13 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { Formex, useCreateFormex, type FormexController } from "@rebasepro/forms";
+import { Formex, useCreateFormex, type FormexController } from "@corabase/forms";
 import { PropertyFieldBinding } from "../../src/form/PropertyFieldBinding";
-import type { Property } from "@rebasepro/cms-types";
+import type { Property } from "@corabase/cms-types";
 import { fakeCollection, fakeFormContext } from "../helpers/fakes";
 
 const PlainField = () => <span data-testid="plain"/>;

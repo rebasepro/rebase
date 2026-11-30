@@ -1,7 +1,7 @@
 /**
  * `--json` is a promise about stdout, and it has to hold on every exit.
  *
- * It held on exactly one: the failure `requireProjectRoot` owns. `rebase status
+ * It held on exactly one: the failure `requireProjectRoot` owns. `corabase status
  * --json` outside a project printed `{"error":{…,"code":"no_project_root"}}` on
  * stdout — and the same command, in a project whose `backend/resources.ts`
  * throws, printed `✗ 2 problem(s) in the declared resources` to **stderr** and
@@ -15,7 +15,7 @@
  *
  * Fixtures live under the package root for the reason `resources/derive.test.ts`
  * gives: a project under `os.tmpdir()` has no `node_modules` above it, so
- * `@rebasepro/types` would not resolve and the failure would be about the
+ * `@corabase/types` would not resolve and the failure would be about the
  * fixture rather than the command.
  */
 import fs from "fs";
@@ -74,7 +74,7 @@ function project(name: string, options: {
     const dir = path.join(root, name);
     fs.mkdirSync(path.join(dir, "backend"), { recursive: true });
     if (options.manifest !== undefined) {
-        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify(options.manifest, null, 2));
+        fs.writeFileSync(path.join(dir, "corabase.json"), JSON.stringify(options.manifest, null, 2));
     }
     if (options.resources !== undefined) {
         fs.writeFileSync(path.join(dir, "backend", "resources.ts"), options.resources);
@@ -83,7 +83,7 @@ function project(name: string, options: {
 }
 
 const HEALTHY_MANIFEST = {
-    rebase: "^1",
+    corabase: "^1",
     apps: { backend: { type: "backend", runtime: "managed" } }
 };
 
@@ -126,26 +126,26 @@ interface Command {
 /** Every command that takes `--json`, run against a project directory. */
 const COMMANDS: Array<[name: string, command: Command]> = [
     ["status", {
-        argv: ["node", "rebase", "status", "--json"],
-        run: () => statusCommand(["node", "rebase", "status", "--json"])
+        argv: ["node", "corabase", "status", "--json"],
+        run: () => statusCommand(["node", "corabase", "status", "--json"])
     }],
     ["resources", {
-        argv: ["node", "rebase", "resources", "--json"],
-        run: () => resourcesCommand(["node", "rebase", "resources", "--json"])
+        argv: ["node", "corabase", "resources", "--json"],
+        run: () => resourcesCommand(["node", "corabase", "resources", "--json"])
     }],
     ["apps list", {
-        argv: ["node", "rebase", "apps", "list", "--json"],
-        run: () => appsCommand("list", ["node", "rebase", "apps", "list", "--json"])
+        argv: ["node", "corabase", "apps", "list", "--json"],
+        run: () => appsCommand("list", ["node", "corabase", "apps", "list", "--json"])
     }],
     ["apps add", {
-        argv: ["node", "rebase", "apps", "add", "admin", "--json"],
-        run: () => appsCommand("add", ["node", "rebase", "apps", "add", "admin", "--json"])
+        argv: ["node", "corabase", "apps", "add", "admin", "--json"],
+        run: () => appsCommand("add", ["node", "corabase", "apps", "add", "admin", "--json"])
     }],
     // `--no-install` and an exact version, so a refusal that failed to happen
     // could not reach the registry or an installer either.
     ["upgrade", {
-        argv: ["node", "rebase", "upgrade", "--to", "0.21.0", "--no-install", "--json"],
-        run: () => upgradeCommand(["node", "rebase", "upgrade", "--to", "0.21.0", "--no-install", "--json"])
+        argv: ["node", "corabase", "upgrade", "--to", "0.21.0", "--no-install", "--json"],
+        run: () => upgradeCommand(["node", "corabase", "upgrade", "--to", "0.21.0", "--no-install", "--json"])
     }]
 ];
 
@@ -185,7 +185,7 @@ describe("--json on a failing command", () => {
         "%s answers with an envelope for a manifest with no backend",
         async (_name, command) => {
             process.chdir(project("no-backend", {
-                manifest: { rebase: "^1", apps: { web: { type: "static", root: "web", output: "dist" } } }
+                manifest: { corabase: "^1", apps: { web: { type: "static", root: "web", output: "dist" } } }
             }));
 
             const parsed = await refusal(command);
@@ -231,7 +231,7 @@ describe("the refusal envelope", () => {
         }));
 
         try {
-            await statusCommand(["node", "rebase", "status"]);
+            await statusCommand(["node", "corabase", "status"]);
         } catch (err) {
             if (!(err instanceof Exited)) throw err;
         }

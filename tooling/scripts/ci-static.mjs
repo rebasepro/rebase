@@ -44,7 +44,7 @@ const GATES = [
     {
         run: "typecheck",
         env: BIG_HEAP,
-        why: `Authoritative type gate. Resolves @rebasepro/* to SOURCE (not dist), so it
+        why: `Authoritative type gate. Resolves @corabase/* to SOURCE (not dist), so it
 is immune to stale build output, build ordering, and incremental caches —
 unlike \`pnpm build\` (esbuild), which strips types WITHOUT checking them.
 This is what stops a type regression from silently merging.
@@ -56,7 +56,7 @@ in a test for an entire refactor.`
     {
         run: "check:core-types",
         env: BIG_HEAP,
-        why: `The core packages ALONE, with @rebasepro/cms-types absent from the program.
+        why: `The core packages ALONE, with @corabase/cms-types absent from the program.
 The type check above includes cms-types, and a TypeScript augmentation applies
 to the whole program — so the \`admin\` field it declares is visible to every core
 package there, which makes that gate structurally unable to catch a core package
@@ -67,7 +67,7 @@ said 0 errors, and only a per-package tsc found it.`
         run: "check:headless",
         why: `Proves BaaS mode stays honest: imports every backend/schema module (demo,
 template, presets), the backend modules beside them, and every kernel and
-server package under a loader hook that rejects React and @rebasepro UI
+server package under a loader hook that rejects React and @corabase UI
 packages. Reads source directly, so it needs no build and fails fast.`
     },
     {
@@ -96,10 +96,10 @@ scanned an absent dist and printed the same green line either way.`
     {
         run: "check:browser-deps",
         why: `The mirror of check:headless, and the half nothing asked: does the
-BROWSER reach the server's dependencies? It did. \`@rebasepro/types\`
+BROWSER reach the server's dependencies? It did. \`@corabase/types\`
 declared a hono peer for one \`import type\` in an adapter a browser can
 never call, and npm 7+ and pnpm 8+ auto-install peers — so every app that
-ran \`npm install @rebasepro/client\` got a 2.8 MB server framework in its
+ran \`npm install @corabase/client\` got a 2.8 MB server framework in its
 node_modules, its lockfile and its security scanners.
 
 It has run in no pipeline since it was written. A gate in package.json
@@ -142,7 +142,7 @@ currently answers. The live probe belongs to the release, and runs there.`
     },
     {
         run: "check:published-schema",
-        why: `Every rebase.json we ship opens with a $schema pointing at corabase.dev, and
+        why: `Every corabase.json we ship opens with a $schema pointing at corabase.dev, and
 that file reaches the live site only when the WEBSITE is deployed. So a new
 manifest field can pass every gate here and still be a red squiggle in VS
 Code — which is what \`cms\` did: against the older published schema the
@@ -155,7 +155,7 @@ site is currently serving it is \`--live\`, and belongs to the release.`
     },
     {
         run: "check:runtime-deps",
-        why: `The image promises to supply @rebasepro/common, /utils and friends so a
+        why: `The image promises to supply @corabase/common, /utils and friends so a
 bundle does not vendor them. Nothing checked those copies could actually
 load: three of their dependencies were missing from the image's npm
 install, and the first one surfaced only when a project was promoted to
@@ -202,13 +202,13 @@ a .astro file, an extensionless .env.example, a Tailwind @source path.`
         why: `An undeclared import resolves here and under npm/yarn hoisting, and
 fails under pnpm's isolated layout — so it type-checks, builds and tests
 green, then breaks on first import for an installing user.
-\`@rebasepro/firebase\` shipped that way with seven \`@firebase/*\` imports.`
+\`@corabase/firebase\` shipped that way with seven \`@firebase/*\` imports.`
     },
     {
         run: "check:publishable-set",
         why: `The release must not enumerate its own contents. \`publish.yml\` named its
 publishable packages as literal paths; one of those directories moved on
-2026-08-24, pnpm matched nothing, exited 0, and @rebasepro/agent-skills
+2026-08-24, pnpm matched nothing, exited 0, and @corabase/agent-skills
 silently fell out of four releases — while the CLI, which depends on it
 as \`workspace:*\`, baked the stale version into its published manifest.
 Every check in the pipeline asked whether the packages it FOUND were
@@ -323,8 +323,8 @@ search anyone ran, and an empty result reads exactly like "no matches".`
         run: "check:entry-guards",
         why: `The driver CLI ran its command only when its module URL equalled "file://"
 plus argv[1] — a percent-encoded URL against a plain path. In a project under a
-directory with a space in its name, \`rebase db push | generate | migrate\`,
-\`rebase schema\` and \`rebase doctor\` exited 0 having run nothing, and on
+directory with a space in its name, \`corabase db push | generate | migrate\`,
+\`rebase schema\` and \`corabase doctor\` exited 0 having run nothing, and on
 Windows they never ran.`
     },
     {
@@ -383,7 +383,7 @@ call's option interfaces against the customization reference.`
     },
     {
         run: "check:subpath-imports",
-        why: `Two places recommended \`@rebasepro/studio/components/SQLEditor/SQLEditor\`
+        why: `Two places recommended \`@corabase/studio/components/SQLEditor/SQLEditor\`
 as a deep import. That package exports \`.\` and nothing else, so following
 the advice fails with ERR_PACKAGE_PATH_NOT_EXPORTED and there is nothing
 the reader can configure to fix it.`
@@ -534,7 +534,7 @@ identifiers this framework DERIVES and writes into a customer's database,
 where they then outlive every release that follows. 0.13 improved the
 foreign-key derivation and every aged database in the field disagreed with
 the code the moment it upgraded. Runs before the build on purpose — it
-reads source (TSX_TSCONFIG_PATH maps @rebasepro/* onto src), so a stale
+reads source (TSX_TSCONFIG_PATH maps @corabase/* onto src), so a stale
 dist cannot make it pass.`
     },
     {
@@ -551,7 +551,7 @@ without anybody editing anything — a library upgrade moves a derived
 foreign-key name, the collections watcher never fires, and boot-ensure
 renames the column while relation validation refuses to start on the
 stale module. It can also go stale the ordinary way: a collection added,
-the generator not re-run. \`rebase dev\` runs the first check with \`--fix\`
+the generator not re-run. \`corabase dev\` runs the first check with \`--fix\`
 on a developer's machine; nothing ran either against this repository,
 whose generated schema is also what the self-host acceptance gate builds
 its bundle from — and which broke every deploy once already.

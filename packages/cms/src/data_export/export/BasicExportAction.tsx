@@ -1,8 +1,8 @@
 
 import React, { useCallback } from "react";
 
-import { useTranslation } from "@rebasepro/app";
-import { Properties, Entity } from "@rebasepro/cms-types";
+import { useTranslation } from "@corabase/app";
+import { Properties, Entity } from "@corabase/cms-types";
 import {
     BooleanSwitchWithLabel,
     Button,
@@ -18,7 +18,7 @@ import {
     RadioGroupItem,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { downloadEntitiesExport } from "./export";
 
 export type BasicExportActionProps = {

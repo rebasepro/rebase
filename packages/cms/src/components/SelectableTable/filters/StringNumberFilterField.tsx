@@ -9,9 +9,9 @@ import {
     TextField,
     VirtualTableWhereFilterOp,
     XIcon
-} from "@rebasepro/ui";
-import { EnumValueConfig } from "@rebasepro/cms-types";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { EnumValueConfig } from "@corabase/cms-types";
+import { useTranslation } from "@corabase/app";
 
 interface StringNumberFilterFieldProps {
     name: string,

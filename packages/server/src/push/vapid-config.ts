@@ -1,8 +1,8 @@
 /**
  * Where the VAPID keys come from.
  *
- * In order: `push.vapid` in the backend options, then `REBASE_VAPID_PUBLIC_KEY`
- * and `REBASE_VAPID_PRIVATE_KEY`. Outside production, with neither, a pair is
+ * In order: `push.vapid` in the backend options, then `CORABASE_VAPID_PUBLIC_KEY`
+ * and `CORABASE_VAPID_PRIVATE_KEY`. Outside production, with neither, a pair is
  * generated once and kept in `.rebase-dev-secrets.json` beside the other
  * development secrets — kept, because a browser's subscription is bound to the
  * public key it subscribed with, and a new key on every restart would silently
@@ -13,9 +13,9 @@
 import type { DevSecretStore } from "../dev-secrets";
 import { generateVapidKeys, validateVapidKeys, type VapidKeys } from "./web-push-crypto";
 
-export const VAPID_PUBLIC_ENV = "REBASE_VAPID_PUBLIC_KEY";
-export const VAPID_PRIVATE_ENV = "REBASE_VAPID_PRIVATE_KEY";
-export const VAPID_SUBJECT_ENV = "REBASE_VAPID_SUBJECT";
+export const VAPID_PUBLIC_ENV = "CORABASE_VAPID_PUBLIC_KEY";
+export const VAPID_PRIVATE_ENV = "CORABASE_VAPID_PRIVATE_KEY";
+export const VAPID_SUBJECT_ENV = "CORABASE_VAPID_SUBJECT";
 
 export type VapidResolution =
     | { ok: true; keys: VapidKeys; subject: string; source: "options" | "env" | "dev" }
@@ -77,7 +77,7 @@ export function resolveVapid(input: {
 
     // `sub` tells a push service whom to contact about this sender. Apple
     // refuses a message without a valid one, so production needs a real one.
-    const subject = input.vapid?.subject?.trim() || env[VAPID_SUBJECT_ENV]?.trim() || publicUrlSubject(env.REBASE_PUBLIC_URL)
+    const subject = input.vapid?.subject?.trim() || env[VAPID_SUBJECT_ENV]?.trim() || publicUrlSubject(env.CORABASE_PUBLIC_URL)
         || (isProduction ? undefined : "mailto:push@localhost.invalid");
     if (!subject) {
         return {

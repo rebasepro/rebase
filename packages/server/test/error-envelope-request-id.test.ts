@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { AuthAdapter, DataDriver } from "@rebasepro/types";
+import type { AuthAdapter, DataDriver } from "@corabase/types";
 import { HonoEnv } from "../src/api/types";
 import { ApiError, errorHandler } from "../src/api/errors";
 import { requestId, REQUEST_ID_HEADER } from "../src/utils/request-id";

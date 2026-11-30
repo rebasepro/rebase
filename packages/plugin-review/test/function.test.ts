@@ -7,8 +7,8 @@
  */
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { col, defineAuthTable, defineTable, type BatchWriteProps, type DataDriver, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineAuthTable, defineTable, type BatchWriteProps, type DataDriver, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { reviewFunction, type ReviewConfig, type SqlExecutor, type StagedChange } from "../src/server";
 import { readStagedChange } from "../src/hooks/useReviewApi";
 

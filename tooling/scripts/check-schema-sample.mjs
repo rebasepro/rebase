@@ -26,10 +26,10 @@
  *
  * The `table` block is run for real, not stubbed: it is a module as a project
  * writes it in `backend/schema` (importing `defineTable`, `col`, … from
- * `@rebasepro/server/schema`), its imports are pointed at the builders' source,
+ * `@corabase/server/schema`), its imports are pointed at the builders' source,
  * and every `defineTable` / `defineAuthTable` / `defineView` it exports — with
  * its `defaultRls`, if it exports one — is compiled (which refuses what boot
- * refuses) and lowered the way `rebase db generate` lowers `backend/schema`.
+ * refuses) and lowered the way `corabase db generate` lowers `backend/schema`.
  *
  * The SQL block is generated with policies, search and vector **off**, because
  * that is exactly how `generate-postgres-ddl.ts` writes `drizzle/schema.sql` —
@@ -100,14 +100,14 @@ function markedBlocks(text) {
 const BUILDERS = path.join(ROOT, "packages", "types", "src", "index.ts");
 
 /** The packages a schema module imports its builders from, as a project writes them. */
-const BUILDER_SPECIFIERS = /(["'])@rebasepro\/(?:server\/schema|server|types)\1/g;
+const BUILDER_SPECIFIERS = /(["'])@corabase\/(?:server\/schema|server|types)\1/g;
 
 /** The workspace's own TypeScript, the one every other gate here compiles with. */
 const ts = createRequire(import.meta.url)("typescript");
 
 /**
  * Run a page's `table` block as the module a project writes in
- * `backend/schema`, and compile what it exports the way `rebase db generate`
+ * `backend/schema`, and compile what it exports the way `corabase db generate`
  * does (so a definition boot refuses is refused here), in slug order.
  *
  * Written to a scratch file outside the repository and imported, so the

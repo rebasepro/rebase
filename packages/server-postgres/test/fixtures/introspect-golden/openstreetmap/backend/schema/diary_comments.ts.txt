@@ -1,4 +1,4 @@
-import { defineTable, col, rel, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, rel, pgEnum } from "@corabase/server/schema";
 import { diaryEntries } from "./diary_entries";
 import { users } from "./users";
 

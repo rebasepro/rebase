@@ -14,8 +14,8 @@
  */
 import { describe, it, expect, jest } from "@jest/globals";
 import { Hono } from "hono";
-import type { AuthAdapter, AuthenticatedUser, DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { AuthAdapter, AuthenticatedUser, DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
 import { fakeAuthAdapter } from "./helpers/server-b-g1-auth-adapter";
 import type { HonoEnv } from "../src/api/types";

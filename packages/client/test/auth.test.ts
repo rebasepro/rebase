@@ -1,7 +1,7 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import { createAuth, createMemoryStorage, createCookieStorage, RebaseSession, AuthChangeEvent } from "../src/auth";
-import type { RebaseSession as TypesRebaseSession, User } from "@rebasepro/types";
-import { AUTH_FLOW_HEADER } from "@rebasepro/types";
+import type { RebaseSession as TypesRebaseSession, User } from "@corabase/types";
+import { AUTH_FLOW_HEADER } from "@corabase/types";
 import { Transport, RebaseApiError } from "../src/transport";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";
 import { jsonResponse } from "./support/responses";

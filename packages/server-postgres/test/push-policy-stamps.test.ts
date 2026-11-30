@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { applyPoliciesFile, stampableTables } from "../src/cli-push";
 import { ensureTablePolicies, policyStampSql } from "../src/schema/ensure-policies";
 import { generatePostgresPoliciesDdl, planTablePolicies } from "../src/schema/generate-postgres-ddl-logic";

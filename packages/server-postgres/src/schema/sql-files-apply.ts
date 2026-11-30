@@ -1,6 +1,6 @@
 /**
  * The database half of `backend/sql/*.sql` (see `sql-files.ts`), shared by the
- * two things that apply the files: `rebase db push` (`applySqlFiles` in
+ * two things that apply the files: `corabase db push` (`applySqlFiles` in
  * `cli-helpers.ts`) and a provisioning boot (the bootstrapper's
  * `ensureSqlFiles`, which is how a Cloud deploy applies them).
  *

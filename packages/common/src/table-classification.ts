@@ -5,16 +5,16 @@
  * Used by both the server-side PostgresBackendDriver and the Studio RLS editor.
  */
 
-import { REBASE_INTERNAL_TABLES } from "./util/internal-tables";
+import { CORABASE_INTERNAL_TABLES } from "./util/internal-tables";
 
 /** Possible categories a database table can belong to. */
 export type TableCategory = "rebase-internal" | "junction" | "user";
 
 /** Schemas that are always considered Corabase-internal. */
-export const REBASE_INTERNAL_SCHEMAS: readonly string[] = ["rebase", "auth"];
+export const CORABASE_INTERNAL_SCHEMAS: readonly string[] = ["rebase", "auth"];
 
 /** Table-name prefixes that mark a table as Corabase-internal regardless of schema. */
-export const REBASE_INTERNAL_PREFIXES: readonly string[] = [
+export const CORABASE_INTERNAL_PREFIXES: readonly string[] = [
   "_rebase_",
   "_auth_",
   "drizzle_",
@@ -34,7 +34,7 @@ export const REBASE_INTERNAL_PREFIXES: readonly string[] = [
  * the set of junction tables, then reclassify as needed.
  */
 /** The schema Corabase puts both its own tables and the tenant's collections in. */
-const REBASE_SCHEMA = "rebase";
+const CORABASE_SCHEMA = "rebase";
 
 /**
  * Corabase's own tables, by unqualified name.
@@ -52,23 +52,23 @@ const REBASE_SCHEMA = "rebase";
  * project MAPS to a collection is classified as the customer's before this is
  * consulted at all.
  */
-const INTERNAL_TABLE_NAMES: ReadonlySet<string> = new Set(REBASE_INTERNAL_TABLES);
+const INTERNAL_TABLE_NAMES: ReadonlySet<string> = new Set(CORABASE_INTERNAL_TABLES);
 
 export function classifyTable(
   tableName: string,
   schemaName: string,
 ): TableCategory {
-  if (REBASE_INTERNAL_PREFIXES.some((prefix) => tableName.startsWith(prefix))) {
+  if (CORABASE_INTERNAL_PREFIXES.some((prefix) => tableName.startsWith(prefix))) {
     return "rebase-internal";
   }
 
   // Shared ground: Corabase's plumbing and the customer's collections both live
   // here, so the NAME decides, not the schema.
-  if (schemaName === REBASE_SCHEMA) {
+  if (schemaName === CORABASE_SCHEMA) {
     return INTERNAL_TABLE_NAMES.has(tableName) ? "rebase-internal" : "user";
   }
 
-  if (REBASE_INTERNAL_SCHEMAS.includes(schemaName)) {
+  if (CORABASE_INTERNAL_SCHEMAS.includes(schemaName)) {
     return "rebase-internal";
   }
 

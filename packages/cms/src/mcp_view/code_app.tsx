@@ -18,7 +18,7 @@
  * to the model, with the line it wrote.
  */
 import React from "react";
-import { MCP_APP_MODULES, type McpAppModule } from "@rebasepro/types";
+import { MCP_APP_MODULES, type McpAppModule } from "@corabase/types";
 import { APP_MODULE_EXPORTS } from "./app_modules";
 
 /** A module as the app sees it: a missing export is an error that names it, not `undefined` three calls later. */

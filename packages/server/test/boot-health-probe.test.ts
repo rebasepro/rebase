@@ -20,7 +20,7 @@ function source(connection: Partial<InitializedDataSource["connection"]>): Initi
     return {
         key: "analytics",
         engine: "postgres",
-        driverPackage: "@rebasepro/server-postgres",
+        driverPackage: "@corabase/server-postgres",
         bootstrapper: { type: "postgres", initializeDriver: async () => ({ driver: fakeDataDriver() }) },
         connection: connection as InitializedDataSource["connection"]
     };

@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, LoadingButton } from "@rebasepro/ui";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, LoadingButton } from "@corabase/ui";
 
 // DialogActions is the sticky/absolute footer bar of a Dialog — only
 // renders meaningfully inside one. Same portal-escape issue as Dialog.

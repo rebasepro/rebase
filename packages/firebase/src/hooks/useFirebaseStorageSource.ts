@@ -8,7 +8,7 @@ import {
     ref,
     uploadBytesResumable
 } from "firebase/storage";
-import { DownloadConfig, DownloadMetadata, StorageListResult, StorageSource, UploadFileProps } from "@rebasepro/types";
+import { DownloadConfig, DownloadMetadata, StorageListResult, StorageSource, UploadFileProps } from "@corabase/types";
 
 /**
  * @group Firebase

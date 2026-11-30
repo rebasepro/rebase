@@ -1,10 +1,10 @@
 /**
  * The project commands' own decisions, without a server: how a line becomes a
- * request (`rebase api`, `data`), how a file becomes rows (`data import`), how
+ * request (`corabase api`, `data`), how a file becomes rows (`data import`), how
  * the stored side of `storage cp` is told from the local one, and where a
  * request goes and with what credential (`utils/project-target.ts`).
  *
- * The end-to-end half — the same commands against a running `rebase dev` —
+ * The end-to-end half — the same commands against a running `corabase dev` —
  * is `test/e2e/project-commands.test.ts`.
  */
 import fs from "fs";
@@ -20,9 +20,9 @@ import { tableView } from "./schema-show";
 import { tokenExpiry } from "./auth-session";
 import { resolveProjectTarget, sessionTokensOf, saveSession, storedSession, forgetSession, TargetError } from "../utils/project-target";
 
-const argv = (...words: string[]) => ["node", "rebase", ...words];
+const argv = (...words: string[]) => ["node", "corabase", ...words];
 
-describe("rebase api", () => {
+describe("corabase api", () => {
     it("puts a relative path under /api, and sends one starting with / as written", () => {
         expect(resolveApiPath("data/posts")).toBe("/api/data/posts");
         expect(resolveApiPath("/health")).toBe("/health");
@@ -66,7 +66,7 @@ describe("rebase api", () => {
     });
 });
 
-describe("rebase data", () => {
+describe("corabase data", () => {
     it("passes --where through in the API's own syntax; a bare value is equality", () => {
         expect(whereParams(["status=eq.published", "price=gte.10", "author=ada"]))
             .toEqual({ status: ["eq.published"], price: ["gte.10"], author: ["ada"] });
@@ -96,7 +96,7 @@ describe("rebase data", () => {
     });
 });
 
-describe("rebase storage cp's two sides", () => {
+describe("corabase storage cp's two sides", () => {
     it("reads :key and source:key as stored objects, and a path as local", () => {
         expect(remoteObjectOf(":avatars/me.png")).toEqual({ source: "", key: "avatars/me.png" });
         expect(remoteObjectOf("media:avatars/me.png")).toEqual({ source: "media", key: "avatars/me.png" });
@@ -105,7 +105,7 @@ describe("rebase storage cp's two sides", () => {
     });
 });
 
-describe("rebase users guests --older-than", () => {
+describe("corabase users guests --older-than", () => {
     it("reads hours, days and weeks", () => {
         const now = new Date("2026-11-15T12:00:00Z");
         expect(olderThan("12h", now).toISOString()).toBe("2026-11-15T00:00:00.000Z");
@@ -115,7 +115,7 @@ describe("rebase users guests --older-than", () => {
     });
 });
 
-describe("rebase schema show", () => {
+describe("corabase schema show", () => {
     it("reads a descriptor into columns, relations and the RLS posture", () => {
         const view = tableView({
             slug: "posts",
@@ -136,10 +136,10 @@ describe("person sessions", () => {
     let file: string;
     beforeEach(() => {
         file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-sessions-")), "sessions.json");
-        process.env.REBASE_SESSIONS_FILE = file;
+        process.env.CORABASE_SESSIONS_FILE = file;
     });
     afterEach(() => {
-        delete process.env.REBASE_SESSIONS_FILE;
+        delete process.env.CORABASE_SESSIONS_FILE;
     });
 
     it("are kept per origin, privately, and forgotten on logout", () => {
@@ -160,29 +160,29 @@ describe("person sessions", () => {
 });
 
 describe("where a project command's request goes", () => {
-    const saved = { cwd: process.cwd(), base: process.env.REBASE_BASE_URL, key: process.env.REBASE_SERVICE_KEY };
+    const saved = { cwd: process.cwd(), base: process.env.CORABASE_BASE_URL, key: process.env.CORABASE_SERVICE_KEY };
     let root: string;
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-target-"));
-        fs.writeFileSync(path.join(root, "rebase.json"), "{}");
+        fs.writeFileSync(path.join(root, "corabase.json"), "{}");
         process.chdir(root);
-        delete process.env.REBASE_BASE_URL;
-        delete process.env.REBASE_SERVICE_KEY;
+        delete process.env.CORABASE_BASE_URL;
+        delete process.env.CORABASE_SERVICE_KEY;
     });
     afterEach(() => {
         process.chdir(saved.cwd);
-        if (saved.base === undefined) delete process.env.REBASE_BASE_URL; else process.env.REBASE_BASE_URL = saved.base;
-        if (saved.key === undefined) delete process.env.REBASE_SERVICE_KEY; else process.env.REBASE_SERVICE_KEY = saved.key;
+        if (saved.base === undefined) delete process.env.CORABASE_BASE_URL; else process.env.CORABASE_BASE_URL = saved.base;
+        if (saved.key === undefined) delete process.env.CORABASE_SERVICE_KEY; else process.env.CORABASE_SERVICE_KEY = saved.key;
         vi.unstubAllGlobals();
     });
 
-    it("refuses to guess: no REBASE_BASE_URL and no running `rebase dev` sends nothing", async () => {
-        fs.writeFileSync(path.join(root, ".env"), "REBASE_SERVICE_KEY=svc\nPORT=3001\n");
+    it("refuses to guess: no CORABASE_BASE_URL and no running `corabase dev` sends nothing", async () => {
+        fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\nPORT=3001\n");
         await expect(resolveProjectTarget({}, { command: "data query" })).rejects.toMatchObject({ code: "no_target" });
     });
 
-    it("sends the .env service key to REBASE_BASE_URL, and --token instead when given", async () => {
-        fs.writeFileSync(path.join(root, ".env"), "REBASE_SERVICE_KEY=svc_local\nREBASE_BASE_URL=http://api.test\n");
+    it("sends the .env service key to CORABASE_BASE_URL, and --token instead when given", async () => {
+        fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc_local\nCORABASE_BASE_URL=http://api.test\n");
         const seen: Array<{ url: string; auth: string | null }> = [];
         vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
             seen.push({ url, auth: new Headers(init?.headers).get("Authorization") });
@@ -213,14 +213,14 @@ describe("where a project command's request goes", () => {
     });
 });
 
-describe("rebase data delete", () => {
+describe("corabase data delete", () => {
     const saved = process.cwd();
     let root: string;
     let exits: number[];
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-data-delete-"));
-        fs.writeFileSync(path.join(root, "rebase.json"), "{}");
-        fs.writeFileSync(path.join(root, ".env"), "REBASE_SERVICE_KEY=svc\nREBASE_BASE_URL=http://api.test\n");
+        fs.writeFileSync(path.join(root, "corabase.json"), "{}");
+        fs.writeFileSync(path.join(root, ".env"), "CORABASE_SERVICE_KEY=svc\nCORABASE_BASE_URL=http://api.test\n");
         process.chdir(root);
         exits = [];
         vi.spyOn(process, "exit").mockImplementation((code) => {

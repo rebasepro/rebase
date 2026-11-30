@@ -5,7 +5,7 @@ import type { CallerCredential } from "../types/api_keys";
  * The canonical representation of an authenticated user in the Corabase ecosystem.
  *
  * Used by {@link AuthController}, collections, callbacks, and both the
- * `@rebasepro/client` and `@rebasepro/app` packages. It is the only user type
+ * `@corabase/client` and `@corabase/app` packages. It is the only user type
  * those packages export — the `RebaseUser` / `UserInfo` aliases are gone.
  *
  * **Backend-managed fields** (`uid`, `email`, `roles`, `metadata`, `createdAt`)

@@ -1,5 +1,5 @@
 ---
-sourceHash: ed719fe08083de90
+sourceHash: 86ee7e0b4cc4cba1
 title: Implantação
 sidebar_label: Visão geral
 description: Onde um projeto Corabase pode ser executado — Corabase Cloud, seu próprio servidor, Kubernetes ou uma plataforma gerenciada de contêineres — e qual guia abrir para cada um.
@@ -8,7 +8,7 @@ description: Onde um projeto Corabase pode ser executado — Corabase Cloud, seu
 ## O que você implanta
 
 Uma implantação do Corabase é composta por duas partes separáveis: a **imagem de runtime publicada**
-(`rebasepro/server`) e o **bundle** que o `rebase build` produz a partir do seu
+(`rebasepro/server`) e o **bundle** que o `corabase build` produz a partir do seu
 projeto. Não há imagem de aplicativo para construir, e atualizar o Corabase é uma
 simples alteração de tag em vez de uma reconstrução. O mesmo bundle roda em um laptop com Docker
 Compose, no Corabase Cloud e em todas as plataformas abaixo.
@@ -21,7 +21,7 @@ administrador antes da primeira inicialização.
 ## Execute por mim
 
 - **[Corabase Cloud](/docs/deployment/cloud/)** — o mesmo Corabase, operado para
-  você: `rebase cloud deploy` a partir do seu projeto, um banco de dados por projeto, backups
+  você: `corabase cloud deploy` a partir do seu projeto, um banco de dados por projeto, backups
   e TLS incluídos.
 - **[Runtime gerenciado de backend](/docs/deployment/managed-runtime/)** — o que um
   backend com `runtime: "managed"` pode fazer lá: pacotes, memória, timeouts,

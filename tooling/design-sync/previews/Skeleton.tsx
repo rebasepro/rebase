@@ -1,5 +1,5 @@
 import React from "react";
-import { Skeleton } from "@rebasepro/ui";
+import { Skeleton } from "@corabase/ui";
 
 export const RowLoading = () => (
     <div className="flex items-center gap-4 p-4">

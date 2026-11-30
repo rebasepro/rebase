@@ -1,12 +1,12 @@
 /**
  * The storage access-control contract.
  *
- * Lives here rather than in `@rebasepro/server` because a project declares its
+ * Lives here rather than in `@corabase/server` because a project declares its
  * `storageAuthorize` hook from its **config package**, and a config package
- * depends on `@rebasepro/types` alone. A type the contract requires but the
+ * depends on `@corabase/types` alone. A type the contract requires but the
  * contract's author cannot import is not much of a contract.
  *
- * `@rebasepro/server` re-exports all of this, so existing imports keep working.
+ * `@corabase/server` re-exports all of this, so existing imports keep working.
  */
 
 export type StorageOperation = "read" | "write" | "delete" | "list";
@@ -45,7 +45,7 @@ export interface StorageAuthorizeContext {
      * expresses no real multi-tenant rule — ownership lives in a row, not in a
      * string. And it cannot simply import the server to get one: a project
      * declares this hook from its **config** package, which depends on
-     * `@rebasepro/types` alone and cannot resolve `@rebasepro/server` at
+     * `@corabase/types` alone and cannot resolve `@corabase/server` at
      * runtime. So the accessor is handed in.
      *
      * It bypasses row-level security on purpose. The hook IS the authorization

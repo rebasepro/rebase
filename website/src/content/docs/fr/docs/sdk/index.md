@@ -1,5 +1,5 @@
 ---
-sourceHash: c00fbf2e01cbfce8
+sourceHash: 448e90655d60fa71
 title: SDK typé — Prise en main
 sidebar_label: Prise en main
 description: Installez et configurez le SDK typé Corabase pour interagir avec votre backend depuis n'importe quelle application JavaScript ou TypeScript.
@@ -7,7 +7,7 @@ description: Installez et configurez le SDK typé Corabase pour interagir avec v
 
 ## Vue d'ensemble
 
-Le package `@rebasepro/client` fournit un SDK JavaScript type-safe pour interagir avec votre backend Corabase. Il gère :
+Le package `@corabase/client` fournit un SDK JavaScript type-safe pour interagir avec votre backend Corabase. Il gère :
 
 - **Opérations sur les données** — CRUD avec filtrage, tri et pagination
 - **Récupération des relations** — Incluez les entités associées avec `.include()`
@@ -20,15 +20,15 @@ Le package `@rebasepro/client` fournit un SDK JavaScript type-safe pour interagi
 ## Installation
 
 ```bash
-pnpm add @rebasepro/client
+pnpm add @corabase/client
 ```
 
 ## Création d'un client
 
-`rebase dev` dérive un port libre à partir du chemin du projet plutôt que d'en utiliser un fixe, donc **lisez `baseUrl` depuis l'URL qu'il affiche** — aucun port n'est partagé par tous les projets. Dans un frontend Vite, il s'agit de la variable `VITE_API_URL` que le scaffolding écrit dans `.env` ; dans un script, d'une variable d'environnement qui vous est propre.
+`corabase dev` dérive un port libre à partir du chemin du projet plutôt que d'en utiliser un fixe, donc **lisez `baseUrl` depuis l'URL qu'il affiche** — aucun port n'est partagé par tous les projets. Dans un frontend Vite, il s'agit de la variable `VITE_API_URL` que le scaffolding écrit dans `.env` ; dans un script, d'une variable d'environnement qui vous est propre.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
@@ -48,7 +48,7 @@ const client = createRebaseClient({
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `baseUrl` | `string` | URL du backend. Lisez-la depuis ce que `rebase dev` a affiché, ou depuis votre déploiement |
+| `baseUrl` | `string` | URL du backend. Lisez-la depuis ce que `corabase dev` a affiché, ou depuis votre déploiement |
 | `websocketUrl` | `string` | URL WebSocket — dérivée automatiquement de `baseUrl` si omise |
 | `token` | `string` | Jeton JWT statique pour les appels de serveur à serveur |
 | `apiPath` | `string` | Préfixe de l'API (par défaut : `"/api"`) |
@@ -75,15 +75,15 @@ Cela s'applique dès la prochaine ligne journalisée par le client ; une page d�
 Générez un client entièrement typé à partir de vos tables :
 
 ```bash
-rebase generate-sdk
+corabase generate-sdk
 ```
 
-Tant que `rebase dev` est en cours d'exécution, vous n'avez pas besoin de le faire : il régénère les types dans `generated/sdk/` au démarrage et à chaque enregistrement sous `backend/schema/`. Exécutez vous-même la commande en CI, dans un dépôt frontend qui ne possède pas ses propres tables (`rebase generate-sdk --from link`), ou partout où `rebase dev` ne tourne pas. `generate-sdk` lit les tables exportées par `backend/schema/index.ts`, via le même chargeur que le backend utilise pour démarrer ; `--from` lit plutôt les `tables` depuis `/api/meta/contract` d'un backend en cours d'exécution.
+Tant que `corabase dev` est en cours d'exécution, vous n'avez pas besoin de le faire : il régénère les types dans `generated/sdk/` au démarrage et à chaque enregistrement sous `backend/schema/`. Exécutez vous-même la commande en CI, dans un dépôt frontend qui ne possède pas ses propres tables (`corabase generate-sdk --from link`), ou partout où `corabase dev` ne tourne pas. `generate-sdk` lit les tables exportées par `backend/schema/index.ts`, via le même chargeur que le backend utilise pour démarrer ; `--from` lit plutôt les `tables` depuis `/api/meta/contract` d'un backend en cours d'exécution.
 
 Passez ensuite le paramètre de type `Database` à `createRebaseClient` pour bénéficier de l'autocomplétion complète :
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import { tablesDictionary, type Database } from "./generated/sdk/database.types";
 
 const client = createRebaseClient<Database>({
@@ -137,7 +137,7 @@ const unsubscribe = client.data.products.listen(
 Dans un frontend Corabase, le client est créé une seule fois et partagé via le contexte :
 
 ```tsx no-verify
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL });
 
@@ -147,7 +147,7 @@ const client = createRebaseClient({ baseUrl: API_URL });
 Accédez-y depuis n'importe quel composant :
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
+import { useRebaseClient } from "@corabase/app";
 
 function MyComponent() {
     const client = useRebaseClient();

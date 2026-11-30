@@ -96,7 +96,7 @@ done
 
 # The worktree is a checkout of origin/main with `packages/` sparse-excluded and
 # symlinked to the main checkout instead. Two copies of the same package break
-# resolution: the website resolves @rebasepro/app through website/node_modules,
+# resolution: the website resolves @corabase/app through website/node_modules,
 # which realpaths into the main checkout, while a second copy of the same source
 # sits in the worktree — and rolldown cannot reconcile them. One copy, always.
 if [ ! -d "$WT/.git" ] && [ ! -f "$WT/.git" ]; then
@@ -164,7 +164,7 @@ log "deploying to firebase hosting (rebase-578f2)"
 
 # A deploy that does not check its own output is how the JSON Schema went stale.
 #
-# `website/public/schemas/rebase.json` is not marketing copy: every rebase.json
+# `website/public/schemas/corabase.json` is not marketing copy: every corabase.json
 # in the world names it in `$schema`, so it is the contract a developer's editor
 # validates against. It reached the live site only as a side effect of this job,
 # and nothing ever asked whether it arrived. `cms` shipped on 2026-09-10 and the
@@ -176,7 +176,7 @@ log "deploying to firebase hosting (rebase-578f2)"
 # false alarm on a Tuesday morning is how a check earns its way to /dev/null.
 log "verifying the published JSON Schema matches $COMMIT"
 /usr/bin/env node "$WT/tooling/scripts/check-published-schema.mjs" --live --wait 90 \
-	|| fail "deployed, but corabase.dev is not serving this commit's rebase.json schema — every editor is validating against the old one"
+	|| fail "deployed, but corabase.dev is not serving this commit's corabase.json schema — every editor is validating against the old one"
 
 rm -f "$MARKER" 2>/dev/null || true
 log "──────── deployed $COMMIT ────────"

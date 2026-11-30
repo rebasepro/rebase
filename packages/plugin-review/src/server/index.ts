@@ -1,5 +1,5 @@
 /**
- * `@rebasepro/plugin-review/server` — the review function and the store it
+ * `@corabase/plugin-review/server` — the review function and the store it
  * keeps proposals in.
  *
  * Register the function under the name your configuration uses (`review` by
@@ -8,7 +8,7 @@
  *
  * ```ts
  * // functions/review.ts
- * import { reviewFunction } from "@rebasepro/plugin-review/server";
+ * import { reviewFunction } from "@corabase/plugin-review/server";
  * import { review } from "../review";
  *
  * export default reviewFunction(review);

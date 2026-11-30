@@ -19,17 +19,17 @@ the CMS's word; the backend, the SDK and the MCP tools all say "table".
 
 | Concern | Where | Written with |
 |---|---|---|
-| Columns, keys, relations, validation, who reads which rows, server hooks, search, indexes | `backend/schema/<table>.ts` | `defineTable`, `col.*`, `rel.*`, `json.*` from `@rebasepro/server/schema` |
+| Columns, keys, relations, validation, who reads which rows, server hooks, search, indexes | `backend/schema/<table>.ts` | `defineTable`, `col.*`, `rel.*`, `json.*` from `@corabase/server/schema` |
 | Which tables exist, and the shared `rls` | `backend/schema/index.ts` | `export { posts } from "./posts"`, `export const defaultRls` |
-| Labels, icons, groups, view modes, kanban, form layout, enum colours, custom fields, actions | `frontend/src/cms/<table>.tsx` | `customizeTable<typeof posts>("posts", { … })` from `@rebasepro/cms` |
-| A Firestore collection shown in the CMS | `frontend/src/cms/<name>.ts` | `defineFirestoreCollection({ … })` from `@rebasepro/firebase` |
+| Labels, icons, groups, view modes, kanban, form layout, enum colours, custom fields, actions | `frontend/src/cms/<table>.tsx` | `customizeTable<typeof posts>("posts", { … })` from `@corabase/cms` |
+| A Firestore collection shown in the CMS | `frontend/src/cms/<name>.ts` | `defineFirestoreCollection({ … })` from `@corabase/firebase` |
 
 > **IMPORTANT FOR AGENTS:** `defineCollection`, `config/collections`,
 > `properties`, `securityRules`, `callbacks`, `admin: { … }` blocks and
 > `relation` properties are gone, with no aliases. If a project still has
 > `config/collections/`, it has not been migrated: read
 > [references/migrate-from-collections.md](references/migrate-from-collections.md)
-> and run `rebase migrate collections-to-tables` instead of editing it.
+> and run `corabase migrate collections-to-tables` instead of editing it.
 
 ## Adding a table, end to end
 
@@ -37,7 +37,7 @@ the CMS's word; the backend, the SDK and the MCP tools all say "table".
 
 ```ts
 // backend/schema/tasks.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const tasks = defineTable("tasks", {
@@ -70,9 +70,9 @@ export { users } from "./users";
 export { tasks } from "./tasks";
 ```
 
-3. **Check it compiles**: `rebase verify` (Claude Code runs it after every edit
+3. **Check it compiles**: `corabase verify` (Claude Code runs it after every edit
    under `backend/schema/` and `frontend/src/cms/`, through the post-edit hook
-   `rebase init` installs). It reports every problem with the table, the column
+   `corabase init` installs). It reports every problem with the table, the column
    and what to write instead. It reads `backend/schema` only: a mistake in a
    `customizeTable` file is a type error (run the frontend's typecheck), or a
    throw when the module loads.
@@ -80,8 +80,8 @@ export { tasks } from "./tasks";
 4. **Apply it.** With `pnpm dev` running, saving the file is the whole step:
    it regenerates `backend/src/schema.generated.ts` and the SDK types, restarts
    the backend, and boot creates the missing table, columns and policies. With
-   `pnpm dev` stopped: `rebase schema generate`, then `rebase db push` in
-   development, or `rebase db generate` + `rebase db migrate` for production.
+   `pnpm dev` stopped: `corabase schema generate`, then `corabase db push` in
+   development, or `corabase db generate` + `corabase db migrate` for production.
    See [Applying a schema change](#applying-a-schema-change).
 
 5. **Optionally customize it in the CMS** — it is already in the panel without
@@ -89,7 +89,7 @@ export { tasks } from "./tasks";
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -115,7 +115,7 @@ export const tasksCms = customizeTable<typeof tasks>("tasks", {
    and add it to the list `App.tsx` already passes, beside the scaffold's
    `uiConfig`: `<RebaseCMS tableCustomizations={[postsCms, tasksCms]} uiConfig={uiConfig} />`
    (`import uiConfig from "./cms/ui-config.json"`). Never drop `uiConfig`:
-   `rebase verify` reports a panel mounted without it (`cms-ui-config-not-mounted`).
+   `corabase verify` reports a panel mounted without it (`cms-ui-config-not-mounted`).
 
 6. **Use it** from code: `client.data.tasks.find()` in the browser,
    `rebase.dataAsAdmin.tasks` in functions and crons, `context.data.table("tasks")`
@@ -144,7 +144,7 @@ One file per table is a convention. What counts is what `index.ts` exports:
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { users } from "./users";
 export { posts } from "./posts";
@@ -156,14 +156,14 @@ export const defaultRls: DefaultRls = [
 ];
 ```
 
-The directory is `backend/schema` unless `rebase.json` names another one with
+The directory is `backend/schema` unless `corabase.json` names another one with
 the `tables` key of the backend app; every CLI command that reads the tables
-also takes `--schema-dir <dir>`. (`rebase.json`'s `schema` key is something
+also takes `--schema-dir <dir>`. (`corabase.json`'s `schema` key is something
 else: the generated Drizzle module.) A project with no `backend/schema/index.ts`
 declares no tables: the backend reads them from the live database instead and
 serves only those with row-level security enabled.
 
-`@rebasepro/server/schema` loads no server code, so schema files are plain
+`@corabase/server/schema` loads no server code, so schema files are plain
 TypeScript that the frontend can `import type` from.
 
 ## `defineTable(name, config)`
@@ -233,7 +233,7 @@ Two differences matter:
   time on create whatever the client sent.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -335,7 +335,7 @@ defaults, stamps dates, runs field transforms, tracks `json.storage()` files,
 lets `search` name a path inside it, and lets the CMS build a form for it.
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -400,7 +400,7 @@ Relation names in `include`, filters and sorts are exact: write the key in
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { authors } from "./authors";
 import { tags } from "./tags";
 
@@ -421,7 +421,7 @@ export const posts = defineTable("posts", {
 
 ```ts
 // backend/schema/authors.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 
 export const authors = defineTable("authors", {
@@ -501,7 +501,7 @@ out is a type error, and the compiler refuses a table without a usable posture.
 | `rls` | Means |
 |---|---|
 | `"admin-only"` | RLS on, only the admin baseline: the `admin` role and server code reach rows. The posture to start with until you have decided. |
-| `"external"` | Postgres enforces RLS, with policies managed outside Corabase (SQL migrations, Supabase, Terraform, a DBA). Corabase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `rebase doctor` still check that RLS is enabled on it. |
+| `"external"` | Postgres enforces RLS, with policies managed outside Corabase (SQL migrations, Supabase, Terraform, a DBA). Corabase writes no RLS or policy DDL for the table and never prunes its policies (`--prune-policies`); boot and `corabase doctor` still check that RLS is enabled on it. |
 | `"unmanaged"` | No Postgres RLS: the app enforces access (sign-in, roles, scopes, hooks). Corabase writes no RLS or policy DDL, serves the table without withholding it, and names it once at boot. Refused on `defineAuthTable` and with `rlsRequired: true`. |
 | `"inherit"` | The `defaultRls` exported from `backend/schema/index.ts`; refused when there is none. `defaultRls` may be `"admin-only"`, `"external"`, `"unmanaged"` or a list of rules. |
 | a list of rules | The policies to generate. `[]` is refused. |
@@ -511,7 +511,7 @@ either one with `tenant` (tenant isolation is a policy Corabase writes) or with
 `defaultPolicies: true`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {
@@ -566,8 +566,8 @@ the delete hooks get the row as `values`. An update's `values` hold only the
 changed fields: read the rest from `previousValues`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
-import { RebaseApiError } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/server/schema";
+import { RebaseApiError } from "@corabase/types";
 
 export const articles = defineTable("articles", {
     columns: {
@@ -599,7 +599,7 @@ export const articles = defineTable("articles", {
 });
 ```
 
-Import `RebaseApiError` from `@rebasepro/types` (schema files load no server
+Import `RebaseApiError` from `@corabase/types` (schema files load no server
 code). `app/backend/schema/orders.ts` is a worked `afterSave` / `afterDelete`
 pair that keeps another table's totals in sync through `context.data`.
 
@@ -611,7 +611,7 @@ pair that keeps another table's totals in sync through `context.data`.
   (masked with the **target** table's `afterRead`). A value a caller must never
   see is better withheld with `.private()` or `.access({ read })`.
 - Several concerns on one table: `hooks: composeTableHooks(auditTrail, slugify)`
-  with `composeTableHooks` from `@rebasepro/common`.
+  with `composeTableHooks` from `@corabase/common`.
 - Hooks for **every** table: `export const hooks: TableHooks = { … }` from
   `backend/hooks.ts` (the `hooks` option of `initializeRebaseBackend` when
   ejected). They run before each table's own hooks, which run before column
@@ -620,7 +620,7 @@ pair that keeps another table's totals in sync through `context.data`.
   table's declared hooks; pass `composeTableHooks(declared, yours)` to add.
 - A hook is a plain function: test it by calling
   `tasks.config.hooks?.beforeSave?.(props)` with a `context` from
-  `createCallContext` (`@rebasepro/server`).
+  `createCallContext` (`@corabase/server`).
 
 ### Column transforms
 
@@ -629,7 +629,7 @@ or to serve. `value` is `T | null` unless `.notNull()` comes **before**
 `.transform()` (`T | undefined` on a JSON field unless `.required()` first).
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const contacts = defineTable("contacts", {
     columns: {
@@ -663,7 +663,7 @@ the worked examples; roles and scopes are in `rebase-auth`.
 
 ```ts
 // backend/schema/artist_stats.ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const artistStats = defineView("artist_stats", {
     query: `SELECT lower(artist) AS artist, count(*)::int AS songs, max(fame) AS fame
@@ -699,7 +699,7 @@ no error. Check where the content lives before anything else, then declare a
 `search` block:
 
 ```ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const talents = defineTable("talents", {
     columns: {
@@ -746,7 +746,7 @@ highlighted snippet).
 ## Indexes
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { authors } from "./authors";
 
 export const posts = defineTable("posts", {
@@ -777,7 +777,7 @@ export const posts = defineTable("posts", {
 | Field | Notes |
 |---|---|
 | `columns` | **Required.** Column keys or `belongsTo` relation names (never SQL names), or `{ column, direction?, nulls? }`. |
-| `reason` | The query it serves, in one line. Optional but strongly recommended: `rebase doctor` prints it beside the index's usage. Not part of the index's identity. |
+| `reason` | The query it serves, in one line. Optional but strongly recommended: `corabase doctor` prints it beside the index's usage. Not part of the index's identity. |
 | `using` | `"btree"` (default), `"gin"` (containment over arrays / JSON), `"brin"`. |
 | `where` | Partial index, structured: `{ column, op, value }`, `op` in `=`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `is null`, `is not null`, nested under `{ and: [...] }`. No SQL strings, no `or`. |
 | `unique` | btree, composites only (single-column uniqueness is `.unique()`). |
@@ -805,7 +805,7 @@ reference declared in `backend/resources.ts`:
 
 ```ts no-verify
 // backend/resources.ts
-import { database } from "@rebasepro/types";
+import { database } from "@corabase/types";
 export const warehouse = database("warehouse");   // DATABASE_URL__WAREHOUSE
 
 // backend/schema/orders.ts
@@ -821,7 +821,7 @@ Firestore is a frontend data source only — see [Firestore](#firestore-collecti
 ## Type inference
 
 ```ts
-import type { InferRow, InferInsert, InferUpdate } from "@rebasepro/server/schema";
+import type { InferRow, InferInsert, InferUpdate } from "@corabase/server/schema";
 import type { tasks } from "./tasks";
 
 export type Task = InferRow<typeof tasks>;         // what REST returns
@@ -846,7 +846,7 @@ the server stamps or marks `.readOnly()` drawn read-only.
 
 ```tsx
 // frontend/src/cms/posts.tsx  (abridged from app/frontend/src/cms/posts.tsx)
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 
 export const postsCms = customizeTable<typeof posts>("posts", {
@@ -971,12 +971,12 @@ hands every row the same key.
 
 Firestore is a frontend concern: the backend knows nothing about it, and
 Firestore collections are never in `backend/schema`. Declare them with
-`defineFirestoreCollection` from `@rebasepro/firebase` in `frontend/src/cms/`
+`defineFirestoreCollection` from `@corabase/firebase` in `frontend/src/cms/`
 and pass them to `<RebaseCMS externalCollections={[…]} />`:
 
 ```ts
 // frontend/src/cms/events.ts
-import { defineFirestoreCollection } from "@rebasepro/firebase";
+import { defineFirestoreCollection } from "@corabase/firebase";
 
 export const firestoreEvents = defineFirestoreCollection({
     slug: "fs_events",
@@ -1002,13 +1002,13 @@ Security Rules decide access. The data source is registered with
 | Situation | Command |
 |---|---|
 | `pnpm dev` running | Save the file. Boot creates missing tables, columns, enum types and policies. |
-| Check after an edit | `rebase verify` (`--json` names each file and fix) |
-| Regenerate without `pnpm dev` | `rebase schema generate` (writes `backend/src/schema.generated.ts`), then `rebase generate-sdk` |
-| What boot leaves alone (rename, narrowed type, removed column) in development | `rebase db push` (`--dry-run` prints the SQL; destructive changes need `--allow-destructive`) |
-| Production | `rebase db generate` (writes `drizzle/migrations/*.sql`), review, then `rebase db migrate` |
-| Relax `NOT NULL` / drop columns on a deployed backend | `rebase schema reconcile` (`--drop table.column`) |
-| Schema and database disagree | `rebase doctor` |
-| Adopt an existing database | `rebase schema introspect` (writes `defineTable` modules with `rls: "admin-only"`) |
+| Check after an edit | `corabase verify` (`--json` names each file and fix) |
+| Regenerate without `pnpm dev` | `corabase schema generate` (writes `backend/src/schema.generated.ts`), then `corabase generate-sdk` |
+| What boot leaves alone (rename, narrowed type, removed column) in development | `corabase db push` (`--dry-run` prints the SQL; destructive changes need `--allow-destructive`) |
+| Production | `corabase db generate` (writes `drizzle/migrations/*.sql`), review, then `corabase db migrate` |
+| Relax `NOT NULL` / drop columns on a deployed backend | `corabase schema reconcile` (`--drop table.column`) |
+| Schema and database disagree | `corabase doctor` |
+| Adopt an existing database | `corabase schema introspect` (writes `defineTable` modules with `rls: "admin-only"`) |
 
 Every one of these compiles the tables first and stops with a
 `SchemaDefinitionError` listing each problem with the table, the column or

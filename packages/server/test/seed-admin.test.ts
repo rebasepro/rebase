@@ -2,7 +2,7 @@ import { describe, it, expect, jest } from "@jest/globals";
 import { seedInitialAdmin } from "../src/auth/seed-admin";
 import { isBootstrapWindowOpen, isRegistrationOpen } from "../src/auth/registration-policy";
 import { logger } from "../src/utils/logger";
-import type { UserManagementAdapter, AuthUserData } from "@rebasepro/types";
+import type { UserManagementAdapter, AuthUserData } from "@corabase/types";
 
 /**
  * Every fresh deployment has a window between "the database is empty" and "the
@@ -38,8 +38,8 @@ describe("seeding the initial admin from the environment", () => {
      * first registration is still the way in. See the last two cases.
      */
     const creds = {
-        REBASE_ADMIN_EMAIL: "ops@acme.test",
-        REBASE_ADMIN_PASSWORD: "a-long-enough-secret",
+        CORABASE_ADMIN_EMAIL: "ops@acme.test",
+        CORABASE_ADMIN_PASSWORD: "a-long-enough-secret",
         NODE_ENV: "production"
     };
 
@@ -80,7 +80,7 @@ describe("seeding the initial admin from the environment", () => {
             const outcome = await seedInitialAdmin(adapter, { NODE_ENV: "production" });
             expect(outcome).toEqual({ status: "not-requested" });
             expect(adapter.listUsers).toHaveBeenCalled();
-            expect(warn).toHaveBeenCalledWith(expect.stringContaining("REBASE_ADMIN_EMAIL"));
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining("CORABASE_ADMIN_EMAIL"));
         } finally {
             warn.mockRestore();
         }
@@ -109,7 +109,7 @@ describe("seeding the initial admin from the environment", () => {
         const { adapter } = mockUsers();
 
         const outcome = await seedInitialAdmin(adapter, {
-            REBASE_ADMIN_EMAIL: "ops@acme.test",
+            CORABASE_ADMIN_EMAIL: "ops@acme.test",
             NODE_ENV: "production"
         });
 
@@ -121,8 +121,8 @@ describe("seeding the initial admin from the environment", () => {
         const { adapter } = mockUsers();
 
         const outcome = await seedInitialAdmin(adapter, {
-            REBASE_ADMIN_EMAIL: "ops@acme.test",
-            REBASE_ADMIN_PASSWORD: "short",
+            CORABASE_ADMIN_EMAIL: "ops@acme.test",
+            CORABASE_ADMIN_PASSWORD: "short",
             NODE_ENV: "production"
         });
 
@@ -145,8 +145,8 @@ describe("seeding the initial admin from the environment", () => {
         const { adapter } = mockUsers();
 
         const outcome = await seedInitialAdmin(adapter, {
-            REBASE_ADMIN_EMAIL: "admin@localhost",
-            REBASE_ADMIN_PASSWORD: "a-perfectly-long-password",
+            CORABASE_ADMIN_EMAIL: "admin@localhost",
+            CORABASE_ADMIN_PASSWORD: "a-perfectly-long-password",
             NODE_ENV: "production"
         });
 
@@ -158,8 +158,8 @@ describe("seeding the initial admin from the environment", () => {
         const { adapter } = mockUsers();
 
         const outcome = await seedInitialAdmin(adapter, {
-            REBASE_ADMIN_EMAIL: "ops@acme.test",
-            REBASE_ADMIN_PASSWORD: "a-perfectly-long-password",
+            CORABASE_ADMIN_EMAIL: "ops@acme.test",
+            CORABASE_ADMIN_PASSWORD: "a-perfectly-long-password",
             NODE_ENV: "production"
         });
 
@@ -189,9 +189,9 @@ describe("seeding the initial admin from the environment", () => {
     /**
      * The regression this half of the contract exists for.
      *
-     * `rebase init` writes `REBASE_ADMIN_EMAIL` and a generated password into
+     * `corabase init` writes `CORABASE_ADMIN_EMAIL` and a generated password into
      * `.env` — for the compose stack, which runs `NODE_ENV=production`. But
-     * `rebase dev` reads the same `.env`, so an unconditional seed created that
+     * `corabase dev` reads the same `.env`, so an unconditional seed created that
      * account at the first boot, the user table stopped being empty, and the
      * quickstart's own first step — register, become the admin — produced a
      * role-less account. Nothing in the first-run path named the credentials
@@ -212,7 +212,7 @@ describe("seeding the initial admin from the environment", () => {
             // Announced, not silent: the variables are in the `.env` the
             // scaffold generated, and an operator who set them is owed the
             // reason the account they named is not there.
-            expect(info).toHaveBeenCalledWith(expect.stringContaining("REBASE_ADMIN_EMAIL"));
+            expect(info).toHaveBeenCalledWith(expect.stringContaining("CORABASE_ADMIN_EMAIL"));
         } finally {
             info.mockRestore();
         }
@@ -256,8 +256,8 @@ describe("seeding the initial admin from the environment", () => {
             const { adapter } = mockUsers();
 
             const outcome = await seedInitialAdmin(adapter, {
-                REBASE_ADMIN_EMAIL: "ops@acme.test",
-                REBASE_ADMIN_PASSWORD: "a-long-enough-secret"
+                CORABASE_ADMIN_EMAIL: "ops@acme.test",
+                CORABASE_ADMIN_PASSWORD: "a-long-enough-secret"
             });
 
             expect(outcome).toEqual({ status: "window-open" });

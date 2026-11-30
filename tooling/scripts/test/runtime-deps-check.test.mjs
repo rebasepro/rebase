@@ -2,7 +2,7 @@
  * Tests for `check-runtime-provided-deps.mjs`, the gate that holds the managed
  * runtime image to what its packages ask of it.
  *
- * The case these exist for: an optional peer of @rebasepro/server missing from
+ * The case these exist for: an optional peer of @corabase/server missing from
  * the image. The gate printed `google-auth-library` and `ts-morph` under
  * "optional, absent by choice" and passed, while Google sign-in and live schema
  * editing were broken on every managed tenant. An absence now has to be
@@ -21,7 +21,7 @@ import {
 } from "../check-runtime-provided-deps.mjs";
 
 const server = (peerDependencies, optional = Object.keys(peerDependencies), extra = {}) => ({
-    owner: "@rebasepro/server",
+    owner: "@corabase/server",
     pkg: {
         peerDependencies,
         peerDependenciesMeta: Object.fromEntries(optional.map((dep) => [dep, { optional: true }])),

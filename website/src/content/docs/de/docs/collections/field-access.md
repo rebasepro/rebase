@@ -1,5 +1,5 @@
 ---
-sourceHash: caf07251f2cb579f
+sourceHash: d15af5cc592e52e0
 title: Feldzugriff
 sidebar_label: Feldzugriff
 description: "Lese- und Schreibberechtigungen pro Spalte nach Rolle mit .access(), Spalten, die den Server nie verlassen mit .private(), und Spalten, die Clients nicht schreiben können mit .readOnly(). Ein Aufrufer, den die Richtlinien der Zeile durchlassen, erhält dennoch keine Spalte, die seine Rollen nicht lesen dürfen."
@@ -19,7 +19,7 @@ Relationen übernehmen dieselben Regeln als Optionen: `rel.*(target, { access: {
 und `rel.*(target, { private: true })`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const staff = defineTable("staff", {
     columns: {

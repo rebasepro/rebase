@@ -16,7 +16,7 @@
  *
  * None of those numbers were wrong on purpose. They are what a floor decays
  * into: a package declares one when it is written and nothing revisits it, so
- * the value records the year rather than the requirement. `@rebasepro/cms` and
+ * the value records the year rather than the requirement. `@corabase/cms` and
  * `app` were bumped to 22.22.0 when react-router 8 forced it, and the eleven
  * packages those two depend on kept promising 20 — a promise they cannot keep,
  * since installing them at the version they advertise produces a tree that
@@ -50,7 +50,7 @@
  *
  * ## React
  *
- * The same decay, one dependency over. `@rebasepro/app` and `@rebasepro/cms`
+ * The same decay, one dependency over. `@corabase/app` and `@corabase/cms`
  * were moved to `>=19.2.7` when react-router 8 made it mandatory; `ui`, `forms`,
  * `firebase`, `plugin-insights` and `cms-types` — which those two pull in —
  * stayed at `>=19.0.0`, a range whose lower half cannot satisfy the app that
@@ -90,7 +90,7 @@ const major = floor.split(".")[0];
  * Every manifest this repository owns.
  *
  * Templates included: a scaffold's `package.json` is a manifest the user then
- * owns, and `rebase init` writing `>=20` into it is this repo publishing a
+ * owns, and `corabase init` writing `>=20` into it is this repo publishing a
  * stale floor by another route.
  */
 function manifests(dir, out = []) {

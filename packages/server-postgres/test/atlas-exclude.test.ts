@@ -1,4 +1,4 @@
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { atlasExcludePattern, atlasExcludeSegment, excludePatternParts } from "../src/schema/atlas-exclude";
 import { getForeignIndexExcludes, getTableExcludes } from "../src/cli-helpers";
 import { searchExcludePatterns, triggerExcludePatterns, vectorExcludePatterns } from "../src/schema/generate-postgres-ddl-logic";

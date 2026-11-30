@@ -1,5 +1,5 @@
 ---
-sourceHash: 963af8e4b34aac80
+sourceHash: 8db4a89e8a1c3bfa
 title: Tableaux et champs JSON
 sidebar_label: Tableaux et JSON
 description: "Comment le CMS affiche les colonnes array et jsonb — listes répétables, sélections multiples, groupes structurés, éditeurs de blocs et documents clé/valeur libres — et comment customizeTable personnalise leurs éléments et clés imbriquées."
@@ -14,7 +14,7 @@ contraire.
 
 ```ts
 // backend/schema/pages.ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -81,7 +81,7 @@ lorsque le CMS doit afficher un formulaire pour celle-ci.
 
 ```tsx
 // frontend/src/cms/pages.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { pages } from "../../../backend/schema/pages";
 
 export const pagesCms = customizeTable<typeof pages>("pages", {

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals";
-import type { ChannelMessage } from "@rebasepro/types";
+import type { ChannelMessage } from "@corabase/types";
 
 /**
  * Server errors about channel frames used to be discarded by the client.

@@ -1,5 +1,5 @@
 ---
-sourceHash: f34316652649f295
+sourceHash: 480d4455469fe1fa
 slug: de/docs/upgrading/0-13-to-0-14
 title: Upgrade von 0.13 auf 0.14
 sidebar_label: 0.13 → 0.14
@@ -33,11 +33,11 @@ So antwortete `GET /api/data/users` mit `displayName`, während `GET /api/data/p
 + ?where={"authorId":["==",3]}
 ```
 
-**Die Datenbank ändert sich nicht.** Spalten bleiben snake_case, `\d posts` zeigt weiterhin `author_id`, es wird keine Migration ausgeführt und `rebase doctor` meldet keinen Drift.
+**Die Datenbank ändert sich nicht.** Spalten bleiben snake_case, `\d posts` zeigt weiterhin `author_id`, es wird keine Migration ausgeführt und `corabase doctor` meldet keinen Drift.
 
 ### Was zu tun ist
 
-**Führe `rebase generate-sdk` erneut aus.** `row.author_id` kompiliert nicht mehr und `row.authorId` kompiliert — der Compiler nennt dir jede Aufrufstelle. Das ist die Hälfte, nach der du nicht suchen musst.
+**Führe `corabase generate-sdk` erneut aus.** `row.author_id` kompiliert nicht mehr und `row.authorId` kompiliert — der Compiler nennt dir jede Aufrufstelle. Das ist die Hälfte, nach der du nicht suchen musst.
 
 **Finde dann die Hälfte, die der Compiler nicht sehen kann.** Manuell geschriebene `where`- und `orderBy`-Keys, direkte `fetch`-Aufrufer und alles, was eine Zeile per Key liest:
 
@@ -50,7 +50,7 @@ Ein Filter-Key, der nicht mehr aufgelöst werden kann, führt zu einem **400 mit
 
 ### Wenn dein Projekt introspektiert statt manuell verfasst wurde
 
-Dies ist die größte Einzeländerung für dich. `rebase schema introspect` spiegelt Spaltennamen nicht mehr direkt über die Leitung (Wire) wider: Eine `customer_id`-Spalte wird als `customerId`-Property mit `columnName: "customer_id"` generiert und als `customerId` ausgeliefert, gefiltert und sortiert. **Das erneute Ausführen der Introspection erzeugt die neuen Collections.** Die Spalte, die Constraints und die Policies bleiben unberührt.
+Dies ist die größte Einzeländerung für dich. `corabase schema introspect` spiegelt Spaltennamen nicht mehr direkt über die Leitung (Wire) wider: Eine `customer_id`-Spalte wird als `customerId`-Property mit `columnName: "customer_id"` generiert und als `customerId` ausgeliefert, gefiltert und sortiert. **Das erneute Ausführen der Introspection erzeugt die neuen Collections.** Die Spalte, die Constraints und die Policies bleiben unberührt.
 
 > Ein Property-Key, den *du* geschrieben hast, bleibt dein Key, unabhängig von seiner Form. Nichts wandelt einen Namen in camelCase um, den bereits jemand gewählt hat — nur die beiden Quellen, die nie einen Namen zur Verfügung hatten. Es gibt keine gleichzeitige Ausgabe beider Keys und kein Kompatibilitäts-Flag, da die Bereitstellung beider Schreibweisen beide Konventionen dauerhaft beibehalten würde, was genau der Mangel war.
 
@@ -84,7 +84,7 @@ grep -rn "signInAnonymously\|/auth/anonymous" src/ config/ frontend/
 
 ---
 
-## 13. `@rebasepro/client-postgres` wurde entfernt
+## 13. `@corabase/client-postgres` wurde entfernt
 
 Entferne es aus der `package.json`. Wenn du daraus importiert hast: Das SDK erreicht Postgres über den regulären Client — es gibt kein separates Paket zu installieren.
 

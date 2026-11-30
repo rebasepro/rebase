@@ -14,7 +14,7 @@ import { fileURLToPath } from "url";
 // what its pinned version exports (`pnpm check:templates`). 0.18.0 published it;
 // the workaround outlived its reason and became the defect it was written to
 // avoid, in every project ejected on 0.18.0, 0.18.1 or 0.19.0.
-import { loadEnv, z } from "@rebasepro/server";
+import { loadEnv, z } from "@corabase/server";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,7 +39,7 @@ function findEnvFile(startDir: string): string | undefined {
     }
 }
 
-// `rebase start` sets DOTENV_CONFIG_PATH to the project's .env; honor it first,
+// `corabase start` sets DOTENV_CONFIG_PATH to the project's .env; honor it first,
 // then fall back to searching up from this file. When neither is found (e.g. a
 // production host that injects env vars directly), skip dotenv entirely and let
 // the real process environment flow through.

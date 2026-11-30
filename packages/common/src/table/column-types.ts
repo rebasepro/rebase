@@ -1,8 +1,8 @@
-import type { ColumnDescriptor, ColumnType } from "@rebasepro/types";
-import { isNumericColumnType, isTextColumnType } from "@rebasepro/types";
+import type { ColumnDescriptor, ColumnType } from "@corabase/types";
+import { isNumericColumnType, isTextColumnType } from "@corabase/types";
 
 /**
- * Predicates on a column's Postgres type that `@rebasepro/types` does not
+ * Predicates on a column's Postgres type that `@corabase/types` does not
  * already answer (`isTextColumnType`, `isNumericColumnType`,
  * `isTemporalColumnType`, `isJsonColumnType` live there).
  *
@@ -23,7 +23,7 @@ import { isNumericColumnType, isTextColumnType } from "@rebasepro/types";
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server-postgres's fetch service; not part of the public API.
+ * @internal Shared with @corabase/server-postgres's fetch service; not part of the public API.
  */
 export function isJsNumberType(type: ColumnType): boolean {
     return isNumericColumnType(type);

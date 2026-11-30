@@ -23,13 +23,13 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService, type SubscriptionAuthContext } from "../../src/services/realtimeService.js";
 import { provisionWalPublication } from "../../src/services/cdc/wal-cdc.js";
-import { ensureAppRole, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { ensureAppRole, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 
 const notesTable = pgTable("notes", {
     id: varchar("id").primaryKey(),
@@ -128,8 +128,8 @@ describe("realtime fan-out under RLS (E2E)", () => {
         realtime = new RealtimeService(db, registry);
         driver = new PostgresBackendDriver(db, realtime, registry);
         realtime.setDataDriver(driver);
-        driver.rlsUserRole = REBASE_USER_ROLE;
-        realtime.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
+        realtime.rlsUserRole = CORABASE_USER_ROLE;
 
         const tables = [{ schema: "public", table: "notes", identityColumns: ["id"] }];
         await provisionWalPublication(runSql, tables);

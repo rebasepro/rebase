@@ -5,7 +5,7 @@
  * whichever path the request took to get here.
  */
 import { Hono } from "hono";
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 const app = new Hono();
 

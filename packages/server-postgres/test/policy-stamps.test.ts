@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
-import { SecurityRule } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { SecurityRule } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTablePolicies } from "../src/schema/ensure-policies";
 import type { Queryable } from "../src/schema/ensure-tables";
 import { RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";

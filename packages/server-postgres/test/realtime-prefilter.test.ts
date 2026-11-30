@@ -24,7 +24,7 @@ jest.mock("../src/services/dataService", () => ({
     }))
 }));
 
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { RealtimeService, type SubscriptionAuthContext } from "../src/services/realtimeService";
 import {
     canonicalValue,

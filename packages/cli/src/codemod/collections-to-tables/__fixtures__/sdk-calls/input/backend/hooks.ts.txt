@@ -1,5 +1,5 @@
-import type { CollectionCallbacks } from "@rebasepro/types";
-import type { RebaseBackendInstance } from "@rebasepro/server";
+import type { CollectionCallbacks } from "@corabase/types";
+import type { RebaseBackendInstance } from "@corabase/server";
 
 export function register(backend: RebaseBackendInstance): void {
     const hooks: CollectionCallbacks = {

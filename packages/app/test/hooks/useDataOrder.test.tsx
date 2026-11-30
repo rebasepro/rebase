@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { renderHook, waitFor } from "@testing-library/react";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 
 /**
  * Pinning rows to the top of a table — the relation picker's dialog does it

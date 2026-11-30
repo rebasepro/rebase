@@ -1,6 +1,6 @@
 /**
  * Typechecks the fenced ts/js blocks in the English docs and the agent skills
- * against the *workspace source* of `@rebasepro/*` (via tsconfig.typecheck.json
+ * against the *workspace source* of `@corabase/*` (via tsconfig.typecheck.json
  * paths), so a renamed or removed API breaks the docs build instead of breaking
  * the reader.
  *
@@ -11,7 +11,7 @@
  *
  *   1. Unresolvable imports (relative paths, `virtual:` ids, deps the monorepo
  *      does not carry) are rewritten to a shorthand ambient module, so they
- *      type as `any` instead of erroring. `@rebasepro/*` is never stubbed —
+ *      type as `any` instead of erroring. `@corabase/*` is never stubbed —
  *      that is the surface under test.
  *   2. Free identifiers are discovered by *compiling twice*: pass 1 collects
  *      the compiler's own "Cannot find name" diagnostics, pass 2 re-runs with a
@@ -36,14 +36,14 @@ const require = createRequire(import.meta.url);
 
 /** Ambients that must keep their real SDK type — the whole point of the check. */
 const TYPED_AMBIENTS = {
-    client: { type: "CreateRebaseClientResult", from: "@rebasepro/client" },
-    rebase: { type: "CreateRebaseClientResult", from: "@rebasepro/client" },
-    rebaseClient: { type: "CreateRebaseClientResult", from: "@rebasepro/client" },
-    channel: { type: "RebaseRealtimeChannel", from: "@rebasepro/client" }
+    client: { type: "CreateRebaseClientResult", from: "@corabase/client" },
+    rebase: { type: "CreateRebaseClientResult", from: "@corabase/client" },
+    rebaseClient: { type: "CreateRebaseClientResult", from: "@corabase/client" },
+    channel: { type: "RebaseRealtimeChannel", from: "@corabase/client" }
 };
 
 /**
- * Names that belong to a third-party module even though a `@rebasepro/*`
+ * Names that belong to a third-party module even though a `@corabase/*`
  * barrel also exports something by that name. Auto-importing the SDK's `Hono`
  * when the snippet means hono's `Hono` produces a cascade of confident-looking
  * nonsense, so pin these explicitly.
@@ -63,12 +63,12 @@ const THIRD_PARTY_AMBIENTS = {
  * Two groups: types that collide with a platform type (node's `http.Server`,
  * not the MCP `Server`), and lowercase conventional local-variable names that
  * happen to match an export — `{ server, app }` in an options object is the
- * reader's own server, not `@rebasepro/*`'s. Stub rather than auto-import.
+ * reader's own server, not `@corabase/*`'s. Stub rather than auto-import.
  */
 const NEVER_AUTO_IMPORT = new Set([
     "Server", "Context", "Client", "Config", "Options",
     "server", "app", "db", "env", "router", "handler", "collections", "storage",
-    // `@rebasepro/app` exports a function called `isDisabled`. A snippet writing
+    // `@corabase/app` exports a function called `isDisabled`. A snippet writing
     // `isDisabled && "opacity-50"` means its own boolean, and auto-importing the
     // function turns the guard into "this condition will always return true".
     "isDisabled"
@@ -107,8 +107,8 @@ export const CALLBACK_FRAGMENT =
 // does not declare. What stays typed is the part that can drift — the props.
 // `TableHooks<Row, Insert, USER>`: the same loose row for reads and writes.
 export const CALLBACKS_OPEN =
-    " const __docsHooks: import(\"@rebasepro/types\").TableHooks<" +
-    "Record<string, any>, Record<string, any>, import(\"@rebasepro/types\").User & Record<string, any>> = {";
+    " const __docsHooks: import(\"@corabase/types\").TableHooks<" +
+    "Record<string, any>, Record<string, any>, import(\"@corabase/types\").User & Record<string, any>> = {";
 const CALLBACKS_CLOSE = "\n};";
 
 /**
@@ -275,7 +275,7 @@ function packageDirOf(entry, packageName) {
 }
 
 function isStubbable(specifier, root, where) {
-    if (specifier.startsWith("@rebasepro/")) return false; // the surface under test
+    if (specifier.startsWith("@corabase/") || specifier.startsWith("@rebasepro/")) return false; // the surface under test, under either scope
     if (specifier.startsWith(".") || specifier.startsWith("/")) return true;
     if (specifier.includes(":")) return true; // virtual:, node:… (node: resolves anyway)
     try {
@@ -502,7 +502,7 @@ export async function typecheckSnippets(root, opts = {}) {
         "}",
         "interface ImportMeta { readonly env: ImportMetaEnv }",
         // Vite's `declare module '*.css' {}`, for the same reason: without it
-        // `import "@rebasepro/ui/index.css"` — the first line of a frontend
+        // `import "@corabase/ui/index.css"` — the first line of a frontend
         // entry, and exported by that package — reports TS2882.
         "declare module \"*.css\" {}"
     ].join("\n");
@@ -587,6 +587,13 @@ export async function typecheckSnippets(root, opts = {}) {
         // every backend example reports a missing module.
         paths: {
             ...(parsed.options.paths ?? {}),
+            // The pre-0.39 scope. History pages (the changelog, the upgrade
+            // guides) import `@rebasepro/*` because that is what the release
+            // they describe shipped, and those names still resolve: the
+            // runtime and the CLI link them onto `@corabase/*`.
+            ...Object.fromEntries(Object.entries(parsed.options.paths ?? {})
+                .filter(([key]) => key.startsWith("@corabase/"))
+                .map(([key, value]) => [key.replace("@corabase/", "@rebasepro/"), value])),
             // Auto-derived from where Node resolved each specifier, so a doc that
             // imports a package nobody listed here still compiles. The explicit
             // entries below override it where the resolved package is the wrong
@@ -602,7 +609,7 @@ export async function typecheckSnippets(root, opts = {}) {
 
     /** Writes scratch files with the given per-snippet prelude and compiles. */
     function compile(preludeFor) {
-        // @rebasepro/cms-types declares a collection's and a property's `admin`
+        // @corabase/cms-types declares a collection's and a property's `admin`
         // block onto the core types by declaration merging. Documentation examples are
         // CMS examples, so the program needs it or every `admin: { … }` in a fence is
         // an error. Added as a *file* rather than a `/// <reference types>`: that

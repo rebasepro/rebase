@@ -12,7 +12,7 @@
 import { describe, it, expect, beforeAll, jest } from "@jest/globals";
 import { Hono } from "hono";
 import type { HonoEnv } from "../src/api/types";
-import type { EmailSendOptions } from "@rebasepro/types";
+import type { EmailSendOptions } from "@corabase/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes, type AuthModuleConfig } from "../src/auth/routes";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";

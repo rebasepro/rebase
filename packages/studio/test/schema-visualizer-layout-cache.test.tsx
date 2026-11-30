@@ -3,8 +3,8 @@
  */
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { renderHook } from "@testing-library/react";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { blogSchema as schema } from "./helpers/schemaFixtures";
 
 /**

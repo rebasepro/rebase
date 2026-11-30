@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render } from "@testing-library/react";
 
@@ -24,8 +24,8 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
 const mockCounts = { cardRenders: 0, renderedIds: [] as string[] };
 
-jest.mock("@rebasepro/app", () => {
-    const actual = jest.requireActual("@rebasepro/app") as Record<string, unknown>;
+jest.mock("@corabase/app", () => {
+    const actual = jest.requireActual("@corabase/app") as Record<string, unknown>;
     const ReactActual = jest.requireActual("react") as typeof React;
     const auth = { user: null };
     const analytics = {};

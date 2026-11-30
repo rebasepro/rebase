@@ -1,5 +1,5 @@
 /**
- * What `rebase db push` will do to row-level security, read before it does it.
+ * What `corabase db push` will do to row-level security, read before it does it.
  *
  * Atlas has no model for a policy: its free tier neither plans nor reads one.
  * So its plan, which was everything `db push --dry-run` showed, never named
@@ -27,7 +27,7 @@
  *   push's reconcile step decides. With `--prune-policies`, the kept ones on
  *   declared tables are dropped too ({@link prunablePolicies}).
  */
-import type { CompiledTable } from "@rebasepro/types";
+import type { CompiledTable } from "@corabase/types";
 import {
     checkPolicyDrift,
     expectedPolicies,
@@ -158,7 +158,7 @@ export function formatPolicyPushPlan(plan: PolicyPushPlan): { changes: string[];
         notes.push("  Policies in the database that no table describes, which the push leaves in force:");
         for (const p of plan.keep) notes.push(`       ${describe(p)}`);
         if (plan.prunable.length > 0) {
-            notes.push(`  \`rebase db push --prune-policies\` drops the ${plan.prunable.length === 1 ? "one" : plan.prunable.length} on tables backend/schema declares; ` +
+            notes.push(`  \`corabase db push --prune-policies\` drops the ${plan.prunable.length === 1 ? "one" : plan.prunable.length} on tables backend/schema declares; ` +
                 "it never touches a table it does not declare.");
         }
     }
@@ -176,7 +176,7 @@ export function summarizePolicyPushPlan(plan: PolicyPushPlan): string | null {
         plan.prune.length > 0 ? `${plan.prune.length} no table declares to drop (--prune-policies)` : "",
         plan.enableRls.length > 0 ? `RLS to switch on for ${count(plan.enableRls.length, "table", "tables")}` : ""
     ].filter(Boolean);
-    return `  Row-level security: ${parts.join(", ")}. \`rebase db push --dry-run\` lists them.`;
+    return `  Row-level security: ${parts.join(", ")}. \`corabase db push --dry-run\` lists them.`;
 }
 
 /**

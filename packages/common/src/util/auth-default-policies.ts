@@ -1,6 +1,6 @@
-import { SecurityRule, SecurityOperation, PolicyExpression, policy, declaredRlsPolicyShape, DEFAULT_DATA_SOURCE_KEY } from "@rebasepro/types";
+import { SecurityRule, SecurityOperation, PolicyExpression, policy, declaredRlsPolicyShape, DEFAULT_DATA_SOURCE_KEY } from "@corabase/types";
 import { tenantSecurityRule } from "./tenant";
-import { getPolicyNamesForRules } from "@rebasepro/utils";
+import { getPolicyNamesForRules } from "@corabase/utils";
 import type { PolicyTable } from "./policy/policy-table";
 
 /**
@@ -224,7 +224,7 @@ export function tableInjectedRules(table: PolicyTable): SecurityRule[] {
 }
 
 /**
- * Every policy name `rebase db push` would write for a collection.
+ * Every policy name `corabase db push` would write for a collection.
  *
  * This is the answer to "did the codebase produce this live policy?", and it is
  * more than `securityRules.map(r => r.name)` for two reasons:

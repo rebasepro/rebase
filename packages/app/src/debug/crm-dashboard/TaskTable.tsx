@@ -12,7 +12,7 @@ import {
     ListTodoIcon,
     CheckCircle2Icon,
     type ChipColorKey
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /* ── Types ──────────────────────────────────────────────────── */
 

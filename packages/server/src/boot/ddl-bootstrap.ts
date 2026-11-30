@@ -83,7 +83,7 @@ export function isSchemaChange(sqlText: string): boolean {
  * statement on every boot.
  */
 export class SchemaChangeRefusedError extends Error {
-    readonly code = "REBASE_PROVISIONING_OFF";
+    readonly code = "CORABASE_PROVISIONING_OFF";
 
     constructor(readonly statement: string) {
         super(
@@ -265,7 +265,7 @@ export function createDdlBootstrapper(exec: SqlExec, scope: string): DdlBootstra
         try {
             await run();
         } catch (err) {
-            if (hasInCauseChain(err, e => e.code === "REBASE_PROVISIONING_OFF")) {
+            if (hasInCauseChain(err, e => e.code === "CORABASE_PROVISIONING_OFF")) {
                 logger.debug(`[${scope}] ${label}: not run — this backend changes nothing in its database`);
                 return;
             }

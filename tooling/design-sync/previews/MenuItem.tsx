@@ -1,5 +1,5 @@
 import React from "react";
-import { Menu, MenuItem, IconButton, MoreVerticalIcon, CopyIcon, Trash2Icon, KeyRoundIcon, SettingsIcon } from "@rebasepro/ui";
+import { Menu, MenuItem, IconButton, MoreVerticalIcon, CopyIcon, Trash2Icon, KeyRoundIcon, SettingsIcon } from "@corabase/ui";
 
 // MenuItem only renders inside Menu's dropdown-menu portal — full parent
 // composition below, forced open via Menu's `defaultOpen` (Menu, unlike

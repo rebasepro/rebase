@@ -1,5 +1,5 @@
-import { defineCollection } from "@rebasepro/cms-types";
-import { policy } from "@rebasepro/types";
+import { defineCollection } from "@corabase/cms-types";
+import { policy } from "@corabase/types";
 import { tagCallbacks } from "../tag-callbacks";
 
 /** Nothing here is presentation the CMS would not derive: no customization file. */

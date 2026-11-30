@@ -1,4 +1,4 @@
-import type { ColumnDescriptor, JsonPathStep, JsonShape, TableDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor, JsonPathStep, JsonShape, TableDescriptor } from "@corabase/types";
 
 /**
  * Walking the shape of a JSON document (`col.jsonb(json.object({...}))`).
@@ -82,7 +82,7 @@ export function jsonPositions(
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server's upload limits; not part of the public API.
+ * @internal Shared with @corabase/server's upload limits; not part of the public API.
  */
 export function formatJsonPath(path: readonly JsonPathStep[]): string {
     let out = "";

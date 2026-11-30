@@ -18,11 +18,11 @@
  * `COLLECTION` / `STATUS_FIELD` and the three values to your own.
  */
 import React, { useMemo } from "react";
-import type { AdminCollection, AppView, EntityAction } from "@rebasepro/cms";
-import type { FilterValues } from "@rebasepro/types";
-import { useRowCount, useRowWrites, useSnackbarController } from "@rebasepro/app";
-import { CollectionPanel } from "@rebasepro/cms";
-import { Container, Typography } from "@rebasepro/ui";
+import type { AdminCollection, AppView, EntityAction } from "@corabase/cms";
+import type { FilterValues } from "@corabase/types";
+import { useRowCount, useRowWrites, useSnackbarController } from "@corabase/app";
+import { CollectionPanel } from "@corabase/cms";
+import { Container, Typography } from "@corabase/ui";
 
 const COLLECTION = "comments";
 const STATUS_FIELD = "status";

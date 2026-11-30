@@ -1,8 +1,8 @@
 ---
-sourceHash: f33085abd8f990ad
+sourceHash: 9888a17650ce13d2
 title: Laufzeit-Portabilität
 sidebar_label: Laufzeit-Portabilität
-description: Was eine Custom Function importiert, entscheidet darüber, ob sie außerhalb eines Node-Prozesses ausgeführt werden kann – was portabel ist, was Node-exklusiv ist und wie rebase build und rebase doctor dies melden.
+description: Was eine Custom Function importiert, entscheidet darüber, ob sie außerhalb eines Node-Prozesses ausgeführt werden kann – was portabel ist, was Node-exklusiv ist und wie corabase build und corabase doctor dies melden.
 ---
 
 Eine Custom Function ist eine Hono-App, und Hono läuft auf jeder JavaScript-Server-Runtime. Ob *Ihre* Funktion woanders als in einem Node-Prozess laufen kann, hängt daher davon ab, was ihre eigene Datei importiert und verwendet.
@@ -11,7 +11,7 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 
 **Portabel – funktioniert auf jeder Runtime:**
 
-- Alles, was aus `@rebasepro/server/functions` exportiert wird
+- Alles, was aus `@corabase/server/functions` exportiert wird
 - `getDriver(c)` und `rebase.dataAsAdmin` – beide kommunizieren über dieselbe Verbindung, egal wo sie laufen
 - `rebase.auth`, `rebase.storage`, `rebase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` – die Web-Plattform
@@ -32,7 +32,7 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 
 ## Eigene Funktionen überprüfen
 
-`rebase build` gibt pro relevantem Befund eine Zeile aus und erfasst das Ergebnis pro Funktion im Bundle-Manifest:
+`corabase build` gibt pro relevantem Befund eine Zeile aus und erfasst das Ergebnis pro Funktion im Bundle-Manifest:
 
 ```json
 {
@@ -44,14 +44,14 @@ Nichts davon schränkt ein, was Sie heute schreiben können. Jedes Corabase-Depl
 }
 ```
 
-`rebase doctor` meldet dasselbe, ohne einen Build durchzuführen.
+`corabase doctor` meldet dasselbe, ohne einen Build durchzuführen.
 
 ## Wenn Sie einen Runtime-spezifischen Pfad benötigen
 
 `runtimeKey()` gibt `"node"`, `"workerd"`, `"deno"`, `"bun"`, `"edge-light"`, `"fastly"` oder `"other"` zurück; `isNodeRuntime()` ist die gängige Prüfung. Verwenden Sie diese, um Funktionalität kontrolliert herabzusetzen (Graceful Degradation), nicht um eine Implementierung aufzuspalten – eine Funktion, die zwei Implementierungen erfordert, sind zwei Funktionen.
 
 ```typescript
-import { defineFunction, isNodeRuntime } from "@rebasepro/server/functions";
+import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/stats", async (c) => {

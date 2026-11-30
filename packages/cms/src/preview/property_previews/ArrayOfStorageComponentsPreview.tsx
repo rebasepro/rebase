@@ -1,10 +1,10 @@
-import type { ArrayProperty, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, Property } from "@corabase/cms-types";
 import React from "react";
 
 import type { PropertyPreviewProps, PreviewSize } from "../../types/components/PropertyPreviewProps";
-import { useAuthController, useCustomizationController } from "@rebasepro/app";
+import { useAuthController, useCustomizationController } from "@corabase/app";
 import { PropertyPreview } from "../PropertyPreview";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 /**
  * @group Preview components

@@ -1,5 +1,5 @@
 ---
-sourceHash: 63e96cae804d4f99
+sourceHash: 3afa1865b9fc4c6e
 title: Sistema de Plugins
 sidebar_label: Plugins
 description: Estenda o Corabase com plugins — injete componentes de interface, modifique coleções, adicione ações na barra de ferramentas e crie construtores de campos personalizados.
@@ -67,7 +67,7 @@ plugin. Para acompanhar as linhas de uma coleção, inscreva-se a partir de `onM
 cancele a inscrição em `onUnmount`:
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 
 let stopListening: (() => void) | undefined;
 
@@ -91,9 +91,9 @@ Os plugins são inseridos no `<Rebase>`, ao lado do client. Tudo abaixo dele —
 navegação, as visualizações de coleção, os formulários — os lê a partir dali:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 export function App() {
     const authController = useRebaseAuthController({ client });
@@ -146,7 +146,7 @@ controlador de personalização fornecido por `<Rebase>`. Consulte
 Aqui está um plugin mínimo que adiciona uma ação na barra de ferramentas a cada coleção:
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 
 function useMyPlugin(): RebasePlugin {
     return {
@@ -179,8 +179,8 @@ guard `enabled` retorna `false` para o campo, o repassa inalterado. Um wrapper q
 renderiza `Field`, portanto, mantém todos os wrappers anteriores a ele:
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { Typography } from "@rebasepro/ui";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { Typography } from "@corabase/ui";
 
 const descriptionPlugin: RebasePlugin = {
     key: "description_below",
@@ -209,7 +209,7 @@ const descriptionPlugin: RebasePlugin = {
 Autocompletar de campos baseado em IA:
 
 ```typescript
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 const enhancementPlugin = useDataEnhancementPlugin();
 ```
@@ -220,7 +220,7 @@ apenas onde o plugin está habilitado: o serviço informa que está disponível 
 `getConfigForPath` (quando fornecido) permite a coleção. Um campo cujo
 `customProps.editorProps.aiController` especifica um controlador próprio usará
 esse. Outro plugin pode fornecer um controlador aos campos markdown da mesma maneira, com
-o `EditorAIControllerProvider` do `@rebasepro/cms` em um provider com escopo de formulário.
+o `EditorAIControllerProvider` do `@corabase/cms` em um provider com escopo de formulário.
 
 ![Aprimoramento de dados](/img/data_enhancement.png)
 
@@ -242,7 +242,7 @@ const enhancementPlugin = useDataEnhancementPlugin({
 });
 ```
 
-O formato da mensagem (wire format) é todo o contrato — consulte `api.ts` em `@rebasepro/plugin-ai`,
+O formato da mensagem (wire format) é todo o contrato — consulte `api.ts` em `@corabase/plugin-ai`,
 com uma implementação de referência no `functions/ai.ts` do plano de controle. O
 plugin não renderiza nada até que o host para o qual ele aponta reporte que está disponível em
 `GET /status`, portanto uma URL incorreta resulta em um botão ausente em vez de uma requisição com falha.
@@ -286,10 +286,10 @@ que for retornado:
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { CircularProgressCenter } from "@rebasepro/ui";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { CircularProgressCenter } from "@corabase/ui";
 
 export function App() {
     const authController = useRebaseAuthController({ client });

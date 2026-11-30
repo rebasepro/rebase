@@ -6,8 +6,8 @@ import {
     roleOptionsFor,
     SIGNED_IN_SQL
 } from "../src/components/RLSEditor/policy-presets";
-import { policy, RLS_ROLES_SQL, RLS_UID_SQL } from "@rebasepro/types";
-import { compilePolicyExpression, REBASE_USER_ROLE } from "@rebasepro/common";
+import { policy, RLS_ROLES_SQL, RLS_UID_SQL } from "@corabase/types";
+import { compilePolicyExpression, CORABASE_USER_ROLE } from "@corabase/common";
 
 /**
  * The RLS editor's presets are applied as raw `CREATE POLICY ... TO <roles>`
@@ -23,7 +23,7 @@ import { compilePolicyExpression, REBASE_USER_ROLE } from "@rebasepro/common";
 describe("the RLS editor's preset policies", () => {
 
     it("offers only roles a Corabase database actually has", () => {
-        expect(FALLBACK_ROLE_OPTIONS).toEqual(["public", REBASE_USER_ROLE]);
+        expect(FALLBACK_ROLE_OPTIONS).toEqual(["public", CORABASE_USER_ROLE]);
         // Named individually rather than by a filter, so adding one back to the
         // list is a failing test rather than a passing one.
         for (const foreign of ["authenticated", "anon", "service_role"]) {

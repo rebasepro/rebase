@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish this checkout's @rebasepro/* packages to a LOCAL registry (Verdaccio),
+# Publish this checkout's @corabase/* packages to a LOCAL registry (Verdaccio),
 # under a fresh prerelease version, then put every package.json back.
 #
 #   tooling/scripts/loop/publish-local-registry.sh [registry-url]

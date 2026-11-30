@@ -1,5 +1,5 @@
 ---
-sourceHash: a421719008cc9d4a
+sourceHash: d6148eea3a4e7e2c
 title: Sobrescritura de componentes (Swizzling)
 sidebar_label: Sobrescritura de componentes
 description: Sobrescribe componentes de interfaz de usuario predeterminados con implementaciones personalizadas a nivel de aplicación o colección.
@@ -22,7 +22,7 @@ Las sobrescrituras de componentes se pueden aplicar **globalmente** a nivel de a
 Para sobrescribir componentes globalmente en toda su aplicación, pase un objeto `components` al proveedor raíz `<Rebase>`.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
@@ -67,7 +67,7 @@ el archivo solo se ejecuta en el navegador.
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ProductCustomForm } from "../../../../../components/ProductCustomForm";
 import { ProductsEmptyState } from "../../../../../components/ProductsEmptyState";
@@ -165,19 +165,19 @@ Su reemplazo recibe las mismas props que se le entregaron al componente integrad
 mapa de sobrescritura no define un tipo de props por clave (`ComponentOverride<P>` establece
 `P` por defecto como `Record<string, unknown>`), por lo que deberá tipar el parámetro usted mismo, o pasar un argumento
 de tipo, cuando desee validar las props. Algunos de los componentes integrados sí exportan un
-tipo de props que puede importar y reutilizar: `CollectionViewProps` (`@rebasepro/ui`);
+tipo de props que puede importar y reutilizar: `CollectionViewProps` (`@corabase/ui`);
 `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps`
-y `FilterFieldBindingProps` (`@rebasepro/cms-types`); `EntityFormProps`,
+y `FilterFieldBindingProps` (`@corabase/cms-types`); `EntityFormProps`,
 `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`,
 `DetailViewBindingProps`, `DrawerNavigationItemProps` y
-`DrawerNavigationGroupProps` (`@rebasepro/cms`); `LoginViewProps`
-(`@rebasepro/app`). El resto no tiene un tipo de props exportado: escriba la forma que
+`DrawerNavigationGroupProps` (`@corabase/cms`); `LoginViewProps`
+(`@corabase/app`). El resto no tiene un tipo de props exportado: escriba la forma que
 realmente lea.
 
 ### Lo que debe respetar una sobrescritura de `Collection.View`
 
 `Collection.View` es lo que dibuja un `CollectionPanel`, por lo que las props del panel llegan
-a su sobrescritura como `CollectionViewBindingProps` (`@rebasepro/cms`), propagadas sobre las
+a su sobrescritura como `CollectionViewBindingProps` (`@corabase/cms`), propagadas sobre las
 propias de la colección. Un reemplazo que las ignore romperá cada página que inserte
 la colección. Respete al menos estas:
 

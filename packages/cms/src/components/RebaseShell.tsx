@@ -3,8 +3,8 @@ import { MemoryRouter } from "react-router";
 import {
     useRebaseEmbedHost,
     useRebaseRegistry
-} from "@rebasepro/app";
-import { ErrorBoundary } from "@rebasepro/ui";
+} from "@corabase/app";
+import { ErrorBoundary } from "@corabase/ui";
 
 import { RebaseAuthGate } from "./RebaseAuthGate";
 import { RebaseNavigation } from "./RebaseNavigation";

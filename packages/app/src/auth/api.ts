@@ -3,14 +3,14 @@
  *
  * The former per-endpoint auth client (login, register, refresh, OAuth,
  * sessions, …) has been removed: `useRebaseAuthController` now delegates to
- * the headless SDK's `client.auth` (from `@rebasepro/client`), which is the
+ * the headless SDK's `client.auth` (from `@corabase/client`), which is the
  * single source of truth for the auth session. The only piece that remains
  * here is the unauthenticated `/api/auth/config` probe used to detect
  * bootstrap mode and enabled providers before a session exists.
  */
 
-import { RebaseApiError } from "@rebasepro/types";
-import type { AuthConfigDocument } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
+import type { AuthConfigDocument } from "@corabase/types";
 import { DEFAULT_API_PATH } from "../hooks/ApiConfigContext";
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -62,7 +62,7 @@ async function fetchWithHandling(input: RequestInfo | URL, init?: RequestInit): 
 /**
  * What `GET /api/auth/config` answers.
  *
- * The wire contract is declared once, in `@rebasepro/types`, and re-exported
+ * The wire contract is declared once, in `@corabase/types`, and re-exported
  * here under the name this module uses. Three near-copies of it used to exist —
  * this one listed an `emailServiceEnabled` flag no backend sends, and marked as
  * optional fields every backend always returns.

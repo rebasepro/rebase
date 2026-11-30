@@ -27,7 +27,7 @@
  */
 
 import { sql } from "drizzle-orm";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import { revokeInternalTableSql } from "@corabase/common";
 import { drizzleDdlBootstrapper } from "../schema/drizzle-ddl";
 import type { PgSqlDatabase } from "../interfaces";
 

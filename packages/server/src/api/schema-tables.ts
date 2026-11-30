@@ -13,7 +13,7 @@ import {
     type SecurityOperation,
     type SecurityRule,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     canReadRelation,
     canReadWithAccess,
@@ -29,7 +29,7 @@ import {
     type FieldViewer,
     type PolicyTable,
     type RelatedTables
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { logger } from "../utils/logger";
 
 /**

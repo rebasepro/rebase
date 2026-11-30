@@ -9,10 +9,10 @@ When contributing to the Corabase monorepo, you MUST adhere strictly to the foll
 - **Lazy casting is forbidden**: Do NOT use `as any` to bypass the TypeScript compiler. It defeats the entire purpose of a strongly-typed framework.
 - **Provide proper abstractions**: If an configuration object is dynamically passed (e.g., to a bootstrapper), define a rigorous interface (e.g., `RebaseAuthConfig` with an index signature `[key: string]: unknown` for extensibility) instead of leaving it as `unknown` and later casting it.
 - **Narrow types safely**: Use type guards (`typeof`, `instanceof`, custom type predicates) rather than forcing assertions. If you must use assertions, cast to a specific, modeled interface representing reality, NEVER `any`.
-- **A structural cast is the same offence.** `driver as { executeSql?: ... }` is `as any` written so it does not look like one: it asserts a shape the compiler never checked, and it is exactly the pattern that reaches for a method the driver may not have. To run raw SQL, narrow `driver.admin` with the `isSQLAdmin` guard from `@rebasepro/types`:
+- **A structural cast is the same offence.** `driver as { executeSql?: ... }` is `as any` written so it does not look like one: it asserts a shape the compiler never checked, and it is exactly the pattern that reaches for a method the driver may not have. To run raw SQL, narrow `driver.admin` with the `isSQLAdmin` guard from `@corabase/types`:
 
   ```typescript
-  import { isSQLAdmin } from "@rebasepro/types";
+  import { isSQLAdmin } from "@corabase/types";
 
   const driver = c.get("driver");
   const admin = driver?.admin;
@@ -34,7 +34,7 @@ When contributing to the Corabase monorepo, you MUST adhere strictly to the foll
 - **Do not re-scope by hand.** `context.data` inside a table hook is *already* user-scoped on a user request. `context.driver.withAuth(user)` exists and is declared, but it answers a problem that does not exist here; reach for it only when you know why `context.data` is wrong for your case.
 
 ## 4. Strict ES Modules (ESM) Only (NO `require`)
-- **No dynamic `require()` statements**: Corabase handles monorepo build tools, Vite, and ESM environments. Using inline `require("@rebasepro/...")` inside logic blocks will trigger critical `ReferenceError: require is not defined` errors.
+- **No dynamic `require()` statements**: Corabase handles monorepo build tools, Vite, and ESM environments. Using inline `require("@corabase/...")` inside logic blocks will trigger critical `ReferenceError: require is not defined` errors.
 - **Top-level Imports Only**: Always use standard ES modules `import { Target } from "module"` syntax at the top of your files.
 - If importing causes circular dependency issues, you must fix the architectural pattern (e.g. inject dependencies via constructors or refactor shared logic) rather than cheating with a dynamic `require()`.
 
@@ -57,7 +57,7 @@ When contributing to the Corabase monorepo, you MUST adhere strictly to the foll
 - **Use explicit variable transport**: Pass metadata through function parameters, context objects, or dedicated transport structures — never by mutating data payloads.
 
 ## 9. Localization (i18n)
-- **All user-facing strings must use the `t()` hook**: Import `useTranslation` from `@rebasepro/app` and use the `t()` function it returns for all visible text (labels, messages, tooltips, placeholders). It takes i18next interpolation variables: `t("add_to_field", { fieldName: "Tags" })`.
+- **All user-facing strings must use the `t()` hook**: Import `useTranslation` from `@corabase/app` and use the `t()` function it returns for all visible text (labels, messages, tooltips, placeholders). It takes i18next interpolation variables: `t("add_to_field", { fieldName: "Tags" })`.
 - **Never hardcode English strings in UI components**: If a translation key is missing, add it to `packages/app/src/locales/en.ts` first, then use `t("your_key")`.
 - **Locale files are the single source of truth**: All translation strings live in the locale files under `packages/app/src/locales/`.
 
@@ -76,11 +76,11 @@ When contributing to the Corabase monorepo, you MUST adhere strictly to the foll
 ## 12. Deprecate Public API, Delete Internal Names
 Corabase is past its public beta, so other people's code calls it. Breaking changes are allowed; breaking a caller without warning is not.
 
-- **What counts as public**: anything exported from a package entry (`@rebasepro/*`, root or subpath), a config option, prop or plugin key a user writes, a CLI command or flag, and a wire form (a route, a header, a frame).
+- **What counts as public**: anything exported from a package entry (`@corabase/*`, root or subpath), a config option, prop or plugin key a user writes, a CLI command or flag, and a wire form (a route, a header, a frame).
 - **A public removal or rename keeps a thin alias.** The old name stays and delegates to the new one. It is never a second implementation:
 
   ```typescript
-  import { warnDeprecated } from "@rebasepro/common";
+  import { warnDeprecated } from "@corabase/common";
 
   /** @deprecated Use `newName` instead. Will be removed in a future release. */
   export function oldName(...args: Parameters<typeof newName>): ReturnType<typeof newName> {
@@ -90,7 +90,7 @@ Corabase is past its public beta, so other people's code calls it. Breaking chan
   ```
 
   - The JSDoc `@deprecated` line names the replacement, so the editor strikes the old name through and says what to write.
-  - At runtime it calls `warnDeprecated(key, message)` from `@rebasepro/common`, which prints once per process per key. Key it `<package>.<name>`; the message names the replacement.
+  - At runtime it calls `warnDeprecated(key, message)` from `@corabase/common`, which prints once per process per key. Key it `<package>.<name>`; the message names the replacement.
   - A deprecated type, prop or plugin key that has no call site of its own warns where Corabase reads it (for example, `<Rebase>` warns once per plugin that sets a deprecated hook).
 - **Do not change what an existing public name means.** If behaviour must change, add a new name with the new behaviour and deprecate the old one. A change that cannot take a new name goes under `### Changed` in the CHANGELOG, saying what callers will see.
 - **An alias gets a test.** One test proves the old name still works and warns exactly once.

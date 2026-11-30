@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { ApiError, errorHandler } from "../api/errors";
 import { randomBytes, randomUUID } from "crypto";
 import { generateSecureToken, hashToken } from "./admin-user-ops";
@@ -36,8 +36,8 @@ import { mountDeviceLoginRoutes, type DeviceLoginRoutesConfig } from "./device-l
 import { isBootstrapWindowOpen, isOnlyUser, isSteadyStateRegistrationOpen, isUserTableEmpty, SETUP_REQUIRED_MESSAGE } from "./registration-policy";
 import { decideOAuthAutoLink, isRedirectUriAllowed } from "./oauth-signin-policy";
 import { apiKeysOf, confirmAddressOwnership, identityProfileData, identityVouchesForAddress } from "./address-ownership";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
-import { ADMIN_ROLE, isAdminScope, parseScope } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
+import { ADMIN_ROLE, isAdminScope, parseScope } from "@corabase/types";
 import { processAccessControl, type AccessControl } from "./access";
 import type { Context } from "hono";
 import { readRefreshToken, redactRefreshToken, clearRefreshCookie } from "./cookie-utils";
@@ -762,7 +762,7 @@ refreshToken };
                 // Registration was open, so the first account was created as an
                 // ordinary one. The boot log already said how to get an admin.
                 logger.warn("[Auth] First account registered in production without promotion; " +
-                    "set REBASE_ADMIN_EMAIL/REBASE_ADMIN_PASSWORD or use the service key to assign admin.");
+                    "set CORABASE_ADMIN_EMAIL/CORABASE_ADMIN_PASSWORD or use the service key to assign admin.");
             }
             const roleToAssign = config.defaultRole ?? config.resolveDefaultRole?.();
             if (roleToAssign) {

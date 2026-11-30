@@ -1,12 +1,12 @@
 /**
- * `rebase apps add admin` leaves a headless project as `rebase init` with the
+ * `corabase apps add admin` leaves a headless project as `corabase init` with the
  * admin would have.
  *
  * Adding the admin to a headless project meant scaffolding a second project
  * and copying its `frontend/`, the workspace entries, the `admin` app in
- * `rebase.json` and the backend build script across by hand. These run the
+ * `corabase.json` and the backend build script across by hand. These run the
  * command against real scaffolds and against a minimal ported project, and
- * compare what it writes with what `rebase init` writes.
+ * compare what it writes with what `corabase init` writes.
  */
 import fs from "fs";
 import os from "os";
@@ -34,7 +34,7 @@ beforeEach(() => {
     tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-apps-add-")));
     // The release probe asks npm whether this version is published; the
     // scaffolds under test do not need the answer.
-    vi.stubEnv("REBASE_E2E", "1");
+    vi.stubEnv("CORABASE_E2E", "1");
     out = [];
     err = [];
     vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => { out.push(args.map(String).join(" ")); });
@@ -56,23 +56,23 @@ afterEach(() => {
 // eslint-disable-next-line no-control-regex
 const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "");
 
-/** `rebase init <name> --yes …` inside `parent`, which is created. */
+/** `corabase init <name> --yes …` inside `parent`, which is created. */
 async function scaffold(parent: string, name: string, flags: string[]): Promise<string> {
     const dir = path.join(tmp, parent);
     fs.mkdirSync(dir, { recursive: true });
     // A lockfile, so every scaffold and every `apps add` picks the same package manager.
     fs.writeFileSync(path.join(dir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     process.chdir(dir);
-    await createRebaseApp(["node", "rebase", "init", name, "--yes", ...flags]);
+    await createRebaseApp(["node", "corabase", "init", name, "--yes", ...flags]);
     const project = path.join(dir, name);
     fs.writeFileSync(path.join(project, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     return project;
 }
 
-/** Run `rebase apps add …` in `project`. */
+/** Run `corabase apps add …` in `project`. */
 async function add(project: string, args: string[]): Promise<void> {
     process.chdir(project);
-    const line = ["node", "rebase", "apps", "add", ...args];
+    const line = ["node", "corabase", "apps", "add", ...args];
     process.argv = line;
     await appsCommand("add", line);
 }
@@ -85,7 +85,7 @@ async function refused(project: string, args: string[]): Promise<number | undefi
         if (error instanceof Exit) return error.code;
         throw error;
     }
-    throw new Error("rebase apps add did not refuse");
+    throw new Error("corabase apps add did not refuse");
 }
 
 /** Every file under `dir`, by relative path, with its content. */
@@ -118,22 +118,22 @@ function portedProject(name: string, options: {
         private: true,
         type: "module",
         workspaces: ["backend"],
-        scripts: { dev: "rebase dev", build: "rebase build" },
-        devDependencies: { "@rebasepro/cli": options.version ?? "0.30.1" }
+        scripts: { dev: "corabase dev", build: "corabase build" },
+        devDependencies: { "@corabase/cli": options.version ?? "0.30.1" }
     }, null, 2) + "\n");
     fs.writeFileSync(path.join(project, "backend", "package.json"), JSON.stringify({
         name: "trip-backend",
         type: "module",
-        scripts: { build: "tsc && rebase normalize-imports dist" },
+        scripts: { build: "tsc && corabase normalize-imports dist" },
         dependencies: {
-            "@rebasepro/server": options.version ?? "0.30.1",
-            "@rebasepro/types": options.version ?? "0.30.1"
+            "@corabase/server": options.version ?? "0.30.1",
+            "@corabase/types": options.version ?? "0.30.1"
         }
     }, null, 2) + "\n");
     fs.writeFileSync(path.join(project, "pnpm-workspace.yaml"), "packages:\n  - backend\nlinkWorkspacePackages: true\n");
     fs.writeFileSync(path.join(project, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
     if (options.manifest !== undefined) {
-        fs.writeFileSync(path.join(project, "rebase.json"), JSON.stringify(options.manifest, null, 4) + "\n");
+        fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify(options.manifest, null, 4) + "\n");
     }
     for (const [file, content] of Object.entries(options.files ?? {})) {
         fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
@@ -144,15 +144,15 @@ function portedProject(name: string, options: {
 
 /** Triptelier's shape: a no-build static site at `/` beside the backend. */
 const SITE_AT_ROOT = {
-    rebase: "^1",
+    corabase: "^1",
     apps: {
         backend: { type: "backend", runtime: "managed" },
         site: { type: "static", root: "site", output: "site", path: "/", spa: false }
     }
 };
 
-describe("rebase apps add admin on a scaffold", () => {
-    it("gives a headless scaffold the frontend, workspace and app rebase init writes", async () => {
+describe("corabase apps add admin on a scaffold", () => {
+    it("gives a headless scaffold the frontend, workspace and app corabase init writes", async () => {
         const full = await scaffold("full", "my-app", ["--template", "blank"]);
         const headless = await scaffold("headless", "my-app", ["--headless"]);
         const scriptsBefore = readJson(path.join(headless, "package.json")).scripts;
@@ -170,7 +170,7 @@ describe("rebase apps add admin on a scaffold", () => {
             .replace("tableCustomizations={[usersCms]}", "tableCustomizations={[]}");
         expect(tree(path.join(headless, "frontend"))).toEqual(expected);
 
-        expect(readJson(path.join(headless, "rebase.json"))).toEqual(readJson(path.join(full, "rebase.json")));
+        expect(readJson(path.join(headless, "corabase.json"))).toEqual(readJson(path.join(full, "corabase.json")));
         const pkg = readJson(path.join(headless, "package.json"));
         expect(pkg.workspaces).toEqual(readJson(path.join(full, "package.json")).workspaces);
         // No tables in code, so none of the schema scripts.
@@ -187,16 +187,16 @@ describe("rebase apps add admin on a scaffold", () => {
         expect(printed).toMatch(/pnpm install\n\s+pnpm run dev/);
     }, 60_000);
 
-    it("writes back exactly what rebase init wrote, when init's admin is taken out", async () => {
+    it("writes back exactly what corabase init wrote, when init's admin is taken out", async () => {
         const project = await scaffold("roundtrip", "my-app", ["--template", "blank"]);
         const frontend = tree(path.join(project, "frontend"));
-        const files = ["rebase.json", "package.json", "pnpm-workspace.yaml", "backend/package.json"];
+        const files = ["corabase.json", "package.json", "pnpm-workspace.yaml", "backend/package.json"];
         const before = Object.fromEntries(files.map(file => [file, fs.readFileSync(path.join(project, file), "utf8")]));
 
         fs.rmSync(path.join(project, "frontend"), { recursive: true });
-        const manifest = readJson(path.join(project, "rebase.json"));
+        const manifest = readJson(path.join(project, "corabase.json"));
         delete manifest.apps.admin;
-        fs.writeFileSync(path.join(project, "rebase.json"), JSON.stringify(manifest, null, 4) + "\n");
+        fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify(manifest, null, 4) + "\n");
         const pkg = readJson(path.join(project, "package.json"));
         pkg.workspaces = ["backend"];
         fs.writeFileSync(path.join(project, "package.json"), JSON.stringify(pkg, null, 4) + "\n");
@@ -234,13 +234,13 @@ describe("rebase apps add admin on a scaffold", () => {
     }, 60_000);
 });
 
-describe("rebase apps add admin on a ported project", () => {
+describe("corabase apps add admin on a ported project", () => {
     it("puts the admin at /admin beside a static site at /, pinned to the project's release", async () => {
         const project = portedProject("site", { manifest: SITE_AT_ROOT, files: { "site/index.html": "<h1>trip</h1>\n" } });
 
         await add(project, ["admin"]);
 
-        const manifest = readJson(path.join(project, "rebase.json"));
+        const manifest = readJson(path.join(project, "corabase.json"));
         expect(manifest.apps.site).toEqual(SITE_AT_ROOT.apps.site);
         expect(manifest.apps.admin).toEqual({
             type: "static",
@@ -253,7 +253,7 @@ describe("rebase apps add admin on a ported project", () => {
 
         const frontend = readJson(path.join(project, "frontend", "package.json"));
         expect(frontend.name).toBe("trip-frontend");
-        const rebaseDeps = Object.entries<string>(frontend.dependencies).filter(([name]) => name.startsWith("@rebasepro/"));
+        const rebaseDeps = Object.entries<string>(frontend.dependencies).filter(([name]) => name.startsWith("@corabase/"));
         expect(rebaseDeps.length).toBeGreaterThan(3);
         for (const [name, spec] of rebaseDeps) expect(spec, name).toBe("0.30.1");
         expect(fs.readFileSync(path.join(project, "frontend", "vite.config.ts"), "utf8")).toContain("rebaseBackendGuard()");
@@ -262,25 +262,25 @@ describe("rebase apps add admin on a ported project", () => {
         expect(readJson(path.join(project, "package.json")).workspaces).toEqual(["frontend", "backend"]);
         expect(fs.readFileSync(path.join(project, "pnpm-workspace.yaml"), "utf8"))
             .toBe("packages:\n  - frontend\n  - backend\nlinkWorkspacePackages: true\n");
-        expect(plain(out.join("\n"))).toContain("@rebasepro/* pinned to 0.30.1, as @rebasepro/server in backend/package.json");
+        expect(plain(out.join("\n"))).toContain("@corabase/* pinned to 0.30.1, as @corabase/server in backend/package.json");
     }, 60_000);
 
     it("serves it where --path says, a path or a hostname", async () => {
         const atPath = portedProject("console", { manifest: SITE_AT_ROOT });
         await add(atPath, ["admin", "--path", "/console"]);
-        expect(readJson(path.join(atPath, "rebase.json")).apps.admin).toMatchObject({ path: "/console", cms: "/console" });
+        expect(readJson(path.join(atPath, "corabase.json")).apps.admin).toMatchObject({ path: "/console", cms: "/console" });
 
         const atHost = portedProject("host", { manifest: SITE_AT_ROOT });
         await add(atHost, ["admin", "--path", "https://admin.example.com"]);
-        expect(readJson(path.join(atHost, "rebase.json")).apps.admin).toMatchObject({ path: "https://admin.example.com", cms: "/" });
+        expect(readJson(path.join(atHost, "corabase.json")).apps.admin).toMatchObject({ path: "https://admin.example.com", cms: "/" });
     }, 60_000);
 
-    it("writes a rebase.json when the project has none, with the admin at /", async () => {
+    it("writes a corabase.json when the project has none, with the admin at /", async () => {
         const project = portedProject("no-manifest");
 
         await add(project, ["admin"]);
 
-        const manifest = readJson(path.join(project, "rebase.json"));
+        const manifest = readJson(path.join(project, "corabase.json"));
         expect(Object.keys(manifest.apps)).toEqual(["backend", "admin"]);
         expect(manifest.apps.admin).toMatchObject({ path: "/", cms: "/" });
     }, 60_000);
@@ -310,7 +310,7 @@ describe("rebase apps add admin on a ported project", () => {
 
         const frontend = readJson(path.join(project, "frontend", "package.json"));
         const own = readJson(path.join(templatesPath(), "..", "package.json")).version;
-        expect(frontend.dependencies["@rebasepro/cms"]).toBe(own);
+        expect(frontend.dependencies["@corabase/cms"]).toBe(own);
         expect(plain(out.join("\n"))).toContain("which names no release");
     }, 60_000);
 
@@ -326,16 +326,16 @@ describe("rebase apps add admin on a ported project", () => {
             path: "/admin",
             cms: "/admin",
             version: "0.30.1",
-            versionSource: "@rebasepro/server in backend/package.json",
+            versionSource: "@corabase/server in backend/package.json",
             customizations: [],
             nextSteps: ["pnpm install", "pnpm run dev"]
         });
         expect(result.changed.map((entry: { file: string }) => entry.file))
-            .toEqual(["frontend/", "rebase.json", "package.json", "pnpm-workspace.yaml"]);
+            .toEqual(["frontend/", "corabase.json", "package.json", "pnpm-workspace.yaml"]);
     }, 60_000);
 });
 
-describe("rebase apps add refuses, and changes nothing", () => {
+describe("corabase apps add refuses, and changes nothing", () => {
     async function expectRefusal(project: string, args: string[], message: RegExp): Promise<void> {
         const before = tree(project);
         expect(await refused(project, args)).toBe(1);
@@ -373,7 +373,7 @@ describe("rebase apps add refuses, and changes nothing", () => {
         const project = portedProject("kind", { manifest: SITE_AT_ROOT });
         await expectRefusal(project, ["site"], /cannot add "site"\. It adds: admin/);
         err = [];
-        await expectRefusal(project, [], /Which app\? Usage: rebase apps add admin/);
+        await expectRefusal(project, [], /Which app\? Usage: corabase apps add admin/);
     });
 
     it("with an envelope under --json", async () => {
@@ -385,11 +385,11 @@ describe("rebase apps add refuses, and changes nothing", () => {
     it.skipIf(process.getuid?.() === 0)("puts every file back when a write fails", async () => {
         const project = portedProject("readonly", { manifest: SITE_AT_ROOT });
         const before = tree(project);
-        fs.chmodSync(path.join(project, "rebase.json"), 0o444);
+        fs.chmodSync(path.join(project, "corabase.json"), 0o444);
         try {
             expect(await refused(project, ["admin"])).toBe(1);
         } finally {
-            fs.chmodSync(path.join(project, "rebase.json"), 0o644);
+            fs.chmodSync(path.join(project, "corabase.json"), 0o644);
         }
         expect(plain(err.join("\n"))).toMatch(/Adding the admin failed, and nothing was kept/);
         expect(tree(project)).toEqual(before);

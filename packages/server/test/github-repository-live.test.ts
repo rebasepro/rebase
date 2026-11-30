@@ -18,8 +18,8 @@
  * It needs a token and a repository it is allowed to write to, and it leaves
  * commits behind. Set both to run it:
  *
- *     REBASE_GITHUB_E2E_TOKEN=<token with contents:write>
- *     REBASE_GITHUB_E2E_REPO=<owner>/<repo>
+ *     CORABASE_GITHUB_E2E_TOKEN=<token with contents:write>
+ *     CORABASE_GITHUB_E2E_REPO=<owner>/<repo>
  *
  * Without them it skips, which is the honest outcome — a test that quietly
  * passes when it cannot reach the thing it tests is worse than one that says it
@@ -31,8 +31,8 @@ import path from "node:path";
 import { createGitHubRepository } from "../src/schema-edit/github-repository";
 import { previewRemoteSchema } from "../src/schema-edit/remote-source";
 
-const token = process.env.REBASE_GITHUB_E2E_TOKEN;
-const slug = process.env.REBASE_GITHUB_E2E_REPO;
+const token = process.env.CORABASE_GITHUB_E2E_TOKEN;
+const slug = process.env.CORABASE_GITHUB_E2E_REPO;
 const [owner, repo] = (slug ?? "/").split("/");
 const configured = Boolean(token && owner && repo);
 

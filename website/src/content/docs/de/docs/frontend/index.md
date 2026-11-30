@@ -1,5 +1,5 @@
 ---
-sourceHash: 86ffc6780d2084ee
+sourceHash: 7725ba232afcd895
 title: Frontend-Übersicht
 sidebar_label: Frontend
 description: "Erstellen und passen Sie das Panel an — Corabase CMS und Corabase Studio — mit React: Controller, Scaffold, Routing und Ansichten."
@@ -20,10 +20,10 @@ Providers:
 
 ```tsx
 import React from "react";
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
 const client = createRebaseClient({
@@ -54,10 +54,10 @@ keine Rolle, und das Hinzufügen eines Features bedeutet das Hinzufügen einer K
 
 | Komponente | Paket | Registriert |
 |---|---|---|
-| `<RebaseAuth>` | `@rebasepro/app` | den Anmeldebildschirm (`loginView`) |
-| `<RebaseCMS>` | `@rebasepro/cms` | die bereitgestellten Tabellen mit ihren Anpassungen, externe Collections, benutzerdefinierte Ansichten, die Startseite |
-| `<RebaseStudio>` | `@rebasepro/studio` | die Entwicklerwerkzeuge (SQL, RLS, Logs, Backups …) |
-| `<RebaseShell>` | `@rebasepro/cms` | nichts — es rendert das Admin-Panel aus allem Obigen |
+| `<RebaseAuth>` | `@corabase/app` | den Anmeldebildschirm (`loginView`) |
+| `<RebaseCMS>` | `@corabase/cms` | die bereitgestellten Tabellen mit ihren Anpassungen, externe Collections, benutzerdefinierte Ansichten, die Startseite |
+| `<RebaseStudio>` | `@corabase/studio` | die Entwicklerwerkzeuge (SQL, RLS, Logs, Backups …) |
+| `<RebaseShell>` | `@corabase/cms` | nichts — es rendert das Admin-Panel aus allem Obigen |
 
 Lassen Sie `<RebaseStudio>` weg, und Sie haben ein reines Content-CMS; lassen Sie `<RebaseCMS>` weg, und
 Sie haben nur die Entwicklerwerkzeuge. Wie Sie die Shell stattdessen von Hand anordnen, erfahren Sie unter
@@ -184,7 +184,7 @@ rows[0].title;
 Das Admin-Panel selbst rendert ein `Entity`-View-Model — der `id`- / `path`- / `values`-Wrapper,
 aus dem seine Collection-Ansichten und Formulare schöpfen, mit Datumsangaben als `Date`-Objekten und einer
 Relation als `EntityRelation` (die Werteklassen `EntityRelation`, `EntityReference`,
-`GeoPoint` und `Vector` stammen aus `@rebasepro/cms-types`). Vor jedem Schreibvorgang und
+`GeoPoint` und `Vector` stammen aus `@corabase/cms-types`). Vor jedem Schreibvorgang und
 jedem Filter konvertiert das Admin-Panel dies im Browser in Übertragungswerte (Wire-Werte) — Relationen als
 Schlüssel, Vektoren als Zahlenlisten, Punkte als `{ latitude, longitude }`, Datumsangaben als ISO-Text —,
 sodass der Server das sieht, was jeder andere Client sendet. Diese Schicht ist dem Admin-Panel eigen und nicht Teil
@@ -370,7 +370,7 @@ Fügen Sie Navigationsansichten auf oberster Ebene für Dashboards, Tools oder b
 verschachtelten `admin`-Block:
 
 ```tsx
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 
 const views: AppView[] = [
     {
@@ -450,7 +450,7 @@ ruft dessen `setMode` über seinen eigenen Theme-Umschalter auf und fasst `<html
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, type ModeController } from "@rebasepro/app";
+import { Rebase, type ModeController } from "@corabase/app";
 
 export function App() {
     const [mode, setMode] = useState<"light" | "dark">("light");

@@ -1,4 +1,4 @@
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 import React from "react";
 ;
 

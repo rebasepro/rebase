@@ -1,6 +1,6 @@
-import { MAX_LIST_LIMIT } from "@rebasepro/types";
-import type { FindParams } from "@rebasepro/types";
-import type { TableAccessor, Entity } from "@rebasepro/cms-types";
+import { MAX_LIST_LIMIT } from "@corabase/types";
+import type { FindParams } from "@corabase/types";
+import type { TableAccessor, Entity } from "@corabase/cms-types";
 
 import { isConnectionLostError } from "../../util/realtime";
 

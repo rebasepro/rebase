@@ -1,11 +1,11 @@
-# @rebasepro/cms
+# @corabase/cms
 
 CMS frontend — content management views, forms, routing, and data import/export for [Corabase](https://corabase.dev), the open-source Postgres BaaS.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/cms
+pnpm add @corabase/cms
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -16,7 +16,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/cms` is the complete CMS layer of Corabase. It renders every table the backend serves at `GET /api/schema/tables` with no configuration, changed per table by `customizeTable` (in a project's `frontend/src/cms/`), and Firestore collections passed as `externalCollections`. It provides the admin panel UI — table/card views, entity editing forms, side-panel navigation, data import/export (CSV, JSON, Excel), and the app shell with auth gating, routing, and drawer layout. It sits on top of `@rebasepro/app` (runtime hooks/providers) and `@rebasepro/ui` (design system components).
+`@corabase/cms` is the complete CMS layer of Corabase. It renders every table the backend serves at `GET /api/schema/tables` with no configuration, changed per table by `customizeTable` (in a project's `frontend/src/cms/`), and Firestore collections passed as `externalCollections`. It provides the admin panel UI — table/card views, entity editing forms, side-panel navigation, data import/export (CSV, JSON, Excel), and the app shell with auth gating, routing, and drawer layout. It sits on top of `@corabase/app` (runtime hooks/providers) and `@corabase/ui` (design system components).
 
 ## Key Exports
 
@@ -89,7 +89,7 @@ All exports from `./data_import` and `./data_export` — utilities for importing
 All exports from `./collection_editor` — the controller the Studio's RLS editor saves through: an edit is split into `TablePatch` edits, which the server's schema editor writes into `backend/schema` after a plan → confirm → apply step, and UI preferences, which go to `/api/admin/ui-config`. The plan/apply dialog is its own entry point, so it stays out of the eager bundle:
 
 ```ts
-import { SchemaChangeDialog } from "@rebasepro/cms/collection_editor_ui";
+import { SchemaChangeDialog } from "@corabase/cms/collection_editor_ui";
 ```
 
 The visual collection editor (the Studio's "Collections" tool) was removed: a table's schema lives in `backend/schema`.
@@ -101,7 +101,7 @@ A full-featured WYSIWYG editor built on ProseMirror with support for **Markdown*
 Type exports only from the main entry point (`RichTextEditorProps`, `JSONContent`, `EditorAIController`). The full ProseMirror editor is a heavy import (~300 KB) and available as a separate entry point:
 
 ```ts
-import { RichTextEditor } from "@rebasepro/cms/editor";
+import { RichTextEditor } from "@corabase/cms/editor";
 ```
 
 ### Utilities
@@ -123,8 +123,8 @@ import { RichTextEditor } from "@rebasepro/cms/editor";
 it sits inside, and `<RebaseShell>` renders it.
 
 ```tsx
-import { Rebase, RebaseAuth } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
+import { Rebase, RebaseAuth } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
 
 function App() {
     return (
@@ -139,9 +139,9 @@ function App() {
 
 ## Related Packages
 
-- [`@rebasepro/app`](../app) — Runtime hooks, providers, auth components, and context
-- [`@rebasepro/ui`](../ui) — Design system components (buttons, dialogs, inputs, etc.)
-- [`@rebasepro/common`](../common) — Shared utilities, the schema compiler, query builder
-- [`@rebasepro/types`](../types) — TypeScript type definitions
-- [`@rebasepro/forms`](../forms) — Form state management
-- [`@rebasepro/inference`](../inference) — Infer fields from sample data (the "create from a file" import)
+- [`@corabase/app`](../app) — Runtime hooks, providers, auth components, and context
+- [`@corabase/ui`](../ui) — Design system components (buttons, dialogs, inputs, etc.)
+- [`@corabase/common`](../common) — Shared utilities, the schema compiler, query builder
+- [`@corabase/types`](../types) — TypeScript type definitions
+- [`@corabase/forms`](../forms) — Form state management
+- [`@corabase/inference`](../inference) — Infer fields from sample data (the "create from a file" import)

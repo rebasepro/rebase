@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION, type RebaseBundleEntrypoints } from "@rebasepro/types";
+import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION, type RebaseBundleEntrypoints } from "@corabase/types";
 import { BundleError, createSourceBundle, loadBundle, loadBundleProjectExports, readBundleManifest, type LoadedBundle } from "../src/boot/bundle";
 import { warnOnUnusableBundleShape } from "../src/boot/boot";
 
@@ -214,7 +214,7 @@ describe("createSourceBundle declares only what the project has", () => {
     });
 
     it("says it is source, which is what makes the schema editor writable", () => {
-        // `rebase dev` boots through here. `boot.ts` passed `schemaEditor:
+        // `corabase dev` boots through here. `boot.ts` passed `schemaEditor:
         // false` unconditionally on the ground that "a bundle holds compiled
         // output" — true of the other loader, false of this one.
         expect(createSourceBundle({ projectRoot: scratch }).isSource).toBe(true);

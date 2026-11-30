@@ -1,9 +1,9 @@
 /**
- * The record of which database the last `rebase dev` ran on.
+ * The record of which database the last `corabase dev` ran on.
  *
  * Only Docker is worth recording: every other choice is already somewhere each
  * command reads — `.env`, the shell, the branch pointer — or is the default.
- * So the record holds `docker` exactly when the last `rebase dev` ran on it.
+ * So the record holds `docker` exactly when the last `corabase dev` ran on it.
  */
 import fs from "fs";
 import os from "os";
@@ -31,7 +31,7 @@ describe("recordLastDevDatabase", () => {
         expect(recordLastDevDatabase(root, "docker")).toEqual({ previous: "docker" });
     });
 
-    it("forgets it when the next `rebase dev` runs on anything else", () => {
+    it("forgets it when the next `corabase dev` runs on anything else", () => {
         recordLastDevDatabase(root, "docker");
 
         expect(recordLastDevDatabase(root, "managed")).toEqual({ previous: "docker" });
@@ -49,7 +49,7 @@ describe("recordLastDevDatabase", () => {
     });
 
     /**
-     * `rebase dev --docker` with DATABASE_URL in `.env`: the flag is ignored,
+     * `corabase dev --docker` with DATABASE_URL in `.env`: the flag is ignored,
      * and the run is on `.env`'s database — but the reader asked for Docker,
      * and was told to comment the `.env` line out to get it. Erasing the
      * record here sent the other commands to the managed database once they
@@ -74,7 +74,7 @@ describe("recordLastDevDatabase", () => {
 });
 
 describe("lastDevDatabaseNotice", () => {
-    it("says so when `rebase dev` leaves Docker for the managed database", () => {
+    it("says so when `corabase dev` leaves Docker for the managed database", () => {
         expect(lastDevDatabaseNotice("docker", "managed")).toContain("--docker");
     });
 

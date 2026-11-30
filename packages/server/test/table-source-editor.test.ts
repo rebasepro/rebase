@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import fs from "node:fs";
 import path from "node:path";
-import { policyTableFromDescriptor, tableGeneratedPolicyNames } from "@rebasepro/common";
-import type { TableDescriptor } from "@rebasepro/types";
+import { policyTableFromDescriptor, tableGeneratedPolicyNames } from "@corabase/common";
+import type { TableDescriptor } from "@corabase/types";
 
 import { TableSourceEditor, TableSourceEditError } from "../src/api/table-source-editor";
 import { SCHEMA_FILES, readSchemaFile, writeSchemaFixture } from "./helpers/schema-source-fixture";
@@ -228,7 +228,7 @@ describe("tables", () => {
             }
         }]);
         expect(readSchemaFile(fixture.dir, "comments.ts")).toBe([
-            "import { defineTable, col, rel } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col, rel } from \"@corabase/server/schema\";",
             "import { posts } from \"./posts\";",
             "",
             "export const comments = defineTable(\"comments\", {",
@@ -284,7 +284,7 @@ describe("writing", () => {
 describe("the Drizzle spelling", () => {
     it("reads a file written the Drizzle way, pgEnum columns included, and writes a column the same way", async () => {
         fs.writeFileSync(path.join(fixture.dir, "issues.ts"), [
-            "import { defineTable, col, pgEnum, sql } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col, pgEnum, sql } from \"@corabase/server/schema\";",
             "",
             "const issueStatusEnum = pgEnum(\"issue_status\", [\"open\", \"closed\"]);",
             "",

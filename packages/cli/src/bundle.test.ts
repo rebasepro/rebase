@@ -117,7 +117,7 @@ describe("normalizeEsmSpecifiers", () => {
 
     /**
      * tsx imports JSON however it is written; Node refuses one that does not
-     * say it is JSON. So a function that ran under `rebase dev` was skipped at
+     * say it is JSON. So a function that ran under `corabase dev` was skipped at
      * boot on the runtime, with the file sitting right there in the bundle.
      */
     it("says a relative JSON import is JSON, which Node requires and tsx does not", () => {
@@ -186,7 +186,7 @@ describe("normalizeEsmSpecifiers", () => {
     /**
      * The stock template's own `config/resources.ts` documents
      * `import { media } from "../resources";` inside a docblock, so every
-     * `rebase build` of an untouched scaffold warned about an import that is
+     * `corabase build` of an untouched scaffold warned about an import that is
      * prose. A warning that is wrong on the default project is a warning nobody
      * reads when it is right.
      */
@@ -284,7 +284,7 @@ pg: "^8.0.0" });
         // Installing a second copy of the server beside the one running the
         // process is wasted space at best and a version conflict at worst.
         write("backend/package.json", JSON.stringify({
-            dependencies: { "@rebasepro/server": "^0.11.0",
+            dependencies: { "@corabase/server": "^0.11.0",
 hono: "^4.0.0",
 pg: "^8.0.0" }
         }));
@@ -453,7 +453,7 @@ dependencies: { a: "1" } }));
 });
 
 /**
- * `rebase dev` runs `backend/src/index.ts` when a project has one; a bundle
+ * `corabase dev` runs `backend/src/index.ts` when a project has one; a bundle
  * never does. A project with routes in that file therefore worked locally,
  * built clean and 404'd in production, with nothing said anywhere.
  */
@@ -745,7 +745,7 @@ entry: {} });
     });
 
     it("records an app's redirects and cleanUrls, and nothing for an app without them", () => {
-        // The runtime reads both from the bundle, so it never parses rebase.json.
+        // The runtime reads both from the bundle, so it never parses corabase.json.
         const bundleDir = bundleWith({ bundleFormat: 3, app: "backend", entry: {} });
         foldStaticIntoBundle({
             bundleDir,
@@ -825,7 +825,7 @@ entry: {} });
 });
 
 /*
- * "What `rebase build` does with each runtime" used to live here, asserted by
+ * "What `corabase build` does with each runtime" used to live here, asserted by
  * reading `commands/build.ts` as text and matching regexes against it —
  * including an `indexOf` ordering check that a variable rename would break and
  * a genuine behavioural regression would not. It now runs the command:
@@ -833,13 +833,13 @@ entry: {} });
  */
 
 /**
- * The declared `@rebasepro/*` versions are the one thing a project can get badly
+ * The declared `@corabase/*` versions are the one thing a project can get badly
  * wrong and never find out locally.
  *
  * In development every one of them resolves through pnpm's workspace and `link:`
  * overrides to the checkout on disk, so the version STRINGS are never exercised.
  * They are first honoured when the runtime npm-installs them from a bundle in
- * the cloud — where the image supplies only `@rebasepro/server` and the database
+ * the cloud — where the image supplies only `@corabase/server` and the database
  * driver comes from these declarations. A build warning is the only moment a
  * developer can be told.
  */
@@ -887,7 +887,7 @@ describe("carrying backend/sql for the boot to apply", () => {
         expect(fs.readFileSync(path.join(outDir, "backend/sql/010_fn.sql"), "utf8")).toBe("CREATE FUNCTION f();");
     });
 
-    it("follows a tables directory moved in rebase.json: sql sits beside it", async () => {
+    it("follows a tables directory moved in corabase.json: sql sits beside it", async () => {
         write("server/tables/index.ts", "export {};");
         write("server/sql/010_fn.sql", "SELECT 1;");
         const outDir = path.join(scratch, "dist-bundle");
@@ -921,17 +921,17 @@ describe("carrying backend/sql for the boot to apply", () => {
 describe("detectFrameworkDepDrift", () => {
     it("flags a pin that can never reach the CLI's own version", () => {
         write("package.json", JSON.stringify({
-            dependencies: { "@rebasepro/server-postgres": "^0.10.0" }
+            dependencies: { "@corabase/server-postgres": "^0.10.0" }
         }));
 
         const drift = detectFrameworkDepDrift(scratch, "0.12.0");
-        expect(drift.behind.map(d => d.name)).toEqual(["@rebasepro/server-postgres"]);
+        expect(drift.behind.map(d => d.name)).toEqual(["@corabase/server-postgres"]);
         expect(drift.behind[0].file).toBe("package.json");
     });
 
     it("accepts a range that spans the CLI's version", () => {
         write("package.json", JSON.stringify({
-            dependencies: { "@rebasepro/server-postgres": "^0.12.0" }
+            dependencies: { "@corabase/server-postgres": "^0.12.0" }
         }));
         expect(detectFrameworkDepDrift(scratch, "0.12.0").behind).toEqual([]);
     });
@@ -940,13 +940,13 @@ describe("detectFrameworkDepDrift", () => {
         // They have to be bumped together; the one nobody looks at is the one
         // that strands the deployment.
         write("package.json", JSON.stringify({
-            dependencies: { "@rebasepro/server": "^0.12.0" }
+            dependencies: { "@corabase/server": "^0.12.0" }
         }));
         write("backend/package.json", JSON.stringify({
-            dependencies: { "@rebasepro/server-postgres": "^0.10.0" }
+            dependencies: { "@corabase/server-postgres": "^0.10.0" }
         }));
         write("frontend/package.json", JSON.stringify({
-            dependencies: { "@rebasepro/types": "^0.12.0" }
+            dependencies: { "@corabase/types": "^0.12.0" }
         }));
 
         const drift = detectFrameworkDepDrift(scratch, "0.12.0");
@@ -955,12 +955,12 @@ describe("detectFrameworkDepDrift", () => {
 
     it("looks in devDependencies too", () => {
         write("package.json", JSON.stringify({
-            devDependencies: { "@rebasepro/cli": "0.10.0" }
+            devDependencies: { "@corabase/cli": "0.10.0" }
         }));
         expect(detectFrameworkDepDrift(scratch, "0.12.0").behind).toHaveLength(1);
     });
 
-    it("ignores packages that are not @rebasepro", () => {
+    it("ignores packages that are not @corabase", () => {
         write("package.json", JSON.stringify({
             dependencies: { zod: "^3.0.0",
 hono: "1.0.0" }
@@ -974,8 +974,8 @@ hono: "1.0.0" }
         // stops being read.
         write("package.json", JSON.stringify({
             dependencies: {
-                "@rebasepro/server": "workspace:*",
-                "@rebasepro/server-postgres": "link:../server-postgres"
+                "@corabase/server": "workspace:*",
+                "@corabase/server-postgres": "link:../server-postgres"
             }
         }));
         const drift = detectFrameworkDepDrift(scratch, "0.12.0");
@@ -986,8 +986,8 @@ hono: "1.0.0" }
     it("reports mixed-era pins even when none is behind", () => {
         write("package.json", JSON.stringify({
             dependencies: {
-                "@rebasepro/server": "^0.12.0",
-                "@rebasepro/cms": "^0.13.0"
+                "@corabase/server": "^0.12.0",
+                "@corabase/cms": "^0.13.0"
             }
         }));
         const drift = detectFrameworkDepDrift(scratch, "0.12.0");
@@ -998,8 +998,8 @@ hono: "1.0.0" }
     it("does not call a caret and an exact pin of the same version a disagreement", () => {
         write("package.json", JSON.stringify({
             dependencies: {
-                "@rebasepro/server": "^0.12.0",
-                "@rebasepro/cms": "0.12.0"
+                "@corabase/server": "^0.12.0",
+                "@corabase/cms": "0.12.0"
             }
         }));
         expect(detectFrameworkDepDrift(scratch, "0.12.0").disagreeing).toEqual([]);
@@ -1068,7 +1068,7 @@ file: "package.json" });
     });
 
     /*
-     * The refusal lived in `rebase build` alone, and `rebase cloud deploy` builds
+     * The refusal lived in `corabase build` alone, and `corabase cloud deploy` builds
      * its own bundle: the same project was refused by one and deployed by the
      * other, with half of it compiled against a version that will never be
      * installed. In the builder, every caller gets it.
@@ -1200,7 +1200,7 @@ describe("vendorDependencies", () => {
         const result = vendorDependencies({
             outDir: scratch,
             declared: { zod: "^3" },
-            required: ["@rebasepro/server-postgres"],
+            required: ["@corabase/server-postgres"],
             nativeModules: [],
             run: (_cmd, _args, cwd) => {
                 fs.mkdirSync(path.join(cwd, "node_modules", "zod"), { recursive: true });
@@ -1210,7 +1210,7 @@ describe("vendorDependencies", () => {
         });
 
         expect(result.vendored).toBe(false);
-        expect(result.skipped).toContain("@rebasepro/server-postgres");
+        expect(result.skipped).toContain("@corabase/server-postgres");
         expect(fs.existsSync(path.join(scratch, "node_modules"))).toBe(false);
         expect(fs.existsSync(path.join(scratch, "package-lock.json"))).toBe(false);
     });
@@ -1218,11 +1218,11 @@ describe("vendorDependencies", () => {
     it("vendors when the driver is in the installed tree", () => {
         const result = vendorDependencies({
             outDir: scratch,
-            declared: { "@rebasepro/server-postgres": "^0.16.0" },
-            required: ["@rebasepro/server-postgres"],
+            declared: { "@corabase/server-postgres": "^0.16.0" },
+            required: ["@corabase/server-postgres"],
             nativeModules: [],
             run: (_cmd, _args, cwd) => {
-                const dir = path.join(cwd, "node_modules", "@rebasepro", "server-postgres");
+                const dir = path.join(cwd, "node_modules", "@corabase", "server-postgres");
                 fs.mkdirSync(dir, { recursive: true });
                 fs.writeFileSync(path.join(dir, "package.json"), "{}");
             }

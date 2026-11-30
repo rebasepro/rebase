@@ -22,7 +22,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 
 const customization: { locale?: string; dateTimeFormat?: string } = {};
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useCustomizationController: () => customization
 }));
 

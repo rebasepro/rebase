@@ -1,5 +1,5 @@
 ---
-sourceHash: 6319f76bf1a110cd
+sourceHash: dd04b4d4a0d4e9eb
 title: Felder
 sidebar_label: Felder
 description: "Das Feld, das das CMS für jeden Spaltentyp darstellt – Text, Markdown, E-Mail, URL, Select, Multi-Select, Zahl, Switch, Datum, Datei-Upload, JSON, Geopoint, Vektor, Binär – und die customizeTable-Optionen, die jedes davon anpassen."
@@ -16,7 +16,7 @@ Diese Tabelle wird in den folgenden Beispielen verwendet:
 
 ```ts
 // backend/schema/products.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -46,7 +46,7 @@ Ohne Frontend-Datei verfügt jede Spalte bereits über ein Feld. Diese Anpassung
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {

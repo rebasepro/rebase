@@ -25,7 +25,7 @@
  *   - generated output (`dist`, `build`, Astro's `.astro`), which a fresh clone
  *     and the static job do not have, and which the build exists to write;
  *   - the scaffold templates under packages/cli/templates, whose tsconfigs
- *     describe the project `rebase init` creates, not this repository. Their
+ *     describe the project `corabase init` creates, not this repository. Their
  *     paths resolve after scaffolding, which `check:templates` exercises.
  *
  *     pnpm check:tsconfig-entries

@@ -8,9 +8,9 @@
  * Each `@ts-expect-error` marks a call the registration must refuse; tsc
  * reporting one as unused means the surface went back to untyped.
  */
-import { createRebaseClient } from "@rebasepro/client";
-import { createCallContext, defineCron, defineFunction, rebase } from "@rebasepro/server";
-import type { DatabaseOf, RegisteredDatabase } from "@rebasepro/types";
+import { createRebaseClient } from "@corabase/client";
+import { createCallContext, defineCron, defineFunction, rebase } from "@corabase/server";
+import type { DatabaseOf, RegisteredDatabase } from "@corabase/types";
 
 import type * as schema from "../src/typed-sdk/schema";
 

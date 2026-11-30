@@ -1,5 +1,5 @@
 import { Server } from "http";
-import { RealtimeProvider } from "@rebasepro/types";
+import { RealtimeProvider } from "@corabase/types";
 import { logger } from "../utils/logger";
 import { drainBackgroundWork } from "../functions/wait-until";
 
@@ -24,7 +24,7 @@ interface ShutdownConfig {
     stopMetricsSampler?: () => void;
     /**
      * The shared rate-limit store the backend created itself
-     * (`REBASE_RATE_LIMIT_STORE=sql`): its sweep timer deletes from the pool.
+     * (`CORABASE_RATE_LIMIT_STORE=sql`): its sweep timer deletes from the pool.
      * Not one the caller passed in, which is the caller's to stop.
      */
     ownedRateLimitStore?: { dispose?(): void };

@@ -1,4 +1,4 @@
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { audit } from "../../config/audit.js";
 import { notifyOwner } from "../../config/notify.js";
 import { LOCALES } from "../lib/locales.js";

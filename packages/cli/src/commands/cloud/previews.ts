@@ -1,5 +1,5 @@
 /**
- * Preview deployments: `rebase cloud deploy --preview`, and `rebase cloud
+ * Preview deployments: `corabase cloud deploy --preview`, and `corabase cloud
  * previews` to list and delete them.
  *
  * A preview is a build served on an address of its own —
@@ -188,8 +188,8 @@ function staticPreviewUnserved(e: unknown): void {
     fail(
         "Previews of a static app on its own are not available on this cloud yet: nothing here serves a static site by itself. "
             + "Nothing was published, and production is untouched.",
-        "With a managed backend in rebase.json, `rebase cloud deploy --preview` previews it with its static apps folded in, "
-            + "this one included. Without one, deploy the app to production with `rebase cloud deploy <app>`.",
+        "With a managed backend in corabase.json, `corabase cloud deploy --preview` previews it with its static apps folded in, "
+            + "this one included. Without one, deploy the app to production with `corabase cloud deploy <app>`.",
         PREVIEW_STATIC_UNSERVED
     );
 }
@@ -229,7 +229,7 @@ export async function triggerPreview(
     if (!deploymentId || !preview) {
         fail(
             "The control plane started a preview but did not say where it will be served.",
-            "Run `rebase cloud previews` to find it.",
+            "Run `corabase cloud previews` to find it.",
             "invalid_response"
         );
     }
@@ -359,7 +359,7 @@ export async function previewCost(client: CloudClient, url: string, projectId: s
 
 /** The line a preview deploy prints about its cost. */
 export function previewCostLines(cost: PreviewCost, previewName: string): string[] {
-    const stop = `\`rebase cloud previews delete ${previewName}\` stops it.`;
+    const stop = `\`corabase cloud previews delete ${previewName}\` stops it.`;
     if (cost.perPreviewMonthlyEur === null) {
         return [`${cost.rule} ${stop}`, `See ${cost.docs}`];
     }
@@ -406,7 +406,7 @@ async function listCommand(rawArgs: string[]): Promise<void> {
             console.log(chalk.bold(`  🔍 Previews — project ${displayProjectRef(rawArgs)}`));
             console.log("");
             if (previews.length === 0) {
-                console.log(chalk.gray("  No previews. Make one with `rebase cloud deploy --preview`."));
+                console.log(chalk.gray("  No previews. Make one with `corabase cloud deploy --preview`."));
                 console.log("");
                 return;
             }
@@ -441,7 +441,7 @@ async function deleteCommand(rawArgs: string[]): Promise<void> {
         maxPositionals: 1
     });
     if (!positionals[0]) {
-        fail("Name the preview: `rebase cloud previews delete <name>`.", "`rebase cloud previews` lists them.", "usage");
+        fail("Name the preview: `corabase cloud previews delete <name>`.", "`corabase cloud previews` lists them.", "usage");
     }
     const name = normalizePreviewName(positionals[0]);
     const { client } = await requireClient(rawArgs);
@@ -461,7 +461,7 @@ async function deleteCommand(rawArgs: string[]): Promise<void> {
         previewsUnavailable(e);
         const err = e as { status?: number };
         if (err?.status === 404) {
-            fail(`No preview named "${name}" on this project.`, "`rebase cloud previews` lists them.", "not_found");
+            fail(`No preview named "${name}" on this project.`, "`corabase cloud previews` lists them.", "not_found");
         }
         reportError(e, "Failed to delete the preview");
     }

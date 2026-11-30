@@ -66,7 +66,7 @@ plugin. To follow a collection's rows, subscribe from `onMount` and
 unsubscribe in `onUnmount`:
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 
 let stopListening: (() => void) | undefined;
 
@@ -90,9 +90,9 @@ Plugins go on `<Rebase>`, next to the client. Everything below it — the
 navigation, the collection views, the forms — reads them from there:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 export function App() {
     const authController = useRebaseAuthController({ client });
@@ -145,7 +145,7 @@ customization controller `<Rebase>` provides. See
 Here's a minimal plugin that adds a toolbar action to every collection:
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 
 function useMyPlugin(): RebasePlugin {
     return {
@@ -178,8 +178,8 @@ guard returns `false` for the field, passes it on unchanged. A wrapper that
 renders `Field` therefore keeps every wrapper before it:
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { Typography } from "@rebasepro/ui";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { Typography } from "@corabase/ui";
 
 const descriptionPlugin: RebasePlugin = {
     key: "description_below",
@@ -208,7 +208,7 @@ const descriptionPlugin: RebasePlugin = {
 AI-powered field autocompletion:
 
 ```typescript
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 const enhancementPlugin = useDataEnhancementPlugin();
 ```
@@ -219,7 +219,7 @@ only where the plugin is enabled: the service reports itself available and
 `getConfigForPath` (when you pass one) allows the collection. A field whose
 `customProps.editorProps.aiController` names a controller of its own uses that
 one. Another plugin can give markdown fields a controller the same way, with
-`EditorAIControllerProvider` from `@rebasepro/cms` in a form-scoped provider.
+`EditorAIControllerProvider` from `@corabase/cms` in a form-scoped provider.
 
 ![Data enhancement](/img/data_enhancement.png)
 
@@ -242,7 +242,7 @@ const enhancementPlugin = useDataEnhancementPlugin({
 });
 ```
 
-The wire format is the whole contract — see `api.ts` in `@rebasepro/plugin-ai`,
+The wire format is the whole contract — see `api.ts` in `@corabase/plugin-ai`,
 with a reference implementation in the control plane's `functions/ai.ts`. The
 plugin renders nothing until the host it points at reports itself available on
 `GET /status`, so a wrong URL is a missing button rather than a failed request.
@@ -286,10 +286,10 @@ from what came back:
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { CircularProgressCenter } from "@rebasepro/ui";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { CircularProgressCenter } from "@corabase/ui";
 
 export function App() {
     const authController = useRebaseAuthController({ client });

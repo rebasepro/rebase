@@ -15,8 +15,8 @@
  * would report drift on wording, and this comparison decides whether a boot
  * refuses.
  */
-import type { SearchConfig } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { SearchConfig } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import {
     planTableSchemaEnsure,
     ensureTables,

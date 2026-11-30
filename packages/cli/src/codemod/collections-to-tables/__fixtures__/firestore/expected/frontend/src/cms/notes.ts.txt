@@ -1,5 +1,5 @@
-import { defineFirestoreCollection } from "@rebasepro/firebase";
-import type { FirebaseCollectionConfig } from "@rebasepro/cms-types";
+import { defineFirestoreCollection } from "@corabase/firebase";
+import type { FirebaseCollectionConfig } from "@corabase/cms-types";
 
 const notesCollection = defineFirestoreCollection({
     name: "Notes",

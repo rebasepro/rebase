@@ -3,9 +3,9 @@
  * developing the CLI.
  *
  * The global `rebase` on a CLI developer's machine is linked to the checkout,
- * so a bare `rebase cloud deploy` in a customer project ran the monorepo's
+ * so a bare `corabase cloud deploy` in a customer project ran the monorepo's
  * `bin/` and printed "dist/ is 159h older than src/" on every deploy, to a
- * project that had pinned its own `@rebasepro/cli` and could do nothing about
+ * project that had pinned its own `@corabase/cli` and could do nothing about
  * it.
  *
  * Driven the way `bin-floor.test.ts` is: a copy of the shipped bin in a scratch
@@ -41,7 +41,7 @@ force: true });
 function plantStaleCli(dir: string, { withSrc = true } = {}) {
     fs.mkdirSync(path.join(dir, "bin"), { recursive: true });
     fs.copyFileSync(realBin, path.join(dir, "bin", "rebase.js"));
-    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "@rebasepro/cli",
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "@corabase/cli",
 version: "0.0.0" }));
 
     fs.mkdirSync(path.join(dir, "dist"), { recursive: true });
@@ -79,7 +79,7 @@ async function stderrOf(bin: string, cwd: string, env: NodeJS.ProcessEnv = {}) {
     const childEnv: NodeJS.ProcessEnv = { ...process.env,
 NO_COLOR: "1",
 ...env };
-    if (!("REBASE_CLI_DEV" in env)) delete childEnv.REBASE_CLI_DEV;
+    if (!("CORABASE_CLI_DEV" in env)) delete childEnv.CORABASE_CLI_DEV;
     const { stderr } = await run(process.execPath, [bin, "status"], { cwd,
 env: childEnv });
     return stderr;
@@ -100,7 +100,7 @@ describe("the stale-build warning", () => {
 
     it("stays silent for a published install, which has no src/", async () => {
         const project = plantProject();
-        const bin = plantStaleCli(path.join(project, "node_modules", "@rebasepro", "cli"), { withSrc: false });
+        const bin = plantStaleCli(path.join(project, "node_modules", "@corabase", "cli"), { withSrc: false });
         expect(await stderrOf(bin, project)).not.toContain(WARNING);
     });
 
@@ -108,7 +108,7 @@ describe("the stale-build warning", () => {
         const project = plantProject();
         // A customer monorepo is a pnpm workspace too; being installed is what decides it.
         fs.writeFileSync(path.join(project, "pnpm-workspace.yaml"), "packages:\n  - apps/*\n");
-        const bin = plantStaleCli(path.join(project, "node_modules", "@rebasepro", "cli"));
+        const bin = plantStaleCli(path.join(project, "node_modules", "@corabase", "cli"));
         expect(await stderrOf(bin, project)).not.toContain(WARNING);
     });
 
@@ -118,9 +118,9 @@ describe("the stale-build warning", () => {
         expect(await stderrOf(bin, plantProject())).not.toContain(WARNING);
     });
 
-    it("warns there too when REBASE_CLI_DEV asks for it", async () => {
+    it("warns there too when CORABASE_CLI_DEV asks for it", async () => {
         const { bin } = plantCheckout();
-        expect(await stderrOf(bin, plantProject(), { REBASE_CLI_DEV: "1" })).toContain(WARNING);
+        expect(await stderrOf(bin, plantProject(), { CORABASE_CLI_DEV: "1" })).toContain(WARNING);
     });
 
     it("stays silent for a source tree that is not in a workspace", async () => {

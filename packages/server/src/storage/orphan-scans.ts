@@ -1,5 +1,5 @@
 /**
- * The orphan scan as background work: `rebase storage orphans` on a project
+ * The orphan scan as background work: `corabase storage orphans` on a project
  * too big to scan inside one HTTP request.
  *
  * A scan reads every object of a source and every row of every collection,
@@ -23,8 +23,8 @@
  * any database driver, with nothing added to the schema.
  */
 import { randomUUID } from "crypto";
-import type { DataDriver, TableDescriptor, TableHooks } from "@rebasepro/types";
-import { DEFAULT_STORAGE_SOURCE_KEY } from "@rebasepro/types";
+import type { DataDriver, TableDescriptor, TableHooks } from "@corabase/types";
+import { DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
 import { ApiError } from "../api/errors";
 import { logger } from "../utils/logger";
 import type { JobQueueClient } from "../jobs/types";
@@ -311,7 +311,7 @@ export function createOrphanScanService(config: OrphanScanServiceConfig): Orphan
         const reported: OrphanScanState = { ...state };
         const age = (at: string | undefined) => now() - (at ? Date.parse(at) : 0);
         const waiting = `It is a "${STORAGE_ORPHANS_TASK}" job on the job queue, run by a process whose job workers ` +
-            "are on (the all or worker role, REBASE_JOB_WORKERS) and that runs this release.";
+            "are on (the all or worker role, CORABASE_JOB_WORKERS) and that runs this release.";
         if (state.status === "running" && age(state.updatedAt) > ORPHAN_SCAN_STALL_MS) {
             reported.status = "failed";
             reported.error = `The scan stopped reporting progress ${Math.round(age(state.updatedAt) / 60_000)} minutes ago: ` +

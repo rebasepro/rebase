@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
  * Development secrets that survive a restart.
  *
  * The behaviour being fixed: `loadEnv` generated `JWT_SECRET` and
- * `REBASE_SERVICE_KEY` freshly on every boot outside production, so restarting
+ * `CORABASE_SERVICE_KEY` freshly on every boot outside production, so restarting
  * the dev server logged you out of your own app and invalidated any API key you
  * had just made.
  *
@@ -31,14 +31,14 @@ describe("resolveDevSecretsFile", () => {
         expect(resolveDevSecretsFile({})).toBe(path.join(process.cwd(), DEV_SECRETS_FILENAME));
     });
 
-    it("honours REBASE_DEV_SECRETS_FILE, resolved to an absolute path", () => {
-        const resolved = resolveDevSecretsFile({ REBASE_DEV_SECRETS_FILE: "sub/dir/secrets.json" });
+    it("honours CORABASE_DEV_SECRETS_FILE, resolved to an absolute path", () => {
+        const resolved = resolveDevSecretsFile({ CORABASE_DEV_SECRETS_FILE: "sub/dir/secrets.json" });
         expect(path.isAbsolute(resolved)).toBe(true);
         expect(resolved.endsWith(path.join("sub", "dir", "secrets.json"))).toBe(true);
     });
 
     it("ignores a blank override rather than resolving the empty string", () => {
-        expect(resolveDevSecretsFile({ REBASE_DEV_SECRETS_FILE: "   " }))
+        expect(resolveDevSecretsFile({ CORABASE_DEV_SECRETS_FILE: "   " }))
             .toBe(path.join(process.cwd(), DEV_SECRETS_FILENAME));
     });
 
@@ -73,11 +73,11 @@ describe("openDevSecretStore", () => {
     it("keeps several secrets side by side", () => {
         const store = openDevSecretStore(file);
         store.set("JWT_SECRET", "one");
-        store.set("REBASE_SERVICE_KEY", "two");
+        store.set("CORABASE_SERVICE_KEY", "two");
 
         const reopened = openDevSecretStore(file);
         expect(reopened.get("JWT_SECRET")).toBe("one");
-        expect(reopened.get("REBASE_SERVICE_KEY")).toBe("two");
+        expect(reopened.get("CORABASE_SERVICE_KEY")).toBe("two");
     });
 
     it("writes owner-only, because these are still secrets", () => {
@@ -87,7 +87,7 @@ describe("openDevSecretStore", () => {
 
     it("tightens the mode of a file that was created too permissively", () => {
         fs.writeFileSync(file, JSON.stringify({ JWT_SECRET: "old" }), { mode: 0o644 });
-        openDevSecretStore(file).set("REBASE_SERVICE_KEY", "new");
+        openDevSecretStore(file).set("CORABASE_SERVICE_KEY", "new");
         expect(fs.statSync(file).mode & 0o777).toBe(0o600);
     });
 
@@ -107,10 +107,10 @@ describe("openDevSecretStore", () => {
     });
 
     it("skips non-string values instead of handing them back", () => {
-        fs.writeFileSync(file, JSON.stringify({ JWT_SECRET: 42, REBASE_SERVICE_KEY: "ok" }));
+        fs.writeFileSync(file, JSON.stringify({ JWT_SECRET: 42, CORABASE_SERVICE_KEY: "ok" }));
         const store = openDevSecretStore(file);
         expect(store.get("JWT_SECRET")).toBeUndefined();
-        expect(store.get("REBASE_SERVICE_KEY")).toBe("ok");
+        expect(store.get("CORABASE_SERVICE_KEY")).toBe("ok");
     });
 
     it("creates the directory when the path points somewhere that does not exist", () => {

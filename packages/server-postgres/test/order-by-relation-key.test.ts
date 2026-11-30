@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
 import { SQL, StringChunk } from "drizzle-orm";
 import { integer, PgColumn, pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { FetchService } from "../src/services/FetchService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";

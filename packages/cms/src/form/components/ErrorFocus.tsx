@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { useFormex } from "@rebasepro/forms";
+import { useFormex } from "@corabase/forms";
 import { fieldSelector } from "../form_dom_ids";
 
 export const ErrorFocus = ({ containerRef }:

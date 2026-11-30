@@ -1,7 +1,7 @@
 /**
- * CLI command: rebase build [app...]
+ * CLI command: corabase build [app...]
  *
- * Builds the apps a repository declares in `rebase.json`.
+ * Builds the apps a repository declares in `corabase.json`.
  *
  * For a `backend` app this produces a **bundle** — compiled tables,
  * functions and schema plus a manifest — which is the artifact the runtime
@@ -16,7 +16,7 @@ import fs from "fs";
 import path from "path";
 import chalk from "chalk";
 import { execa } from "execa";
-import type { RebaseAppConfig, RebaseStaticAppConfig } from "@rebasepro/types";
+import type { RebaseAppConfig, RebaseStaticAppConfig } from "@corabase/types";
 import { requireProjectRoot } from "../utils/project";
 import { assertBackendGuarded } from "../utils/backend-guard";
 import { parseCommandArgs, UsageError, wantsHelp } from "../utils/args";
@@ -47,10 +47,10 @@ import { deriveOptionsFor, deriveResourceGraph, RESOURCE_GRAPH_FILENAME, writeRe
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase build")} — build the apps declared in rebase.json
+${chalk.bold("corabase build")} — build the apps declared in corabase.json
 
 ${chalk.bold("Usage")}
-  rebase build [app...]        Build the named apps (default: all)
+  corabase build [app...]        Build the named apps (default: all)
 
 ${chalk.bold("Options")}
   --output, --out <dir>        Bundle output directory (default: ${DEFAULT_BUNDLE_DIR});
@@ -69,9 +69,9 @@ ${chalk.bold("Options")}
   -h, --help                   Show this help
 
 ${chalk.bold("Examples")}
-  rebase build                 Build every app in this repository
-  rebase build backend         Build only the backend bundle
-  rebase build web             Build only the "web" static app
+  corabase build                 Build every app in this repository
+  corabase build backend         Build only the backend bundle
+  corabase build web             Build only the "web" static app
 `.trim());
 }
 
@@ -87,11 +87,11 @@ ${chalk.bold("Examples")}
  * stored on the config, and read by nothing. For the reference project that
  * guess is wrong: `app/backend/Dockerfile` opens by copying `pnpm-lock.yaml`
  * and `pnpm-workspace.yaml`, which live at the monorepo root, so the command
- * `rebase build` handed you died on its first instruction. The deploy that
+ * `corabase build` handed you died on its first instruction. The deploy that
  * actually works, `infra/cloudbuild.yaml`, has always said
  * `-f app/backend/Dockerfile .` from the root.
  *
- * `dockerfile` is relative to `rebase.json`; `context` is too, and may point
+ * `dockerfile` is relative to `corabase.json`; `context` is too, and may point
  * above it. Docker resolves `-f` against the working directory, not the
  * context, so the path has to be re-expressed against wherever the command
  * runs — which is what the old line never did and is the whole reason it
@@ -117,7 +117,7 @@ export function dockerBuildHint(
         return [
             chalk.dim(`    ${build}`),
             chalk.yellow(`    ⚠ ${dockerfile} is outside the build context (${context}) — nothing it COPYs is reachable.`),
-            chalk.dim(`      Widen "context" in rebase.json, or move the Dockerfile inside it.`)
+            chalk.dim(`      Widen "context" in corabase.json, or move the Dockerfile inside it.`)
         ];
     }
 
@@ -211,7 +211,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
     // thing that knows how to run it.
     const backend = findBackendApp(manifest);
     if (!backend && source === "synthesized") {
-        console.log(chalk.dim("No rebase.json found — building workspace packages.\n"));
+        console.log(chalk.dim("No corabase.json found — building workspace packages.\n"));
         await refuseUnguardedFrontend(projectRoot);
         await runWorkspaceBuilds(projectRoot);
         return;
@@ -229,7 +229,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
         throw new UsageError(
             `--output names one bundle directory, and this build produces ${bundled.length}: ` +
             `${bundled.map(t => t.name).join(", ")}. Build one app into it: ` +
-            `rebase build ${bundled[0].name} --output ${args["--output"]}`
+            `corabase build ${bundled[0].name} --output ${args["--output"]}`
         );
     }
 
@@ -285,7 +285,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
                 return;
             }
             // Written alongside the bundle so the repository records what this
-            // project needs. `rebase resources --check` is what keeps it honest.
+            // project needs. `corabase resources --check` is what keeps it honest.
             // Committed, so a change to it is said: the first build of a
             // scaffold otherwise left it untracked with no word on what it is.
             if (writeResourceGraphFile(projectRoot, resourceGraph).changed) {
@@ -303,7 +303,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
                 appName: name,
                 app,
                 outDir: output,
-                runtimeRange: manifest.rebase,
+                runtimeRange: manifest.corabase,
                 resources: resourceGraph,
                 skipTypeCheck: args["--skip-type-check"],
                 skipSchema: args["--skip-schema"],
@@ -352,13 +352,13 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
             if (result.manifest.hooks.native) {
                 const names = (result.manifest.hooks.nativeModules ?? []).map(m => m.name).join(", ");
                 console.log(chalk.yellow(`    ⚠ native dependencies detected: ${names}`));
-                console.log(chalk.dim("      These cannot run on the managed runtime. See `rebase doctor`."));
+                console.log(chalk.dim("      These cannot run on the managed runtime. See `corabase doctor`."));
             }
 
             /* Framework pins older than this CLI.
 
                Warned here because this is the only moment anyone can be told.
-               Locally every `@rebasepro/*` resolves through pnpm's workspace and
+               Locally every `@corabase/*` resolves through pnpm's workspace and
                `link:` overrides to the checkout, so the version strings in
                package.json are never exercised — the project runs fine on a
                developer's machine while declaring something years old. Those
@@ -379,7 +379,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
                 console.log(chalk.dim("      driver — a newer runtime does not update it."));
                 console.log(chalk.dim(`      Run \`${upgradeToThisCli()}\`, then rebuild.`));
             } else if (drift.disagreeing.length > 0) {
-                console.log(chalk.yellow(`    ⚠ mixed @rebasepro versions declared: ${drift.disagreeing.join(", ")}`));
+                console.log(chalk.yellow(`    ⚠ mixed @corabase versions declared: ${drift.disagreeing.join(", ")}`));
                 console.log(chalk.dim("      These are published together and expect to run together."));
                 console.log(chalk.dim(`      Run \`${upgradeToThisCli()}\` to pin them alike, then rebuild.`));
             }
@@ -417,7 +417,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
                 }
             }
         } else if (app.type === "static") {
-            await buildAssetApp(projectRoot, name, app, manifest.rebase, output, { builtApps }).catch((err: unknown) => {
+            await buildAssetApp(projectRoot, name, app, manifest.corabase, output, { builtApps }).catch((err: unknown) => {
                 console.error(chalk.red(`  ✗ ${err instanceof Error ? err.message : String(err)}`));
                 process.exit(1);
             });
@@ -438,7 +438,7 @@ export async function buildCommand(rawArgs: string[] = []): Promise<void> {
  * path and runs on the identical image, just serving files instead of an API.
  *
  * Throws when the build fails or produces nothing usable, so the caller answers
- * in its own way: `rebase build` with a red line, `rebase cloud deploy --json`
+ * in its own way: `corabase build` with a red line, `corabase cloud deploy --json`
  * with its JSON error.
  */
 export async function buildAssetApp(
@@ -532,7 +532,7 @@ export async function buildAssetApp(
 }
 
 /**
- * The `rebase upgrade` line the drift warnings print.
+ * The `corabase upgrade` line the drift warnings print.
  *
  * Aimed at this CLI's own version, because that is what the warning measured
  * against: "older than this CLI" is answered by moving to exactly this CLI, not
@@ -540,7 +540,7 @@ export async function buildAssetApp(
  */
 function upgradeToThisCli(): string {
     const version = cliVersion();
-    return version === "unknown" ? "rebase upgrade" : `rebase upgrade --to ${version}`;
+    return version === "unknown" ? "corabase upgrade" : `corabase upgrade --to ${version}`;
 }
 
 /**

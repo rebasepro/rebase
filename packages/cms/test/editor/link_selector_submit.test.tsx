@@ -10,7 +10,7 @@ import { schema } from "../../src/editor/schema";
 import { ProseMirrorContext } from "../../src/editor/hooks/useProseMirrorContext";
 import { LinkSelector } from "../../src/editor/selectors/link-selector";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: (key: string) => key })
 }));
 

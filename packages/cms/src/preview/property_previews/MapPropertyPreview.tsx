@@ -1,12 +1,12 @@
-import type { MapProperty } from "@rebasepro/cms-types";
+import type { MapProperty } from "@corabase/cms-types";
 import React from "react";
 
 import type { PropertyPreviewProps } from "../../types/components/PropertyPreviewProps";
 import { PropertyPreview } from "../PropertyPreview";
-import { cls, defaultBorderMixin, Typography } from "@rebasepro/ui";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { cls, defaultBorderMixin, Typography } from "@corabase/ui";
+import { ErrorBoundary } from "@corabase/ui";
 import { EmptyValue } from "../components/EmptyValue";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import { summarizeDocument, type DocumentSummary, type DocumentSummaryPart } from "../document_summary";
 
 /**

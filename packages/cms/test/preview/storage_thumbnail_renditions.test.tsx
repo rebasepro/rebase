@@ -23,7 +23,7 @@ const getSignedUrl = jest.fn(async (key: string) => ({
     metadata: { contentType: contentTypes[key] ?? "image/jpeg" }
 }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const source = { getSignedUrl };
     const sources = { registry: {}, sources: {} };
     const overrides: Record<string, unknown> = {
@@ -34,7 +34,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

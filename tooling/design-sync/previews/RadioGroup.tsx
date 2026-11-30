@@ -1,5 +1,5 @@
 import React from "react";
-import { RadioGroup, RadioGroupItem, Label } from "@rebasepro/ui";
+import { RadioGroup, RadioGroupItem, Label } from "@corabase/ui";
 
 // RadioGroupItem only renders inside a RadioGroup, and needs a paired Label
 // to be a plausible field — the canonical Radix composition.

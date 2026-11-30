@@ -12,7 +12,7 @@
  * `database.types.ts` is the codegen's output for `schema.ts`, kept in
  * step by `packages/codegen/test/baas-typecheck-fixture.test.ts`.
  */
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 import { tablesDictionary, type Database } from "./database.types";
 

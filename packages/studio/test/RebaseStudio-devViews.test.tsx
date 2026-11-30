@@ -4,7 +4,7 @@
 import { en } from "../../app/src/locales/en";
 import React from "react";
 import { render } from "@testing-library/react";
-import type { AppView, RebaseStudioConfig } from "@rebasepro/app";
+import type { AppView, RebaseStudioConfig } from "@corabase/app";
 
 /**
  * `devViews` was a declared prop of `<RebaseStudio>` that the component never
@@ -29,7 +29,7 @@ const translation = {
     i18n: { language: "en" }
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useNavigationGroupLabel: () => (group: string) => group,
     useRebaseRegistryDispatch: () => dispatch,

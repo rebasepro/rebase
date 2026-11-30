@@ -38,9 +38,9 @@
   ],
   "manualSteps": [
     {
-      "title": "Add @rebasepro/cms-types to config/package.json",
-      "detail": "Imports under config now name @rebasepro/cms-types, which config/package.json does not depend on, and it lists no other @rebasepro package to copy the version from. Add it at the version of your other @rebasepro packages, then install.",
-      "snippet": "\"@rebasepro/cms-types\": \"<the version of your other @rebasepro packages>\"",
+      "title": "Add @corabase/cms-types to config/package.json",
+      "detail": "Imports under config now name @corabase/cms-types, which config/package.json does not depend on, and it lists no other @corabase package to copy the version from. Add it at the version of your other @corabase packages, then install.",
+      "snippet": "\"@corabase/cms-types\": \"<the version of your other @corabase packages>\"",
       "file": "config/package.json"
     }
   ]

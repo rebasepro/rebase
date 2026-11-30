@@ -25,8 +25,8 @@ import {
     Trash2Icon as DeleteIcon,
     AlertCircleIcon,
     CheckCircleIcon
-} from "@rebasepro/ui";
-import { useRebaseClient, useSnackbarController, useStudioCapabilities, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useRebaseClient, useSnackbarController, useStudioCapabilities, useTranslation } from "@corabase/app";
 import {
     ADMIN_ROLE,
     hasAdminRole,
@@ -36,7 +36,7 @@ import {
     type ApiKeyWithSecret,
     type RebaseClient,
     type ScopeSummary
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import { CreateApiKeyDialog, PlaneIcon, type ScopeListingState } from "./CreateApiKeyDialog";
 import { groupKeyScopes, isPersonalKeysDisabled, readScopeListing, type ScopeGroup } from "./scopes";

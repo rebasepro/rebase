@@ -2,7 +2,7 @@
  * `db generate` finishing the migration Atlas wrote.
  *
  * Atlas's file creates tables without RLS; the policies arrive in an append.
- * When the append failed, the CLI warned and said "You can now run rebase db
+ * When the append failed, the CLI warned and said "You can now run corabase db
  * migrate" — and a migration that failed before it was rewritten still matched
  * its checksum, so it applied and served every new table with RLS off.
  */

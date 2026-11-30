@@ -60,7 +60,7 @@ COPY packages/studio/package.json packages/studio/
 
 # The runtime never runs atlas — it is imported only by server-postgres's CLI
 # (migration authoring), never on the boot path, and the image only supports
-# REBASE_MIGRATE_ON_BOOT=ensure|none, neither of which shells out to it. Its
+# CORABASE_MIGRATE_ON_BOOT=ensure|none, neither of which shells out to it. Its
 # install script downloads a binary from a third-party host (atlasbinaries.com),
 # so building it here adds a network dependency and a supply-chain surface for a
 # tool the runtime cannot use. Mark it explicitly not-built so pnpm skips the
@@ -69,10 +69,10 @@ COPY packages/studio/package.json packages/studio/
 # exactly right, because nothing in the runtime invokes one.
 RUN sed -i "s#'@ariga/atlas': true#'@ariga/atlas': false#" pnpm-workspace.yaml
 
-# `@rebasepro/cms...` is not a dependency of anything the server declares: the
+# `@corabase/cms...` is not a dependency of anything the server declares: the
 # views build reaches the admin through source aliases, so its packages' own
 # dependencies (react-router, prosemirror, …) have to be installed by name.
-RUN pnpm install --frozen-lockfile --filter @rebasepro/server... --filter @rebasepro/server-postgres... --filter @rebasepro/cms... --filter @rebasepro/studio...
+RUN pnpm install --frozen-lockfile --filter @corabase/server... --filter @corabase/server-postgres... --filter @corabase/cms... --filter @corabase/studio...
 
 COPY packages/types packages/types
 COPY packages/utils packages/utils
@@ -82,8 +82,8 @@ COPY packages/codegen packages/codegen
 # The Database view's security advisor runs rls-check's checks; the server
 # inlines it, so it builds first and reaches the runtime only inside its dist.
 COPY packages/rls-check packages/rls-check
-# The server inlines every @rebasepro/* package it imports, and `/mcp` imports
-# @rebasepro/mcp-apps, whose built HTML is the MCP App views. Those views are
+# The server inlines every @corabase/* package it imports, and `/mcp` imports
+# @corabase/mcp-apps, whose built HTML is the MCP App views. Those views are
 # built from the UI kit, so ui and mcp-apps build before the server; neither
 # reaches the runtime stage except inside the server's dist.
 #
@@ -116,17 +116,17 @@ COPY packages/server-postgres packages/server-postgres
 # any of those scripts could be missed.
 COPY tooling/scripts tooling/scripts
 
-RUN pnpm --filter @rebasepro/types build \
-    && pnpm --filter @rebasepro/utils build \
-    && pnpm --filter @rebasepro/common build \
-    && pnpm --filter @rebasepro/client build \
-    && pnpm --filter @rebasepro/codegen build \
-    && pnpm --filter @rebasepro/ui build \
-    && pnpm --filter @rebasepro/studio build:standalone \
-    && pnpm --filter @rebasepro/mcp-apps build \
-    && pnpm --filter @rebasepro/rls-check build \
-    && pnpm --filter @rebasepro/server build \
-    && pnpm --filter @rebasepro/server-postgres build
+RUN pnpm --filter @corabase/types build \
+    && pnpm --filter @corabase/utils build \
+    && pnpm --filter @corabase/common build \
+    && pnpm --filter @corabase/client build \
+    && pnpm --filter @corabase/codegen build \
+    && pnpm --filter @corabase/ui build \
+    && pnpm --filter @corabase/studio build:standalone \
+    && pnpm --filter @corabase/mcp-apps build \
+    && pnpm --filter @corabase/rls-check build \
+    && pnpm --filter @corabase/server build \
+    && pnpm --filter @corabase/server-postgres build
 
 # Assemble a plain, hoisted node_modules the runtime image can use directly.
 # pnpm's symlinked store does not survive a COPY between stages intact, and the
@@ -151,7 +151,7 @@ RUN mkdir -p /runtime \
         "fast-equals@6.0.2" \
         "object-hash@^3.0.0" \
         "bcryptjs@^3.0.3" \
-    && mkdir -p node_modules/@rebasepro
+    && mkdir -p node_modules/@corabase
 # `@aws-sdk/*`, `nodemailer`, `google-auth-library` and `ts-morph` are drivers
 # for features the RUNTIME implements and loads with `await import(...)` only
 # when a project turns them on: S3 object storage, SMTP email, Google sign-in,
@@ -232,34 +232,34 @@ RUN apt-get update \
     && "/usr/lib/postgresql/${PG_CLIENT_MAJOR}/bin/pg_restore" --version
 
 # Where the image keeps its own copy of the framework. The runtime collapses a
-# bundle's duplicate `@rebasepro/server` onto this one after installing the
+# bundle's duplicate `@corabase/server` onto this one after installing the
 # bundle's dependencies — a second copy is a different module instance, so every
 # custom function would resolve a framework whose singleton was never
 # initialised and throw "server not initialized yet" on every request.
 ENV NODE_ENV=production \
     PORT=8080 \
-    REBASE_RUNTIME_MODULES=/app/node_modules \
+    CORABASE_RUNTIME_MODULES=/app/node_modules \
     PATH=/usr/lib/postgresql/${PG_CLIENT_MAJOR}/bin:$PATH
 
 WORKDIR /app
 
 COPY --from=build /runtime/node_modules ./node_modules
-COPY --from=build /src/packages/types/dist ./node_modules/@rebasepro/types/dist
-COPY --from=build /src/packages/types/package.json ./node_modules/@rebasepro/types/package.json
-COPY --from=build /src/packages/utils/dist ./node_modules/@rebasepro/utils/dist
-COPY --from=build /src/packages/utils/package.json ./node_modules/@rebasepro/utils/package.json
-COPY --from=build /src/packages/common/dist ./node_modules/@rebasepro/common/dist
-COPY --from=build /src/packages/common/package.json ./node_modules/@rebasepro/common/package.json
-COPY --from=build /src/packages/client/dist ./node_modules/@rebasepro/client/dist
-COPY --from=build /src/packages/client/package.json ./node_modules/@rebasepro/client/package.json
-COPY --from=build /src/packages/codegen/dist ./node_modules/@rebasepro/codegen/dist
-COPY --from=build /src/packages/codegen/package.json ./node_modules/@rebasepro/codegen/package.json
-COPY --from=build /src/packages/server/dist ./node_modules/@rebasepro/server/dist
-COPY --from=build /src/packages/server/bin ./node_modules/@rebasepro/server/bin
-COPY --from=build /src/packages/server/package.json ./node_modules/@rebasepro/server/package.json
-COPY --from=build /src/packages/server-postgres/dist ./node_modules/@rebasepro/server-postgres/dist
-COPY --from=build /src/packages/server-postgres/src ./node_modules/@rebasepro/server-postgres/src
-COPY --from=build /src/packages/server-postgres/package.json ./node_modules/@rebasepro/server-postgres/package.json
+COPY --from=build /src/packages/types/dist ./node_modules/@corabase/types/dist
+COPY --from=build /src/packages/types/package.json ./node_modules/@corabase/types/package.json
+COPY --from=build /src/packages/utils/dist ./node_modules/@corabase/utils/dist
+COPY --from=build /src/packages/utils/package.json ./node_modules/@corabase/utils/package.json
+COPY --from=build /src/packages/common/dist ./node_modules/@corabase/common/dist
+COPY --from=build /src/packages/common/package.json ./node_modules/@corabase/common/package.json
+COPY --from=build /src/packages/client/dist ./node_modules/@corabase/client/dist
+COPY --from=build /src/packages/client/package.json ./node_modules/@corabase/client/package.json
+COPY --from=build /src/packages/codegen/dist ./node_modules/@corabase/codegen/dist
+COPY --from=build /src/packages/codegen/package.json ./node_modules/@corabase/codegen/package.json
+COPY --from=build /src/packages/server/dist ./node_modules/@corabase/server/dist
+COPY --from=build /src/packages/server/bin ./node_modules/@corabase/server/bin
+COPY --from=build /src/packages/server/package.json ./node_modules/@corabase/server/package.json
+COPY --from=build /src/packages/server-postgres/dist ./node_modules/@corabase/server-postgres/dist
+COPY --from=build /src/packages/server-postgres/src ./node_modules/@corabase/server-postgres/src
+COPY --from=build /src/packages/server-postgres/package.json ./node_modules/@corabase/server-postgres/package.json
 COPY --from=build /src/packages/studio/dist-standalone /studio
 
 # The guard for the `--platform=$BUILDPLATFORM` above.
@@ -319,7 +319,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 # This is not read at runtime. It exists so the build can check the tag against
 # the contents (see `verify-framework-label` in infra/cloudbuild-runtime.yaml) and
 # a mistagged image fails its own build instead of becoming a false row.
-RUN node -e "const v=require('/app/node_modules/@rebasepro/server/package.json').version; require('fs').writeFileSync('/app/.framework-version', v); console.log('framework version: '+v)"
+RUN node -e "const v=require('/app/node_modules/@corabase/server/package.json').version; require('fs').writeFileSync('/app/.framework-version', v); console.log('framework version: '+v)"
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "./entrypoint.mjs"]

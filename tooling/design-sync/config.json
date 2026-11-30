@@ -1,7 +1,7 @@
 {
   "projectId": "534fc573-6551-401a-9b82-5f1d26e454a0",
   "shape": "package",
-  "pkg": "@rebasepro/ui",
+  "pkg": "@corabase/ui",
   "globalName": "RebaseUI",
   "buildCmd": "bash tooling/design-sync/rebuild.sh",
   "cssEntry": "dist/_design-sync-compiled.css",

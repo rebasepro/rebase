@@ -13,7 +13,7 @@ import {
     Typography,
     XIcon,
     type StatusTone
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export type AgentTaskStatus = "queued" | "running" | "review" | "done" | "error";
 

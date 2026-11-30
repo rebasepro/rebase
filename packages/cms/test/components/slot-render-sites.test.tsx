@@ -4,7 +4,7 @@
 /**
  * The five slots that used to render nowhere, rendering.
  *
- * `slot-render-sites.test.ts` in `@rebasepro/cms-types` proves each slot name
+ * `slot-render-sites.test.ts` in `@corabase/cms-types` proves each slot name
  * now appears at a call site, by scanning the source. That is what keeps
  * `UNRENDERED_SLOTS` honest, and it is all a scan can prove: a `useSlot` whose
  * result is computed and never placed in the tree passes it, and so does one
@@ -17,7 +17,7 @@
 import React from "react";
 import { describe, expect, test, jest, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { AdminCollection, SelectionController } from "@rebasepro/cms-types";
+import type { AdminCollection, SelectionController } from "@corabase/cms-types";
 
 function isSelectionController(value: unknown): value is SelectionController {
     return typeof value === "object" && value !== null && "toggleSelection" in value && "selection" in value;
@@ -28,7 +28,7 @@ const seen: Record<string, Record<string, unknown>[]> = {};
 
 /**
  * A stand-in for `useSlot` with the real one's contract: it renders one marker
- * per slot and records the props. Mocking the whole of `@rebasepro/app` is the
+ * per slot and records the props. Mocking the whole of `@corabase/app` is the
  * convention in this directory — the alternative is standing up nine providers
  * to reach one `div`.
  */
@@ -43,7 +43,7 @@ beforeEach(() => {
 
 // ── The app bar: `global.search` and `shell.toolbar` ──────────────────────────
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useSlot: fakeUseSlot,
     useRebaseContext: () => ({ marker: "context" }),
     useAuthController: () => ({ user: { uid: "u1", displayName: "Ada" }, signOut: async () => undefined }),

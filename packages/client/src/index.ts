@@ -33,12 +33,12 @@ import {
     simulationHeaders,
     UpdateOf,
     type WriteOptions
-} from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+} from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 // ─── Public API surface ──────────────────────────────────────────────────────
 //
-// This barrel is the public API of `@rebasepro/client`. It is an explicit,
+// This barrel is the public API of `@corabase/client`. It is an explicit,
 // curated list — NOT `export *` — so that adding an export to a module below
 // does not silently republish it to app developers. Internal factories
 // (`createTransport`, `createAuth`, `createTableClient`, …), the raw
@@ -55,21 +55,21 @@ export { RebaseApiError } from "./transport";
 export { RebaseClientError } from "./errors";
 // The codes `RebaseApiError.code` carries. An open union — routes add their own
 // — so it gives completion on the common ones without pretending to be closed.
-export type { RebaseErrorCode } from "@rebasepro/types";
+export type { RebaseErrorCode } from "@corabase/types";
 
 // Query + table types (annotate SDK results; construct via the fluent API).
 export type { RebaseClientConfig, RealtimeClientOptions, FindParams } from "./transport";
 export type { TableClient, RestoreOptions, TrashClient } from "./table";
-export type { FindResult, SDKTableClient, SDKQueryBuilderInterface, PaginationMeta } from "@rebasepro/types";
+export type { FindResult, SDKTableClient, SDKQueryBuilderInterface, PaginationMeta } from "@corabase/types";
 
 // Pagination: `iterate()` / `findAll()` parameter types and the error a walk
 // throws instead of quietly returning a truncated answer.
-export type { IterateParams, FindAllParams, PageWalkOptions, CursorSpec } from "@rebasepro/types";
-export { RebasePaginationError } from "@rebasepro/common";
-export type { PaginationErrorCode } from "@rebasepro/common";
+export type { IterateParams, FindAllParams, PageWalkOptions, CursorSpec } from "@corabase/types";
+export { RebasePaginationError } from "@corabase/common";
+export type { PaginationErrorCode } from "@corabase/common";
 
 // Logical-condition helpers for `.where(or(...), and(...))`.
-export { or, and, not, cond } from "@rebasepro/common";
+export { or, and, not, cond } from "@corabase/common";
 
 // Files named inside text — a markdown body's images. The text stores a
 // `rebase-storage:` reference, never a URL whose download token expires;
@@ -84,8 +84,8 @@ export {
     storageTargetOfDownloadUrl,
     storageReferencesForDownloadUrls,
     storageTargetsInText
-} from "@rebasepro/types";
-export type { StorageReferenceTarget, StorageReferenceResolver } from "@rebasepro/types";
+} from "@corabase/types";
+export type { StorageReferenceTarget, StorageReferenceResolver } from "@corabase/types";
 
 // Auth: session/token types, config, and the pluggable storage strategies.
 export { createCookieStorage, createMemoryStorage } from "./auth";
@@ -95,9 +95,9 @@ export type { AppleSignInPayload, AuthConfig, AuthStorage, CookieStorageOptions,
 export { requestAppleAuthorization, preloadAppleSignIn, APPLE_JS_SDK_URL } from "./apple-sign-in";
 export type { AppleAuthorization, AppleAuthorizationRequest } from "./apple-sign-in";
 // `User` is re-exported alongside the session types because `client.auth` hands
-// one back and a browser app installs `@rebasepro/client` only — `@rebasepro/types`
+// one back and a browser app installs `@corabase/client` only — `@corabase/types`
 // is a transitive dependency there, not something a consumer can import from.
-export type { User, RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@rebasepro/types";
+export type { User, RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@corabase/types";
 
 // Control-plane client option/DTO types (the client instance exposes the impls).
 export type { CreateAdminOptions, ListGuestsOptions, ListUsersOptions } from "./admin";
@@ -107,7 +107,7 @@ export type { CreateCronOptions } from "./cron";
 export type { BackupStream } from "./backups";
 // `client.schema` answers with these; the factory behind it is internal.
 export { SCHEMA_UNAVAILABLE, isSchemaUnavailable } from "./schema";
-export type { SchemaAPI, SchemaTablesOptions, TableDescriptor } from "@rebasepro/types";
+export type { SchemaAPI, SchemaTablesOptions, TableDescriptor } from "@corabase/types";
 export type {
     ApiKeyKind,
     ApiKeyMasked,
@@ -152,9 +152,9 @@ export type { LiveResult, ObserveByIdOptions, ObserveOptions, RowSnapshotMeta } 
 // The reader for a fetched row's version. A function rather than a field so the
 // version never enters the generated `Row` type — see `etagOf`.
 export { etagOf } from "./table";
-export type { BatchOperation, BatchRef, BatchResult, FieldOperation, UpdateValues, UpsertOptions } from "@rebasepro/types";
+export type { BatchOperation, BatchRef, BatchResult, FieldOperation, UpdateValues, UpsertOptions } from "@corabase/types";
 // The types a call's own arguments and answers are written in. A browser app
-// installs `@rebasepro/client` alone, so a type it cannot import from here is a
+// installs `@corabase/client` alone, so a type it cannot import from here is a
 // type it cannot name: a dynamic filter UI holding a `WhereFilterOp`, a helper
 // taking `WriteOptions`, a wrapper returning an `AggregateResult`.
 export type {
@@ -185,7 +185,7 @@ export type {
     ClientStorageSource,
     ClientUploadFileProps,
     UploadFileResult
-} from "@rebasepro/types";
+} from "@corabase/types";
 export type { OfflineStore, OfflineCacheEntry, OfflineCacheRecord, PendingMutation, MutationRollback } from "./offline-store";
 export { MemoryOfflineStore } from "./offline-store";
 
@@ -293,7 +293,7 @@ type TypedDataLayer<DB> = {
 /**
  * The return type of `createRebaseClient<DB>()`.
  *
- * This is `RebaseClient` (from `@rebasepro/types`) with all optional
+ * This is `RebaseClient` (from `@corabase/types`) with all optional
  * capabilities populated and the `data` layer narrowed to provide
  * typed table accessors when a `DB` schema generic is supplied.
  */

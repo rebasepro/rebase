@@ -4,9 +4,9 @@ import {
     PolicyOperand,
     SecurityRule,
     policy
-} from "@rebasepro/types";
-import type { ColumnDescriptor, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
-import { getPolicyOperations } from "@rebasepro/utils";
+} from "@corabase/types";
+import type { ColumnDescriptor, RelationDescriptor, TableDescriptor } from "@corabase/types";
+import { getPolicyOperations } from "@corabase/utils";
 import { securityRuleToConditions } from "./policy/securityRuleToConditions";
 import { tableDefaultPoliciesDisabled } from "./auth-default-policies";
 import { claimCastOf, policyTableFromDescriptor, type PolicyColumn, type PolicyTable } from "./policy/policy-table";

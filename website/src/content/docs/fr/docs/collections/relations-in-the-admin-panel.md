@@ -1,5 +1,5 @@
 ---
-sourceHash: c26e358d70b93640
+sourceHash: 4c723af5203de1ed
 title: Les relations dans le panneau d'administration
 sidebar_label: Les relations dans le panneau d'administration
 description: "Comment le CMS affiche les relations d'une table : un sélecteur pour un belongsTo, un onglet sous l'enregistrement pour chaque relation to-many, lignes exclusives vs partagées, les mêmes règles via REST, et les options customizeTable pour les champs de relation."
@@ -17,7 +17,7 @@ descripteur et affiche chacune d'elles en fonction de sa nature :
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -108,7 +108,7 @@ qui existe déjà.
 
 ```tsx
 // frontend/src/cms/articles.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { articles } from "../../../backend/schema/articles";
 
 export const articlesCms = customizeTable<typeof articles>("articles", {

@@ -18,11 +18,11 @@ Cron jobs follow the same **file-based discovery** pattern as custom functions: 
 
 ## Defining a Cron Job
 
-Create a file in your `backend/crons/` directory that default-exports a cron definition. Use the `defineCron` helper from `@rebasepro/server` for type inference and autocomplete:
+Create a file in your `backend/crons/` directory that default-exports a cron definition. Use the `defineCron` helper from `@corabase/server` for type inference and autocomplete:
 
 ```typescript
 // backend/crons/health-check.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "*/5 * * * *",     // every 5 minutes
@@ -46,7 +46,7 @@ export default defineCron({
 });
 ```
 
-`rebase dev` watches the crons directory, so a job added while it is running is
+`corabase dev` watches the crons directory, so a job added while it is running is
 registered on the next reload — no restart. (It has to be told: the directory is
 scanned rather than imported, so the watcher cannot infer it.)
 
@@ -60,7 +60,7 @@ The **filename** (without extension) becomes the job's unique ID — e.g., `heal
 ## Configuration
 
 :::note[Where this goes]
-**Managed runtime** — put the files in `backend/crons/`; the runtime discovers that directory on its own, and `entry.crons` in `rebase.json` is only needed if you moved it. `REBASE_CRON_SCHEDULER` in `.env` decides whether *this* process runs the timers.
+**Managed runtime** — put the files in `backend/crons/`; the runtime discovers that directory on its own, and `entry.crons` in `corabase.json` is only needed if you moved it. `CORABASE_CRON_SCHEDULER` in `.env` decides whether *this* process runs the timers.
 
 **Ejected** — `cronsDir` on `initializeRebaseBackend({ … })`, as below, or `crons` with the jobs as values.
 
@@ -91,7 +91,7 @@ That's it. Corabase will:
 
 ```typescript
 import path from "path";
-import { defineCron, initializeRebaseBackend, loadCrons } from "@rebasepro/server";
+import { defineCron, initializeRebaseBackend, loadCrons } from "@corabase/server";
 
 const nightlyReport = defineCron({
     schedule: "0 3 * * *",
@@ -198,7 +198,7 @@ interface CronJobContext {
     signal: AbortSignal;
 
     // The server-side Corabase singleton — the same object `import { rebase }
-    // from "@rebasepro/server"` returns, and the same one `defineFunction`
+    // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
@@ -259,7 +259,7 @@ writes and returns zero rows — HTTP 200, empty — for these reads.
 
 ```typescript
 // backend/crons/expire-users.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 0 * * *", // Daily at midnight
@@ -429,8 +429,8 @@ Once an hour, and when it starts, the scheduler deletes the history rows older t
 
 ```typescript
 // backend/crons/cleanup-sessions.ts
-import type { CronJobDefinition } from "@rebasepro/types";
-import { rebase } from "@rebasepro/server";
+import type { CronJobDefinition } from "@corabase/types";
+import { rebase } from "@corabase/server";
 
 const job: CronJobDefinition = {
     schedule: "0 3 * * *",  // daily at 3 AM
@@ -460,13 +460,13 @@ export default job;
 
 ## Crons in the resource graph
 
-Every cron file is also a declaration. `rebase resources` lists it under the
+Every cron file is also a declaration. `corabase resources` lists it under the
 name of the file — the same id the scheduler runs it as and the Studio shows —
 with its schedule and zone, so a host reads a project's schedules before it
-runs anything. A cron binds from no environment variable; `rebase status`
+runs anything. A cron binds from no environment variable; `corabase status`
 shows it green with nothing to configure.
 
-Reading the schedule means importing the file, and `rebase resources` is a build
+Reading the schedule means importing the file, and `corabase resources` is a build
 step: no `.env`, no secrets. So keep a cron's **module scope** free of anything
 that reads configuration at import — a database client built at the top of a
 helper, an `env.ts` that validates `DATABASE_URL`. Import that work inside the
@@ -490,7 +490,7 @@ declares nothing. A build step of your own that wants crons in the graph says
 so, with `declareCrons`:
 
 ```ts
-import { declareCrons, loadCrons } from "@rebasepro/server";
+import { declareCrons, loadCrons } from "@corabase/server";
 
 declareCrons(await loadCrons("./crons", { onSkip: (problem) => console.warn(problem) }));
 ```

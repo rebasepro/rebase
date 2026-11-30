@@ -1,6 +1,6 @@
 /**
  * The MCP surface answers as each of the deployment's configured origins
- * (`REBASE_PUBLIC_URL_ALIASES`), so a connector added under an old name keeps
+ * (`CORABASE_PUBLIC_URL_ALIASES`), so a connector added under an old name keeps
  * seeing documents that name the URL it fetched them from.
  */
 import { configureJwt, generateMcpAccessToken } from "../src/auth/jwt";

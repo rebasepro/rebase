@@ -1,5 +1,5 @@
-import { CollectionRegistry, CollectionConfig, Property } from "@rebasepro/cms-types";
-import { authSecretsMissingExclusion } from "@rebasepro/common";
+import { CollectionRegistry, CollectionConfig, Property } from "@corabase/cms-types";
+import { authSecretsMissingExclusion } from "@corabase/common";
 
 /**
  * The panel builds its registry from the project's collection files as written.

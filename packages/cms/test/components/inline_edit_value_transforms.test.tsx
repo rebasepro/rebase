@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { AdminCollection, SelectedCellProps, StringProperty, Entity } from "@rebasepro/cms-types";
-import type { DataCollectionTableController, OnCellValueChangeParams } from "@rebasepro/app";
+import type { AdminCollection, SelectedCellProps, StringProperty, Entity } from "@corabase/cms-types";
+import type { DataCollectionTableController, OnCellValueChangeParams } from "@corabase/app";
 
 /**
  * A table edit writes a string the way the record form writes it.
@@ -29,7 +29,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     Object.defineProperty(globalThis, "ResizeObserver", { value: NoopResizeObserver, configurable: true });
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
         useAuthController: () => ({ user: null }),
@@ -41,7 +41,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/form", () => ({

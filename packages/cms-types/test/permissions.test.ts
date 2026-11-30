@@ -7,15 +7,15 @@ import {
     CollectionConfig,
     AuthState,
     Entity
-} from "@rebasepro/cms-types";
-import { SecurityRule, User } from "@rebasepro/types";
+} from "@corabase/cms-types";
+import { SecurityRule, User } from "@corabase/types";
 
 // ── Helpers ──────────────────────────────────────────────────
 
 // `AuthState`, not `AuthController`. The code under test takes the former on
 // purpose — `permissions.ts` says so in as many words — because the schema
 // generator calls it at build time and had no business satisfying a type with a
-// login method in it. Importing the controller here made `@rebasepro/common`
+// login method in it. Importing the controller here made `@corabase/common`
 // name an admin package, which `check:types-headless` forbids even in a
 // devDependency, and it tested a shape the source had already moved away from.
 function makeAuthController(overrides: Partial<{ uid: string; roles: string[] }> = {}): AuthState<User> {

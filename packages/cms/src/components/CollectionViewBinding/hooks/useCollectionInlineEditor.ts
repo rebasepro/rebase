@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
-import { getIn, setIn } from "@rebasepro/forms";
-import { RebaseContext, AdminCollection, RebaseData } from "@rebasepro/cms-types";
-import { OnCellValueChange, saveEntityWithCallbacks, SaveEntityWithCallbacksProps, UniqueFieldValidator } from "@rebasepro/app";
+import { getIn, setIn } from "@corabase/forms";
+import { RebaseContext, AdminCollection, RebaseData } from "@corabase/cms-types";
+import { OnCellValueChange, saveEntityWithCallbacks, SaveEntityWithCallbacksProps, UniqueFieldValidator } from "@corabase/app";
 
 export interface UseCollectionInlineEditorParams<M extends Record<string, unknown>> {
     path: string;

@@ -13,7 +13,7 @@
  * terms — which is what `websearch_to_tsquery` already does for a collection
  * that did declare the block, so the two paths now answer the same question.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, PgDialect, text, uuid } from "drizzle-orm/pg-core";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 import { tablesFromCollections } from "./helpers/tables";

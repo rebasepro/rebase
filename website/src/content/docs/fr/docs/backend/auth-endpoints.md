@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b74a8342e32e244
+sourceHash: 6d49f568fa3740ee
 title: Points de terminaison d'authentification et jetons
 sidebar_label: Points de terminaison d'authentification
 description: Les routes d'authentification montées par le backend Corabase, la structure de leurs réponses, l'authentification multifacteur, le contexte de base de données vu par une stratégie, JWKS et clés de service.
@@ -68,7 +68,7 @@ lui-même. Voir [Rôles et scopes](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/users/:uid` | Lire un utilisateur |
 | `PUT` | `/api/admin/users/:uid` | Mettre à jour un utilisateur. `{ disabled: true }` désactive le compte sans le supprimer : chaque connexion et rafraîchissement est refusé (`ACCOUNT_DISABLED`), ses sessions prennent fin et chaque jeton qu'il détient est refusé ; `false` le réactive |
 | `DELETE` | `/api/admin/users/:uid` | Supprimer un utilisateur. Ses sessions prennent fin, et chaque jeton d'accès qu'il détient est refusé à compter de cette requête |
-| `POST` | `/api/admin/users/:uid/reset-password` | Réinitialiser le mot de passe d'un utilisateur sans son mot de passe actuel. `rebase auth reset-password` l'appelle et n'écrit directement dans la base de données que lorsque le backend est inaccessible ; dans les deux cas, les sessions du compte prennent fin |
+| `POST` | `/api/admin/users/:uid/reset-password` | Réinitialiser le mot de passe d'un utilisateur sans son mot de passe actuel. `corabase auth reset-password` l'appelle et n'écrit directement dans la base de données que lorsque le backend est inaccessible ; dans les deux cas, les sessions du compte prennent fin |
 | `DELETE` | `/api/admin/users/:uid/mfa` | Supprimer les seconds facteurs et les codes de récupération d'un utilisateur, et mettre fin à ses sessions — pour une personne ayant perdu les deux |
 | `GET` | `/api/admin/roles` | `admin` et les rôles déclarés par la table des utilisateurs, avec leurs scopes |
 | `POST` | `/api/admin/bootstrap` | Permettre au premier utilisateur inscrit de revendiquer le rôle d'administrateur lorsqu'aucun n'existe. Refusé en production — voir [Initialisation du premier utilisateur](/docs/backend/authentication/#first-user-bootstrap) |
@@ -147,7 +147,7 @@ La réponse est `200` avec un résultat par compte, dans l'ordre :
 }
 ```
 
-`rebase users import <file>` transmet un fichier CSV ou JSON de cette manière, par lots de 100 comptes
+`corabase users import <file>` transmet un fichier CSV ou JSON de cette manière, par lots de 100 comptes
 à la fois, et `client.admin.importUsers(users, { dryRun })` correspond à l'appel SDK équivalent.
 
 ### Politique de mot de passe
@@ -168,7 +168,7 @@ autre appelant, aucune dérogation n'est accordée et le refus l'indique explici
 du panneau d'administration l'envoie pour chaque ligne comportant un champ `password`. La connexion
 ne vérifie jamais la politique, ce qui permet à un ancien mot de passe de continuer à fonctionner. Pour définir vos propres règles, transmettez
 `auth.hooks.validatePasswordStrength` depuis un backend [éjecté](/docs/backend/authentication/#configuration).
-Le premier administrateur initialisé à partir de `REBASE_ADMIN_PASSWORD` est soumis à une
+Le premier administrateur initialisé à partir de `CORABASE_ADMIN_PASSWORD` est soumis à une
 règle différente : au moins 12 caractères, sans aucune autre restriction.
 
 ### Format de réponse
@@ -470,7 +470,7 @@ Pour la communication entre serveurs (par exemple, tâches cron, services extern
 
 ```typescript
 auth: {
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     // ...
 }
 ```
@@ -479,7 +479,7 @@ Les clients s'authentifient au moyen de l'en-tête `Authorization: Bearer <servi
 
 ### Clé interne générée à chaque démarrage
 
-Si `REBASE_SERVICE_KEY` n'est pas renseignée dans votre configuration, Corabase génère automatiquement une **clé interne aléatoire à chaque démarrage**.
+Si `CORABASE_SERVICE_KEY` n'est pas renseignée dans votre configuration, Corabase génère automatiquement une **clé interne aléatoire à chaque démarrage**.
 
 Cette clé n'est jamais journalisée et ne quitte jamais le processus en cours. Elle est utilisée par le singleton `rebase` pour s'authentifier auprès des API du plan de contrôle du serveur lui-même (authentification, stockage, etc.). Cela garantit que les tâches administratives (telles que l'envoi d'un e-mail de bienvenue ou la génération d'une URL de stockage) fonctionnent toujours de manière opérationnelle en développement et en production, sans nécessiter de gestion manuelle des clés.
 

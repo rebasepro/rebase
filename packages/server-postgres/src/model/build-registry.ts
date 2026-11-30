@@ -1,7 +1,7 @@
 import { isTable, getTableName, Relations } from "drizzle-orm";
 import { PgEnum, PgTable } from "drizzle-orm/pg-core";
-import type { CompiledTable } from "@rebasepro/types";
-import { logger } from "@rebasepro/server";
+import type { CompiledTable } from "@corabase/types";
+import { logger } from "@corabase/server";
 import { PostgresTableRegistry } from "./PostgresTableRegistry";
 import { assertRelationsResolve } from "./validate-relations";
 

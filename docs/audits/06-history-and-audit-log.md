@@ -19,7 +19,7 @@ faithful fixtures. The hypothesis that history returns fields the row endpoint s
 **does not hold**: `values`/`previous_values` are produced by `fetchOneForRest` →
 `toRestRow` → `stripExcluded`, so `excludeFromApi` columns (password hashes, verification
 tokens) never enter the table. The table itself is revoked from `rebase_user` at creation
-and is listed in `REBASE_INTERNAL_TABLES`, so `rls:check` keeps it honest. Both routes are
+and is listed in `CORABASE_INTERNAL_TABLES`, so `rls:check` keeps it honest. Both routes are
 the only HTTP surface that touches `rebase.entity_history`; the sibling audit surface
 (cron logs) is admin-gated.
 
@@ -341,7 +341,7 @@ identifier leak.
 comes from `changed_fields`, i.e. from column names. `findChangedFields` skips keys
 starting with `__`, but not `constructor`. This is the read half of the class-22 pair; it
 requires a column literally named `constructor` to reach, and I did not confirm what
-`getValueInPath` returns for it in `@rebasepro/utils`. Noted for the class sweep, not as a
+`getValueInPath` returns for it in `@corabase/utils`. Noted for the class sweep, not as a
 live exposure.
 
 ---
@@ -371,7 +371,7 @@ live exposure.
   into history. No core collection registers one; `saas`'s encryption hooks are on
   collections that do not set `history`.)
 * **The table is out of `rebase_user`'s reach.** `ensure-history-table.ts:46` revokes at
-  creation, after the schema-wide grant; `entity_history` is in `REBASE_INTERNAL_TABLES`
+  creation, after the schema-wide grant; `entity_history` is in `CORABASE_INTERNAL_TABLES`
   (`packages/common/src/util/internal-tables.ts:83`) so the boot-time sweep and
   `pnpm rls:check` both cover it. Boot order is grant-then-revoke (driver init at
   `init.ts:~590`, history at `:918`).

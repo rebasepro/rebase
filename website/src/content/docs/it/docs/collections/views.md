@@ -1,5 +1,5 @@
 ---
-sourceHash: d7d60763f8e00f1b
+sourceHash: ce7eaec093069d4b
 title: Viste
 sidebar_label: Viste
 description: "Fornisci una vista SQL o una vista materializzata in sola lettura con defineView: viste security_invoker regolate dalle tabelle da cui leggono, viste materializzate limitate dai ruoli, aggiornate su richiesta, create da db push."
@@ -10,7 +10,7 @@ colonne che restituisce e la colonna o le colonne che identificano una riga:
 
 ```ts
 // backend/schema/artist-stats.ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const artistStats = defineView("artist_stats", {
     query: `SELECT lower(artist) AS artist, count(*)::int AS songs, max(fame) AS fame
@@ -28,7 +28,7 @@ tabella — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-
 `listen`, le route REST, MCP e il CMS — e non viene mai modificata in scrittura: ogni
 scrittura restituisce un `405 TABLE_READ_ONLY`. Scrivi nelle tabelle da cui la vista legge.
 
-`rebase db push` crea la vista dopo le tabelle, `rebase db generate`
+`corabase db push` crea la vista dopo le tabelle, `corabase db generate`
 la accoda alla migrazione e un avvio gestito la crea nel relativo passaggio dello schema.
 Una vista la cui query non è cambiata non viene toccata; una la cui query è cambiata viene
 eliminata e ricreata, insieme a qualsiasi altra vista che la legge.
@@ -71,7 +71,7 @@ tabelle sottostanti.
 `materialized: true` memorizza le righe, quindi una lettura non esegue la query:
 
 ```ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const langs = defineView("langs", {
     query: "SELECT lang, count(*)::int AS songs FROM songs GROUP BY lang",

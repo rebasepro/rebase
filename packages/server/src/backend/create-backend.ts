@@ -48,8 +48,8 @@ import {
     type StorageAuthorize,
     type TableDescriptor,
     type TableHooks
-} from "@rebasepro/types";
-import { createDataSourceRegistry, resolveDataSource, buildSdkData, buildRoutedSdkData, createAccessorSlugResolver, policyTableFromDescriptor, tableEffectiveRules, warnOnTableDdl } from "@rebasepro/common";
+} from "@corabase/types";
+import { createDataSourceRegistry, resolveDataSource, buildSdkData, buildRoutedSdkData, createAccessorSlugResolver, policyTableFromDescriptor, tableEffectiveRules, warnOnTableDdl } from "@corabase/common";
 import { randomBytes } from "node:crypto";
 import type { Server } from "node:http";
 import nodePath from "node:path";
@@ -60,7 +60,7 @@ import type { McpSkillsSource } from "../mcp/mcp-skills";
 import { nodeSkillFiles } from "../mcp/mcp-skills-node";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 import { TableRegistry } from "../schema/table-registry";
 import { resolveDeclaredTables } from "../schema/declared-tables";
@@ -144,7 +144,7 @@ import { refuseWhenRepositoryIsAhead } from "../schema-edit/deployed-schema-guar
 import type { SchemaEditServing } from "../schema-edit/apply-schema-change";
 import type { EditedSchema, TableSourceEdit, TableSourceEditor } from "../api/table-source-editor";
 import type { PreviewedSource } from "../api/live-schema-routes";
-import type { CompiledTable } from "@rebasepro/types";
+import type { CompiledTable } from "@corabase/types";
 import { realpathSync } from "node:fs";
 import { replaceableRoutes, type ReplaceableRoutes } from "./replaceable-routes";
 import { createLocalGitRepository, findRepositoryRoot } from "../schema-edit/local-git-repository";
@@ -348,7 +348,7 @@ export interface AttachRealtimeOptions {
  */
 export interface RebaseBackend {
     /**
-     * The in-process client — what `rebase` from `@rebasepro/server` is inside
+     * The in-process client — what `rebase` from `@corabase/server` is inside
      * every request, cron run and job this backend serves (and everywhere,
      * once it is the process default: {@link setDefaultBackend}).
      * `dataAsAdmin`, `sql`, `storage`, `bucket` and `email` call the drivers
@@ -550,7 +550,7 @@ export function wrapDatabaseAdapter(dbAdapter: DatabaseAdapter): BackendBootstra
     return {
         type: dbAdapter.type,
         initializeDriver: (initConfig: unknown) =>
-            dbAdapter.initializeDriver(initConfig as import("@rebasepro/types").DatabaseAdapterInitConfig),
+            dbAdapter.initializeDriver(initConfig as import("@corabase/types").DatabaseAdapterInitConfig),
         initializeRealtime: dbAdapter.initializeRealtime
             ? (_config: unknown, driverResult: InitializedDriver) =>
                 dbAdapter.initializeRealtime!(driverResult)
@@ -983,7 +983,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             // So the driver's drift check can say something true about WHY a
             // table is missing. Its warning used to assert that "this runtime
             // applies the collection schema at boot" and point at
-            // REBASE_MIGRATE_ON_BOOT — advice that was unactionable for every
+            // CORABASE_MIGRATE_ON_BOOT — advice that was unactionable for every
             // app whose boot path had no provisioning step at all.
             schemaProvisioning: {
                 attempted: schemaOutcome.status === "applied",
@@ -1029,7 +1029,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                 throw new Error(
                     `Driver "${driverName}" cannot derive tables from the database schema, ` +
                     "and this project declared none. Declare tables in backend/schema, or use a driver that " +
-                    "implements introspection (e.g. @rebasepro/server-postgres)."
+                    "implements introspection (e.g. @corabase/server-postgres)."
                 );
             }
             if (driverResult.tables.length === 0) {
@@ -1209,7 +1209,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             if (safeAuthConfig.serviceKey) {
                 if (safeAuthConfig.serviceKey.length < 32) {
                     throw new Error(
-                        "REBASE_SERVICE_KEY is too short. Must be at least 32 characters. " +
+                        "CORABASE_SERVICE_KEY is too short. Must be at least 32 characters. " +
                         "Generate one with: node -e \"logger.info(require('crypto').randomBytes(48).toString('base64'))\""
                     );
                 }
@@ -1327,13 +1327,13 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // process provisions there, and so the set the stamp stands for.
     const provisionableSlugs = new Set(provisionable.map(collection => collection.slug));
     // Built-in auth's tables are the framework's, not the project's: the stamp
-    // stands for the declared tables, as `rebase doctor` and `db push` compute it.
+    // stands for the declared tables, as `corabase doctor` and `db push` compute it.
     const builtInSlugs = new Set(servedDeclaredTables.descriptors.slice(declaredTables.descriptors.length).map(table => table.slug));
     await enforceSchemaStamp({
         tables: tableRegistry.list().filter(table => provisionableSlugs.has(table.slug) && !builtInSlugs.has(table.slug)),
         // What this process *did*, not what its role permits. The difference is
         // the chart's default: with an external migration Job every pod runs
-        // REBASE_MIGRATE_ON_BOOT=none, including the api, whose role still says
+        // CORABASE_MIGRATE_ON_BOOT=none, including the api, whose role still says
         // it may provision. Keyed on permission, the api would stamp a schema it
         // had not applied — overwriting the Job's answer with its own and making
         // the check agree with whatever booted last. Keyed on the outcome, the
@@ -1377,7 +1377,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     }
 
     // ─── Internal per-process credential ───────────────────────────────────
-    // When the user hasn't configured a REBASE_SERVICE_KEY, generate a random
+    // When the user hasn't configured a CORABASE_SERVICE_KEY, generate a random
     // per-boot key so the singleton's control-plane APIs (auth, admin, storage,
     // functions) can still authenticate against the server's own middleware.
     // This key never leaves the process and is never logged.
@@ -1392,14 +1392,14 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // call from a hook or a cron job answered 401 "Invalid or expired token".
     if (config.functionsUpstream && !surfaces.functions && !serviceKey) {
         throw new Error(
-            "REBASE_FUNCTIONS_UPSTREAM is set but REBASE_SERVICE_KEY is not. This process's own " +
-            "rebase.functions calls reach the functions process with the service key, so set REBASE_SERVICE_KEY " +
+            "CORABASE_FUNCTIONS_UPSTREAM is set but CORABASE_SERVICE_KEY is not. This process's own " +
+            "rebase.functions calls reach the functions process with the service key, so set CORABASE_SERVICE_KEY " +
             "to the same value on this process and on the functions process."
         );
     }
     const internalServiceKey = serviceKey || randomBytes(48).toString("base64");
     if (!serviceKey) {
-        logger.info("No REBASE_SERVICE_KEY configured. Generated internal per-boot key for singleton control-plane APIs.");
+        logger.info("No CORABASE_SERVICE_KEY configured. Generated internal per-boot key for singleton control-plane APIs.");
     }
 
     // For user-provided AuthAdapters (the built-in one receives the key at
@@ -1491,7 +1491,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // backend's — a role declared here grants nothing anywhere else.
     // Backed by a mutable reference so zero-code roles stored in `rebase.roles`
     // take effect live without restarting the server.
-    let liveAccessModel: import("@rebasepro/types").AccessModel = accessModel;
+    let liveAccessModel: import("@corabase/types").AccessModel = accessModel;
     let liveDefaultRole: string | undefined;
     const access: AccessControl = {
         get model() {
@@ -1681,7 +1681,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
 
     // The adapter's own routers. Its contract returns the structural
     // `MountableRouter` (a `fetch` and a `routes` array) rather than `Hono`, so
-    // that `@rebasepro/types` needs no hono dependency — that single `import
+    // that `@corabase/types` needs no hono dependency — that single `import
     // type` was putting a server framework into every browser app's lockfile.
     // `.route()` wants the concrete class, and this package genuinely depends
     // on hono, so the narrowing happens here, once. The shape is duck-checked
@@ -1878,7 +1878,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         // off and still be reachable by the person who deployed it.
         //
         // Which makes this the production half of one contract, and it only acts
-        // there: `rebase dev` reads the same `.env` the compose stack does, so
+        // there: `corabase dev` reads the same `.env` the compose stack does, so
         // an unconditional seed spent the window before the developer had opened
         // the app, and the documented first sign-up produced a role-less
         // account. `seedInitialAdmin` announces the variables and declines while
@@ -1889,9 +1889,9 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         // See ./auth/seed-admin.
         if (provision.database) {
             await seedInitialAdmin(authAdapter?.userManagement);
-        } else if (process.env.REBASE_ADMIN_EMAIL?.trim()) {
+        } else if (process.env.CORABASE_ADMIN_EMAIL?.trim()) {
             logger.info(
-                "REBASE_ADMIN_EMAIL is set, but this backend changes nothing in its database, so no admin " +
+                "CORABASE_ADMIN_EMAIL is set, but this backend changes nothing in its database, so no admin " +
                 "account is seeded here. The provisioning run seeds it."
             );
         }
@@ -1909,13 +1909,13 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     //
     // Three preconditions, each of which declines rather than degrades:
     //
-    //  1. `REBASE_PUBLIC_URL` must be set. Every document this surface serves
+    //  1. `CORABASE_PUBLIC_URL` must be set. Every document this surface serves
     //     names absolute URLs, and the token audience is one of them. The
     //     alternative — deriving the origin from the `Host` header — makes the
     //     issuer identity a thing the caller supplies, and a resource server
     //     whose audience check reads its expected value out of the request is
     //     not performing an audience check. So: configured, or absent. The
-    //     one exception is a server `rebase dev` started, which names its own
+    //     one exception is a server `corabase dev` started, which names its own
     //     loopback address (`devLoopbackOrigin`), never the request's.
     //  2. The driver must support `withAuth()`. `scopeDataDriver` returns the
     //     driver UNSCOPED when it does not, which `/api/data` tolerates for a
@@ -1933,14 +1933,14 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // only a mount knows where those are.
     let mcpReady: { store: OAuthStore; publicUrl: () => string; publicUrlAliases: string[]; configured: boolean } | undefined;
     if (surfaces.mcp) {
-        const configuredPublicUrl = process.env.REBASE_PUBLIC_URL;
+        const configuredPublicUrl = process.env.CORABASE_PUBLIC_URL;
         // The deployment's other public origins, answered as themselves (a
         // rename, a second domain): see mcp/public-origins.ts.
-        const publicUrlAliases = parsePublicUrlAliases(process.env.REBASE_PUBLIC_URL_ALIASES, (message) => logger.warn(`[mcp] ${message}`));
-        // Under `rebase dev`, with no URL configured, the server's own loopback
+        const publicUrlAliases = parsePublicUrlAliases(process.env.CORABASE_PUBLIC_URL_ALIASES, (message) => logger.warn(`[mcp] ${message}`));
+        // Under `corabase dev`, with no URL configured, the server's own loopback
         // address: the one exception to precondition 1. The origin is not read
         // from the request (that is what the rule forbids); it is the address
-        // this process bound, which `rebase dev` started on localhost. Read per
+        // this process bound, which `corabase dev` started on localhost. Read per
         // request, because the port is only known once the server listens.
         const devOrigin = configuredPublicUrl ? undefined : devLoopbackOrigin();
         const publicUrl = configuredPublicUrl
@@ -1948,7 +1948,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             : devOrigin ? () => devLoopbackOrigin() ?? devOrigin : undefined;
         const driver = defaultDriver;
         if (!publicUrl) {
-            logger.warn("[mcp] Surface enabled but REBASE_PUBLIC_URL is not set — not mounting. " +
+            logger.warn("[mcp] Surface enabled but CORABASE_PUBLIC_URL is not set — not mounting. " +
                 "Set it to this deployment's externally reachable origin, e.g. https://app.example.com");
         } else if (!jwt.isConfigured()) {
             logger.warn("[mcp] Surface enabled but no JWT secret is configured — not mounting.");
@@ -2072,7 +2072,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             // deployment that would rather pre-register can switch it off and
             // issue IDs itself — with any spelling of no; `!== "false"` left it
             // open on `=0`.
-            allowDynamicRegistration: parseEnvBoolean(process.env.REBASE_MCP_OPEN_REGISTRATION) !== false,
+            allowDynamicRegistration: parseEnvBoolean(process.env.CORABASE_MCP_OPEN_REGISTRATION) !== false,
             identity,
             vocabulary: config.mcp?.scopes
         })));
@@ -2080,8 +2080,8 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         if (announce) {
             logger.info(configured
                 ? `MCP endpoint mounted at ${publicUrl()}${mcpPath}${publicUrlAliases.length > 0 ? `, also answering as ${publicUrlAliases.join(", ")}` : ""} (OAuth at ${oauthBasePath})`
-                // The port is not bound yet, so no URL to print: `rebase dev`
-                // prints it once the server is up, and `rebase mcp connect`
+                // The port is not bound yet, so no URL to print: `corabase dev`
+                // prints it once the server is up, and `corabase mcp connect`
                 // reads it from the server.
                 : `MCP endpoint mounted at ${mcpPath} on this dev server's own address (OAuth at ${oauthBasePath})`);
         }
@@ -2106,7 +2106,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             platformTokens,
             // Names nothing a client reads: there is no OAuth here. The
             // deployment's own origin when it has one.
-            publicUrl: process.env.REBASE_PUBLIC_URL || "http://localhost",
+            publicUrl: process.env.CORABASE_PUBLIC_URL || "http://localhost",
             mcpPath,
             oauthBasePath: `${basePath}/oauth`,
             getDriver: () => defaultDriver,
@@ -2141,7 +2141,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         const mcpPath = `${basePath}${ADMIN_APPS_MCP_PATH}`;
         app.route(mcpPath, group(createAdminAppsMcpRoutes({
             // Names nothing a client reads: there is no OAuth here.
-            publicUrl: process.env.REBASE_PUBLIC_URL || "http://localhost",
+            publicUrl: process.env.CORABASE_PUBLIC_URL || "http://localhost",
             mcpPath,
             oauthBasePath: `${basePath}/oauth`,
             getDriver: () => defaultDriver,
@@ -2263,7 +2263,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
 
     /** Where a server with no editable source of its own can still edit collections. */
     const LIVE_SCHEMA_REPOSITORY_HINT = "To edit the schema from a deployment, name a repository to commit " +
-        "them to: `liveSchema.repository`, or REBASE_LIVE_SCHEMA_REPOSITORY for a built bundle.";
+        "them to: `liveSchema.repository`, or CORABASE_LIVE_SCHEMA_REPOSITORY for a built bundle.";
 
     // The schema editor rewrites backend/schema, so it needs a schemaDir to
     // write to and is off in baas mode (no files) and in production.
@@ -2567,7 +2567,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                 // be sitting in a CI environment variable.
                 policy: {
                     allowMachineApply: config.liveSchema?.allowMachineApply
-                        ?? parseEnvBoolean(process.env.REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY) === true
+                        ?? parseEnvBoolean(process.env.CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY) === true
                 },
                 getCompiledTables: () => servedCompiledTables,
                 getAdmin: () => defaultDriver.admin,
@@ -2766,8 +2766,8 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // Filled in once the native data plane exists (below). The storage
     // authorize hook needs trusted reads to answer "who owns this object?", and
     // it cannot import the server itself — it is declared in the project's
-    // config package, which depends on `@rebasepro/types` alone.
-    const storageAuthorizeData: { current?: import("@rebasepro/types").StorageAuthorizeData } = {};
+    // config package, which depends on `@corabase/types` alone.
+    const storageAuthorizeData: { current?: import("@corabase/types").StorageAuthorizeData } = {};
     /** What the platform MCP endpoint's storage tools read: set below when storage is on. */
     let platformMcpStorage: McpStorageAccess | undefined;
 
@@ -2879,7 +2879,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             isProduction
         );
 
-        // `rebase storage orphans` and `rebase storage move`: every object of a
+        // `corabase storage orphans` and `corabase storage move`: every object of a
         // source against every row, and copies between sources. Whole-store
         // operations past every storage policy, so admin-only: reading every
         // row is `database:read`, deleting or copying files `database:write`.
@@ -3011,7 +3011,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         //
         // 501, not 503: this is permanent until someone configures a bucket,
         // and the client's offline queue retries 503 forever (see
-        // RETRYABLE_STATUSES in @rebasepro/client), which would silently pile
+        // RETRYABLE_STATUSES in @corabase/client), which would silently pile
         // up uploads that can never land.
         const storageStub = new Hono<HonoEnv>();
         // Listing the sources is a question, not a use of storage: the answer is
@@ -3414,7 +3414,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     const syncRolesIntoAccessModel = async (): Promise<void> => {
         if (!rolesStore) return;
         const stored = await rolesStore.list();
-        const nextRoles: Record<string, import("@rebasepro/types").RoleDefinition> = { ...accessModel.roles };
+        const nextRoles: Record<string, import("@corabase/types").RoleDefinition> = { ...accessModel.roles };
         let dbDefaultRole: string | undefined;
         for (const role of stored) {
             if (role.name === ADMIN_ROLE || Object.prototype.hasOwnProperty.call(accessModel.roles, role.name)) continue;
@@ -3576,12 +3576,12 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // was refused with a bare 403. Read-only by construction: only `find` and
     // `findById` are reachable through it.
     storageAuthorizeData.current = readOnlyAuthorizeData(
-        buildSdkData(defaultDriver, { resolveAccessor }) as import("@rebasepro/types").StorageAuthorizeData
+        buildSdkData(defaultDriver, { resolveAccessor }) as import("@corabase/types").StorageAuthorizeData
     );
 
     // Multi-database: scope and wrap each non-default delegate so
     // rebase.data on a collection routed to another database reaches its driver.
-    const dataSourcesByKey: Record<string, import("@rebasepro/types").RebaseSdkData> = {};
+    const dataSourcesByKey: Record<string, import("@corabase/types").RebaseSdkData> = {};
     for (const driverKey of driverRegistry.list()) {
         if (driverKey === DEFAULT_DRIVER_ID) continue;
         const delegate = driverRegistry.get(driverKey);
@@ -3619,7 +3619,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // tables without the owner's DDL and auth-schema reach. Absent from a
     // driver with no row-level security, and then refused by name.
     Object.assign(serverClient, {
-        sqlAsAdmin: async (query: string, sqlOptions?: import("@rebasepro/types").CallerSqlOptions) => {
+        sqlAsAdmin: async (query: string, sqlOptions?: import("@corabase/types").CallerSqlOptions) => {
             if (!scopedDefaultDriver.sql) {
                 throw new Error(
                     `rebase.sqlAsAdmin: the "${scopedDefaultDriver.key}" driver cannot run SQL under row-level security. ` +
@@ -3651,7 +3651,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // refuses by name instead of leaving the property undefined, where the
     // first sign of trouble is `rebase.bucket is not a function` at the call.
     Object.assign(serverClient, {
-        bucket: (source: import("@rebasepro/types").ResourceRef) => {
+        bucket: (source: import("@corabase/types").ResourceRef) => {
             const key = resourceKeyOf(source);
             if (storageRegistry) {
                 const found = storageRegistry.get(key);
@@ -3659,7 +3659,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                 throw new Error(
                     `No storage source "${key}" is configured on this backend. ` +
                     `Configured: ${storageRegistry.list().map(k => `"${k}"`).join(", ") || "(none)"}. ` +
-                    "Declare it in config/resources.ts and bind it — `rebase status` shows which variable."
+                    "Declare it in config/resources.ts and bind it — `corabase status` shows which variable."
                 );
             }
             if (storageController && key === DEFAULT_STORAGE_ID) return storageController;
@@ -3668,7 +3668,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             }
             throw new Error(
                 `No storage source "${key}" is configured: this backend has no storage at all. ` +
-                "Declare a bucket in config/resources.ts and bind it — `rebase status` shows which variable."
+                "Declare a bucket in config/resources.ts and bind it — `corabase status` shows which variable."
             );
         }
     });
@@ -3727,7 +3727,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         // `<default host>/analytics`: "database does not exist" when the source
         // lives on another server, and the wrong database, silently, wherever
         // the name resolved anyway (PGlite ignores it).
-        const sqlAdminFor = (key: string): import("@rebasepro/types").SQLAdmin => {
+        const sqlAdminFor = (key: string): import("@corabase/types").SQLAdmin => {
             if (key === DEFAULT_DRIVER_ID || key === defaultDriverId) return driverAdmin;
             const source = bootstrappers.find(b => (b.id || b.type) === key);
             if (!source) {
@@ -3735,7 +3735,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                 throw new Error(
                     `rebase.sql: no data source "${key}" is configured on this backend. ` +
                     `Configured: ${known}. Declare it with database("${key}") in config/resources.ts ` +
-                    "and bind it — `rebase status` shows which variable."
+                    "and bind it — `corabase status` shows which variable."
                 );
             }
             const result = driverResults.get(source);
@@ -3746,7 +3746,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
             return admin;
         };
         Object.assign(serverClient, {
-            sql: async (query: string, sqlOptions?: { database?: import("@rebasepro/types").ResourceRef; role?: string; params?: unknown[] }) => {
+            sql: async (query: string, sqlOptions?: { database?: import("@corabase/types").ResourceRef; role?: string; params?: unknown[] }) => {
                 // Application tables are collections: a table made here has no rules, callbacks or admin view (see warnOnTableDdl).
                 warnOnTableDdl(query, message => logger.warn(message));
                 const admin = sqlOptions?.database !== undefined ? sqlAdminFor(resourceKeyOf(sqlOptions.database)) : driverAdmin;
@@ -3766,7 +3766,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
     // alias that `RebaseServerClient` deliberately omits so the RLS-bypassing
     // plane has exactly one name. Both now take this value, so "the singleton"
     // means one type in one place.
-    const serverSingleton = serverClient as unknown as import("@rebasepro/types").RebaseServerClient;
+    const serverSingleton = serverClient as unknown as import("@corabase/types").RebaseServerClient;
     // What `rebase` is inside this backend's scope: every request its groups
     // answer, every cron run and job it executes. Not the process's — that is
     // whichever backend `setDefaultBackend` installed.
@@ -3829,7 +3829,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         // swept back here. Three function files that all `import` a module
         // throwing on a missing env var is one deploy, not three bugs: every
         // import failed, the list came back empty, `/api/functions` 404ed, and
-        // `rebase cloud debug` read that 404 as "this build shipped no
+        // `corabase cloud debug` read that 404 as "this build shipped no
         // functions". An empty list is the honest answer and a debuggable one.
         const functionsRouter = new Hono<HonoEnv>();
         functionsRouter.onError(errorHandler);
@@ -3876,7 +3876,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
 
         // What the caller holds, resolved for the handler: `getScopes(c)`,
         // `hasScope(c, …)` and `requireScope(…)` from
-        // `@rebasepro/server/functions` read it without importing the access
+        // `@corabase/server/functions` read it without importing the access
         // model, which that portable surface cannot.
         functionsRouter.use("/*", async (c, next) => {
             if (c.get("user") && !c.get("scopes")) c.set("scopes", callerScopes(c));
@@ -4168,7 +4168,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
                 (ctx: Parameters<typeof handler>[0]) => runInBackendScope(ownScope, () => handler(ctx))
             ]));
             jobQueue = createJobQueue(store, { ...jobsOptions, tasks });
-            // `rebase storage orphans`: a scan too long for one request runs as
+            // `corabase storage orphans`: a scan too long for one request runs as
             // a job, wherever this backend's workers run.
             if (orphanScans) {
                 const scans = orphanScans;
@@ -4980,15 +4980,15 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         const off: Array<{ path: string; surface: RuntimeSurface; consequence: string; roles: string; remedy: string }> = [];
         if (!functionsSurface) {
             off.push({
-                path: "functions", surface: "functions", roles: "REBASE_ROLE=worker and REBASE_ROLE=api",
+                path: "functions", surface: "functions", roles: "CORABASE_ROLE=worker and CORABASE_ROLE=api",
                 consequence: "rebase.functions has nothing to call in this process",
-                remedy: "Set REBASE_FUNCTIONS_UPSTREAM to the functions process's URL on this process to forward " +
+                remedy: "Set CORABASE_FUNCTIONS_UPSTREAM to the functions process's URL on this process to forward " +
                     "these calls there, or call the function over HTTP on a process that serves it."
             });
         }
         if (!surfaces.auth) {
             off.push({
-                path: "auth", surface: "auth", roles: "REBASE_ROLE=worker and REBASE_ROLE=functions",
+                path: "auth", surface: "auth", roles: "CORABASE_ROLE=worker and CORABASE_ROLE=functions",
                 // Every `rebase.auth` call is a person's sign-in flow, behind the
                 // rate limits and bot protection meant for public traffic; the
                 // server's own account work is `rebase.admin`, which answers here.
@@ -4998,7 +4998,7 @@ async function buildRebaseBackend(options: RebaseBackendOptions, announcements: 
         }
         if (!surfaces.admin) {
             off.push({
-                path: "admin", surface: "admin", roles: "REBASE_ROLE=worker and REBASE_ROLE=functions",
+                path: "admin", surface: "admin", roles: "CORABASE_ROLE=worker and CORABASE_ROLE=functions",
                 consequence: adapterAdminRouter || cronSurface
                     ? "this process carries only the user and role administration (rebase.admin) and the cron controls (rebase.cron) in-process, and this is neither"
                     : "rebase.admin and rebase.cron have nothing to call in this process",
@@ -5292,7 +5292,7 @@ export function realtimeSocketPath(basePath: string | undefined): string {
 }
 
 /**
- * The MCP App views: the generic ones `@rebasepro/mcp-apps` builds, or the
+ * The MCP App views: the generic ones `@corabase/mcp-apps` builds, or the
  * project's own view where its admin build made one (`withProjectView`).
  * Imported on the first `/mcp` request that needs them — any client's first
  * `initialize` or `tools/list` — not at boot: the HTML is large, and a
@@ -5306,9 +5306,9 @@ function mcpSkillsFrom(folder: string | undefined): McpSkillsSource | undefined 
 }
 
 async function loadMcpApps(): Promise<readonly McpAppResource[]> {
-    const { MCP_APPS } = await import("@rebasepro/mcp-apps");
+    const { MCP_APPS } = await import("@corabase/mcp-apps");
     const candidates = [
-        ...(process.env.REBASE_MCP_VIEW ? [process.env.REBASE_MCP_VIEW] : []),
+        ...(process.env.CORABASE_MCP_VIEW ? [process.env.CORABASE_MCP_VIEW] : []),
         ...servedFrontendPaths().map(frontend => nodePath.join(frontend, PROJECT_VIEW_FILE))
     ];
     return withProjectView(MCP_APPS, candidates, file => {
@@ -5325,7 +5325,7 @@ async function loadMcpApps(): Promise<readonly McpAppResource[]> {
  * app to the modules and names every view serves (`MCP_APP_MODULES`).
  */
 async function loadAppCompiler(): Promise<McpAppCompiler> {
-    const { compileApp } = await import("@rebasepro/mcp-apps");
+    const { compileApp } = await import("@corabase/mcp-apps");
     return source => compileApp(source, MCP_APP_MODULES);
 }
 

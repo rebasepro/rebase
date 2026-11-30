@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, defineView, rel, type TableDescriptor, pgEnum, sql } from "@rebasepro/types";
+import { col, defineTable, defineView, rel, type TableDescriptor, pgEnum, sql } from "@corabase/types";
 
 import { compileTables } from "../../src/schema/compile-tables";
 import { columnDefOfDescriptor, tableDefsFromDescriptors } from "../../src/schema/descriptor-to-def";

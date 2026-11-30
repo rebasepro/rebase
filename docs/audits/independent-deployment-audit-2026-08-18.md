@@ -16,7 +16,7 @@ Scope: `packages/server` boot/roles/surfaces, `packages/cli` build & deploy,
 The runtime half is **done and gated in CI**. One image and one bundle boot as
 `api` + `functions` + `worker`, the last runtime blocker (a shared rate-limit
 store) closed, a Helm chart renders the whole topology, and the image is finally
-on Docker Hub. The default is untouched: `split: false`, `REBASE_ROLE` unset, one
+on Docker Hub. The default is untouched: `split: false`, `CORABASE_ROLE` unset, one
 container — self-hosting stayed simple, which was the constraint.
 
 What was **not** done at the time of writing was the thing the goal actually
@@ -46,7 +46,7 @@ the reasoning behind each one is what the fix rests on.
 
 ### The runtime, in detail
 
-- `packages/server/src/boot/role.ts` — pure resolution of `REBASE_ROLE` into
+- `packages/server/src/boot/role.ts` — pure resolution of `CORABASE_ROLE` into
   surfaces, owned singletons and schema ownership, with two refusals that fail
   the boot rather than warn.
 - `packages/server/src/init/surfaces.ts` — 7 mountable surfaces × 2 ownership
@@ -67,7 +67,7 @@ difference between per-caller and per-pod rate-limit buckets.
 
 `staticApps[]` is the one place independent release already works: each app is
 its own Deployment with **its own image repository and tag**, and
-`rebase build <app>` produces a per-app `kind: static` bundle
+`corabase build <app>` produces a per-app `kind: static` bundle
 (`packages/cli/src/commands/build.ts:229`).
 
 ---
@@ -84,7 +84,7 @@ Every backend unit renders `image: {{ include "rebase.image" $root }}`
 - a one-line change to a function rebuilds the whole bundle and rolls `api`,
   `functions` and `worker` together;
 - the functions unit cannot lag or lead the api unit;
-- `REBASE_FUNCTIONS_ONLY` selects at **boot**, from a bundle that carries every
+- `CORABASE_FUNCTIONS_ONLY` selects at **boot**, from a bundle that carries every
   function's compiled tree anyway.
 
 This is by design and it was written down — the runtime-roles plan put
@@ -95,7 +95,7 @@ Phase 2, explicitly "after somebody has run a split deployment". Somebody now ha
 options weighed at the time, in two steps. The guard first — the provisioning process stamps the collections schema
 version it applied into `rebase.schema_meta`, and every other process computes
 its own and compares, warning by default and refusing under
-`REBASE_REQUIRE_SCHEMA_MATCH`. Then the pins: `functions.image.tag`,
+`CORABASE_REQUIRE_SCHEMA_MATCH`. Then the pins: `functions.image.tag`,
 `worker.image`, `api.image` and `bundleUrl`, empty by default, with two refusals
 for a pin that cannot take effect.
 
@@ -138,7 +138,7 @@ chart could sit ahead of the release (a tag nothing built) or behind it (every
 default install quietly running an old runtime against a current bundle) and
 neither shows up as an error. `tooling/scripts/check-runtime-image.mjs` now treats the
 chart as what it is — a user-facing image reference — and holds `appVersion` to
-`@rebasepro/server`'s version, with `--live` covering whether the tag is
+`@corabase/server`'s version, with `--live` covering whether the tag is
 pullable. Mutation-tested: bumping `appVersion` alone turns it red.
 
 ### G3 — The chart has no CI coverage at all — **FIXED**
@@ -156,7 +156,7 @@ reached in one hop through the ingress rather than two through the api's proxy,
 that a static app takes its own image and carries no Secret. Then it extracts
 every `fail` from `_validate.tpl` and requires a case that reaches it, so a
 refusal added later fails the check until it is covered. Mutation-tested in both
-directions: deleting a refusal and leaking `REBASE_ROLE` onto the unsplit pod
+directions: deleting a refusal and leaking `CORABASE_ROLE` onto the unsplit pod
 each turn it red.
 
 ### G4 — Realtime and CDC are neither a surface nor role-aware — **FIXED**
@@ -176,7 +176,7 @@ each turn it red.
    (`PostgresBootstrapper.ts:580`), so this is on by default, not opt-in.
 
 That contradicts the invariant the role model refuses to boot without: `role.ts`
-rejects a `functions` or `worker` process whose `REBASE_MIGRATE_ON_BOOT` is
+rejects a `functions` or `worker` process whose `CORABASE_MIGRATE_ON_BOOT` is
 anything but `none`, on the grounds that exactly one process owns schema DDL —
 and then the driver runs schema DDL from all of them regardless. Each statement
 is individually idempotent and the multi-statement string is atomic under the
@@ -208,14 +208,14 @@ separates the two.
 (`managed/deployment.ts:468`). But the field's own comment is accurate: "Absent
 for every plan today." Nothing produces a `split`, so no tenant can get one.
 
-Related and still true: `pinnedRuntimeEnv` neutralises `REBASE_CRON_SCHEDULER`
-and `REBASE_JOB_WORKERS` on every managed pod, so separating cron from job
+Related and still true: `pinnedRuntimeEnv` neutralises `CORABASE_CRON_SCHEDULER`
+and `CORABASE_JOB_WORKERS` on every managed pod, so separating cron from job
 execution is inexpressible on cloud — correctly, since topology is a platform
 decision, but it means it is a feature to build, not a setting to document.
 
 ### G6 — Two answers to "how does the admin panel deploy", still
 
-`rebase cloud deploy` **folds the frontend into the backend bundle** by default
+`corabase cloud deploy` **folds the frontend into the backend bundle** by default
 (`cloud/deploy.ts:239`, `--no-static` to opt out), while intake now *also*
 accepts a standalone `kind: static` bundle and the bucket path exists to serve
 it. Both are live in the same CLI. D2 was decided on paper (bucket for cloud, pod
@@ -223,10 +223,10 @@ for self-host); the default deploy path has not moved to match.
 
 ### G7 — Front door and static hosting are inert in production
 
-`frontDoorEnabled()` keys off `REBASE_STATIC_BUCKET`
+`frontDoorEnabled()` keys off `CORABASE_STATIC_BUCKET`
 (`front-door/listener.ts:73`), and that variable appears in **no** manifest —
-`infra/gcp/saas-control-plane.yaml` sets `REBASE_SERVICE_KEY` and
-`REBASE_CONTROL_PLANE_URL` and nothing else from that family. Five modules and
+`infra/gcp/saas-control-plane.yaml` sets `CORABASE_SERVICE_KEY` and
+`CORABASE_CONTROL_PLANE_URL` and nothing else from that family. Five modules and
 three test files that have never answered a request. This is the same
 built-but-unreachable pattern the previous audit catalogued, one layer up: the
 code stopped being unreachable, the deployment did not follow.
@@ -247,7 +247,7 @@ platform's reconciler.
 ### G9 — Small and stale
 
 - ~~`infra/docker/docker-compose.selfhost.yml:102` names `rebasepro/server:0.11.0` in a
-  comment~~ — **fixed**, it now uses `${REBASE_VERSION}` like the live references
+  comment~~ — **fixed**, it now uses `${CORABASE_VERSION}` like the live references
   in the same file.
 - Cold start is unmeasured. A `functions` pod still boots data sources, auth and
   the full collections config, because `defineFunction` hands handlers the whole
@@ -269,7 +269,7 @@ Ordered so that each step is worth doing even if the one after it is cancelled.
    skew and define the contract (which unit owns `schemaVersion`? what does the
    contract endpoint answer?), or reject it and say so in the chart, so the
    question stops being open.
-4. **G7, then G5.** Set `REBASE_STATIC_BUCKET` and give the front door traffic —
+4. **G7, then G5.** Set `CORABASE_STATIC_BUCKET` and give the front door traffic —
    it unblocks four subsystems that are otherwise finished and idle. Then put
    `split` on a plan so the managed side of §1 row 6 is reachable by a customer
    rather than by a test.

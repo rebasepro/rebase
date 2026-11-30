@@ -1,10 +1,10 @@
 /**
- * `rebase db …` binds every declared database on the managed path, as
- * `rebase dev` does.
+ * `corabase db …` binds every declared database on the managed path, as
+ * `corabase dev` does.
  *
  * It handed `prepareDatabaseEnv` no keys, so on the managed database
- * `rebase db push --database analytics` found no DATABASE_URL__ANALYTICS —
- * while `rebase dev`, one command earlier, had served that database fine.
+ * `corabase db push --database analytics` found no DATABASE_URL__ANALYTICS —
+ * while `corabase dev`, one command earlier, had served that database fine.
  */
 import fs from "fs";
 import os from "os";
@@ -30,7 +30,7 @@ vi.mock("../utils/project", async importOriginal => ({
     findEnvFile: () => null,
     readEnvFile: () => ({}),
     resolveTsx: () => "/bin/true",
-    getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+    getActiveBackendPlugin: () => "@corabase/server-postgres",
     resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
 }));
 
@@ -39,7 +39,7 @@ vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
 vi.mock("../dev-db/prepare", () => ({
     prepareDatabaseEnv,
     managedNotices: () => [],
-    DEV_DATABASE_KIND_ENV: "REBASE_DEV_DATABASE_KIND",
+    DEV_DATABASE_KIND_ENV: "CORABASE_DEV_DATABASE_KIND",
     devDatabaseKind: () => "managed" as const,
     resolveProjectDatabase: () => ({ kind: "managed" as const, source: "managed" as const }),
     resolveActiveBranch: () => null,
@@ -64,7 +64,7 @@ beforeEach(() => {
 
 afterAll(() => fs.rmSync(ROOT, { recursive: true, force: true }));
 
-describe("rebase db push on the managed database", () => {
+describe("corabase db push on the managed database", () => {
     it("asks for every declared database, read from this project", async () => {
         await runDriverDbCommand(argv("db", "push", "--database", "analytics"), { quiet: true });
 

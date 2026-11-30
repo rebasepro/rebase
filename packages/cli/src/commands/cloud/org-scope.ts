@@ -1,7 +1,7 @@
 /**
- * Which organization an org-scoped `rebase cloud` command acts on.
+ * Which organization an org-scoped `corabase cloud` command acts on.
  *
- * In order: `--org <id>`, then the active organization `rebase cloud use`
+ * In order: `--org <id>`, then the active organization `corabase cloud use`
  * selected for this control plane, then the organization of the project this
  * directory is linked to. The last rung is what a linked checkout already
  * knows: `orgs members list` in a linked directory used to refuse with
@@ -16,7 +16,7 @@
 import chalk from "chalk";
 import { fail, getContextOrg, note, readLink, type CloudClient } from "./context";
 
-/** Where an organization came from: the flag, `rebase cloud use`, or the linked project. */
+/** Where an organization came from: the flag, `corabase cloud use`, or the linked project. */
 export type OrgSource = "flag" | "active" | "linked_project";
 
 export interface OrgScope {
@@ -100,13 +100,13 @@ export function announceOrgScope(scope: OrgScope): void {
     if (scope.source !== "linked_project") return;
     note(chalk.gray(
         `Using org ${scope.org}, the organization of the linked project ${scope.project}. `
-            + "Pass --org <id> or run `rebase cloud use` for another."
+            + "Pass --org <id> or run `corabase cloud use` for another."
     ));
 }
 
 /** The hint every `no_org` refusal gives. */
 export const NO_ORG_HINT =
-    `Pass ${chalk.bold("--org <id>")}, run ${chalk.bold("rebase cloud use")}, or run it in a directory linked with ${chalk.bold("rebase cloud link")}.`;
+    `Pass ${chalk.bold("--org <id>")}, run ${chalk.bold("corabase cloud use")}, or run it in a directory linked with ${chalk.bold("corabase cloud link")}.`;
 
 /**
  * The organization to act on, announced when it is the linked project's, or a

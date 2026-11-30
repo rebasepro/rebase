@@ -14,7 +14,7 @@
  *
  * ## Where the migration comes from, and why not from Atlas
  *
- * `rebase db generate` mints migrations by running Atlas over the generated
+ * `corabase db generate` mints migrations by running Atlas over the generated
  * `schema.sql`. Atlas is an external binary, it wants a dev database, and it
  * maintains an `atlas.sum` integrity file whose hash this module would have to
  * reproduce byte-for-byte to stay valid.
@@ -41,7 +41,7 @@ import {
     DEFAULT_COMMIT_PATHS,
     type CompiledTable,
     type SchemaCommitPaths
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { generateSchema } from "./generate-drizzle-schema-logic";
 import {
     planTableSchemaEnsure,
@@ -52,11 +52,11 @@ import {
 import { classifyTableChanges, defaultChangeStatements, type ClassifiedChanges, type SchemaFacts } from "./classify-change";
 
 /**
- * Re-exported from the shared kernel. `@rebasepro/server` derives these for a
+ * Re-exported from the shared kernel. `@corabase/server` derives these for a
  * project in a subdirectory and cannot import a driver to do it, so the shape
- * and the defaults live in `@rebasepro/types`.
+ * and the defaults live in `@corabase/types`.
  */
-export { DEFAULT_COMMIT_PATHS, type SchemaCommitPaths } from "@rebasepro/types";
+export { DEFAULT_COMMIT_PATHS, type SchemaCommitPaths } from "@corabase/types";
 
 export interface SchemaCommitFile {
     path: string;

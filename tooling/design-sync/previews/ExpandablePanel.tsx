@@ -1,5 +1,5 @@
 import React from "react";
-import { ExpandablePanel, Typography, CheckSquareIcon, FilterIcon } from "@rebasepro/ui";
+import { ExpandablePanel, Typography, CheckSquareIcon, FilterIcon } from "@corabase/ui";
 
 // Ported from ValidationPanel: asField title with a leading icon, initially
 // expanded so the card shows the panel content rather than a bare header.

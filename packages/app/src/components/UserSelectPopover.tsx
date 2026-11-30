@@ -12,8 +12,8 @@ import {
     SearchIcon,
     Typography,
     XIcon
-} from "@rebasepro/ui";
-import { User } from "@rebasepro/types";
+} from "@corabase/ui";
+import { User } from "@corabase/types";
 
 /**
  * Represents a selectable user item with optional role information.

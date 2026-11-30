@@ -7,7 +7,7 @@ import * as client from "../src/index";
  * on, and `createBackups` is the factory behind `client.backups`. Neither is
  * an app-facing API, and neither is exported.
  */
-describe("@rebasepro/client public surface", () => {
+describe("@corabase/client public surface", () => {
     it("does not export the query engine or the backups factory", () => {
         expect(Object.keys(client)).not.toContain("QueryBuilder");
         expect(Object.keys(client)).not.toContain("createBackups");

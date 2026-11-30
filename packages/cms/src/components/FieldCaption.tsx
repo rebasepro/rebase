@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 
 export function FieldCaption({
     error,

@@ -25,7 +25,7 @@ import path from "path";
 import { composeDatabaseUrl } from "../utils/dev-preflight";
 import { findProjectRoot, readEnvFile } from "../utils/project";
 import { Refusal } from "../utils/refusal";
-import { resourceEnvSuffix } from "@rebasepro/types";
+import { resourceEnvSuffix } from "@corabase/types";
 import { branchUrl, databaseNameOf, readActiveBranch } from "./branch-pointer";
 import { readLastDevDocker } from "./last-dev-database";
 import { MANAGED_LIMITATIONS, MANAGED_POOL_MAX } from "./constraints";
@@ -38,8 +38,8 @@ export interface PrepareOptions {
     /** `--docker`. */
     flagDocker?: boolean;
     /**
-     * Follow the database the last `rebase dev` ran on (`last-dev-database.ts`).
-     * On by default; `rebase dev` itself turns it off, because its own flags are
+     * Follow the database the last `corabase dev` ran on (`last-dev-database.ts`).
+     * On by default; `corabase dev` itself turns it off, because its own flags are
      * the choice being recorded.
      */
     followLastDev?: boolean;
@@ -120,7 +120,7 @@ export function resolveActiveBranch(
  * The compose `db` service's connection string for this project, or null.
  *
  * Read here rather than in `resolve.ts` so the ordering there stays pure, and
- * exported for the commands that feed the resolver themselves (`rebase status`,
+ * exported for the commands that feed the resolver themselves (`corabase status`,
  * `db branch switch`). The preflight that starts the container takes the URL
  * from {@link resolveProjectDatabase}, so it starts one only when the order
  * picks Docker.
@@ -142,9 +142,9 @@ export function resolveComposeUrl(projectRoot: string, envFile: Record<string, s
  * a driver child alike — and neither should pay for a daemon to learn it. The
  * driver cannot work it out for itself: on the managed path `DATABASE_URL` is a
  * perfectly ordinary connection string to a Postgres on loopback, so a child
- * handed only that has no way to know that `rebase db generate` will be refused.
+ * handed only that has no way to know that `corabase db generate` will be refused.
  *
- * Null when there is no project here, which is legal — `rebase db --help` is
+ * Null when there is no project here, which is legal — `corabase db --help` is
  * answered outside one — and when anything at all goes wrong reading the
  * project, because help text must not fail to print over an unreadable `.env`.
  */
@@ -162,7 +162,7 @@ export function devDatabaseKind(projectRoot?: string | null): DevDatabase["kind"
 /**
  * The database this command resolves to in this project, decided without
  * starting anything: the ordering in `resolve.ts`, fed from the project's
- * `.env`, its branch pointer, its compose file and the last `rebase dev`.
+ * `.env`, its branch pointer, its compose file and the last `corabase dev`.
  *
  * The one place those four are read for a resolution, so a command that asks
  * "which database" and a command that then connects to it cannot disagree.
@@ -203,13 +203,13 @@ export interface ProjectDatabase {
  * {@link resolveProjectDatabase}, and which branch the answer is.
  *
  * The switch applies to whichever base the order picks, not to `.env` alone. A
- * project on Postgres in Docker — `rebase dev --docker`, remembered, with the
+ * project on Postgres in Docker — `corabase dev --docker`, remembered, with the
  * scaffold's `DATABASE_URL` left commented out, which is the setup the docs
  * point to for branching — resolved its branch to nothing, and every command
  * went on using the main database while `switch` said they had moved. So the
  * branch is applied over the compose URL whenever the order picks Docker, by a
  * typed `--docker` or the remembered one, and the answer stays Docker: that is
- * what has the container started and what `rebase dev` records.
+ * what has the container started and what `corabase dev` records.
  *
  * What outranks a switch still does. `--database-url` and a `DATABASE_URL` in
  * the shell name a database outright, and the managed database cannot hold a
@@ -217,7 +217,7 @@ export interface ProjectDatabase {
  * can say so instead of quietly using main.
  *
  * `env` is the shell environment to judge against, `process.env` by default;
- * `rebase status` passes `{}`, because it asks what *this project* is on.
+ * `corabase status` passes `{}`, because it asks what *this project* is on.
  */
 export function resolveProjectDatabaseAndBranch(
     projectRoot: string,
@@ -265,7 +265,7 @@ export function resolveProjectDatabaseAndBranch(
  * One name, exported, because three commands build that child's environment and
  * a fourth reads it in another package.
  */
-export const DEV_DATABASE_KIND_ENV = "REBASE_DEV_DATABASE_KIND";
+export const DEV_DATABASE_KIND_ENV = "CORABASE_DEV_DATABASE_KIND";
 
 /**
  * The variable that tells a server started on a branch which database it was
@@ -276,7 +276,7 @@ export const DEV_DATABASE_KIND_ENV = "REBASE_DEV_DATABASE_KIND";
  * keeps its branches, and copies new ones from, the database named here. A
  * branch URL does not say which that is; only this checkout's `.env` does.
  */
-export const BRANCH_PARENT_DATABASE_ENV = "REBASE_BRANCH_PARENT_DATABASE";
+export const BRANCH_PARENT_DATABASE_ENV = "CORABASE_BRANCH_PARENT_DATABASE";
 
 /**
  * Resolve, start if needed, and describe the database for this command.
@@ -294,13 +294,13 @@ export async function prepareDatabaseEnv(
     // A branch on Docker is still Docker to the resolver, so its own line does
     // not name the branch; this does, because that is the database in use.
     const description = database.kind === "docker" && branch
-        ? `branch "${branch.name}" (rebase db branch switch) on ${describeDevDatabase(database)}`
+        ? `branch "${branch.name}" (corabase db branch switch) on ${describeDevDatabase(database)}`
         : describeDevDatabase(database);
     // Where a branch lives, for the server: the registry is kept in the
     // database the branch was taken from, and a branch URL does not say which.
     const parentEnv: Record<string, string> = branch?.parent ? { [BRANCH_PARENT_DATABASE_ENV]: branch.parent } : {};
 
-    // Said even on a quiet command: `rebase db url --docker` is quiet, and its
+    // Said even on a quiet command: `corabase db url --docker` is quiet, and its
     // progress goes to stderr, which is where a flag it did not follow belongs.
     const outranked = outrankedDockerFlagNotice(database, options.flagDocker);
     if (outranked) options.onProgress?.(outranked);
@@ -309,7 +309,7 @@ export async function prepareDatabaseEnv(
         options.onProgress?.(
             `Branch "${ignoredBranch}" is switched to, but this uses the managed database, which has no branches, `
             + "so the main database is used. `--docker` (or DATABASE_URL in .env) reaches the branch; "
-            + "`rebase db branch switch --off` clears the switch."
+            + "`corabase db branch switch --off` clears the switch."
         );
     }
 
@@ -319,8 +319,8 @@ export async function prepareDatabaseEnv(
         // inherits, or `.env` via DOTENV_CONFIG_PATH — but a branch URL is
         // derived here and exists nowhere else, and `--database-url` lives only
         // in this process's argv. Without this the pointer resolves correctly
-        // and then changes nothing: `rebase db backup` on a switched checkout
-        // still reported `Database: leadgen`, and `rebase dev --database-url …`
+        // and then changes nothing: `corabase db backup` on a switched checkout
+        // still reported `Database: leadgen`, and `corabase dev --database-url …`
         // announced the database and then died on `DATABASE_URL: is required`.
         //
         // Safe to set: `dotenv` does not overwrite a variable that is already
@@ -344,11 +344,11 @@ export async function prepareDatabaseEnv(
         }
         // Said every time it decides, because nothing on this command line
         // asked for Docker: the reader should not have to remember that an
-        // earlier `rebase dev` did.
+        // earlier `corabase dev` did.
         if (database.source === "last-dev") {
             options.onProgress?.(
                 `Using ${branch ? `branch "${branch.name}" (${branch.database}) of ` : ""}Postgres in Docker, `
-                + "as the last `rebase dev --docker` did. `rebase dev` without --docker goes back to the managed database."
+                + "as the last `corabase dev --docker` did. `corabase dev` without --docker goes back to the managed database."
             );
         }
         return { database, env: { DATABASE_URL: database.url, ...parentEnv }, description };
@@ -393,7 +393,7 @@ export async function prepareDatabaseEnv(
             // PGlite is one session behind a multiplexer: two pooled clients in
             // overlapping transactions deadlock there. This is the ceiling that
             // turns that into ordinary queueing — see `constraints.ts`.
-            REBASE_DB_POOL_MAX: String(MANAGED_POOL_MAX),
+            CORABASE_DB_POOL_MAX: String(MANAGED_POOL_MAX),
             ...additionalEnv
         }
     };

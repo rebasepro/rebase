@@ -15,7 +15,7 @@
     "resolveJsonModule": true,
     "types": [],
     "paths": {
-      "@rebasepro/server/schema": ["../../../packages/server/src/schema/index.ts"]
+      "@corabase/server/schema": ["../../../packages/server/src/schema/index.ts"]
     }
   },
   "include": ["schema/**/*"]

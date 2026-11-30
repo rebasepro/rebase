@@ -1,5 +1,5 @@
 /**
- * `rebase doctor --policies` is documented as a CI gate: "It exits non-zero on
+ * `corabase doctor --policies` is documented as a CI gate: "It exits non-zero on
  * drift, so it works as a CI gate." It used to fail open two independent ways —
  * a collections path that did not resolve produced a green tick from a scan of
  * zero collections, and every exception was caught, warned about, and exited 0.
@@ -11,7 +11,7 @@ import { loadTables } from "../src/schema/load-tables";
 import { compileSet } from "./helpers/plan-tables";
 import { checkPolicyDrift, hasDrift } from "../src/security/policy-drift";
 import { validatePolicyPgRoles } from "../src/security/rls-enforcement";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 // Factories rather than automocks: importing the real modules drags in the
 // generators and `pg`, and none of them is what is under test here.
@@ -46,7 +46,7 @@ orphaned: [],
 diverged: [],
 insecure: [] };
 
-describe("rebase doctor --policies", () => {
+describe("corabase doctor --policies", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         jest.spyOn(console, "log").mockImplementation(() => undefined);

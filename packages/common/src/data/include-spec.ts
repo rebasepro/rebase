@@ -1,5 +1,5 @@
-import { MAX_INCLUDE_DEPTH } from "@rebasepro/types";
-import type { FilterValues, IncludeOptions, IncludeSpec, LogicalCondition, OrderByTuple } from "@rebasepro/types";
+import { MAX_INCLUDE_DEPTH } from "@corabase/types";
+import type { FilterValues, IncludeOptions, IncludeSpec, LogicalCondition, OrderByTuple } from "@corabase/types";
 import { deserializeOrderByList, normalizeOrderBy } from "./sort-dialect";
 
 /**

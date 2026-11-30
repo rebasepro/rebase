@@ -3,9 +3,9 @@
  */
 import React from "react";
 import { act, renderHook } from "@testing-library/react";
-import { type CollectionConfig, EntityReference } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { CollectionScopeProvider } from "@rebasepro/app";
+import { type CollectionConfig, EntityReference } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { CollectionScopeProvider } from "@corabase/app";
 import { useBuildCollectionRegistryController } from "../../src/hooks/navigation/useBuildCollectionRegistryController";
 import { CollectionRegistryContext } from "../../src/hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../../src/hooks/useReferencePaths";

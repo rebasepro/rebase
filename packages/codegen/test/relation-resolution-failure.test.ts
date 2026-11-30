@@ -1,6 +1,6 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { compileTables, isSchemaDefinitionError } from "@rebasepro/common";
-import { col, defineTable, rel } from "@rebasepro/types";
+import { compileTables, isSchemaDefinitionError } from "@corabase/common";
+import { col, defineTable, rel } from "@corabase/types";
 import { generateTypedefs } from "../src/generate-types";
 import { block, compiledOnly } from "./helpers/tables";
 

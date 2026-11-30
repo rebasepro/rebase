@@ -8,7 +8,7 @@ Google Cloud Platform (GCP) offers a seamless developer experience for container
 
 To maintain strict European data compliance, operate entirely within an EU region such as **europe-west3 (Frankfurt)**, **europe-west9 (Paris)**, or **europe-west1 (Belgium)**.
 
-Nothing on this page is GCP-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is GCP-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Provision Cloud SQL (PostgreSQL)
 
@@ -24,10 +24,10 @@ If your tables declare a `col.vector()` column, enable the extension once: `CREA
 
 ## 2. Build the bundle and bake it into an image
 
-There is **no application image to build from your source**. `rebase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
+There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Cloud Run pulls from a registry, so bake the bundle into a derived image. Three lines, and it pins exactly what runs:
@@ -60,14 +60,14 @@ Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouch
 gcloud run deploy rebase-backend \
   --image europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest \
   --region europe-west3 \
-  --set-env-vars NODE_ENV="production",CORS_ORIGINS="https://yourdomain.com",FRONTEND_URL="https://yourdomain.com",DISABLE_SELF_REGISTRATION="true",REBASE_ADMIN_EMAIL="you@yourdomain.com" \
-  --set-secrets DATABASE_URL=rebase-database-url:latest,JWT_SECRET=rebase-jwt-secret:latest,REBASE_SERVICE_KEY=rebase-service-key:latest,REBASE_ADMIN_PASSWORD=rebase-admin-password:latest \
+  --set-env-vars NODE_ENV="production",CORS_ORIGINS="https://yourdomain.com",FRONTEND_URL="https://yourdomain.com",DISABLE_SELF_REGISTRATION="true",CORABASE_ADMIN_EMAIL="you@yourdomain.com" \
+  --set-secrets DATABASE_URL=rebase-database-url:latest,JWT_SECRET=rebase-jwt-secret:latest,CORABASE_SERVICE_KEY=rebase-service-key:latest,CORABASE_ADMIN_PASSWORD=rebase-admin-password:latest \
   --allow-unauthenticated
 ```
 
 Cloud Run injects `PORT` and the runtime binds to it, so there is no port to configure. Point the startup probe at `/livez` rather than `/health`: the second performs a database round-trip, so a liveness probe on it restarts a healthy revision during a brief database hiccup.
 
-`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` are how this service gets an administrator at all: in production the first account to register is not promoted, so nothing else produces the first signed-in caller. Set them before the first revision serves traffic — see [Your first admin](/docs/getting-started/deployment/#your-first-admin).
+`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` are how this service gets an administrator at all: in production the first account to register is not promoted, so nothing else produces the first signed-in caller. Set them before the first revision serves traffic — see [Your first admin](/docs/getting-started/deployment/#your-first-admin).
 
 `--set-env-vars` replaces the **whole** environment block on every deploy, so a later deploy that omits a variable silently unsets it. Keep the full list in your deploy script.
 
@@ -75,19 +75,19 @@ Reaching a private Cloud SQL instance needs `--add-cloudsql-instances YOUR_PROJE
 
 ## 4. The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty instance comes up serving your tables.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty instance comes up serving your tables.
 
 What `ensure` never does is change something that already exists: it does not alter a column type, drop anything, or edit an existing enum's labels, because a revision starting must not reshape a schema as a side effect of a deploy.
 
 One thing therefore still needs the CLI, run from a checkout or a CI job:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-From your machine, connect through the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) and point `DATABASE_URL` at `localhost`. The runtime image ships without the CLI, so this never runs inside the Cloud Run container. For versioned migrations, commit migration files with `rebase db generate` and run `rebase db migrate` as a release step instead.
+From your machine, connect through the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) and point `DATABASE_URL` at `localhost`. The runtime image ships without the CLI, so this never runs inside the Cloud Run container. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
 
 ## File storage
 

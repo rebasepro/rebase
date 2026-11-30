@@ -1,4 +1,4 @@
-import { isPrototypePollutingKey } from "@rebasepro/utils";
+import { isPrototypePollutingKey } from "@corabase/utils";
 import { unescapeCsvFormula } from "../../data_export/export/export";
 
 /**

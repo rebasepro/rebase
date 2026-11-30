@@ -1,5 +1,5 @@
 /**
- * `rebase cloud deploy --preview`, with the control plane stood in.
+ * `corabase cloud deploy --preview`, with the control plane stood in.
  *
  * The property everything here holds is that a preview never reaches
  * production: it is triggered through `previews`, never `deploy`; it uploads
@@ -94,8 +94,8 @@ beforeEach(() => {
     project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-preview-src-")));
     bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-preview-bundle-")));
     // SongBuzz's shape: a managed backend, and a static game at the root.
-    write(project, "rebase.json", JSON.stringify({
-        rebase: "^1",
+    write(project, "corabase.json", JSON.stringify({
+        corabase: "^1",
         apps: {
             backend: { type: "backend", runtime: "managed" },
             game: { type: "static", root: "web", build: "node scripts/sync-web.mjs", output: "web", path: "/" }
@@ -171,7 +171,7 @@ afterEach(() => {
 });
 
 function deploy(...flags: string[]): Promise<void> {
-    return deployCommand(["node", "rebase", "cloud", "deploy", "--bundle-dir", bundleDir, ...flags], "songbuzz");
+    return deployCommand(["node", "corabase", "cloud", "deploy", "--bundle-dir", bundleDir, ...flags], "songbuzz");
 }
 
 /**
@@ -286,7 +286,7 @@ describe("a --preview deploy", () => {
         expect(out).toContain("Preview deployed");
         expect(out).toMatch(/Not confirmed live after .*health check answered 404/);
         // Not production's status command: it says nothing about a preview.
-        expect(out).not.toContain("rebase cloud status");
+        expect(out).not.toContain("corabase cloud status");
     });
 
     it("skips the check with --live-timeout 0, and carries the verdict in JSON", async () => {
@@ -338,7 +338,7 @@ describe("what a preview costs", () => {
         expect(quoted().map(row => [row.id, row.backendPreviews])).toEqual([["proj_1", 0], ["proj_1", 1]]);
         const out = said.join("\n");
         expect(out).toContain("€4.50/month");
-        expect(out).toContain("rebase cloud previews delete new-quiz");
+        expect(out).toContain("corabase cloud previews delete new-quiz");
     });
 
     it("adds what all the project's backend previews cost together when it runs more than one", async () => {
@@ -444,7 +444,7 @@ describe("refusing a preview", () => {
         invoke.mockImplementation(async () => {
             throw Object.assign(new Error("Previews are capped at 3 per project."), {
                 status: 409,
-                details: { intakeCode: "PREVIEW_LIMIT", hint: "Delete one with `rebase cloud previews delete <name>`." }
+                details: { intakeCode: "PREVIEW_LIMIT", hint: "Delete one with `corabase cloud previews delete <name>`." }
             });
         });
         context.setJsonModeForTest(true);
@@ -463,7 +463,7 @@ describe("refusing a preview", () => {
                 status: 409,
                 details: {
                     intakeCode: "PREVIEW_STATIC_UNSERVED",
-                    hint: "Preview the backend with its static apps folded in (`rebase cloud deploy --preview`): the preview pod serves them."
+                    hint: "Preview the backend with its static apps folded in (`corabase cloud deploy --preview`): the preview pod serves them."
                 }
             });
         });
@@ -475,14 +475,14 @@ describe("refusing a preview", () => {
         expect(error.code).toBe("PREVIEW_STATIC_UNSERVED");
         expect(error.message).toContain("not available on this cloud yet");
         // Both ways forward: a project with no backend cannot take the first.
-        expect(error.hint).toContain("rebase cloud deploy --preview");
-        expect(error.hint).toContain("rebase cloud deploy <app>");
+        expect(error.hint).toContain("corabase cloud deploy --preview");
+        expect(error.hint).toContain("corabase cloud deploy <app>");
     });
 
     it("for a container-image backend, without recommending a static app's own preview", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--preview"], "songbuzz"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--preview"], "songbuzz"))
             .rejects.toThrow(Exited);
 
         expect(said.join("\n")).not.toContain("<app> --preview");
@@ -494,7 +494,7 @@ describe("refusing a preview", () => {
     ])("with %s, before anything is built or sent", async (...flags) => {
         bundle("backend");
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--preview", ...flags], "songbuzz"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--preview", ...flags], "songbuzz"))
             .rejects.toThrow(Exited);
 
         expect(said.join("\n")).toContain("--preview cannot be combined with");
@@ -503,9 +503,9 @@ describe("refusing a preview", () => {
     });
 
     it("for a backend that builds a container image", async () => {
-        write(project, "rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" } } }));
+        write(project, "corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" } } }));
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--preview"], "songbuzz"))
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--preview"], "songbuzz"))
             .rejects.toThrow(Exited);
 
         expect(said.join("\n")).toContain("Previews are built from managed bundles");
@@ -580,11 +580,11 @@ describe("previewFrom", () => {
 describe("a --bundle-dir deploy", () => {
     it("ships that bundle on a project that does not declare the managed runtime", async () => {
         // `--bundle-dir` is "deploy a bundle that is already built". Without
-        // `--bundle` beside it, a project whose rebase.json declares no
+        // `--bundle` beside it, a project whose corabase.json declares no
         // runtime fell through to the container build, and the directory was
         // never read.
-        write(project, "rebase.json", JSON.stringify({
-            rebase: "^1",
+        write(project, "corabase.json", JSON.stringify({
+            corabase: "^1",
             apps: { backend: { type: "backend" } }
         }));
         bundle("backend");

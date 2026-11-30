@@ -65,8 +65,8 @@ import type {
     SchemaChangeVerdict,
     ClassifiedSchemaChanges,
     TableDescriptor
-} from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+} from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 import { planSchema } from "./plan/plan-schema";
 import { plannedColumnEntries } from "./plan/column-order";
 import { renderPgType } from "./plan/render-ddl";
@@ -74,7 +74,7 @@ import { typesAgree } from "./column-type-drift";
 import type { ColumnPlan, ForeignKeyPlan, SchemaPlan, TablePlan } from "./plan/types";
 
 /**
- * The vocabulary lives in `@rebasepro/types` so that `@rebasepro/server`, which
+ * The vocabulary lives in `@corabase/types` so that `@corabase/server`, which
  * cannot import this package, can still describe a change. Re-exported here
  * under the names this module has always used.
  */
@@ -1220,7 +1220,7 @@ function classifySecurityRules(before: SchemaPlan, after: SchemaPlan, changes: S
             collection: table.slug,
             detail:
                 `Who can read and write "${table.qualified}" changes${counts ? ` (${counts})` : ""}. Row-level ` +
-                "security policies are replaced at the server's next start — at once under `rebase dev`, which " +
+                "security policies are replaced at the server's next start — at once under `corabase dev`, which " +
                 "restarts on the commit, and at the next deploy elsewhere. Until then the old policies apply."
         });
     }

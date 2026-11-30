@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable } from "@rebasepro/types";
-import { compileTableRulePolicies, compileTables, policyTableFromDescriptor } from "@rebasepro/common";
+import { col, defineAuthTable, defineTable } from "@corabase/types";
+import { compileTableRulePolicies, compileTables, policyTableFromDescriptor } from "@corabase/common";
 import {
     assertReviewConfig,
     diffStagedChange,

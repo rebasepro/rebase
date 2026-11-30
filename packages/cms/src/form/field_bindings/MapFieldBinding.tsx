@@ -1,16 +1,16 @@
 import type { FieldProps, PropertyFieldBindingProps } from "../../types/fields";
-import type { MapProperty } from "@rebasepro/cms-types";
+import type { MapProperty } from "@corabase/cms-types";
 import React from "react";
 ;
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 import { getIconForProperty } from "../../util/property_utils";
-import { isDisabled, isHidden, isReadOnly } from "@rebasepro/app";
+import { isDisabled, isHidden, isReadOnly } from "@corabase/app";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { PropertyFieldBinding } from "../PropertyFieldBinding";
-import { cls, ExpandablePanel } from "@rebasepro/ui";
+import { cls, ExpandablePanel } from "@corabase/ui";
 
 /**
  * Field that renders the children property fields

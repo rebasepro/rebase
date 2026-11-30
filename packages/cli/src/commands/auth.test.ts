@@ -1,5 +1,5 @@
 /**
- * Which account `rebase auth reset-password` actually resets.
+ * Which account `corabase auth reset-password` actually resets.
  *
  * The command looks the user up through `/api/admin/users?search=`, which is an
  * `ILIKE '%…%'` over **email OR display name**, ordered by role count
@@ -81,7 +81,7 @@ describe("selectUserForEmail", () => {
 });
 
 /**
- * Which password `rebase auth reset-password` is about to set.
+ * Which password `corabase auth reset-password` is about to set.
  *
  * The parser ran `arg` permissively and read `_[1]`, so an undeclared flag was
  * pushed into the positionals as a bare token and became the new password. Both

@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { StorageListResult } from "@rebasepro/types";
+import type { StorageListResult } from "@corabase/types";
 import { useEnTranslation } from "./en-translation";
 
 /**
@@ -24,7 +24,7 @@ const defaultSource = {
     deleteObject: jest.fn(async (_path: string) => undefined)
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useStorageSource: () => defaultSource,
     useStorageSources: () => ({ registry: {}, sources: { default: defaultSource } }),
@@ -36,8 +36,8 @@ jest.mock("@rebasepro/app", () => ({
 
 // The kit's stub, with a tooltip that keeps its title, so the view-mode
 // buttons can be told apart, and the dialog's loading button a button.
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         Tooltip: ({ title, children }: { title?: string; children: React.ReactNode }) =>
             <div title={title}>{children}</div>,

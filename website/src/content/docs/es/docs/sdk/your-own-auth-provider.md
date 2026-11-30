@@ -1,5 +1,5 @@
 ---
-sourceHash: a8b85fb92057e104
+sourceHash: a4bac6fd9cd60be7
 title: Tu propio proveedor de autenticación
 sidebar_label: Tu propio proveedor de autenticación
 description: "Autenticación del SDK de Corabase con un proveedor propio —Clerk, Firebase Auth o una sesión existente— a través de un getter de tokens, sobre HTTP y el socket en tiempo real."
@@ -8,7 +8,7 @@ description: "Autenticación del SDK de Corabase con un proveedor propio —Cler
 Cuando los usuarios inician sesión con un proveedor propio (Clerk, Firebase Auth o una sesión que tu aplicación ya tenga), `client.auth` no interviene. En su lugar, proporciona al cliente un getter para el token del proveedor. Se solicita cada vez que se necesita un token: para cada petición HTTP y cada vez que el socket en tiempo real se autentica.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 

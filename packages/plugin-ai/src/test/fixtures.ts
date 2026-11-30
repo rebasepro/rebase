@@ -1,5 +1,5 @@
-import type { AdminCollection, AuthController, FormContext } from "@rebasepro/cms-types";
-import type { User } from "@rebasepro/types";
+import type { AdminCollection, AuthController, FormContext } from "@corabase/cms-types";
+import type { User } from "@corabase/types";
 
 /**
  * Typed stand-ins for what `<Rebase>` and the entity form hand the plugin.

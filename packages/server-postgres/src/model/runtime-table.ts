@@ -1,6 +1,6 @@
 import type { PgTable } from "drizzle-orm/pg-core";
-import type { ColumnDescriptor, CompiledTable, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
-import { columnMaps, keyColumns, type TableKeyColumn } from "@rebasepro/common";
+import type { ColumnDescriptor, CompiledTable, RelationDescriptor, TableDescriptor } from "@corabase/types";
+import { columnMaps, keyColumns, type TableKeyColumn } from "@corabase/common";
 
 /**
  * One table as this driver runs it: the compiled table the server handed over

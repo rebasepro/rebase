@@ -1,6 +1,6 @@
 /**
- * `rebase db pull` gives the restored copy back the grants `pg_dump` stripped,
- * through the grant tier boot runs — and, like boot and `rebase db push`, with
+ * `corabase db pull` gives the restored copy back the grants `pg_dump` stripped,
+ * through the grant tier boot runs — and, like boot and `corabase db push`, with
  * the project's declared tables, so a table named like one of Corabase's own
  * (`public.jobs`, served with `rls: "unmanaged"`) is granted, not withheld.
  * When the declared tables cannot be read (or there are none yet: a pull
@@ -13,7 +13,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 import { scaffoldProject, workspaceModuleAliases } from "../../test/helpers/project";
 import { declaredTablesFor, regrantRequestRoles } from "./pull";
 

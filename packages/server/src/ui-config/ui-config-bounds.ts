@@ -18,7 +18,7 @@
  * @module
  */
 import type { Context, MiddlewareHandler } from "hono";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 import { ApiError } from "../api/errors";
 import type { HonoEnv } from "../api/types";

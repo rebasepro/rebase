@@ -1,7 +1,7 @@
-import type { EntityAction, EntityActionClickProps, AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { EntityAction, EntityActionClickProps, AdminCollection, Entity } from "@corabase/cms-types";
 import { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router";
-import { getIcon, useCustomizationController, usePermissions, useSnackbarController, useTranslation } from "@rebasepro/app";
+import { getIcon, useCustomizationController, usePermissions, useSnackbarController, useTranslation } from "@corabase/app";
 import { copyEntityAction, deleteEntityAction, unlinkEntityAction } from "../components/common/default_entity_actions";
 import { entityActionName, mergeEntityActions, placeEntityActions, resolveEntityActionState, type PlacedEntityActions } from "../util/entity_actions";
 import { resolveEntityAction } from "../util/resolutions";

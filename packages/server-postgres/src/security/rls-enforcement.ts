@@ -1,18 +1,18 @@
 import { sql as drizzleSql, SQL } from "drizzle-orm";
-import { ANONYMOUS_USER_ID, PolicyExpression, type TableDescriptor } from "@rebasepro/types";
+import { ANONYMOUS_USER_ID, PolicyExpression, type TableDescriptor } from "@corabase/types";
 import {
     AnonymousGrantRisk,
     findAnonymousGrants,
     LOAD_REQUEST_ROLES_PLPGSQL,
-    REBASE_INTERNAL_TABLES,
+    CORABASE_INTERNAL_TABLES,
     AUTH_USERS_TABLE,
-    REBASE_USER_ROLE,
+    CORABASE_USER_ROLE,
     revokeInternalTableAccess,
     revokeInternalTableSql,
     securityRuleToConditions
-} from "@rebasepro/common";
-import { holdsAdminRole, REBASE_ADMIN_REQUEST_ROLE, REBASE_ADMIN_ROLE, REBASE_SCHEMA, usesLegacyRlsFunctions } from "@rebasepro/types";
-import { logger } from "@rebasepro/server";
+} from "@corabase/common";
+import { holdsAdminRole, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA, usesLegacyRlsFunctions } from "@corabase/types";
+import { logger } from "@corabase/server";
 import { extractCauseMessage } from "../utils/error-cause";
 import { cliRlsSettings, type GrantsMode, type ProvisionRoleMode, type RequestIdentity, type RlsSettings } from "./rls-settings";
 import { VIEW_ROWS_COMMENT_PREFIX } from "../schema/plan/view-names";
@@ -61,10 +61,10 @@ import { ADMIN_POLICY_ROLE_SQL, ADMIN_REQUEST_ROLE_SQL } from "../schema/rls-boo
  * The restricted role every authenticated (user-context) request runs as.
  *
  * Re-exported, not re-declared: the same name is needed by
- * `@rebasepro/common`'s internal-table revokes, and two spellings of a role name
+ * `@corabase/common`'s internal-table revokes, and two spellings of a role name
  * fail as a silent no-op rather than an error.
  */
-export { REBASE_USER_ROLE };
+export { CORABASE_USER_ROLE };
 
 /** Minimal SQL runner so callers can adapt drizzle or pg.Client. */
 export type RawSqlRunner = (sqlText: string) => Promise<Record<string, unknown>[]>;
@@ -367,7 +367,7 @@ function failureReason(err: unknown): string {
  * `INHERIT FALSE` keeps the connection from picking up the user role's
  * privileges as its own; the switch is all it needs.
  */
-function membershipGrantSql(connectionRole: string, role: string = REBASE_USER_ROLE): string {
+function membershipGrantSql(connectionRole: string, role: string = CORABASE_USER_ROLE): string {
     const member = sqlLiteral(connectionRole);
     const target = sqlLiteral(role);
     return (
@@ -396,7 +396,7 @@ function membershipGrantSql(connectionRole: string, role: string = REBASE_USER_R
 export function appRoleSetupInstructions(
     connectionRole: string | undefined,
     schemas: string[],
-    role: string = REBASE_USER_ROLE,
+    role: string = CORABASE_USER_ROLE,
     mode: GrantsMode = "schema"
 ): string {
     const member = connectionRole ?? "<your database user>";
@@ -446,7 +446,7 @@ export function appRoleSetupInstructions(
  * A plain NOLOGIN group role is left alone: `validatePolicyPgRoles` sends a
  * project with `pgRoles` to exactly that grant.
  */
-export async function assertAppRoleRestricted(run: RawSqlRunner, role: string = REBASE_USER_ROLE): Promise<void> {
+export async function assertAppRoleRestricted(run: RawSqlRunner, role: string = CORABASE_USER_ROLE): Promise<void> {
     const rows = await run(`
         SELECT r.rolcanlogin AS can_login,
                r.rolsuper AS superuser,
@@ -530,7 +530,7 @@ export async function proveRoleSwitch(
     run: RawSqlRunner,
     schemas: string[],
     connectionRole?: string,
-    role: string = REBASE_USER_ROLE
+    role: string = CORABASE_USER_ROLE
 ): Promise<void> {
     try {
         await run(roleSwitchProbe(role));
@@ -558,9 +558,9 @@ export const REQUEST_ROLES_KEY = "request_roles";
  * grant. Reading the record is how that boot notices.
  */
 export async function readRecordedRequestRoles(run: RawSqlRunner): Promise<string[] | undefined> {
-    const [present] = await run(`SELECT to_regclass('"${REBASE_SCHEMA}"."schema_meta"') IS NOT NULL AS present`);
+    const [present] = await run(`SELECT to_regclass('"${CORABASE_SCHEMA}"."schema_meta"') IS NOT NULL AS present`);
     if (present?.present !== true) return undefined;
-    const [row] = await run(`SELECT value FROM "${REBASE_SCHEMA}"."schema_meta" WHERE key = ${sqlLiteral(REQUEST_ROLES_KEY)}`);
+    const [row] = await run(`SELECT value FROM "${CORABASE_SCHEMA}"."schema_meta" WHERE key = ${sqlLiteral(REQUEST_ROLES_KEY)}`);
     const value = row?.value === undefined ? "" : String(row.value).trim();
     return value === "" ? undefined : value.split(",").map((r) => r.trim()).filter(Boolean);
 }
@@ -574,22 +574,22 @@ export async function recordRequestRoles(run: RawSqlRunner, roles: readonly stri
     // Checked first: `CREATE SCHEMA IF NOT EXISTS` asks for CREATE on the
     // database before it looks, and a connection without it would fail here
     // on a schema that is already there.
-    const [schema] = await run(`SELECT to_regnamespace('${REBASE_SCHEMA}') IS NOT NULL AS present`);
-    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS "${REBASE_SCHEMA}"`);
+    const [schema] = await run(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
+    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}"`);
     await run(`
-        CREATE TABLE IF NOT EXISTS "${REBASE_SCHEMA}"."schema_meta" (
+        CREATE TABLE IF NOT EXISTS "${CORABASE_SCHEMA}"."schema_meta" (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL,
             updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL
         )
     `);
     await run(`
-        INSERT INTO "${REBASE_SCHEMA}"."schema_meta" (key, value)
+        INSERT INTO "${CORABASE_SCHEMA}"."schema_meta" (key, value)
         VALUES (${sqlLiteral(REQUEST_ROLES_KEY)}, ${sqlLiteral(roles.join(","))})
         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
         WHERE "schema_meta".value IS DISTINCT FROM EXCLUDED.value
     `);
-    await run(revokeInternalTableSql(REBASE_SCHEMA, "schema_meta"));
+    await run(revokeInternalTableSql(CORABASE_SCHEMA, "schema_meta"));
 }
 
 /**
@@ -607,22 +607,22 @@ export function assertRecordedRequestRoles(
     defaultRoleHoldsGrants: boolean
 ): void {
     if (!recorded && !defaultRoleHoldsGrants) return;
-    const effective = recorded ?? [REBASE_USER_ROLE];
+    const effective = recorded ?? [CORABASE_USER_ROLE];
     const same = configured.length === effective.length && configured.every((r) => effective.includes(r));
     if (same) return;
     throw new AppRoleSetupError(
         `This database's requests run as ${effective.map((r) => `"${r}"`).join(", ")}` +
         `${recorded ? "" : " (the default, which holds grants here)"}, but this server is configured ` +
-        `for ${configured.map((r) => `"${r}"`).join(", ")} (rls.requestRole / REBASE_RLS_REQUEST_ROLE). ` +
+        `for ${configured.map((r) => `"${r}"`).join(", ")} (rls.requestRole / CORABASE_RLS_REQUEST_ROLE). ` +
         "Booting would provision new roles and leave the old ones holding every grant.",
         "Move this database to the new role(s) — it re-creates each grant in this database only and records them:\n\n" +
-        `  rebase db request-role migrate --to ${configured.join(",")}\n\n` +
+        `  corabase db request-role migrate --to ${configured.join(",")}\n\n` +
         `Or set the setting back to ${effective.join(",")}.`
     );
 }
 
 /** Whether `role` holds any table privilege in `schemas` — something a new role would strand. */
-export async function roleHoldsTableGrants(run: RawSqlRunner, schemas: readonly string[], role: string = REBASE_USER_ROLE): Promise<boolean> {
+export async function roleHoldsTableGrants(run: RawSqlRunner, schemas: readonly string[], role: string = CORABASE_USER_ROLE): Promise<boolean> {
     const [row] = await run(`
         SELECT to_regrole(${sqlLiteral(role)}) IS NOT NULL AND EXISTS (
             SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -700,7 +700,7 @@ export interface ManagedTable {
  */
 export async function ensureAppRole(run: RawSqlRunner, schemas: string[], options: EnsureAppRoleOptions = {}): Promise<void> {
     const uniqueSchemas = Array.from(new Set(schemas.filter(Boolean)));
-    const role = options.role ?? REBASE_USER_ROLE;
+    const role = options.role ?? CORABASE_USER_ROLE;
     const provision = options.provisionRole !== "never";
 
     const [who] = await run(`
@@ -726,7 +726,7 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
         try {
             // Guarded in the statement as well as by the probe above. A role
             // belongs to the cluster, not the database, so a recorded
-            // provisioning run (REBASE_PROVISION_SQL_OUT) replayed into another
+            // provisioning run (CORABASE_PROVISION_SQL_OUT) replayed into another
             // database on a cluster that already has the role must find this a
             // no-op rather than its first error.
             await run(`
@@ -806,8 +806,8 @@ export async function ensureAppRole(run: RawSqlRunner, schemas: string[], option
  * are Corabase's whatever a declaration says.
  */
 const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[] = []): string => {
-    const internal = `(${c}.relname = ANY(${textArray(REBASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ${sqlLiteral(AUTH_USERS_TABLE.table)}))`;
-    const projects = declared.filter((t) => t.schema !== REBASE_SCHEMA);
+    const internal = `(${c}.relname = ANY(${textArray(CORABASE_INTERNAL_TABLES)}) OR (${n}.nspname = ${sqlLiteral(AUTH_USERS_TABLE.schema)} AND ${c}.relname = ${sqlLiteral(AUTH_USERS_TABLE.table)}))`;
+    const projects = declared.filter((t) => t.schema !== CORABASE_SCHEMA);
     if (projects.length === 0) return internal;
     return `(${internal} AND (${n}.nspname::text, ${c}.relname::text) NOT IN ` +
         `(SELECT * FROM unnest(${textArray(projects.map((t) => t.schema))}, ${textArray(projects.map((t) => t.table))})))`;
@@ -834,7 +834,7 @@ const isWithheldTable = (c: string, n: string, declared: readonly ManagedTable[]
 export async function findExposedInternalTables(
     run: RawSqlRunner,
     schemas: string[],
-    role: string = REBASE_USER_ROLE,
+    role: string = CORABASE_USER_ROLE,
     declared: readonly ManagedTable[] = []
 ): Promise<string[]> {
     const rows = await run(`
@@ -885,7 +885,7 @@ function mayGrant(kind: "schema" | "table" | "sequence", oid: string, owner: str
 export async function findUngrantableTables(
     run: RawSqlRunner,
     tables: readonly ManagedTable[],
-    role: string = REBASE_USER_ROLE
+    role: string = CORABASE_USER_ROLE
 ): Promise<{ name: string; owner: string; grant: string }[]> {
     if (tables.length === 0) return [];
     const rows = await run(`
@@ -956,7 +956,7 @@ interface SchemaGrants {
 async function readSchemaGrants(
     run: RawSqlRunner,
     schemas: string[],
-    role: string = REBASE_USER_ROLE,
+    role: string = CORABASE_USER_ROLE,
     managedTables?: readonly ManagedTable[],
     declared: readonly ManagedTable[] = []
 ): Promise<Map<string, SchemaGrants>> {
@@ -1069,7 +1069,7 @@ export interface AppRoleGrantOptions {
      */
     declaredTables?: readonly ManagedTable[];
     /**
-     * The caller could not tell which tables the project declares — `rebase db
+     * The caller could not tell which tables the project declares — `corabase db
      * pull` before the project's schema loads, or one that declares none yet.
      * Outside `rebase`, a table named like a Corabase table may then be the
      * project's, so the internal-table sweep takes nothing back there. It is
@@ -1130,7 +1130,7 @@ export async function ensureInheritedRoles(run: RawSqlRunner, role: string, inhe
 /**
  * Provision the role admin requests run as for one request role:
  * `<role>_admin`, inheriting `role` — its grants, and every policy written
- * for it — and {@link REBASE_ADMIN_ROLE}, with the connection able to switch
+ * for it — and {@link CORABASE_ADMIN_ROLE}, with the connection able to switch
  * to it. The role itself goes through {@link ensureAppRole} (created NOLOGIN
  * NOSUPERUSER NOBYPASSRLS, checked as restricted when found, the switch
  * proved), with no grants of its own: everything it can reach, it reaches as
@@ -1147,12 +1147,12 @@ export async function ensureAdminRequestRole(
 ): Promise<void> {
     const { role, adminRole } = options;
     const provision = options.provisionRole !== "never";
-    const [present] = await run(`SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${REBASE_ADMIN_ROLE}') AS present`);
+    const [present] = await run(`SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_ADMIN_ROLE}') AS present`);
     if (present?.present !== true) {
         if (!provision) {
             throw new AppRoleSetupError(
-                `The role "${REBASE_ADMIN_ROLE}" does not exist, and rls.provisionRole is "never", so Corabase does not create it.`,
-                `Run as a database administrator, then restart:\n\nCREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;`
+                `The role "${CORABASE_ADMIN_ROLE}" does not exist, and rls.provisionRole is "never", so Corabase does not create it.`,
+                `Run as a database administrator, then restart:\n\nCREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;`
             );
         }
         await run(ADMIN_POLICY_ROLE_SQL);
@@ -1164,13 +1164,13 @@ export async function ensureAdminRequestRole(
         SELECT current_setting('server_version_num')::int >= ${SET_OPTION_SINCE} AS per_grant,
                r.rolinherit AS inherits_all,
                pg_has_role(r.oid, to_regrole(${sqlLiteral(role)}), 'USAGE') AS has_request_role,
-               pg_has_role(r.oid, to_regrole('${REBASE_ADMIN_ROLE}'), 'USAGE') AS has_admin_role
+               pg_has_role(r.oid, to_regrole('${CORABASE_ADMIN_ROLE}'), 'USAGE') AS has_admin_role
         FROM pg_roles r WHERE r.rolname = ${sqlLiteral(adminRole)}
     `);
     const perGrant = state?.per_grant === true;
     const missing = [
         ...(state?.has_request_role === true ? [] : [role]),
-        ...(state?.has_admin_role === true ? [] : [REBASE_ADMIN_ROLE])
+        ...(state?.has_admin_role === true ? [] : [CORABASE_ADMIN_ROLE])
     ];
     if (missing.length === 0) return;
     const statements = [
@@ -1199,7 +1199,7 @@ export async function ensureAdminRequestRole(
 
 /**
  * Let the connection role itself pass the server-or-admin policies, by
- * inheriting {@link REBASE_ADMIN_ROLE} — which is what `TO public` gave it.
+ * inheriting {@link CORABASE_ADMIN_ROLE} — which is what `TO public` gave it.
  *
  * It matters where the connection is subject to RLS: always, when it owns
  * none of the tables (requests then run as the connection itself, so the
@@ -1213,20 +1213,20 @@ export async function ensureConnectionInheritsAdminRole(run: RawSqlRunner, optio
         SELECT current_user AS role,
                (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user) AS exempt,
                current_setting('server_version_num')::int >= ${SET_OPTION_SINCE} AS per_grant,
-               to_regrole('${REBASE_ADMIN_ROLE}') IS NOT NULL AS present,
-               COALESCE(pg_has_role(current_user, to_regrole('${REBASE_ADMIN_ROLE}'), 'USAGE'), false) AS inherits
+               to_regrole('${CORABASE_ADMIN_ROLE}') IS NOT NULL AS present,
+               COALESCE(pg_has_role(current_user, to_regrole('${CORABASE_ADMIN_ROLE}'), 'USAGE'), false) AS inherits
     `);
     if (state?.exempt === true || state?.inherits === true) return;
     const connection = String(state?.role ?? "");
     const grant = state?.per_grant === true
-        ? `GRANT ${REBASE_ADMIN_ROLE} TO ${quoteIdent(connection)} WITH INHERIT TRUE, SET FALSE`
-        : `GRANT ${REBASE_ADMIN_ROLE} TO ${quoteIdent(connection)}`;
+        ? `GRANT ${CORABASE_ADMIN_ROLE} TO ${quoteIdent(connection)} WITH INHERIT TRUE, SET FALSE`
+        : `GRANT ${CORABASE_ADMIN_ROLE} TO ${quoteIdent(connection)}`;
     // Only once the role exists can a policy be written TO it; until then the
     // policies step keeps them TO public, and there is nothing to refuse.
     const warn = (why: string, roleExists: boolean) => (roleExists ? (m: string) => logger.warn(m) : (m: string) => logger.debug(m))(
-        `⚠️ RLS enforcement: the connection role "${connection}" does not inherit "${REBASE_ADMIN_ROLE}" (${why}), ` +
+        `⚠️ RLS enforcement: the connection role "${connection}" does not inherit "${CORABASE_ADMIN_ROLE}" (${why}), ` +
         "so on any table it does not own, its server-context and admin requests do not pass the server-or-admin " +
-        `policies and are refused. Run as an administrator: ${roleExists ? "" : `CREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN; `}${grant}; ` +
+        `policies and are refused. Run as an administrator: ${roleExists ? "" : `CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN; `}${grant}; ` +
         "— or declare rls.adminPolicies \"public\"."
     );
     if (!options.provision) {
@@ -1286,15 +1286,15 @@ export async function settleAdminRequestRoles(
         // guess: "keep running as the request role" read as admins losing the
         // admin baseline. They do not — the TO public policies still check the
         // admin role — and what is lost is an index, which it says next.
-        const [marker] = await run(`SELECT to_regrole('${REBASE_ADMIN_ROLE}') IS NOT NULL AS present`);
+        const [marker] = await run(`SELECT to_regrole('${CORABASE_ADMIN_ROLE}') IS NOT NULL AS present`);
         const requestRoles = [...settings.adminRoles.keys()].map((r) => `"${r}"`).join(", ");
         (marker?.present === true ? (m: string) => logger.warn(m) : (m: string) => logger.info(m))(
             `${marker?.present === true ? "⚠️" : "🔐"} RLS enforcement: admins still read and write every row, ` +
             `but through the slower path, because the admin request role could not be set up (${failures.join("; ")}). ` +
             `Admin requests run as the request role (${requestRoles}) and the server-or-admin policies are written ` +
             "TO public, where they still check the admin role. The cost: a signed-in user's owner-scoped reads cannot " +
-            `use the owner index. To get it back, a database administrator creates ${REBASE_ADMIN_ROLE} and the admin ` +
-            "request role (https://corabase.dev/docs/deployment/existing-database/, `rebase doctor --database` shows " +
+            `use the owner index. To get it back, a database administrator creates ${CORABASE_ADMIN_ROLE} and the admin ` +
+            "request role (https://corabase.dev/docs/deployment/existing-database/, `corabase doctor --database` shows " +
             "what is missing); or declare adminPolicies \"public\" to keep this on purpose."
         );
         return settings.request;
@@ -1327,9 +1327,9 @@ export async function adminSwitchLive(
     if (adminRoles.size === 0) return false;
     const [connection] = await run(`
         SELECT current_setting('server_version_num')::int >= ${SET_OPTION_SINCE} AS per_grant,
-               to_regrole('${REBASE_ADMIN_ROLE}') IS NOT NULL AS present,
+               to_regrole('${CORABASE_ADMIN_ROLE}') IS NOT NULL AS present,
                COALESCE((SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user), false)
-                   OR COALESCE(pg_has_role(current_user, to_regrole('${REBASE_ADMIN_ROLE}'), 'USAGE'), false) AS passes
+                   OR COALESCE(pg_has_role(current_user, to_regrole('${CORABASE_ADMIN_ROLE}'), 'USAGE'), false) AS passes
     `);
     if (connection?.present !== true || connection?.passes !== true) return false;
     // Switching is the SET option from 16 on; before it, any membership.
@@ -1339,7 +1339,7 @@ export async function adminSwitchLive(
         const [state] = await run(`
             SELECT to_regrole(${sqlLiteral(adminRole)}) IS NOT NULL AS present,
                    COALESCE(pg_has_role(to_regrole(${sqlLiteral(adminRole)}), to_regrole(${sqlLiteral(role)}), 'USAGE'), false)
-                       AND COALESCE(pg_has_role(to_regrole(${sqlLiteral(adminRole)}), to_regrole('${REBASE_ADMIN_ROLE}'), 'USAGE'), false)
+                       AND COALESCE(pg_has_role(to_regrole(${sqlLiteral(adminRole)}), to_regrole('${CORABASE_ADMIN_ROLE}'), 'USAGE'), false)
                        AND COALESCE(pg_has_role(current_user, to_regrole(${sqlLiteral(adminRole)}), '${privilege}'), false) AS ready
         `);
         if (options.existingOnly && state?.present !== true) continue;
@@ -1377,7 +1377,7 @@ export async function settleAdminSwitch(
 }
 
 /**
- * Make {@link REBASE_ADMIN_REQUEST_ROLE} the admin request roles' alone, and
+ * Make {@link CORABASE_ADMIN_REQUEST_ROLE} the admin request roles' alone, and
  * say whether it is — which decides whether the admin-only policies get their
  * `USING (true)` companions, and with them an admin request's index plans.
  *
@@ -1401,7 +1401,7 @@ export async function settleAdminRequestGroup(
     options: { provision: boolean }
 ): Promise<boolean> {
     if (adminRoles.length === 0) return false;
-    const group = REBASE_ADMIN_REQUEST_ROLE;
+    const group = CORABASE_ADMIN_REQUEST_ROLE;
     const [state] = await run(`
         SELECT current_setting('server_version_num')::int >= ${SET_OPTION_SINCE} AS per_grant,
                to_regrole('${group}') IS NOT NULL AS present
@@ -1435,17 +1435,17 @@ export async function settleAdminRequestGroup(
 }
 
 /**
- * Who holds the privileges of {@link REBASE_ADMIN_REQUEST_ROLE}: `others`, the
+ * Who holds the privileges of {@link CORABASE_ADMIN_REQUEST_ROLE}: `others`, the
  * roles that may not (anything subject to RLS but the admin request roles),
  * and whether every admin request role does. Read-only — the check
  * {@link settleAdminRequestGroup} makes after granting, and the one `db push`
- * and `rebase doctor` make before trusting a companion they find.
+ * and `corabase doctor` make before trusting a companion they find.
  */
 async function adminRequestGroupHolders(
     run: RawSqlRunner,
     adminRoles: readonly string[]
 ): Promise<{ others: string[]; adminsHold: boolean }> {
-    const group = REBASE_ADMIN_REQUEST_ROLE;
+    const group = CORABASE_ADMIN_REQUEST_ROLE;
     const [present] = await run(`SELECT to_regrole('${group}') IS NOT NULL AS present`);
     if (present?.present !== true) return { others: [], adminsHold: false };
     const [check] = await run(`
@@ -1466,7 +1466,7 @@ async function adminRequestGroupHolders(
 /**
  * Whether a companion found in the database may stay: the admin switch would
  * be live for this database's request roles, and nothing but their admin
- * roles holds {@link REBASE_ADMIN_REQUEST_ROLE}. `db push` and `rebase doctor`
+ * roles holds {@link CORABASE_ADMIN_REQUEST_ROLE}. `db push` and `corabase doctor`
  * ask this before taking a live companion for Corabase's own — otherwise it is
  * an orphan, and push drops it. Anything it cannot read answers `false`.
  */
@@ -1482,7 +1482,7 @@ export async function adminRequestCompanionsSafeForCli(run: RawSqlRunner): Promi
 }
 
 /**
- * Where `db push` and `rebase doctor` expect the server-or-admin policies, for
+ * Where `db push` and `corabase doctor` expect the server-or-admin policies, for
  * the request roles this database records (or the configured ones): `TO
  * rebase_admin` only when {@link adminSwitchLive} says a server on this
  * connection would have the switch live, `TO public` otherwise — the same
@@ -1526,7 +1526,7 @@ export async function adminPoliciesLiveForCli(run: RawSqlRunner): Promise<boolea
  * own objects, so this needs no extra privilege.
  */
 export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], options: AppRoleGrantOptions = {}): Promise<void> {
-    const role = options.role ?? REBASE_USER_ROLE;
+    const role = options.role ?? CORABASE_USER_ROLE;
     const mode = options.mode ?? "schema";
     // `none`: grants are the operator's, and so are revokes — nothing here.
     if (mode === "none") return;
@@ -1570,7 +1570,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
         // already exists, and each creator revokes on the table it just made,
         // for the boot that creates them for the first time.
         if (state.internalGranted.length === 0) continue;
-        if (options.declaredTablesUnknown && schema !== REBASE_SCHEMA) continue;
+        if (options.declaredTablesUnknown && schema !== CORABASE_SCHEMA) continue;
         await revokeInternalTableAccess(async (text) => { await run(text); }, schema, {
             tables: state.internalGranted,
             onError: (table, error) => logger.warn(
@@ -1588,7 +1588,7 @@ export async function ensureAppRoleGrants(run: RawSqlRunner, schemas: string[], 
  * has never been written. One read; the sweep it narrows is one `DO` per
  * table name.
  */
-export async function internalTablesGrantedToUserRole(run: RawSqlRunner, schema: string, role: string = REBASE_USER_ROLE): Promise<string[]> {
+export async function internalTablesGrantedToUserRole(run: RawSqlRunner, schema: string, role: string = CORABASE_USER_ROLE): Promise<string[]> {
     return (await readSchemaGrants(run, [schema], role)).get(schema)?.internalGranted ?? [];
 }
 
@@ -1611,7 +1611,7 @@ export async function internalTablesGrantedToUserRole(run: RawSqlRunner, schema:
  * be read as NULL and silently escalate a user request to server privileges.
  * Coerce empty/blank ids to `ANONYMOUS_USER_ID` here, at the single chokepoint,
  * rather than trusting every caller (e.g. realtime subscription auth) to do it.
- * That sentinel is exported from `@rebasepro/types` because it leaks into rule
+ * That sentinel is exported from `@corabase/types` because it leaks into rule
  * semantics: it is why `rebase.uid() IS NOT NULL` is true for anonymous requests.
  */
 export async function applyAuthContext(tx: SqlTx, auth: AuthContext, userRole?: string | RequestIdentity): Promise<void> {
@@ -1828,7 +1828,7 @@ export function warnOnLegacyRlsFunctions(tables: readonly TableRules[]): void {
     logger.warn(
         `These security rules call the pre-1.0 RLS helpers (\`auth.uid()\`, \`auth.roles()\`, \`auth.jwt()\`). ` +
         `They still work — the compiler rewrites them — but the functions now live in the \`rebase\` schema, ` +
-        `and the \`auth\` one is Supabase's. Update the raw SQL in these rules to \`${REBASE_SCHEMA}.uid()\` ` +
+        `and the \`auth\` one is Supabase's. Update the raw SQL in these rules to \`${CORABASE_SCHEMA}.uid()\` ` +
         `and friends, or switch them to the structured helpers (\`policy.authUid()\`, \`policy.rolesOverlap()\`), ` +
         `which never had to be spelled by hand:\n\n` +
         sites.map(s => `  • ${s}`).join("\n") + "\n"
@@ -1876,15 +1876,15 @@ export async function validatePolicyPgRoles(
     /** The role(s) requests actually run as: `rebase_user` (or the `rls.requestRole`
      *  roles) when the connection is privileged enough to switch, otherwise the
      *  connection role itself. With several, a role is usable when any reaches it. */
-    requestRoles: string | readonly string[] = REBASE_USER_ROLE
+    requestRoles: string | readonly string[] = CORABASE_USER_ROLE
 ): Promise<void> {
     const candidates = typeof requestRoles === "string" ? [requestRoles] : [...requestRoles];
-    const requestRole = candidates[0] ?? REBASE_USER_ROLE;
+    const requestRole = candidates[0] ?? CORABASE_USER_ROLE;
     const wanted = new Map<string, string[]>();
     for (const table of tables) {
         for (const rule of table.rls.rules) {
             for (const role of rule.pgRoles ?? []) {
-                if (role === "public" || role === REBASE_ADMIN_ROLE || role === REBASE_ADMIN_REQUEST_ROLE || candidates.includes(role)) continue;
+                if (role === "public" || role === CORABASE_ADMIN_ROLE || role === CORABASE_ADMIN_REQUEST_ROLE || candidates.includes(role)) continue;
                 wanted.set(role, [...(wanted.get(role) ?? []), table.slug]);
             }
         }

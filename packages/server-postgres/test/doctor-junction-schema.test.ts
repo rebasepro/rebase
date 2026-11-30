@@ -1,5 +1,5 @@
 /**
- * `rebase doctor` looks for a many-to-many's junction table where the planner
+ * `corabase doctor` looks for a many-to-many's junction table where the planner
  * puts it.
  *
  * Junctions live in `public` whatever schema the declaring collection is in —
@@ -12,7 +12,7 @@
  * `pg.Pool` the doctor opens.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTables } from "../src/schema/ensure-tables";
 import { checkTablesVsDatabase } from "../src/schema/doctor";
 import { compileSet } from "./helpers/plan-tables";

@@ -29,7 +29,7 @@ const mockExtractUserFromToken = jest.fn<(token: string) => unknown>();
 /** The access model the socket reads person scopes from; tests declare roles on it. */
 let mockAccessModel: { roles: Record<string, { scopes: string[] }>; scopes: Record<string, { label: string }> } = { roles: {}, scopes: {} };
 
-jest.mock("@rebasepro/server", () => {
+jest.mock("@corabase/server", () => {
     return {
         extractUserFromToken: (token: string) => mockExtractUserFromToken(token),
         getAccessModel: () => mockAccessModel,
@@ -48,11 +48,11 @@ import {
     DEFAULT_LIST_LIMIT,
     DEFAULT_VECTOR_LIST_LIMIT,
     MAX_LIST_LIMIT
-} from "@rebasepro/types";
-import { logger } from "@rebasepro/server";
+} from "@corabase/types";
+import { logger } from "@corabase/server";
 import { resolveRequireAuth } from "../../server/src/auth/require-auth";
 import { createPostgresWebSocket, ADMIN_PLANE_TYPES, PUBLIC_TYPES } from "../src/websocket";
-import type { DataDriver, SqlScriptResult } from "@rebasepro/types";
+import type { DataDriver, SqlScriptResult } from "@corabase/types";
 import { fakeAuthAdapter, fakeClientSocket, fakeDataDriver, fakeSocketAdmin, fakeSocketRealtime, framesSent, listenerOn, type FakeClientSocket, type SocketListener } from "./helpers/spg-c-socket";
 
 /** Whether `frame` is an error frame with `code`. */

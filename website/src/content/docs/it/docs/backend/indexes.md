@@ -1,5 +1,5 @@
 ---
-sourceHash: 25646b54ad705e13
+sourceHash: 7655da33b13a2a55
 title: Indici
 sidebar_label: Indici
 description: Dichiara i normali indici Postgres su una tabella — btree, GIN e BRIN, parziali, compositi, covering e univoci — e perché quelli scritti a mano tendevano a scomparire.
@@ -8,7 +8,7 @@ description: Dichiara i normali indici Postgres su una tabella — btree, GIN e 
 Una tabella dichiara gli indici di cui le sue query hanno bisogno, accanto alle colonne che coprono:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -38,7 +38,7 @@ dietro una clausola `where` — non aveva affatto una sede di dichiarazione.
 Quindi l'unico modo per averne uno era scriverlo a mano. E inoltre:
 
 :::caution[Se hai indici scritti a mano su una tabella gestita da Corabase]
-`rebase db push` è dichiarativo. Un indice su una tabella gestita che risultava assente
+`corabase db push` è dichiarativo. Un indice su una tabella gestita che risultava assente
 da `schema.sql` veniva conteggiato come deriva (drift), e Atlas pianificava un `DROP INDEX` per esso —
 che non è nella lista delle istruzioni distruttive, quindi l'applicazione approvata automaticamente lo
 eseguiva senza chiedere conferma. Ogni indice scritto a mano su una tabella gestita viveva con
@@ -173,7 +173,7 @@ in cui le righe cominciano ad arrivare fuori ordine. Nessuno dei due ha un ordin
 
 Non ci sono `gist` né `hash`: ogni classe di operatori gist interessante fa parte di
 un'estensione, e gli indici hash non possono essere univoci, compositi o ordinati. Questa
-restrizione è ciò che mantiene l'intero modello compatibile con Atlas — `rebase db push`
+restrizione è ciò che mantiene l'intero modello compatibile con Atlas — `corabase db push`
 materializza lo stato desiderato in un database di scratch minimale su cui pianificare, e
 `CREATE EXTENSION` non può rientrare in quel file. **La ricerca con trigrammi è
 [`search:`](/docs/backend/search); l'ANN è una
@@ -237,7 +237,7 @@ su cui hai puntato Corabase rimangono esterni finché qualcuno non li dichiara.
 
 Quando dichiari un indice che il database possiede già con un altro nome, Corabase
 ne assume la gestione anziché crearne un duplicato. Prima di creare un
-indice dichiarato mancante, `rebase db push`, `rebase db migrate` e il processo
+indice dichiarato mancante, `corabase db push`, `corabase db migrate` e il processo
 di boot cercano un indice preesistente sulla stessa tabella che corrisponda ad esso in ogni
 sua parte. Se viene trovata una corrispondenza, questa viene rinominata con il nome dichiarato mediante
 `ALTER INDEX … RENAME TO …`, operazione che aggiorna il catalogo e non ricostruisce nulla.
@@ -260,8 +260,8 @@ chiave è un'espressione, una chiave usa una classe di operatori o una collation
 è a supporto di un vincolo, l'indice risulta `INVALID`, oppure ha già un
 nome Corabase.
 
-`rebase db generate` scrive ciascun indice dichiarato nella migrazione come
-`CREATE INDEX IF NOT EXISTS`, in modo tale che l'istruzione abbia successo nel caso in cui `rebase db migrate`
+`corabase db generate` scrive ciascun indice dichiarato nella migrazione come
+`CREATE INDEX IF NOT EXISTS`, in modo tale che l'istruzione abbia successo nel caso in cui `corabase db migrate`
 abbia appena rinominato un indice preesistente con quel nome.
 
 ## Quando vengono creati
@@ -269,10 +269,10 @@ abbia appena rinominato un indice preesistente con quel nome.
 Entrambi i generatori li emettono, aspetto importante dato che non tutti i deployment eseguono
 `db push`:
 
-- **`rebase db push` / `rebase db generate`** li inseriscono in `schema.sql`, nel consueto
+- **`corabase db push` / `corabase db generate`** li inseriscono in `schema.sql`, nel consueto
   flusso di Atlas — beneficiando così di migrazioni, drift detection e rollback
   come qualsiasi altro oggetto.
-- **`rebase schema generate`** li scrive anche all'interno di `schema.generated.ts`, in modo che
+- **`corabase schema generate`** li scrive anche all'interno di `schema.generated.ts`, in modo che
   lo schema Drizzle descriva la medesima tabella presente nel database. Le colonne `INCLUDE` di un
   indice covering costituiscono l'unica eccezione: Drizzle non è in grado di esprimerle,
   e la riga generata include un commento esplicativo che rimanda a
@@ -366,9 +366,9 @@ li costruiscono con modalità differenti:
   ha rimpiazzato il processo a metà operazione, o due istanze in conflitto sullo stesso nome) viene rimosso
   e ricreato. Ciascuno di essi viene registrato nei log all'inizio e al termine; un eventuale fallimento rappresenta
   un avviso (warning), mai un mancato avvio. Una tabella creata durante questo boot riceve i suoi indici insieme
-  alla tabella stessa, prima che qualsiasi operazione possa scrivervi. Con `REBASE_PROVISION_ONLY`, le
+  alla tabella stessa, prima che qualsiasi operazione possa scrivervi. Con `CORABASE_PROVISION_ONLY`, le
   creazioni vengono eseguite prima della terminazione del processo, poiché nessun task successivo le avvierebbe.
-- **`rebase db push` li crea prima di elaborare il piano**, con lo stesso meccanismo e
+- **`corabase db push` li crea prima di elaborare il piano**, con lo stesso meccanismo e
   alle medesime condizioni del boot: `CREATE INDEX CONCURRENTLY`, uno per volta,
   in modo che letture e scritture proseguano durante l'esecuzione (circa 0.4 s per 1M di righe e 6 s per
   10M con una compilazione normale su SSD per laptop, `maintenance_work_mem` a 64 MB; una

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { AggregateParams, AggregateResult } from "@rebasepro/types";
+import { AggregateParams, AggregateResult } from "@corabase/types";
 import { messageOf, useSdkData } from "./sdkData";
 import { useStableFilterValues } from "./useStableFilterValues";
 

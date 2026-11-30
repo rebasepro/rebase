@@ -1,5 +1,5 @@
 import { getNavigationEntriesFromPath } from "../../src/collections/navigation_from_path";
-import { EntityCustomView, CollectionConfig, FirebaseCollectionConfig } from "@rebasepro/cms-types";
+import { EntityCustomView, CollectionConfig, FirebaseCollectionConfig } from "@corabase/cms-types";
 
 function makeCollection(overrides: Record<string, any> = {}): CollectionConfig {
     const base = {

@@ -1,5 +1,5 @@
 /**
- * `REBASE_PROVISION_ONLY` decides whether a boot ends in a socket or an exit.
+ * `CORABASE_PROVISION_ONLY` decides whether a boot ends in a socket or an exit.
  *
  * Tested at the resolver rather than by booting a runtime and watching it not
  * listen: the interesting cases are all about what counts as "set", and a blank
@@ -17,11 +17,11 @@ describe("resolveProvisionOnly", () => {
     // with BAR undefined produces an empty string, not an absent variable. A
     // Helm template that conditionally omits a value does the same.
     it.each(["", " ", "\t", "\n"])("treats %j as unset", (raw) => {
-        expect(resolveProvisionOnly({ REBASE_PROVISION_ONLY: raw })).toBe(false);
+        expect(resolveProvisionOnly({ CORABASE_PROVISION_ONLY: raw })).toBe(false);
     });
 
     it.each(["true", "TRUE", "1", " true "])("accepts %j", (raw) => {
-        expect(resolveProvisionOnly({ REBASE_PROVISION_ONLY: raw })).toBe(true);
+        expect(resolveProvisionOnly({ CORABASE_PROVISION_ONLY: raw })).toBe(true);
     });
 
     // Anything that is not an affirmative is "serve". The failure direction
@@ -30,6 +30,6 @@ describe("resolveProvisionOnly", () => {
     // migration Job did not do what its author expected — and that shows up as
     // a Job that never completes, which is loud.
     it.each(["false", "no", "0", "yes", "on"])("does not accept %j", (raw) => {
-        expect(resolveProvisionOnly({ REBASE_PROVISION_ONLY: raw })).toBe(false);
+        expect(resolveProvisionOnly({ CORABASE_PROVISION_ONLY: raw })).toBe(false);
     });
 });

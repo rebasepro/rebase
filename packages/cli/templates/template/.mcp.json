@@ -1,10 +1,10 @@
 {
     "mcpServers": {
-        "rebase": {
+        "corabase": {
             "command": "pnpm",
-            "args": ["exec", "rebase-mcp"],
+            "args": ["exec", "corabase-mcp"],
             "env": {
-                "REBASE_PROJECT_DIR": "."
+                "CORABASE_PROJECT_DIR": "."
             }
         }
     }

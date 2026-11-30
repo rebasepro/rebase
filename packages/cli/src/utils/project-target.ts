@@ -1,7 +1,7 @@
 /**
  * Which server a project command talks to, and as whom.
  *
- * Every command that acts on a running Corabase app — `rebase api`, `data`,
+ * Every command that acts on a running Corabase app — `corabase api`, `data`,
  * `users`, `cron`, `logs`, `functions`, `storage`, `api-keys`, `schema
  * reconcile` — resolves its target here, so they all accept the same flags,
  * refuse the same way, and never disagree about where the service key may go.
@@ -11,7 +11,7 @@
  *   1. `--project <slug>` (or `--cloud`, the project this directory is linked
  *      to) — a Corabase Cloud project. The default transport is the console's
  *      Studio proxy (`/api/functions/studio/<id>/proxy/*` on the control
- *      plane): the CLI presents its `rebase cloud login` session there and the
+ *      plane): the CLI presents its `corabase cloud login` session there and the
  *      control plane attaches the app's service key on its own side, so no
  *      static secret ever reaches this machine. It answers an organization
  *      owner or admin, on a project whose Studio switch is on — the gate the
@@ -19,8 +19,8 @@
  *      platform token instead (see {@link ProjectTargetOptions.platformScopes}),
  *      which any member with log access holds.
  *   2. `--url <server>` — a server the developer names.
- *   3. `REBASE_BASE_URL`, in the shell or in `.env`.
- *   4. The `rebase dev` this checkout is running (`.rebase/dev.json`, else
+ *   3. `CORABASE_BASE_URL`, in the shell or in `.env`.
+ *   4. The `corabase dev` this checkout is running (`.rebase/dev.json`, else
  *      `.rebase/state.json`, while the pid it names is alive).
  *
  * Nothing else: an address the CLI only guessed is one it would hand the
@@ -28,10 +28,10 @@
  *
  * ## Credentials, on a server target
  *
- * The service key from `.env` (`REBASE_SERVICE_KEY`, or the older
- * `SERVICE_KEY`; the shell's `REBASE_SERVICE_KEY` wins) unless the line says
+ * The service key from `.env` (`CORABASE_SERVICE_KEY`, or the older
+ * `SERVICE_KEY`; the shell's `CORABASE_SERVICE_KEY` wins) unless the line says
  * otherwise: `--token <bearer>` sends that bearer (an `rk_` key, a user's
- * access token), `--session` sends the person session `rebase auth login`
+ * access token), `--session` sends the person session `corabase auth login`
  * stored for that server, and `--anon` sends nothing. On a cloud target the
  * same three flags skip the proxy and go to the app's public address directly.
  */
@@ -73,11 +73,11 @@ export const PROJECT_TARGET_FLAGS = {
 export const PROJECT_TARGET_HELP: Array<[string, string]> = [
     ["--project, -p <slug>", "Act on a Corabase Cloud project, through the console's Studio proxy"],
     ["--cloud", "Act on the Corabase Cloud project this directory is linked to"],
-    ["--url <server>", "Act on the server at this address (else REBASE_BASE_URL, then `rebase dev`)"],
+    ["--url <server>", "Act on the server at this address (else CORABASE_BASE_URL, then `corabase dev`)"],
     ["--token <bearer>", "Send this bearer instead of the service key (an rk_ key, a user's token)"],
-    ["--session", "Send the session `rebase auth login` stored for this server"],
+    ["--session", "Send the session `corabase auth login` stored for this server"],
     ["--anon", "Send no credential at all"],
-    ["--json", "Machine-readable output (also when piped, or REBASE_JSON=1)"],
+    ["--json", "Machine-readable output (also when piped, or CORABASE_JSON=1)"],
     ["--yes, -y", "Skip confirmation prompts"]
 ];
 
@@ -108,7 +108,7 @@ export type BackendAddress =
         source: "configured" | "running";
         /**
          * Set when the address came from `.env` and is the cloud project this
-         * directory is linked to — which `rebase cloud init --claim` writes
+         * directory is linked to — which `corabase cloud init --claim` writes
          * there for the app and the SDK, not as a choice of where local
          * commands go. The command still goes there; {@link cloudTargetNote}
          * says so.
@@ -124,17 +124,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * The address the service key may be sent to, from the project alone.
  *
- * In order: `REBASE_BASE_URL` in the shell or in `.env`, then this
+ * In order: `CORABASE_BASE_URL` in the shell or in `.env`, then this
  * project's running backend ({@link runningBackend}): the port the running
- * `rebase dev` recorded for its backend, else the `.rebase/state.json` the
+ * `corabase dev` recorded for its backend, else the `.rebase/state.json` the
  * backend writes when it binds — each only while the pid it names is alive,
  * because a process that was killed leaves its file behind. `.env`'s `PORT`
  * was once the fallback, and every scaffold writes `PORT=3001`: with
- * `rebase dev` stopped, the key went to whatever listened on 3001.
+ * `corabase dev` stopped, the key went to whatever listened on 3001.
  */
 export function resolveBackendAddress(env: Record<string, string>, projectRoot: string): BackendAddress {
-    const fromShell = process.env.REBASE_BASE_URL?.trim();
-    const configured = fromShell || env.REBASE_BASE_URL?.trim();
+    const fromShell = process.env.CORABASE_BASE_URL?.trim();
+    const configured = fromShell || env.CORABASE_BASE_URL?.trim();
     if (configured) {
         const cloudProject = fromShell ? undefined : linkedCloudProjectAt(projectRoot, configured);
         return cloudProject ? { url: configured, source: "configured", cloudProject } : { url: configured, source: "configured" };
@@ -148,8 +148,8 @@ export function resolveBackendAddress(env: Record<string, string>, projectRoot: 
     return {
         url: null,
         reason: `This project's server is not running, so the service key was not sent anywhere.${last} ` +
-            "Start it with `rebase dev`. If it runs some other way — `rebase start`, a container — " +
-            "set REBASE_BASE_URL in .env to its address, or pass --url. For a Corabase Cloud project, pass --project <slug>."
+            "Start it with `corabase dev`. If it runs some other way — `corabase start`, a container — " +
+            "set CORABASE_BASE_URL in .env to its address, or pass --url. For a Corabase Cloud project, pass --project <slug>."
     };
 }
 
@@ -170,11 +170,11 @@ function linkedCloudProjectAt(projectRoot: string, url: string): string | undefi
  */
 export function cloudTargetNote(address: BackendAddress): string | undefined {
     if (address.url === null || !address.cloudProject) return undefined;
-    return `Sending this to ${address.url}: REBASE_BASE_URL in .env is the address of cloud project ${address.cloudProject} `
-        + "(`rebase cloud init --claim` writes it there for the app, the SDK and the MCP server), and that project does not "
+    return `Sending this to ${address.url}: CORABASE_BASE_URL in .env is the address of cloud project ${address.cloudProject} `
+        + "(`corabase cloud init --claim` writes it there for the app, the SDK and the MCP server), and that project does not "
         + "take this project's local service key. To reach it with your Cloud login, pass --project "
-        + `${address.cloudProject}; to reach the local backend, run the command with REBASE_BASE_URL set to it in the shell, `
-        + "e.g. REBASE_BASE_URL=http://localhost:3001.";
+        + `${address.cloudProject}; to reach the local backend, run the command with CORABASE_BASE_URL set to it in the shell, `
+        + "e.g. CORABASE_BASE_URL=http://localhost:3001.";
 }
 
 function readJsonFile(file: string): unknown {
@@ -196,10 +196,10 @@ function readBackendState(projectRoot: string): { url: string; pid: number } | n
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   Person sessions (`rebase auth login`)
+   Person sessions (`corabase auth login`)
    ═══════════════════════════════════════════════════════════════ */
 
-/** One person's session on one server, as `rebase auth login` stores it. */
+/** One person's session on one server, as `corabase auth login` stores it. */
 export interface StoredSession {
     accessToken: string;
     refreshToken?: string;
@@ -214,14 +214,14 @@ interface SessionsFile {
 }
 
 /**
- * `~/.rebase/sessions.json`: the person sessions `rebase auth login` keeps,
+ * `~/.rebase/sessions.json`: the person sessions `corabase auth login` keeps,
  * keyed by server origin. Never the project directory — a token there is one
  * `git add .` from a repository — and never the cloud credentials file, which
  * holds control-plane sessions a different command family manages.
- * `REBASE_SESSIONS_FILE` moves it, for tests.
+ * `CORABASE_SESSIONS_FILE` moves it, for tests.
  */
 export function sessionsPath(): string {
-    return process.env.REBASE_SESSIONS_FILE || path.join(os.homedir(), ".rebase", "sessions.json");
+    return process.env.CORABASE_SESSIONS_FILE || path.join(os.homedir(), ".rebase", "sessions.json");
 }
 
 function readSessions(): SessionsFile {
@@ -303,13 +303,13 @@ async function freshSessionToken(baseUrl: string): Promise<string> {
     if (!session) {
         throw new TargetError(
             `No session is stored for ${sessionKey(baseUrl)}.`,
-            "Sign in first with `rebase auth login` (it takes the same --url / --project flags).",
+            "Sign in first with `corabase auth login` (it takes the same --url / --project flags).",
             "not_logged_in"
         );
     }
     if (session.expiresAt > Date.now() + SESSION_EXPIRY_BUFFER_MS) return session.accessToken;
     if (!session.refreshToken) {
-        throw new TargetError(`Your session for ${sessionKey(baseUrl)} has expired.`, "Run `rebase auth login` again.", "session_expired");
+        throw new TargetError(`Your session for ${sessionKey(baseUrl)} has expired.`, "Run `corabase auth login` again.", "session_expired");
     }
     let res: Response;
     try {
@@ -325,7 +325,7 @@ async function freshSessionToken(baseUrl: string): Promise<string> {
     const tokens = sessionTokensOf(body);
     if (!res.ok || !tokens) {
         forgetSession(baseUrl);
-        throw new TargetError(`Your session for ${sessionKey(baseUrl)} has expired.`, "Run `rebase auth login` again.", "session_expired");
+        throw new TargetError(`Your session for ${sessionKey(baseUrl)} has expired.`, "Run `corabase auth login` again.", "session_expired");
     }
     saveSession(baseUrl, { ...session, ...tokens });
     return tokens.accessToken;
@@ -391,7 +391,7 @@ export interface RequestOptions {
 
 export interface ProjectTarget {
     kind: "server" | "cloud";
-    /** Where requests go, for messages: `http://localhost:3001 (rebase dev)`, `cloud project acme`. */
+    /** Where requests go, for messages: `http://localhost:3001 (corabase dev)`, `cloud project acme`. */
     label: string;
     credential: TargetCredential;
     /** The app's own origin when it is reached directly; for the Studio proxy, the proxy's base. */
@@ -420,7 +420,7 @@ export interface ProjectTargetOptions {
     platformScopes?: readonly string[];
     /**
      * The credential the command needs when the line names none. `person`:
-     * the session `rebase auth login` stored (the RLS simulator and personal
+     * the session `corabase auth login` stored (the RLS simulator and personal
      * keys refuse machines). Default: the service key on a server target.
      */
     defaultCredential?: "service-key" | "person";
@@ -486,15 +486,15 @@ async function send(url: string, bearer: string | undefined, options: RequestOpt
 
 /**
  * The service key this project's `.env` holds, and the variable it came from.
- * The shell's `REBASE_SERVICE_KEY` wins over the file.
+ * The shell's `CORABASE_SERVICE_KEY` wins over the file.
  */
 export function projectServiceKey(projectRoot: string | null): { key: string; variable: string } | undefined {
-    const shell = process.env.REBASE_SERVICE_KEY?.trim();
-    if (shell) return { key: shell, variable: "REBASE_SERVICE_KEY" };
+    const shell = process.env.CORABASE_SERVICE_KEY?.trim();
+    if (shell) return { key: shell, variable: "CORABASE_SERVICE_KEY" };
     if (!projectRoot) return undefined;
     const env = readEnvFile(projectRoot);
     if (env.SERVICE_KEY) return { key: env.SERVICE_KEY, variable: "SERVICE_KEY" };
-    if (env.REBASE_SERVICE_KEY) return { key: env.REBASE_SERVICE_KEY, variable: "REBASE_SERVICE_KEY" };
+    if (env.CORABASE_SERVICE_KEY) return { key: env.CORABASE_SERVICE_KEY, variable: "CORABASE_SERVICE_KEY" };
     return undefined;
 }
 
@@ -550,7 +550,7 @@ async function resolveServerTarget(
         const note = cloudTargetNote(address);
         if (note) process.stderr.write(chalk.yellow(`  ⚠ ${note}\n`));
         baseUrl = normalizeOrigin(address.url);
-        label = address.source === "running" ? `${baseUrl} (rebase dev)` : baseUrl;
+        label = address.source === "running" ? `${baseUrl} (corabase dev)` : baseUrl;
     }
 
     const wantsPerson = options.defaultCredential === "person";
@@ -571,9 +571,9 @@ async function resolveServerTarget(
         const found = projectServiceKey(projectRoot);
         if (!found) {
             throw new TargetError(
-                `No credential for ${label}: REBASE_SERVICE_KEY is not in .env or the shell.`,
-                "`rebase " + options.command + "` sends the project's service key by default. Pass --token <bearer>, "
-                    + "--session (after `rebase auth login`) or --anon instead.",
+                `No credential for ${label}: CORABASE_SERVICE_KEY is not in .env or the shell.`,
+                "`corabase " + options.command + "` sends the project's service key by default. Pass --token <bearer>, "
+                    + "--session (after `corabase auth login`) or --anon instead.",
                 "no_credential"
             );
         }
@@ -608,27 +608,27 @@ async function resolveCloudTarget(
     options: ProjectTargetOptions
 ): Promise<ProjectTarget> {
     // Imported here, not at the top: the cloud context pulls in the credential
-    // store and inquirer, which a local `rebase data query` never needs.
+    // store and inquirer, which a local `corabase data query` never needs.
     const cloud = await import("../commands/cloud/context");
     const link = cloud.readLink();
     const projectRef = ref || link?.projectId;
     if (!projectRef) {
         throw new TargetError(
             "--cloud acts on the project this directory is linked to, and it is not linked.",
-            "Pass --project <slug>, or run `rebase cloud link`.",
+            "Pass --project <slug>, or run `corabase cloud link`.",
             "no_project"
         );
     }
-    // The control plane the cloud family would use here: REBASE_CLOUD_URL, the
+    // The control plane the cloud family would use here: CORABASE_CLOUD_URL, the
     // link, the current context. `--url` is this command's server flag, so it
     // is never read as the control plane's.
-    const cloudArgs = ["node", "rebase", "--project", projectRef];
+    const cloudArgs = ["node", "corabase", "--project", projectRef];
     const { client, url } = await cloud.requireClient(cloudArgs);
     let projectId: string;
     try {
         projectId = await cloud.resolveProjectRef(projectRef, client);
     } catch (e) {
-        throw new TargetError(`Corabase Cloud project ${projectRef} not found: ${errorText(e)}`, "`rebase cloud projects list` shows the projects you can reach.", "not_found");
+        throw new TargetError(`Corabase Cloud project ${projectRef} not found: ${errorText(e)}`, "`corabase cloud projects list` shows the projects you can reach.", "not_found");
     }
     const label = `cloud project ${projectRef}`;
 
@@ -703,14 +703,14 @@ async function explainProxyRefusal(res: Response, projectRef: string): Promise<v
     if (/Studio access is switched off/i.test(message)) {
         throw new TargetError(
             `Studio access is switched off for ${projectRef}, and this command reaches the app through the console's Studio proxy.`,
-            `An organization owner or admin can turn it on: \`rebase cloud settings set --studio on --project ${projectRef}\`.`,
+            `An organization owner or admin can turn it on: \`corabase cloud settings set --studio on --project ${projectRef}\`.`,
             "studio_disabled"
         );
     }
     if (error && typeof error.code === "string" && /^(forbidden|unauthorized|scope_missing)$/i.test(error.code)) {
         throw new TargetError(
             `The control plane refused the Studio proxy for ${projectRef}: ${message || error.code}`,
-            "It answers organization owners and admins signed in with `rebase cloud login`; a token needs the project:studio scope. "
+            "It answers organization owners and admins signed in with `corabase cloud login`; a token needs the project:studio scope. "
                 + "Pass --token <bearer> to call the app's public address with a credential of its own instead.",
             "proxy_refused"
         );
@@ -765,17 +765,17 @@ export function failureOf(status: number, body: unknown, target: ProjectTarget, 
     let hint: string | undefined;
     if (status === 401) {
         hint = target.credential === "service-key"
-            ? `${target.label} did not accept REBASE_SERVICE_KEY — is it this project's server?`
+            ? `${target.label} did not accept CORABASE_SERVICE_KEY — is it this project's server?`
             : target.credential === "session"
-                ? "The stored session was refused; run `rebase auth login` again."
+                ? "The stored session was refused; run `corabase auth login` again."
                 : target.credential === "none" ? "This route needs a credential; drop --anon." : undefined;
     } else if (status === 501 && error?.code) {
-        hint = "The server does not offer this here (see the message); a newer @rebasepro/server may.";
+        hint = "The server does not offer this here (see the message); a newer @corabase/server may.";
     }
     return new TargetError(`${action} — ${code} (${status}): ${what}`, hint, code);
 }
 
-/** Lines that say why a server could not be reached — `rebase dev` not running, and where it would be. */
+/** Lines that say why a server could not be reached — `corabase dev` not running, and where it would be. */
 export function unreachableHint(target: ProjectTarget): string | undefined {
     if (target.kind !== "server") return undefined;
     return serverUnreachableHint(target.baseUrl).map(line => line.trim()).join(" ");

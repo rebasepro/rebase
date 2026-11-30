@@ -3,7 +3,7 @@
  * `backend/schema/index.ts` would export it: tables, and a `defaultRls` that is
  * not a table.
  *
- * `spec-posts.database.ts` beside it is what `rebase generate-sdk` writes for
+ * `spec-posts.database.ts` beside it is what `corabase generate-sdk` writes for
  * it (kept in step by `packages/codegen/test/spec-posts-fixture.test.ts`);
  * `database-of.test.ts` holds `DatabaseOf<typeof import("./spec-posts.schema")>`
  * to that file.

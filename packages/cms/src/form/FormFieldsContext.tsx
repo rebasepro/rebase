@@ -1,15 +1,15 @@
 import React, { useCallback, useContext } from "react";
 import { deepEqual as equal } from "fast-equals";
-import type { AdminCollection, ResolvePropertyProps, Property, Entity, AuthState } from "@rebasepro/cms-types";
-import type { ResolvedFormField } from "@rebasepro/app";
-import { isHidden, useAuthController, useCustomizationController, useRebaseContext } from "@rebasepro/app";
-import { effectiveAccess } from "@rebasepro/cms-types";
-import { AlignLeftIcon, cls, paperMixin } from "@rebasepro/ui";
-import { FormexController, useFormexSelector } from "@rebasepro/forms";
+import type { AdminCollection, ResolvePropertyProps, Property, Entity, AuthState } from "@corabase/cms-types";
+import type { ResolvedFormField } from "@corabase/app";
+import { isHidden, useAuthController, useCustomizationController, useRebaseContext } from "@corabase/app";
+import { effectiveAccess } from "@corabase/cms-types";
+import { AlignLeftIcon, cls, paperMixin } from "@corabase/ui";
+import { FormexController, useFormexSelector } from "@corabase/forms";
 
 import type { FormContext, PropertyFieldBindingProps } from "../types/fields";
 import { AdditionalFieldValue } from "../components/AdditionalFieldValue";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 import { FieldBlock, isSelfLabellingProperty, LABEL_ICON_SIZE, spanClass } from "./components/FieldBlock";
 import { labelsInsideControl } from "./label_placement";
 import { PropertyFieldBinding } from "./PropertyFieldBinding";

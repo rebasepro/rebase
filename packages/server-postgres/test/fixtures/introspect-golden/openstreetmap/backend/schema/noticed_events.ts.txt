@@ -1,6 +1,6 @@
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "type" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "record_type" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const noticedEvents = defineTable("noticed_events", {

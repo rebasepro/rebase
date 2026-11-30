@@ -1,11 +1,11 @@
-# @rebasepro/inference
+# @corabase/inference
 
 Infer admin-panel property schemas from sample data: field types, enums, `required`, `email` / `url`, storage fields, and nested maps and arrays.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/inference
+pnpm add @corabase/inference
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/inference` examines arrays of data objects and produces `Properties` definitions — the admin panel's view model of a collection's fields, the same shape a Firestore collection's `fields` (`defineFirestoreCollection`) and the CMS's data import read. It does not write Postgres tables: a table is declared with `defineTable` in `backend/schema/`, and the admin derives its fields from the table's descriptor. It counts the types each field holds to pick one: a column that mixes numbers with text that is not exactly a number is a string. It also detects enum values and builds nested map/array structures. A `"reference"` property is built only when your `getType` returns `"reference"`; the default `inferTypeFromValue` never does. Its consumer in Corabase is the CMS's data import, which infers the types of an imported CSV, JSON or Excel file's columns so they can be mapped onto a collection's fields; database introspection (`rebase schema introspect`, which writes `backend/schema`) does not use it.
+`@corabase/inference` examines arrays of data objects and produces `Properties` definitions — the admin panel's view model of a collection's fields, the same shape a Firestore collection's `fields` (`defineFirestoreCollection`) and the CMS's data import read. It does not write Postgres tables: a table is declared with `defineTable` in `backend/schema/`, and the admin derives its fields from the table's descriptor. It counts the types each field holds to pick one: a column that mixes numbers with text that is not exactly a number is a string. It also detects enum values and builds nested map/array structures. A `"reference"` property is built only when your `getType` returns `"reference"`; the default `inferTypeFromValue` never does. Its consumer in Corabase is the CMS's data import, which infers the types of an imported CSV, JSON or Excel file's columns so they can be mapped onto a collection's fields; database introspection (`corabase schema introspect`, which writes `backend/schema`) does not use it.
 
 ## Key Exports
 
@@ -38,7 +38,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 | `removeInitialAndTrailingSlashes` | Path cleanup |
 | `removeInitialSlash` / `removeTrailingSlash` | Path cleanup |
 
-### General Utilities (re-exported from `@rebasepro/utils`)
+### General Utilities (re-exported from `@corabase/utils`)
 
 | Export | Description |
 |---|---|
@@ -54,7 +54,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 import {
     buildEntityPropertiesFromData,
     inferTypeFromValue
-} from "@rebasepro/inference";
+} from "@corabase/inference";
 
 const sampleData = [
     { name: "Alice", age: 30, active: true, role: "admin" },
@@ -81,5 +81,5 @@ const properties = await buildEntityPropertiesFromData(
 
 ## Related Packages
 
-- `@rebasepro/types` — Provides `Property`, `DataType`, `Properties`, and related types
-- `@rebasepro/utils` — General utilities re-exported by this package
+- `@corabase/types` — Provides `Property`, `DataType`, `Properties`, and related types
+- `@corabase/utils` — General utilities re-exported by this package

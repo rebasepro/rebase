@@ -1,4 +1,4 @@
-import type { DownloadConfig } from "@rebasepro/types";
+import type { DownloadConfig } from "@corabase/types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
 
 /**

@@ -18,11 +18,11 @@
  * 2026.
  *
  * So the check is byte equality against the root LICENSE, not mere presence:
- * "a licence file exists" would have passed both of those. `@rebasepro/*` is
+ * "a licence file exists" would have passed both of those. `@corabase/*` is
  * one project under one licence, and a divergent copy in one package is either
  * a mistake or a decision nobody recorded.
  *
- * `@rebasepro/agent-skills` is included. It lives under `tooling/` rather than
+ * `@corabase/agent-skills` is included. It lives under `tooling/` rather than
  * `packages/`, which is exactly why it kept falling out of things: this check
  * used to scan one directory, so the one publishable package outside it was
  * invisible here for the same reason it was invisible to four releases.
@@ -32,11 +32,11 @@
  * Sixteen packages declared `files: ["dist", "src"]` on the reasoning that
  * shipping sources makes stack traces and go-to-definition work. They already
  * did: every `.map` in `dist` carries full `sourcesContent`, so the sources
- * were in the tarball twice. For `@rebasepro/cms` that second copy was 2.85 MB
+ * were in the tarball twice. For `@corabase/cms` that second copy was 2.85 MB
  * of a 2.86 MB package — the build was a rounding error next to it.
  *
  * It also brought the tests with it. Seven packages co-locate tests beside the
- * code as `src/**\/*.test.ts`, so `src` swept them in; `@rebasepro/client`
+ * code as `src/**\/*.test.ts`, so `src` swept them in; `@corabase/client`
  * published twenty-seven test files, more than half of what it shipped. Six
  * `!src/**` negations per manifest existed to police that, and they are gone
  * with the thing they were policing.
@@ -76,7 +76,7 @@ import { fileURLToPath } from "node:url";
  *
  * Including what a build emits beside a test: `x.test.d.ts` and the `.map`
  * files. The rule matched only `.test.ts`/`.test.js`, and a package whose
- * build compiles its co-located tests — `@rebasepro/common` does — published
+ * build compiles its co-located tests — `@corabase/common` does — published
  * their declarations with this gate green.
  */
 const TEST_PATH = /(^|\/)(__tests__|tests)\/|\.(test|spec)\.(?:d\.)?[cm]?[jt]sx?(?:\.map)?$/;
@@ -109,7 +109,7 @@ const SRC_PATH = /^src\//;
 /**
  * Every directory that can hold a publishable package.
  *
- * `tooling/` is here because `@rebasepro/agent-skills` lives there. Derived by
+ * `tooling/` is here because `@corabase/agent-skills` lives there. Derived by
  * looking, not enumerated: a `packages/`-only scan is the shape of bug this
  * repository has already paid for twice.
  */
@@ -206,7 +206,7 @@ function main() {
         }
         console.error("");
         console.error("  Every dist/*.map already embeds the full sources as `sourcesContent`, so");
-        console.error("  this is a duplicate copy — for @rebasepro/cms it was 2.85 MB of a 2.86 MB");
+        console.error("  this is a duplicate copy — for @corabase/cms it was 2.85 MB of a 2.86 MB");
         console.error("  package. Fix: drop \"src\" from \"files\".");
         console.error("");
     }

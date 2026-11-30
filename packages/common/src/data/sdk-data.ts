@@ -35,8 +35,8 @@ import {
     type UpsertOptions,
     type WhereFor,
     type WriteOptions
-} from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+} from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 import { mergeIncludeSpecs } from "./include-spec";
 import { collectAllPages, paginateFind } from "./paginate";
 import { normalizeOrderBy } from "./sort-dialect";
@@ -52,10 +52,10 @@ import { createDriverTableRows, type DriverTableRows } from "./driver-rows";
  */
 
 /**
- * The key an aggregate comes back under — `@rebasepro/types`' derivation,
+ * The key an aggregate comes back under — `@corabase/types`' derivation,
  * which the REST parser and the HTTP client use too.
  */
-export { aggregateAlias } from "@rebasepro/types";
+export { aggregateAlias } from "@corabase/types";
 
 /**
  * What a client says when its data source cannot subscribe.
@@ -114,7 +114,7 @@ class SdkQueryBuilder<M extends Record<string, unknown> = Record<string, unknown
     where(columnOrCondition: string | LogicalCondition, operator?: WhereFilterOp, value?: unknown): this {
         if (typeof columnOrCondition === "object" && columnOrCondition !== null && "type" in columnOrCondition) {
             // A second group narrows rather than replaces — see the SDK
-            // builder in `@rebasepro/client`, which had the same defect.
+            // builder in `@corabase/client`, which had the same defect.
             const next = columnOrCondition as LogicalCondition;
             this.params.logical = this.params.logical
                 ? { type: "and", conditions: [this.params.logical, next] }

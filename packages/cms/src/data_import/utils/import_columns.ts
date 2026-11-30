@@ -1,5 +1,5 @@
-import { Properties, Property } from "@rebasepro/cms-types";
-import { isPrototypePollutingKey, slugify } from "@rebasepro/utils";
+import { Properties, Property } from "@corabase/cms-types";
+import { isPrototypePollutingKey, slugify } from "@corabase/utils";
 import { getPropertyInPath } from "../../util";
 
 /**

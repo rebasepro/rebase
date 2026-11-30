@@ -1,5 +1,5 @@
 ---
-sourceHash: ca9183c91cec0f0c
+sourceHash: 3eefdbce71d8a75d
 title: Configuração de Storage
 sidebar_label: Configuração de Storage
 description: Configure backends de sistema de arquivos local, compatíveis com S3 ou GCS/Firebase Storage para uploads de arquivos, imagens e mídia.
@@ -250,7 +250,7 @@ tanto o `storageAuthorize` quanto as políticas declarativas — são escritas e
 *origem*, e uma renderização servida sob seu próprio caminho responderia a uma pergunta
 que ninguém fez.
 
-`_rebase/maintenance/` é reservado da mesma forma. O comando `rebase storage orphans` mantém
+`_rebase/maintenance/` é reservado da mesma forma. O comando `corabase storage orphans` mantém
 o registro de cada varredura lá, na fonte que varreu, para que o processo que
 executa a varredura e o processo que responde pelo seu status leiam o mesmo registro. Um
 chamador que pudesse gravar um registro poderia escolher o que uma exclusão posterior remove; portanto,
@@ -304,7 +304,7 @@ protocolo, o que ele responde e como se comporta entre diferentes instâncias.
 | Variável | Descrição |
 |----------|-----------|
 | `STORAGE_TYPE` | `"local"`, `"s3"` ou `"gcs"` |
-| `STORAGE_PATH` | Diretório de storage local (padrão: `<project>/uploads`, tanto em `rebase dev` quanto em um servidor gerado por `rebase eject`). Um caminho relativo é lido a partir do diretório em que o servidor executa, que após `rebase eject` é `backend/`. Um bucket local nomeado mantém seus arquivos ao lado, em `<STORAGE_PATH>__<key>`, a menos que `STORAGE_PATH__<KEY>` especifique o seu próprio |
+| `STORAGE_PATH` | Diretório de storage local (padrão: `<project>/uploads`, tanto em `corabase dev` quanto em um servidor gerado por `corabase eject`). Um caminho relativo é lido a partir do diretório em que o servidor executa, que após `corabase eject` é `backend/`. Um bucket local nomeado mantém seus arquivos ao lado, em `<STORAGE_PATH>__<key>`, a menos que `STORAGE_PATH__<KEY>` especifique o seu próprio |
 | `S3_BUCKET` | Nome do bucket S3 |
 | `S3_REGION` | Região AWS (padrão: `"auto"`) |
 | `S3_ACCESS_KEY_ID` | Chave de acesso AWS |
@@ -328,13 +328,13 @@ Um projeto pode ter mais de um bucket. Declare cada um em `backend/resources.ts`
 — o local único lido pela plataforma, pelo runtime e pelo console:
 
 ```ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Em seguida, execute `rebase resources --write`, que regenera `rebase.resources.json`
+Em seguida, execute `corabase resources --write`, que regenera `rebase.resources.json`
 para que um host possa ler sua topologia sem precisar executar um build. Consulte
 [Múltiplas Fontes](/docs/backend/multiple-sources) para bancos de dados, buckets e
 tópicos juntos.
@@ -408,7 +408,7 @@ export const media = bucket("media", { orphanSweep: true }); // a week, daily at
 
 Cada varredura declarada é um cron job, `storage-orphan-sweep-<bucket>`
 (`storage-orphan-sweep-default` para o bucket padrão). Ela executa a verificação por trás de
-`rebase storage orphans --delete`. Essa verificação lê todas as linhas de todas as
+`corabase storage orphans --delete`. Essa verificação lê todas as linhas de todas as
 tabelas e todas as entradas do histórico, preservando:
 
 - arquivos que ainda são referenciados por qualquer registro;
@@ -427,7 +427,7 @@ com um aviso.
 O frontend obtém as fontes do servidor a partir de `GET /api/storage/sources`, portanto uma fonte `server` não precisa de entrada explícita. Passe `storageSources` para o provider `<Rebase>` para uma fonte `direct`, que faz o upload direto para o provedor, ou para definir manualmente um label ou transport:
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 
 <Rebase
     apiUrl="https://api.example.com"

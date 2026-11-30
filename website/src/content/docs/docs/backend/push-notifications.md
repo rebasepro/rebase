@@ -26,13 +26,13 @@ It takes three pieces:
 Push is off until you turn it on.
 
 :::note[Where this goes]
-**Managed runtime** — `REBASE_PUSH=true` in `.env`.
+**Managed runtime** — `CORABASE_PUSH=true` in `.env`.
 
 **Ejected** — `push: true` on `initializeRebaseBackend({ … })`.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 await initializeRebaseBackend({
     app,
@@ -52,9 +52,9 @@ signed with the matching private key. Set the pair, and a contact address the
 push services can reach you at:
 
 ```bash
-REBASE_VAPID_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
-REBASE_VAPID_PRIVATE_KEY=UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls
-REBASE_VAPID_SUBJECT=mailto:ops@example.com
+CORABASE_VAPID_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+CORABASE_VAPID_PRIVATE_KEY=UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls
+CORABASE_VAPID_SUBJECT=mailto:ops@example.com
 ```
 
 Generate a pair once with `npx web-push generate-vapid-keys`, and keep it. If you
@@ -62,8 +62,8 @@ change the keys, every existing subscription stops receiving messages; each
 browser has to subscribe again, which `client.push.subscribe()` does by itself
 the next time it runs.
 
-`REBASE_VAPID_SUBJECT` is a `mailto:` address or an `https://` URL. Apple refuses
-messages without a valid one. If it is unset, the origin of `REBASE_PUBLIC_URL` is
+`CORABASE_VAPID_SUBJECT` is a `mailto:` address or an `https://` URL. Apple refuses
+messages without a valid one. If it is unset, the origin of `CORABASE_PUBLIC_URL` is
 used when that is `https`.
 
 **In development** you can skip all of this. With no keys set, the server
@@ -108,7 +108,7 @@ With a signed-in user, register the worker and subscribe. Call `subscribe()` fro
 a click, because Safari only asks for permission inside a user gesture:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "https://api.example.com" });
 
@@ -139,7 +139,7 @@ It throws `RebaseClientError` with one of these codes:
 To stop notifications on this browser:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "https://api.example.com" });
 
@@ -153,7 +153,7 @@ const subscription = await client.push.getSubscription(); // null now
 handlers, like `rebase.email`.
 
 ```typescript
-import { defineCron, rebase } from "@rebasepro/server";
+import { defineCron, rebase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * *",
@@ -189,7 +189,7 @@ Pass a function instead of an object, and it is called once per browser with
 that subscription:
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 const words: Record<string, { title: string; body: string }> = {
     en: { title: "Ada is asking you to a game", body: "Tap to join" },
@@ -217,7 +217,7 @@ before anything is sent, as does an invalid option.
 ### Who has notifications on
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 const browsers = await rebase.push.subscriptionsOf("user-123");
 // [{ id, userId, endpointHost: "web.push.apple.com", lang: "es", createdAt, lastSentAt }]
@@ -239,7 +239,7 @@ subscription id. `subscribe()` returns that id in the browser, and
 
 ```typescript
 // backend/schema/reminder-settings.ts
-import { col, defineTable } from "@rebasepro/server/schema";
+import { col, defineTable } from "@corabase/server/schema";
 
 export const reminderSettings = defineTable("reminder_settings", {
     columns: {
@@ -257,7 +257,7 @@ An hourly cron then reads the rows due at this hour and sends to exactly those
 browsers:
 
 ```typescript
-import { defineCron, rebase } from "@rebasepro/server";
+import { defineCron, rebase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 * * * *",
@@ -302,7 +302,7 @@ an internal address. To allow another push service, for example a local test
 double, list it in `push.allowedHosts`:
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 await initializeRebaseBackend({
     app,
@@ -329,7 +329,7 @@ the push service's status. The built-in sender signs, encrypts and posts with
 `fetch`. To send through a relay, or record messages in tests, pass your own:
 
 ```typescript
-import { initializeRebaseBackend, type PushSender } from "@rebasepro/server";
+import { initializeRebaseBackend, type PushSender } from "@corabase/server";
 
 const recorded: string[] = [];
 const sender: PushSender = {
@@ -346,7 +346,7 @@ await initializeRebaseBackend({
 });
 ```
 
-`createWebPushSender(keys, subject)` from `@rebasepro/server` builds the built-in
+`createWebPushSender(keys, subject)` from `@corabase/server` builds the built-in
 sender, if you want to wrap it.
 
 ## Related

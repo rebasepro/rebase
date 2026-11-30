@@ -1,5 +1,5 @@
 ---
-sourceHash: 080f57a9a0608cd6
+sourceHash: bbce1ff6465cdcba
 title: Divisão em vários processos
 sidebar_label: Dividir Processos
 description: Execute um bundle como vários processos cooperantes — uma API, uma camada de funções, um worker — a partir da mesma imagem de runtime publicada, para que uma função customizada pesada deixe de competir com a API de dados.
@@ -20,10 +20,10 @@ nada que o cliente precise saber: as URLs não mudam.
 Uma variável de ambiente decide o que um processo é:
 
 ```bash
-REBASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
-REBASE_ROLE=functions  # custom functions only
-REBASE_ROLE=worker     # no HTTP surface: cron and the job queue
-REBASE_ROLE=all        # the default: everything, one process
+CORABASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
+CORABASE_ROLE=functions  # custom functions only
+CORABASE_ROLE=worker     # no HTTP surface: cron and the job queue
+CORABASE_ROLE=all        # the default: everything, one process
 ```
 
 ## O que cada role atende
@@ -40,7 +40,7 @@ REBASE_ROLE=all        # the default: everything, one process
 | Executa o agendador do cron | ✅ | ✅ | — | ✅ |
 | Executa workers da fila de jobs | ✅ | ✅ | — | ✅ |
 
-Health checks e métricas estão presentes em todas as roles, sem exceção; `/metrics` responde apenas com `REBASE_METRICS=true`. Um processo que um
+Health checks e métricas estão presentes em todas as roles, sem exceção; `/metrics` responde apenas com `CORABASE_METRICS=true`. Um processo que um
 orquestrador não consegue sondar é um processo que ele não pode atualizar.
 
 `GET /api/auth/config`,
@@ -73,11 +73,11 @@ services:
   api:
     image: rebasepro/server:latest
     environment:
-      REBASE_ROLE: api
-      REBASE_FUNCTIONS_UPSTREAM: http://functions:8080
+      CORABASE_ROLE: api
+      CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
       DATABASE_URL: postgres://rebase:${POSTGRES_PASSWORD}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
     volumes:
       - ./dist-bundle:/bundle
@@ -87,12 +87,12 @@ services:
   functions:
     image: rebasepro/server:latest
     environment:
-      REBASE_ROLE: functions
-      REBASE_MIGRATE_ON_BOOT: none
+      CORABASE_ROLE: functions
+      CORABASE_MIGRATE_ON_BOOT: none
       TRUSTED_PROXY_HOPS: 1
       DATABASE_URL: postgres://rebase:${POSTGRES_PASSWORD}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
     volumes:
       - ./dist-bundle:/bundle
@@ -103,14 +103,14 @@ docker compose up --scale functions=3
 ```
 
 Ambos os processos precisam da mesma `DATABASE_URL`, do mesmo `JWT_SECRET` e da mesma
-`REBASE_SERVICE_KEY` — eles são uma única implantação, e um token gerado por um deve
-ser aceito pelo outro. Um processo com `REBASE_FUNCTIONS_UPSTREAM` e sem
-`REBASE_SERVICE_KEY` se recusará a inicializar: suas próprias chamadas
+`CORABASE_SERVICE_KEY` — eles são uma única implantação, e um token gerado por um deve
+ser aceito pelo outro. Um processo com `CORABASE_FUNCTIONS_UPSTREAM` e sem
+`CORABASE_SERVICE_KEY` se recusará a inicializar: suas próprias chamadas
 `rebase.functions.invoke(...)`, vindas de um hook ou de um job cron, chegam ao processo de funções com essa chave.
 
 ## Mantendo as mesmas URLs
 
-O `REBASE_FUNCTIONS_UPSTREAM` instrui o processo `api` a encaminhar `/api/functions/*`
+O `CORABASE_FUNCTIONS_UPSTREAM` instrui o processo `api` a encaminhar `/api/functions/*`
 para o processo de funções em vez de atendê-lo diretamente. Deve ser uma URL `http://` ou
 `https://`; qualquer outra coisa impede a inicialização. Apenas `api` e `worker` o leem
 (veja [Cron e jobs em segundo plano](#cron-e-jobs-em-segundo-plano) para o worker). Clientes, SDKs gerados e chaves
@@ -118,7 +118,7 @@ de API veem exatamente a mesma interface que viam antes da divisão, portanto, n
 é alterado e você não precisa configurar um proxy reverso para testar isso.
 
 Uma implantação em produção pode preferir rotear o caminho diretamente em seu ingress;
-nesse caso, deixe `REBASE_FUNCTIONS_UPSTREAM` indefinido — o processo `api` então
+nesse caso, deixe `CORABASE_FUNCTIONS_UPSTREAM` indefinido — o processo `api` então
 responderá com 404 para esses caminhos e o proxy à frente decidirá para onde encaminhá-los.
 
 ### Hops de proxy
@@ -149,7 +149,7 @@ políticas de RLS na inicialização, e esse processo é o `api` (ou `all`). Tod
 definir:
 
 ```bash
-REBASE_MIGRATE_ON_BOOT=none
+CORABASE_MIGRATE_ON_BOOT=none
 ```
 
 Isso é **obrigatório**, não apenas recomendação: um processo `functions` ou `worker` mantido no
@@ -162,7 +162,7 @@ Em um
 [servidor customizado](/docs/backend/custom-server/), a mesma decisão é a
 opção `provision` de `createRebaseBackend`: `true` no processo proprietário do
 schema e `{ tables: false, realtime: false }` em todos os outros, o que
-ainda mantém as tabelas do próprio framework. `REBASE_MIGRATE_ON_BOOT=none` desativa o
+ainda mantém as tabelas do próprio framework. `CORABASE_MIGRATE_ON_BOOT=none` desativa o
 schema de tabelas lá também. O trabalho em segundo plano é decidido da mesma forma:
 um processo que nunca chama `start()` não executa nenhum agendador cron e nenhum worker de job,
 e um que o faz executa aqueles atribuídos pela sua opção `ownership`.
@@ -173,8 +173,8 @@ Um processo pode atender a um subconjunto nomeado, que é como uma função pesa
 obtém sua própria contagem de réplicas sem que seu código precise ser movido para nenhum outro lugar:
 
 ```bash
-REBASE_FUNCTIONS_ONLY=send-invoice
-REBASE_FUNCTIONS_EXCLUDE=debug-tools
+CORABASE_FUNCTIONS_ONLY=send-invoice
+CORABASE_FUNCTIONS_EXCLUDE=debug-tools
 ```
 
 Os nomes são os nomes de arquivos sem a extensão — o mesmo nome sob o qual a função é montada.
@@ -196,16 +196,16 @@ e desative-o na API:
 ```yaml
   api:
     environment:
-      REBASE_CRON_SCHEDULER: "false"
-      REBASE_JOB_WORKERS: "false"
+      CORABASE_CRON_SCHEDULER: "false"
+      CORABASE_JOB_WORKERS: "false"
 
   worker:
     environment:
-      REBASE_ROLE: worker
-      REBASE_MIGRATE_ON_BOOT: none
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_ROLE: worker
+      CORABASE_MIGRATE_ON_BOOT: none
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       # Only if a job calls rebase.functions:
-      REBASE_FUNCTIONS_UPSTREAM: http://functions:8080
+      CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
 ```
 
 Um job movido para um worker mantém `rebase.dataAsAdmin`, `rebase.sql`,
@@ -215,11 +215,11 @@ o servidor de e-mail. Ele também mantém:
 - **`rebase.admin`** (usuários, roles, redefinições de senha) **e `rebase.cron`.** Um
   worker não expõe nenhuma interface de administração em sua porta, mas carrega ambos no próprio processo,
   apenas para seus próprios jobs.
-- **`rebase.functions`, com `REBASE_FUNCTIONS_UPSTREAM`.** Um worker não atende
+- **`rebase.functions`, com `CORABASE_FUNCTIONS_UPSTREAM`.** Um worker não atende
   funções. Com o upstream definido, suas próprias chamadas `rebase.functions.invoke(...)`
   são encaminhadas para o processo de funções, onde a função enxerga a
   chamada como o próprio serviço. O worker continua sem responder a nada em `/api/functions`
-  em sua porta. O worker precisa da `REBASE_SERVICE_KEY` da implantação para isso,
+  em sua porta. O worker precisa da `CORABASE_SERVICE_KEY` da implantação para isso,
   assim como a `api`.
 
 Ele perde o `rebase.auth`: esses são fluxos de login de usuários, e um worker
@@ -241,7 +241,7 @@ o segundo é o que uma role desativa.
 
 **Limites de taxa (rate limits) compartilhados, a menos que você configure.** O armazenamento padrão é por processo, portanto, N
 processos multiplicam o limite de cada chamador por N sem que nada nos logs indique
-isso. Defina `REBASE_RATE_LIMIT_STORE=sql` em todos os processos que atendem HTTP — a contagem
+isso. Defina `CORABASE_RATE_LIMIT_STORE=sql` em todos os processos que atendem HTTP — a contagem
 é feita no Postgres, garantindo que o limite seja mantido independentemente do número de réplicas.
 (O Helm chart faz essa configuração para você e se recusa a renderizar uma topologia de múltiplos processos
 que mantenha o valor em `memory`.)
@@ -307,7 +307,7 @@ comparam. Em caso de divergência, um aviso é emitido, indicando ambas:
 
 Ele avisa e continua atendendo, porque durante um rollout essa divergência é *esperada* —
 as unidades que ainda não foram atualizadas devem mesmo estar defasadas. Defina
-`REBASE_REQUIRE_SCHEMA_MATCH=true` (ou `sharedState.requireSchemaMatch` no
+`CORABASE_REQUIRE_SCHEMA_MATCH=true` (ou `sharedState.requireSchemaMatch` no
 chart) para recusar a inicialização, caso prefira não atender a requisições
 do que atender de forma incorreta.
 
@@ -330,5 +330,5 @@ que os outros processos sejam executados contra ele: uma unidade pode ficar para
 ## Relacionado
 
 - [Guia de implantação](/docs/getting-started/deployment/) — a implantação em processo único que este documento divide
-- [Ambiente e Configuração](/docs/getting-started/configuration/) — `REBASE_ROLE`, `REBASE_CRON_SCHEDULER` e `REBASE_MIGRATE_ON_BOOT`
+- [Ambiente e Configuração](/docs/getting-started/configuration/) — `CORABASE_ROLE`, `CORABASE_CRON_SCHEDULER` e `CORABASE_MIGRATE_ON_BOOT`
 - [Kubernetes](/docs/deployment/kubernetes/) — um deployment por role

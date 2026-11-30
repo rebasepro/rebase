@@ -1,5 +1,5 @@
 import { Transport } from "./transport";
-import type { CronJobStatus, CronJobLogEntry, CronJobListing, CronJobStarted } from "@rebasepro/types";
+import type { CronJobStatus, CronJobLogEntry, CronJobListing, CronJobStarted } from "@corabase/types";
 
 export interface CreateCronOptions {
     cronPath?: string;

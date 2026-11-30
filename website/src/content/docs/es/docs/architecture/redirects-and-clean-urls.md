@@ -1,8 +1,8 @@
 ---
-sourceHash: a76d47a7319790df
+sourceHash: bd3b9864394684b1
 title: Redirecciones y URLs limpias
 sidebar_label: Redirecciones y URLs limpias
-description: "Una aplicación estática en rebase.json puede responder solicitudes con redirecciones (coincidencia de :param al estilo Vercel, condiciones de host, host negado y consulta) y servir x.html en /x con cleanUrls."
+description: "Una aplicación estática en corabase.json puede responder solicitudes con redirecciones (coincidencia de :param al estilo Vercel, condiciones de host, host negado y consulta) y servir x.html en /x con cleanUrls."
 ---
 
 Una aplicación estática puede responder a ciertas solicitudes con una redirección en lugar de un archivo, y servir sus páginas HTML sin el `.html`:
@@ -32,7 +32,7 @@ Una aplicación estática puede responder a ciertas solicitudes con una redirecc
 - **`notHost`** la limita a solicitudes para cualquier nombre de host salvo uno. No puede combinarse con `host`, y en una aplicación cuyo `path` especifica un nombre de host no puede ser ese, ya que la redirección nunca coincidiría.
 - **`query`** la limita a solicitudes cuya cadena de consulta contenga cada parámetro exactamente con ese valor, comparado después de decodificar. `""` coincide con un parámetro presente sin valor (`?preview` o `?preview=`); no hay comodín.
 
-La cadena de consulta de la solicitud se transfiere a menos que `to` tenga una propia. Las redirecciones se evalúan en el orden en que están escritas, antes de cualquier archivo de la compilación, y responde la primera que coincida. Una ruta que una de las [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) de la aplicación envía a una función pertenece a la función, y las rutas del backend (`/api`, `/health` y el resto) nunca se redirigen. `rebase.json` se rechaza cuando una redirección nunca podría coincidir (un `from` fuera de la aplicación o bajo la ruta de otra aplicación), cuando dos redirecciones coinciden con las mismas solicitudes y cuando una redirección envía una solicitud a una ruta con la que su propio `from` vuelve a coincidir, lo que crearía un bucle infinito.
+La cadena de consulta de la solicitud se transfiere a menos que `to` tenga una propia. Las redirecciones se evalúan en el orden en que están escritas, antes de cualquier archivo de la compilación, y responde la primera que coincida. Una ruta que una de las [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) de la aplicación envía a una función pertenece a la función, y las rutas del backend (`/api`, `/health` y el resto) nunca se redirigen. `corabase.json` se rechaza cuando una redirección nunca podría coincidir (un `from` fuera de la aplicación o bajo la ruta de otra aplicación), cuando dos redirecciones coinciden con las mismas solicitudes y cuando una redirección envía una solicitud a una ruta con la que su propio `from` vuelve a coincidir, lo que crearía un bucle infinito.
 
 ## Una ruta, una página distinta por nombre de host
 
@@ -62,7 +62,7 @@ Una aplicación cuyo único propósito es una redirección envía el dominio ra�
 "www": { "type": "static", "root": "site", "output": "site", "path": "https://www.example.com", "cleanUrls": true }
 ```
 
-`root` y `output` siguen indicando un directorio, el cual un despliegue necesita que exista: mantén un archivo marcador de posición en él, como un `index.html`, ya que git no conserva directorios vacíos. Ninguna solicitud llega a él. En Corabase Cloud, el despliegue registra `example.com` como el nombre de host de cualquier aplicación e imprime el registro A que necesita el apex del dominio. A diferencia de [`rebase cloud domains redirect`](/docs/cli/cloud/), que envía un dominio al dominio principal del proyecto, una redirección puede enviarlo a cualquier lugar, y un dominio en el que se sirve una aplicación nunca se redirige al principal.
+`root` y `output` siguen indicando un directorio, el cual un despliegue necesita que exista: mantén un archivo marcador de posición en él, como un `index.html`, ya que git no conserva directorios vacíos. Ninguna solicitud llega a él. En Corabase Cloud, el despliegue registra `example.com` como el nombre de host de cualquier aplicación e imprime el registro A que necesita el apex del dominio. A diferencia de [`corabase cloud domains redirect`](/docs/cli/cloud/), que envía un dominio al dominio principal del proyecto, una redirección puede enviarlo a cualquier lugar, y un dominio en el que se sirve una aplicación nunca se redirige al principal.
 
 ## `cleanUrls`
 
@@ -84,7 +84,7 @@ Con `"cleanUrls": true`, `/privacidad` sirve `privacidad.html` y `/legal/terms` 
 }
 ```
 
-se convierte, en la aplicación estática en `rebase.json`, en:
+se convierte, en la aplicación estática en `corabase.json`, en:
 
 ```json
 {
@@ -98,7 +98,7 @@ se convierte, en la aplicación estática en `rebase.json`, en:
 }
 ```
 
-| `vercel.json` | `rebase.json` |
+| `vercel.json` | `corabase.json` |
 | --- | --- |
 | `source` | `from` |
 | `destination` | `to` |
@@ -114,8 +114,8 @@ Un proyecto de Vercel por dominio se convierte en una aplicación estática por 
 
 ## Dónde se aplican
 
-Ambos son servidos por el runtime, desde el bundle compilado, dondequiera que se ejecute: `rebase start`, un servidor autohospedado, y en Corabase Cloud cada aplicación estática que `rebase cloud deploy` integra en el bundle del backend. Con `rebase dev`, el backend de desarrollo sirve una aplicación sin paso de compilación con ambos. Una aplicación con compilación se ejecuta en el servidor de desarrollo de Vite, que no aplica ninguno; pruébalos con una compilación usando `rebase start`. Una aplicación estática desplegada en Corabase Cloud por sí sola (`rebase cloud deploy <app>`) es servida por alojamiento estático, que aún no los aplica, por lo que ese despliegue es rechazado; despliega el backend, que integra la aplicación.
+Ambos son servidos por el runtime, desde el bundle compilado, dondequiera que se ejecute: `corabase start`, un servidor autohospedado, y en Corabase Cloud cada aplicación estática que `corabase cloud deploy` integra en el bundle del backend. Con `corabase dev`, el backend de desarrollo sirve una aplicación sin paso de compilación con ambos. Una aplicación con compilación se ejecuta en el servidor de desarrollo de Vite, que no aplica ninguno; pruébalos con una compilación usando `corabase start`. Una aplicación estática desplegada en Corabase Cloud por sí sola (`corabase cloud deploy <app>`) es servida por alojamiento estático, que aún no los aplica, por lo que ese despliegue es rechazado; despliega el backend, que integra la aplicación.
 
 ## Relacionado
 
-- [Aplicaciones y repositorios](/docs/architecture/apps-and-repositories/): las entradas de aplicación de `rebase.json` a las que pertenecen estos campos, y las dos formas de `path`.
+- [Aplicaciones y repositorios](/docs/architecture/apps-and-repositories/): las entradas de aplicación de `corabase.json` a las que pertenecen estos campos, y las dos formas de `path`.

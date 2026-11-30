@@ -1,6 +1,6 @@
 import React from "react";
-import { ErrorView, useTranslation } from "@rebasepro/app";
-import { cls, Typography } from "@rebasepro/ui";
+import { ErrorView, useTranslation } from "@corabase/app";
+import { cls, Typography } from "@corabase/ui";
 
 import { isBareNotFound, type LoadFailure } from "./load-failure";
 

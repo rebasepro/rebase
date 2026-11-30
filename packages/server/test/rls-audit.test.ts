@@ -284,7 +284,7 @@ describe("createRlsAudit", () => {
         const audit = createRlsAudit({ enabled: true, connectionString: "postgres://x/y" });
         audit.start();
         expect(audit.status().enabled).toBe(false);
-        expect(audit.status().reason).toContain("@rebasepro/rls-check");
+        expect(audit.status().reason).toContain("@corabase/rls-check");
     });
 
     it("refuses clearly when enabled without a connection string", () => {

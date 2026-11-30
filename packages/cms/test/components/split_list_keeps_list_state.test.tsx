@@ -14,7 +14,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import type { EntityTableController } from "@rebasepro/cms-types";
+import type { EntityTableController } from "@corabase/cms-types";
 
 const mockNavigate = jest.fn();
 jest.mock("react-router", () => ({
@@ -23,7 +23,7 @@ jest.mock("react-router", () => ({
     useLocation: () => ({ pathname: "/c/products/5", search: "", hash: "", state: null, key: "k" })
 }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useLargeLayout: () => true
     };
@@ -31,7 +31,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

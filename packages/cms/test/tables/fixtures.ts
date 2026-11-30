@@ -3,8 +3,8 @@
  * them. Plain objects on purpose: the projector is tested against the wire
  * contract, not against whatever the compiler happens to emit today.
  */
-import type { ColumnDescriptor, ColumnType, RlsDescriptor, TableDescriptor, User } from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+import type { ColumnDescriptor, ColumnType, RlsDescriptor, TableDescriptor, User } from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 /** A column: `key`, its type, and any other facts. The SQL name is the snake-cased key. */
 export function column(key: string, type: ColumnType, facts: Partial<ColumnDescriptor> = {}): ColumnDescriptor {

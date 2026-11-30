@@ -4,8 +4,8 @@ import { Rebase } from "../src/core/Rebase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useDataSources } from "../src/contexts/DataSourcesContext";
 import { useData } from "../src/hooks/data/useData";
-import type { DataDriver } from "@rebasepro/types";
-import type { RebaseData } from "@rebasepro/cms-types";
+import type { DataDriver } from "@corabase/types";
+import type { RebaseData } from "@corabase/cms-types";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 const storageSource = fakeStorageSource();

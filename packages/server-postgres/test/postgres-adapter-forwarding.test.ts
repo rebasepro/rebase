@@ -1,4 +1,4 @@
-import type { AuthAdapter, BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
+import type { AuthAdapter, BackendBootstrapper, InitializedDriver } from "@corabase/types";
 
 import { createPostgresAdapter } from "../src/PostgresAdapter";
 // Imported as a namespace as well so the delegation tests can stand a stub in

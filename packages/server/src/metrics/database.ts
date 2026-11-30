@@ -22,7 +22,7 @@
  *
  * @module
  */
-import { isSQLAdmin, type DatabaseAdmin, type DatabaseHealthSample, type DatabasePoolStats } from "@rebasepro/types";
+import { isSQLAdmin, type DatabaseAdmin, type DatabaseHealthSample, type DatabasePoolStats } from "@corabase/types";
 import type { MetricsRegistry } from "./index.js";
 import { logger } from "../utils/logger";
 import { dbConnectionErrorCounts } from "./db-connection-errors";

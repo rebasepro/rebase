@@ -2,7 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 import { tableLabels } from "../../src/tables";
 
 // The identifier rule itself (`labelFromIdentifier`, `singularLabel`) is
-// tested where it lives, in @rebasepro/utils (test/labels.test.ts).
+// tested where it lives, in @corabase/utils (test/labels.test.ts).
 describe("tableLabels", () => {
     it("names order_items 'Order Items', one of them an 'Order Item'", () => {
         expect(tableLabels({ name: "order_items" })).toEqual({ name: "Order Items", singularName: "Order Item" });

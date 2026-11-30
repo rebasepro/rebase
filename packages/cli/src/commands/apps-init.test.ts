@@ -1,5 +1,5 @@
 /**
- * `rebase apps init` writes down what this project already resolves to.
+ * `corabase apps init` writes down what this project already resolves to.
  *
  * Run with `--force` on a fresh scaffold it used to write a different manifest
  * from the one the scaffold ships: the `admin` app renamed `web`, its
@@ -8,7 +8,7 @@
  * name is its identity on a deployed project — and the CMS address is a fact
  * no inference can observe, so a re-inference that drops it loses it for good.
  *
- * It also accepted `rebase apps init <name>` and ignored the name, so a reader
+ * It also accepted `corabase apps init <name>` and ignored the name, so a reader
  * who believed it registered one app got a whole inferred manifest instead.
  */
 import fs from "fs";
@@ -34,7 +34,7 @@ beforeEach(() => {
     tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-apps-init-")));
     // The release probe asks npm whether this version is published; the
     // scaffold under test does not need the answer.
-    vi.stubEnv("REBASE_E2E", "1");
+    vi.stubEnv("CORABASE_E2E", "1");
     out = [];
     err = [];
     vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => { out.push(args.map(String).join(" ")); });
@@ -57,20 +57,20 @@ const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "");
 
 async function scaffold(name: string, flags: string[]): Promise<string> {
     process.chdir(tmp);
-    await createRebaseApp(["node", "rebase", "init", name, "--yes", ...flags]);
+    await createRebaseApp(["node", "corabase", "init", name, "--yes", ...flags]);
     return path.join(tmp, name);
 }
 
 async function reinfer(project: string): Promise<string> {
     process.chdir(project);
-    await appsCommand("init", ["node", "rebase", "apps", "init", "--force"]);
-    return fs.readFileSync(path.join(project, "rebase.json"), "utf8");
+    await appsCommand("init", ["node", "corabase", "apps", "init", "--force"]);
+    return fs.readFileSync(path.join(project, "corabase.json"), "utf8");
 }
 
-describe("rebase apps init --force on a fresh scaffold", () => {
-    it("writes back the rebase.json the scaffold ships, byte for byte", async () => {
+describe("corabase apps init --force on a fresh scaffold", () => {
+    it("writes back the corabase.json the scaffold ships, byte for byte", async () => {
         const project = await scaffold("cms-app", ["--template", "blank"]);
-        const shipped = fs.readFileSync(path.join(project, "rebase.json"), "utf8");
+        const shipped = fs.readFileSync(path.join(project, "corabase.json"), "utf8");
 
         expect(await reinfer(project)).toBe(shipped);
     }, 60_000);
@@ -81,7 +81,7 @@ describe("rebase apps init --force on a fresh scaffold", () => {
         fs.writeFileSync(path.join(tmp, "package-lock.json"), "{}\n");
         const project = await scaffold("npm-app", ["--template", "blank"]);
         fs.writeFileSync(path.join(project, "package-lock.json"), "{}\n");
-        const shipped = fs.readFileSync(path.join(project, "rebase.json"), "utf8");
+        const shipped = fs.readFileSync(path.join(project, "corabase.json"), "utf8");
         expect(JSON.parse(shipped).apps.admin.build).toMatch(/^npm /);
 
         expect(await reinfer(project)).toBe(shipped);
@@ -89,14 +89,14 @@ describe("rebase apps init --force on a fresh scaffold", () => {
 
     it("does so for a headless scaffold", async () => {
         const project = await scaffold("api-app", ["--headless"]);
-        const shipped = fs.readFileSync(path.join(project, "rebase.json"), "utf8");
+        const shipped = fs.readFileSync(path.join(project, "corabase.json"), "utf8");
 
         expect(await reinfer(project)).toBe(shipped);
     }, 60_000);
 
     it("keeps an app's name, address, CMS route, routes, frame ancestors, redirects and cleanUrls, which nothing in the project can show", async () => {
         const project = await scaffold("custom-app", ["--template", "blank"]);
-        const manifestFile = path.join(project, "rebase.json");
+        const manifestFile = path.join(project, "corabase.json");
         const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
         manifest.apps.site = manifest.apps.admin;
         delete manifest.apps.admin;
@@ -128,7 +128,7 @@ describe("rebase apps init --force on a fresh scaffold", () => {
 
     it("names an app it no longer finds, instead of dropping it without a word", async () => {
         const project = await scaffold("gone-app", ["--template", "blank"]);
-        const manifestFile = path.join(project, "rebase.json");
+        const manifestFile = path.join(project, "corabase.json");
         const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
         manifest.apps.docs = { type: "static", root: "docs", output: "docs/dist", path: "/docs" };
         fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 4) + "\n");
@@ -140,16 +140,16 @@ describe("rebase apps init --force on a fresh scaffold", () => {
     }, 60_000);
 });
 
-describe("rebase apps init <name>", () => {
+describe("corabase apps init <name>", () => {
     it("refuses a name rather than ignoring it", async () => {
         fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "app", private: true, workspaces: ["backend"] }));
         fs.mkdirSync(path.join(tmp, "backend"));
         process.chdir(tmp);
 
-        await expect(appsCommand("init", ["node", "rebase", "apps", "init", "admin"]))
+        await expect(appsCommand("init", ["node", "corabase", "apps", "init", "admin"]))
             .rejects.toThrow("process.exit(1)");
 
         expect(plain(err.join("\n"))).toMatch(/takes no app name/);
-        expect(fs.existsSync(path.join(tmp, "rebase.json"))).toBe(false);
+        expect(fs.existsSync(path.join(tmp, "corabase.json"))).toBe(false);
     });
 });

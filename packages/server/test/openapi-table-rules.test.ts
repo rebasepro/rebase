@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { col, defineTable, json } from "@rebasepro/types";
+import { col, defineTable, json } from "@corabase/types";
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
 import { compileTables } from "./helpers/tables";
 import { openApiDocument, schemaOf } from "./helpers/server-b-g1-openapi";

@@ -7,7 +7,7 @@
  * routes, no login methods — so the fixture is a real `AuthAdapter` rather
  * than a partial one cast into the type.
  */
-import type { AuthAdapter, AuthAdapterCapabilities } from "@rebasepro/types";
+import type { AuthAdapter, AuthAdapterCapabilities } from "@corabase/types";
 
 /** What an adapter with no sign-in surface of its own offers: nothing. */
 export const NO_CAPABILITIES: AuthAdapterCapabilities = {

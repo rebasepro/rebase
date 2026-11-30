@@ -224,7 +224,7 @@ jobs:
       # Fail here rather than at the registry. `check:publishable-set` re-derives
       # the set from the workspace and refuses to go on unless every publishable
       # package sits at the version this release claims — which is precisely what
-      # nothing checked when `@rebasepro/agent-skills` was left four versions
+      # nothing checked when `@corabase/agent-skills` was left four versions
       # behind and its stale number was baked into the CLI's published manifest.
       - name: Every publishable package is at this version
         run: node tooling/scripts/check-publishable-set.mjs
@@ -284,7 +284,7 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "Install with:" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
-          echo "pnpm add @rebasepro/app@canary" >> $GITHUB_STEP_SUMMARY
+          echo "pnpm add @corabase/app@canary" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
 
   # ══════════════════════════════════════════════════════════════
@@ -496,8 +496,8 @@ jobs:
       # ── The bump has to match what the release did ──────────
       #
       # `inputs.version` is free text defaulting to "patch", correlated with
-      # nothing. A release that removed an export from @rebasepro/server therefore
-      # shipped as 0.13.1, and `^0.13.0` — the range `rebase init` scaffolds —
+      # nothing. A release that removed an export from @corabase/server therefore
+      # shipped as 0.13.1, and `^0.13.0` — the range `corabase init` scaffolds —
       # means >=0.13.0 <0.14.0, so it auto-installed for every consumer on their
       # next `pnpm install`. This asks the committed contract baselines what the
       # release actually did and refuses a breaking one that is not at least a
@@ -625,7 +625,7 @@ jobs:
       # Fail here rather than at the registry. `check:publishable-set` re-derives
       # the set from the workspace and refuses to go on unless every publishable
       # package sits at the version this release claims — which is precisely what
-      # nothing checked when `@rebasepro/agent-skills` was left four versions
+      # nothing checked when `@corabase/agent-skills` was left four versions
       # behind and its stale number was baked into the CLI's published manifest.
       - name: Every publishable package is at this version
         run: node tooling/scripts/check-publishable-set.mjs
@@ -705,7 +705,7 @@ jobs:
       # ── Self-host runtime image ─────────────────────────────
       #
       # `rebasepro/server` is the image the scaffolded `docker-compose.yml` tells
-      # every new project to pull, with `REBASE_VERSION` pinned to the version
+      # every new project to pull, with `CORABASE_VERSION` pinned to the version
       # released just above. Until this step existed nothing published it on a
       # release: `cloudbuild-runtime.yaml` has had a Docker Hub push for months,
       # but it runs only when a human types `gcloud builds submit`, and nobody did.
@@ -714,7 +714,7 @@ jobs:
       #
       # It publishes AFTER npm and the tag on purpose. The image installs the
       # framework from a bundle's own `deps.declared` at boot, so a self-hoster's
-      # first boot resolves `@rebasepro/*` from npm — building the image before
+      # first boot resolves `@corabase/*` from npm — building the image before
       # those versions exist would produce one that cannot boot the release it is
       # named after.
       #
@@ -791,7 +791,7 @@ jobs:
             rebasepro/server:${{ steps.version.outputs.version }}
             rebasepro/server:latest
             ${{ env.FLEET_IMAGE }}:${{ steps.version.outputs.version }}-${{ steps.bump.outputs.sha }}
-          # The compose file resolves `${REBASE_VERSION:-latest}`, so `latest`
+          # The compose file resolves `${CORABASE_VERSION:-latest}`, so `latest`
           # has to keep moving or a project that clears the variable pulls
           # whatever the first release ever pushed.
           #
@@ -848,14 +848,14 @@ jobs:
         if: ${{ !inputs.dry_run }}
         continue-on-error: true
         env:
-          CP_URL: ${{ vars.REBASE_CONTROL_PLANE_URL || 'https://api.rebase.pro' }}
-          CP_KEY: ${{ secrets.REBASE_CONTROL_PLANE_ADMIN_KEY }}
+          CP_URL: ${{ vars.CORABASE_CONTROL_PLANE_URL || 'https://api.rebase.pro' }}
+          CP_KEY: ${{ secrets.CORABASE_CONTROL_PLANE_ADMIN_KEY }}
         run: |
           set -uo pipefail
           if [ -z "${CP_KEY:-}" ]; then
-            echo "::warning::REBASE_CONTROL_PLANE_ADMIN_KEY is not set — skipping the intake trigger."
+            echo "::warning::CORABASE_CONTROL_PLANE_ADMIN_KEY is not set — skipping the intake trigger."
             echo "The release-intake cron will pick this image up within 15 minutes on its own."
-            echo "To make it immediate:  gh secret set REBASE_CONTROL_PLANE_ADMIN_KEY -R ${{ github.repository }}"
+            echo "To make it immediate:  gh secret set CORABASE_CONTROL_PLANE_ADMIN_KEY -R ${{ github.repository }}"
             exit 0
           fi
           code=$(curl -sS -o /tmp/intake.json -w "%{http_code}" -X POST \
@@ -951,8 +951,8 @@ jobs:
           # Wait for EVERY package at this version, not just the CLI. `npx`
           # resolves the CLI's whole dependency tree, and each package reaches
           # the npm API on its own schedule. 0.21.0 waited for
-          # `@rebasepro/cli`, found it, then died with `ETARGET … No matching
-          # version found for @rebasepro/server-postgres@0.21.0` six seconds
+          # `@corabase/cli`, found it, then died with `ETARGET … No matching
+          # version found for @corabase/server-postgres@0.21.0` six seconds
           # after the publish. That skipped everything after this step,
           # GitHub Release included. The old loop also fell through to `npx`
           # after its last attempt instead of failing.
@@ -980,7 +980,7 @@ jobs:
           cd "$(mktemp -d)"
 
           # `--yes` because there is no TTY here to answer the prompts.
-          npx --yes "@rebasepro/cli@${VERSION}" init smoke --yes
+          npx --yes "@corabase/cli@${VERSION}" init smoke --yes
           cd smoke
           # `npx` scaffolds an npm project (init follows the tool that started
           # it), so this installs and runs it the way its next steps say.
@@ -1075,12 +1075,12 @@ jobs:
           echo "**Release notes:** ${{ steps.notes.outputs.found == 'true' && 'From CHANGELOG.md ✍️' || 'Auto-generated from PRs 🤖' }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           if [ "${{ inputs.dry_run }}" != "true" ]; then
-            echo "**📦 npm:** [@rebasepro packages](https://www.npmjs.com/org/rebasepro)" >> $GITHUB_STEP_SUMMARY
+            echo "**📦 npm:** [@corabase packages](https://www.npmjs.com/org/rebasepro)" >> $GITHUB_STEP_SUMMARY
             echo "**🏷 Release:** [v${VERSION}](https://github.com/rebasepro/rebase/releases/tag/v${VERSION})" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "Install with:" >> $GITHUB_STEP_SUMMARY
             echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
-            echo "pnpm add @rebasepro/app@${VERSION}" >> $GITHUB_STEP_SUMMARY
+            echo "pnpm add @corabase/app@${VERSION}" >> $GITHUB_STEP_SUMMARY
             echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
 
@@ -1110,7 +1110,7 @@ jobs:
 
       # ── MCP Registry ────────────────────────────────────────
       #
-      # `@rebasepro/mcp` has carried `"mcpName": "io.github.rebasepro/rebase"`
+      # `@corabase/mcp` has carried `"mcpName": "io.github.rebasepro/rebase"`
       # since it was written — the ownership marker the MCP Registry reads out
       # of a published npm tarball. Nothing ever published a `server.json`
       # against it, so the name was reserved on npm and claimed nowhere: the
@@ -1146,12 +1146,12 @@ jobs:
           # guarantee — the write and the read are different services. Wait for
           # the version rather than discovering the race as a failed publish.
           for attempt in $(seq 1 30); do
-            if [ "$(npm view "@rebasepro/mcp@${VERSION}" version 2>/dev/null)" = "$VERSION" ]; then
-              echo "✓ @rebasepro/mcp@${VERSION} is visible on npm (attempt ${attempt})"
+            if [ "$(npm view "@corabase/mcp@${VERSION}" version 2>/dev/null)" = "$VERSION" ]; then
+              echo "✓ @corabase/mcp@${VERSION} is visible on npm (attempt ${attempt})"
               break
             fi
             if [ "$attempt" = "30" ]; then
-              echo "::error::@rebasepro/mcp@${VERSION} never became visible on npm — not publishing metadata for a tarball that cannot be fetched."
+              echo "::error::@corabase/mcp@${VERSION} never became visible on npm — not publishing metadata for a tarball that cannot be fetched."
               exit 1
             fi
             sleep 10

@@ -1,5 +1,5 @@
 ---
-sourceHash: a0c661b1716664d6
+sourceHash: 2906a4b999af6674
 title: Cronologia entità
 sidebar_label: Cronologia entità
 description: "Traccia ogni modifica apportata alle tue entità con un audit trail completo: chi ha modificato cosa, quando e l'entità completa prima e dopo."
@@ -12,7 +12,7 @@ La cronologia delle entità registra uno snapshot dei valori dell'entità a ogni
 ## Abilitare la cronologia
 
 :::note[Dove va inserito]
-**Runtime gestito** — attivo per impostazione predefinita. `REBASE_HISTORY=false` nel file `.env` lo disattiva.
+**Runtime gestito** — attivo per impostazione predefinita. `CORABASE_HISTORY=false` nel file `.env` lo disattiva.
 
 **Ejected** — `history: true` in `initializeRebaseBackend({ … })`. La forma a oggetto qui sotto — `{ retention }` — è disponibile solo in modalità ejected; la variabile d'ambiente è un booleano.
 
@@ -22,7 +22,7 @@ La mappa completa si trova in [Panoramica del backend](/docs/backend/#where-each
 ### Backend
 
 :::note[Dove va inserito]
-**Runtime gestito:** `REBASE_HISTORY` (`true` per impostazione predefinita; impostare su `false` per disattivarlo). Le impostazioni di retention non hanno una controparte come variabile d'ambiente: è necessario eseguire l'eject per modificarle.
+**Runtime gestito:** `CORABASE_HISTORY` (`true` per impostazione predefinita; impostare su `false` per disattivarlo). Le impostazioni di retention non hanno una controparte come variabile d'ambiente: è necessario eseguire l'eject per modificarle.
 **Ejected:** `initializeRebaseBackend({ history })` in `backend/src/index.ts`.
 :::
 
@@ -48,7 +48,7 @@ history: {
 Indica quali tabelle devono tracciare la cronologia con `history: true`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -141,7 +141,7 @@ La retention viene applicata in due punti:
 GET /api/data/:slug/:entityId/history
 ```
 
-Restituisce un elenco di voci della cronologia per un'entità specifica, ordinate a partire dalla più recente. Le voci registrate da un'unica transazione — una create e l'update successivo in un unico `_batch`, un revert e il relativo revert — vengono restituite nell'ordine in cui sono state scritte: il timestamp `updated_at` di ciascuna voce è successivo a quello della voce precedente della riga. Un database esistente riceve questo comportamento al successivo avvio di provisioning, o con un'esecuzione di `REBASE_PROVISION_ONLY=true`, che sostituisce la funzione `rebase.record_history`; una distribuzione che non esegue mai il provisioning mantiene il vecchio ordinamento fino a quel momento. Le voci registrate prima di allora mantengono il loro ordine.
+Restituisce un elenco di voci della cronologia per un'entità specifica, ordinate a partire dalla più recente. Le voci registrate da un'unica transazione — una create e l'update successivo in un unico `_batch`, un revert e il relativo revert — vengono restituite nell'ordine in cui sono state scritte: il timestamp `updated_at` di ciascuna voce è successivo a quello della voce precedente della riga. Un database esistente riceve questo comportamento al successivo avvio di provisioning, o con un'esecuzione di `CORABASE_PROVISION_ONLY=true`, che sostituisce la funzione `rebase.record_history`; una distribuzione che non esegue mai il provisioning mantiene il vecchio ordinamento fino a quel momento. Le voci registrate prima di allora mantengono il loro ordine.
 
 ```json
 {
@@ -211,7 +211,7 @@ Dopo ogni modifica registrata dal server, viene eseguito il pruning dell'entità
 voci più vecchie del periodo di retention vengono rimosse, seguite da qualsiasi elemento oltre le
 200 più recenti. Questa operazione viene eseguita in modo asincrono e non blocca la scrittura.
 
-Una scrittura eseguita tramite [`openRebase` o `rebase console`](/docs/backend/scripts/)
+Una scrittura eseguita tramite [`openRebase` o `corabase console`](/docs/backend/scripts/)
 registra la voce nella cronologia ma non esegue alcun pruning, poiché uno script non può conoscere la
 retention con cui è configurato il server. Il server eseguirà il pruning di quell'entità alla
 scrittura successiva su di essa e durante la scansione oraria descritta di seguito.

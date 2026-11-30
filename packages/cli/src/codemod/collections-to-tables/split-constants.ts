@@ -23,7 +23,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { plural } from "@rebasepro/utils";
+import { plural } from "@corabase/utils";
 
 import type { ModuleImporter } from "./load-legacy";
 import { generatedSpecifier } from "./modules";

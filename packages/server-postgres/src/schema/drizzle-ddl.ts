@@ -1,7 +1,7 @@
 /**
  * The server's DDL bootstrapper, over a Drizzle handle.
  *
- * `createDdlBootstrapper` in `@rebasepro/server` wants a plain
+ * `createDdlBootstrapper` in `@corabase/server` wants a plain
  * `(sql: string) => Promise<rows>`; the driver's internal stores hold a Drizzle
  * database. This is the adapter between them, and it exists so the retry policy
  * has exactly one definition. A second copy of the SQLSTATE list living in the
@@ -9,8 +9,8 @@
  * work perfectly on every single-instance deployment.
  */
 import { sql } from "drizzle-orm";
-import { createDdlBootstrapper, type DdlBootstrapper } from "@rebasepro/server";
-import { sqlRows } from "@rebasepro/common";
+import { createDdlBootstrapper, type DdlBootstrapper } from "@corabase/server";
+import { sqlRows } from "@corabase/common";
 import type { PgSqlDatabase } from "../interfaces";
 
 /**

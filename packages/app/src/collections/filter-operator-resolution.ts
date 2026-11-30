@@ -3,12 +3,12 @@ import {
     DEFAULT_FILTERABLE_RELATION_KINDS,
     getDataSourceCapabilities,
     WhereFilterOp
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     DataType,
     Property,
     RelationProperty
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 /**
  * Default operators offered per property type, before engine capabilities and

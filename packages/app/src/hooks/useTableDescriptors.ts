@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RebaseApiError } from "@rebasepro/types";
-import type { RebaseClient, SchemaAPI, TableDescriptor } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
+import type { RebaseClient, SchemaAPI, TableDescriptor } from "@corabase/types";
 import { useAuthController } from "./useAuthController";
 import { useRebaseClient } from "./useRebaseClient";
 
@@ -153,7 +153,7 @@ export function useTableDescriptors(options: UseTableDescriptorsOptions = {}): T
     const active = enabled && schema !== undefined && typeof caller === "string";
     const identity = active ? `${caller}#${reloads}` : undefined;
 
-    // A backend that comes back — `rebase dev` restarting after a table file
+    // A backend that comes back — `corabase dev` restarting after a table file
     // changed, a deploy — may serve other tables than it did, and the page
     // showed a new table only after a manual reload. The socket reconnecting
     // is the sign it came back; an unchanged schema answers the ETag with 304.

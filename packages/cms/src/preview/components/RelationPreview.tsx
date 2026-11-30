@@ -2,10 +2,10 @@
 import * as React from "react";
 import { DefaultMissingReference } from "../../components/DefaultMissingReference";
 
-import { EntityRelation, Entity } from "@rebasepro/cms-types";
+import { EntityRelation, Entity } from "@corabase/cms-types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
-import { useCustomizationController, useFetch, ErrorView, useComponentOverride, CollectionScopeProvider } from "@rebasepro/app";
-import { Skeleton } from "@rebasepro/ui";
+import { useCustomizationController, useFetch, ErrorView, useComponentOverride, CollectionScopeProvider } from "@corabase/app";
+import { Skeleton } from "@corabase/ui";
 import { EntityPreviewBinding, EntityPreviewBindingData, EntityPreviewBindingSkeleton, EntityPreviewContainer } from "../../components/EntityPreviewBinding";
 import {
     InlineEntityPreview,
@@ -14,7 +14,7 @@ import {
 } from "../../components/InlineEntityPreview";
 import { useEntityPreviewLayout, useIsNestedEntityPreview } from "../../components/EntityPreviewNesting";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export type RelationPreviewProps = {
     disabled?: boolean;

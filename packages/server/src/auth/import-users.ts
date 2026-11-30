@@ -27,7 +27,7 @@
  * the caller's own, and `beforeUserCreate`, which may refuse an account.
  */
 import type { Context } from "hono";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import {
     IMPORTED_PASSWORD_HASH_ALGORITHMS,
     importedPasswordHashProblem,
@@ -36,7 +36,7 @@ import {
     type ImportedPasswordHashAlgorithm,
     type ImportUserOutcome,
     type ImportUsersResult
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { ApiError, declaredErrorAnswer } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import type { AuthRepository, CreateUserData } from "./interfaces";
@@ -97,7 +97,7 @@ export function readImportRequest(body: unknown): { users: unknown[]; dryRun: bo
     if (body.users.length === 0) throw invalid("`users` is empty: there is nothing to import.");
     if (body.users.length > MAX_USERS_PER_IMPORT) {
         throw new ApiError(400, "TOO_MANY_USERS",
-            `One import takes at most ${MAX_USERS_PER_IMPORT} accounts (got ${body.users.length}). Send the rest in further requests; \`rebase users import\` does.`,
+            `One import takes at most ${MAX_USERS_PER_IMPORT} accounts (got ${body.users.length}). Send the rest in further requests; \`corabase users import\` does.`,
             { max: MAX_USERS_PER_IMPORT });
     }
     if (body.dryRun !== undefined && typeof body.dryRun !== "boolean") throw invalid("`dryRun` is true or false.");
@@ -165,7 +165,7 @@ function readImportRow(c: Context<HonoEnv>, value: unknown, algorithm: ImportedP
     const rawHash = value.passwordHash;
     if (rawHash !== undefined && rawHash !== null && rawHash !== "") {
         if (!algorithm) {
-            throw invalid(`\`passwordHash\` needs the request to name its format: \`passwordHashAlgorithm\` (${IMPORTED_PASSWORD_HASH_ALGORITHMS.join(", ")}), or \`rebase users import --password-hashes bcrypt\`.`);
+            throw invalid(`\`passwordHash\` needs the request to name its format: \`passwordHashAlgorithm\` (${IMPORTED_PASSWORD_HASH_ALGORITHMS.join(", ")}), or \`corabase users import --password-hashes bcrypt\`.`);
         }
         const problem = importedPasswordHashProblem(rawHash, algorithm);
         if (problem || typeof rawHash !== "string") throw ApiError.badRequest(`\`passwordHash\` ${problem ?? "is not a string"}.`, "INVALID_PASSWORD_HASH");

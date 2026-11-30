@@ -1,5 +1,5 @@
 import type { Entity } from "../types/entities";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Props used to open a side dialog

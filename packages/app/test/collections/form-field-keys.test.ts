@@ -1,4 +1,4 @@
-import type { AdminCollection, CollectionConfig } from "@rebasepro/cms-types";
+import type { AdminCollection, CollectionConfig } from "@corabase/cms-types";
 import { getFormFieldKeys } from "../../src/components/common/useColumnsIds";
 import { resolveFormLayout } from "../../src/collections/form-layout";
 

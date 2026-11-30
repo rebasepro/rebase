@@ -15,8 +15,8 @@
  * The real built-in adapter over a fake repository, and the real MCP routes.
  */
 import { describe, it, expect, jest } from "@jest/globals";
-import type { CompiledAuthHooks, DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { CompiledAuthHooks, DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { configureJwt } from "../src/auth/jwt";
 import { createBuiltinAuthAdapter } from "../src/auth/builtin-auth-adapter";
 import type { AuthHooks } from "../src/auth/auth-hooks";

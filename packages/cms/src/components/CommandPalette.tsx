@@ -4,7 +4,7 @@ import {
     useAdminModeController,
     useModeController,
     useRebaseRegistry
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 import {
     cls,
@@ -17,7 +17,7 @@ import {
     SunIcon,
     TableIcon,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export const OPEN_COMMAND_PALETTE_EVENT = "rebase:open-command-palette";
 
@@ -45,7 +45,7 @@ export interface CommandPaletteProps {
  * Keyboard-first command palette (`⌘K` / `Ctrl+K`) for instant navigation
  * between collections, CMS/Studio mode switching, and theme toggling.
  *
- * Follows `@rebasepro/ui` Keyboard Ownership: listens in the bubble phase and
+ * Follows `@corabase/ui` Keyboard Ownership: listens in the bubble phase and
  * checks `isKeyHandled(event)` first so active overlays/editors keep priority.
  */
 export function CommandPalette({ extraItems }: CommandPaletteProps = {}) {

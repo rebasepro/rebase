@@ -18,8 +18,8 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { isSchemaDefinitionError } from "@rebasepro/common";
-import { collectionsToTableDefs, isLegacyPostgresCollection, type LegacyCollectionConfig, type LiftResult } from "@rebasepro/common/migrate";
+import { isSchemaDefinitionError } from "@corabase/common";
+import { collectionsToTableDefs, isLegacyPostgresCollection, type LegacyCollectionConfig, type LiftResult } from "@corabase/common/migrate";
 
 import { addSourceFile, createAstContext, findCollectionSite, postDeclarationAssignments, toPosix, type TsMorph } from "./ast";
 import { nameTables, planBackend } from "./backend";
@@ -287,7 +287,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
         if (!cmsDir && lift.notCarried.some(item => item.kind === "ui" || item.kind === "browser")) {
             plan.manualSteps.push({
                 title: "Presentation not carried",
-                detail: "The project has no frontend app (rebase.json declares no static app with `cms`, and there is no frontend/src), so the collections' admin presentation — labels, icons, `admin` blocks — had nowhere to go and was not written. Add a frontend and run the codemod again from the git history if you want it."
+                detail: "The project has no frontend app (corabase.json declares no static app with `cms`, and there is no frontend/src), so the collections' admin presentation — labels, icons, `admin` blocks — had nowhere to go and was not written. Add a frontend and run the codemod again from the git history if you want it."
             });
         }
     }
@@ -334,7 +334,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
         const outcome = outcomes.get(slug);
         if (outcome) outcome.frontendFile = relativeToRoot(plan, moved.file);
     }
-    const shape = "`defineFirestoreCollection({ slug, name, fields, … })` from `@rebasepro/firebase` in frontend/src/cms — `properties` → `fields`, a reference's `path` → `target`, no `engine`, components by value — listed in `externalCollections` and mounted as `<RebaseCMS externalCollections={externalCollections}>`";
+    const shape = "`defineFirestoreCollection({ slug, name, fields, … })` from `@corabase/firebase` in frontend/src/cms — `properties` → `fields`, a reference's `path` → `target`, no `engine`, components by value — listed in `externalCollections` and mounted as `<RebaseCMS externalCollections={externalCollections}>`";
     const describeBuilt = (slugs: string[]): string => {
         const converted = slugs.filter(slug => builtHomes.has(slug)).map(slug => `${slug} → ${relativeToRoot(plan, builtHomes.get(slug) ?? "")}`);
         const byHand = slugs.filter(slug => !builtHomes.has(slug));
@@ -453,7 +453,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
         planFile(plan, copy.to, relocator.helperContent(copy), `helper ${relativeToRoot(plan, copy.from)} (${copy.side})`);
         if (copy.side === "backend") backendWanted.push("lib/**/*");
         const content = relocator.helperContent(copy);
-        if (copy.side === "backend" && /from\s+["'](react|@rebasepro\/(cms|cms-types|app|ui|studio))["']/.test(content)) {
+        if (copy.side === "backend" && /from\s+["'](react|@(?:corabase|rebasepro)\/(cms|cms-types|app|ui|studio))["']/.test(content)) {
             plan.manualSteps.push({
                 title: `Split ${relativeToRoot(plan, copy.from)}`,
                 detail: `The backend uses ${relativeToRoot(plan, copy.from)}, which imports an admin-panel package. It was copied to ${relativeToRoot(plan, copy.to)} as written; the backend may not import React or the CMS (\`pnpm check:headless\`): keep only what the backend uses there.`,
@@ -478,7 +478,7 @@ async function migrateWithShims(options: MigrateOptions, shimDir: ShimDir): Prom
     for (const { file, name } of relocator.legacyTypesLeft) {
         plan.manualSteps.push({
             title: `Replace the collection-model type ${name} in ${file}`,
-            detail: `A module the backend uses (copied to backend/lib, or kept in config/) \`${name}\` with type arguments; a table-model alias cannot stand for it. Use the table-model type from \`@rebasepro/server/schema\` (\`TableHooks\`, \`TableBeforeSaveProps\`, \`TableHookProps["context"]\`, …).`
+            detail: `A module the backend uses (copied to backend/lib, or kept in config/) \`${name}\` with type arguments; a table-model alias cannot stand for it. Use the table-model type from \`@corabase/server/schema\` (\`TableHooks\`, \`TableBeforeSaveProps\`, \`TableHookProps["context"]\`, …).`
         });
     }
 

@@ -4,7 +4,7 @@
  *
  * ## Why this exists
  *
- * Authenticated requests run as {@link REBASE_USER_ROLE}, and the boot-time role
+ * Authenticated requests run as {@link CORABASE_USER_ROLE}, and the boot-time role
  * provisioning grants that role `SELECT, INSERT, UPDATE, DELETE` on every table
  * in the schemas a project uses — including `rebase`, because a project's own
  * collections are allowed to live there (the scaffold puts `users` there). It
@@ -53,7 +53,7 @@
  * provisions the role) and this module (which revokes on its behalf) need it,
  * and a second spelling of a role name is a silent no-op waiting to happen.
  */
-export const REBASE_USER_ROLE = "rebase_user";
+export const CORABASE_USER_ROLE = "rebase_user";
 
 /**
  * Framework-internal table names, unqualified.
@@ -90,7 +90,7 @@ export const REBASE_USER_ROLE = "rebase_user";
  * RLS off by design, so RLS alone no longer tells it apart. Neither is a
  * licence to claim more of them.
  */
-export const REBASE_INTERNAL_TABLES: readonly string[] = [
+export const CORABASE_INTERNAL_TABLES: readonly string[] = [
     // auth
     "user_identities",
     "refresh_tokens",
@@ -127,7 +127,7 @@ export const REBASE_INTERNAL_TABLES: readonly string[] = [
 /**
  * The auth user table, by schema and name: `rebase.users`.
  *
- * Kept off {@link REBASE_INTERNAL_TABLES}, which also says what Studio and a
+ * Kept off {@link CORABASE_INTERNAL_TABLES}, which also says what Studio and a
  * branch diff treat as Corabase's plumbing, and the users are the project's
  * data. But its privileges follow the same rule. With the users collection
  * registered it has RLS and admin-only policies, and the revoke skips it.
@@ -139,10 +139,10 @@ export const AUTH_USERS_TABLE = { schema: "rebase", table: "users" } as const;
 
 /**
  * The tables in `schema` the request roles are kept off whenever RLS is off on
- * them: {@link REBASE_INTERNAL_TABLES}, and in `rebase` the auth user table.
+ * them: {@link CORABASE_INTERNAL_TABLES}, and in `rebase` the auth user table.
  */
 export function withheldTablesIn(schema: string): readonly string[] {
-    return schema === AUTH_USERS_TABLE.schema ? [...REBASE_INTERNAL_TABLES, AUTH_USERS_TABLE.table] : REBASE_INTERNAL_TABLES;
+    return schema === AUTH_USERS_TABLE.schema ? [...CORABASE_INTERNAL_TABLES, AUTH_USERS_TABLE.table] : CORABASE_INTERNAL_TABLES;
 }
 
 /**
@@ -161,7 +161,7 @@ export const LOAD_REQUEST_ROLES_PLPGSQL = `
                 EXECUTE $request_roles$SELECT string_to_array(value, ',') FROM "rebase"."schema_meta" WHERE key = 'request_roles'$request_roles$
                     INTO request_roles;
             END IF;
-            request_roles := COALESCE(request_roles, ARRAY['${REBASE_USER_ROLE}']);`.trim();
+            request_roles := COALESCE(request_roles, ARRAY['${CORABASE_USER_ROLE}']);`.trim();
 
 /**
  * SQL: the oids of every role that could be a request role from this
@@ -195,7 +195,7 @@ const SAFE_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$]*$/;
  *    no cron jobs — and `to_regclass` returning NULL has to be tolerated too.
  *
  * The third guard is the one that decides whether the *right* table is being
- * revoked. The names in {@link REBASE_INTERNAL_TABLES} are unqualified, and the
+ * revoked. The names in {@link CORABASE_INTERNAL_TABLES} are unqualified, and the
  * boot-time sweep in `ensureAppRole` applies all of them to every schema a
  * project uses — including the schema its own collections live in. A project is
  * free to call a collection `jobs`, `branches` or `api_keys`, and when it does,

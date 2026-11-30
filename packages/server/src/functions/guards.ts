@@ -15,7 +15,7 @@
  *
  * Splitting there is what lets a function file compile and run unchanged on a
  * host with no Node built-ins, and it is why these live in
- * `@rebasepro/server/functions` while `verifyAccessToken` does not.
+ * `@corabase/server/functions` while `verifyAccessToken` does not.
  *
  * **Inside the functions router these are equivalent to the guards exported
  * from the package root.** Both auth middlewares resolve the identity before

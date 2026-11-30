@@ -5,7 +5,7 @@ pubDate: 2026-09-08
 authors: francesco
 ---
 
-Declare a `{ type: "vector" }` property in Corabase and, until last week, `rebase db push` was not slow or unreliable. It was impossible:
+Declare a `{ type: "vector" }` property in Corabase and, until last week, `corabase db push` was not slow or unreliable. It was impossible:
 
 ```
 pq: type "vector" does not exist
@@ -17,7 +17,7 @@ The reason is worth knowing whether or not you have ever heard of Corabase, beca
 
 ## The dev database is not your database
 
-`rebase db push` compiles your collections to `drizzle/schema.sql` and hands that file to `atlas schema apply`. Atlas needs to know what that file *means* — what tables and types and constraints it describes once a real Postgres has parsed it — so it materialises the file in a scratch database, the one you point at with `--dev-url`.
+`corabase db push` compiles your collections to `drizzle/schema.sql` and hands that file to `atlas schema apply`. Atlas needs to know what that file *means* — what tables and types and constraints it describes once a real Postgres has parsed it — so it materialises the file in a scratch database, the one you point at with `--dev-url`.
 
 That database is snapshotted, emptied at the start of every run, and restored afterwards.
 
@@ -59,7 +59,7 @@ This is the part I would want to read if I were doing it myself.
 
 **`--exclude` patterns must be fully qualified: `schema.table.object`.** The two-part form is only correct when the connection URL scopes Atlas to a single schema. Otherwise `posts.search_vector` is read as a *table* named `search_vector` in a *schema* named `posts`, matches nothing, and **reports no error**. The push then cheerfully plans a `DROP COLUMN` for the object your exclusion was written to protect. (Putting `exclude = [...]` in an `atlas.hcl` `env` block does not help either: on `migrate diff` it is accepted and silently ignored. Measured — it still wrote the drop.)
 
-**`--exclude` exists on `atlas schema apply` and on nothing else.** Not `migrate diff`. Not `migrate apply`. A CLI rejects an unknown flag before doing any work, so passing it there is a total failure, not a degraded one — `rebase db generate` and `rebase db migrate` were both dead for every project with a `search` block, with `Error: unknown flag: --exclude`.
+**`--exclude` exists on `atlas schema apply` and on nothing else.** Not `migrate diff`. Not `migrate apply`. A CLI rejects an unknown flag before doing any work, so passing it there is a total failure, not a degraded one — `corabase db generate` and `corabase db migrate` were both dead for every project with a `search` block, with `Error: unknown flag: --exclude`.
 
 The guard that added the flag was this:
 

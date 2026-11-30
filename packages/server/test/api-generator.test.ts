@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";
-import type { AuthAdapter } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyRelationProperty } from "@rebasepro/common/migrate";
+import type { AuthAdapter } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyRelationProperty } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 import { mockDataDriver, type MockDataDriver } from "./helpers/server-a-fakes";
 import { tablesFromCollections } from "./helpers/tables";
@@ -699,7 +699,7 @@ values: savedRow },
  *
  * The alias was removed once and that removal reached production before the
  * clients did: every SDK up to 0.16.0 sends PUT from `collection.update()`, so
- * `rebase cloud stop | start | restart` — three commands that are one
+ * `corabase cloud stop | start | restart` — three commands that are one
  * `update()` — answered 404 against a control plane that had already dropped
  * it. So both verbs are asserted here: same write, same 404 on a missing row,
  * and PUT additionally carrying the header that tells a caller it is on its way

@@ -1,4 +1,4 @@
-import { DatabaseAdapter, InitializedDriver, RealtimeProvider, DataDriver, DatabaseAdmin, BootstrappedAuth } from "@rebasepro/types";
+import { DatabaseAdapter, InitializedDriver, RealtimeProvider, DataDriver, DatabaseAdmin, BootstrappedAuth } from "@corabase/types";
 import { createPostgresBootstrapper } from "./PostgresBootstrapper";
 import type { PostgresDriverConfig } from "./PostgresBootstrapper";
 

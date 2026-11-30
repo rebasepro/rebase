@@ -36,7 +36,7 @@ beforeEach(() => {
     vi.spyOn(os, "homedir").mockReturnValue(home);
     vi.resetModules();
     delete process.env.DO_NOT_TRACK;
-    delete process.env.REBASE_TELEMETRY_DISABLED;
+    delete process.env.CORABASE_TELEMETRY_DISABLED;
     delete process.env.CI;
     previousTTY = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
     setTTY(true);
@@ -203,8 +203,8 @@ describe("describeState", () => {
         expect(consent.describeState()).toMatch(/DO_NOT_TRACK/);
         delete process.env.DO_NOT_TRACK;
 
-        process.env.REBASE_TELEMETRY_DISABLED = "1";
-        expect(consent.describeState()).toMatch(/REBASE_TELEMETRY_DISABLED/);
+        process.env.CORABASE_TELEMETRY_DISABLED = "1";
+        expect(consent.describeState()).toMatch(/CORABASE_TELEMETRY_DISABLED/);
     });
 
     it("names the project when a repository is what switched it off", async () => {
@@ -212,11 +212,11 @@ describe("describeState", () => {
         telemetry.setConsent(true);
 
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-proj-"));
-        fs.writeFileSync(path.join(dir, "rebase.json"), '{"rebase":"^1","apps":{},"telemetry":false}', "utf-8");
+        fs.writeFileSync(path.join(dir, "corabase.json"), '{"corabase":"^1","apps":{},"telemetry":false}', "utf-8");
         const previousCwd = process.cwd();
         try {
             process.chdir(dir);
-            expect(consent.describeState()).toMatch(/rebase\.json/);
+            expect(consent.describeState()).toMatch(/corabase\.json/);
         } finally {
             process.chdir(previousCwd);
             fs.rmSync(dir, { recursive: true,

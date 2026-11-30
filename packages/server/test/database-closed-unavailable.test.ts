@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { errorHandler, isDatabaseUnreachable } from "../src/index";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";
 import { createAdapterAuthMiddleware } from "../src/auth/adapter-middleware";
@@ -17,7 +17,7 @@ import { partialAuthRepository } from "./helpers/server-a-g3-auth-repository";
  * request: `503 DATABASE_UNAVAILABLE` with `Retry-After`, as for one that is
  * down — and the operator is told which database is closed, and how to open it.
  *
- * A `rebase db branch create --force` killed mid-copy leaves its source with
+ * A `corabase db branch create --force` killed mid-copy leaves its source with
  * `ALLOW_CONNECTIONS false`. Every new connection to it is refused with
  * SQLSTATE 55000, `database "x" is not currently accepting connections`. The
  * running app answered signed-in requests `503 ROLE_LOOKUP_FAILED` "Could not
@@ -70,7 +70,7 @@ function closedLines(): string[] {
 
 function expectNamesTheFix(line: string, database: string): void {
     expect(line).toContain(`"${database}"`);
-    expect(line).toContain("rebase db branch list");
+    expect(line).toContain("corabase db branch list");
     expect(line).toContain(`ALTER DATABASE "${database}" ALLOW_CONNECTIONS true`);
 }
 

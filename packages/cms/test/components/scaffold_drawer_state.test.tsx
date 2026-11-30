@@ -14,7 +14,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 let mockLargeLayout = true;
 const mockLayoutSubscribers = new Set<(large: boolean) => void>();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useLargeLayout: () => {
         const [large, setLarge] = React.useState(() => mockLargeLayout);
         React.useEffect(() => {
@@ -27,7 +27,7 @@ jest.mock("@rebasepro/app", () => ({
     },
     useAdminModeController: () => ({ mode: "cms" }),
     useTranslation: () => ({ t: (k: string) => k }),
-    // The realtime banner has its own test in @rebasepro/app.
+    // The realtime banner has its own test in @corabase/app.
     ConnectionLostBanner: () => null,
     RlsSimulationBanner: () => null
 }));

@@ -1,6 +1,6 @@
-import { resolveStoragePathString, resolveStorageFilenameString, resolveStorageSource, StorageConfig, StringProperty, UploadedFileContext } from "@rebasepro/cms-types";
-import { StorageSource } from "@rebasepro/types";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { resolveStoragePathString, resolveStorageFilenameString, resolveStorageSource, StorageConfig, StringProperty, UploadedFileContext } from "@corabase/cms-types";
+import { StorageSource } from "@corabase/types";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 
 // Helpers
 function makeParams(overrides: Partial<{

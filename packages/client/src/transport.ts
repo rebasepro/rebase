@@ -1,12 +1,12 @@
-import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, RebaseApiError, SCHEMA_VERSION_HEADER } from "@rebasepro/types";
-import { type IncludeNode, IncludeSpecError, normalizeInclude, RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@rebasepro/common";
+import { AggregateParams, type FilterCondition, FindParams as TypesFindParams, IMPERSONATE_HEADER, type IncludeSpec, type LogicalCondition, RebaseApiError, SCHEMA_VERSION_HEADER } from "@corabase/types";
+import { type IncludeNode, IncludeSpecError, normalizeInclude, RESERVED_QUERY_KEYS, resolveFindWindow, serializeFilter, serializeInclude, serializeLogicalCondition, serializeOrderBy } from "@corabase/common";
 
-// The canonical client error now lives in `@rebasepro/types` so every package
+// The canonical client error now lives in `@corabase/types` so every package
 // (client, auth, …) throws one type. Re-exported here to preserve the historical
 // `import { RebaseApiError } from ".../transport"` path used across the SDK.
-export { RebaseApiError } from "@rebasepro/types";
-export type { RebaseErrorInit } from "@rebasepro/types";
-import { RebaseClientError } from "@rebasepro/types";
+export { RebaseApiError } from "@corabase/types";
+export type { RebaseErrorInit } from "@corabase/types";
+import { RebaseClientError } from "@corabase/types";
 
 /** Options for the realtime socket: `createRebaseClient({ realtime: { ... } })`. */
 export interface RealtimeClientOptions {
@@ -104,7 +104,7 @@ export interface RebaseClientConfig {
     /**
      * The schema this client was generated against, sent as `x-rebase-schema`.
      *
-     * `rebase generate-sdk` writes the value into `schema.meta.ts` as
+     * `corabase generate-sdk` writes the value into `schema.meta.ts` as
      * `SCHEMA_VERSION`; pass it here and every request carries it. Advisory —
      * nothing is ever refused for it — but it is what lets a server say "this
      * client was built against a schema three deploys old" instead of
@@ -183,7 +183,7 @@ export const ANONYMOUS_SERVER_CLIENT_WARNING =
     + "If you really do want anonymous access, pass `anonymous: true` to silence this.";
 
 /**
- * Re-exported from `@rebasepro/types` so an SDK consumer can name the type of a
+ * Re-exported from `@corabase/types` so an SDK consumer can name the type of a
  * call it is already making without a second dependency.
  *
  * Forwards the row type: without the parameter this alias flattened

@@ -14,8 +14,8 @@
 import { PGlite } from "@electric-sql/pglite";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { createPostgresBootstrapper } from "../src/PostgresBootstrapper";
 import { ensureAppRole } from "../src/security/rls-enforcement";
 import { ensureTables, type Queryable } from "../src/schema/ensure-tables";

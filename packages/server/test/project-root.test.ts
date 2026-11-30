@@ -17,13 +17,13 @@ import { findProjectRoot, commitPathsFor, usesVersionedMigrations } from "../src
 
 const made: string[] = [];
 
-/** A directory tree, with `rebase.json` wherever `marker` says. */
+/** A directory tree, with `corabase.json` wherever `marker` says. */
 function tree(layout: string[], marker?: string): string {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-project-root-")));
     made.push(root);
     for (const dir of layout) fs.mkdirSync(path.join(root, dir), { recursive: true });
     if (marker !== undefined) {
-        fs.writeFileSync(path.join(root, marker, "rebase.json"), "{}");
+        fs.writeFileSync(path.join(root, marker, "corabase.json"), "{}");
     }
     return root;
 }
@@ -45,7 +45,7 @@ describe("finding the project root", () => {
     });
 
     it("stops rather than climbing to the filesystem root", () => {
-        // An unbounded walk from a misconfigured path reads whatever `rebase.json`
+        // An unbounded walk from a misconfigured path reads whatever `corabase.json`
         // happens to sit above it — someone else's project, or none.
         const root = tree(["a/b/c/d/e/f/g/h"], "");
         expect(findProjectRoot(path.join(root, "a/b/c/d/e/f/g/h"), 2)).toBeUndefined();
@@ -83,7 +83,7 @@ describe("relocating the commit paths", () => {
     });
 
     it("leaves them alone when there is no marker", () => {
-        // A project predating `rebase.json`. Guessing a root from the directory
+        // A project predating `corabase.json`. Guessing a root from the directory
         // shape would change where an existing deployment commits, which is a
         // worse answer than the one it already has.
         const root = tree(["app/config/collections"]);
@@ -111,9 +111,9 @@ describe("relocating the commit paths", () => {
 });
 
 /**
- * Whether the live editor has to say "run `rebase db generate`" after applying.
+ * Whether the live editor has to say "run `corabase db generate`" after applying.
  *
- * Asked of the directory the migrations are really in. Every `rebase db`
+ * Asked of the directory the migrations are really in. Every `corabase db`
  * subcommand runs the driver from the backend directory, and the driver writes
  * `drizzle/migrations/` relative to where it runs — so a scaffolded project
  * keeps them in `backend/drizzle/migrations/`, as this repository's own demo
@@ -126,7 +126,7 @@ describe("knowing whether a project replays migrations", () => {
         fs.writeFileSync(path.join(root, file), "CREATE TABLE posts ();\n");
     };
 
-    it("finds them beside the backend, where `rebase db generate` writes them", () => {
+    it("finds them beside the backend, where `corabase db generate` writes them", () => {
         const root = tree(["config/collections"], "");
         withFile(root, "backend/drizzle/migrations/0001_init.sql");
         expect(usesVersionedMigrations(path.join(root, "config/collections"))).toBe(true);

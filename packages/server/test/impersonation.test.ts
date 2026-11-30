@@ -6,7 +6,7 @@ import {
     type AuthAdapter,
     type AuthenticatedUser,
     type DataDriver
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { UserData } from "../src/auth/interfaces";
 import { fakeApiKeyStore } from "./helpers/server-a-g1-fakes";
 import { partialAuthRepository } from "./helpers/server-a-g3-auth-repository";

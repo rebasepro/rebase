@@ -12,11 +12,11 @@ import { NeatBackground } from '../../components/NeatBackground';
 
 // Copied from a real run of these three commands (init.ts, db.ts, dev.ts), with
 // lines left out and none added or reworded. Re-run them to change it.
-const terminalRun = `<span class="text-tone-500">$</span> pnpm dlx @rebasepro/cli init my-app --database-url postgres://… --install
+const terminalRun = `<span class="text-tone-500">$</span> pnpm dlx @corabase/cli init my-app --database-url postgres://… --install
 <span class="text-tone-max">Corabase</span> — Create a new project 🚀
 
 <span class="text-tone-500">  Copying project files...
-  Pinning 11 @rebasepro package(s) to 0.38.1...
+  Pinning 11 @corabase package(s) to 0.38.1...
   Installing dependencies with pnpm...</span>
 
 <span class="text-emerald-400">✓</span> Project <span class="text-tone-max">my-app</span> created successfully!
@@ -27,7 +27,7 @@ const terminalRun = `<span class="text-tone-500">$</span> pnpm dlx @rebasepro/cl
   Step 2/3: Pushing schema to database with Atlas...
   Step 3/3: Applying RLS policies to database...
   <span class="text-emerald-400">✓</span> RLS policies applied successfully.
-  <span class="text-emerald-400">✓</span> rebase db push completed successfully.
+  <span class="text-emerald-400">✓</span> corabase db push completed successfully.
 
 <span class="text-tone-500">$</span> pnpm run dev
   ↳ PORT = 3339 (derived)
@@ -83,14 +83,14 @@ import ChapterRule from "../ChapterRule.astro";
             <h3 class="text-lg text-tone-max mb-2">{t("cli.06")}</h3>
             <p class="text-sm text-tone-400 mb-3">{t("cli.07")}</p>
             <div class="rounded-lg border border-tone-800 bg-tone-900/60 px-4 py-2.5 font-mono text-xs text-tone-300">
-              rebase skills install --agent claude
+              corabase skills install --agent claude
             </div>
           </div>
           <div>
             <h3 class="text-lg text-tone-max mb-2">{t("cli.08")}</h3>
             <p class="text-sm text-tone-400 mb-3" set:html={t("cli.09")}></p>
             <div class="rounded-lg border border-tone-800 bg-tone-900/60 px-4 py-2.5 font-mono text-xs text-tone-300">
-              rebase db backup --out s3://backups/app.dump
+              corabase db backup --out s3://backups/app.dump
             </div>
           </div>
         </div>

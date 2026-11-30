@@ -1,7 +1,7 @@
 // admin-specific types take priority over base types when names conflict
 export * from "./types";
 // Editor types only — the full ProseMirror editor (RichTextEditor) is a heavy import (~300 KB)
-// and is available as a separate entry point: @rebasepro/cms/editor
+// and is available as a separate entry point: @corabase/cms/editor
 export type { RichTextEditorProps, RichTextEditorTextSize, JSONContent, EditorAIController } from "./editor";
 // The markdown field's AI controller, as a plugin gives it to a form (light: no editor import).
 export { EditorAIControllerProvider, useProvidedEditorAIController } from "./contexts/EditorAIControllerContext";
@@ -25,10 +25,10 @@ export type {
     FieldCustomization,
     TableCustomization,
     TableCustomizationOptions
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 // The types a page, an action or a view written in a project's `frontend/`
-// names. A scaffolded project installs `@rebasepro/cms`, not
-// `@rebasepro/cms-types`, so what it writes against is reachable from here.
+// names. A scaffolded project installs `@corabase/cms`, not
+// `@corabase/cms-types`, so what it writes against is reachable from here.
 export type {
     AdditionalFieldKey,
     AdminCollection,
@@ -39,7 +39,7 @@ export type {
     CollectionCustomViewParams,
     EntityAction,
     OverridableComponentName
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 // Components — explicitly listed to avoid conflicts with ./types re-exports
 export {
@@ -135,7 +135,7 @@ export {
     mergeEntityActions,
     resolveEntityAction,
     resolveEntityView,
-    // Property utilities (moved from @rebasepro/app — property-aware logic belongs in admin)
+    // Property utilities (moved from @corabase/app — property-aware logic belongs in admin)
     isReferenceProperty,
     isRelationProperty,
     getIconForWidget,
@@ -145,16 +145,16 @@ export {
     getBracketNotation,
     getPropertiesWithPropertiesOrder,
     getDefaultPropertiesOrder,
-    // Preview utilities (moved from @rebasepro/app — property-aware logic belongs in admin)
+    // Preview utilities (moved from @corabase/app — property-aware logic belongs in admin)
     getEntityPreviewKeys,
     getEntityTitlePropertyKey,
     getEntityTitlePropertyKeyForEntity
 } from "./util";
 
 // Headless collection view adapters
-// Map entity types to the data-agnostic CollectionView from @rebasepro/ui
+// Map entity types to the data-agnostic CollectionView from @corabase/ui
 export { mapPropertyToConfig, mapPropertiesToConfigs } from "./util/propertyConfigMapper";
-// Moved from @rebasepro/common: only the panel asks these.
+// Moved from @corabase/common: only the panel asks these.
 export { hasEntityId } from "./util/identity";
 export { getRelationTargetPath } from "./util/relations";
 export { useCollectionDataController, createStaticDataController } from "./util/dataControllerAdapter";
@@ -172,7 +172,7 @@ export * from "./data_export";
 // and the plan/apply flow the Studio's RLS editor saves through. The visual
 // collection editor is gone. `SchemaChangeDialog` stays out of this barrel (it
 // would join the eager bundle and undo the `lazyChunk` in
-// `useLiveSchemaEditing`); it is `@rebasepro/cms/collection_editor_ui`.
+// `useLiveSchemaEditing`); it is `@corabase/cms/collection_editor_ui`.
 export * from "./collection_editor";
 export * from "./collection_editor/liveSchemaClient";
 export * from "./collection_editor/useLiveSchemaEditing";

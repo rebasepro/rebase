@@ -2,8 +2,8 @@ import {
     buildConditionContext,
     evaluateCondition,
     registerConditionOperations
-} from "@rebasepro/cms-types";
-import { ConditionContext, EnumValueConfig, Property, StringProperty, AuthState } from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
+import { ConditionContext, EnumValueConfig, Property, StringProperty, AuthState } from "@corabase/cms-types";
 
 describe("Property Conditions", () => {
 

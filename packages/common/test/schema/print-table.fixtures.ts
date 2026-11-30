@@ -8,8 +8,8 @@
  * The set compiles (`compileTables(PRINT_FIXTURES, { defaultRls: DEFAULT_RLS })`),
  * so the descriptor round trip runs over it too.
  */
-import { col, defineAuthTable, defineTable, defineView, json, rel, pgEnum, sql } from "@rebasepro/types";
-import type { DefaultRls } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, defineView, json, rel, pgEnum, sql } from "@corabase/types";
+import type { DefaultRls } from "@corabase/types";
 
 export const DEFAULT_RLS: DefaultRls = [{ operation: "select", access: "public" }];
 

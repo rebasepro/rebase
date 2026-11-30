@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
-import { RebaseApiError } from "@rebasepro/types";
-import { type CollectionConfig, type Entity } from "@rebasepro/cms-types";
+import { RebaseApiError } from "@corabase/types";
+import { type CollectionConfig, type Entity } from "@corabase/cms-types";
 import { saveImportedEntities } from "../../src/data_import/utils/save_entities";
 import { entityOf, foundRows, idsAskedFor, importAccessor, importClient } from "./import_accessor";
 

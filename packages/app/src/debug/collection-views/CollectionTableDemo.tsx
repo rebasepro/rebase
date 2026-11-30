@@ -5,7 +5,7 @@ import {
     SearchBar, IconButton, Tooltip, Checkbox, iconSize,
     Select, SelectItem,
     Trash2Icon, PencilIcon, ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { SAMPLE_PROJECTS, STATUS_CONFIG, PRIORITY_CONFIG } from "./sample_data";
 import type { ProjectStatus } from "./sample_data";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 import { compileTables } from "../src/schema/compile-tables";
 import { keyAddressInfo, keyColumns } from "../src/table/keys";

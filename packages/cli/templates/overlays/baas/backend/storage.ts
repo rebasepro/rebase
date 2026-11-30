@@ -1,4 +1,4 @@
-import type { StorageAuthorize } from "@rebasepro/types";
+import type { StorageAuthorize } from "@corabase/types";
 
 /**
  * Who may do what to files in storage.

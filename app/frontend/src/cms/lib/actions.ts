@@ -1,4 +1,4 @@
-import type { RebaseContext } from "@rebasepro/cms-types";
+import type { RebaseContext } from "@corabase/cms-types";
 
 /**
  * Helpers for the sample entity actions declared across `cms/*`.
@@ -10,7 +10,7 @@ import type { RebaseContext } from "@rebasepro/cms-types";
  * (`isEnabled` + `disabledReason`). The demo reseeds itself every hour, so a
  * visitor is free to press them.
  *
- * Writing a record is `updateRecord` from `@rebasepro/cms`; what is here is
+ * Writing a record is `updateRecord` from `@corabase/cms`; what is here is
  * what the browser does besides.
  */
 

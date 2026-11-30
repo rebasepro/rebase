@@ -21,7 +21,7 @@ import {
     CheckCircle2Icon,
     WrenchIcon,
     PinIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /* ── Activity type → icon mapping ─────────────────── */
 const ACTIVITY_ICONS: Record<string, React.ReactNode> = {
@@ -125,7 +125,7 @@ export function RecentActivity({
                                                     {relativeTime(activity.values.createdAt)}
                                                 </Typography>
                                             )}
-                                            {/* Action buttons using @rebasepro/ui Buttons */}
+                                            {/* Action buttons using @corabase/ui Buttons */}
                                             <div className="flex items-center gap-3 mt-1 flex-wrap">
                                                 {/* Complete Task — only for task_created with a pending task */}
                                                 {isTaskActivity && relatedTask && relatedTask.values?.status !== "completed" && (

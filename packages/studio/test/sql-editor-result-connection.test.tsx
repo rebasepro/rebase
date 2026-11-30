@@ -7,9 +7,9 @@ import { describe, expect, it, jest, beforeEach, afterEach } from "@jest/globals
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { en } from "../../app/src/locales/en";
 import { lookupEn } from "./en-translation";
-import { col, defineTable } from "@rebasepro/types";
-import type { SqlScriptResult } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import type { SqlScriptResult } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { readyTables } from "./helpers/tableDescriptors";
 
 /**
@@ -74,7 +74,7 @@ const servedTables = readyTables(compileTables([
 const sidePanelOpen = jest.fn((_props: Record<string, unknown>) => undefined);
 const snackbarOpen = jest.fn((_props: Record<string, unknown>) => undefined);
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useRebaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ getCollection: (slug: string) => slug === "orders" ? ordersCollection : undefined }),
@@ -89,8 +89,8 @@ jest.mock("@rebasepro/app", () => ({
     ConfirmationDialog: () => null
 }));
 
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         VirtualTable: ({ data, columns, cellRenderer }: {
             data?: Record<string, unknown>[];

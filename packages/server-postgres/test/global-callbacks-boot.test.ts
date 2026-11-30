@@ -18,9 +18,9 @@ import { createServer } from "node:http";
 import { PGlite } from "@electric-sql/pglite";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
-import type { BackendBootstrapper, InitializedDriver, TableHooks } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { initializeRebaseBackend, _resetRebaseMock } from "@rebasepro/server";
+import type { BackendBootstrapper, InitializedDriver, TableHooks } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { initializeRebaseBackend, _resetRebaseMock } from "@corabase/server";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

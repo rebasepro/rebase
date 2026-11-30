@@ -1,5 +1,5 @@
 /**
- * `rebase storage orphans` reads every row as stored, past every read hook.
+ * `corabase storage orphans` reads every row as stored, past every read hook.
  *
  * The scan used to read through `fetchCollection`, which runs `beforeQuery`
  * and `afterRead`. A sweep has no caller, so the documented hook —
@@ -14,7 +14,7 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, primaryKey, serial, timestamp, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

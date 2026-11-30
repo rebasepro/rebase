@@ -8,7 +8,7 @@ import { unusedDb } from "./helpers/spg-c-db";
  *
  * The API error handler classifies from the SQLSTATE it finds by walking the
  * cause chain: `42P01` becomes `SCHEMA_DRIFT` with "table X does not exist. Run
- * `rebase db push`", `42501` becomes `DB_PERMISSION_DENIED` naming row-level
+ * `corabase db push`", `42501` becomes `DB_PERMISSION_DENIED` naming row-level
  * security. The write path translated the driver error into a friendly message
  * and returned a bare `new Error(message)` — severing the chain — so every
  * write against a table the code expects and the database lacks answered

@@ -1,6 +1,6 @@
 import React from "react";
-import { ErrorView, useTranslation, type TableDescriptorsState } from "@rebasepro/app";
-import { Alert, Button, Typography } from "@rebasepro/ui";
+import { ErrorView, useTranslation, type TableDescriptorsState } from "@corabase/app";
+import { Alert, Button, Typography } from "@corabase/ui";
 
 /**
  * Why Studio has no tables to render from, when it has none: the project's
@@ -8,7 +8,7 @@ import { Alert, Button, Typography } from "@rebasepro/ui";
  * describe them to, or the request failed. `undefined` when the tables are
  * there (or still loading).
  *
- * The tables are the server's — `useTableDescriptors` from `@rebasepro/app`,
+ * The tables are the server's — `useTableDescriptors` from `@corabase/app`,
  * with or without a CMS on the page — and there is no other source to fall
  * back on: an older runtime is upgraded, not imitated.
  */

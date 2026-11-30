@@ -33,7 +33,7 @@
  *
  *   * `push` — `generatePostgresDdl` plus the two files Atlas is not shown,
  *     `generatePostgresSearchDdl` and `generatePostgresVectorDdl`; together,
- *     what `rebase db push` writes — and
+ *     what `corabase db push` writes — and
  *   * `boot` — `planTableSchemaEnsure` / `planTablePolicies`, what the
  *     managed runtime applies at boot against an empty database
  *
@@ -59,7 +59,7 @@ import { fileURLToPath } from "node:url";
 // server-postgres — and the last is a jest suite, which cannot import this
 // script (it awaits at the top level).
 import { FIXTURE, FIXTURE_DATABASE_EXTENSIONS } from "./derived-names-fixture.ts";
-import type { CompiledTable } from "@rebasepro/types";
+import type { CompiledTable } from "@corabase/types";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -307,7 +307,7 @@ const viewStatementsOf = (ddl: string): string[] =>
 /**
  * Refuse to render against built output.
  *
- * `@rebasepro/utils` resolves to `dist/index.es.js` by default, so the naming
+ * `@corabase/utils` resolves to `dist/index.es.js` by default, so the naming
  * functions this gate exists to freeze arrive from the last build rather than
  * from source unless `TSX_TSCONFIG_PATH` points tsx at a config carrying the
  * workspace `paths`. That failure is silent and total: the first draft of this
@@ -317,23 +317,23 @@ const viewStatementsOf = (ddl: string): string[] =>
  */
 async function assertResolvesToSource(): Promise<void> {
     const howToRun =
-        "Run it the way the gate does — the env var is what maps @rebasepro/* onto source:\n" +
+        "Run it the way the gate does — the env var is what maps @corabase/* onto source:\n" +
         "  TSX_TSCONFIG_PATH=tsconfig.typecheck.json node --import tsx tooling/scripts/derived-names.mts";
 
     let fromPackage: { generateForeignKeyName(name: string): string };
     try {
-        fromPackage = await import("@rebasepro/utils");
+        fromPackage = await import("@corabase/utils");
     } catch {
         // Unresolvable from `tooling/scripts/`, which is not a workspace package —
         // meaning the paths mapping is not in effect at all.
-        throw new Error(`\`@rebasepro/utils\` does not resolve from here.\n\n${howToRun}`);
+        throw new Error(`\`@corabase/utils\` does not resolve from here.\n\n${howToRun}`);
     }
     const fromSource = await import(`${ROOT}/packages/utils/src/names.ts`);
 
     const probe = "categories";
     if (fromPackage.generateForeignKeyName(probe) !== fromSource.generateForeignKeyName(probe)) {
         throw new Error(
-            "`@rebasepro/utils` and packages/utils/src disagree — this is rendering against a\n" +
+            "`@corabase/utils` and packages/utils/src disagree — this is rendering against a\n" +
             `stale build (dist says "${fromPackage.generateForeignKeyName(probe)}", ` +
             `source says "${fromSource.generateForeignKeyName(probe)}").\n\n${howToRun}`
         );
@@ -463,8 +463,8 @@ const linesOf = ({ surface, legacy }: Rendered): string[] => [...surface.entries
  * are one input now.)
  */
 async function tableShapedFixture(): Promise<FixtureInput> {
-    const { compileSchema } = await import("@rebasepro/common");
-    const { collectionsToTableDefs } = await import("@rebasepro/common/migrate");
+    const { compileSchema } = await import("@corabase/common");
+    const { collectionsToTableDefs } = await import("@corabase/common/migrate");
     const lifted = collectionsToTableDefs(FIXTURE);
     return compileSchema(lifted.tables, lifted.defaultRls !== undefined ? { defaultRls: lifted.defaultRls } : {});
 }
@@ -493,7 +493,7 @@ export async function render(): Promise<string> {
         "# On an authored line the load-bearing part is the tag, not the name.",
         "#",
         "# The [push,boot] tag is which producer emits it. Both, or it is a bug:",
-        "# `rebase db push` and the managed runtime's boot compile the same",
+        "# `corabase db push` and the managed runtime's boot compile the same",
         "# collections and must describe the same database.",
         "#",
         "# One documented exception: `schema` lines are push-only. Boot does create",

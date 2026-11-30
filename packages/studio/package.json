@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/studio",
+  "name": "@corabase/studio",
   "version": "0.38.1",
   "description": "Corabase Studio — SQL editor, schema visualiser, RLS policy editor and API explorer for Corabase, the open-source Postgres BaaS.",
   "keywords": [
@@ -31,12 +31,12 @@
   "types": "./dist/index.d.ts",
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
-    "@rebasepro/app": "workspace:*",
-    "@rebasepro/client": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/ui": "workspace:*",
-    "@rebasepro/utils": "workspace:*",
+    "@corabase/app": "workspace:*",
+    "@corabase/client": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/ui": "workspace:*",
+    "@corabase/utils": "workspace:*",
     "@types/dagre": "0.7.54",
     "@xyflow/react": "12.11.2",
     "dagre": "0.8.5",

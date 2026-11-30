@@ -17,7 +17,7 @@
  * rendered — so the column stayed nullable.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";
 import type { ColumnPlan, SchemaPlan } from "../src/schema/plan/types";

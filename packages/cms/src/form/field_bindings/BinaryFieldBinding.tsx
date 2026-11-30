@@ -1,7 +1,7 @@
 import type { FieldProps } from "../../types/fields";
-import type { BinaryProperty } from "@rebasepro/cms-types";
+import type { BinaryProperty } from "@corabase/cms-types";
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, CheckIcon, cls, defaultBorderMixin, IconButton, PencilIcon, TextField, Trash2Icon } from "@rebasepro/ui";
+import { Button, CheckIcon, cls, defaultBorderMixin, IconButton, PencilIcon, TextField, Trash2Icon } from "@corabase/ui";
 
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";

@@ -1,4 +1,4 @@
-import { isSQLAdmin, type DataDriver, type PushService } from "@rebasepro/types";
+import { isSQLAdmin, type DataDriver, type PushService } from "@corabase/types";
 import { openDevSecretStore, shouldCacheDevSecrets } from "../dev-secrets";
 import { logger } from "../utils/logger";
 import type { PushOptions } from "./push-options";

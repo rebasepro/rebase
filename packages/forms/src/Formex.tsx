@@ -72,7 +72,7 @@ function useFormexStore(): FormexStore {
  * `selector` and `isEqual` are keys: pass stable functions (module-level, or
  * `useCallback`), or the slice is recomputed on every render.
  *
- * @internal Exported for `@rebasepro/cms`'s field bindings, so a keystroke in a
+ * @internal Exported for `@corabase/cms`'s field bindings, so a keystroke in a
  * record form re-renders the field it went into and not every field. Not part
  * of the supported API; use {@link useFormex}.
  */
@@ -101,7 +101,7 @@ export function useFormexSelector<S, T = any>(
  * it: for event handlers and effects of a component that renders from
  * {@link useFormexSelector}. The function itself never changes.
  *
- * @internal Exported for `@rebasepro/cms`'s field bindings. Use
+ * @internal Exported for `@corabase/cms`'s field bindings. Use
  * {@link useFormex}.
  */
 export function useFormexGetter<T = any>(): () => FormexController<T> {

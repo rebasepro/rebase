@@ -6,7 +6,7 @@ import {
     declaredDataSources,
     declaredStorageSources,
     resetDeclaredResources
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { resolveStorageSources } from "../src/boot/sources";
 import { graphToDataSources, graphToStorageSources } from "../src/boot/resource-adapters";
 

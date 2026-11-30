@@ -2,7 +2,7 @@
 /**
  * Keep the request path portable, one module at a time.
  *
- * `@rebasepro/server/functions` is already portable and proven so by
+ * `@corabase/server/functions` is already portable and proven so by
  * `assert-portable-entry.mjs`, which evaluates the built artifact in a `vm`
  * holding web globals and nothing else. That covers the code a *customer*
  * writes. It says nothing about the code that runs before their handler does —
@@ -162,7 +162,7 @@ const NOTES = new Map([
 ]);
 
 /** Workspace packages the walk follows into, rather than treating as leaves. */
-const WORKSPACE_PREFIX = "@rebasepro/";
+const WORKSPACE_PREFIX = "@corabase/";
 
 /** Blank comments, preserving line structure so line numbers stay true. */
 function stripComments(source) {
@@ -270,7 +270,7 @@ function resolveRelative(fromFile, specifier) {
     return null;
 }
 
-/** Resolve `@rebasepro/x` (and `@rebasepro/x/sub`) to a source file, or null. */
+/** Resolve `@corabase/x` (and `@corabase/x/sub`) to a source file, or null. */
 function resolveWorkspace(specifier) {
     const name = specifier.slice(WORKSPACE_PREFIX.length);
     const [pkg, ...rest] = name.split("/");

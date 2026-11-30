@@ -1,12 +1,12 @@
 /**
- * What `rebase schema introspect` writes for one table, column by column.
+ * What `corabase schema introspect` writes for one table, column by column.
  *
  * Built inputs, so each case states exactly the catalogue it reads; the real
  * schemas are `introspect-real-generation.test.ts`. Every generated module is
  * also evaluated and compiled (`compileTables`), so what is asserted as text is
  * a table the backend accepts.
  */
-import { compileTables } from "@rebasepro/common";
+import { compileTables } from "@corabase/common";
 
 import { generateSchemaModules, type SchemaGeneration, type SchemaGenerationInput } from "../src/schema/introspect-db-logic";
 import { classifyTables } from "../src/schema/introspect-db-structure";
@@ -35,7 +35,7 @@ describe("a generated table", () => {
     it("is a defineTable module named after its table, importing the builders it uses", () => {
         const g = generate({ tables: [{ name: "blog_posts", columns: [serialPk("blog_posts"), column("blog_posts", "title", { is_nullable: "NO" })] }] });
         expect(moduleOf(g, "blog_posts")).toBe([
-            "import { defineTable, col } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col } from \"@corabase/server/schema\";",
             "",
             "export const blogPosts = defineTable(\"blog_posts\", {",
             "    columns: {",
@@ -271,7 +271,7 @@ describe("panel customizations", () => {
         const spec: SchemaSpec = { tables: [{ name: "products", columns: [serialPk("products"), column("products", "description", { data_type: "text" })] }] };
         const withCms = generate(spec);
         expect(withCms.tables[0].customization).toBe([
-            "import { customizeTable } from \"@rebasepro/cms\";",
+            "import { customizeTable } from \"@corabase/cms\";",
             "import type { products } from \"../../../backend/schema/products\";",
             "",
             "export const productsCms = customizeTable<typeof products>(\"products\", {",

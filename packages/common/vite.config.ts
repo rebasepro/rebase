@@ -18,7 +18,7 @@ export default defineConfig(() => ({
         lib: {
             // ESM only — this is an ESM-first framework; no UMD/CJS output.
             formats: ["es"],
-            // The root, and `@rebasepro/common/migrate` (the legacy model and
+            // The root, and `@corabase/common/migrate` (the legacy model and
             // the lift: migration tooling, kept off the root so nothing at
             // runtime reaches it). With `preserveModules` each lands at its
             // own path: `index.es.js`, `migrate/index.es.js`.
@@ -66,7 +66,7 @@ export default defineConfig(() => ({
     },
     resolve: {
         alias: {
-            "@rebasepro/types": path.resolve(__dirname, "../types/src")
+            "@corabase/types": path.resolve(__dirname, "../types/src")
         }
     },
     // A runtime holds this package's source in memory for as long as it runs,

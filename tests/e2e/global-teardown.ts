@@ -1,7 +1,7 @@
 /**
  * Stop the dev server this run started — both halves of it.
  *
- * `rebase dev` is two processes: Vite on 5173 and the backend on the API port.
+ * `corabase dev` is two processes: Vite on 5173 and the backend on the API port.
  * Playwright's teardown kills the supervisor but not the children, so they
  * outlive the run. Reaping only Vite is worse than reaping neither: the next run
  * sees 5173 free and starts a fresh server, whose backend cannot bind the API
@@ -12,7 +12,7 @@
  * So: kill both ports, and wait until they are actually free, because the next
  * run starts immediately and "signalled" is not "gone".
  *
- * Only a server we started is reaped; `REBASE_E2E_OWNS_SERVER` is decided in
+ * Only a server we started is reaped; `CORABASE_E2E_OWNS_SERVER` is decided in
  * playwright.config.ts before `webServer` launches. A dev server the developer
  * already had running is theirs to keep — that is what `reuseExistingServer`
  * is for.
@@ -30,7 +30,7 @@ const listenersOn = (port: number): number[] => {
 };
 
 export default async function globalTeardown() {
-    if (process.env.REBASE_E2E_OWNS_SERVER !== "1") return;
+    if (process.env.CORABASE_E2E_OWNS_SERVER !== "1") return;
 
     const ports = [PORT, API_PORT];
     for (const port of ports) {

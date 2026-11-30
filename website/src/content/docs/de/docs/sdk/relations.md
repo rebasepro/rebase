@@ -1,5 +1,5 @@
 ---
-sourceHash: 7a2bb4cc0eb69f17
+sourceHash: b372b5ecc6bc3e1c
 title: Relationen abfragen
 sidebar_label: Relationen
 description: "Verknüpfte Entitäten in eine Abfrage einbeziehen und eine untergeordnete Tabelle über deren übergeordnete Tabelle mit den Relations-Accessoren des SDKs lesen."
@@ -181,7 +181,7 @@ Der einzige Fall, in dem die drei zusammenfallen, ist eine Relation, die identis
 
 ### Typisierte Includes
 
-`rebase generate-sdk` schreibt den Relationsgraphen in Ihren `Database`-Typ sowie zwei darauf aufbauende Hilfstypen:
+`corabase generate-sdk` schreibt den Relationsgraphen in Ihren `Database`-Typ sowie zwei darauf aufbauende Hilfstypen:
 
 ```typescript no-verify
 import type { IncludeFor, RowWith } from "./database.types";
@@ -202,7 +202,7 @@ Die Namen, die Sie an `include()` übergeben, sind die Schlüssel der `relations
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { categories } from "./categories";
 

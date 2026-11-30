@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig, LegacyPostgresProperty } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig, LegacyPostgresProperty } from "@corabase/common/migrate";
 import { generatePostgresDdl, generatePostgresPoliciesDdl, planRelationalColumns } from "../src/schema/generate-postgres-ddl-logic";
 import { compileSet } from "./helpers/plan-tables";
 
@@ -327,7 +327,7 @@ describe("generatePostgresDdl", () => {
         const result = generatePostgresPoliciesDdl(compileSet([postsCollection, tagsCollection]));
         const cleanResult = cleanDdl(result);
 
-        // `rebase db push` applies this file to existing databases — it is the
+        // `corabase db push` applies this file to existing databases — it is the
         // rollout path that retrofits RLS onto junctions already in production.
         expect(cleanResult).toContain("ALTER TABLE \"public\".\"posts_to_tags\" ENABLE ROW LEVEL SECURITY;");
         expect(cleanResult).toContain("CREATE POLICY \"posts_to_tags_default_admin_read\"");

@@ -1,5 +1,5 @@
 /**
- * The portability gate for `@rebasepro/server/functions`.
+ * The portability gate for `@corabase/server/functions`.
  *
  * `functions/index.ts` is the entry point a custom function imports, and the
  * promise attached to it is that a function written against it runs unchanged
@@ -309,7 +309,7 @@ function report(problems: Problem[]): string {
         .join("\n\n");
 }
 
-describe("@rebasepro/server/functions is portable", () => {
+describe("@corabase/server/functions is portable", () => {
     const { problems, visited } = auditGraph();
 
     it("reaches no Node built-in, and no package that needs one", () => {

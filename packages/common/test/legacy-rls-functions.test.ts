@@ -15,7 +15,7 @@
  * reads it, and the boot warns once. These pin all three.
  */
 import { describe, it, expect } from "@jest/globals";
-import { policy, rewriteLegacyRlsFunctions, usesLegacyRlsFunctions } from "@rebasepro/types";
+import { policy, rewriteLegacyRlsFunctions, usesLegacyRlsFunctions } from "@corabase/types";
 import { policyToPostgres } from "./helpers/legacy-policies";
 import { sqlToPolicy, findAnonymousGrants } from "../src/util/policy/sqlToPolicy";
 import { policyToSecurityRule } from "../src/util/policy/policyToSecurityRule";

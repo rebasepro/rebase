@@ -1,5 +1,5 @@
 ---
-sourceHash: 78ee353c05b95d09
+sourceHash: 98e4a8dfad9c7277
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable define como a coleção de uma tabela difere do que o CMS deriva: rótulos, ícone, visualizações, kanban, slots de exibição, layout de formulário, ações e opções por campo com componentes React importados por valor. Cada opção, com seu tipo e efeito."
@@ -13,7 +13,7 @@ do seu código React, de modo que um campo personalizado é um componente que vo
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { CustomMarkdownEditor } from "../../../../../components/CustomMarkdownEditor";
 
@@ -423,7 +423,7 @@ expansão da célula. Para uma linha melhor, informe as chaves que importam em
 | Opção | Tipo | Efeito |
 |---|---|---|
 | `previewFields` | `string[]` | Os campos do destino exibidos no chip para uma linha relacionada. Cabem no máximo três. |
-| `defaultValue` | `EntityRelation \| EntityRelation[]` | A(s) linha(s) relacionada(s) com que o formulário de um novo registro começa: `new EntityRelation(id, "<target slug>")` (`EntityRelation` de `@rebasepro/cms-types`), ou uma lista para uma relação to-many. Gravado apenas quando o formulário é salvo. O padrão próprio de uma coluna é `.default()` na coluna. |
+| `defaultValue` | `EntityRelation \| EntityRelation[]` | A(s) linha(s) relacionada(s) com que o formulário de um novo registro começa: `new EntityRelation(id, "<target slug>")` (`EntityRelation` de `@corabase/cms-types`), ou uma lista para uma relação to-many. Gravado apenas quando o formulário é salvo. O padrão próprio de uma coluna é `.default()` na coluna. |
 | `widget` | `"select" \| "dialog"` | Como uma linha relacionada é selecionada. |
 | `fixedFilter` | `FilterValues` | Oferece apenas linhas que passem neste filtro. |
 | `includeId` | `boolean` | Mostra o ID da linha relacionada nas pré-visualizações. |
@@ -453,7 +453,7 @@ a anterior:
 Um `App.tsx` gerado por scaffold já conecta esse arquivo:
 
 ```tsx
-import { RebaseCMS } from "@rebasepro/cms";
+import { RebaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
@@ -464,18 +464,18 @@ Preferências contêm apenas apresentação: rótulos, ícone, modos de visualiz
 colunas ocultas, rótulos e cores de enum, kanban e padrões de consulta. Uma definição
 de schema nunca vai para lá; essas residem em `backend/schema`.
 
-O comando `rebase build` inclui `frontend/src/cms/ui-config.json` no bundle
+O comando `corabase build` inclui `frontend/src/cms/ui-config.json` no bundle
 (`entry.uiConfig`), de modo que um backend implantado também o conhece: `GET /api/admin/ui-config`
 o disponibiliza como `shipped` ao lado das camadas de workspace e de usuário, e as visualizações MCP
 e `describe_table` mesclam as mesmas três camadas — o arquivo, o workspace e a
 do próprio chamador (nenhuma no caso de uma chave de API) — para que um agente veja os rótulos, ordem,
 colunas ocultas e rótulos de enum que uma pessoa vê no painel.
 
-O comando `rebase verify` lê cada chamada `customizeTable` em `frontend/src/cms` em relação
+O comando `corabase verify` lê cada chamada `customizeTable` em `frontend/src/cms` em relação
 às tabelas, sem executá-la: ele detecta uma customização para uma tabela ou
 campo que não existe, uma coluna obrigatória que o formulário oculta, uma tabela
 customizada duas vezes, um `ui-config.json` não passado para `<RebaseCMS>`, e uma configuração
-do Vite sem `rebaseBackendGuard()`. Consulte [`rebase verify`](/docs/cli/#rebase-verify).
+do Vite sem `rebaseBackendGuard()`. Consulte [`corabase verify`](/docs/cli/#corabase-verify).
 
 ## Próximos passos
 

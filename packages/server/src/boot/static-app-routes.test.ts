@@ -15,7 +15,7 @@
  * an origin written into the header unchecked is a header anyone can add a
  * directive to.
  */
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "@jest/globals";
 import fs from "fs";
 import os from "os";
@@ -28,7 +28,7 @@ import {
     type DataDriver,
     type InitializedDriver,
     type RebaseBundleStatic
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { installRootErrorHandler } from "../api/root-error-handler";
 import { createRebaseBackend, type RebaseBackend } from "../backend/create-backend";

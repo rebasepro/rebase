@@ -1,6 +1,6 @@
 import { mapOperator, parseQueryOptions, DEFAULT_LIST_LIMIT, DEFAULT_VECTOR_LIST_LIMIT, MAX_LIST_LIMIT } from "../src/api/rest/query-parser";
-import { deserializeFilter } from "@rebasepro/common";
-import { ALL_WHERE_FILTER_OPS, NULL_OPS } from "@rebasepro/types";
+import { deserializeFilter } from "@corabase/common";
+import { ALL_WHERE_FILTER_OPS, NULL_OPS } from "@corabase/types";
 
 /**
  * Assert that a query is rejected as a 400 carrying `code`.
@@ -468,7 +468,7 @@ direction: "desc" }]);
 // 400 belongs. An unknown filter *field* has answered 400 UNKNOWN_FILTER_FIELD
 // with the valid set enumerated for a while; operators were left behind.
 //
-// The rejection is raised in `@rebasepro/common` — which cannot throw an
+// The rejection is raised in `@corabase/common` — which cannot throw an
 // ApiError, since the browser SDK decodes through the same function — and
 // converted here. These assertions are on the conversion: status, code and the
 // `details` a client reads, not merely that something threw.

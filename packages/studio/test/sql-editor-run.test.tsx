@@ -35,7 +35,7 @@ const translation = {
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useRebaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),

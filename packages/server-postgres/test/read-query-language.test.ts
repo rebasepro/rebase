@@ -1,5 +1,5 @@
-import type { LogicalCondition } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LogicalCondition } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { sql, type SQL } from "drizzle-orm";
 import { PgDialect, integer, pgTable, text, vector } from "drizzle-orm/pg-core";

@@ -1,8 +1,8 @@
 /**
- * Per-action help for `rebase cloud`.
+ * Per-action help for `corabase cloud`.
  *
- * `--help` was already answered centrally, but only per *group*: `rebase cloud
- * projects create --help` and `rebase cloud deploy --help` both fell through to
+ * `--help` was already answered centrally, but only per *group*: `corabase cloud
+ * projects create --help` and `corabase cloud deploy --help` both fell through to
  * the index page, which lists groups and no flags at all. So the flags that
  * decide what those commands do — `--name`, `--subdomain`, `--type`, `--bundle`
  * — had no discoverable spelling anywhere. The way they were found on a real
@@ -54,22 +54,22 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary:
             "Provision a project on Corabase Cloud with no account, push this project's tables to it, and print "
             + "its live URL and a claim link. Whoever opens the link and signs in owns the project; unclaimed, it is "
-            + "deleted after 72 hours. Sets REBASE_BASE_URL in .env and links this directory to the project; after "
-            + "the deploy, also REBASE_API_TOKEN, a key the app accepts for reading and writing data.",
+            + "deleted after 72 hours. Sets CORABASE_BASE_URL in .env and links this directory to the project; after "
+            + "the deploy, also CORABASE_API_TOKEN, a key the app accepts for reading and writing data.",
         flags: [
             ["--claim", "Required: provision an unclaimed project and print the link that claims it"],
             ["--name, -n <name>", "What to call the app. Default: a generated name"],
-            ["--no-deploy", "Provision and link only; push the tables later with `rebase cloud deploy`"]
+            ["--no-deploy", "Provision and link only; push the tables later with `corabase cloud deploy`"]
         ],
         examples: [
-            "rebase cloud init --claim",
-            "rebase cloud init --claim --name \"Todo app\" --json"
+            "corabase cloud init --claim",
+            "corabase cloud init --claim --name \"Todo app\" --json"
         ],
         notes: [
-            "The project's token is kept in ~/.rebase/credentials.json, never in the repository, and `rebase cloud` "
+            "The project's token is kept in ~/.rebase/credentials.json, never in the repository, and `corabase cloud` "
                 + "commands in this directory use it until the project is claimed or expires.",
             "Claiming takes a signed-in browser session and a payment method on the claiming organization.",
-            "With an account already: `rebase cloud projects create --link`."
+            "With an account already: `corabase cloud projects create --link`."
         ]
     },
 
@@ -77,15 +77,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud claim",
         usage: "cloud claim [--open]",
         summary:
-            "Print the claim link of the project `rebase cloud init --claim` provisioned in this directory, and how long "
+            "Print the claim link of the project `corabase cloud init --claim` provisioned in this directory, and how long "
             + "is left before it is deleted unclaimed. Asks the control plane first, and refuses once the project has "
             + "been claimed.",
         flags: [["--open", "Also open the link in a browser"]],
-        examples: ["rebase cloud claim", "rebase cloud claim --open", "rebase cloud claim --json"],
+        examples: ["corabase cloud claim", "corabase cloud claim --open", "corabase cloud claim --json"],
         notes: [
             "The link exists only on the machine that ran `init --claim` (in ~/.rebase/credentials.json); the control "
                 + "plane keeps a hash of it and cannot print it again.",
-            "`rebase cloud status` and `rebase cloud whoami` show the same link while the project is unclaimed."
+            "`corabase cloud status` and `corabase cloud whoami` show the same link while the project is unclaimed."
         ]
     },
 
@@ -95,12 +95,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary: "List, create, inspect, transfer and delete projects in the selected organization.",
         flags: [["--all-orgs", "list: every organization you belong to, not only the selected one"]],
         examples: [
-            "rebase cloud projects list",
-            "rebase cloud projects list --all-orgs --json",
-            "rebase cloud projects create --help",
-            "rebase cloud projects info shop",
-            "rebase cloud projects transfer shop --to-org acme",
-            "rebase cloud projects delete shop --yes"
+            "corabase cloud projects list",
+            "corabase cloud projects list --all-orgs --json",
+            "corabase cloud projects create --help",
+            "corabase cloud projects info shop",
+            "corabase cloud projects transfer shop --to-org acme",
+            "corabase cloud projects delete shop --yes"
         ]
     },
 
@@ -110,12 +110,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary: "The compute clusters tenants run on. Platform-admin only.",
         flags: [],
         examples: [
-            "rebase cloud clusters",
-            "rebase cloud clusters verify <cluster-id> --baseline",
-            "rebase cloud clusters baseline <cluster-id> --install",
-            "rebase cloud clusters open <cluster-id>",
-            "rebase cloud clusters add --name gke-eu --provider gcp --region europe-west1 --kubeconfig ./kubeconfig",
-            "rebase cloud clusters registry <cluster-id> --repository europe-west1-docker.pkg.dev/p/rlc-acme --push-service-account rlc-acme-push@p.iam.gserviceaccount.com --pull-key-file ./rlc-acme-pull.json"
+            "corabase cloud clusters",
+            "corabase cloud clusters verify <cluster-id> --baseline",
+            "corabase cloud clusters baseline <cluster-id> --install",
+            "corabase cloud clusters open <cluster-id>",
+            "corabase cloud clusters add --name gke-eu --provider gcp --region europe-west1 --kubeconfig ./kubeconfig",
+            "corabase cloud clusters registry <cluster-id> --repository europe-west1-docker.pkg.dev/p/rlc-acme --push-service-account rlc-acme-push@p.iam.gserviceaccount.com --pull-key-file ./rlc-acme-pull.json"
         ]
     },
 
@@ -153,9 +153,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--storage <mode>", "Object storage: shared-prefix or dedicated-bucket"]
         ],
         examples: [
-            "rebase cloud projects create --name \"Shop\" --subdomain shop --link",
-            "rebase cloud projects create --name Shop --subdomain shop --db none --yes",
-            "rebase cloud projects create --name Shop --subdomain shop --db byodb --connection-string \"$DATABASE_URL\" --yes"
+            "corabase cloud projects create --name \"Shop\" --subdomain shop --link",
+            "corabase cloud projects create --name Shop --subdomain shop --db none --yes",
+            "corabase cloud projects create --name Shop --subdomain shop --db byodb --connection-string \"$DATABASE_URL\" --yes"
         ],
         notes: [
             "The subdomain cannot be changed in passing later — a typo here is a new project.",
@@ -174,7 +174,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary:
             "Attach a database to the project. Required before the first deploy: a project with no "
             + "database stays at status \"provisioning\" forever, waiting for this command. "
-            + "`rebase cloud projects create` now does it for you unless you passed --db none.",
+            + "`corabase cloud projects create` now does it for you unless you passed --db none.",
         flags: [
             ["--type <managed|byodb>", "Platform-provisioned Postgres, or your own"],
             ["--connection-string <url>", "The PostgreSQL URL, for --type byodb"],
@@ -182,19 +182,19 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--timeout <seconds>", "Ceiling on --wait. Default: 300"]
         ],
         examples: [
-            "rebase cloud db create --type managed",
-            "rebase cloud db create --type byodb --connection-string \"$DATABASE_URL\" --wait"
+            "corabase cloud db create --type managed",
+            "corabase cloud db create --type byodb --connection-string \"$DATABASE_URL\" --wait"
         ],
         notes: [
             "A managed database is a CloudNativePG cluster of the project's own, in the project's "
             + "own namespace and backed up on its own schedule. It is created at the project's first "
             + "deploy: there is nothing to poll before then, so --wait says so and returns rather "
             + "than looping.",
-            "`rebase cloud db test` legitimately fails before the first deploy.",
+            "`corabase cloud db test` legitimately fails before the first deploy.",
             "A project has one database server — attaching a second is refused. For more databases, "
             + "declare them in config/resources.ts (`export const analytics = database(\"analytics\")`) and "
             + "deploy: each is made on the project's server, bound as DATABASE_URL__<KEY>, backed up with it, "
-            + "and listed by `rebase cloud db list`."
+            + "and listed by `corabase cloud db list`."
         ]
     },
 
@@ -211,9 +211,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--database <key>", "One of the project's other databases (database(\"<key>\") in config/resources.ts). Default: the default database"]
         ],
         examples: [
-            "rebase cloud db query \"select count(*) from rebase.users\"",
-            "rebase cloud db query --file sql/extras.sql --project shop",
-            "rebase cloud db query \"select * from orders limit 5\" --json"
+            "corabase cloud db query \"select count(*) from rebase.users\"",
+            "corabase cloud db query --file sql/extras.sql --project shop",
+            "corabase cloud db query \"select * from orders limit 5\" --json"
         ],
         notes: [
             "Requires the organization's owner or admin role, as `db connect --reveal` does.",
@@ -239,10 +239,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--database <key>", "Connect to one of the project's other databases instead of the default. They share the server, so the tunnel and the password are the same"]
         ],
         examples: [
-            "rebase cloud db connect",
-            "rebase cloud db connect --port 6543",
-            "rebase cloud db connect --reveal --project shop",
-            "rebase cloud db connect --database analytics"
+            "corabase cloud db connect",
+            "corabase cloud db connect --port 6543",
+            "corabase cloud db connect --reveal --project shop",
+            "corabase cloud db connect --database analytics"
         ],
         notes: [
             "Requires the organization's owner or admin role — the same gate as the console's SQL "
@@ -273,7 +273,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--bundle", "Force a managed-bundle deploy (the default for runtime: managed)"],
             ["--bundle-dir <path>", "Deploy a bundle that is already built"],
             ["--source <path>", "Upload this directory and build a container image from it"],
-            ["--skip-type-check", "Compile without type checking, as `rebase build` does"],
+            ["--skip-type-check", "Compile without type checking, as `corabase build` does"],
             ["--skip-schema", "Keep the committed database schema instead of regenerating it"],
             ["--no-static", "Deploy the backend without folding the static apps into its bundle"],
             ["--no-source", "Do not upload the project's source beside a backend bundle"],
@@ -285,42 +285,42 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--git", "Have the control plane build the project's connected repository instead of this directory. The positional is then the branch"]
         ],
         examples: [
-            "rebase cloud deploy",
-            "rebase cloud deploy web --message \"add search\"",
-            "rebase cloud deploy --git",
-            "rebase cloud deploy --git release-2026-11",
-            "rebase cloud deploy --preview",
-            "rebase cloud deploy --preview-name new-quiz",
-            "rebase cloud deploy --timeout 300 --json"
+            "corabase cloud deploy",
+            "corabase cloud deploy web --message \"add search\"",
+            "corabase cloud deploy --git",
+            "corabase cloud deploy --git release-2026-11",
+            "corabase cloud deploy --preview",
+            "corabase cloud deploy --preview-name new-quiz",
+            "corabase cloud deploy --timeout 300 --json"
         ],
         notes: [
-            "The summary is printed even when stdout is piped. Pass --json (or set REBASE_JSON=1) for one "
+            "The summary is printed even when stdout is piped. Pass --json (or set CORABASE_JSON=1) for one "
                 + "JSON object instead: apps, hosts, live, liveChecks, durationMs and the deployment id.",
             "A failed deploy ends on one line naming the app and the reason, and exits non-zero. A deploy "
                 + "that succeeded but could not be confirmed live within --live-timeout exits zero and says so.",
-            "A project whose rebase.json declares runtime: managed deploys a bundle without --bundle.",
+            "A project whose corabase.json declares runtime: managed deploys a bundle without --bundle.",
             "--source on a managed project is refused: it would swap the project onto a container image.",
             "A backend bundle deploy also uploads the project's source (what git tracks, never a .env), so a "
                 + "platform upgrade can rebuild it on a newer release. If it is over 100 MB or the upload fails, "
                 + "the deploy goes on without it and says so.",
             "A bundle older than the release the project runs is refused as FRAMEWORK_DOWNGRADE. Run "
-                + "`rebase upgrade` and deploy again, or pass --allow-downgrade.",
+                + "`corabase upgrade` and deploy again, or pass --allow-downgrade.",
             "Before uploading, every .js/.mjs/.cjs file and inline <script> in each static app's output is "
                 + "parsed. A syntax error stops the deploy with its file:line:column (code syntax_error); "
                 + "--no-verify skips the check.",
-            "Undo a bad deploy with `rebase cloud rollback`: it restores the previous successful backend "
+            "Undo a bad deploy with `corabase cloud rollback`: it restores the previous successful backend "
                 + "deployment, static apps folded into it included. A static app deployed on its own "
                 + "(`cloud deploy <app>`) cannot be rolled back yet; deploy its last good version again.",
             "--preview prints the preview's own address, https://<project>--<name>.rebase.website. A preview of the "
                 + "backend runs its own, on an empty database of its own, with its static apps folded in. It uploads "
-                + "no source and registers no apps or hostnames. `rebase cloud previews` lists and deletes previews.",
+                + "no source and registers no apps or hostnames. `corabase cloud previews` lists and deletes previews.",
             "A backend preview is billed while it exists; the deploy prints what it costs per month, as the control "
                 + "plane quotes it (`cost` under --json).",
             "A static app previewed on its own (`cloud deploy <app> --preview`) needs a control plane that serves "
                 + "static sites by themselves. Corabase Cloud does not yet, and refuses it with PREVIEW_STATIC_UNSERVED; "
                 + "nothing is published.",
             "A control plane without previews refuses --preview with previews_unavailable, and nothing is deployed.",
-            "--git uploads nothing: the control plane clones the repository connected in `rebase cloud settings`, at the branch "
+            "--git uploads nothing: the control plane clones the repository connected in `corabase cloud settings`, at the branch "
                 + "named or the project's own, and the deploy is followed like any other. It is refused with no_git_repository "
                 + "when none is connected, beside any flag that describes a local build, and, on a project the managed runtime "
                 + "runs, without --eject (a source build leaves the managed runtime)."
@@ -331,12 +331,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud previews",
         usage: "cloud previews [list|delete] [options]",
         summary:
-            "The project's preview deployments: builds made with `rebase cloud deploy --preview`, each served on "
+            "The project's preview deployments: builds made with `corabase cloud deploy --preview`, each served on "
             + "its own address while production keeps serving what it served before. `list` is the default.",
         flags: [],
         examples: [
-            "rebase cloud previews",
-            "rebase cloud previews delete new-quiz --yes"
+            "corabase cloud previews",
+            "corabase cloud previews delete new-quiz --yes"
         ],
         notes: [
             "A preview expires on its own when it has not been deployed to for a while; `list` says when.",
@@ -350,7 +350,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud previews list",
         summary: "Every preview of the project: its name, its address, the app it serves, which backend it calls, and when it expires.",
         flags: [],
-        examples: ["rebase cloud previews list", "rebase cloud previews list --json"]
+        examples: ["corabase cloud previews list", "corabase cloud previews list --json"]
     },
 
     "previews delete": {
@@ -358,7 +358,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud previews delete <name> [--yes]",
         summary: "Delete one preview: its address stops answering, and a backend preview's database is dropped. Alias: `rm`.",
         flags: [],
-        examples: ["rebase cloud previews delete new-quiz --yes"]
+        examples: ["corabase cloud previews delete new-quiz --yes"]
     },
 
     logs: {
@@ -377,14 +377,14 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--raw", "With --runtime: print each line as the control plane sent it, instead of read into time, level, component, message and fields"]
         ],
         examples: [
-            "rebase cloud logs",
-            "rebase cloud logs -f",
-            "rebase cloud logs --runtime -f",
-            "rebase cloud logs --runtime -f --level error",
-            "rebase cloud logs --runtime --since 15m --grep timeout",
-            "rebase cloud logs --runtime --previous",
-            "rebase cloud logs --preview new-quiz -f",
-            "rebase cloud logs --runtime --json -f | jq -r 'select(.type == \"line\") | .text'"
+            "corabase cloud logs",
+            "corabase cloud logs -f",
+            "corabase cloud logs --runtime -f",
+            "corabase cloud logs --runtime -f --level error",
+            "corabase cloud logs --runtime --since 15m --grep timeout",
+            "corabase cloud logs --runtime --previous",
+            "corabase cloud logs --preview new-quiz -f",
+            "corabase cloud logs --runtime --json -f | jq -r 'select(.type == \"line\") | .text'"
         ],
         notes: [
             "On a terminal a structured line reads `HH:MM:SS.mmm LEVEL  [component] message  key=value …`, a request "
@@ -403,7 +403,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "One-glance project status: URL, last deploy, runtime, database, storage — and "
             + "blockedOn/nextAction, which say whether the platform is working or waiting for you.",
         flags: [],
-        examples: ["rebase cloud status", "rebase cloud status --project shop --json"],
+        examples: ["corabase cloud status", "corabase cloud status --project shop --json"],
         notes: [
             "Poll `status` only while blockedOn is null. Any other value names a command, and the "
             + "state will not change until you run it.",
@@ -437,8 +437,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--ingress-address-v6 <ipv6>", "The IPv6 address its ingress answers on, for AAAA records"]
         ],
         examples: [
-            "rebase cloud clusters add --name gke-eu --provider gcp --region europe-west1 --kubeconfig ./kubeconfig",
-            "rebase cloud clusters add --name rebase-fsn1 --provider hetzner --region fsn1 --kubeconfig ./control-plane.kubeconfig "
+            "corabase cloud clusters add --name gke-eu --provider gcp --region europe-west1 --kubeconfig ./kubeconfig",
+            "corabase cloud clusters add --name rebase-fsn1 --provider hetzner --region fsn1 --kubeconfig ./control-plane.kubeconfig "
             + "--base-domain rebase.website --ingress-address 49.13.1.1 --platform-capacity "
             + "--backup-bucket rebase-fsn1-db-backups --backup-endpoint https://fsn1.your-objectstorage.com "
             + "--backup-access-key-id … --backup-secret-access-key …"
@@ -457,7 +457,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Offer a platform cluster's region to customers for new projects. A newly registered cluster stays closed "
             + "until this (or `clusters add --open-to-customers`); operators can deploy there either way. Platform-admin only.",
         flags: [],
-        examples: ["rebase cloud clusters open rebase-fsn1"],
+        examples: ["corabase cloud clusters open rebase-fsn1"],
         notes: [
             "When another cluster serves the same base domain it warns first: open only once the wildcard record for that "
             + "domain points at this cluster. The CLI cannot check DNS, so it states the requirement and does not ask.",
@@ -472,7 +472,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Stop offering a cluster's region to customers for new projects. Projects already there stay, and operators "
             + "can still deploy to it. Platform-admin only.",
         flags: [],
-        examples: ["rebase cloud clusters close rebase-fsn1"],
+        examples: ["corabase cloud clusters close rebase-fsn1"],
         notes: ["Closed is the state a newly registered cluster starts in (`openToCustomers` NULL)."]
     },
 
@@ -490,8 +490,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--clear", "Forget the cluster's registry and go back to the shared one"]
         ],
         examples: [
-            "rebase cloud clusters registry <cluster-id> --repository europe-west1-docker.pkg.dev/p/rlc-acme --push-service-account rlc-acme-push@p.iam.gserviceaccount.com --pull-key-file ./rlc-acme-pull.json",
-            "rebase cloud clusters registry <cluster-id> --clear"
+            "corabase cloud clusters registry <cluster-id> --repository europe-west1-docker.pkg.dev/p/rlc-acme --push-service-account rlc-acme-push@p.iam.gserviceaccount.com --pull-key-file ./rlc-acme-pull.json",
+            "corabase cloud clusters registry <cluster-id> --clear"
         ],
         notes: [
             "All three values go together: the control plane ignores a partial set and keeps the shared credentials.",
@@ -506,7 +506,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Ask a registered cluster whether it can host tenants. Reports permissions.allowed and "
             + "permissions.denied, which is what names a missing RBAC grant.",
         flags: [["--baseline", "Also check ingress-nginx, cert-manager and CloudNativePG"]],
-        examples: ["rebase cloud clusters verify gke-europe-west1 --baseline"],
+        examples: ["corabase cloud clusters verify gke-europe-west1 --baseline"],
         notes: ["Exits non-zero when the verdict is `unusable`, so it works as a gate."]
     },
 
@@ -519,8 +519,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "Platform-admin only.",
         flags: [["--install", "Install the missing components, in the background. Asks first"]],
         examples: [
-            "rebase cloud clusters baseline gke-europe-west1",
-            "rebase cloud clusters baseline gke-europe-west1 --install --yes"
+            "corabase cloud clusters baseline gke-europe-west1",
+            "corabase cloud clusters baseline gke-europe-west1 --install --yes"
         ],
         notes: [
             "The install runs on the control plane; run the command again without --install to follow it.",
@@ -547,7 +547,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "A deploy never removes one — its data stays on the project's database server — so this is where it goes. "
             + "Only a database: a bucket and its files are removed in the project's storage settings.",
         flags: [],
-        examples: ["rebase cloud resources prune database analytics --yes"],
+        examples: ["corabase cloud resources prune database analytics --yes"],
         notes: [
             "`--yes` is the global flag, listed below. Off a terminal this command refuses rather than assuming it.",
             "Refused while the code still declares the database, and for one the platform never made.",
@@ -562,9 +562,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Move a project into another organization, unchanged: same id, address, custom domains, database, "
             + "storage, variables and deployments. Only who owns it, who can see it and who pays for it change.",
         flags: [["--to-org <id|slug>", "the organization to move it to; you must be its owner or admin"]],
-        examples: ["rebase cloud projects transfer shop --to-org acme", "rebase cloud projects transfer shop --to-org 2f1c…  --yes"],
+        examples: ["corabase cloud projects transfer shop --to-org acme", "corabase cloud projects transfer shop --to-org 2f1c…  --yes"],
         notes: [
-            "You must be owner or admin of both organizations, and signed in with `rebase cloud login`: an access token cannot move a project.",
+            "You must be owner or admin of both organizations, and signed in with `corabase cloud login`: an access token cannot move a project.",
             "The destination is billed from now on. One with no card on file (and not billed internally) refuses the move, and nothing changes.",
             "Without --yes it prompts, and off a terminal it refuses rather than assuming."
         ]
@@ -577,7 +577,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Delete a project: its deployments, its database and its subdomain. The subdomain is "
             + "not reusable afterwards. Takes no options of its own — `--yes` is the global one.",
         flags: [],
-        examples: ["rebase cloud projects delete shop --yes"],
+        examples: ["corabase cloud projects delete shop --yes"],
         notes: ["Irreversible. Without --yes it prompts, and off a terminal it refuses rather than assuming."]
     },
 
@@ -591,12 +591,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--database <key>", "With create: dump one of the project's other databases (database(\"<key>\")). Its file carries the database's name, and restoring it writes back into that database"]
         ],
         examples: [
-            "rebase cloud db backup",
-            "rebase cloud db backup create",
-            "rebase cloud db backup create --database analytics",
-            "rebase cloud db backup status",
-            "rebase cloud db backup restore base-20260831 --yes",
-            "rebase cloud db backup download base-20260831"
+            "corabase cloud db backup",
+            "corabase cloud db backup create",
+            "corabase cloud db backup create --database analytics",
+            "corabase cloud db backup status",
+            "corabase cloud db backup restore base-20260831 --yes",
+            "corabase cloud db backup download base-20260831"
         ],
         notes: [
             "`restore` replaces the live database. Nothing about it is undoable from here — `--yes`, the global flag listed below, is what skips that confirmation.",
@@ -622,13 +622,13 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--ca-out <file>", "Write the cluster's CA certificate here, to verify the server with sslmode=verify-ca"]
         ],
         examples: [
-            "rebase cloud db access enable --allow 34.89.253.13",
-            "rebase cloud db access enable --allow 34.89.253.13 --tables rebase.metric_samples,rebase.cron_logs --yes",
-            "rebase cloud db access reveal --ca-out db-ca.pem",
-            "rebase cloud db access disable --yes"
+            "corabase cloud db access enable --allow 34.89.253.13",
+            "corabase cloud db access enable --allow 34.89.253.13 --tables rebase.metric_samples,rebase.cron_logs --yes",
+            "corabase cloud db access reveal --ca-out db-ca.pem",
+            "corabase cloud db access disable --yes"
         ],
         notes: [
-            "Owner or admin only, as for the database password. Every change and every reveal is in `rebase cloud activity`.",
+            "Owner or admin only, as for the database password. Every change and every reveal is in `corabase cloud activity`.",
             "The `rebase` schema holds users, password hashes and session tokens: it is never granted whole, and its credential tables never at all.",
             "Managed databases on GCP capacity only for now. Each project with access on has its own network load balancer, which is billed.",
             "The role holds up to 25 connections at once — enough for a dashboard that loads its widgets in parallel, one connection per query — and the app keeps the rest. A tool that opens more is refused the extra ones.",
@@ -648,10 +648,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--target <timestamp>", "The instant to recover to, ISO-8601. Defaults to the latest recoverable point"]
         ],
         examples: [
-            "rebase cloud db pitr",
-            "rebase cloud db pitr restore --target 2026-08-30T14:00:00Z",
-            "rebase cloud db pitr cutover --yes",
-            "rebase cloud db pitr discard"
+            "corabase cloud db pitr",
+            "corabase cloud db pitr restore --target 2026-08-30T14:00:00Z",
+            "corabase cloud db pitr cutover --yes",
+            "corabase cloud db pitr discard"
         ],
         notes: [
             "`restore` does not touch the live database — `cutover` is the step that does. `--yes`, the global flag listed below, skips the confirmation on both.",
@@ -668,9 +668,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--all", "Return the maximum instead of naming a limit"]
         ],
         examples: [
-            "rebase cloud deployments",
-            "rebase cloud deployments list --limit 5",
-            "rebase cloud deployments --all --json"
+            "corabase cloud deployments",
+            "corabase cloud deployments list --limit 5",
+            "corabase cloud deployments --all --json"
         ]
     },
 
@@ -681,7 +681,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Register a custom domain on this project, beside any it already has, and print the DNS records to publish. "
             + "Registering is not verifying — run `domains verify <domain>` once the records are live.",
         flags: [],
-        examples: ["rebase cloud domains add app.example.com"],
+        examples: ["corabase cloud domains add app.example.com"],
         notes: [
             "At a zone apex use the A record this prints, not a CNAME: a CNAME is invalid at an apex.",
             "Verification is a separate command because DNS propagation is not instant."
@@ -696,7 +696,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "one `domains redirect` sends the others to. The project keeps serving its other domains as themselves "
             + "unless each is told to redirect.",
         flags: [],
-        examples: ["rebase cloud domains primary app.example.com"],
+        examples: ["corabase cloud domains primary app.example.com"],
         notes: [
             "Only a verified domain can be primary: run `domains verify <domain>` first.",
             "Refused with not_served by a control plane that keeps a single domain per project."
@@ -712,15 +712,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "one site are two origins, and Google sign-in, cookies and passkeys each work on one and fail on the other.",
         flags: [["--off", "Serve the domain again instead of redirecting it"]],
         examples: [
-            "rebase cloud domains primary example.com",
-            "rebase cloud domains redirect www.example.com",
-            "rebase cloud domains redirect www.example.com --off"
+            "corabase cloud domains primary example.com",
+            "corabase cloud domains redirect www.example.com",
+            "corabase cloud domains redirect www.example.com --off"
         ],
         notes: [
             "Off by default, per domain: a project serving an `api.` host beside its site keeps both.",
             "In effect while the domain is verified and another domain is primary; until then it is stored and says so.",
             "Never applies to the primary itself, to the project's <slug>.rebase.website host, or to a domain an app is "
-            + "served on (an app `path` with a hostname in rebase.json)."
+            + "served on (an app `path` with a hostname in corabase.json)."
         ]
     },
 
@@ -731,7 +731,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Stop serving one custom domain. The project keeps its other domains and its <slug>.rebase.website host. "
             + "The domain may be left out when the project has only one. Aliases: `rm`, `delete`.",
         flags: [],
-        examples: ["rebase cloud domains remove app.example.com"]
+        examples: ["corabase cloud domains remove app.example.com"]
     },
 
     "env set": {
@@ -748,15 +748,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--preview", "Set it for the project's previews only; production keeps its value"]
         ],
         examples: [
-            "rebase cloud env set STRIPE_KEY=sk_live_… --secret",
-            "rebase cloud env set STRIPE_KEY=sk_test_… --secret --preview",
-            "rebase cloud env set LOG_LEVEL debug",
-            "rebase cloud env set FEATURE_X= "
+            "corabase cloud env set STRIPE_KEY=sk_live_… --secret",
+            "corabase cloud env set STRIPE_KEY=sk_test_… --secret --preview",
+            "corabase cloud env set LOG_LEVEL debug",
+            "corabase cloud env set FEATURE_X= "
         ],
         notes: [
             "A value starting with `-` must use the KEY=VALUE form; the KEY VALUE form refuses it.",
-            "`printf %s \"$STRIPE_KEY\" | rebase cloud env set STRIPE_KEY --stdin --secret` sets a value without putting it on the command line.",
-            "`rebase cloud env set STRIPE_KEY --prompt` asks for it instead: an agent can hand you the command, and the value never reaches the chat. "
+            "`printf %s \"$STRIPE_KEY\" | corabase cloud env set STRIPE_KEY --stdin --secret` sets a value without putting it on the command line.",
+            "`corabase cloud env set STRIPE_KEY --prompt` asks for it instead: an agent can hand you the command, and the value never reaches the chat. "
                 + "Without a terminal it refuses and points at --stdin.",
             "Variables the platform sets for every project cannot be overridden — `env reveal` reads them."
         ]
@@ -770,8 +770,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "this produces is a credential.",
         flags: [["--output, --out <path>", "Where to write. Default: .env"]],
         examples: [
-            "rebase cloud env pull",
-            "rebase cloud env pull --output .env.production"
+            "corabase cloud env pull",
+            "corabase cloud env pull --output .env.production"
         ],
         notes: ["Add the file it writes to .gitignore before running it, not after."]
     },
@@ -786,12 +786,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "deprecation notice.",
         flags: [],
         examples: [
-            "rebase cloud storage create shop-assets",
-            "rebase cloud storage create shop-assets --json"
+            "corabase cloud storage create shop-assets",
+            "corabase cloud storage create shop-assets --json"
         ],
         notes: [
             "Bucket names are global across Corabase Storage, like S3's: a name somebody else has answers `conflict`.",
-            "Then: `rebase cloud storage keys create --bucket <bucket>` for credentials.",
+            "Then: `corabase cloud storage keys create --bucket <bucket>` for credentials.",
             "Deprecated form: with no name it provisions platform-managed storage, writes its credentials onto the "
                 + "project and needs a redeploy. Create a bucket and a key instead."
         ]
@@ -803,7 +803,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary:
             "Delete a Corabase Storage bucket and every file in it. Confirms first; off a terminal it needs --yes.",
         flags: [],
-        examples: ["rebase cloud storage delete old-assets --yes"],
+        examples: ["corabase cloud storage delete old-assets --yes"],
         notes: ["Its files are deleted within the hour; support can restore them for 30 days."]
     },
 
@@ -815,10 +815,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "scoped to and when it was last used. Never the secrets, which are shown once, on create and rotate.",
         flags: [],
         examples: [
-            "rebase cloud storage keys",
-            "rebase cloud storage keys create --read-only --bucket shop-assets",
-            "rebase cloud storage keys rotate ci-uploader --yes",
-            "rebase cloud storage keys revoke ci-uploader --yes"
+            "corabase cloud storage keys",
+            "corabase cloud storage keys create --read-only --bucket shop-assets",
+            "corabase cloud storage keys rotate ci-uploader --yes",
+            "corabase cloud storage keys revoke ci-uploader --yes"
         ]
     },
 
@@ -836,9 +836,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--source <key>", "Print the .env lines for a declared bucket — bucket(\"<key>\") — with its suffix (S3_BUCKET__<KEY>). Default: the default bucket's plain names"]
         ],
         examples: [
-            "rebase cloud storage keys create --name app --bucket shop-assets",
-            "rebase cloud storage keys create --bucket shop-media --source media",
-            "rebase cloud storage keys create --read-only --json"
+            "corabase cloud storage keys create --name app --bucket shop-assets",
+            "corabase cloud storage keys create --bucket shop-media --source media",
+            "corabase cloud storage keys create --read-only --json"
         ],
         notes: [
             "Requires org admin. The secret cannot be displayed again: lost, it is rotated.",
@@ -853,8 +853,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Replace a key's secret. The old one stops working at once, so confirms first; the new one is printed "
             + "once, with the .env lines.",
         flags: [],
-        examples: ["rebase cloud storage keys rotate app --yes"],
-        notes: ["<key> is the key's name or id, as `rebase cloud storage keys` lists them."]
+        examples: ["corabase cloud storage keys rotate app --yes"],
+        notes: ["<key> is the key's name or id, as `corabase cloud storage keys` lists them."]
     },
 
     "storage keys revoke": {
@@ -862,7 +862,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud storage keys revoke <key> [--yes]",
         summary: "Revoke a key: anything using it loses access at once. Confirms first.",
         flags: [],
-        examples: ["rebase cloud storage keys revoke ci-uploader --yes"]
+        examples: ["corabase cloud storage keys revoke ci-uploader --yes"]
     },
 
     "storage usage": {
@@ -873,7 +873,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "allowance, what a month costs at current usage and at the cap, and this month's egress, which is "
             + "not billed within fair use.",
         flags: [],
-        examples: ["rebase cloud storage usage", "rebase cloud storage usage --json"],
+        examples: ["corabase cloud storage usage", "corabase cloud storage usage --json"],
         notes: [
             "Between measurements the figure is an estimate from uploads and deletes.",
             "Only current versions are billed; deleted files are kept for recovery and not charged."
@@ -887,7 +887,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Show the storage cap, or set it. The cap bounds the bill: the most a month can cost is shown "
             + "with it. Uploads past the cap are refused.",
         flags: [],
-        examples: ["rebase cloud storage limit", "rebase cloud storage limit 50"],
+        examples: ["corabase cloud storage limit", "corabase cloud storage limit 50"],
         notes: ["Requires org admin. A cap below what is already stored is accepted, with a warning."]
     },
 
@@ -905,10 +905,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--clear", "Remove every rule"]
         ],
         examples: [
-            "rebase cloud storage cors shop-assets",
-            "rebase cloud storage cors shop-assets --allow-origin https://shop.example --allow-method GET --allow-method PUT",
-            "rebase cloud storage cors shop-assets --file cors.json",
-            "rebase cloud storage cors shop-assets --clear"
+            "corabase cloud storage cors shop-assets",
+            "corabase cloud storage cors shop-assets --allow-origin https://shop.example --allow-method GET --allow-method PUT",
+            "corabase cloud storage cors shop-assets --file cors.json",
+            "corabase cloud storage cors shop-assets --clear"
         ],
         notes: [
             "Each form replaces the bucket's whole rule set.",
@@ -932,7 +932,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--region <region>", "The source's region (`auto` for R2)"],
             ["--endpoint <url>", "The source's S3 endpoint. Omit for AWS S3"],
             ["--access-key-id <id>", "A key that can list and read the source"],
-            ["--secret-access-key <secret|->", "Its secret; `-` reads it from stdin. Default: REBASE_IMPORT_SECRET_ACCESS_KEY, or a prompt"],
+            ["--secret-access-key <secret|->", "Its secret; `-` reads it from stdin. Default: CORABASE_IMPORT_SECRET_ACCESS_KEY, or a prompt"],
             ["--switch-app", "Point the app at the copy when it is verified"],
             ["--from-app-storage", "Copy the app's current bucket with the key the platform already holds (no --from or credentials)"],
             ["--from-import <importId>", "Copy again from an earlier import's source, with the key it was given: what reached the old bucket after a switch"],
@@ -940,10 +940,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--status <importId>", "Read an import already started (with --wait, follow it)"]
         ],
         examples: [
-            "rebase cloud storage import --from s3://old-assets --region eu-west-1 --access-key-id AKIA… --to shop-assets --wait",
-            "rebase cloud storage import --from s3://media/uploads --endpoint https://<account>.r2.cloudflarestorage.com "
+            "corabase cloud storage import --from s3://old-assets --region eu-west-1 --access-key-id AKIA… --to shop-assets --wait",
+            "corabase cloud storage import --from s3://media/uploads --endpoint https://<account>.r2.cloudflarestorage.com "
                 + "--region auto --access-key-id … --secret-access-key - --to shop-media --switch-app",
-            "rebase cloud storage import --status imp_123 --wait"
+            "corabase cloud storage import --status imp_123 --wait"
         ],
         notes: [
             "The source secret is never printed, and a secret on the command line lands in shell history: prefer "
@@ -971,9 +971,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--source <key>", "Which declared bucket to configure. Default: the project's default bucket"]
         ],
         examples: [
-            "rebase cloud storage attach --bucket assets --access-key-id … --secret-access-key …",
-            "rebase cloud storage attach --source media --bucket media-eu --access-key-id … --secret-access-key …",
-            "rebase cloud storage attach --bucket assets --access-key-id … --secret-access-key … \\\n"
+            "corabase cloud storage attach --bucket assets --access-key-id … --secret-access-key …",
+            "corabase cloud storage attach --source media --bucket media-eu --access-key-id … --secret-access-key …",
+            "corabase cloud storage attach --bucket assets --access-key-id … --secret-access-key … \\\n"
                 + "    --endpoint https://<account>.r2.cloudflarestorage.com --region auto"
         ],
         notes: [
@@ -988,7 +988,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud deployments [list] [options]",
         summary: "The project's deployment history. `list` is the only action, and the default.",
         flags: [],
-        examples: ["rebase cloud deployments", "rebase cloud deployments list --limit 5"]
+        examples: ["corabase cloud deployments", "corabase cloud deployments list --limit 5"]
     },
 
     webhooks: {
@@ -997,10 +997,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         summary:
             "Retired: it never delivered anything, and every action now exits 1 with code `command_retired`. "
             + "A project's events (deploy failed, backups, billing, usage) go to Slack, Discord or any URL with "
-            + "`rebase cloud notifications`; a POST when rows of your app's own tables change is a WebhookDispatcher "
+            + "`corabase cloud notifications`; a POST when rows of your app's own tables change is a WebhookDispatcher "
             + "in your app's code.",
         flags: [],
-        examples: ["rebase cloud notifications add https://hooks.slack.com/services/…"]
+        examples: ["corabase cloud notifications add https://hooks.slack.com/services/…"]
     },
 
     notifications: {
@@ -1011,13 +1011,13 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "`list` (the default) shows each destination, masked, with the outcome of its last delivery; any "
             + "member of the organization may read it. `add`, `test` and `remove` take the owner or admin role. "
             + "Which emails you get is set in the console, under Account → Notifications. A token manages them with "
-            + "the `notifications` capability on the organization (`rebase cloud tokens create --can notifications`).",
+            + "the `notifications` capability on the organization (`corabase cloud tokens create --can notifications`).",
         flags: [],
         examples: [
-            "rebase cloud notifications",
-            "rebase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX",
-            "rebase cloud notifications test 6f1c…",
-            "rebase cloud notifications remove 6f1c… --yes"
+            "corabase cloud notifications",
+            "corabase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX",
+            "corabase cloud notifications test 6f1c…",
+            "corabase cloud notifications remove 6f1c… --yes"
         ]
     },
 
@@ -1034,9 +1034,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--name <name>", "What it is called in listings"]
         ],
         examples: [
-            "rebase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX",
-            "rebase cloud notifications add https://discord.com/api/webhooks/1/abc/slack --events deploy.failed,backup.unhealthy",
-            "rebase cloud notifications add https://ops.example.com/rebase --events deploy.failed,deploy.succeeded --name pager"
+            "corabase cloud notifications add https://hooks.slack.com/services/T000/B000/XXXX",
+            "corabase cloud notifications add https://discord.com/api/webhooks/1/abc/slack --events deploy.failed,backup.unhealthy",
+            "corabase cloud notifications add https://ops.example.com/rebase --events deploy.failed,deploy.succeeded --name pager"
         ],
         notes: [
             "The URL is a positional argument: `--url` names the control plane in every cloud command.",
@@ -1053,7 +1053,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "POST a `notification.test` event now and report what the receiver answered. Exits 1, code "
             + "`delivery_failed`, when it was not delivered.",
         flags: [],
-        examples: ["rebase cloud notifications test 6f1c…"]
+        examples: ["corabase cloud notifications test 6f1c…"]
     },
 
     "notifications remove": {
@@ -1061,7 +1061,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud notifications remove <id> [--yes]",
         summary: "Stop sending events to a destination. Adding it again mints a new signing secret.",
         flags: [],
-        examples: ["rebase cloud notifications remove 6f1c… --yes"]
+        examples: ["corabase cloud notifications remove 6f1c… --yes"]
     },
 
     billing: {
@@ -1078,18 +1078,18 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--limit <n>", "`invoices` only: how many to list, newest first. Default 24, at most 100"]
         ],
         examples: [
-            "rebase cloud billing",
-            "rebase cloud billing setup",
-            "rebase cloud billing checkout --project shop",
-            "rebase cloud billing invoices --json",
-            "rebase cloud billing upcoming",
-            "rebase cloud billing email billing@example.com"
+            "corabase cloud billing",
+            "corabase cloud billing setup",
+            "corabase cloud billing checkout --project shop",
+            "corabase cloud billing invoices --json",
+            "corabase cloud billing upcoming",
+            "corabase cloud billing email billing@example.com"
         ],
         notes: [
             "`setup` comes before the first deploy: without a card the control plane answers 402, and `deploy` refuses before it builds.",
             "`email` changes the billing account and the Stripe customer together; owners and admins of the organization.",
             "A control plane that does not serve invoices, or the preview of the next one, refuses `invoices` or `upcoming` with not_served.",
-            "A token reaches billing with the `billing` capability on the organization (`rebase cloud tokens create --can billing --org <id>`). "
+            "A token reaches billing with the `billing` capability on the organization (`corabase cloud tokens create --can billing --org <id>`). "
             + "A token made before that capability existed still works for one release, and each answer warns that it will stop."
         ]
     },
@@ -1098,29 +1098,29 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         command: "cloud app-key",
         usage: "cloud app-key [rotate]",
         summary:
-            "The key `rebase cloud init --claim` minted on the project's app and wrote into .env as REBASE_API_TOKEN. "
+            "The key `corabase cloud init --claim` minted on the project's app and wrote into .env as CORABASE_API_TOKEN. "
             + "Claiming the project hands it over: it stops expiring. Without an action, lists the app's agent keys "
             + "(never their value). `rotate` mints a new key, revokes every earlier agent key at once, and writes the "
-            + "new one into a .env that already sets REBASE_API_TOKEN, or prints it once. Owners and admins, signed in.",
+            + "new one into a .env that already sets CORABASE_API_TOKEN, or prints it once. Owners and admins, signed in.",
         flags: [],
         examples: [
-            "rebase cloud app-key",
-            "rebase cloud app-key rotate",
-            "rebase cloud app-key rotate --yes --json"
+            "corabase cloud app-key",
+            "corabase cloud app-key rotate",
+            "corabase cloud app-key rotate --yes --json"
         ],
         notes: [
             "Anything still using the old key (a hosted frontend, CI) is refused until it is given the new one.",
             "Keys made in the app's own admin panel are not touched.",
-            "It runs with your login: no access-token capability grants it, so REBASE_TOKEN is refused."
+            "It runs with your login: no access-token capability grants it, so CORABASE_TOKEN is refused."
         ]
     },
     "service-key": {
         command: "cloud service-key",
         usage: "cloud service-key [rotate] [--preview <name>]",
         summary:
-            "The project's REBASE_SERVICE_KEY, admin on the app's own API. Without an action, prints its generation, "
+            "The project's CORABASE_SERVICE_KEY, admin on the app's own API. Without an action, prints its generation, "
             + "when it was last rotated and whether the app is still restarting onto the newest one (never the key: "
-            + "that is `rebase cloud env reveal REBASE_SERVICE_KEY`). `rotate` issues a new key and restarts the app "
+            + "that is `corabase cloud env reveal CORABASE_SERVICE_KEY`). `rotate` issues a new key and restarts the app "
             + "onto it; the old key works until the restart has finished and nothing after. Refused while a deploy is "
             + "running. Owners and admins, signed in. With `--preview <name>`, the same for one backend preview's own "
             + "key: without an action it prints that key, and `rotate` restarts only the preview's pod.",
@@ -1128,16 +1128,16 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--preview <name>", "A backend preview's own key instead of production's: printed, or with `rotate` replaced"]
         ],
         examples: [
-            "rebase cloud service-key",
-            "rebase cloud service-key rotate",
-            "rebase cloud service-key rotate --yes --json",
-            "rebase cloud service-key --preview new-quiz",
-            "rebase cloud service-key rotate --preview new-quiz --yes"
+            "corabase cloud service-key",
+            "corabase cloud service-key rotate",
+            "corabase cloud service-key rotate --yes --json",
+            "corabase cloud service-key --preview new-quiz",
+            "corabase cloud service-key rotate --preview new-quiz --yes"
         ],
         notes: [
             "Anything that copied the old key (a script, a CI job) is refused once the restart has finished.",
             "Claiming a project rotates its service key too.",
-            "It runs with your login: no access-token capability grants it, so REBASE_TOKEN is refused.",
+            "It runs with your login: no access-token capability grants it, so CORABASE_TOKEN is refused.",
             "A backend preview's key is its own: minted at its first deploy, kept across redeploys, and production's key "
                 + "answers 401 there. `--preview` asks what `env reveal` asks — the owner or admin role, and a token "
                 + "with the env capability on a claimed project — and never touches production's key or pod."
@@ -1152,24 +1152,24 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "a dry run that prints how many would go, deleting only with --yes. Only guests can go: an account, "
             + "or a guest that has become one, is refused by the app itself. Owners and admins, on a project whose Studio "
             + "access is on: the request goes through the console's Studio proxy, which holds the app's key so this machine never does. "
-            + "`rebase users guests --project <slug>` is the same command in the project family.",
+            + "`corabase users guests --project <slug>` is the same command in the project family.",
         flags: [
             ["--older-than <age>", "With `prune`, or to count the list: not seen for this long, as 30d, 12h, 2w or 45m"],
             ["--limit <n>", "How many the list shows. Default: 25"]
         ],
         examples: [
-            "rebase cloud guests",
-            "rebase cloud guests --older-than 30d --json",
-            "rebase cloud guests delete 3f0c9a7e-1f3b-4c55-9d1e-7a2f4d6b8c10 --yes",
-            "rebase cloud guests prune --older-than 30d",
-            "rebase cloud guests prune --older-than 30d --yes --json"
+            "corabase cloud guests",
+            "corabase cloud guests --older-than 30d --json",
+            "corabase cloud guests delete 3f0c9a7e-1f3b-4c55-9d1e-7a2f4d6b8c10 --yes",
+            "corabase cloud guests prune --older-than 30d",
+            "corabase cloud guests prune --older-than 30d --yes --json"
         ],
         notes: [
             "Last seen is when the guest's session was last issued or refreshed, so a guest who keeps coming back is not old.",
             "A row of the project's own that references a guest follows its foreign key: `ON DELETE CASCADE` deletes "
             + "it, `SET NULL` empties it, and a required link (`RESTRICT`) keeps both the row and the guest, reported as skipped. "
             + "A column without a foreign key keeps the id it holds.",
-            "It reads REBASE_SERVICE_KEY the way `cloud env reveal` does, for this command only. A project on an older "
+            "It reads CORABASE_SERVICE_KEY the way `cloud env reveal` does, for this command only. A project on an older "
             + "runtime is told it needs a newer one."
         ]
     },
@@ -1185,15 +1185,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--month <YYYY-MM>", "A past month instead of the current one"]
         ],
         examples: [
-            "rebase cloud usage",
-            "rebase cloud usage --month 2026-09 --json",
-            "rebase cloud usage org"
+            "corabase cloud usage",
+            "corabase cloud usage --month 2026-09 --json",
+            "corabase cloud usage org"
         ],
         notes: [
             "The figures carry their limits as `caveats`: object storage is not measured yet, a project that can run "
             + "two or more app pods undercounts requests, and days with missed samples are partial.",
             "A month's overage is billed on the following month's invoice.",
-            "A token reads it with the `logs` capability on the project (`rebase cloud tokens create --can logs`); "
+            "A token reads it with the `logs` capability on the project (`corabase cloud tokens create --can logs`); "
             + "`usage org` lists the projects the token holds it on."
         ]
     },
@@ -1214,15 +1214,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--org <id>", "Another organization than the selected one"]
         ],
         examples: [
-            "rebase cloud activity",
-            "rebase cloud activity --action env --json",
-            "rebase cloud activity --project shop --actor ana@example.com"
+            "corabase cloud activity",
+            "corabase cloud activity --action env --json",
+            "corabase cloud activity --project shop --actor ana@example.com"
         ],
         notes: [
             "--project narrows to one project's events; a deleted project's id still works.",
             "Times are UTC. A project that was deleted still shows by the name it had.",
             "A token reads it only with the `audit` capability on the organization "
-            + "(`rebase cloud tokens create --can audit --org <id>`), and only while you are its owner or admin.",
+            + "(`corabase cloud tokens create --can audit --org <id>`), and only while you are its owner or admin.",
             "The same log is the Activity page in the console."
         ]
     },
@@ -1231,8 +1231,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
      *
      * `resources` is what the project declares against what the platform
      * holds; `compute` is CPU, memory, replicas and what they cost. They were
-     * one word once, which is how `rebase cloud resources` came to mean the
-     * dials and `rebase resources` the graph — the same word for two things,
+     * one word once, which is how `corabase cloud resources` came to mean the
+     * dials and `corabase resources` the graph — the same word for two things,
      * one letter of context apart.
      *
      * `compute` is two pages rather than one, because they answer different
@@ -1251,13 +1251,13 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "push — so its data stays on the project's database server until `prune` names it.",
         flags: [],
         examples: [
-            "rebase cloud resources",
-            "rebase cloud resources --json",
-            "rebase cloud resources prune database analytics"
+            "corabase cloud resources",
+            "corabase cloud resources --json",
+            "corabase cloud resources prune database analytics"
         ],
         notes: [
-            "`rebase resources` reads the code; this reads the platform. The two disagreeing is the point of the page.",
-            "For CPU, memory, replicas and cost, that is `rebase cloud compute`."
+            "`corabase resources` reads the code; this reads the platform. The two disagreeing is the point of the page.",
+            "For CPU, memory, replicas and cost, that is `corabase cloud compute`."
         ]
     },
 
@@ -1271,15 +1271,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "number does not.",
         flags: [],
         examples: [
-            "rebase cloud compute",
-            "rebase cloud compute --json",
-            "rebase cloud compute set --help",
-            "rebase cloud compute apply",
-            "rebase cloud compute window --day sun --hour 3"
+            "corabase cloud compute",
+            "corabase cloud compute --json",
+            "corabase cloud compute set --help",
+            "corabase cloud compute apply",
+            "corabase cloud compute window --day sun --hour 3"
         ],
         notes: [
             "The price is the control plane's own quote for these dials, itemised line by line — not a tier, and not a number this CLI computes.",
-            "`Database change` is a size change that was confirmed and is not running yet: its restart is under way, or it failed and `rebase cloud compute apply` tries again. The project is billed at the size the database runs until the new one is running.",
+            "`Database change` is a size change that was confirmed and is not running yet: its restart is under way, or it failed and `corabase cloud compute apply` tries again. The project is billed at the size the database runs until the new one is running.",
             "A control plane without maintenance windows leaves those lines out and says so; `notServed` in the JSON lists what it left out."
         ]
     },
@@ -1293,12 +1293,12 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "applies the size the dials already ask for. The database restarts (about a minute, 3 minutes at worst, "
             + "and the app answers with an error until it is back), then the app.",
         flags: [],
-        examples: ["rebase cloud compute apply", "rebase cloud compute apply --yes --json"],
+        examples: ["corabase cloud compute apply", "corabase cloud compute apply --yes --json"],
         notes: [
             "Asks before restarting anything; `--yes` skips the question, and is required off a terminal.",
             "Needs the organization's owner or admin role.",
             "Nothing waiting is not an error: it says so and exits 0.",
-            "`rebase cloud compute` shows when the database runs at its new size."
+            "`corabase cloud compute` shows when the database runs at its new size."
         ]
     },
 
@@ -1312,10 +1312,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--day <day>", "sun, mon, … sat, or 0 (Sunday) to 6"],
             ["--hour <0-23>", "The hour it opens, in UTC"]
         ],
-        examples: ["rebase cloud compute window", "rebase cloud compute window --day sat --hour 2"],
+        examples: ["corabase cloud compute window", "corabase cloud compute window --day sat --hour 2"],
         notes: [
             "The default is Sunday at 03:00 UTC. You are emailed 24 hours before anything is applied in it.",
-            "A control plane without maintenance windows answers `not_served`: there, a database change applies when you confirm it on `rebase cloud compute set`."
+            "A control plane without maintenance windows answers `not_served`: there, a database change applies when you confirm it on `corabase cloud compute set`."
         ]
     },
 
@@ -1326,7 +1326,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "What happened to this project's backend, newest first: the app scaling, database changes scheduled and "
             + "applied, a standby taking over, the disk growing. Problems are alerts; this is the record.",
         flags: [["--limit <n>", "How many, 1–200. Default: 20"]],
-        examples: ["rebase cloud events", "rebase cloud events --limit 100 --json"],
+        examples: ["corabase cloud events", "corabase cloud events --limit 100 --json"],
         notes: ["Lines that were also emailed to the organization say so."]
     },
 
@@ -1353,20 +1353,20 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--no-db-autoscale", "Turn database autoscaling off"]
         ],
         examples: [
-            "rebase cloud compute set --cpu 500m --memory 2Gi",
-            "rebase cloud compute set --replicas 2 --autoscale-max 6 --yes",
-            "rebase cloud compute set --db-instances 2 --db-memory 4Gi",
-            "rebase cloud compute set --db-autoscale-max-cpu 2 --db-autoscale-max-memory 8Gi"
+            "corabase cloud compute set --cpu 500m --memory 2Gi",
+            "corabase cloud compute set --replicas 2 --autoscale-max 6 --yes",
+            "corabase cloud compute set --db-instances 2 --db-memory 4Gi",
+            "corabase cloud compute set --db-autoscale-max-cpu 2 --db-autoscale-max-memory 8Gi"
         ],
         notes: [
-            "Run `rebase cloud compute` first — it prints the current dials and the €/month this project is quoted.",
+            "Run `corabase cloud compute` first — it prints the current dials and the €/month this project is quoted.",
             "It asks before changing anything, with the €/month the control plane quotes for the new dials beside what it quotes now. "
                 + "`--yes`, the global flag listed below, skips the question, and is required off a terminal.",
             "Applied immediately: the app rolls its pods and the subscription is prorated from today. A database change applies now; billed at the current size until it is running.",
             "A new database CPU or memory, or fewer database instances, restarts the database (about a minute, 3 minutes at worst; the app answers with an error until it is back). "
                 + "The question says so, and a yes is sent as `acknowledgeDatabaseRestart` on the same change; off a terminal `--yes` is that consent. "
                 + "Without it the control plane saves nothing (409 `database_restart_unconfirmed`).",
-            "On Belgium (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request and CPU to 10× (at most 1.7 vCPU). `rebase cloud compute` shows your project's numbers.",
+            "On Belgium (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request and CPU to 10× (at most 1.7 vCPU). `corabase cloud compute` shows your project's numbers.",
             "The valid ranges are the target cluster's, not this CLI's — GKE Autopilot bills a 250m/512Mi floor and rewrites a memory:CPU ratio outside 1:1–6.5:1, a Hetzner node has neither constraint. The control plane refuses what it cannot honour and names the field."
         ]
     },
@@ -1385,11 +1385,11 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "after how long, and whether the project sleeps now.",
         flags: [],
         examples: [
-            "rebase cloud sleep",
-            "rebase cloud sleep on --after 1h",
-            "rebase cloud sleep off",
-            "rebase cloud sleep wake",
-            "rebase cloud sleep status --json"
+            "corabase cloud sleep",
+            "corabase cloud sleep on --after 1h",
+            "corabase cloud sleep off",
+            "corabase cloud sleep wake",
+            "corabase cloud sleep status --json"
         ],
         notes: [
             "While asleep, scheduled jobs and background work do not run, uptime monitors see 503, and the first request wakes it (up to about a minute).",
@@ -1402,7 +1402,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud sleep status",
         summary: "Whether sleep when idle is on, after how long, whether the project sleeps now and since when, and its last request.",
         flags: [],
-        examples: ["rebase cloud sleep status", "rebase cloud sleep status --json"]
+        examples: ["corabase cloud sleep status", "corabase cloud sleep status --json"]
     },
 
     "sleep on": {
@@ -1410,16 +1410,16 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud sleep on [--after 15m|30m|1h|4h]",
         summary: "Turn sleep when idle on. Without `--after`, the project keeps the period it has (30 minutes when none was set).",
         flags: [["--after <period>", "How long without requests before it sleeps: 15m, 30m, 1h or 4h"]],
-        examples: ["rebase cloud sleep on", "rebase cloud sleep on --after 4h --json"],
+        examples: ["corabase cloud sleep on", "corabase cloud sleep on --after 4h --json"],
         notes: ["The control plane refuses it where the project cannot sleep, and says why."]
     },
 
     "sleep off": {
         command: "cloud sleep off",
         usage: "cloud sleep off",
-        summary: "Turn sleep when idle off. A project asleep now stays asleep until its next request or `rebase cloud sleep wake`.",
+        summary: "Turn sleep when idle off. A project asleep now stays asleep until its next request or `corabase cloud sleep wake`.",
         flags: [],
-        examples: ["rebase cloud sleep off"]
+        examples: ["corabase cloud sleep off"]
     },
 
     "sleep wake": {
@@ -1427,8 +1427,8 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud sleep wake",
         summary: "Wake a sleeping project now, instead of on its next request. The database starts first, then the app; it serves again in about a minute.",
         flags: [],
-        examples: ["rebase cloud sleep wake", "rebase cloud sleep wake --json"],
-        notes: ["A project its owner stopped is not woken: start it with `rebase cloud start`."]
+        examples: ["corabase cloud sleep wake", "corabase cloud sleep wake --json"],
+        notes: ["A project its owner stopped is not woken: start it with `corabase cloud start`."]
     },
 
     /* ── Session, link, and the operations with no flags of their own ────
@@ -1449,16 +1449,16 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         flags: [
             ["--web", "Sign in through the browser. The default when the control plane offers it and no --email, --password or --code is given"],
             ["--no-browser", "Print the link instead of opening the browser, for a terminal on another machine (over SSH)"],
-            ["--email, -e <address>", "Sign in with this account's email instead of the browser: its password, or an emailed code. Or REBASE_CLOUD_EMAIL with REBASE_CLOUD_PASSWORD"],
-            ["--password <password>", "Discouraged: a password written here is recorded in your shell history and visible in the process table. Prefer the prompt, or REBASE_CLOUD_PASSWORD"],
+            ["--email, -e <address>", "Sign in with this account's email instead of the browser: its password, or an emailed code. Or CORABASE_CLOUD_EMAIL with CORABASE_CLOUD_PASSWORD"],
+            ["--password <password>", "Discouraged: a password written here is recorded in your shell history and visible in the process table. Prefer the prompt, or CORABASE_CLOUD_PASSWORD"],
             ["--code", "Sign in with a 6-digit code emailed to you instead of a password: the way in for accounts made with Google, GitHub or LinkedIn. Needs a terminal"]
         ],
         examples: [
-            "rebase cloud login",
-            "rebase cloud login --no-browser",
-            "rebase cloud login --email me@example.com",
-            "rebase cloud login --code --email me@example.com",
-            "rebase cloud login --url https://cloud.example.com"
+            "corabase cloud login",
+            "corabase cloud login --no-browser",
+            "corabase cloud login --email me@example.com",
+            "corabase cloud login --code --email me@example.com",
+            "corabase cloud login --url https://cloud.example.com"
         ],
         notes: [
             "Check that the code the browser shows is the one the terminal printed before you approve: approving gives this terminal a session for the account signed in to that browser.",
@@ -1466,10 +1466,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Without a terminal, or with --json, the link and code are printed on stderr and login keeps waiting for the approval, so an agent or script can hand the link to a person.",
             "With two-factor authentication on, approve from a console session that used it. With --email, login asks for the code from your authenticator app (or a recovery code) instead.",
             "A control plane that does not offer browser sign-in gets the email prompts, as before: at a terminal with no password given, login asks whether to use your password or an emailed code, when the control plane sends codes.",
-            "Without a terminal, an email code or a second factor cannot be typed: create an access token in the console (Settings → Access tokens) and set REBASE_TOKEN instead.",
+            "Without a terminal, an email code or a second factor cannot be typed: create an access token in the console (Settings → Access tokens) and set CORABASE_TOKEN instead.",
             "--password warns, once, before the request: by the time a login succeeds the password is already in the history file.",
-            "CI should not log in at all: `rebase cloud tokens create` mints a token for REBASE_TOKEN. Where a login is "
-                + "still wanted, REBASE_CLOUD_EMAIL and REBASE_CLOUD_PASSWORD are how a secret store hands the "
+            "CI should not log in at all: `corabase cloud tokens create` mints a token for CORABASE_TOKEN. Where a login is "
+                + "still wanted, CORABASE_CLOUD_EMAIL and CORABASE_CLOUD_PASSWORD are how a secret store hands the "
                 + "credentials over without them appearing on a command line.",
             "In a directory whose .rebase/cloud.json names a control plane you have not signed in to before, login "
                 + "names it and asks first, and refuses without a terminal: a cloned repository does not choose where "
@@ -1484,7 +1484,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Forget the session for a control plane. Idempotent — logging out when you are not "
             + "logged in is a success, and `wasLoggedIn` in the JSON is how a script tells the two apart.",
         flags: [],
-        examples: ["rebase cloud logout"]
+        examples: ["corabase cloud logout"]
     },
 
     whoami: {
@@ -1492,20 +1492,20 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud whoami",
         summary:
             "Who this session is, which control plane it is against, and what this directory is linked to. "
-            + "With REBASE_TOKEN set, what the token may do instead.",
+            + "With CORABASE_TOKEN set, what the token may do instead.",
         flags: [],
-        examples: ["rebase cloud whoami", "rebase cloud whoami --json"]
+        examples: ["corabase cloud whoami", "corabase cloud whoami --json"]
     },
 
     "access-token": {
         command: "cloud access-token",
         usage: "cloud access-token",
         summary:
-            "Print the bearer this CLI would send right now — REBASE_TOKEN, a linked project's claim token, "
+            "Print the bearer this CLI would send right now — CORABASE_TOKEN, a linked project's claim token, "
             + "or the login, refreshed first when it is close to expiry. Bare on stdout, so "
-            + "`$(rebase cloud access-token)` works; `--json` adds the host and when it expires.",
+            + "`$(corabase cloud access-token)` works; `--json` adds the host and when it expires.",
         flags: [],
-        examples: ["rebase cloud access-token", "rebase cloud access-token --json"],
+        examples: ["corabase cloud access-token", "corabase cloud access-token --json"],
         notes: [
             "It is a credential: whoever holds it acts as you until it expires (about an hour for a login).",
             "The Corabase MCP server uses it to read any of your projects' data through the console's Studio proxy."
@@ -1517,16 +1517,16 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud tokens <list|create|revoke> [options]",
         summary:
             "API tokens for CI and agents. A token acts as your account, narrowed to what it was created "
-            + "for on one project; with REBASE_TOKEN set, every `rebase cloud` command uses it instead of "
+            + "for on one project; with CORABASE_TOKEN set, every `corabase cloud` command uses it instead of "
             + "your login. `list` is the default.",
         flags: [],
         examples: [
-            "rebase cloud tokens",
-            "rebase cloud tokens create --project shop --can deploy,logs",
-            "rebase cloud tokens revoke 3f2a9c1e --yes"
+            "corabase cloud tokens",
+            "corabase cloud tokens create --project shop --can deploy,logs",
+            "corabase cloud tokens revoke 3f2a9c1e --yes"
         ],
         notes: [
-            "Managing tokens takes your `rebase cloud login` session: a token cannot list, create or revoke tokens."
+            "Managing tokens takes your `corabase cloud login` session: a token cannot list, create or revoke tokens."
         ]
     },
 
@@ -1535,7 +1535,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud tokens list",
         summary: "Your tokens: what each may do and on which project, when it expires, and when it was last used.",
         flags: [],
-        examples: ["rebase cloud tokens list", "rebase cloud tokens list --json"]
+        examples: ["corabase cloud tokens list", "corabase cloud tokens list --json"]
     },
 
     "tokens create": {
@@ -1545,7 +1545,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Create a token for one project — the linked one unless --project names another — holding only "
             + "the capabilities --can names. `billing`, `audit` and `notifications` act on an organization instead: "
             + "--org, else the project's own, else the selected one; a token may hold only those. The token is "
-            + "printed once, as the `export REBASE_TOKEN=…` line to hand to CI.",
+            + "printed once, as the `export CORABASE_TOKEN=…` line to hand to CI.",
         flags: [
             ["--can <capabilities>", `Comma-separated or repeated: ${[...TOKEN_CAPABILITY_NAMES, ...ORG_CAPABILITY_NAMES].join(", ")}`],
             ["--org <id>", "The organization billing, audit and notifications are for"],
@@ -1553,10 +1553,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--expires-in <days>", "Days until it stops working. Default: it does not expire"]
         ],
         examples: [
-            "rebase cloud tokens create --can deploy",
-            "rebase cloud tokens create --project shop --can deploy,logs --name \"GitHub Actions\" --expires-in 90",
-            "rebase cloud tokens create --project shop --can env,database",
-            "rebase cloud tokens create --can billing,audit --org 3f2a9c1e --name invoices"
+            "corabase cloud tokens create --can deploy",
+            "corabase cloud tokens create --project shop --can deploy,logs --name \"GitHub Actions\" --expires-in 90",
+            "corabase cloud tokens create --project shop --can env,database",
+            "corabase cloud tokens create --can billing,audit --org 3f2a9c1e --name invoices"
         ],
         notes: [
             ...TOKEN_CAPABILITY_NAMES.map(name => `${name}: ${TOKEN_CAPABILITIES[name].label}.`),
@@ -1570,7 +1570,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud tokens revoke <id> [--yes]",
         summary: "Revoke a token. Anything still using it is refused from then on.",
         flags: [],
-        examples: ["rebase cloud tokens revoke 3f2a9c1e", "rebase cloud tokens revoke 3f2a9c1e --yes"]
+        examples: ["corabase cloud tokens revoke 3f2a9c1e", "corabase cloud tokens revoke 3f2a9c1e --yes"]
     },
 
     link: {
@@ -1583,10 +1583,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "login — which is what makes the multi-repo workflow available to self-hosters.",
         flags: [],
         examples: [
-            "rebase cloud link",
-            "rebase cloud link shop",
-            "rebase cloud link --project shop",
-            "rebase cloud link https://api.example.com"
+            "corabase cloud link",
+            "corabase cloud link shop",
+            "corabase cloud link --project shop",
+            "corabase cloud link https://api.example.com"
         ],
         notes: [
             "A positional URL is verified before it is written: an address that does not answer is still linked, but you are told.",
@@ -1602,7 +1602,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Remove this directory's link. Idempotent, like logout: `unlinked: false` says there was "
             + "nothing to remove.",
         flags: [],
-        examples: ["rebase cloud unlink"]
+        examples: ["corabase cloud unlink"]
     },
 
     use: {
@@ -1613,7 +1613,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "Named, it is set; omitted, you pick from the ones this account belongs to. With none selected, those "
             + "commands act on the linked project's organization, and say so.",
         flags: [],
-        examples: ["rebase cloud use", "rebase cloud use acme"]
+        examples: ["corabase cloud use", "corabase cloud use acme"]
     },
 
     open: {
@@ -1623,7 +1623,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Open the console in a browser — the linked project's page when this directory is linked, "
             + "the dashboard otherwise. The URL is the result, so a piped run prints it instead.",
         flags: [],
-        examples: ["rebase cloud open"]
+        examples: ["corabase cloud open"]
     },
 
     connect: {
@@ -1636,25 +1636,25 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "connector once you restart it. Run it once per instance; rerunning it is safe and checks the connection.",
         flags: [
             ["--name <name>", "What to call the instance. Default: its hostname"],
-            ["--org <id>", "The organization it belongs to. Default: the active one (`rebase cloud use`)"],
+            ["--org <id>", "The organization it belongs to. Default: the active one (`corabase cloud use`)"],
             ["--no-wait", "Print the variables and return, without waiting for the instance to accept the connector"],
             ["--list", "List the self-hosted instances in your account"],
             ["--remove <url-or-id>", "Remove one from your account. Confirms first unless --yes"]
         ],
         examples: [
-            "rebase cloud connect your-app.com",
-            "rebase cloud connect https://api.example.com --name \"Shop (EU)\" --org 3f2a9c1e",
-            "rebase cloud connect your-app.com --no-wait --json",
-            "rebase cloud connect --list",
-            "rebase cloud connect --remove your-app.com --yes"
+            "corabase cloud connect your-app.com",
+            "corabase cloud connect https://api.example.com --name \"Shop (EU)\" --org 3f2a9c1e",
+            "corabase cloud connect your-app.com --no-wait --json",
+            "corabase cloud connect --list",
+            "corabase cloud connect --remove your-app.com --yes"
         ],
         notes: [
             "An address without a scheme is https; only the origin is kept, so a path or query is dropped.",
-            "The two variables are REBASE_PLATFORM_TOKEN_KEY and REBASE_PLATFORM_TOKEN_AUDIENCE: what the instance "
+            "The two variables are CORABASE_PLATFORM_TOKEN_KEY and CORABASE_PLATFORM_TOKEN_AUDIENCE: what the instance "
                 + "needs to accept the connector's short-lived tokens.",
             "Adding an instance takes an owner or admin of the organization.",
             "With --json it prints what the control plane answered and one check of the connection, and never prompts or waits.",
-            "Not `rebase cloud link`, which binds a directory to a project."
+            "Not `corabase cloud link`, which binds a directory to a project."
         ]
     },
 
@@ -1667,15 +1667,15 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             + "a rollback is a new deployment row pointing back at the old one.",
         flags: [],
         examples: [
-            "rebase cloud rollback",
-            "rebase cloud deployments list",
-            "rebase cloud rollback 214 --yes"
+            "corabase cloud rollback",
+            "corabase cloud deployments list",
+            "corabase cloud rollback 214 --yes"
         ],
         notes: [
-            "A static app deployed on its own (`rebase cloud deploy <app>`) records no bundle, so its "
+            "A static app deployed on its own (`corabase cloud deploy <app>`) records no bundle, so its "
                 + "deployments are not rollbackable yet: deploy its last good version again. Static apps "
-                + "folded into the backend's bundle (a plain `rebase cloud deploy`) roll back with it.",
-            "`rebase cloud deployments list` marks which rows are rollbackable. One that is not is refused here rather than by a 409 from the control plane."
+                + "folded into the backend's bundle (a plain `corabase cloud deploy`) roll back with it.",
+            "`corabase cloud deployments list` marks which rows are rollbackable. One that is not is refused here rather than by a 409 from the control plane."
         ]
     },
 
@@ -1686,7 +1686,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Stop the build in flight for this project. Without an id, whichever one is deploying. "
             + "Also the way out of a project whose status claims a deploy that no deployment row backs.",
         flags: [],
-        examples: ["rebase cloud cancel", "rebase cloud cancel 214 --yes"]
+        examples: ["corabase cloud cancel", "corabase cloud cancel 214 --yes"]
     },
 
     start: {
@@ -1694,7 +1694,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud start",
         summary: "Bring a stopped project back into service.",
         flags: [],
-        examples: ["rebase cloud start"]
+        examples: ["corabase cloud start"]
     },
 
     stop: {
@@ -1704,7 +1704,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Stop the project. This is downtime, so it is confirmed — pass --yes to skip the prompt, "
             + "which a non-interactive run must.",
         flags: [],
-        examples: ["rebase cloud stop", "rebase cloud stop --yes"]
+        examples: ["corabase cloud stop", "corabase cloud stop --yes"]
     },
 
     restart: {
@@ -1714,7 +1714,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Stop the project and start it again. A real stop and start, with genuine downtime in "
             + "between, so it is confirmed like `stop`.",
         flags: [],
-        examples: ["rebase cloud restart --yes"]
+        examples: ["corabase cloud restart --yes"]
     },
 
     cron: {
@@ -1722,17 +1722,17 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud cron [list|logs] [options]",
         summary:
             "The deployed app's cron jobs and their recorded runs, read from the app itself with your "
-            + "`rebase cloud` login. Read-only: the login is exchanged for a token that reads cron and "
+            + "`corabase cloud` login. Read-only: the login is exchanged for a token that reads cron and "
             + "nothing else, is bound to this project and expires within minutes. `list` is the default.",
         flags: [],
         examples: [
-            "rebase cloud cron",
-            "rebase cloud cron logs nightly-digest",
-            "rebase cloud cron logs nightly-digest --limit 5 --json"
+            "corabase cloud cron",
+            "corabase cloud cron logs nightly-digest",
+            "corabase cloud cron logs nightly-digest --limit 5 --json"
         ],
         notes: [
             "To change, disable or trigger a job, use the app's own admin panel.",
-            "`rebase cloud debug logs` shows what jobs printed to the pod's output; this shows every recorded run."
+            "`corabase cloud debug logs` shows what jobs printed to the pod's output; this shows every recorded run."
         ]
     },
 
@@ -1743,7 +1743,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             "Every job the app schedules: its schedule, its state, when it last ran and how long it took, "
             + "when it runs next, and the last error of a job that failed.",
         flags: [["--host <hostname>", "Read this address instead of the project's own"]],
-        examples: ["rebase cloud cron list", "rebase cloud cron list --json"]
+        examples: ["corabase cloud cron list", "corabase cloud cron list --json"]
     },
 
     "cron logs": {
@@ -1756,7 +1756,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--limit <n>", "How many runs. Default: 50"],
             ["--host <hostname>", "Read this address instead of the project's own"]
         ],
-        examples: ["rebase cloud cron logs nightly-digest", "rebase cloud cron logs nightly-digest --limit 5 --json"]
+        examples: ["corabase cloud cron logs nightly-digest", "corabase cloud cron logs nightly-digest --limit 5 --json"]
     },
 
     metrics: {
@@ -1773,9 +1773,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--minutes <n>", "With --history: how far back, 1 to 20160 (fourteen days). Default: 60"]
         ],
         examples: [
-            "rebase cloud metrics",
-            "rebase cloud metrics --runtime",
-            "rebase cloud metrics --history --series memory_bytes --minutes 1440 --json"
+            "corabase cloud metrics",
+            "corabase cloud metrics --runtime",
+            "corabase cloud metrics --history --series memory_bytes --minutes 1440 --json"
         ],
         notes: [
             "--runtime counts from when the running instance started, so a restart begins again at zero. "
@@ -1796,9 +1796,9 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--branch <branch>", "create: the branch it builds. Default: the project's configured branch"]
         ],
         examples: [
-            "rebase cloud deploy-hooks",
-            "rebase cloud deploy-hooks create --name github --branch main",
-            "rebase cloud deploy-hooks revoke 7 --yes"
+            "corabase cloud deploy-hooks",
+            "corabase cloud deploy-hooks create --name github --branch main",
+            "corabase cloud deploy-hooks revoke 7 --yes"
         ],
         notes: [
             "The URL is printed once, at `create`: it is the credential, and the control plane keeps only its hash.",
@@ -1815,7 +1815,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--name <name>", "What to call it. Default: Deploy hook"],
             ["--branch <branch>", "The branch it builds. Default: the project's configured branch"]
         ],
-        examples: ["rebase cloud deploy-hooks create --name github --branch main --json"],
+        examples: ["corabase cloud deploy-hooks create --name github --branch main --json"],
         notes: ["`url` and `token` in the JSON are the only copy: store them where the caller of the hook reads secrets."]
     },
 
@@ -1824,7 +1824,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud deploy-hooks revoke <id> [--yes]",
         summary: "Delete a deploy hook: anything POSTing to its URL is refused from then on. Asks first.",
         flags: [],
-        examples: ["rebase cloud deploy-hooks revoke 7 --yes"]
+        examples: ["corabase cloud deploy-hooks revoke 7 --yes"]
     },
 
     alerts: {
@@ -1839,10 +1839,10 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
             ["--hours <1-168>", "snooze: how long. Required"]
         ],
         examples: [
-            "rebase cloud alerts",
-            "rebase cloud alerts list --all --json",
-            "rebase cloud alerts ack 6f1c2a0e-…",
-            "rebase cloud alerts snooze 6f1c2a0e-… --hours 24"
+            "corabase cloud alerts",
+            "corabase cloud alerts list --all --json",
+            "corabase cloud alerts ack 6f1c2a0e-…",
+            "corabase cloud alerts snooze 6f1c2a0e-… --hours 24"
         ],
         notes: [
             "Any member of the organization may read, acknowledge and snooze. Only an open alert can be acknowledged or snoozed.",
@@ -1856,7 +1856,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud alerts ack <incidentId>",
         summary: "Acknowledge an open alert: reminders stop for everyone in the organization.",
         flags: [],
-        examples: ["rebase cloud alerts ack 6f1c2a0e-…"]
+        examples: ["corabase cloud alerts ack 6f1c2a0e-…"]
     },
 
     "alerts snooze": {
@@ -1864,7 +1864,7 @@ export const ACTION_HELP: Record<string, ActionHelp> = {
         usage: "cloud alerts snooze <incidentId> --hours <1-168>",
         summary: "Snooze an open alert: nobody in the organization is emailed about it until the time is up, unless it is resolved.",
         flags: [["--hours <1-168>", "How long, in hours. Required; at most a week"]],
-        examples: ["rebase cloud alerts snooze 6f1c2a0e-… --hours 24"]
+        examples: ["corabase cloud alerts snooze 6f1c2a0e-… --hours 24"]
     }
 };
 
@@ -1875,12 +1875,12 @@ export function printActionHelp(entry: ActionHelp): void {
         [],
         () => {
             console.log("");
-            console.log(`${chalk.bold(`rebase ${entry.command}`)}`);
+            console.log(`${chalk.bold(`corabase ${entry.command}`)}`);
             console.log("");
             console.log(`  ${entry.summary}`);
             console.log("");
             console.log(chalk.green.bold("Usage"));
-            console.log(`  rebase ${chalk.blue(entry.usage.replace(/^cloud /, "cloud "))}`);
+            console.log(`  corabase ${chalk.blue(entry.usage.replace(/^cloud /, "cloud "))}`);
             if (entry.flags.length > 0) {
                 console.log("");
                 console.log(chalk.green.bold("Options"));
@@ -1904,7 +1904,7 @@ export function printActionHelp(entry: ActionHelp): void {
             console.log("");
         },
         {
-            usage: `rebase ${entry.usage}`,
+            usage: `corabase ${entry.usage}`,
             summary: entry.summary,
             flags: [...entry.flags, ...GLOBAL_HELP_FLAGS].map(([flag, description]) => ({ flag,
 description })),

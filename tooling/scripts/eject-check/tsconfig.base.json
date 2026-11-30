@@ -1,5 +1,5 @@
 {
-    "//": "The type program an EJECTED project compiles under. `tooling/scripts/check-eject.mts` materializes a scaffolded project into a temp directory, runs the real `rebase eject` into it, and drops a tsconfig beside it that `extends` this file — so the options a gate compiles with are a reviewable checked-in file rather than a JSON literal buried inside a script.",
+    "//": "The type program an EJECTED project compiles under. `tooling/scripts/check-eject.mts` materializes a scaffolded project into a temp directory, runs the real `corabase eject` into it, and drops a tsconfig beside it that `extends` this file — so the options a gate compiles with are a reviewable checked-in file rather than a JSON literal buried inside a script.",
 
     "//why": "`packages/cli/templates/` sits outside the CLI's tsconfig `rootDir`, so nothing in this repository had ever compiled the eject payload. It shipped an entrypoint importing three files that `--headless` deletes and a `serveSPA` path wrong by two directory levels — ordinary type and path errors that any program reading these files would have named. This is that program.",
 
@@ -26,31 +26,31 @@
             "node"
         ],
         "paths": {
-            "@rebasepro/types": [
+            "@corabase/types": [
                 "../../../packages/types/src"
             ],
-            "@rebasepro/cms-types": [
+            "@corabase/cms-types": [
                 "../../../packages/cms-types/src"
             ],
-            "@rebasepro/common": [
+            "@corabase/common": [
                 "../../../packages/common/src"
             ],
-            "@rebasepro/common/migrate": [
+            "@corabase/common/migrate": [
                 "../../../packages/common/src/migrate"
             ],
-            "@rebasepro/utils": [
+            "@corabase/utils": [
                 "../../../packages/utils/src"
             ],
-            "@rebasepro/client": [
+            "@corabase/client": [
                 "../../../packages/client/src"
             ],
-            "@rebasepro/codegen": [
+            "@corabase/codegen": [
                 "../../../packages/codegen/src"
             ],
-            "@rebasepro/server": [
+            "@corabase/server": [
                 "../../../packages/server/src"
             ],
-            "@rebasepro/server-postgres": [
+            "@corabase/server-postgres": [
                 "../../../packages/server-postgres/src"
             ]
         },

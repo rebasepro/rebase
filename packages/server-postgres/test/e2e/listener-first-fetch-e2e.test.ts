@@ -28,14 +28,14 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
-import type { DataDriver, ListenCollectionProps, User } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, ListenCollectionProps, User } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";
 import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
-import { ensureAppRole, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { ensureAppRole, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 
 const tasksTable = pgTable("tasks", {
     id: varchar("id").primaryKey(),
@@ -258,8 +258,8 @@ describe("an in-process listener's first delivery (E2E)", () => {
 
         // Provisioned and switched on exactly as the bootstrapper does.
         await ensureAppRole(async (text) => (await pool.query(text)).rows as Record<string, unknown>[], ["public", "auth"]);
-        driver.rlsUserRole = REBASE_USER_ROLE;
-        realtime.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
+        realtime.rlsUserRole = CORABASE_USER_ROLE;
     }, 120_000);
 
     afterEach(async () => {

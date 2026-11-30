@@ -1,4 +1,4 @@
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 import { buildTableSearchColumnSpec, isSearchIndexColumn, type SearchColumnSpec } from "../schema/search-column";
 
 /**

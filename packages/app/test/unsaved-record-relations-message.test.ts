@@ -12,7 +12,7 @@
  * `remove_from_record` uses, so the message speaks the vocabulary the rest of
  * that translation does.
  */
-import type { RebaseTranslations } from "@rebasepro/cms-types";
+import type { RebaseTranslations } from "@corabase/cms-types";
 import { de } from "../src/locales/de";
 import { en } from "../src/locales/en";
 import { es } from "../src/locales/es";

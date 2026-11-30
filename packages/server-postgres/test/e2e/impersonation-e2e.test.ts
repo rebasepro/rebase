@@ -28,8 +28,8 @@ import type { AddressInfo } from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
 import pg from "pg";
 import { Hono } from "hono";
-import { IMPERSONATE_HEADER } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { IMPERSONATE_HEADER } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";

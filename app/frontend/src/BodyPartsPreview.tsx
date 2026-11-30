@@ -1,8 +1,8 @@
 import React from "react";
-import type { PropertyPreviewProps } from "@rebasepro/cms";
-import type { ArrayProperty, EnumValueConfig, StringProperty } from "@rebasepro/cms-types";
-import { cls, Tooltip } from "@rebasepro/ui";
-import { resolveEnumValues } from "@rebasepro/cms-types";
+import type { PropertyPreviewProps } from "@corabase/cms";
+import type { ArrayProperty, EnumValueConfig, StringProperty } from "@corabase/cms-types";
+import { cls, Tooltip } from "@corabase/ui";
+import { resolveEnumValues } from "@corabase/cms-types";
 
 import { HOTSPOT_ZONES } from "./BodyPartsField";
 import bodyFrontImg from "./assets/body_front.png";

@@ -43,7 +43,7 @@
  *
  * The view that renders one of these is `load-failure-view.tsx`. It is a
  * separate file so that this classifier — the part with the rules in it — can
- * be tested without dragging in `@rebasepro/app` and, behind it, react-router.
+ * be tested without dragging in `@corabase/app` and, behind it, react-router.
  */
 
 export type LoadFailureKind =

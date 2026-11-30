@@ -1,12 +1,12 @@
-import { col, defineTable, json, sql } from "@rebasepro/types";
-import type { User } from "@rebasepro/types";
+import { col, defineTable, json, sql } from "@corabase/types";
+import type { User } from "@corabase/types";
 import { testUser } from "./helpers/spg-b-fixtures";
-import { compileSchema } from "@rebasepro/common";
+import { compileSchema } from "@corabase/common";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { buildTableRegistry } from "../src/model/build-registry";
 import { RealtimeService } from "../src/services/realtimeService";
 import { HistoryService } from "../src/history/HistoryService";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { unusedDb } from "./helpers/spg-c-db";
 
 /**

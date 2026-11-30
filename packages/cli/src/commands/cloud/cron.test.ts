@@ -1,5 +1,5 @@
 /**
- * `rebase cloud cron`, run through the real dispatcher.
+ * `corabase cloud cron`, run through the real dispatcher.
  *
  * The command crosses two services with two different credentials, and the
  * property that matters most is that they never cross over: the control-plane
@@ -11,7 +11,7 @@
  * The other half is that each refusal says what to do about it. The first
  * runtime this meets in the field predates platform tokens and answers a bare
  * "Invalid or expired token"; reporting that as an expired login would send the
- * owner to `rebase cloud login`, which fixes nothing.
+ * owner to `corabase cloud login`, which fixes nothing.
  */
 import fs from "fs";
 import os from "os";
@@ -115,10 +115,10 @@ beforeEach(() => {
     home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-cron-home-")));
     cwd = process.cwd();
     process.chdir(home);
-    savedEnv = { HOME: process.env.HOME, REBASE_TOKEN: process.env.REBASE_TOKEN, REBASE_JSON: process.env.REBASE_JSON };
+    savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
-    process.env.REBASE_TOKEN = CP_TOKEN;
-    delete process.env.REBASE_JSON;
+    process.env.CORABASE_TOKEN = CP_TOKEN;
+    delete process.env.CORABASE_JSON;
 
     sent = [];
     stdout = [];
@@ -154,9 +154,9 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `rebase cloud cron …` and return what it printed as its one JSON value. */
+/** Run `corabase cloud cron …` and return what it printed as its one JSON value. */
 async function run(...words: string[]): Promise<Record<string, unknown>> {
-    await cloudCommand("cron", ["node", "rebase", "cloud", "cron", ...words, "--project", "shop", "--url", CP, "--json"]);
+    await cloudCommand("cron", ["node", "corabase", "cloud", "cron", ...words, "--project", "shop", "--url", CP, "--json"]);
     return JSON.parse(stdout.join(""));
 }
 
@@ -169,7 +169,7 @@ async function refused(...words: string[]): Promise<{ code: string; message: str
 const toApp = () => sent.filter(request => request.url.origin === APP);
 const toCp = () => sent.filter(request => request.url.origin === CP);
 
-describe("rebase cloud cron list", () => {
+describe("corabase cloud cron list", () => {
     it("mints a cron:read token for the project and reads the app's job list with it", async () => {
         const out = await run("list");
 
@@ -215,18 +215,18 @@ describe("rebase cloud cron list", () => {
     });
 
     it("prints a table a person can read, with the failing job's error under it", async () => {
-        process.env.REBASE_JSON = "0";
-        await cloudCommand("cron", ["node", "rebase", "cloud", "cron", "--project", "shop", "--url", CP]);
+        process.env.CORABASE_JSON = "0";
+        await cloudCommand("cron", ["node", "corabase", "cloud", "cron", "--project", "shop", "--url", CP]);
 
         const printed = stdout.join("\n");
         expect(printed).toContain("agent-worker");
         expect(printed).toContain("* * * * *");
         expect(printed).toContain("model unavailable (quota_exhausted)");
-        expect(printed).toContain("rebase cloud cron logs <job>");
+        expect(printed).toContain("corabase cloud cron logs <job>");
     });
 });
 
-describe("rebase cloud cron logs", () => {
+describe("corabase cloud cron logs", () => {
     it("reads one job's runs, with the limit asked for", async () => {
         const out = await run("logs", "prospect-sweep", "--limit", "5");
 
@@ -238,8 +238,8 @@ describe("rebase cloud cron logs", () => {
     });
 
     it("prints each run's lines under it", async () => {
-        process.env.REBASE_JSON = "0";
-        await cloudCommand("cron", ["node", "rebase", "cloud", "cron", "logs", "prospect-sweep", "--project", "shop", "--url", CP]);
+        process.env.CORABASE_JSON = "0";
+        await cloudCommand("cron", ["node", "corabase", "cloud", "cron", "logs", "prospect-sweep", "--project", "shop", "--url", CP]);
 
         const printed = stdout.join("\n");
         expect(printed).toContain("falling back to keyword scoring");
@@ -249,7 +249,7 @@ describe("rebase cloud cron logs", () => {
     it("says a job does not exist, and where the names are", async () => {
         const error = await refused("logs", "nonesuch");
         expect(error.code).toBe("not_found");
-        expect(error.hint).toContain("rebase cloud cron list");
+        expect(error.hint).toContain("corabase cloud cron list");
     });
 
     it.each([
@@ -323,7 +323,7 @@ describe("what each refusal tells the owner", () => {
         const error = await refused("list");
 
         expect(error.code).toBe("runtime_unreachable");
-        expect(error.hint).toContain("rebase cloud debug health");
+        expect(error.hint).toContain("corabase cloud debug health");
     });
 });
 

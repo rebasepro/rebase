@@ -3,15 +3,15 @@
  * text, so two sets can be compared byte for byte.
  *
  * The plan-golden corpus freezes these outputs for every collection set the
- * planner is held to, and the collections-to-tables codemod (`rebase migrate
+ * planner is held to, and the collections-to-tables codemod (`corabase migrate
  * collections-to-tables`) uses the same renderer to prove a migration
  * lossless: the legacy collections and the migrated tables, lowered, must
  * render identically — DDL, policies, search, vector, triggers, views, the
  * Drizzle schema and the boot plans. One renderer, so the proof and the
  * corpus can never disagree about what "the same schema" means.
  */
-import { resetDeclaredResources, type CompiledTable } from "@rebasepro/types";
-import { sortTablesBySlug } from "@rebasepro/common";
+import { resetDeclaredResources, type CompiledTable } from "@corabase/types";
+import { sortTablesBySlug } from "@corabase/common";
 
 import { generateSchema } from "./generate-drizzle-schema-logic";
 import {
@@ -41,9 +41,9 @@ import { planSchema } from "./plan/plan-schema";
  * @group Schema
  */
 export const PLANNER_ENV_VARIABLES = [
-    "REBASE_RLS_POLICY_TARGET",
-    "REBASE_RLS_ADMIN_POLICIES",
-    "REBASE_RLS_DEFAULT_POLICIES"
+    "CORABASE_RLS_POLICY_TARGET",
+    "CORABASE_RLS_ADMIN_POLICIES",
+    "CORABASE_RLS_DEFAULT_POLICIES"
 ] as const;
 
 /**

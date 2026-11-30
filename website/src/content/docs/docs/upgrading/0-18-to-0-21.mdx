@@ -58,7 +58,7 @@ the rows it has loaded, so `SelectionController` no longer hands out an
 most of which nobody has read.
 
 **What to change:** a custom action that reads the selection turns it into rows
-with `resolveSelection` from `@rebasepro/cms`. It returns the ticked rows at
+with `resolveSelection` from `@corabase/cms`. It returns the ticked rows at
 once, and reads a query selection a page at a time — with an optional progress
 callback — throwing rather than returning a prefix when the query matches more
 than 20,000 rows.

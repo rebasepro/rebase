@@ -1,7 +1,7 @@
 /**
- * `rebase verify` — the checks an agent's schema edit is held to.
+ * `corabase verify` — the checks an agent's schema edit is held to.
  *
- * Each fixture is a project on disk, laid out as `rebase init` lays one out —
+ * Each fixture is a project on disk, laid out as `corabase init` lays one out —
  * `backend/schema/*.ts`, `backend/package.json`, `backend/drizzle/migrations`
  * — because loading the files is half of what is under test: a verifier that
  * answered from a stale module cache, or from objects a test constructed in
@@ -12,11 +12,11 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { col, defineAuthTable, defineTable, rel, type AnyTableDef, type DefaultRls } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, rel, type AnyTableDef, type DefaultRls } from "@corabase/types";
 
 import { createRebaseApp, type TemplatePreset } from "./init";
 import { authRequiredFrom, pendingMigrations, runVerify, verifyCommand, type VerifyReport } from "./verify";
-import { compareMigrationVersions, migrationVersionOf } from "@rebasepro/server-postgres";
+import { compareMigrationVersions, migrationVersionOf } from "@corabase/server-postgres";
 import { scaffoldProject, workspaceModuleAliases, writeTableModules } from "../../test/helpers/project";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -62,7 +62,7 @@ function verify(options: { backend?: boolean; live?: boolean } = {}): Promise<Ve
     });
 }
 
-describe("rebase verify: table definitions", () => {
+describe("corabase verify: table definitions", () => {
     it("passes a well-formed table", async () => {
         schema([notes()]);
         const report = await verify();
@@ -89,7 +89,7 @@ describe("rebase verify: table definitions", () => {
         });
         schema([posts]);
         fs.writeFileSync(path.join(SCHEMA(), "authors.ts"), [
-            "import { defineTable, col } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col } from \"@corabase/server/schema\";",
             "export const authors = defineTable(\"authors\", { columns: { id: col.uuid().primaryKey() }, rls: \"admin-only\" });",
             ""
         ].join("\n"));
@@ -110,7 +110,7 @@ describe("rebase verify: table definitions", () => {
         fs.mkdirSync(SCHEMA(), { recursive: true });
         fs.writeFileSync(path.join(SCHEMA(), "index.ts"), "export { tags } from \"./tags\";\n");
         fs.writeFileSync(path.join(SCHEMA(), "tags.ts"), [
-            "import { defineTable, col } from \"@rebasepro/server/schema\";",
+            "import { defineTable, col } from \"@corabase/server/schema\";",
             "export const tags = defineTable(\"tags\", { columns: { id: col.uuid().primaryKey() } });",
             ""
         ].join("\n"));
@@ -136,7 +136,7 @@ describe("rebase verify: table definitions", () => {
         const report = await verify();
         expect(report.ok).toBe(false);
         expect(report.findings[0]).toMatchObject({ step: "schema", check: "schema-load" });
-        expect(report.findings[0].message).toContain("rebase migrate collections-to-tables");
+        expect(report.findings[0].message).toContain("corabase migrate collections-to-tables");
     });
 
     it("skips every step for a project with no schema directory — its API is introspected", async () => {
@@ -147,7 +147,7 @@ describe("rebase verify: table definitions", () => {
     });
 });
 
-describe("rebase verify: RLS coverage", () => {
+describe("corabase verify: RLS coverage", () => {
     const tenants = defineTable("tenants", { columns: { id: col.uuid().primaryKey(), label: col.text() }, rls: "admin-only" });
 
     it("fails a tenant_id table that inherits a read of every row from defaultRls", async () => {
@@ -244,7 +244,7 @@ describe("rebase verify: RLS coverage", () => {
     });
 });
 
-describe("rebase verify: rules Postgres refuses to expand (42P17)", () => {
+describe("corabase verify: rules Postgres refuses to expand (42P17)", () => {
     // The membership pattern a real project shipped: a read rule on your own
     // rows, and writes allowed to a team's managers — read from this table.
     const IS_MANAGER = "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = team_members.team_id " +
@@ -349,13 +349,13 @@ describe("rebase verify: rules Postgres refuses to expand (42P17)", () => {
     });
 });
 
-describe("rebase verify: migration freshness", () => {
+describe("corabase verify: migration freshness", () => {
     function postgresBackend(migrations: Record<string, string>): void {
         const dir = path.join(root, "backend", "drizzle", "migrations");
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(path.join(root, "backend", "package.json"), JSON.stringify({
             name: "backend",
-            dependencies: { "@rebasepro/server-postgres": "workspace:*" }
+            dependencies: { "@corabase/server-postgres": "workspace:*" }
         }));
         for (const [file, sql] of Object.entries(migrations)) fs.writeFileSync(path.join(dir, file), sql);
     }
@@ -376,7 +376,7 @@ describe("rebase verify: migration freshness", () => {
             file: path.join("backend", "schema", "notes.ts")
         })]);
         expect(report.findings[0].message).toContain("public.notes.body");
-        expect(report.findings[0].fix).toContain("rebase db generate");
+        expect(report.findings[0].fix).toContain("corabase db generate");
     });
 
     it("passes when the migrations build every declared column", async () => {
@@ -399,13 +399,13 @@ describe("rebase verify: migration freshness", () => {
     });
 });
 
-describe("rebase verify --live: which migrations are applied", () => {
+describe("corabase verify --live: which migrations are applied", () => {
     const files = ["20261025000100_init.sql", "20261025000126_add_tags.sql", "20261026090000_add_slug.sql"];
     const pending = (revisions: { version: string; type: number }[]) =>
         pendingMigrations(files, revisions, compareMigrationVersions, migrationVersionOf);
 
     it("counts every migration at or behind a baseline as applied, as Atlas does", () => {
-        // `rebase db migrate --baseline 20261025000126` records that version alone, type 1.
+        // `corabase db migrate --baseline 20261025000126` records that version alone, type 1.
         expect(pending([{ version: "20261025000126", type: 1 }])).toEqual(["20261026090000_add_slug.sql"]);
     });
 
@@ -423,7 +423,7 @@ describe("rebase verify --live: which migrations are applied", () => {
     });
 });
 
-describe("rebase verify --live: whether the API requires a token", () => {
+describe("corabase verify --live: whether the API requires a token", () => {
     it("reads AUTH_REQUIRE the way every boolean env var is read", () => {
         for (const off of ["false", "0", "no", "off", "FALSE", " false "]) {
             expect(authRequiredFrom({ AUTH_REQUIRE: off }, {}), off).toBe(false);
@@ -438,7 +438,7 @@ describe("rebase verify --live: whether the API requires a token", () => {
     });
 });
 
-describe("rebase verify --live", () => {
+describe("corabase verify --live", () => {
     it("fails, rather than skipping the audit, when the database does not answer", async () => {
         schema([notes()]);
         const report = await runVerify({
@@ -463,7 +463,7 @@ describe("rebase verify --live", () => {
     });
 });
 
-describe("rebase verify, the command", () => {
+describe("corabase verify, the command", () => {
     let cwd: string;
     let stdout: string[];
     let stderr: string[];
@@ -489,7 +489,7 @@ describe("rebase verify, the command", () => {
     // through `runVerify` with workspace aliases).
     it("--json prints one parseable object", async () => {
         process.chdir(root);
-        await verifyCommand(["node", "rebase", "verify", "--json"]);
+        await verifyCommand(["node", "corabase", "verify", "--json"]);
         const report = JSON.parse(stdout.join("\n")) as VerifyReport;
         expect(report.ok).toBe(true);
         expect(report.schemaDir).toBe(path.join("backend", "schema"));
@@ -498,21 +498,21 @@ describe("rebase verify, the command", () => {
 
     it("--quiet prints nothing when everything passes", async () => {
         process.chdir(root);
-        await verifyCommand(["node", "rebase", "verify", "--quiet"]);
+        await verifyCommand(["node", "corabase", "verify", "--quiet"]);
         expect(stdout).toEqual([]);
         expect(process.exitCode).toBeUndefined();
     });
 
     it("refuses a mistyped --schema-dir instead of passing every step over nothing", async () => {
         process.chdir(root);
-        await expect(verifyCommand(["node", "rebase", "verify", "--schema-dir", "backend/shcema"])).rejects.toThrow("exit 1");
+        await expect(verifyCommand(["node", "corabase", "verify", "--schema-dir", "backend/shcema"])).rejects.toThrow("exit 1");
         expect(stderr.join("\n")).toContain('Schema directory not found: "backend/shcema"');
         expect(stdout.join("\n")).not.toContain("0 errors");
     });
 
     it("refuses it with a JSON envelope under --json", async () => {
         process.chdir(root);
-        await expect(verifyCommand(["node", "rebase", "verify", "--json", "--schema-dir", "nope"])).rejects.toThrow("exit 1");
+        await expect(verifyCommand(["node", "corabase", "verify", "--json", "--schema-dir", "nope"])).rejects.toThrow("exit 1");
         const envelope = JSON.parse(stdout.join("\n")) as { error: { code: string; message: string } };
         expect(envelope.error.code).toBe("schema_dir_not_found");
         expect(envelope.error.message).toContain("nope");
@@ -522,7 +522,7 @@ describe("rebase verify, the command", () => {
         "names --schema-dir when %s is typed, and runs nothing",
         async (...typed) => {
             process.chdir(root);
-            await expect(verifyCommand(["node", "rebase", "verify", ...typed])).rejects.toThrow(/was removed.*--schema-dir/s);
+            await expect(verifyCommand(["node", "corabase", "verify", ...typed])).rejects.toThrow(/was removed.*--schema-dir/s);
             expect(stdout).toEqual([]);
         }
     );
@@ -530,16 +530,16 @@ describe("rebase verify, the command", () => {
 
 describe("a fresh scaffold", () => {
     /**
-     * Every preset `rebase init` writes must pass its own verifier — otherwise
+     * Every preset `corabase init` writes must pass its own verifier — otherwise
      * the hook it ships complains about the scaffold on the agent's first edit.
      */
-    it.each<TemplatePreset>(["blog", "ecommerce", "blank"])("of the %s preset passes rebase verify and ships the hook", async (preset) => {
-        vi.stubEnv("REBASE_E2E", "1");
+    it.each<TemplatePreset>(["blog", "ecommerce", "blank"])("of the %s preset passes corabase verify and ships the hook", async (preset) => {
+        vi.stubEnv("CORABASE_E2E", "1");
         vi.spyOn(console, "log").mockImplementation(() => undefined);
         vi.spyOn(console, "warn").mockImplementation(() => undefined);
         const project = path.join(root, `${preset}-app`);
         try {
-            await createRebaseApp(["node", "rebase", "init", project, "--yes", "--template", preset]);
+            await createRebaseApp(["node", "corabase", "init", project, "--yes", "--template", preset]);
         } finally {
             vi.unstubAllEnvs();
         }

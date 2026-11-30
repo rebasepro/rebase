@@ -1,5 +1,5 @@
-import type { FindParams } from "@rebasepro/types";
-import type { FindResponse } from "@rebasepro/cms-types";
+import type { FindParams } from "@corabase/types";
+import type { FindResponse } from "@corabase/cms-types";
 import { QueryBuilder } from "../src/data/query_builder";
 
 /** A jest mock typed as the function it stands in for. */

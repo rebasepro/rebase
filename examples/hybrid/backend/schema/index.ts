@@ -1,4 +1,4 @@
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 /**
  * Every Postgres table this backend serves. The Firestore collection is not

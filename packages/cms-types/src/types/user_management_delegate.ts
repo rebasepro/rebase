@@ -1,4 +1,4 @@
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 /**
  * Result of creating a new user via admin flow.

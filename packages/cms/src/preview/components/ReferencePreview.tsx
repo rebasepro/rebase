@@ -2,12 +2,12 @@
 import * as React from "react";
 import { DefaultMissingReference } from "../../components/DefaultMissingReference";
 
-import { EntityReference } from "@rebasepro/cms-types";
+import { EntityReference } from "@corabase/cms-types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
-import { useCustomizationController, useBatchedFetch, useComponentOverride, CollectionScopeProvider } from "@rebasepro/app";
-import { Skeleton } from "@rebasepro/ui";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { ErrorView } from "@rebasepro/app";
+import { useCustomizationController, useBatchedFetch, useComponentOverride, CollectionScopeProvider } from "@corabase/app";
+import { Skeleton } from "@corabase/ui";
+import { ErrorBoundary } from "@corabase/ui";
+import { ErrorView } from "@corabase/app";
 import { EntityPreviewBinding, EntityPreviewBindingData, EntityPreviewContainer } from "../../components/EntityPreviewBinding";
 import {
     InlineEntityPreview,
@@ -17,7 +17,7 @@ import {
 import { useEntityPreviewLayout, useIsNestedEntityPreview } from "../../components/EntityPreviewNesting";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../../hooks/useReferencePaths";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export type ReferencePreviewProps = {
     disabled?: boolean;

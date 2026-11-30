@@ -15,7 +15,7 @@ There is no separate admin service: the admin panel is part of a frontend, so wh
 
 | Project type | Root URL shows | Admin panel is at |
 |--------------|----------------|-------------------|
-| Default scaffold (`rebase init`) | The admin panel | `/` — the frontend **is** the admin |
+| Default scaffold (`corabase init`) | The admin panel | `/` — the frontend **is** the admin |
 | Custom product frontend | Your app | Wherever you mount it, commonly `/admin` — see [Changing the Base URL](#changing-the-base-url) |
 | Admin as an app on its own hostname | Your app | `https://admin.example.com/`, served by the same server — see [Changing the Base URL](#changing-the-base-url) |
 | Backend-only project | Nothing (API only) | Not deployed |
@@ -28,7 +28,7 @@ A fresh **production** deployment does not offer a bootstrap screen, and its fir
 
 The generated project already includes a working `docker-compose.yml` — **that
 file is the one to use for a scaffolded project**, as-is rather than
-hand-written or copied from elsewhere. `rebase init` filled in its secrets, its
+hand-written or copied from elsewhere. `corabase init` filled in its secrets, its
 first admin account and its pinned runtime version, and it is booted by the
 framework's own acceptance gate on every push. It runs **two** containers,
 Postgres and the published Corabase runtime with your built bundle mounted into
@@ -42,11 +42,11 @@ out: a connection pooler, and running functions and the job worker as their own
 processes.
 
 ```bash
-rebase build          # produces ./dist-bundle
+corabase build          # produces ./dist-bundle
 docker compose up -d
 ```
 
-`rebase build` first, always: the `api` service mounts `./dist-bundle`, and
+`corabase build` first, always: the `api` service mounts `./dist-bundle`, and
 without it the container starts against an empty directory.
 
 The shape of the generated file:
@@ -64,7 +64,7 @@ services:
 
   api:
     # The published runtime. Upgrading Corabase is a tag change, not a rebuild.
-    image: rebasepro/server:${REBASE_VERSION:-latest}
+    image: rebasepro/server:${CORABASE_VERSION:-latest}
     depends_on:
       db:
         condition: service_healthy
@@ -74,15 +74,15 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://rebase_app:${DATABASE_PASSWORD:-changeme}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY:?set REBASE_SERVICE_KEY in .env}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY:?set CORABASE_SERVICE_KEY in .env}
       CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS in .env}
       # This service runs in production, where the first account to register is
       # not promoted to admin. So the admin is named instead.
-      REBASE_ADMIN_EMAIL: ${REBASE_ADMIN_EMAIL:?set REBASE_ADMIN_EMAIL in .env}
-      REBASE_ADMIN_PASSWORD: ${REBASE_ADMIN_PASSWORD:?set REBASE_ADMIN_PASSWORD in .env}
+      CORABASE_ADMIN_EMAIL: ${CORABASE_ADMIN_EMAIL:?set CORABASE_ADMIN_EMAIL in .env}
+      CORABASE_ADMIN_PASSWORD: ${CORABASE_ADMIN_PASSWORD:?set CORABASE_ADMIN_PASSWORD in .env}
       DISABLE_SELF_REGISTRATION: ${DISABLE_SELF_REGISTRATION:-true}
     volumes:
-      # Your built project, from `rebase build`. Read-only: the build vendors
+      # Your built project, from `corabase build`. Read-only: the build vendors
       # the bundle's dependencies by default, so nothing has to write here.
       - ./dist-bundle:/bundle:ro
 
@@ -90,14 +90,14 @@ volumes:
   postgres_data:
 ```
 
-See [Your first admin](#your-first-admin) below for the three `REBASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION` lines.
+See [Your first admin](#your-first-admin) below for the three `CORABASE_ADMIN_*` / `DISABLE_SELF_REGISTRATION` lines.
 
-The bundle is mounted read-only. `rebase build` installs the project's declared
+The bundle is mounted read-only. `corabase build` installs the project's declared
 dependencies into `dist-bundle` unless you pass `--no-vendor`, in which case the
 runtime installs them at every start and the mount has to be writable — drop the
 `:ro`. See [Self-hosting](/docs/deployment/self-hosting/#dependencies).
 
-`rebase init` writes all of these into `.env` for you, including a generated
+`corabase init` writes all of these into `.env` for you, including a generated
 admin password. Each is declared with `${VAR:?…}`, so a missing one stops the
 stack with a message naming it rather than starting something half-configured —
 and Compose interpolates the whole file before selecting services, so a missing
@@ -109,7 +109,7 @@ first admin](#your-first-admin).
 ### The schema
 
 The runtime creates missing tables at boot, **including the ones `backend/schema` declares** —
-`REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole
+`CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole
 schema and applies row-level security with it. A first `docker compose up`
 against an empty database comes up serving your tables.
 
@@ -133,7 +133,7 @@ the runtime image ships without the CLI.
 
 ## Your first admin
 
-**Set `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` before the first boot.**
+**Set `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` before the first boot.**
 Every platform guide on this site points here, because this is the one step that
 has no recovery from the outside.
 
@@ -159,17 +159,17 @@ refuses the bootstrap registration with `SETUP_REQUIRED`, an account created
 through open registration is an ordinary account, `GET /api/auth/config` never
 advertises `needsSetup`, and `POST /api/admin/bootstrap` refuses.
 
-`rebase dev` reads the same `.env` and deliberately ignores both variables, and
+`corabase dev` reads the same `.env` and deliberately ignores both variables, and
 says so at boot: locally the first registration is still the way in. The values
-`rebase init` wrote belong to the production boot. Seeding on both sides would
+`corabase init` wrote belong to the production boot. Seeding on both sides would
 spend the window before the developer had opened the app, which is what made the
 quickstart's own first step produce a role-less account.
 
 That leaves two ways in, neither of which is a race:
 
 ```bash
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=<at least 12 characters>
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=<at least 12 characters>
 DISABLE_SELF_REGISTRATION=true
 ```
 
@@ -199,7 +199,7 @@ Before deploying to production, ensure:
 
 | Item | Details |
 |------|---------|
-| **First admin** | Set `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` **before the first boot**, and `DISABLE_SELF_REGISTRATION=true`. In production the first account to register is not promoted — see [Your first admin](#your-first-admin). |
+| **First admin** | Set `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` **before the first boot**, and `DISABLE_SELF_REGISTRATION=true`. In production the first account to register is not promoted — see [Your first admin](#your-first-admin). |
 | **NODE_ENV** | `NODE_ENV=production`. It is what closes the bootstrap window, refuses local file storage, requires `CORS_ORIGINS`, and turns the OpenAPI docs off. A deployment left at the default is running in development mode. |
 | **Database schema** | Boot creates your declared tables and their RLS additively. Run `pnpm run db:push` (or `pnpm run db:migrate`) for anything not purely additive. |
 | **JWT_SECRET** | Use a cryptographically strong random string (≥ 32 chars). Never reuse across environments. |
@@ -218,7 +218,7 @@ compiler and no way to load a **native module** — anything shipping a prebuilt
 `.node` binary. The most common one by far is `sharp`, which is also the obvious
 dependency for anything serving images.
 
-`rebase cloud deploy` refuses this before the upload rather than after:
+`corabase cloud deploy` refuses this before the upload rather than after:
 
 ```
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -245,7 +245,7 @@ filesystem, secrets, storage and outbound network.
 In production, the backend can serve the frontend as a static SPA:
 
 ```typescript
-import { serveSPA } from "@rebasepro/server";
+import { serveSPA } from "@corabase/server";
 import path from "path";
 
 // After initializeRebaseBackend()
@@ -284,9 +284,9 @@ Cloud Run and other serverless platforms are stateless. Use **S3 storage** inste
 ## Changing the Base URL
 
 If you want the admin to run at a sub-path (e.g. `/admin`), change the app's
-`path` in `rebase.json`, and its `cms` with it:
+`path` in `corabase.json`, and its `cms` with it:
 
-```json title="rebase.json"
+```json title="corabase.json"
 "admin": {
     "type": "static",
     "root": "frontend",
@@ -310,7 +310,7 @@ at `/api` on that hostname too. See
 for how requests are matched and what a Corabase Cloud deploy does with the
 hostname.
 
-`rebase build` passes `path` to Vite as `base` (via `REBASE_APP_BASE`), Vite gives
+`corabase build` passes `path` to Vite as `base` (via `CORABASE_APP_BASE`), Vite gives
 it back as `import.meta.env.BASE_URL`, and the scaffold's `main.tsx` already
 feeds it to the router — so the assets, the routes and the server all agree
 without the prefix being written down three times:

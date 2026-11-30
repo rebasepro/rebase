@@ -49,7 +49,7 @@ Each table accessor (`context.data.<slug>`) provides these methods:
 
 ### Known limits in process
 
-The same surface over HTTP (`@rebasepro/client`) does a few things the
+The same surface over HTTP (`@corabase/client`) does a few things the
 in-process one (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) does not.
 None of this is new in 0.31:
 
@@ -142,7 +142,7 @@ the commit.
 :::caution[This page used to say the opposite]
 Earlier versions of this page stated that hooks (then called callbacks) always bypass RLS and have "full database access regardless of the triggering user's permissions". That was wrong, and wrong in the unsafe direction — it invited hooks written on the assumption that they could always see everything.
 
-The behaviour above is verified end-to-end against Postgres by the `"scopes context.data to the caller when a callback runs on a user request"` case in `@rebasepro/server-postgres`' RLS-enforcement suite.
+The behaviour above is verified end-to-end against Postgres by the `"scopes context.data to the caller when a callback runs on a user request"` case in `@corabase/server-postgres`' RLS-enforcement suite.
 :::
 
 ## Transaction Semantics
@@ -210,7 +210,7 @@ So:
 - If many slow hooks run at once by design, raise `DB_POOL_MAX`, within what
   the database's `max_connections` allows for every instance.
 - With
-  `REBASE_METRICS=true`, `/metrics` reports `rebase_db_pool_wait_ms`: how long
+  `CORABASE_METRICS=true`, `/metrics` reports `rebase_db_pool_wait_ms`: how long
   each query waited for a connection. A healthy pool keeps it near zero; a tail
   that grows with traffic is requests queueing for connections that hooks
   hold. See [Metrics](/docs/deployment/self-hosting/#metrics).

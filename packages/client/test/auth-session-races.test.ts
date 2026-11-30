@@ -2,7 +2,7 @@ import { describe, it, expect, jest, afterEach } from "@jest/globals";
 import { createAuth, createMemoryStorage, type AuthStorage } from "../src/auth";
 import { createTransport } from "../src/transport";
 import { RebaseClientError } from "../src/errors";
-import type { AuthChangeEvent, RebaseSession } from "@rebasepro/types";
+import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
 
 /**
  * The session is one piece of state with several writers — a sign-in, a

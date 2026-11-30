@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
 
 import { usePermissions } from "../../src/hooks/usePermissions";

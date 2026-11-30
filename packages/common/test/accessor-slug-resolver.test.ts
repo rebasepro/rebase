@@ -1,7 +1,7 @@
 import { buildSdkData } from "../src/data/sdk-data";
 import { buildRoutedSdkData } from "../src/data/buildRoutedSdkData";
 import { createAccessorSlugResolver, toTableAccessor } from "../src/data/table-accessor";
-import { DataDriver, RebaseSdkData, SDKTableClient } from "@rebasepro/types";
+import { DataDriver, RebaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * A server-side data proxy resolves a property through the collections'

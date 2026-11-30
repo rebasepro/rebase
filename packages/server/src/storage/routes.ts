@@ -23,7 +23,7 @@ import {
 import { bytesView, fileWebStream, readStreamFully } from "./streams";
 import { LocalStorageController } from "./LocalStorageController";
 import { UnknownStorageSourceError, type StorageRegistry } from "./storage-registry";
-import { DEFAULT_STORAGE_SOURCE_KEY, isAnonymousUid, isPublicStorageKey, scopeGrants, type DownloadConfig, type DownloadMetadata, type StorageSourceDefinition, type AuthAdapter } from "@rebasepro/types";
+import { DEFAULT_STORAGE_SOURCE_KEY, isAnonymousUid, isPublicStorageKey, scopeGrants, type DownloadConfig, type DownloadMetadata, type StorageSourceDefinition, type AuthAdapter } from "@corabase/types";
 import {
     assertUploadWithinPathLimits,
     assertUploadWithinColumnLimits,
@@ -673,7 +673,7 @@ export function createStorageRoutes(config: StorageRoutesConfig): Hono<HonoEnv> 
      * The caller gets one of two answers, because they are two different
      * problems with two different fixes:
      *
-     * - **501** if the source *is* declared in `rebase.json` but has no
+     * - **501** if the source *is* declared in `corabase.json` but has no
      *   credentials in this environment. It was skipped at boot rather than
      *   crash-looping the backend, but `GET /sources` still advertises it, so a
      *   client asking for it is not confused — the deployment is incomplete.

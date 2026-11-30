@@ -1,12 +1,12 @@
 # ─── Your image ───────────────────────────────────────────────────────
 #
-# `rebase eject` wrote this file, and it is yours now — nothing regenerates or
+# `corabase eject` wrote this file, and it is yours now — nothing regenerates or
 # updates it. The platform runtime is no longer involved: this image compiles
 # and runs backend/src/index.ts, so CORS, auth wiring, storage and shutdown are
 # configured there rather than by the runtime, and Corabase runtime upgrades do
 # not reach this project.
 #
-# Assumes pnpm, which is what `rebase init` scaffolds a workspace for. On npm,
+# Assumes pnpm, which is what `corabase init` scaffolds a workspace for. On npm,
 # every line below that mentions pnpm has to change — the `pnpm install` and
 # `pnpm --filter … run build` lines become `npm ci` and
 # `npm run build --workspace <package>`, `CMD ["pnpm", "start"]` becomes
@@ -21,7 +21,7 @@
 #
 # The managed alternative — no image to build, your project mounted into the
 # published runtime — is docker-compose.yml, which is still here and still
-# works if you change `runtime` back to "managed" in rebase.json.
+# works if you change `runtime` back to "managed" in corabase.json.
 
 # ── Stage 1: Install + Build ─────────────────────────────────────────
 FROM node:22-alpine AS builder
@@ -45,11 +45,11 @@ COPY backend ./backend
 COPY frontend ./frontend
 # {{/frontend}}
 
-# The entrypoint reads rebase.json at boot — it is where this project declares
+# The entrypoint reads corabase.json at boot — it is where this project declares
 # its storage buckets, so that the platform, the console and this process all
 # read one list. An image without it boots believing nothing was declared, and
 # every upload lands in the wrong bucket or 501s.
-COPY rebase.json ./
+COPY corabase.json ./
 
 # Install all deps (including devDependencies for build)
 RUN pnpm install --frozen-lockfile
@@ -82,7 +82,7 @@ RUN addgroup -g 1001 rebase && adduser -u 1001 -G rebase -s /bin/sh -D rebase
 WORKDIR /app
 
 # Copy only production artifacts
-COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml /app/.npmrc /app/rebase.json ./
+COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml /app/.npmrc /app/corabase.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/backend ./backend
 # {{#frontend}}

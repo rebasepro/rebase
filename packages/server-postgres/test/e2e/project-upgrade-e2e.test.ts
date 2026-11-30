@@ -44,7 +44,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, text } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, PGVECTOR_IMAGE, type PgContainer } from "./pg-setup.js";
 import { ensureAuthTablesExist } from "../../src/auth/ensure-tables.js";
@@ -340,7 +340,7 @@ describe.each(snapshots)("upgrading a project left by $name", (snapshot) => {
             }
 
             expect(message).toMatch(/schema\.generated\.ts/);
-            expect(message).toMatch(/rebase schema generate/);
+            expect(message).toMatch(/corabase schema generate/);
         });
 
         it("never advises pinning a column the database no longer has", async () => {

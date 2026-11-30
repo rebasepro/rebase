@@ -24,7 +24,7 @@
  * `test/e2e/live-index-build-e2e.test.ts`.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { generatePostgresDdl } from "../src/schema/generate-postgres-ddl-logic";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { diffPlanAgainstCatalogue, type ExistingSchema } from "../src/schema/plan/diff-plan";

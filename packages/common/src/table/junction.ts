@@ -1,4 +1,4 @@
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 import type { RelationOfKind } from "./relations";
 
@@ -26,7 +26,7 @@ import type { RelationOfKind } from "./relations";
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server's REST layer; not part of the public API.
+ * @internal Shared with @corabase/server's REST layer; not part of the public API.
  */
 export function pivotTable(owner: Pick<TableDescriptor, "schema">, relation: RelationOfKind<"manyToMany">): TableDescriptor {
     const { through } = relation;

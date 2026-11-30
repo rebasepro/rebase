@@ -1,6 +1,6 @@
-import type { Property } from "@rebasepro/cms-types";
+import type { Property } from "@corabase/cms-types";
 import React from "react";
-import { Checkbox, cls } from "@rebasepro/ui";
+import { Checkbox, cls } from "@corabase/ui";
 import { PreviewSize } from "../../types/components/PropertyPreviewProps";
 /**
  * @group Preview components

@@ -18,7 +18,7 @@ import type { Server } from "http";
 import net, { type AddressInfo } from "net";
 import path from "path";
 import fs from "fs";
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
 import { logger } from "./logger";
 
@@ -37,7 +37,7 @@ const LOOPBACK_PROBE_TIMEOUT_MS = 300;
  * never fires. Vite's default is exactly that bind.
  *
  * What it looked like: `node -e "…listen(3013,'127.0.0.1')"`, then
- * `rebase dev --port 3013` announced `Server running at
+ * `corabase dev --port 3013` announced `Server running at
  * http://localhost:3013`, and `curl localhost:3013` answered from the other
  * process. `lsof` showed both sockets. The retry the port-collision warning
  * exists for could not fire, because from `listen`'s point of view nothing
@@ -102,14 +102,14 @@ export function listenWithPortRetry(
          * Walking is right for the port this project *computed* for itself: it
          * is one hash of a path away from another project's, and moving to the
          * next free one is invisible and harmless. It is wrong for a port a
-         * developer typed. `rebase dev --port 3140` with a backend already on
+         * developer typed. `corabase dev --port 3140` with a backend already on
          * 3140 announced `↳ PORT = 3140`, walked to 3142, and left a `curl
          * localhost:3140` answering 200 from the *other* project — because dev
          * ports are derived per project, the number you type is very often
          * another Corabase backend, and the wrong-app answer looks exactly like
          * the right one.
          *
-         * Defaults from `REBASE_DEV_PORT_EXPLICIT`, which `rebase dev` sets on
+         * Defaults from `CORABASE_DEV_PORT_EXPLICIT`, which `corabase dev` sets on
          * the backend it spawns: the CLI is where `--port` is known, and the
          * child's environment is the only channel between them.
          */
@@ -119,7 +119,7 @@ export function listenWithPortRetry(
     const host = options?.host ?? "0.0.0.0";
     const maxAttempts = options?.maxAttempts ?? MAX_PORT_ATTEMPTS;
     const portFileDir = options?.portFileDir;
-    const explicit = options?.explicit ?? parseEnvBoolean(process.env.REBASE_DEV_PORT_EXPLICIT) === true;
+    const explicit = options?.explicit ?? parseEnvBoolean(process.env.CORABASE_DEV_PORT_EXPLICIT) === true;
 
     const isProd = process.env.NODE_ENV === "production";
     if (isProd) {
@@ -350,36 +350,36 @@ function processAlive(pid: number): boolean {
 }
 
 /**
- * Whether `rebase dev` started this server.
+ * Whether `corabase dev` started this server.
  *
- * It states `REBASE_DEV_PORT_EXPLICIT`, true or false, on every backend it
+ * It states `CORABASE_DEV_PORT_EXPLICIT`, true or false, on every backend it
  * spawns (see `options.explicit` above), so the variable reading as either at
  * all is the mark. The dev files are named for that server and describe it
  * first.
  */
 function startedByRebaseDev(env: NodeJS.ProcessEnv = process.env): boolean {
-    return parseEnvBoolean(env.REBASE_DEV_PORT_EXPLICIT) !== undefined;
+    return parseEnvBoolean(env.CORABASE_DEV_PORT_EXPLICIT) !== undefined;
 }
 
 /** The port {@link listenWithPortRetry} last bound in this process, outside production. */
 let lastBoundDevPort: number | undefined;
 
 /**
- * This server's own address, `http://localhost:<port>`, when `rebase dev`
+ * This server's own address, `http://localhost:<port>`, when `corabase dev`
  * started it — else undefined.
  *
- * What `/mcp` names as its public URL when `REBASE_PUBLIC_URL` is not set. A
+ * What `/mcp` names as its public URL when `CORABASE_PUBLIC_URL` is not set. A
  * deployment has to say where it is reachable (see `create-backend.ts`); a dev
  * server is on loopback and the CLI that started it knows that, which is what
- * lets `rebase dev` switch `/mcp` on without asking for a URL.
+ * lets `corabase dev` switch `/mcp` on without asking for a URL.
  *
  * The port the server *bound*, once it has: the routes are built before the
  * server listens, and the dev port can move after that (a walk past a port in
  * use, the affinity file after a restart), so a caller reads this per request
- * rather than once. Before the bind, `PORT`, which is what `rebase dev` asked
+ * rather than once. Before the bind, `PORT`, which is what `corabase dev` asked
  * for.
  *
- * Never in production, where `rebase dev` is not the one deciding.
+ * Never in production, where `corabase dev` is not the one deciding.
  */
 export function devLoopbackOrigin(env: NodeJS.ProcessEnv = process.env): string | undefined {
     if (env.NODE_ENV === "production" || !startedByRebaseDev(env)) return undefined;
@@ -392,7 +392,7 @@ export function devLoopbackOrigin(env: NodeJS.ProcessEnv = process.env): string 
  * Whether another server in this project holds the dev files, so this one must
  * leave them alone.
  *
- * `rebase start` beside `rebase dev` is the documented local check, and both
+ * `corabase start` beside `corabase dev` is the documented local check, and both
  * bind through {@link listenWithPortRetry}. The files used to belong to
  * whoever bound last: `start` took them over while it ran, so `rebase
  * api-keys`, `generate-sdk` and MCP discovery all reached it rather than dev,
@@ -403,7 +403,7 @@ export function devLoopbackOrigin(env: NodeJS.ProcessEnv = process.env): string 
  * still there: its pid alive, and its port answering, because a pid alone can
  * be a stranger's after a crash and a reboot. A server on the very port it
  * names is not "another" one — that is a `tsx watch` restart, or a crash this
- * server has replaced. A server `rebase dev` started takes the files over in
+ * server has replaced. A server `corabase dev` started takes the files over in
  * every case: they are its own.
  */
 async function heldByAnotherServer(dir: string, bound: number): Promise<boolean> {
@@ -438,8 +438,8 @@ function writeDevFiles(dir: string, bound: number, requested: number, serviceKey
  *
  * Only this process's own: `state.json` while it names this pid, and
  * `.rebase-dev-port` while it holds what this process wrote and no other
- * server has taken `state.json` over. A `rebase start` that stopped beside a
- * running `rebase dev` used to delete dev's files — see `heldByAnotherServer`.
+ * server has taken `state.json` over. A `corabase start` that stopped beside a
+ * running `corabase dev` used to delete dev's files — see `heldByAnotherServer`.
  *
  * @internal Not part of the stable public API. See {@link listenWithPortRetry}.
  */
@@ -474,7 +474,7 @@ export function cleanupDevPortFile(dir: string): void {
  * - `baseUrl`    — full URL including protocol and port
  * - `pid`        — the backend process ID
  * - `startedAt`  — ISO timestamp of when the server started
- * - `serviceKey` — (dev only) the REBASE_SERVICE_KEY for MCP auto-discovery
+ * - `serviceKey` — (dev only) the CORABASE_SERVICE_KEY for MCP auto-discovery
  *
  * @example Reading from a script:
  * ```ts

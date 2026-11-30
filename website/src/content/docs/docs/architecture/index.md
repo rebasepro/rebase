@@ -12,14 +12,14 @@ Corabase is a full-stack platform with four layers:
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Frontend Layer                           │
 │  Corabase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
-│  @rebasepro/app  •  @rebasepro/ui  •  @rebasepro/studio       │
+│  @corabase/app  •  @corabase/ui  •  @corabase/studio       │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ HTTP + WebSocket
                             ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Backend Layer                            │
 │  Hono HTTP Server  •  REST API  •  Auth  •  Storage  •  WS     │
-│  @rebasepro/server                                         │
+│  @corabase/server                                         │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ Drizzle ORM
                             ▼
@@ -36,7 +36,7 @@ Corabase is a full-stack platform with four layers:
 The backend initializes through a unified database adapter pattern. Database-specific logic is decoupled into its own package, and the adapter handles connection pooling, schema resolution, and real-time event routing automatically.
 
 ```typescript
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 
 database: createPostgresAdapter({
     connectionString: process.env.DATABASE_URL!
@@ -81,21 +81,21 @@ Like drivers, storage backends are registered in a registry. You can have multip
 
 | Package | Role | Used By |
 |---------|------|---------|
-| `@rebasepro/types` | The table builders (`defineTable`, `col`, `rel`), the descriptors, and the interfaces every package shares | Everything |
-| `@rebasepro/server` | Backend server initialization, REST API, auth, storage, WebSocket; re-exports the builders from `@rebasepro/server/schema`, an entry that loads no server code | Backend |
-| `@rebasepro/server-postgres` | The Postgres driver: schema planning, migrations, RLS policies, realtime | Backend |
-| `@rebasepro/codegen` | Typed SDK generation from the table descriptors | Dev tooling |
-| `@rebasepro/client` | Typed SDK — HTTP transport, WebSocket, auth | Frontend |
-| `@rebasepro/app` | React framework — Scaffold, controllers, forms, routes, hooks, login views, auth controller hooks | Frontend |
-| `@rebasepro/ui` | Standalone UI component library (Tailwind v4 + Radix) | Frontend |
-| `@rebasepro/studio` | Schema visualizer and editor, SQL console, JS console, RLS editor, storage browser | Frontend |
-| `@rebasepro/cli` | CLI for schema generation, DB migrations, SDK generation | Dev tooling |
-| `@rebasepro/forms` | Lightweight React form state management | Frontend |
-| `@rebasepro/plugin-ai` | AI-powered field autocompletion plugin | Frontend |
-| `@rebasepro/cms` | The admin panel: a view per table from the descriptors, `customizeTable`, forms and routing, CSV/JSON/Excel import and export | Frontend |
-| `@rebasepro/cms-types` | The panel's types and helpers: `customizeTable` options, field options, entity actions, and the collection and property view model the panel draws (`CollectionConfig`, `StringProperty`, `CollectionCallbacks`, …) | Frontend |
-| `@rebasepro/firebase` | Firestore as a source the panel reads directly: `defineFirestoreCollection` | Frontend |
-| `@rebasepro/inference` | Infer fields from sample rows (the admin's "create from a file" import) | Frontend |
+| `@corabase/types` | The table builders (`defineTable`, `col`, `rel`), the descriptors, and the interfaces every package shares | Everything |
+| `@corabase/server` | Backend server initialization, REST API, auth, storage, WebSocket; re-exports the builders from `@corabase/server/schema`, an entry that loads no server code | Backend |
+| `@corabase/server-postgres` | The Postgres driver: schema planning, migrations, RLS policies, realtime | Backend |
+| `@corabase/codegen` | Typed SDK generation from the table descriptors | Dev tooling |
+| `@corabase/client` | Typed SDK — HTTP transport, WebSocket, auth | Frontend |
+| `@corabase/app` | React framework — Scaffold, controllers, forms, routes, hooks, login views, auth controller hooks | Frontend |
+| `@corabase/ui` | Standalone UI component library (Tailwind v4 + Radix) | Frontend |
+| `@corabase/studio` | Schema visualizer and editor, SQL console, JS console, RLS editor, storage browser | Frontend |
+| `@corabase/cli` | CLI for schema generation, DB migrations, SDK generation | Dev tooling |
+| `@corabase/forms` | Lightweight React form state management | Frontend |
+| `@corabase/plugin-ai` | AI-powered field autocompletion plugin | Frontend |
+| `@corabase/cms` | The admin panel: a view per table from the descriptors, `customizeTable`, forms and routing, CSV/JSON/Excel import and export | Frontend |
+| `@corabase/cms-types` | The panel's types and helpers: `customizeTable` options, field options, entity actions, and the collection and property view model the panel draws (`CollectionConfig`, `StringProperty`, `CollectionCallbacks`, …) | Frontend |
+| `@corabase/firebase` | Firestore as a source the panel reads directly: `defineFirestoreCollection` | Frontend |
+| `@corabase/inference` | Infer fields from sample rows (the admin's "create from a file" import) | Frontend |
 
 ## Data Flow
 

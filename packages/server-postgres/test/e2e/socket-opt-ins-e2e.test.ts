@@ -28,7 +28,7 @@ import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js"
 import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
-import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@rebasepro/client";
+import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
 import type { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 
 const HEARTBEAT_MS = 150;

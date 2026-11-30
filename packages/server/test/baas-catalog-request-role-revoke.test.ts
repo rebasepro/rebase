@@ -9,7 +9,7 @@
  * `[critical] rls-disabled` findings. Every boot revokes on each of them.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { ensureBaasCatalogTables } from "../src/baas/catalog-ddl";
 
 const CATALOG = ["table_meta", "storage_policies", "webhooks", "cron_jobs", "roles"];

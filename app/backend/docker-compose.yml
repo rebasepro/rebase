@@ -24,7 +24,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rebasepassword}
       POSTGRES_DB: rebase
     ports:
-      # `${REBASE_DB_PORT:-5432}`, not a literal, because 5432 is the port a
+      # `${CORABASE_DB_PORT:-5432}`, not a literal, because 5432 is the port a
       # developer is most likely to already be serving. Docker publishes on
       # `0.0.0.0`; a native Postgres binds the MORE SPECIFIC `127.0.0.1`, which
       # wins for `localhost` — so compose starts, reports `Up (healthy)
@@ -32,11 +32,11 @@ services:
       # lands in the developer's own database instead. `db push` then writes a
       # schema into it. Nothing errors anywhere along that path.
       #
-      # `REBASE_DB_PORT=5499 docker compose up -d db` is the way out, and the
+      # `CORABASE_DB_PORT=5499 docker compose up -d db` is the way out, and the
       # same variable belongs in the URL in `app/.env`.
       # `pnpm check:contributor-setup --live` proves the connection reached this
       # container rather than something else answering on the port.
-      - "${REBASE_DB_PORT:-5432}:5432"
+      - "${CORABASE_DB_PORT:-5432}:5432"
     volumes:
       # `/var/lib/postgresql`, not `/var/lib/postgresql/data` — the 18 image
       # keeps its data in a major-versioned subdirectory of this path and

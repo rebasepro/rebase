@@ -1,11 +1,11 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import { AuthAdapter, DataDriver, JUNCTION_PIVOT_KEY, scopeGrants, type RelationDescriptor, type RowPrecondition, type TableDescriptor, type UserCreationFinalizeResult, type UserCreationPrepareResult } from "@rebasepro/types";
+import { AuthAdapter, DataDriver, JUNCTION_PIVOT_KEY, scopeGrants, type RelationDescriptor, type RowPrecondition, type TableDescriptor, type UserCreationFinalizeResult, type UserCreationPrepareResult } from "@corabase/types";
 import { QueryOptions, HonoEnv } from "../types";
 import { ApiError } from "../errors";
 import { hostEnv } from "../../utils/host";
 import { parseQueryOptions, orderByEntriesToTuples, parseAggregateSelect, parseGroupBy, parseWriteFilter, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, type ListLimitOptions } from "./query-parser";
-import { apiHiddenKeys, COMPOSITE_ID_SEPARATOR, cursorToStartAfter, isSoftDeleteRestore, pivotTable, relationOf } from "@rebasepro/common";
-import { isObject } from "@rebasepro/utils";
+import { apiHiddenKeys, COMPOSITE_ID_SEPARATOR, cursorToStartAfter, isSoftDeleteRestore, pivotTable, relationOf } from "@corabase/common";
+import { isObject } from "@corabase/utils";
 import { assertNoHiddenAggregateNames, assertQueryFieldsReadable, assertReadableFields, requestViewer } from "./field-access-query";
 import { assertRelationReadScopes, assertRelationWriteScopes, narrowedScopes } from "./relation-scopes";
 import { assertJunctionWritable, assertKnownWriteFields, assertWriteRequestValid, assertWriteValuesValid, projectResponseFields } from "./write-validation";
@@ -29,7 +29,7 @@ import {
     type UserCreatingAdapter
 } from "./auth-table-writes";
 import { servedTables, type RestTables, type ServedTable, type TableLookup } from "./served-table";
-import type { FieldViewer } from "@rebasepro/common";
+import type { FieldViewer } from "@corabase/common";
 import {
     createIdempotencyStore,
     IDEMPOTENCY_HEADER,
@@ -1980,7 +1980,7 @@ export class RestApiGenerator {
          * only ever send it. The alias exists because dropping it was shipped
          * ahead of the clients that needed it — every published SDK up to and
          * including 0.16.0 sends PUT from `collection.update()`, so a control
-         * plane that had already dropped the alias answered `rebase cloud
+         * plane that had already dropped the alias answered `corabase cloud
          * stop | start | restart` with a 404 naming the caller's own collection.
          * A verb removal is only safe once the oldest client in the field speaks
          * the new one.

@@ -15,7 +15,7 @@
  *
  * It checks the files in this checkout, so it refuses when they are not what
  * is being pushed: HEAD is another commit, or a tracked file is modified.
- * CI still runs everything; this is the fast subset, about three minutes. `REBASE_SKIP_PREPUSH=1 git push …` skips it, for emergencies.
+ * CI still runs everything; this is the fast subset, about three minutes. `CORABASE_SKIP_PREPUSH=1 git push …` skips it, for emergencies.
  *
  * Installed by `pnpm install` (`tooling/scripts/install-git-hooks.mjs` sets
  * `core.hooksPath` to `tooling/git-hooks`), so every worktree runs its own
@@ -115,8 +115,8 @@ function report(result) {
 export async function guard({ stdin, cwd, env = process.env, quick = QUICK_GATES, slow = SLOW_GATES, out = process.stderr }) {
     const updates = mainUpdates(parseUpdates(stdin));
     if (updates.length === 0) return 0;
-    if (env.REBASE_SKIP_PREPUSH === "1") {
-        out.write("pre-push: REBASE_SKIP_PREPUSH=1 — the checks are skipped. CI still runs them.\n");
+    if (env.CORABASE_SKIP_PREPUSH === "1") {
+        out.write("pre-push: CORABASE_SKIP_PREPUSH=1 — the checks are skipped. CI still runs them.\n");
         return 0;
     }
 
@@ -128,7 +128,7 @@ export async function guard({ stdin, cwd, env = process.env, quick = QUICK_GATES
         }
         const problem = treeProblem(update, cwd);
         if (problem) {
-            out.write(`\npre-push: refused. ${problem}\n  Emergency: REBASE_SKIP_PREPUSH=1 git push …\n`);
+            out.write(`\npre-push: refused. ${problem}\n  Emergency: CORABASE_SKIP_PREPUSH=1 git push …\n`);
             return 1;
         }
     }
@@ -139,7 +139,7 @@ export async function guard({ stdin, cwd, env = process.env, quick = QUICK_GATES
         const result = await runGate(gate, cwd);
         if (result.code !== 0) {
             report(result);
-            out.write(`\npre-push: refused — CI would fail on this. Fix it and push again.\n  Emergency: REBASE_SKIP_PREPUSH=1 git push …\n`);
+            out.write(`\npre-push: refused — CI would fail on this. Fix it and push again.\n  Emergency: CORABASE_SKIP_PREPUSH=1 git push …\n`);
             return 1;
         }
     }
@@ -151,7 +151,7 @@ export async function guard({ stdin, cwd, env = process.env, quick = QUICK_GATES
     failed.forEach(report);
     const seconds = Math.round((Date.now() - started) / 1000);
     if (failed.length > 0) {
-        out.write(`\npre-push: refused after ${seconds}s — CI would fail on this. Fix it and push again.\n  Emergency: REBASE_SKIP_PREPUSH=1 git push …\n`);
+        out.write(`\npre-push: refused after ${seconds}s — CI would fail on this. Fix it and push again.\n  Emergency: CORABASE_SKIP_PREPUSH=1 git push …\n`);
         return 1;
     }
     out.write(`pre-push: the fast gates pass (${seconds}s).\n`);

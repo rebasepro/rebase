@@ -1,4 +1,4 @@
-import { policy } from "@rebasepro/types";
+import { policy } from "@corabase/types";
 
 import { evaluatePolicy } from "../src/util/policy/evaluatePolicy";
 import { policyToPostgres } from "./helpers/legacy-policies";

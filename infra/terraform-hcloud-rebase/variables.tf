@@ -9,10 +9,10 @@
 
 variable "bundle_url" {
   description = <<-EOT
-    HTTPS URL the runtime fetches its bundle from on every start (REBASE_BUNDLE_URL).
+    HTTPS URL the runtime fetches its bundle from on every start (CORABASE_BUNDLE_URL).
 
     This is the same mechanism the Helm chart's `bundle.mode: url` and Cloud Run
-    use — a `rebase build` tarball at a stable, non-expiring URL. The fetch runs
+    use — a `corabase build` tarball at a stable, non-expiring URL. The fetch runs
     on every boot, not just the first, so the URL must still work when the host
     reboots at 3am.
 
@@ -23,7 +23,7 @@ variable "bundle_url" {
 }
 
 variable "bundle_token" {
-  description = "Bearer token for `bundle_url`, if it is not public (REBASE_BUNDLE_TOKEN). Does not expire."
+  description = "Bearer token for `bundle_url`, if it is not public (CORABASE_BUNDLE_TOKEN). Does not expire."
   type        = string
   default     = null
   sensitive   = true
@@ -115,7 +115,7 @@ variable "data_volume_size" {
 }
 
 variable "enable_backups" {
-  description = "Hetzner's automatic server snapshots (+20% of server cost). Independent of, and no substitute for, `rebase db backup`."
+  description = "Hetzner's automatic server snapshots (+20% of server cost). Independent of, and no substitute for, `corabase db backup`."
   type        = bool
   default     = true
 }
@@ -211,7 +211,7 @@ variable "jwt_secret" {
 }
 
 variable "service_key" {
-  description = "REBASE_SERVICE_KEY, min 32 chars. Generated if unset. This key bypasses row-level security — treat it as a database superuser credential."
+  description = "CORABASE_SERVICE_KEY, min 32 chars. Generated if unset. This key bypasses row-level security — treat it as a database superuser credential."
   type        = string
   default     = null
   sensitive   = true
@@ -284,10 +284,10 @@ variable "force_local_storage" {
 
 variable "migrate_on_boot" {
   description = <<-EOT
-    REBASE_MIGRATE_ON_BOOT. `ensure` (default) provisions collection tables and
+    CORABASE_MIGRATE_ON_BOOT. `ensure` (default) provisions collection tables and
     their RLS additively on every start — so a first apply against an empty
     volume comes up serving them. It never alters a column type, drops anything
-    or edits an existing enum label; those go through `rebase db push` from a
+    or edits an existing enum label; those go through `corabase db push` from a
     checkout, where the destructive-change gate is in reach. `none` opts out.
   EOT
   type        = string

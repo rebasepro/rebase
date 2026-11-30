@@ -1,7 +1,7 @@
 /**
- * A fresh `rebase init --git` project stays clean through its first `rebase dev`.
+ * A fresh `corabase init --git` project stays clean through its first `corabase dev`.
  *
- * `rebase dev` regenerates `backend/src/schema.generated.ts` from the
+ * `corabase dev` regenerates `backend/src/schema.generated.ts` from the
  * tables on every start, and the Studio's schema editor refuses to commit
  * over a dirty copy of it (`SCHEMA_EDIT_DIRTY_TREE`). The scaffold used to ship
  * that file as a stub, commit it, and let the first `dev` rewrite it — so every
@@ -18,7 +18,7 @@
  *
  * To refresh the shipped schemas after a deliberate generator change:
  *
- *     REBASE_WRITE_FIXTURE=1 vitest run src/commands/init-generated-schema.test.ts
+ *     CORABASE_WRITE_FIXTURE=1 vitest run src/commands/init-generated-schema.test.ts
  *
  * (from `packages/cli`), then review the diff: it is what every new project's
  * first commit will contain.
@@ -28,15 +28,15 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { execFileSync } from "child_process";
-import { compileLoadedSchema, loadBackendSchema } from "@rebasepro/server";
-import { generateSchema } from "@rebasepro/server-postgres";
-import { sortTablesBySlug } from "@rebasepro/common";
+import { compileLoadedSchema, loadBackendSchema } from "@corabase/server";
+import { generateSchema } from "@corabase/server-postgres";
+import { sortTablesBySlug } from "@corabase/common";
 import { createRebaseApp, shippedSchemaPath, type TemplatePreset } from "./init";
 
 const PRESETS: TemplatePreset[] = ["blog", "ecommerce", "blank"];
 
 /**
- * What `rebase schema generate` writes for a schema directory.
+ * What `corabase schema generate` writes for a schema directory.
  *
  * The calls `writeDrizzleSchema` (server-postgres `schema/generate-files.ts`,
  * through `loadTables`) makes, in the same order: the loader server boot uses,
@@ -58,7 +58,7 @@ beforeEach(() => {
     tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-init-schema-")));
     // The release probe asks npm whether this version is published; the
     // scaffold under test does not need the answer.
-    vi.stubEnv("REBASE_E2E", "1");
+    vi.stubEnv("CORABASE_E2E", "1");
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -72,11 +72,11 @@ afterEach(() => {
 describe.each(PRESETS)("the %s preset", (preset) => {
     it("ships the schema the generator writes, and init --git commits it clean", async () => {
         const project = path.join(tmp, `${preset}-app`);
-        await createRebaseApp(["node", "rebase", "init", project, "--yes", "--git", "--template", preset]);
+        await createRebaseApp(["node", "corabase", "init", project, "--yes", "--git", "--template", preset]);
 
         const schemaFile = path.join(project, "backend", "src", "schema.generated.ts");
         const generated = await generatedSchemaFor(path.join(project, "backend", "schema"));
-        if (process.env.REBASE_WRITE_FIXTURE === "1") {
+        if (process.env.CORABASE_WRITE_FIXTURE === "1") {
             fs.writeFileSync(shippedSchemaPath(preset), generated, "utf-8");
         }
 
@@ -89,10 +89,10 @@ describe.each(PRESETS)("the %s preset", (preset) => {
         expect(
             fs.readFileSync(shippedSchemaPath(preset), "utf-8"),
             `templates/generated-schemas/${preset}.ts is not what the generator writes today. Refresh it with ` +
-                "REBASE_WRITE_FIXTURE=1 vitest run src/commands/init-generated-schema.test.ts (in packages/cli)."
+                "CORABASE_WRITE_FIXTURE=1 vitest run src/commands/init-generated-schema.test.ts (in packages/cli)."
         ).toBe(generated);
 
-        // What `rebase dev` does before it starts anything. The tree it leaves
+        // What `corabase dev` does before it starts anything. The tree it leaves
         // is the one the Studio's commit is judged against.
         fs.writeFileSync(schemaFile, generated, "utf-8");
         expect(git(project, ["status", "--porcelain"])).toBe("");

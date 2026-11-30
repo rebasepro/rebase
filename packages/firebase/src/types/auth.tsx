@@ -1,7 +1,7 @@
 import { ApplicationVerifier, ConfirmationResult, User as FirebaseUser } from "firebase/auth";
 
-import type { User } from "@rebasepro/types";
-import type { AuthController } from "@rebasepro/cms-types";
+import type { User } from "@corabase/types";
+import type { AuthController } from "@corabase/cms-types";
 
 /**
  * @group Firebase

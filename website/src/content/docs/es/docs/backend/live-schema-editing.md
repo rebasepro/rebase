@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ac70bad7d1ec5b5
+sourceHash: 73b73e39789c2041
 title: Edición de esquemas en vivo
 description: "Cree y modifique tablas en un backend en ejecución: la edición se escribe en backend/schema, se confirma primero en su repositorio y luego se aplica."
 ---
@@ -30,7 +30,7 @@ Aplicar también necesita una cosa más aparte del scope; consulte [Quién puede
 
 Cada ruta que modifica el esquema toma el mismo cuerpo, `{ patches }`: una lista
 de ediciones, cada una identificando su tabla por slug. El tipo es `TablePatch`, de
-`@rebasepro/types`.
+`@corabase/types`.
 
 | `op` | Qué escribe en `backend/schema` |
 |---|---|
@@ -195,7 +195,7 @@ valor predeterminado, lo que hace que cualquier inserción posterior falle hasta
 nullable. Un cambio sin dicha frase (mover una clave primaria, una relación cuya columna de
 enlace nada crea) no puede escribirse únicamente en el código fuente.
 
-En un despliegue que no modifica nada en su base de datos (`REBASE_PROVISION=false`),
+En un despliegue que no modifica nada en su base de datos (`CORABASE_PROVISION=false`),
 no se aplica ningún cambio desde el panel, por lo que cada cambio sigue este camino: el
 botón principal del diálogo muestra **Commit** y envía `"sourceOnly": true`, y el
 proceso encargado de modificar esa base de datos aplica el esquema.
@@ -215,13 +215,13 @@ desactualizado rompería el siguiente despliegue, por lo que ambos van en el mis
 - `backend/src/schema.generated.ts`: el esquema de Drizzle
 
 Esas rutas son relativas a su **proyecto**, no a su repositorio. Cuando ambos
-coinciden —un proyecto creado con `rebase init`, que es el caso habitual—, no hay
+coinciden —un proyecto creado con `corabase init`, que es el caso habitual—, no hay
 nada de qué preocuparse. Cuando su proyecto se encuentra en un subdirectorio de un repositorio más
 grande, las rutas llevan ese prefijo, que se localiza subiendo desde el directorio del
-esquema hasta el `rebase.json` más cercano. Un proyecto sin
-`rebase.json` conserva las rutas simples.
+esquema hasta el `corabase.json` más cercano. Un proyecto sin
+`corabase.json` conserva las rutas simples.
 
-No se incluye SQL en el commit. `rebase db push` y `rebase db generate` escriben el suyo
+No se incluye SQL en el commit. `corabase db push` y `corabase db generate` escriben el suyo
 a partir de las tablas en cada ejecución, en `.rebase/sql/`, que está en el .gitignore.
 
 El mensaje del commit describe el cambio en lugar de simplemente anunciarlo, y se
@@ -261,7 +261,7 @@ initializeRebaseBackend({
 })
 ```
 
-o bien `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. El commit se atribuye entonces
+o bien `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. El commit se atribuye entonces
 a la credencial por su nombre —`Corabase API key (7c3f)`—, de modo que leer `git log` un
 mes después todavía le indica qué cambios realizó una persona.
 
@@ -285,11 +285,11 @@ Aplicar aquí **no** escribe una migración, ni puede hacerlo: una migración ut
 formato de Atlas con un archivo de integridad, generado por un binario externo sobre una
 base de datos desechable, y un servidor en ejecución no dispone de ninguno de los dos.
 
-Lo que sí confirma es el archivo de la tabla, y a partir de él es de donde `rebase db generate`
+Lo que sí confirma es el archivo de la tabla, y a partir de él es de donde `corabase db generate`
 escribe la migración. Por lo tanto, la migración está a un solo comando de distancia:
 
 ```bash
-rebase db generate
+corabase db generate
 ```
 
 Tanto el plan como el resultado lo indican cuando su proyecto tiene migraciones, porque
@@ -298,7 +298,7 @@ lo describe, pero el siguiente entorno construido al reproducir las migraciones 
 y nada alertó al respecto.
 
 Un proyecto aprovisionado mediante boot-ensure (el runtime administrado y cualquier autoalojamiento
-que deje `REBASE_MIGRATE_ON_BOOT` en su valor predeterminado) no necesita ninguna migración. Sus
+que deje `CORABASE_MIGRATE_ON_BOOT` en su valor predeterminado) no necesita ninguna migración. Sus
 tablas son el esquema, y el siguiente arranque se encarga de reconciliar.
 
 ## Confirmar primero en el commit y luego aplicar
@@ -381,15 +381,15 @@ código fuente determina dónde se ejecuta:
   código fuente. Dicho editor está desactivado bajo `NODE_ENV=production`, a menos que el servidor
   configure `schemaEditor: true`.
 - **En un repositorio especificado** (`liveSchema.repository`, o
-  `REBASE_LIVE_SCHEMA_REPOSITORY` para un bundle): el código fuente se lee desde
+  `CORABASE_LIVE_SCHEMA_REPOSITORY` para un bundle): el código fuente se lee desde
   GitHub y el cambio se confirma de vuelta allí, por lo que se ejecuta en cualquier lugar,
   incluida producción. Esta es la opción de activación para un bundle compilado.
 
 | Despliegue | Funciona |
 |---|---|
-| `rebase dev` en su máquina | sí |
+| `corabase dev` en su máquina | sí |
 | Autoalojamiento con el proyecto y su working tree de git montados | sí, cuando `NODE_ENV` no es `production`, o con `schemaEditor: true` |
-| Un bundle compilado: un autoalojamiento que sirve una compilación, o la imagen publicada | solo si se activa con `REBASE_LIVE_SCHEMA_REPOSITORY`; consulte [Desde un bundle compilado](#desde-un-bundle-compilado) |
+| Un bundle compilado: un autoalojamiento que sirve una compilación, o la imagen publicada | solo si se activa con `CORABASE_LIVE_SCHEMA_REPOSITORY`; consulte [Desde un bundle compilado](#desde-un-bundle-compilado) |
 | Cualquier servidor con `liveSchema.repository` configurado | sí, incluido `NODE_ENV=production` |
 
 Un bundle es una salida compilada, por lo que no contiene el código fuente de `backend/schema` y
@@ -404,18 +404,18 @@ Un bundle no tiene código propio para configurar, por lo que se activa mediante
 de entorno. Nada cambia para un bundle que no las defina.
 
 ```bash
-REBASE_LIVE_SCHEMA_REPOSITORY=acme/storefront     # turns it on
-REBASE_LIVE_SCHEMA_GITHUB_TOKEN=github_pat_…       # or the three _GITHUB_APP_* variables
-# REBASE_LIVE_SCHEMA_BRANCH=main                   # default
-# REBASE_LIVE_SCHEMA_PATH=backend/schema           # default
+CORABASE_LIVE_SCHEMA_REPOSITORY=acme/storefront     # turns it on
+CORABASE_LIVE_SCHEMA_GITHUB_TOKEN=github_pat_…       # or the three _GITHUB_APP_* variables
+# CORABASE_LIVE_SCHEMA_BRANCH=main                   # default
+# CORABASE_LIVE_SCHEMA_PATH=backend/schema           # default
 ```
 
 La lista completa se encuentra en [Configuración](/docs/getting-started/configuration#live-schema-editing-from-a-bundle).
 Un repositorio especificado sin una credencial utilizable (ninguna, ambos tipos o media GitHub
 App), o un valor que no sea `owner/name`, se negará a arrancar en lugar de servir
 un editor que falle cuando alguien presione Apply. Lo mismo ocurre con la variable eliminada
-`REBASE_LIVE_SCHEMA_COLLECTIONS_PATH`, mostrando un mensaje que hace referencia a
-`REBASE_LIVE_SCHEMA_PATH`, y una ruta que se salga del repositorio.
+`CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH`, mostrando un mensaje que hace referencia a
+`CORABASE_LIVE_SCHEMA_PATH`, y una ruta que se salga del repositorio.
 
 Lo que se mantiene igual cuando está activado:
 
@@ -444,7 +444,7 @@ que aún no se hayan desplegado. Mientras tanto, la planificación sigue disponi
 
 Las copias también difieren si el archivo fue generado por otra versión de Corabase,
 reformateado o editado manualmente. Si no hay nada pendiente de despliegue, ejecute
-`rebase schema generate` con la versión que ejecuta el despliegue, confirme el
+`corabase schema generate` con la versión que ejecuta el despliegue, confirme el
 resultado y despliéguelo. Los saltos de línea y los espacios en blanco al final de línea no cuentan como
 diferencias.
 
@@ -522,7 +522,7 @@ persona esté trabajando:
 - Solo cambios aditivos. Todo lo demás se rechaza con un motivo, ya que la
   ruta ensure es lo único que modifica un esquema y solo puede añadir.
 - No se escribe ningún archivo de migración. Un proyecto aprovisionado mediante boot-ensure no necesita ninguno;
-  un proyecto aprovisionado mediante migraciones debe ejecutar `rebase db generate`, que
+  un proyecto aprovisionado mediante migraciones debe ejecutar `corabase db generate`, que
   crea uno mediante Atlas con el hash de integridad requerido por este.
 - Solo Postgres. La funcionalidad se detecta en el driver, y un driver
   sin ella responde `SCHEMA_EDITING_UNSUPPORTED`.

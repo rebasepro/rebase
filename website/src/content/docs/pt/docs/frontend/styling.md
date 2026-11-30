@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d29618687855b39
+sourceHash: 0d4f04d2570b2044
 title: Estilizando UI Personalizada
 sidebar_label: Estilizando UI Personalizada
 description: Construa visualizações, páginas iniciais e ações personalizadas a partir dos mesmos componentes e tokens de tema do restante do admin, para que pareçam nativas e sigam o tema.
@@ -17,10 +17,10 @@ A alternativa é inventar uma segunda linguagem de design dentro da mesma aplica
 
 ## A regra
 
-**Importe componentes de `@rebasepro/ui`. Recorra a uma `<div>` pura e a uma classe apenas para layout.**
+**Importe componentes de `@corabase/ui`. Recorra a uma `<div>` pura e a uma classe apenas para layout.**
 
 ```tsx
-import { Alert, Button, Card, Chip, Typography } from "@rebasepro/ui";
+import { Alert, Button, Card, Chip, Typography } from "@corabase/ui";
 
 export function DashboardView() {
     return (
@@ -70,19 +70,19 @@ A interface do produto não fica abaixo de `text-xs`, com uma exceção: a varia
 
 ## Configuração
 
-A UI personalizada precisa do CSS do tema e do Tailwind apontados para os pacotes, caso contrário, as classes utilitárias usadas *dentro* do `@rebasepro/ui` nunca serão geradas:
+A UI personalizada precisa do CSS do tema e do Tailwind apontados para os pacotes, caso contrário, as classes utilitárias usadas *dentro* do `@corabase/ui` nunca serão geradas:
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 /* Without this, Tailwind never scans the kit's own classes. */
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`rebase init` escreve isso para você. Se a sua visualização personalizada for renderizada sem estilos, essa é a primeira coisa a verificar.
+`corabase init` escreve isso para você. Se a sua visualização personalizada for renderizada sem estilos, essa é a primeira coisa a verificar.
 
 ## Checklist
 

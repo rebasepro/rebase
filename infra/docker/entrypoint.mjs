@@ -10,8 +10,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const EXPLICIT_BUNDLE = Boolean(process.env.REBASE_BUNDLE?.trim());
-const BUNDLE = process.env.REBASE_BUNDLE || "/bundle";
+// REBASE_* (before the rename to Corabase, 2026-11-30) → CORABASE_*, when the
+// new name is unset. Before anything else reads the environment.
+for (const key of Object.keys(process.env)) {
+    if (key.startsWith("REBASE_") && process.env["CORABASE_" + key.slice(7)] === undefined) {
+        process.env["CORABASE_" + key.slice(7)] = process.env[key];
+    }
+}
+
+const EXPLICIT_BUNDLE = Boolean(process.env.CORABASE_BUNDLE?.trim());
+const BUNDLE = process.env.CORABASE_BUNDLE || "/bundle";
 
 /**
  * Two ways a bundle arrives, and this file must not assume the first.
@@ -19,7 +27,7 @@ const BUNDLE = process.env.REBASE_BUNDLE || "/bundle";
  * Mounted (or baked into a derived image): the files are at BUNDLE before this
  * process starts, and everything below applies.
  *
- * Fetched: `REBASE_BUNDLE_URL` is set and the runtime downloads, unpacks and
+ * Fetched: `CORABASE_BUNDLE_URL` is set and the runtime downloads, unpacks and
  * installs the bundle itself as the first thing it does. Nothing is on disk yet
  * when this file runs, so every step below has to stand aside — the existence
  * check would fail the container, the dependency install would find no
@@ -29,7 +37,7 @@ const BUNDLE = process.env.REBASE_BUNDLE || "/bundle";
  * Those three were independent blockers, so removing any one of them changed
  * nothing and the mode stayed dead. It had never worked: `helm install --set
  * bundle.mode=url` and the Cloud Run substrate both set the URL and both got
- * `No bundle found at /bundle.` before `@rebasepro/server` was even imported.
+ * `No bundle found at /bundle.` before `@corabase/server` was even imported.
  */
 /**
  * Which bundle the tree on disk came from, or null if nothing recorded it.
@@ -55,7 +63,7 @@ function unpackedSource() {
  */
 const INSTALL_PENDING_FILE = ".rebase-install-pending";
 
-const WANTED_URL = process.env.REBASE_BUNDLE_URL;
+const WANTED_URL = process.env.CORABASE_BUNDLE_URL;
 const ON_DISK = fs.existsSync(path.join(BUNDLE, "manifest.json"));
 const UNPACKED_FROM = unpackedSource();
 const INSTALL_PENDING = fs.existsSync(path.join(BUNDLE, INSTALL_PENDING_FILE));
@@ -84,7 +92,7 @@ const INSTALL_PENDING = fs.existsSync(path.join(BUNDLE, INSTALL_PENDING_FILE));
  * runtime 1.19.0 took a healthy tenant to failing every rollout, twice, with
  *
  *     [entrypoint] the bundle on disk came from an unrecorded source,
- *                  not REBASE_BUNDLE_URL; re-fetching
+ *                  not CORABASE_BUNDLE_URL; re-fetching
  *     Failed to start the Corabase runtime
  *
  * while a complete, working bundle sat unused at /bundle. The staleness rule
@@ -101,20 +109,20 @@ const FETCH_MODE = Boolean(WANTED_URL) && (!ON_DISK || STALE_ON_DISK);
 const ZERO_CODE_MODE = !FETCH_MODE && !ON_DISK && !EXPLICIT_BUNDLE;
 
 if (FETCH_MODE) {
-    // `shouldFetchBundle` treats REBASE_BUNDLE as "a bundle is already on disk"
+    // `shouldFetchBundle` treats CORABASE_BUNDLE as "a bundle is already on disk"
     // and lets it win over a URL. Reaching here means what is on disk is either
     // absent or not what we were asked for, so an inherited value would only
     // stop the fetch that is the whole point of this container.
-    delete process.env.REBASE_BUNDLE;
+    delete process.env.CORABASE_BUNDLE;
     if (STALE_ON_DISK && UNPACKED_FROM === WANTED_URL) {
         log(`the dependency install for the bundle on disk never finished; re-fetching`);
     } else if (STALE_ON_DISK) {
         log(
             `the bundle on disk came from ${UNPACKED_FROM ?? "an unrecorded source"}, ` +
-                `not REBASE_BUNDLE_URL; re-fetching`
+                `not CORABASE_BUNDLE_URL; re-fetching`
         );
     } else {
-        log(`no bundle on disk; the runtime will fetch one from REBASE_BUNDLE_URL`);
+        log(`no bundle on disk; the runtime will fetch one from CORABASE_BUNDLE_URL`);
     }
 }
 
@@ -165,15 +173,15 @@ if (ZERO_CODE_MODE) {
 } else if (!FETCH_MODE && !fs.existsSync(path.join(BUNDLE, "manifest.json"))) {
     fail(
         `No bundle found at ${BUNDLE}.`,
-        "Mount one built with `rebase build` (`docker run -v ./dist-bundle:/bundle …`), " +
-        "set REBASE_BUNDLE_URL to fetch one at boot, or unset REBASE_BUNDLE to run in zero-code BaaS mode."
+        "Mount one built with `corabase build` (`docker run -v ./dist-bundle:/bundle …`), " +
+        "set CORABASE_BUNDLE_URL to fetch one at boot, or unset CORABASE_BUNDLE to run in zero-code BaaS mode."
     );
 }
 
 // ── 1b. A bundle this process can write to ───────────────────────────────────
 //
 // Two steps below write *into* the bundle: the dependency install, and the
-// symlink stitch that makes `@rebasepro/server` resolvable from a function
+// symlink stitch that makes `@corabase/server` resolvable from a function
 // file. A bind mount keeps its host ownership on Linux, and this image runs as
 // `node` (uid 1000) — so on any host whose uid is not 1000, both writes are
 // denied. The compose file says the mount is writable "because the container
@@ -292,9 +300,9 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 
 // ── 2b. Exactly one copy of the framework, and never zero ────────────────────
 //
-// `@rebasepro/server` has to be resolvable from inside `/bundle`, because every
+// `@corabase/server` has to be resolvable from inside `/bundle`, because every
 // custom function and cron file begins `import { defineFunction } from
-// "@rebasepro/server"`. Node resolves that by walking up from the importing
+// "@corabase/server"`. Node resolves that by walking up from the importing
 // file — `/bundle/backend/functions/node_modules`, `/bundle/backend/node_modules`,
 // `/bundle/node_modules` — and never reaches this image's `/app/node_modules`.
 //
@@ -302,12 +310,12 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // to handle only the first.
 //
 // TOO MANY: the install above can leave a SECOND copy inside
-// `/bundle/node_modules` — `@rebasepro/server` arrives that way as a transitive
-// dependency of `@rebasepro/cms` and `@rebasepro/server-postgres`, which many
+// `/bundle/node_modules` — `@corabase/server` arrives that way as a transitive
+// dependency of `@corabase/cms` and `@corabase/server-postgres`, which many
 // projects declare.
 //
 // That is not merely wasteful, it is a silent, total breakage of custom
-// functions. Every function imports `defineFunction` from `@rebasepro/server`,
+// functions. Every function imports `defineFunction` from `@corabase/server`,
 // so it resolves the BUNDLE's copy — a different module instance from the one
 // `runFromBundle` boots below. The framework singleton initialized down there is
 // invisible up here, so `rebase.data`, `rebase.dataAsAdmin` and `rebase.storage`
@@ -322,8 +330,8 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // different version was never actually running that version — it just got a
 // second, dead one alongside it.
 //
-// NONE AT ALL: and this is the common case, not the exotic one. `rebase build`
-// does not declare `@rebasepro/server` in the bundle's package.json — correctly,
+// NONE AT ALL: and this is the common case, not the exotic one. `corabase build`
+// does not declare `@corabase/server` in the bundle's package.json — correctly,
 // since declaring it is what produces the duplicate above — so a bundle whose
 // dependencies do not happen to drag it in transitively has no copy anywhere
 // under `/bundle`. The reference app is exactly that: four declared
@@ -332,13 +340,13 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // The old code read `lstatSync(inBundle)` and `continue`d when it threw, so
 // "absent" was silently treated as "nothing to do". The result was that EVERY
 // function and cron file failed to load with `Cannot find package
-// "@rebasepro/server"`, the routes 404'd, and the container reported itself
+// "@corabase/server"`, the routes 404'd, and the container reported itself
 // healthy — the runtime itself was fine, and only a WARNING in the boot log
 // distinguished a project whose functions worked from one where none did.
 //
 // So the link is created when it is missing, not merely repaired when it is
 // duplicated. That is what makes the contract in this file true: the image
-// supplies `@rebasepro/server` to the bundle.
+// supplies `@corabase/server` to the bundle.
 //
 // This list must match `RUNTIME_PROVIDED` in `packages/cli/src/bundle.ts`, and
 // `tooling/scripts/test/runtime-provided.test.mjs` fails if it drifts. The bundler
@@ -347,13 +355,13 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // nothing then provides, and every file importing it fails to load. That is not
 // hypothetical — the lists disagreed by four packages, and the bundle's own
 // package.json is the evidence: it declares four dependencies, none of them
-// `@rebasepro/*`, while its function and cron files import them by name.
+// `@corabase/*`, while its function and cron files import them by name.
 //
 // NOT every package the image happens to ship, though. The image installs the
 // narrow set of dependencies the runtime itself needs, while a bundle's `npm
 // install` resolves each package's FULL dependency tree — so pointing a package
 // at the image's copy risks pointing it at a tree that is missing something.
-// `@rebasepro/server-postgres` is the proof and stays off both lists: the
+// `@corabase/server-postgres` is the proof and stays off both lists: the
 // image's copy long had no `chokidar`, and redirecting it took the database
 // driver down and crash-looped the pod. A project declares its own driver, and
 // the bundle installs it.
@@ -363,7 +371,7 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // downloaded and installed — running it here would dedupe an empty directory.
 // That file must carry this same list, and `runtime-provided.test.mjs` checks
 // it does.
-// `zod` is not a @rebasepro package and belongs here anyway.
+// `zod` is not a @corabase package and belongs here anyway.
 //
 // The runtime exports `loadEnv`, whose `extend` option takes a zod schema and
 // calls `.parse()` on it. When the bundle carries its own zod, that schema is
@@ -380,11 +388,11 @@ if (!FETCH_MODE && !ZERO_CODE_MODE && fs.existsSync(bundlePackageJson) && (!fs.e
 // and its route answered 404. Linking the image's copy is also what makes it
 // the SAME hono the server's duck-typing loader checks against.
 const RUNTIME_PROVIDED = [
-    "@rebasepro/server",
-    "@rebasepro/types",
-    "@rebasepro/client",
-    "@rebasepro/common",
-    "@rebasepro/utils",
+    "@corabase/server",
+    "@corabase/types",
+    "@corabase/client",
+    "@corabase/common",
+    "@corabase/utils",
     "zod",
     "hono",
     "@hono/node-server"
@@ -392,8 +400,16 @@ const RUNTIME_PROVIDED = [
 
 const imageModules = path.join(path.dirname(fileURLToPath(import.meta.url)), "node_modules");
 
-for (const pkg of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_PROVIDED) {
-    const provided = path.join(imageModules, pkg);
+// Each framework package is also linked under its name before the rename to
+// Corabase (2026-11-30): a bundle built by an older CLI imports
+// `@rebasepro/server`, and must land on the same copy as `@corabase/server`.
+const LEGACY_SCOPE = "@rebasepro/";
+const RUNTIME_LINKS = RUNTIME_PROVIDED.flatMap((pkg) => pkg.startsWith("@corabase/")
+    ? [[pkg, pkg], [pkg, LEGACY_SCOPE + pkg.slice("@corabase/".length)]]
+    : [[pkg, pkg]]);
+
+for (const [providedName, pkg] of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_LINKS) {
+    const provided = path.join(imageModules, providedName);
     const inBundle = path.join(bundleDir, "node_modules", pkg);
 
     // Nothing to do unless the image actually provides it.
@@ -413,8 +429,8 @@ for (const pkg of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_PROVIDED) {
         if (stat) {
             fs.rmSync(inBundle, { recursive: true, force: true });
         } else {
-            // `@rebasepro` may not exist either, on a bundle that installed
-            // nothing scoped.
+            // The scope directory may not exist either, on a bundle that
+            // installed nothing scoped.
             fs.mkdirSync(path.dirname(inBundle), { recursive: true });
         }
         fs.symlinkSync(provided, inBundle, "dir");
@@ -449,24 +465,24 @@ for (const pkg of (FETCH_MODE || ZERO_CODE_MODE) ? [] : RUNTIME_PROVIDED) {
 // happily `DROP COLUMN`, and a container restart must never be able to destroy a
 // production column as a side effect of rescheduling.
 //
-// So destructive schema changes stay where they can be reviewed: `rebase db
+// So destructive schema changes stay where they can be reviewed: `corabase db
 // push` from a checkout or CI, with the destructive-change gate and a backup in
 // reach. `none` opts out of even the additive step for collections; the auth
-// tables are still kept current. `REBASE_PROVISION=false`, which the runtime
+// tables are still kept current. `CORABASE_PROVISION=false`, which the runtime
 // validates, opts out of everything.
-const migrateMode = process.env.REBASE_MIGRATE_ON_BOOT || "ensure";
+const migrateMode = process.env.CORABASE_MIGRATE_ON_BOOT || "ensure";
 
 if (!["none", "ensure"].includes(migrateMode)) {
     if (migrateMode === "push") {
         fail(
-            "REBASE_MIGRATE_ON_BOOT=push is not supported by the runtime image.",
+            "CORABASE_MIGRATE_ON_BOOT=push is not supported by the runtime image.",
             "The default, `ensure`, already creates missing tables, columns and enum types " +
-            "additively. For a change that DROPS or rewrites something, run `rebase db push` from " +
+            "additively. For a change that DROPS or rewrites something, run `corabase db push` from " +
             "a checkout or CI — it dry-runs the change, refuses destructive ones without " +
-            "confirmation, and can take a backup first. Set REBASE_MIGRATE_ON_BOOT=ensure to boot."
+            "confirmation, and can take a backup first. Set CORABASE_MIGRATE_ON_BOOT=ensure to boot."
         );
     }
-    fail(`REBASE_MIGRATE_ON_BOOT must be "none" or "ensure" (got "${migrateMode}").`);
+    fail(`CORABASE_MIGRATE_ON_BOOT must be "none" or "ensure" (got "${migrateMode}").`);
 }
 
 // ── 4. Run ───────────────────────────────────────────────────────────────────
@@ -474,11 +490,11 @@ if (!["none", "ensure"].includes(migrateMode)) {
 // module graph resolves through it as well as the bundle's. Without it, Node
 // re-parses drizzle-orm's 177 KB package.json for every file of drizzle it
 // loads, and the boot grows the heap to several times what it keeps.
-const { installEsmResolveCache } = await import("@rebasepro/server/esm-resolve-cache");
+const { installEsmResolveCache } = await import("@corabase/server/esm-resolve-cache");
 installEsmResolveCache();
 // Imported rather than spawned so this process *is* the server: signals arrive
 // directly and graceful shutdown works without forwarding anything.
-const { runFromBundle } = await import("@rebasepro/server");
+const { runFromBundle } = await import("@corabase/server");
 // No `bundleDir` in fetch mode: `bootFromBundle` reads it as "a bundle is
 // already located" and skips the download that has not happened yet.
 //

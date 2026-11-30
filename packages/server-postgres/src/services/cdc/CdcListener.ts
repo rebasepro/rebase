@@ -1,4 +1,4 @@
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { CDC_CHANNEL } from "./trigger-cdc";
 import { PgNotifyListener, type PgNotifyListenerStatus } from "../pg-notify-listener";
 

@@ -1,7 +1,7 @@
 {
-  "//": "Symbols that moved out of the kernel (@rebasepro/types, @rebasepro/common) to the admin packages because nothing on the backend uses them. check:types-headless refuses any of them declared or exported again from packages/types/src or packages/common/src. tooling/scripts/move-kernel-symbols.mts moves them; add each later move here.",
+  "//": "Symbols that moved out of the kernel (@corabase/types, @corabase/common) to the admin packages because nothing on the backend uses them. check:types-headless refuses any of them declared or exported again from packages/types/src or packages/common/src. tooling/scripts/move-kernel-symbols.mts moves them; add each later move here.",
   "moved": {
-    "@rebasepro/cms-types": [
+    "@corabase/cms-types": [
       "ADMIN_COLLECTION_KEYS",
       "ADMIN_PROPERTY_KEYS",
       "AdminCollectionKey",
@@ -213,7 +213,7 @@
       "withDeprecatedAlias",
       "wrapAsEntityData"
     ],
-    "@rebasepro/cms": [
+    "@corabase/cms": [
       "getRelationTargetPath",
       "hasEntityId"
     ]

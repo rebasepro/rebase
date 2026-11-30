@@ -3,14 +3,14 @@
  * constraint and dropping a column, which boot never does.
  *
  * What the planner decides is tested against a real catalogue in
- * `@rebasepro/server-postgres` (`test/schema-reconcile.test.ts`). What is under
+ * `@corabase/server-postgres` (`test/schema-reconcile.test.ts`). What is under
  * test here is the gate around it: nothing runs without the digest of the plan
  * that was read, a plan that changed in between is refused with the new one,
  * and applying needs `schema:write`.
  */
 import { Hono } from "hono";
-import type { DatabaseAdmin, SchemaReconcilePlan } from "@rebasepro/types";
-import { EMPTY_ACCESS_MODEL } from "@rebasepro/types";
+import type { DatabaseAdmin, SchemaReconcilePlan } from "@corabase/types";
+import { EMPTY_ACCESS_MODEL } from "@corabase/types";
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createLiveSchemaRoutes, type LiveSchemaRoutesConfig } from "../src/api/live-schema-routes";
@@ -142,7 +142,7 @@ describe("reconciling the database with its collections", () => {
     });
 
     it("applies for the service key: a machine may reconcile, unlike live schema apply", async () => {
-        // Decided on purpose: `rebase schema reconcile` runs with the service
+        // Decided on purpose: `corabase schema reconcile` runs with the service
         // key, and the digest is the confirmation. Adding /apply's person-only
         // check here would break that command.
         const { post, executed } = harness({ user: { uid: "service", roles: ["admin"] } });

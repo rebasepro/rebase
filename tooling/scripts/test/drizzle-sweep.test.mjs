@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { transformMarkdown, transformSource } from "../drizzle-sweep.mts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const HEADER = "import { defineTable, col } from \"@rebasepro/server/schema\";\n";
+const HEADER = "import { defineTable, col } from \"@corabase/server/schema\";\n";
 
 /** Convert one column expression inside a table and return the converted expression. */
 function column(expression) {
@@ -71,13 +71,13 @@ test("a server stamp is never turned into .defaultNow()", () => {
 
 test("sql and pgEnum are added to the import that brings col", () => {
     const { text } = column("col.text().defaultSql(\"x()\")");
-    assert.match(text, /^import \{ defineTable, col, sql \} from "@rebasepro\/server\/schema";/);
+    assert.match(text, /^import \{ defineTable, col, sql \} from "@corabase\/server\/schema";/);
 });
 
 test("a multi-line import gets one name per line", () => {
-    const source = "import {\n    defineTable,\n    col\n} from \"@rebasepro/types\";\nexport const t = defineTable(\"t\", { columns: { id: col.integer().identity() , s: col.text().defaultSql(\"x()\") }, rls: \"admin-only\" });\n";
+    const source = "import {\n    defineTable,\n    col\n} from \"@corabase/types\";\nexport const t = defineTable(\"t\", { columns: { id: col.integer().identity() , s: col.text().defaultSql(\"x()\") }, rls: \"admin-only\" });\n";
     const { text } = transformSource(source, "t.ts");
-    assert.match(text, /^import \{\n {4}defineTable,\n {4}col,\n {4}sql\n\} from "@rebasepro\/types";/);
+    assert.match(text, /^import \{\n {4}defineTable,\n {4}col,\n {4}sql\n\} from "@corabase\/types";/);
 });
 
 test("the defaultSql text survives backslashes, backticks and ${", () => {
@@ -134,7 +134,7 @@ export const two = defineTable("two", { columns: { q: col.enum(P, { name: "p" })
 });
 
 test("an existing pgEnum declaration of the same name is reused, other labels are reported", () => {
-    const source = `import { defineTable, col, pgEnum } from "@rebasepro/server/schema";
+    const source = `import { defineTable, col, pgEnum } from "@corabase/server/schema";
 export const kind = pgEnum("kind", ["a", "b"]);
 export const t = defineTable("t", { columns: { k: col.enum(["a", "b"], { name: "kind" }), j: col.enum(["a", "c"], { name: "kind" }) }, rls: "admin-only" });
 `;
@@ -161,7 +161,7 @@ test("a chain split across lines keeps its comments and layout", () => {
 });
 
 test("an already-converted file is left byte for byte", () => {
-    const source = `import { defineTable, col, pgEnum, sql } from "@rebasepro/server/schema";
+    const source = `import { defineTable, col, pgEnum, sql } from "@corabase/server/schema";
 export const postStatus = pgEnum("post_status", ["draft", "published"]);
 export const posts = defineTable("posts", {
     columns: {
@@ -223,7 +223,7 @@ test("Markdown: only ts/tsx fences are converted, indentation kept", () => {
         "Write `col.timestamptz()` in prose — prose is not touched.",
         "",
         "```ts",
-        "import { defineTable, col } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col } from \"@corabase/server/schema\";",
         "const at = col.timestamptz().notNull();",
         "```",
         "",

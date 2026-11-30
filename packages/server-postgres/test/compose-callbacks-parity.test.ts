@@ -14,8 +14,8 @@ import { describe, it, expect } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import { col, defineTable, type TableHooks } from "@rebasepro/types";
-import { compileSchema, composeTableHooks } from "@rebasepro/common";
+import { col, defineTable, type TableHooks } from "@corabase/types";
+import { compileSchema, composeTableHooks } from "@corabase/common";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { buildTableRegistry } from "../src/model/build-registry";

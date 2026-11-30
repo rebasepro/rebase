@@ -1,5 +1,5 @@
 ---
-sourceHash: da994a38996e0659
+sourceHash: 74d9a5027bc71f78
 title: Riferimento agli hook
 sidebar_label: Hook
 description: Hook di React forniti da Corabase per accedere ad autenticazione, dati, navigazione, pannelli laterali, archiviazione e stato dell'interfaccia utente.
@@ -14,7 +14,7 @@ Corabase fornisce hook di React per accedere alle funzionalità del framework da
 L'hook principale — accedi a tutto:
 
 ```typescript
-import { useRebaseContext } from "@rebasepro/app";
+import { useRebaseContext } from "@corabase/app";
 
 function MyComponent() {
     const context = useRebaseContext();
@@ -42,7 +42,7 @@ di un'azione su un'entità, una callback o un builder di collection.
 Accedi allo stato di autenticazione e alle sue funzionalità:
 
 ```typescript
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 
 function UserMenu() {
     const auth = useAuthController();
@@ -64,7 +64,7 @@ Leggi e scrivi le righe di una collection nel formato in cui le invia il server:
 Le righe di ciascuna collection provengono dalla sorgente dati dichiarata (`dataSource`, vedi [Origini dati multiple](/docs/backend/multiple-sources)), mentre quelle di qualsiasi altra collection provengono dalla sorgente dati predefinita dell'app. In presenza di un `client`, l'impostazione predefinita è `client.data`, e le aggregazioni avvengono tramite HTTP. In assenza di un client, viene utilizzato il driver della sorgente dati predefinita (un driver Firebase, ad esempio). Laddove la sorgente dati supporti le sottoscrizioni, le righe rimangono aggiornate in tempo reale. Dove non è supportato, ogni hook di una collection effettua nuovamente la lettura dopo ogni scrittura su di essa all'interno dello stesso `<Rebase>` (tramite `useRowWrites`, `context.data`, un form di record o una vista della collection) e dopo ogni modifica notificata dal driver della sorgente dati. Lo stesso vale per le viste delle collection del pannello di amministrazione. Le opzioni vengono confrontate per valore, pertanto un oggetto inline non attiva una nuova lettura a ogni render. `error` è una stringa contenente il messaggio, e una scrittura che fallisce genera anche un rifiuto della promise (reject).
 
 ```typescript
-import { useRowWrites, useRows } from "@rebasepro/app";
+import { useRowWrites, useRows } from "@corabase/app";
 type Order = { id: number; status: string; total: number; created_at: string };
 function PendingOrders() {
     const { rows, hasMore, loadMore } = useRows<Order>("orders", {
@@ -97,8 +97,8 @@ Hook per valutare i ruoli e i permessi dell'utente corrente. Astrae la necessit�
 
 ```tsx
 import React from "react";
-import { usePermissions } from "@rebasepro/app";
-import { useCollectionRegistryController } from "@rebasepro/cms";
+import { usePermissions } from "@corabase/app";
+import { useCollectionRegistryController } from "@corabase/cms";
 
 function CreateProductButton() {
     const { canCreate } = usePermissions();
@@ -137,7 +137,7 @@ Hook di utilità per copiare o tagliare testo negli appunti (clipboard), con sup
 > Nota l'esatta ortografia di `isCoppied` (con due `p`) nel payload restituito.
 
 ```typescript
-import { useClipboard } from "@rebasepro/app";
+import { useClipboard } from "@corabase/app";
 
 function CopyButton({ text }) {
     const { copy, isCoppied } = useClipboard({ copiedDuration: 2000 });
@@ -174,7 +174,7 @@ function CopyButton({ text }) {
 Apri a livello di programmazione le entità in un pannello laterale:
 
 ```typescript
-import { useSidePanel } from "@rebasepro/cms";
+import { useSidePanel } from "@corabase/cms";
 
 function OpenProductButton({ productId }) {
     const sidePanel = useSidePanel();
@@ -206,7 +206,7 @@ Metodi:
 Mostra notifiche toast:
 
 ```typescript
-import { useSnackbarController } from "@rebasepro/app";
+import { useSnackbarController } from "@corabase/app";
 
 function SaveButton() {
     const snackbar = useSnackbarController();
@@ -254,7 +254,7 @@ ciascuna operazione separatamente.
 Accedi alle operazioni di archiviazione dei file (storage):
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 function FileUploader() {
     const storage = useStorageSource();
@@ -275,7 +275,7 @@ function FileUploader() {
 Controlla il tema chiaro/scuro:
 
 ```typescript
-import { useModeController } from "@rebasepro/app";
+import { useModeController } from "@corabase/app";
 
 function ThemeToggle() {
     const mode = useModeController();
@@ -295,7 +295,7 @@ fornite nel formato restituito dal server (la stessa struttura di `useRows`) ass
 (le stringhe accettate da `selectedIds` e `useSidePanel().open`):
 
 ```typescript
-import { useSelectionDialog } from "@rebasepro/cms";
+import { useSelectionDialog } from "@corabase/cms";
 
 function SelectProduct() {
     const selectionDialog = useSelectionDialog({
@@ -321,8 +321,8 @@ Una selezione di righe di una collection gestita direttamente: passala a una vis
 `selectionController` (su un `CollectionPanel`, tramite `collectionOverrides`) e leggi ciò che l'utente seleziona:
 
 ```tsx
-import { CollectionPanel, useSelectionController } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel, useSelectionController } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 function ShipOrders() {
     const selection = useSelectionController(ordersCollection);
@@ -347,7 +347,7 @@ collection })` legge le righe di una selezione basata su query e restituisce `{ 
 Accedi allo stato di navigazione e alle collection risolte:
 
 ```typescript
-import { useNavigationStateController } from "@rebasepro/cms";
+import { useNavigationStateController } from "@corabase/cms";
 
 function MyComponent() {
     const navigation = useNavigationStateController();
@@ -363,7 +363,7 @@ function MyComponent() {
 Recupera l'istanza SDK tipizzata sottostante (`RebaseClient`) dal contesto React. Questo è utile per richiamare direttamente le operazioni dell'SDK (come la chiamata a endpoint personalizzati o caricamenti manuali) all'interno dei tuoi componenti.
 
 ```typescript
-import { useRebaseClient } from "@rebasepro/app";
+import { useRebaseClient } from "@corabase/app";
 
 function CustomAction() {
     const client = useRebaseClient();
@@ -382,7 +382,7 @@ function CustomAction() {
 Impedisce la navigazione o lo scaricamento della pagina quando i dati del form presentano modifiche non salvate. Richiede conferma prima del ricaricamento o della chiusura della scheda (`beforeunload`) e, all'interno del pannello admin configurato con un data router di React Router (`createBrowserRouter`), anche prima della navigazione in-app tramite `useBlocker`. Con qualsiasi altro router, come un semplice `<BrowserRouter>`, viene applicato solo il prompt a livello di browser.
 
 ```typescript
-import { useUnsavedChangesDialog } from "@rebasepro/app";
+import { useUnsavedChangesDialog } from "@corabase/app";
 import { useState } from "react";
 
 function EditForm() {
@@ -424,7 +424,7 @@ che ne costruiva uno da passare come `effectiveRoleController`, è deprecato a f
 Simulate access e genera un avviso la prima volta che viene chiamato.
 
 ```typescript
-import { useEffectiveRoleController } from "@rebasepro/app";
+import { useEffectiveRoleController } from "@corabase/app";
 
 function RoleSwitcher() {
     const { effectiveRole, setEffectiveRole } = useEffectiveRoleController();
@@ -445,7 +445,7 @@ function RoleSwitcher() {
 Consente di alternare le modalità di visualizzazione del layout all'interno del pannello di amministrazione.
 
 ```typescript
-import { useAdminModeController } from "@rebasepro/app";
+import { useAdminModeController } from "@corabase/app";
 
 function ModeToggle() {
     const { mode, setMode } = useAdminModeController(); // mode is "cms" | "studio"
@@ -459,7 +459,7 @@ function ModeToggle() {
 Apre finestre di dialogo in modo imperativo da qualsiasi punto dell'albero dei componenti.
 
 ```typescript
-import { useDialogsController } from "@rebasepro/app";
+import { useDialogsController } from "@corabase/app";
 import { MyCustomDialog } from "./MyCustomDialog";
 
 function OpenModalButton() {
@@ -482,7 +482,7 @@ function OpenModalButton() {
 Cattura le azioni dell'interfaccia utente del CMS e gli eventi utente a livello globale.
 
 ```typescript
-import { useAnalyticsController } from "@rebasepro/app";
+import { useAnalyticsController } from "@corabase/app";
 import { useEffect } from "react";
 
 function AnalyticsLogger() {

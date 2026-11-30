@@ -27,7 +27,7 @@ import {
 } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { RelationalQueryBuilder } from "drizzle-orm/pg-core/query-builders/query";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { compileSet } from "./helpers/plan-tables";

@@ -1,5 +1,5 @@
 /**
- * `rebase cloud usage [org] [--month YYYY-MM]`: what a project — or every
+ * `corabase cloud usage [org] [--month YYYY-MM]`: what a project — or every
  * project of the selected organization — has used this month against its
  * included allowance, the overage so far, and where the month is heading.
  *
@@ -28,7 +28,7 @@ import { requireOrg } from "./org-scope";
 /** What `usage` says on a control plane that has no `usage` function yet. */
 const USAGE_UNSERVED: Unserved = {
     what: "usage reports",
-    hint: "`rebase cloud metrics --runtime` shows the requests and errors the app has counted since it started."
+    hint: "`corabase cloud metrics --runtime` shows the requests and errors the app has counted since it started."
 };
 
 

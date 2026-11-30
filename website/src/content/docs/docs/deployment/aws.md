@@ -8,7 +8,7 @@ Amazon Web Services (AWS) provides incredible scale and enterprise-grade securit
 
 To maintain strict European data compliance, ensure you operate entirely within an EU region, such as **eu-central-1 (Frankfurt)**, **eu-west-1 (Ireland)**, or **eu-west-3 (Paris)**.
 
-Nothing on this page is AWS-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here. Moving between them is a change of infrastructure, not of application.
+Nothing on this page is AWS-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here. Moving between them is a change of infrastructure, not of application.
 
 ## 1. Provision Amazon RDS (PostgreSQL)
 
@@ -25,10 +25,10 @@ If your tables declare a `col.vector()` column, the instance needs the `pgvector
 
 ## 2. Build the bundle and bake it into an image
 
-There is **no application image to build from your source**. `rebase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
+There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
 
 ```bash
-rebase build
+corabase build
 ```
 
 For App Runner, which pulls from a registry, bake the bundle into a derived image. That is three lines and it pins exactly what runs:
@@ -63,13 +63,13 @@ App Runner is the simplest way to run containers on AWS without managing orchest
 |-----|-------|
 | `DATABASE_URL` | Your RDS connection string |
 | `JWT_SECRET` | A secure randomly generated string (32+ chars) |
-| `REBASE_SERVICE_KEY` | A secure randomly generated string (32+ chars) |
+| `CORABASE_SERVICE_KEY` | A secure randomly generated string (32+ chars) |
 | `NODE_ENV` | `production` |
 | `CORS_ORIGINS` | Your frontend domain (e.g., `https://yourdomain.com`) |
 | `FRONTEND_URL` | Your frontend URL (used for email links and CORS fallback) |
 | `DISABLE_SELF_REGISTRATION` | `true` |
-| `REBASE_ADMIN_EMAIL` | The first administrator's address, set **before the first boot** |
-| `REBASE_ADMIN_PASSWORD` | At least 12 characters |
+| `CORABASE_ADMIN_EMAIL` | The first administrator's address, set **before the first boot** |
+| `CORABASE_ADMIN_PASSWORD` | At least 12 characters |
 
 The last three are how this deployment gets an administrator at all: in production the first account to register is not promoted, so nothing else produces the first signed-in caller. See [Your first admin](/docs/getting-started/deployment/#your-first-admin). Put the secrets in AWS Secrets Manager and reference them rather than typing them into the console form.
 
@@ -80,19 +80,19 @@ AWS handles TLS termination, giving you an `https` URL out of the box.
 
 ## 4. The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty RDS instance comes up serving your tables.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty RDS instance comes up serving your tables.
 
 What `ensure` never does is change something that already exists: it does not alter a column type, drop anything, or edit an existing enum's labels, because a container restart must not reshape a schema as a side effect of a deploy.
 
 One thing therefore still needs the CLI, run from a checkout or a CI job with `DATABASE_URL` pointed at RDS:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-If the instance is private, run it from CI or a bastion host inside the same VPC. The runtime image ships without the CLI, so this never runs inside the App Runner container. For versioned migrations, commit migration files with `rebase db generate` and run `rebase db migrate` as a release step instead.
+If the instance is private, run it from CI or a bastion host inside the same VPC. The runtime image ships without the CLI, so this never runs inside the App Runner container. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
 
 ## File storage
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router";
-import { Button, IconButton, iconSize, Sheet, TerminalIcon, Typography, XIcon } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Button, IconButton, iconSize, Sheet, TerminalIcon, Typography, XIcon } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { SqlBlock } from "./SqlBlock";
 import { sqlDraftLink } from "./tableModel";
 

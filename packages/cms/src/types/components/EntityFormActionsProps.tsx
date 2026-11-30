@@ -1,8 +1,8 @@
-import { Entity } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
 
 import { FormContext } from "../fields";
 import { FormexController } from "./formex";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export interface EntityFormActionsProps {
     path: string;

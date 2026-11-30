@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
-import { createRebaseClient, type CreateRebaseClientResult } from "@rebasepro/client";
+import { createRebaseClient, type CreateRebaseClientResult } from "@corabase/client";
 import {
     IconForView,
     Rebase,
@@ -11,7 +11,7 @@ import {
     useTranslation,
     type RebaseAuthController,
     type RebaseStudioConfig
-} from "@rebasepro/app";
+} from "@corabase/app";
 import {
     Alert,
     Button,
@@ -28,7 +28,7 @@ import {
     TextField,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { RebaseStudio } from "./RebaseStudio";
 import { STUDIO_GROUP_ORDER, StudioHomePage } from "./StudioHomePage";
 
@@ -324,7 +324,7 @@ function StudioStandaloneShell({
  * Mounts the full developer & zero-code BaaS console (Tables, SQL, RLS,
  * Schema Visualizer, Storage & Policies, Users & Roles, Webhooks, Cron,
  * API Explorer, Logs, Branches, Backups, API Keys) with ZERO dependency on
- * `@rebasepro/cms`.
+ * `@corabase/cms`.
  */
 export function RebaseStudioApp({
     apiUrl,

@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
-import type { PostgresPolicy } from "@rebasepro/types";
+import type { PostgresPolicy } from "@corabase/types";
 
 /**
  * The policy editor saved the USING and WITH CHECK expressions from its own
@@ -14,7 +14,7 @@ import type { PostgresPolicy } from "@rebasepro/types";
  * one on screen.
  */
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }

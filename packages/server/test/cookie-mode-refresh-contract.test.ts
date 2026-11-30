@@ -3,7 +3,7 @@
  * token renews it.
  *
  * Under `cookieAuth` the server answers every sign-in and refresh with
- * `refreshToken: ""` — the cookie holds the token. `@rebasepro/client` stored
+ * `refreshToken: ""` — the cookie holds the token. `@corabase/client` stored
  * that `""` and sent it back as `{"refreshToken":""}` on every refresh from a
  * live tab, and `/auth/refresh` refused a blank token with 400 INVALID_INPUT
  * before it read the cookie. So any tab whose access token expired — every
@@ -21,7 +21,7 @@
 
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes } from "../src/auth/routes";
@@ -181,9 +181,9 @@ describe("cookie mode: a live tab renews an expired access token", () => {
 /**
  * The server half on its own, for the clients already deployed.
  *
- * `@rebasepro/client` up to 0.23 sends `{"refreshToken":""}` beside the
+ * `@corabase/client` up to 0.23 sends `{"refreshToken":""}` beside the
  * cookie. Apps on a managed runtime are served by the runtime's copy of
- * `@rebasepro/server`, so this is what fixes them without a rebuild.
+ * `@corabase/server`, so this is what fixes them without a rebuild.
  */
 describe("cookie mode: a blank body token is no token", () => {
     async function signedInCookie(app: Hono<HonoEnv>): Promise<string> {

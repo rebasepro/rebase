@@ -1,5 +1,5 @@
 ---
-sourceHash: 39eb876cf888a6dc
+sourceHash: b3229884aa7d0bd4
 title: Adapter di autenticazione personalizzati
 sidebar_label: Adapter di autenticazione personalizzati
 description: Sostituisci l'autenticazione integrata di Corabase con Clerk, Firebase Auth o il tuo provider di identità implementando il contratto AuthAdapter.
@@ -13,12 +13,12 @@ Corabase consente la sostituzione completa del sistema di autenticazione integra
 
 ### Il contratto AuthAdapter
 
-È possibile implementare direttamente l'interfaccia `AuthAdapter` per ottenere il pieno controllo. L'interfaccia, in forma abbreviata (la definizione completa, con gli hook opzionali per l'amministrazione degli utenti e `transformAuthResponse`, corrisponde a `AuthAdapter` in `@rebasepro/types`):
+È possibile implementare direttamente l'interfaccia `AuthAdapter` per ottenere il pieno controllo. L'interfaccia, in forma abbreviata (la definizione completa, con gli hook opzionali per l'amministrazione degli utenti e `transformAuthResponse`, corrisponde a `AuthAdapter` in `@corabase/types`):
 
 ```typescript
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server";
-import { AuthenticatedUser, AuthAdapterCapabilities, UserManagementAdapter, UserCreationPrepareResult, UserCreationFinalizeResult } from "@rebasepro/types";
+import type { HonoEnv } from "@corabase/server";
+import { AuthenticatedUser, AuthAdapterCapabilities, UserManagementAdapter, UserCreationPrepareResult, UserCreationFinalizeResult } from "@corabase/types";
 
 export interface AuthAdapter {
   /** Unique identifier for this auth adapter (e.g., "clerk", "custom") */
@@ -110,8 +110,8 @@ Per gli scenari standard (come la convalida di JWT provenienti da un servizio di
 Per connettere un backend Corabase con **Clerk**, è possibile verificare i token JWT di Clerk utilizzando il JSON Web Key Set (JWKS) di Clerk:
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createCustomAuthAdapter } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createCustomAuthAdapter } from "@corabase/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 // Clerk JWKS URL
@@ -119,7 +119,7 @@ const CLERK_JWKS_URL = "https://clerk.your-domain.com/.well-known/jwks.json";
 const JWKS = createRemoteJWKSet(new URL(CLERK_JWKS_URL));
 
 const clerkAuthAdapter = createCustomAuthAdapter({
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     verifyRequest: async (request) => {
         const authHeader = request.headers.get("Authorization");
         const token = authHeader?.replace("Bearer ", "");
@@ -166,8 +166,8 @@ const backend = await initializeRebaseBackend({
 Per verificare i token di Firebase Auth utilizzando i certificati pubblici di Firebase:
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createCustomAuthAdapter } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createCustomAuthAdapter } from "@corabase/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const FIREBASE_JWKS_URL = "https://www.googleapis.com/robot/v1/metadata/jwk/securetoken@system.gserviceaccount.com";
@@ -175,7 +175,7 @@ const JWKS = createRemoteJWKSet(new URL(FIREBASE_JWKS_URL));
 const FIREBASE_PROJECT_ID = "my-firebase-project-id";
 
 const firebaseAuthAdapter = createCustomAuthAdapter({
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     verifyRequest: async (request) => {
         const authHeader = request.headers.get("Authorization");
         const token = authHeader?.replace("Bearer ", "");

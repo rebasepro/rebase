@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { ApiError } from "./errors";
 import type { HonoEnv } from "./types";
 import {

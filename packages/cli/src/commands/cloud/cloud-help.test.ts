@@ -6,7 +6,7 @@
  *
  *  - `cli.ts` rewrote the subcommand to the literal `"--help"` whenever the flag
  *    appeared anywhere, so the group never reached this dispatcher and every
- *    `rebase cloud <group> --help` printed the same index page. Seven modules
+ *    `corabase cloud <group> --help` printed the same index page. Seven modules
  *    carry their own `"--help": Boolean` that could not run.
  *  - Passing `--help` through as the *action* fixed only the groups that
  *    happened to switch on it. The rest take `rawArgs` and ignore the action, so
@@ -91,7 +91,7 @@ function allHandlers() {
 
 function argv(...tokens: string[]): string[] {
     // rawArgs is the full process.argv; the group sits at index 3.
-    return ["node", "rebase", "cloud", ...tokens];
+    return ["node", "corabase", "cloud", ...tokens];
 }
 
 let logSpy: MockInstance<typeof console.log>;
@@ -117,7 +117,7 @@ const WITH_OWN_PAGE: Array<[string, () => unknown]> = [
     ["storage", () => resources.printStorageHelp]
 ];
 
-describe("rebase cloud <group> --help", () => {
+describe("corabase cloud <group> --help", () => {
     it.each(WITH_OWN_PAGE)("routes %s to its own help page", async (group, printer) => {
         await cloudCommand(group, argv(group, "--help"));
         expect(printer()).toHaveBeenCalledTimes(1);
@@ -206,7 +206,7 @@ describe("rebase cloud <group> --help", () => {
         await cloudCommand(group, argv(group, action, "--help"));
 
         const printed = logSpy.mock.calls.map(c => String(c[0])).join("\n");
-        expect(printed).toContain(`rebase cloud ${group} ${action}`);
+        expect(printed).toContain(`corabase cloud ${group} ${action}`);
         expect(printed).toContain(expected);
         for (const handler of allHandlers()) expect(handler).not.toHaveBeenCalled();
     });
@@ -255,7 +255,7 @@ describe("rebase cloud <group> --help", () => {
     it("prints the deployments page for `releases --help`, the spelling the dispatch has always taken", async () => {
         await cloudCommand("releases", argv("releases", "--help"));
         const printed = logSpy.mock.calls.map(c => String(c[0])).join("\n");
-        expect(printed).toContain("rebase cloud deployments");
+        expect(printed).toContain("corabase cloud deployments");
         expect(printed).not.toContain("Manage your apps on Corabase Cloud");
     });
 

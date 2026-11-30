@@ -1,4 +1,4 @@
-import { RebaseTranslations } from "@rebasepro/cms-types";
+import { RebaseTranslations } from "@corabase/cms-types";
 
 export const hi: RebaseTranslations = {
     // ─── Form actions ────────────────────────────────────────────
@@ -243,7 +243,7 @@ export const hi: RebaseTranslations = {
     mcp_grants_error: "आपके कनेक्ट किए गए एजेंट लोड नहीं हो सके: {{message}}",
     mcp_off_title: "AI एजेंट अभी इस प्रोजेक्ट से कनेक्ट नहीं हो सकते",
     mcp_off_description: "MCP एंडपॉइंट चालू करें ताकि लोग Claude, ChatGPT या अपना एडिटर कनेक्ट कर सकें। हर एजेंट किसी व्यक्ति के रूप में साइन इन करता है और उस व्यक्ति की पंक्ति-स्तरीय सुरक्षा का पालन करता है।",
-    mcp_off_local: "rebase dev को फिर से शुरू करें: यह एंडपॉइंट चालू कर देता है, जब तक .env या शेल में REBASE_MCP_ENABLED को false न किया गया हो।",
+    mcp_off_local: "corabase dev को फिर से शुरू करें: यह एंडपॉइंट चालू कर देता है, जब तक .env या शेल में CORABASE_MCP_ENABLED को false न किया गया हो।",
     mcp_off_deployed: "सर्वर पर ये वेरिएबल सेट करें और उसे फिर से शुरू करें:",
     rls_simulate_tab_role: "भूमिका",
     rls_simulate_tab_user: "उपयोगकर्ता",
@@ -300,7 +300,7 @@ export const hi: RebaseTranslations = {
     // ─── Home page with no tables of its own ─────────────────────
     home_no_tables_title: "अभी कोई टेबल नहीं",
     home_no_tables_body: "सामग्री उन टेबल्स से आती है जिन्हें आपका बैकएंड घोषित करता है, और यह प्रोजेक्ट केवल बिल्ट-इन users टेबल घोषित करता है। backend/schema/ में एक फ़ाइल जोड़ें जो defineTable को कॉल करे, और उसे backend/schema/index.ts से export करें:",
-    home_no_tables_dev: "जब तक rebase dev चल रहा है, वह नई टेबल को पहचानता है, उसे डेटाबेस में बनाता है और यहाँ दिखाता है।",
+    home_no_tables_dev: "जब तक corabase dev चल रहा है, वह नई टेबल को पहचानता है, उसे डेटाबेस में बनाता है और यहाँ दिखाता है।",
     home_no_tables_docs: "टेबल कैसे परिभाषित करें",
 
     // ─── Navigation groups ────────────────────────────────────────
@@ -1924,11 +1924,11 @@ export const hi: RebaseTranslations = {
     studio_backups_read_failed: "इस प्रोजेक्ट के बैकअप नहीं पढ़े जा सके",
     studio_backups_downloading: "डाउनलोड हो रहा है…",
     studio_backups_roles_file: "रोल फ़ाइल",
-    studio_backups_roles_file_hint: "इस बैकअप के साथ सहेजी गई .globals.sql। यह वे डेटाबेस रोल फिर से बनाती है जिनका ज़िक्र डंप की अनुमतियाँ और पंक्ति-स्तरीय सुरक्षा करती हैं, और `rebase db restore` इसे .dump के पास से पढ़ता है, इसलिए दोनों फ़ाइलें साथ रखें।",
+    studio_backups_roles_file_hint: "इस बैकअप के साथ सहेजी गई .globals.sql। यह वे डेटाबेस रोल फिर से बनाती है जिनका ज़िक्र डंप की अनुमतियाँ और पंक्ति-स्तरीय सुरक्षा करती हैं, और `corabase db restore` इसे .dump के पास से पढ़ता है, इसलिए दोनों फ़ाइलें साथ रखें।",
     studio_backups_no_roles_file: "कोई रोल फ़ाइल नहीं",
     studio_backups_no_roles_file_hint: "इस बैकअप के साथ कोई .globals.sql सहेजी नहीं गई। इसे किसी नए Postgres में रिस्टोर करने पर यह पहली ऐसी अनुमति पर रुक जाता है जो किसी ऐसे डेटाबेस रोल को दी गई हो जो वहाँ मौजूद नहीं है।",
     studio_backups_empty: "अभी तक कोई बैकअप नहीं है।",
-    studio_backups_empty_hint: "`rebase db backup` से एक बैकअप लें, या createBackupCron एक्सपोर्ट करने वाली क्रॉन फ़ाइल से उन्हें शेड्यूल करें।",
+    studio_backups_empty_hint: "`corabase db backup` से एक बैकअप लें, या createBackupCron एक्सपोर्ट करने वाली क्रॉन फ़ाइल से उन्हें शेड्यूल करें।",
     studio_backups_last_run_failed: "पिछला शेड्यूल किया गया बैकअप विफल रहा ({{when}})",
     studio_backups_last_run_ok: "पिछला शेड्यूल किया गया बैकअप: {{when}}",
     studio_backups_never_ran: "शेड्यूल किया गया बैकअप अभी तक नहीं चला है",
@@ -2127,7 +2127,7 @@ export const hi: RebaseTranslations = {
     studio_branches_read_failed: "इस प्रोजेक्ट की ब्रांच नहीं पढ़ी जा सकीं",
     studio_schema_no_tables_declared: "कोई टेबल घोषित नहीं",
     studio_schema_no_tables_declared_body: "अभी बनाने के लिए कुछ नहीं है। backend/schema/ में defineTable से एक टेबल घोषित करें और उसे backend/schema/index.ts से export करें।",
-    studio_schema_introspect_hint: "जिस डेटाबेस में पहले से टेबल हैं, वहाँ rebase schema introspect आपके लिए उनकी परिभाषाएँ लिख देता है।",
+    studio_schema_introspect_hint: "जिस डेटाबेस में पहले से टेबल हैं, वहाँ corabase schema introspect आपके लिए उनकी परिभाषाएँ लिख देता है।",
     studio_schema_visualizer_source: "आपके बैकएंड द्वारा दी गई टेबलों से बनाया गया: टेबल, कॉलम, टाइप और रिलेशन वैसे ही जैसे वह घोषित करता है। केवल RLS चिह्न डेटाबेस से पढ़े जाते हैं।",
     studio_auth_service_key: "सर्विस कुंजी",
     studio_auth_service_key_hint: "यहाँ हर अनुरोध प्रोजेक्ट की सर्विस कुंजी से चलता है। ऐसा कोई साइन-इन उपयोगकर्ता नहीं है जिसके रूप में इसे चलाया जाए, और इसे बिना क्रेडेंशियल के नहीं भेजा जा सकता।",
@@ -2196,11 +2196,11 @@ export const hi: RebaseTranslations = {
     studio_rls_drop_policy_title: "इस नीति को हटाएँ?",
     studio_rls_drop_policy_body: "{{policy}} को डेटाबेस में {{table}} से हटा दिया जाएगा। आपके कोड में कुछ नहीं लिखा जाता, इसलिए डिप्लॉय इसे वापस ला सकता है।",
     studio_rls_unapplied: "लागू नहीं",
-    studio_rls_unapplied_tooltip: "आपके कोड में घोषित, डेटाबेस में अभी नहीं। Corabase इसे अगली बार सर्वर शुरू होने पर या `rebase db push` चलने पर लागू करता है; अगर उसके बाद भी यह नहीं है, तो सर्वर लॉग में कारण लिखा होता है।",
+    studio_rls_unapplied_tooltip: "आपके कोड में घोषित, डेटाबेस में अभी नहीं। Corabase इसे अगली बार सर्वर शुरू होने पर या `corabase db push` चलने पर लागू करता है; अगर उसके बाद भी यह नहीं है, तो सर्वर लॉग में कारण लिखा होता है।",
     studio_rls_drift: "कोड से अलग",
-    studio_rls_drift_tooltip: "डेटाबेस में {{fields}} उससे अलग हैं जो प्रोजेक्ट इस पॉलिसी के लिए घोषित करता है। घोषित संस्करण अगली बार सर्वर शुरू होने पर या `rebase db push` चलने पर वापस आ जाता है।",
-    studio_rls_reapplied_on_start: "{{table}} की पॉलिसियाँ Corabase संभालता है। हर बार सर्वर शुरू होने पर, और हर `rebase db push` पर, यह इस टेबल के लिए रो-लेवल सिक्योरिटी फिर से चालू करता है और प्रोजेक्ट द्वारा इसके लिए घोषित हर पॉलिसी दोबारा बनाता है। यहाँ उनमें से किसी पॉलिसी या RLS स्विच में किया गया बदलाव तभी तक रहता है। आपके अपने नाम से जोड़ी गई पॉलिसी बनी रहती है।",
-    studio_rls_disable_reapplied: "{{table}} को Corabase संभालता है, इसलिए अगली बार सर्वर शुरू होने पर या `rebase db push` चलने पर रो-लेवल सिक्योरिटी फिर से चालू हो जाती है।",
+    studio_rls_drift_tooltip: "डेटाबेस में {{fields}} उससे अलग हैं जो प्रोजेक्ट इस पॉलिसी के लिए घोषित करता है। घोषित संस्करण अगली बार सर्वर शुरू होने पर या `corabase db push` चलने पर वापस आ जाता है।",
+    studio_rls_reapplied_on_start: "{{table}} की पॉलिसियाँ Corabase संभालता है। हर बार सर्वर शुरू होने पर, और हर `corabase db push` पर, यह इस टेबल के लिए रो-लेवल सिक्योरिटी फिर से चालू करता है और प्रोजेक्ट द्वारा इसके लिए घोषित हर पॉलिसी दोबारा बनाता है। यहाँ उनमें से किसी पॉलिसी या RLS स्विच में किया गया बदलाव तभी तक रहता है। आपके अपने नाम से जोड़ी गई पॉलिसी बनी रहती है।",
+    studio_rls_disable_reapplied: "{{table}} को Corabase संभालता है, इसलिए अगली बार सर्वर शुरू होने पर या `corabase db push` चलने पर रो-लेवल सिक्योरिटी फिर से चालू हो जाती है।",
     studio_rls_nothing_changed: "कुछ नहीं बदला, इसलिए कुछ सहेजा नहीं गया।",
 
 
@@ -2250,7 +2250,7 @@ export const hi: RebaseTranslations = {
     studio_branch_diff_merge_writes: "यह ब्रांच की पंक्तियाँ {{target}} में लिखता है: {{inserted}} जोड़ी गईं, {{updated}} अपडेट और {{deleted}} हटाई गईं।",
     studio_branch_diff_merge_target_kept: "ब्रांच बनने के बाद {{target}} में जो बदला, उसे छुआ नहीं जाता।",
     studio_branch_diff_merge_target_kept_count: "ब्रांच बनने के बाद {{target}} में बदली {{count}} पंक्तियाँ जैसी हैं वैसी रहती हैं।",
-    studio_branch_diff_merge_schema_skipped: "स्कीमा और नीतियों के {{count}} बदलाव मर्ज नहीं होते। इन्हें अपने माइग्रेशन से लागू करें (rebase db push)।",
+    studio_branch_diff_merge_schema_skipped: "स्कीमा और नीतियों के {{count}} बदलाव मर्ज नहीं होते। इन्हें अपने माइग्रेशन से लागू करें (corabase db push)।",
     studio_branch_diff_merge_conflicts: "{{count}} पंक्तियाँ दोनों तरफ़ बदलीं। कौन-सा संस्करण रहेगा?",
     studio_branch_diff_merge_referenced_conflicts: "इनमें से कुछ वे पंक्तियाँ हैं जिन्हें ब्रांच ने हटाया और जिनका संदर्भ {{target}} में तब से लिखी {{count}} पंक्तियाँ अब भी देती हैं: {{tables}}। {{target}} का संस्करण रखने से वे पंक्तियाँ और उनका संदर्भ देने वाली पंक्तियाँ बनी रहती हैं।",
     studio_branch_diff_merge_referenced_reached: "ब्रांच जीतने पर वे पंक्तियाँ हटती हैं जिनका संदर्भ {{target}} में तब से लिखी {{count}} पंक्तियाँ अब भी देती हैं, और फ़ॉरेन की उन पंक्तियों तक पहुँचती हैं: {{tables}}। {{target}} में बदली बाकी पंक्तियाँ जैसी हैं वैसी रहती हैं।",
@@ -2263,7 +2263,7 @@ export const hi: RebaseTranslations = {
     studio_branch_diff_merge_confirm: "मर्ज करें",
     studio_branch_diff_merged: "{{count}} पंक्तियाँ {{target}} में मर्ज की गईं",
     studio_backups_not_configured_title: "बैकअप कॉन्फ़िगर नहीं हैं",
-    studio_backups_not_configured_body: "BACKUP_DESTINATION को किसी लोकल पाथ या s3:// अथवा gs:// URL पर सेट करें, फिर `rebase db backup` या निर्धारित क्रॉन से बैकअप बनाएँ।",
+    studio_backups_not_configured_body: "BACKUP_DESTINATION को किसी लोकल पाथ या s3:// अथवा gs:// URL पर सेट करें, फिर `corabase db backup` या निर्धारित क्रॉन से बैकअप बनाएँ।",
     studio_cron_empty_title: "कोई क्रॉन जॉब पंजीकृत नहीं",
     studio_cron_empty_body: "backend/crons/ में एक फ़ाइल जोड़ें जो CronJobDefinition को डिफ़ॉल्ट एक्सपोर्ट करे।",
     studio_read_the_docs: "दस्तावेज़ पढ़ें",

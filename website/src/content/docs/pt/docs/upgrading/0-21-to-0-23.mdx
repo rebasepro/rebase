@@ -1,5 +1,5 @@
 ---
-sourceHash: 5a1b0eaf68fab44e
+sourceHash: 47f5ec410a9af093
 slug: pt/docs/upgrading/0-21-to-0-23
 title: Atualizando da versão 0.21 para a 0.23
 sidebar_label: 0.21 → 0.23
@@ -41,8 +41,8 @@ Veja [Chaves de API](/docs/backend/api-keys/#data). Desde a 0.24, a mesma regra 
 
 ## 34. Uma variável de ambiente numérica que não é um número faz a inicialização falhar
 
-`PORT`, `SMTP_PORT`, `REBASE_MAX_BODY_SIZE` e as variáveis `DB_POOL_*` costumavam
-repassar `NaN` ou ler um valor em branco como `0`. Um `REBASE_MAX_BODY_SIZE` em branco
+`PORT`, `SMTP_PORT`, `CORABASE_MAX_BODY_SIZE` e as variáveis `DB_POOL_*` costumavam
+repassar `NaN` ou ler um valor em branco como `0`. Um `CORABASE_MAX_BODY_SIZE` em branco
 removia o limite de corpo de todas as rotas, e um `PORT` em branco fazia um servidor de produção
 escutar em uma porta aleatória. Agora um valor em branco significa não definido e usa o
 padrão, um `0` explícito ainda conta, e qualquer coisa que não seja um número interrompe
@@ -52,7 +52,7 @@ a inicialização, nomeando a variável.
 valor ou remova a definição.
 
 ```bash
-grep -nE "^(PORT|SMTP_PORT|REBASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
+grep -nE "^(PORT|SMTP_PORT|CORABASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
 ```
 
 ## 35. Uma duração de sessão que o assinador de tokens não consegue ler se recusa a iniciar

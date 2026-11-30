@@ -1,5 +1,5 @@
 ---
-sourceHash: 362b02517a300411
+sourceHash: 5b70161d5798c4d7
 title: Cron sur plusieurs instances
 sidebar_label: Cron sur plusieurs instances
 description: "Comment les tâches cron se comportent avec plusieurs processus serveur : une exécution par créneau, un créneau manqué lors d'un redémarrage, une mise en pause respectée par chaque réplica et des exécutions qui ne se chevauchent jamais."
@@ -18,7 +18,7 @@ Les tables sont listées sous
 [Database Persistence Schema](/docs/backend/cron-jobs/#database-persistence-schema).
 Avec `cronPersistence: false`, rien ne coordonne les processus :
 chacun d'eux exécute chaque tâche, veillez donc à n'activer le planificateur que dans un seul d'entre eux
-(`REBASE_CRON_SCHEDULER`).
+(`CORABASE_CRON_SCHEDULER`).
 
 ## Récupération des créneaux manqués
 
@@ -64,7 +64,7 @@ au worker, lorsque la requête a été traitée par un processus `api` qui n'ex�
 Elle survit également aux redémarrages et aux redéploiements : une tâche mise en pause dans Studio reste en pause.
 
 `$TOKEN` est un jeton d'accès administrateur et `$API_URL` l'adresse affichée
-par `rebase dev` — voir l'[API REST](/docs/backend/cron-jobs-api/).
+par `corabase dev` — voir l'[API REST](/docs/backend/cron-jobs-api/).
 
 ```bash
 # Pause, for every process, until someone resumes it

@@ -7,7 +7,7 @@ const analyse = (source: string) => analyseFunctionSource(source, "fn", "backend
 describe("analyseFunctionSource", () => {
     it("calls a function that imports only the portable surface portable", () => {
         const result = analyse(`
-            import { defineFunction, requireAuth, getUser } from "@rebasepro/server/functions";
+            import { defineFunction, requireAuth, getUser } from "@corabase/server/functions";
             export default defineFunction((app) => {
                 app.get("/", requireAuth, (c) => c.json({ uid: getUser(c)?.uid }));
             });
@@ -35,7 +35,7 @@ describe("analyseFunctionSource", () => {
     it("does not flag a type-only import, which is erased", () => {
         const result = analyse(`
             import type { Pool } from "pg";
-            import { defineFunction } from "@rebasepro/server/functions";
+            import { defineFunction } from "@corabase/server/functions";
             export default defineFunction(() => undefined);
             export type P = Pool;
         `);
@@ -43,7 +43,7 @@ describe("analyseFunctionSource", () => {
     });
 
     it("nudges the root barrel import without calling it unportable", () => {
-        const result = analyse(`import { defineFunction } from "@rebasepro/server";\nexport default defineFunction(() => undefined);`);
+        const result = analyse(`import { defineFunction } from "@corabase/server";\nexport default defineFunction(() => undefined);`);
         expect(result.issues[0].kind).toBe("root-barrel-import");
         // The same code either way — it reaches the surface through a heavier
         // door, and that is a suggestion, not a defect.
@@ -81,7 +81,7 @@ export default { a, b, c, d, e };
 
     it("does not flag process.env read inside a handler", () => {
         const result = analyse(`
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 export default defineFunction((app) => {
     app.get("/", (c) => {
         const key = process.env.STRIPE_SECRET_KEY;

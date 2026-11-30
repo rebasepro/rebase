@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { sql } from "drizzle-orm";
-import { ApiError, logger, type AmbientTransaction } from "@rebasepro/server";
-import type { RebaseCallContext } from "@rebasepro/types";
+import { ApiError, logger, type AmbientTransaction } from "@corabase/server";
+import type { RebaseCallContext } from "@corabase/types";
 import type { DrizzleClient } from "../interfaces";
 import { extractPgError } from "../utils/pg-error-utils";
 
@@ -16,9 +16,9 @@ type RunSql = (sqlText: string, params?: unknown[]) => Promise<Record<string, un
  * transaction, and what it hands off — a job, a queue message, a topic event,
  * a history entry — has to commit with the write or not at all. Those are
  * written by code that is not handed the transaction (the job store lives in
- * `@rebasepro/server` and knows no driver), so the transaction is found here
+ * `@corabase/server` and knows no driver), so the transaction is found here
  * instead: through `AsyncLocalStorage`, and through the resolver
- * `@rebasepro/server` reads.
+ * `@corabase/server` reads.
  *
  * Only write transactions. A read opens its own `READ ONLY` transaction, where
  * an insert would fail with 25006, and nothing a read does is undone by
@@ -236,13 +236,13 @@ export function runInWriteScope<T>(scope: WriteTransactionScope | undefined, fn:
 }
 
 /**
- * Publish the scope to `@rebasepro/server`'s job store and webhook dispatcher.
+ * Publish the scope to `@corabase/server`'s job store and webhook dispatcher.
  *
  * Written to the slot directly, not through `setAmbientTransactionResolver`:
- * the runtime image supplies `@rebasepro/server` while a bundle brings this
+ * the runtime image supplies `@corabase/server` while a bundle brings this
  * package, and importing a function an older image does not export would fail
  * to link and stop the boot. Through the slot, an older server simply never
- * reads it. The key is frozen — `@rebasepro/server/src/db/ambient-transaction.ts`
+ * reads it. The key is frozen — `@corabase/server/src/db/ambient-transaction.ts`
  * reads the same one, and `write-transaction-scope-e2e.test.ts` fails if they
  * drift apart.
  */

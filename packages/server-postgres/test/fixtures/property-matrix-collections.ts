@@ -12,7 +12,7 @@
  * poisoning the set the agreement tests walk. Those are exported on their own
  * and deliberately left out of {@link everything}.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 const C = (c: unknown): LegacyCollectionConfig => c as LegacyCollectionConfig;
 

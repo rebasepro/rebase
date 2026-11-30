@@ -1,11 +1,11 @@
-# @rebasepro/utils
+# @corabase/utils
 
 Shared utility functions used across the Corabase ecosystem.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/utils
+pnpm add @corabase/utils
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -16,7 +16,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 A zero-dependency\* collection of pure utility functions for string manipulation, deep object operations, pluralization, hashing, and more. Used internally by most Corabase packages.
 
-\*Runtime dependencies: `object-hash` (for `getHashValue`) and `@rebasepro/types`.
+\*Runtime dependencies: `object-hash` (for `getHashValue`) and `@corabase/types`.
 
 ## Key Exports
 
@@ -109,4 +109,4 @@ A zero-dependency\* collection of pure utility functions for string manipulation
 
 ## Related Packages
 
-- `@rebasepro/types` — Type definitions used by some utility functions (`SecurityRule`, `SecurityOperation`)
+- `@corabase/types` — Type definitions used by some utility functions (`SecurityRule`, `SecurityOperation`)

@@ -1,5 +1,5 @@
 /**
- * The foreign-key indexes `rebase db push` builds before Atlas plans.
+ * The foreign-key indexes `corabase db push` builds before Atlas plans.
  *
  * Corabase derives a btree for every `belongsTo` key and every junction's target
  * column (15b00afcd). On a table that already exists — every table of a
@@ -18,7 +18,7 @@
  * Only an index whose columns are already there: a column this push adds is
  * created by Atlas, and its index with it, on a column that holds no values.
  */
-import { declaredDatabaseExtensions, type CompiledTable } from "@rebasepro/types";
+import { declaredDatabaseExtensions, type CompiledTable } from "@corabase/types";
 import { planSchema } from "./plan/plan-schema";
 import { diffPlanAgainstCatalogue, type DeferredIndexBuild } from "./plan/diff-plan";
 import { readExistingSchema, type Queryable } from "./ensure-tables";

@@ -36,7 +36,7 @@ In a [custom function](/docs/backend/custom-functions/), import `logger` and pas
 
 ```typescript
 // backend/functions/charge.ts
-import { defineFunction, logger } from "@rebasepro/server/functions";
+import { defineFunction, logger } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post("/", async (c) => {
@@ -52,7 +52,7 @@ In a [cron job](/docs/backend/cron-jobs/), `ctx.log` writes to the same log with
 
 ```typescript
 // backend/crons/score.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 * * * *",
@@ -67,7 +67,7 @@ export default defineCron({
 
 - **Studio**, *Logs*: the running process's recent lines, live. Pick a level ("warn and above") and a source, search messages and field values, and open a line to see its fields. A request reads as `GET /path 404 · 16 ms`.
 - **Corabase Cloud console**, *Logs*: every pod's output, with level counts, search and the same readable rows. Presets show one kind of line at a time: requests, scheduled jobs, startup or the rest.
-- **CLI**: `rebase cloud logs --runtime` prints each record as one readable line (`14:30:32.126 WARN  [boot] Driver version skew …  fix="…"`); `--level warn`, `--grep`, `--since`, `-f` and `--raw` are on [the CLI page](/docs/cli/cloud/#logs). `rebase logs` reads one local process the same way.
+- **CLI**: `corabase cloud logs --runtime` prints each record as one readable line (`14:30:32.126 WARN  [boot] Driver version skew …  fix="…"`); `--level warn`, `--grep`, `--since`, `-f` and `--raw` are on [the CLI page](/docs/cli/cloud/#logs). `corabase logs` reads one local process the same way.
 - **Agents**: the Corabase Cloud MCP `logs` tool takes `level`, `grep`, `sinceTime` and `previous`, and returns one compact line per record; pass its `nextSinceTime` back as `sinceTime` to read on from where it stopped.
 
-A pod's log lives as long as the pod: a redeploy starts a new one. The cron history (`rebase cron logs`, Studio's *Cron jobs*) is kept in the database.
+A pod's log lives as long as the pod: a redeploy starts a new one. The cron history (`corabase cron logs`, Studio's *Cron jobs*) is kept in the database.

@@ -22,8 +22,8 @@ import type {
     TableHooks,
     TransformNode,
     JsonPathStep
-} from "@rebasepro/types";
-import { isAuthTableDef, isColumnBuilder } from "@rebasepro/types";
+} from "@corabase/types";
+import { isAuthTableDef, isColumnBuilder } from "@corabase/types";
 
 import { compileTables } from "./compile-tables";
 import { SchemaDefinitionError, type SchemaDefinitionProblem } from "./errors";

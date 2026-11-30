@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import { resolveRoleRefresh } from "../src/hooks/useFirebaseAuthController";
 
 const user = { uid: "user-1", email: "someone@example.com" } as User;

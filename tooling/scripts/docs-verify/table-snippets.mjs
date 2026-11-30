@@ -6,15 +6,15 @@
  * catches a key or a modifier that does not exist. It does not catch what only
  * the schema compiler knows: a table with no primary key, an `rls` the
  * compiler refuses, a relation whose bound column has the wrong type, two
- * modifiers that contradict each other, a feature `rebase db generate` cannot
+ * modifiers that contradict each other, a feature `corabase db generate` cannot
  * plan yet. Each of those typechecks, reads perfectly and stops `db generate`,
  * `db push` and boot with a `SchemaDefinitionError`. That is the failure this
  * module exists to make visible — the reader copies the example, the backend
  * will not start, and the docs were green the whole time.
  *
- * So the fences are *run* with the builders from `@rebasepro/types` (what
- * `@rebasepro/server/schema` re-exports), and the definitions they produce are
- * handed to `compileTables` from `@rebasepro/common` — the compiler every
+ * So the fences are *run* with the builders from `@corabase/types` (what
+ * `@corabase/server/schema` re-exports), and the definitions they produce are
+ * handed to `compileTables` from `@corabase/common` — the compiler every
  * door that reads `backend/schema` runs. A
  * `customizeTable(…)` call is run through the real `customizeTable`, which
  * refuses an unknown option, a legacy `admin` name or a component that is not
@@ -73,7 +73,7 @@ const cms = await import(path.join(ROOT, "packages/cms/src/tables/customize_tabl
 const BUILDER_NAMES = ["defineTable", "defineAuthTable", "defineView", "col", "rel", "json", "pgEnum", "sql", "policy", "isTableDef", "isAuthTableDef", "isViewDef"];
 
 /** The packages a schema fence imports the builders from. */
-const SCHEMA_PACKAGES = new Set(["@rebasepro/server/schema", "@rebasepro/server", "@rebasepro/types", "@rebasepro/common"]);
+const SCHEMA_PACKAGES = new Set(["@corabase/server/schema", "@corabase/server", "@corabase/types", "@corabase/common"]);
 
 /** The project default a page with no `defaultRls` is compiled with. */
 export const ASSUMED_DEFAULT_RLS = Object.freeze([{ operation: "all", roles: ["admin"] }]);
@@ -235,7 +235,7 @@ async function runSnippet(program, filename, pageBinding) {
     const packageModule = (specifier) => new Proxy({}, {
         get(_t, prop) {
             if (prop === "__esModule") return true;
-            if (typeof prop === "string" && prop in real && (SCHEMA_PACKAGES.has(specifier) || (specifier === "@rebasepro/cms" && prop === "customizeTable"))) {
+            if (typeof prop === "string" && prop in real && (SCHEMA_PACKAGES.has(specifier) || (specifier === "@corabase/cms" && prop === "customizeTable"))) {
                 return real[prop];
             }
             if (prop === "default") return makeStub("default");

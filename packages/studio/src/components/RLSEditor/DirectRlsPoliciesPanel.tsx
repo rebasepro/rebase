@@ -28,8 +28,8 @@ import {
     Tooltip,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import {
     asBoolean,
     asNullableString,

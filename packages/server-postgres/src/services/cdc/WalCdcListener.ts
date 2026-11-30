@@ -24,8 +24,8 @@
  */
 import { Client as PgClient, type ClientConfig, type Connection, type Submittable } from "pg";
 import { randomBytes } from "crypto";
-import { logger } from "@rebasepro/server";
-import { unref } from "@rebasepro/utils";
+import { logger } from "@corabase/server";
+import { unref } from "@corabase/utils";
 
 import type { CdcChangeEvent } from "./CdcListener";
 import type { PgNotifyListenerStatus } from "../pg-notify-listener";

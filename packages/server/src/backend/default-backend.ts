@@ -16,7 +16,7 @@
  *
  * @module
  */
-import type { RebaseServerClient } from "@rebasepro/types";
+import type { RebaseServerClient } from "@corabase/types";
 import { processJwtService, setDefaultJwtService } from "../auth/jwt";
 import { setDefaultAccessControl } from "../auth/access";
 import { configureCredentials } from "../auth/verify-credential";
@@ -34,7 +34,7 @@ import type { BackendServices } from "./services";
  * @example
  * ```ts
  * const backend = await createRebaseBackend({ database, auth, collections, provision: true });
- * setDefaultBackend(backend); // `import { rebase } from "@rebasepro/server"` is now this backend, everywhere
+ * setDefaultBackend(backend); // `import { rebase } from "@corabase/server"` is now this backend, everywhere
  * ```
  */
 export function setDefaultBackend(backend: { rebase: RebaseServerClient; services: BackendServices }): void {

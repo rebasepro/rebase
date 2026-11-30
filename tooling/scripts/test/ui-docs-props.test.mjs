@@ -89,14 +89,14 @@ test("a component's own @deprecated tag becomes its page's notice", () => {
         " * A data-agnostic collection view.",
         " *",
         " * @group Collection View",
-        " * @deprecated Use `CollectionPanel` from `@rebasepro/cms` instead: the same",
+        " * @deprecated Use `CollectionPanel` from `@corabase/cms` instead: the same",
         " * four views, with the collection's permissions.",
         " */",
         "export declare function CollectionView(props: CollectionViewProps): JSX.Element;"
     ].join("\n");
     assert.equal(
         readDeprecation(source, "CollectionView"),
-        "Use `CollectionPanel` from `@rebasepro/cms` instead: the same four views, with the collection's permissions."
+        "Use `CollectionPanel` from `@corabase/cms` instead: the same four views, with the collection's permissions."
     );
 });
 

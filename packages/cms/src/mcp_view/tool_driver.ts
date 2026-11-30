@@ -31,23 +31,23 @@
 import {
     DEFAULT_DATA_SOURCE_KEY,
     type RestFetchService
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type CollectionConfig
-} from "@rebasepro/cms-types";
-import type { CmsDataDriver, CmsDeleteProps, CmsFetchCollectionProps, CmsFetchOneProps, CmsSaveProps } from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
+import type { CmsDataDriver, CmsDeleteProps, CmsFetchCollectionProps, CmsFetchOneProps, CmsSaveProps } from "@corabase/cms-types";
 import {
     buildCompositeId,
     numericKeyPart,
     type PrimaryKeyInfo
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     fieldKeyForColumn,
     resolveCollectionRelations,
     getDeclaredPrimaryKeys,
     resolvePrimaryKeys
-} from "@rebasepro/cms-types";
-import { toWireRow } from "@rebasepro/app";
+} from "@corabase/cms-types";
+import { toWireRow } from "@corabase/app";
 import { isRecord, type ToolResult } from "./bridge";
 
 /** A tool the view calls, and the arguments it always sends to it. */

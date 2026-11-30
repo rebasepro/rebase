@@ -1,5 +1,5 @@
 ---
-sourceHash: f84724c830102745
+sourceHash: cfafe6db7f3b9545
 title: Deploy di Corabase su Google Cloud Platform
 description: Esegui il deploy della tua istanza Corabase in modo sicuro su GCP utilizzando Cloud SQL e Cloud Run, con particolare attenzione alle regioni dei data center dell'UE.
 sidebar_label: Google Cloud
@@ -9,7 +9,7 @@ Google Cloud Platform (GCP) offre un'esperienza di sviluppo fluida per le applic
 
 Per mantenere una rigorosa conformità ai dati europei, opera interamente all'interno di una regione UE come **europe-west3 (Frankfurt)**, **europe-west9 (Paris)** o **europe-west1 (Belgium)**.
 
-Nessun elemento in questa pagina è specifico di GCP per quanto riguarda il tuo progetto. Un deployment di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `rebase build` — e lo stesso bundle può essere eseguito con Docker Compose su un laptop, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
+Nessun elemento in questa pagina è specifico di GCP per quanto riguarda il tuo progetto. Un deployment di Corabase è composto da due parti separabili: l'immagine runtime pubblicata e il **bundle** prodotto da `corabase build` — e lo stesso bundle può essere eseguito con Docker Compose su un laptop, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) e qui.
 
 ## 1. Provisioning di Cloud SQL (PostgreSQL)
 
@@ -25,10 +25,10 @@ Se le tue tabelle dichiarano una colonna `col.vector()`, abilita l'estensione un
 
 ## 2. Eseguire la build del bundle e incorporarlo in un'immagine
 
-Non c'è **alcuna immagine dell'applicazione da compilare a partire dal tuo sorgente**. `rebase build` produce una directory `dist-bundle` con tabelle compilate, funzioni, cron job e — se il tuo progetto dichiara una static app — il frontend compilato. L'immagine di runtime pubblicata lo esegue:
+Non c'è **alcuna immagine dell'applicazione da compilare a partire dal tuo sorgente**. `corabase build` produce una directory `dist-bundle` con tabelle compilate, funzioni, cron job e — se il tuo progetto dichiara una static app — il frontend compilato. L'immagine di runtime pubblicata lo esegue:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Cloud Run esegue il pull da un registry, quindi incorpora il bundle in un'immagine derivata. Tre righe per bloccare esattamente ciò che viene eseguito:
@@ -61,14 +61,14 @@ Aggiornare Corabase in futuro richiederà solo una modifica a quella riga `FROM`
 gcloud run deploy rebase-backend \
   --image europe-west3-docker.pkg.dev/YOUR_PROJECT_ID/rebase/backend:latest \
   --region europe-west3 \
-  --set-env-vars NODE_ENV="production",CORS_ORIGINS="https://yourdomain.com",FRONTEND_URL="https://yourdomain.com",DISABLE_SELF_REGISTRATION="true",REBASE_ADMIN_EMAIL="you@yourdomain.com" \
-  --set-secrets DATABASE_URL=rebase-database-url:latest,JWT_SECRET=rebase-jwt-secret:latest,REBASE_SERVICE_KEY=rebase-service-key:latest,REBASE_ADMIN_PASSWORD=rebase-admin-password:latest \
+  --set-env-vars NODE_ENV="production",CORS_ORIGINS="https://yourdomain.com",FRONTEND_URL="https://yourdomain.com",DISABLE_SELF_REGISTRATION="true",CORABASE_ADMIN_EMAIL="you@yourdomain.com" \
+  --set-secrets DATABASE_URL=rebase-database-url:latest,JWT_SECRET=rebase-jwt-secret:latest,CORABASE_SERVICE_KEY=rebase-service-key:latest,CORABASE_ADMIN_PASSWORD=rebase-admin-password:latest \
   --allow-unauthenticated
 ```
 
 Cloud Run inietta `PORT` e il runtime vi si associa, quindi non c'è alcuna porta da configurare. Punta la startup probe a `/livez` anziché a `/health`: quest'ultima esegue un round-trip con il database, quindi una liveness probe su di essa riavvierebbe una revisione funzionante durante un temporaneo singhiozzo del database.
 
-`REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD` servono a definire l'amministratore del servizio: in produzione il primo account registrato non viene promosso, quindi nessun altro meccanismo crea il primo chiamante autenticato. Impostali prima che la prima revisione gestisca il traffico — vedi [Il tuo primo admin](/docs/getting-started/deployment/#your-first-admin).
+`CORABASE_ADMIN_EMAIL` e `CORABASE_ADMIN_PASSWORD` servono a definire l'amministratore del servizio: in produzione il primo account registrato non viene promosso, quindi nessun altro meccanismo crea il primo chiamante autenticato. Impostali prima che la prima revisione gestisca il traffico — vedi [Il tuo primo admin](/docs/getting-started/deployment/#your-first-admin).
 
 `--set-env-vars` sostituisce l'**intero** blocco delle variabili d'ambiente a ogni deploy, quindi un deploy successivo che omette una variabile la rimuoverà senza preavviso. Mantieni l'elenco completo nel tuo script di deploy.
 
@@ -76,19 +76,19 @@ L'accesso a un'istanza Cloud SQL privata richiede `--add-cloudsql-instances YOUR
 
 ## 4. Lo schema
 
-**Il runtime crea le tabelle mancanti all'avvio, incluse quelle dichiarate da `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` è impostato di default su `ensure`, che è additivo sull'intero schema: crea le tabelle, le colonne e i tipi enum mancanti e applica la loro row-level security, consentendo al primo avvio su un'istanza vuota di rendere subito disponibili le tue tabelle.
+**Il runtime crea le tabelle mancanti all'avvio, incluse quelle dichiarate da `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` è impostato di default su `ensure`, che è additivo sull'intero schema: crea le tabelle, le colonne e i tipi enum mancanti e applica la loro row-level security, consentendo al primo avvio su un'istanza vuota di rendere subito disponibili le tue tabelle.
 
 Ciò che `ensure` non fa mai è modificare elementi già esistenti: non altera il tipo di una colonna, non elimina nulla né modifica le etichette di un enum esistente, poiché l'avvio di una nuova revisione non deve rimodellare uno schema come effetto collaterale di un deploy.
 
 C'è quindi una cosa che richiede ancora la CLI, eseguita da un checkout locale o da un job di CI:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Qualsiasi modifica che non sia puramente additiva: una colonna rinominata, un tipo ristretto, un campo rimosso.
 
-Dal tuo computer, connettiti tramite [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) e punta `DATABASE_URL` a `localhost`. L'immagine di runtime viene fornita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container di Cloud Run. Per le migrazioni versionate, esegui invece il commit dei file di migrazione con `rebase db generate` ed esegui `rebase db migrate` come passaggio di rilascio.
+Dal tuo computer, connettiti tramite [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) e punta `DATABASE_URL` a `localhost`. L'immagine di runtime viene fornita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container di Cloud Run. Per le migrazioni versionate, esegui invece il commit dei file di migrazione con `corabase db generate` ed esegui `corabase db migrate` come passaggio di rilascio.
 
 ## File storage
 

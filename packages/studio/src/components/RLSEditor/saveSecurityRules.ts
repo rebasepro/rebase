@@ -1,4 +1,4 @@
-import type { TablePatch } from "@rebasepro/types";
+import type { TablePatch } from "@corabase/types";
 
 /**
  * Write a table's rule edits to its source file: `{ patches }` to the

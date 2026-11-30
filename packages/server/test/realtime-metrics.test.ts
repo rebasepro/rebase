@@ -6,7 +6,7 @@
 import { describe, it, expect } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { RealtimeCounts } from "@rebasepro/types";
+import type { RealtimeCounts } from "@corabase/types";
 import { createMetricsRoutes, MetricsRegistry } from "../src/metrics";
 import {
     REALTIME_BUS_PUBLISHED_METRIC,

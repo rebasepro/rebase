@@ -2,7 +2,7 @@
 
 How a Corabase Cloud owner reads their own app's admin surfaces, starting with
 cron state and history, without holding any static secret. Two halves ship
-from this repository: the runtime's verifier and the `rebase cloud cron` CLI.
+from this repository: the runtime's verifier and the `corabase cloud cron` CLI.
 The control plane's half lives in `saas` and is specified in
 [What the control plane must add](#what-the-control-plane-must-add).
 
@@ -11,11 +11,11 @@ The control plane's half lives in `saas` and is specified in
 A cron job's run history is persisted to the app's own `rebase.cron_logs`
 table and served by `GET /api/admin/cron/:id/logs` behind the admin gate. That
 gate accepts three credentials: an admin user of the app, an `rk_` key, or the
-service key. A project owner signed in with `rebase cloud login` is a user of
+service key. A project owner signed in with `corabase cloud login` is a user of
 the control plane, not of the app, and often holds none of the three. A fresh
-deploy has no admin account yet. Without `REBASE_SERVICE_KEY` set, the runtime
+deploy has no admin account yet. Without `CORABASE_SERVICE_KEY` set, the runtime
 generates a per-boot service key that nobody outside the pod can learn.
-`rebase cloud debug logs` reads pod stdout, which covers about 30 minutes.
+`corabase cloud debug logs` reads pod stdout, which covers about 30 minutes.
 
 Handing the owner the service key would make every owner the holder of a
 static secret with full admin rights on the app. Platform tokens are the
@@ -25,7 +25,7 @@ project. The app checks the signature with a public key and grants the token
 nothing beyond a ceiling written into the app's own code.
 
 ```
-rebase cloud cron logs nightly
+corabase cloud cron logs nightly
   │ 1. POST /api/functions/runtime-token/<project>   { scopes: ["cron:read"] }
   │    (cloud session or rk_ cloud token — the channel `debug logs` uses)
   ▼
@@ -34,7 +34,7 @@ control plane ── checks project:logs, signs rpt_<ES256 JWS> (5 min)
   │ 2. GET https://<project host>/api/admin/cron/nightly/logs
   │    Authorization: Bearer rpt_…   (the address `debug health` probes)
   ▼
-runtime ── verifies against REBASE_PLATFORM_TOKEN_KEY, aud, lifetime;
+runtime ── verifies against CORABASE_PLATFORM_TOKEN_KEY, aud, lifetime;
            grants cron:read ∩ token.scope; serves the logs
 ```
 
@@ -48,8 +48,8 @@ off, which is every self-hosted server.
 
 | Variable | Value |
 | --- | --- |
-| `REBASE_PLATFORM_TOKEN_KEY` | One or more PEM-encoded SPKI **EC P-256** public keys (`-----BEGIN PUBLIC KEY-----`). Real newlines, `\n`-escaped, or the whole value base64-encoded. Several blocks may be given during a key rotation, and a token verifies against any of them. |
-| `REBASE_PLATFORM_TOKEN_AUDIENCE` | The project's id, exactly as the control plane puts it in `aud`. |
+| `CORABASE_PLATFORM_TOKEN_KEY` | One or more PEM-encoded SPKI **EC P-256** public keys (`-----BEGIN PUBLIC KEY-----`). Real newlines, `\n`-escaped, or the whole value base64-encoded. Several blocks may be given during a key rotation, and a token verifies against any of them. |
+| `CORABASE_PLATFORM_TOKEN_AUDIENCE` | The project's id, exactly as the control plane puts it in `aud`. |
 
 If only one variable is set, or the key is not a P-256 public key, the server
 logs a warning and still boots, with platform tokens off. A misconfiguration
@@ -62,7 +62,7 @@ on the platform's side should not take a customer's app down.
 | header `alg` | `ES256`. The verifier pins the algorithm. It never reads it from the token. |
 | header `kid` | Optional. The runtime ignores it. |
 | `iss` | `"rebase-cloud"` |
-| `aud` | Equal to `REBASE_PLATFORM_TOKEN_AUDIENCE`. A string or an array containing it. |
+| `aud` | Equal to `CORABASE_PLATFORM_TOKEN_AUDIENCE`. A string or an array containing it. |
 | `sub` | Non-empty. The control-plane principal the token acts for. |
 | `scope` | Space-separated scopes, for example `"cron:read"`. |
 | `iat`, `exp` | Both required. `exp - iat` ≤ 600 seconds. `iat` may be at most 60 seconds ahead of the server's clock. |
@@ -105,14 +105,14 @@ on its own, with its own review.
 
 ## The CLI
 
-`rebase cloud cron [list]` and `rebase cloud cron logs <job> [--limit N]`
+`corabase cloud cron [list]` and `corabase cloud cron logs <job> [--limit N]`
 (`packages/cli/src/commands/cloud/cron.ts`). They mint a fresh token on every
 run and cache nothing. The token goes only to the app, and the control-plane
 credential goes only to the control plane. Errors carry a code for each failure:
 `runtime_token_unavailable` (the control plane has no `runtime-token`),
 `runtime_token_refused` (the app does not accept the token: an old runtime, or
 the platform never injected its key), `cron_not_served`, `not_found`,
-`runtime_unreachable`. A `rebase cloud tokens` key needs `--can logs`. That
+`runtime_unreachable`. A `corabase cloud tokens` key needs `--can logs`. That
 capability now includes `functions:invoke:runtime-token`.
 
 ## What the control plane must add
@@ -163,7 +163,7 @@ export function platformTokenPublicKeyPem(): string {
 ```
 
 **Rotation.** Bump the label to `v2`. For one deploy sweep, inject both public
-keys into `REBASE_PLATFORM_TOKEN_KEY` (the runtime accepts several PEM blocks).
+keys into `CORABASE_PLATFORM_TOKEN_KEY` (the runtime accepts several PEM blocks).
 Sign with `v2`. Drop `v1` after the sweep. Tokens live for minutes, so the
 overlap needs to last only as long as the sweep.
 
@@ -175,21 +175,21 @@ customer's env so the platform's values win. Kubernetes resolves `env` after
 Secret refs.
 
 ```ts
-{ name: "REBASE_PLATFORM_TOKEN_KEY", value: platformTokenPublicKeyPem() },
-{ name: "REBASE_PLATFORM_TOKEN_AUDIENCE", value: String(projectId) }
+{ name: "CORABASE_PLATFORM_TOKEN_KEY", value: platformTokenPublicKeyPem() },
+{ name: "CORABASE_PLATFORM_TOKEN_AUDIENCE", value: String(projectId) }
 ```
 
 - `src/k8s/orchestrator.ts`, `provisionManagedDeployment`: add the entries to
-  `platformEnv`, next to `platformSecretRef("REBASE_SERVICE_KEY")`. Fleet
+  `platformEnv`, next to `platformSecretRef("CORABASE_SERVICE_KEY")`. Fleet
   rollouts and rebuilds restate the Deployment through this method, so they
   carry the variables too.
 - `src/k8s/orchestrator.ts`, `provisionRebaseDeployment` (the custom path,
-  next to its `platformSecretRef("REBASE_SERVICE_KEY")`). A custom image built
+  next to its `platformSecretRef("CORABASE_SERVICE_KEY")`). A custom image built
   on `initializeRebaseBackend` reads the same variables from `process.env`.
-- The docker-run paths that pass `-e REBASE_SERVICE_KEY=…`
+- The docker-run paths that pass `-e CORABASE_SERVICE_KEY=…`
   (`src/k8s/orchestrator.ts`, `functions/deploy.ts`) for local tenants.
 - `src/hooks/env-var-hooks.ts`: add both names to `PLATFORM_DEPLOYMENT_KEYS`.
-  `rebase cloud env set` then refuses them, instead of storing a value that
+  `corabase cloud env set` then refuses them, instead of storing a value that
   the platform's own value silently overrides.
 
 The audience must be the same `projects.id` the CLI puts in the path of
@@ -249,12 +249,12 @@ minted again.
 
 ## Rollout order
 
-1. **Runtime.** Release `@rebasepro/server` with the verifier, and roll the
+1. **Runtime.** Release `@corabase/server` with the verifier, and roll the
    managed runtime to it. On its own this changes nothing: without the
    variables the feature is off.
 2. **Control plane.** Ship the function and the env injection together.
 3. **Tenants.** Each tenant picks up the variables at its next deploy, or
    when a fleet rollout restates its Deployment. For `prospector` that means
-   one `rebase cloud deploy` (or a rollout) after step 2.
+   one `corabase cloud deploy` (or a rollout) after step 2.
 4. **CLI.** It can ship at any point. Until steps 1 to 3 are done, it reports
    which one is missing instead of failing with a vague error.

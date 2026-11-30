@@ -17,13 +17,13 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it, expect, beforeAll, jest } from "@jest/globals";
-import { col, defineTable, rel, type TableDescriptor, type UiPreferences } from "@rebasepro/types";
+import { col, defineTable, rel, type TableDescriptor, type UiPreferences } from "@corabase/types";
 import { configureJwt, generateMcpAccessToken } from "../src/auth/jwt";
 import { MCP_APP_MIME_TYPE, mcpAppBaseUri, versionedMcpAppUri, withProjectView, type McpAppResource } from "../src/mcp/mcp-apps";
 import { MCP_APP_URI, MCP_TOOLS, SHOW_APP_CODE_GUIDE, SHOW_APP_GUIDE_TOOL, toolsForScopes, type McpCaller } from "../src/mcp/mcp-tools";
 import type { McpViewPreferences } from "../src/mcp/mcp-view";
 import { buildApp, rpc, schemaOf, stubDriver, PUBLIC_URL } from "./helpers/mcp-harness";
-import { DEFAULT_LIST_LIMIT } from "@rebasepro/types";
+import { DEFAULT_LIST_LIMIT } from "@corabase/types";
 
 beforeAll(() => {
     configureJwt({ secret: "mcp-apps-test-secret-1234567890-abcdefghijk", accessExpiresIn: "1h" });
@@ -459,7 +459,7 @@ describe("show_record", () => {
 });
 
 describe("show_app", () => {
-    /** A stand-in for `@rebasepro/mcp-apps`' compiler: its own suite tests the real one. */
+    /** A stand-in for `@corabase/mcp-apps`' compiler: its own suite tests the real one. */
     const compiler = async () => (source: string) => source.includes("<oops")
         ? { ok: false as const, error: "The app does not compile: Unexpected token, at line 2: <oops" }
         : { ok: true as const, code: `compiled:${source}` };
@@ -579,7 +579,7 @@ describe("save_app and delete_app", () => {
     });
 });
 
-describe("@rebasepro/mcp-apps", () => {
+describe("@corabase/mcp-apps", () => {
     it("declares the view the show_* tools name", () => {
         // A renamed URI on either side would leave the tools pointing at
         // nothing — and, since a tool is offered only where its view is

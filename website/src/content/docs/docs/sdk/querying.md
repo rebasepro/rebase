@@ -53,7 +53,7 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
@@ -231,7 +231,7 @@ group, build a **logical condition** with the `or`, `and`, `not` and `cond`
 helpers the SDK exports:
 
 ```typescript
-import { or, and, not, cond } from "@rebasepro/client";
+import { or, and, not, cond } from "@corabase/client";
 
 const { data } = await client.data.products.find({
     logical: or(

@@ -2,9 +2,9 @@
  * @jest-environment jsdom
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { type ByIdReadOptions } from "@rebasepro/types";
-import { type CollectionConfig, EntityRelation, type Entity } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { type ByIdReadOptions } from "@corabase/types";
+import { type CollectionConfig, EntityRelation, type Entity } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A record opened by URL — a shared link, a reload, a bookmark — has nothing in

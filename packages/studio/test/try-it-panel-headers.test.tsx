@@ -21,7 +21,7 @@ const session: { user: { uid: string; email: string; roles: string[] } | null; c
 /** What the host says about the tools — per test; the admin panel's default unless set. */
 const host: { capabilities: StudioCapabilities } = { capabilities: { codebase: true } };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => host.capabilities,
     toPublicApiUrl: jest.requireActual<typeof import("../../app/src/hooks/useStudioBridge")>(
         "../../app/src/hooks/useStudioBridge"
@@ -44,7 +44,7 @@ jest.mock("@rebasepro/app", () => ({
 
 import { TryItPanel } from "../src/components/ApiExplorer/TryItPanel";
 import type { ParsedEndpoint } from "../src/components/ApiExplorer/types";
-import type { StudioCapabilities } from "@rebasepro/app";
+import type { StudioCapabilities } from "@corabase/app";
 
 const listPosts: ParsedEndpoint = {
     id: "get-data-posts",

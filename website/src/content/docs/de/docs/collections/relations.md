@@ -1,5 +1,5 @@
 ---
-sourceHash: 40ba7a704b88c071
+sourceHash: 0d08622cd85d42e2
 title: Relationen
 sidebar_label: Relationen
 description: "Tabellen verknüpfen mit rel.belongsTo, hasOne, hasMany, manyToMany und via: gebundene oder abgeleitete Fremdschlüssel, Junction-Tabellen mit _pivot-Spalten, Löschregeln, Benennungsregeln und Multi-Hop-Joins."
@@ -9,7 +9,7 @@ Die `relations` einer Tabelle benennen die Verknüpfungen, die sie zu anderen Ta
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -61,7 +61,7 @@ Die Relation wird entweder an eine von Ihnen deklarierte Spalte **gebunden** ode
 - **Abgeleitet.** Andernfalls fügt die Relation die Spalte nach den deklarierten Spalten mit dem Typ des Zielschlüssels hinzu. Ihr Wire-Key ist das camelCase ihrer Spalte: `author_id` wird als `authorId` ausgeliefert. `notNull: true` und `unique: true` auf der Relation gelten für diese abgeleitete Spalte.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Derived: an `author_id` column, served as `authorId`.
@@ -103,7 +103,7 @@ Die Fremdschlüsselspalte wird indexiert, sofern nicht `index: false` gesetzt is
 `hasMany` liest Zeilen des Ziels, die auf diese zurückverweisen. `hasOne` ist dieselbe Verknüpfung mit höchstens einer Zeile auf der Gegenseite. Keines von beiden fügt hier eine Spalte hinzu: Das Ziel deklariert das `belongsTo`, das den Schlüssel enthält.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 import { profiles } from "./profiles";
 
@@ -134,7 +134,7 @@ Die deklarierte Reihenfolge gilt für ein Include, das Lesen einer Relation eine
 Standardmäßig enthält der Schlüssel des Ziels den Primärschlüssel dieser Zeile. Wenn beide Seiten über etwas anderes verknüpft werden (eine externe Identitäts-ID, eine SKU), benennt `sourceKey` die Spalte in dieser Tabelle:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { applications } from "./applications";
 
 export const talents = defineTable("talents", {
@@ -157,7 +157,7 @@ Die `sourceKey`-Spalte muss eindeutig sein: Eine Verknüpfung, die mehrere Quell
 `manyToMany` verknüpft Zeilen über eine Junction-Tabelle, die Corabase erstellt, mit eigener Row-Level Security. Das Entfernen einer Verknüpfung löscht die Junction-Zeile, niemals das Ziel.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const projects = defineTable("projects", {
@@ -188,7 +188,7 @@ Beide Seiten einer Verknüpfung können diese deklarieren, jeweils aus ihrer eig
 Das Ziel kann die Tabelle selbst sein — z. B. Tracks, die anderen Tracks ähneln. Ihre beiden Junction-Spalten würden standardmäßig beide `track_id` lauten; benennen Sie daher die des Ziels mit `targetKey` abweichend. Eine Selbstverknüpfung, deren zwei Spalten denselben Namen ergeben, wird beim Kompilieren des Schemas abgelehnt:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 
 export const tracks = defineTable("tracks", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text().notNull() },
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-Das Ziel kann auch ein View (`defineView`) sein: `db push`, Systemstart und `schema generate` erstellen die Junction-Tabelle dafür, und `rebase doctor` zählt diese Junction als verwaltet. Ein View deklariert kein eigenes `manyToMany`.
+Das Ziel kann auch ein View (`defineView`) sein: `db push`, Systemstart und `schema generate` erstellen die Junction-Tabelle dafür, und `corabase doctor` zählt diese Junction als verwaltet. Ein View deklariert kein eigenes `manyToMany`.
 
 ### `_pivot`: die eigenen Spalten der Junction-Tabelle
 
@@ -231,7 +231,7 @@ Ein Include einer To-Many-Relation (`hasMany`, `manyToMany`, ein To-Many-`via`) 
 `via` liest über explizit definierte Joins: mehrere Hops, zusammengesetzte Schlüssel oder eine Bedingung, die kein einfacher Fremdschlüssel ist.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { permissions } from "./permissions";
 
 export const members = defineTable("members", {

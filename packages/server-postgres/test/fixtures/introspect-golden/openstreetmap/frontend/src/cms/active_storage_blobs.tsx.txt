@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { activeStorageBlobs } from "../../../backend/schema/active_storage_blobs";
 
 export const activeStorageBlobsCms = customizeTable<typeof activeStorageBlobs>("active_storage_blobs", {

@@ -1,5 +1,5 @@
 import React from "react";
-import { cls, defaultBorderMixin, Typography } from "@rebasepro/ui";
+import { cls, defaultBorderMixin, Typography } from "@corabase/ui";
 
 /**
  * One chapter of the UI reference page.

@@ -22,11 +22,11 @@ import {
     Tab,
     Tabs,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { DbCronJobsPanel } from "./DbCronJobsPanel";
-import { useRebaseClient, useSnackbarController, useTranslation } from "@rebasepro/app";
-import type { CronJobListing, CronJobStatus, CronJobLogEntry, RejectedCronJob } from "@rebasepro/types";
-import type { RebaseClient } from "@rebasepro/types";
+import { useRebaseClient, useSnackbarController, useTranslation } from "@corabase/app";
+import type { CronJobListing, CronJobStatus, CronJobLogEntry, RejectedCronJob } from "@corabase/types";
+import type { RebaseClient } from "@corabase/types";
 
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 import { LoadFailureView } from "../load-failure-view";

@@ -1,10 +1,10 @@
 /**
- * `rebase generate view` against the layout `rebase init` writes.
+ * `corabase generate view` against the layout `corabase init` writes.
  *
  * The scaffold is copied from `templates/template`, not described here, so a
  * change to the template's `App.tsx`, a table or a customization is a change these
  * tests see. Every file the command edits is parsed afterwards, and the files
- * it writes are compiled against the workspace source of `@rebasepro/*`: a
+ * it writes are compiled against the workspace source of `@corabase/*`: a
  * generated view that does not compile is the first thing a user would see.
  */
 import fs from "fs";
@@ -33,16 +33,16 @@ const repoRoot = path.resolve(here, "../../../..");
 
 let project: string;
 
-/** Whether the template's frontend already depends on `@rebasepro/cms-types`. */
+/** Whether the template's frontend already depends on `@corabase/cms-types`. */
 const TEMPLATE_DECLARES_CMS_TYPES = (() => {
     const manifest: unknown = JSON.parse(fs.readFileSync(path.join(templateDir, "frontend/package.json"), "utf8"));
     return typeof manifest === "object" && manifest !== null
         && "dependencies" in manifest && typeof manifest.dependencies === "object" && manifest.dependencies !== null
-        && "@rebasepro/cms-types" in manifest.dependencies;
+        && "@corabase/cms-types" in manifest.dependencies;
 })();
 
 /**
- * A project as `rebase init` lays it out: the manifest, the frontend's entry,
+ * A project as `corabase init` lays it out: the manifest, the frontend's entry,
  * the blog tables and their customizations.
  */
 function scaffold(): string {
@@ -51,7 +51,7 @@ function scaffold(): string {
         fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
         fs.copyFileSync(path.join(templateDir, relative), path.join(root, relative));
     };
-    copy("rebase.json");
+    copy("corabase.json");
     copy("frontend/package.json");
     copy("frontend/src/App.tsx");
     for (const dir of ["backend/schema", "frontend/src/cms"]) {
@@ -115,7 +115,7 @@ describe("a screen", () => {
     it("writes the view and the screens list, and wires App.tsx", () => {
         const plan = planGenerateView({ projectRoot: project, slug: "orders-board" });
         const written = plan.files.map(f => [path.relative(project, f.path), f.action]);
-        // The view imports its prop types from @rebasepro/cms-types: a scaffold
+        // The view imports its prop types from @corabase/cms-types: a scaffold
         // that does not declare it gains it, and is told to install.
         expect(written).toEqual([
             ["frontend/src/views/OrdersBoardView.tsx", "create"],
@@ -123,7 +123,7 @@ describe("a screen", () => {
             ["frontend/src/App.tsx", "update"],
             ...(TEMPLATE_DECLARES_CMS_TYPES ? [] : [["frontend/package.json", "update"]])
         ]);
-        expect(plan.manualSteps.filter(step => !step.includes("@rebasepro/cms-types"))).toEqual([]);
+        expect(plan.manualSteps.filter(step => !step.includes("@corabase/cms-types"))).toEqual([]);
         write(plan);
 
         const app = read("frontend/src/App.tsx");
@@ -141,17 +141,17 @@ describe("a screen", () => {
         expect(view).toContain("export default OrdersBoardView;");
     });
 
-    it("declares @rebasepro/cms-types in a frontend that predates it, at the cms version", () => {
+    it("declares @corabase/cms-types in a frontend that predates it, at the cms version", () => {
         const manifestFile = path.join(project, "frontend/package.json");
         const manifest = JSON.parse(read("frontend/package.json"));
-        delete manifest.dependencies["@rebasepro/cms-types"];
-        manifest.dependencies["@rebasepro/cms"] = "^1.4.0";
+        delete manifest.dependencies["@corabase/cms-types"];
+        manifest.dependencies["@corabase/cms"] = "^1.4.0";
         fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 4));
 
         const plan = planGenerateView({ projectRoot: project, slug: "orders-board" });
         write(plan);
         const pkg = JSON.parse(read("frontend/package.json"));
-        expect(pkg.dependencies["@rebasepro/cms-types"]).toBe("^1.4.0");
+        expect(pkg.dependencies["@corabase/cms-types"]).toBe("^1.4.0");
         expect(plan.manualSteps.join("\n")).toMatch(/install/);
     });
 
@@ -192,11 +192,11 @@ describe("a screen", () => {
         expect(plan.manualSteps.join("\n")).toMatch(/\.\.\.views/);
     });
 
-    it("finds the frontend where rebase.json mounts the CMS", () => {
+    it("finds the frontend where corabase.json mounts the CMS", () => {
         fs.renameSync(path.join(project, "frontend"), path.join(project, "admin"));
-        const manifest = JSON.parse(read("rebase.json"));
+        const manifest = JSON.parse(read("corabase.json"));
         manifest.apps.admin.root = "admin";
-        fs.writeFileSync(path.join(project, "rebase.json"), JSON.stringify(manifest));
+        fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify(manifest));
 
         const plan = planGenerateView({ projectRoot: project, slug: "orders-board" });
         expect(path.relative(project, plan.viewFile)).toBe("admin/src/views/OrdersBoardView.tsx");
@@ -240,7 +240,7 @@ describe("a record tab (--collection)", () => {
         write(plan);
 
         const orders = read("frontend/src/cms/orders.tsx");
-        expect(orders).toContain('import { customizeTable } from "@rebasepro/cms";');
+        expect(orders).toContain('import { customizeTable } from "@corabase/cms";');
         expect(orders).toContain('import { AuditTrailView } from "../views/AuditTrailView";');
         expect(orders).toContain('export const ordersCms = customizeTable("orders", {');
         expect(orders).toContain("Builder: AuditTrailView");
@@ -250,7 +250,7 @@ describe("a record tab (--collection)", () => {
         expect(app).toMatch(/tableCustomizations=\{\[postsCms, authorsCms, tagsCms, usersCms, ordersCms\]\}/);
         expect(app).toContain('import { ordersCms } from "./cms/orders";');
         expect(syntaxErrors("App.tsx", app)).toEqual([]);
-        expect(plan.manualSteps.filter(step => !step.includes("@rebasepro/cms-types"))).toEqual([]);
+        expect(plan.manualSteps.filter(step => !step.includes("@corabase/cms-types"))).toEqual([]);
     });
 
     it("names the tables there are when the slug matches none", () => {
@@ -260,7 +260,7 @@ describe("a record tab (--collection)", () => {
 });
 
 describe("registerEntityView", () => {
-    const customization = (body: string) => `import { customizeTable } from "@rebasepro/cms";
+    const customization = (body: string) => `import { customizeTable } from "@corabase/cms";
 
 export const ordersCms = customizeTable("orders", {
 ${body}
@@ -334,9 +334,9 @@ describe("the command", () => {
     it("refuses a slug that is not a slug, and a project with no admin", async () => {
         expect(() => planGenerateView({ projectRoot: project, slug: "Orders Board" })).toThrow(/not a view slug/);
         fs.rmSync(path.join(project, "frontend"), { recursive: true });
-        const manifest = JSON.parse(read("rebase.json"));
+        const manifest = JSON.parse(read("corabase.json"));
         delete manifest.apps.admin;
-        fs.writeFileSync(path.join(project, "rebase.json"), JSON.stringify(manifest));
+        fs.writeFileSync(path.join(project, "corabase.json"), JSON.stringify(manifest));
         expect(() => planGenerateView({ projectRoot: project, slug: "orders-board" })).toThrow(/no admin panel/);
     });
 
@@ -348,7 +348,7 @@ describe("the command", () => {
         });
         process.chdir(project);
         try {
-            await generateCommand("view", ["node", "rebase", "generate", "view", "orders-board", "--dry-run"]);
+            await generateCommand("view", ["node", "corabase", "generate", "view", "orders-board", "--dry-run"]);
         } finally {
             process.chdir(cwd);
         }
@@ -357,9 +357,9 @@ describe("the command", () => {
     });
 
     it("rejects --icon on a record tab and an unknown flag", async () => {
-        await expect(generateCommand("view", ["node", "rebase", "generate", "view", "a", "--collection", "posts", "--icon", "X"]))
+        await expect(generateCommand("view", ["node", "corabase", "generate", "view", "a", "--collection", "posts", "--icon", "X"]))
             .rejects.toThrow(/--icon is for a screen/);
-        await expect(generateCommand("view", ["node", "rebase", "generate", "view", "a", "--colection", "posts"]))
+        await expect(generateCommand("view", ["node", "corabase", "generate", "view", "a", "--colection", "posts"]))
             .rejects.toThrow(/did you mean --collection/);
     });
 });
@@ -368,7 +368,7 @@ describe("the command", () => {
  * The generated components compile against the admin's real types.
  *
  * Compiled from a directory inside this package, so `react` and its types
- * resolve the way they do for every other file here, with `@rebasepro/*`
+ * resolve the way they do for every other file here, with `@corabase/*`
  * mapped to workspace source by the repository's typecheck config.
  */
 describe("the generated files compile", () => {

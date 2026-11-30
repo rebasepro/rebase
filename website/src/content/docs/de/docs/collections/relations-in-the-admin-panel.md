@@ -1,5 +1,5 @@
 ---
-sourceHash: c26e358d70b93640
+sourceHash: 4c723af5203de1ed
 title: Relationen im Admin-Panel
 sidebar_label: Relationen im Admin-Panel
 description: "Wie das CMS die Relationen einer Tabelle darstellt: eine Auswahl für ein belongsTo, ein Tab unter dem Datensatz für jede To-Many-Relation, eigene versus geteilte Zeilen, dieselben Regeln über REST und die customizeTable-Optionen für Relationsfelder."
@@ -17,7 +17,7 @@ Deskriptor und stellt jede entsprechend ihres Typs dar:
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -109,7 +109,7 @@ Weise binden Sie eine bereits vorhandene Zeile an.
 
 ```tsx
 // frontend/src/cms/articles.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { articles } from "../../../backend/schema/articles";
 
 export const articlesCms = customizeTable<typeof articles>("articles", {

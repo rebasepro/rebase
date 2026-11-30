@@ -1,9 +1,9 @@
 /**
- * `rebase status` — what this project is, and whether it can reach its things.
+ * `corabase status` — what this project is, and whether it can reach its things.
  *
  * The model a developer has to hold is small and was nowhere visible:
  *
- *   rebase.json           where the code is, and who runs the server
+ *   corabase.json           where the code is, and who runs the server
  *   backend/resources.ts  what the project needs
  *   the environment       how to reach each of them
  *
@@ -29,18 +29,18 @@ import { findRunningDaemon, managedUrl } from "../dev-db/daemon";
 import { type ResolvedBranch, resolveProjectDatabaseAndBranch } from "../dev-db/prepare";
 import { describeTarget } from "../dev-db/pull";
 import { parseLoopbackDsn, probeTcp } from "../utils/dev-preflight";
-import type { RebaseBackendAppConfig } from "@rebasepro/types";
+import type { RebaseBackendAppConfig } from "@corabase/types";
 
 function usage(): void {
     console.log(`
-${chalk.bold("rebase status")} — what this project declares, and whether it is configured
+${chalk.bold("corabase status")} — what this project declares, and whether it is configured
 
 ${chalk.bold("Usage")}
-  rebase status                Show every resource and the variables it reads
-  rebase status --json         The same, as JSON
+  corabase status                Show every resource and the variables it reads
+  corabase status --json         The same, as JSON
 
 ${chalk.bold("Reads")}
-  rebase.json                  which apps exist, and who owns the server process
+  corabase.json                  which apps exist, and who owns the server process
   backend/resources.ts         the databases, buckets, topics and queues declared
   backend/crons, backend/functions   the crons and functions, by filename
   .env                         whether each one's variables are set
@@ -100,7 +100,7 @@ function printResource(status: ResourceStatus): void {
     }
 }
 
-/** Which database `rebase status` reports the project on, and what it hands the status view about it. */
+/** Which database `corabase status` reports the project on, and what it hands the status view about it. */
 export interface StatusDatabase {
     managedDatabase?: ManagedDatabaseStatus;
     dockerDatabase?: DockerDatabaseStatus;
@@ -112,8 +112,8 @@ export interface StatusDatabase {
 
 /**
  * Which database this project is on, decided by the same ordered rule
- * `rebase dev` and `rebase db url` use — and read from the project's `.env`,
- * not from this shell: `rebase status` asks what *this project* is on.
+ * `corabase dev` and `corabase db url` use — and read from the project's `.env`,
+ * not from this shell: `corabase status` asks what *this project* is on.
  *
  * Nothing is started. `status` is a question, and a question that boots a
  * 180 MB Postgres to answer itself is a different command. So a managed
@@ -142,8 +142,8 @@ export async function statusDatabase(projectRoot: string, envFile: Record<string
         return {
             dockerDatabase: {
                 url: database.url,
-                detail: which + ", as the last `rebase dev --docker` did · " + describeTarget(database.url)
-                    + (listening ? "" : " — not running; `rebase dev --docker` starts it")
+                detail: which + ", as the last `corabase dev --docker` did · " + describeTarget(database.url)
+                    + (listening ? "" : " — not running; `corabase dev --docker` starts it")
             },
             branch,
             ignoredBranch
@@ -182,7 +182,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
                 failAsJson(
                     "This project declares no backend app, so it declares no resources.",
                     "no_backend_app",
-                    "Add a backend app to rebase.json, or run `rebase apps init`."
+                    "Add a backend app to corabase.json, or run `corabase apps init`."
                 );
             }
             console.error(chalk.red("This project declares no backend app, so it declares no resources."));
@@ -193,7 +193,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     } catch (err) {
         if (err instanceof ManifestError) {
             if (asJson) {
-                failAsJson(err.message, "manifest_invalid", "Fix rebase.json, then run this again.",
+                failAsJson(err.message, "manifest_invalid", "Fix corabase.json, then run this again.",
                     err.issues.map(issue => ({ path: issue.path, message: issue.message })));
             }
             console.error(chalk.red(err.message));
@@ -223,7 +223,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
         return;
     }
 
-    // The project's own `.env`, not this process's environment: `rebase status`
+    // The project's own `.env`, not this process's environment: `corabase status`
     // is asking what a deployment of THIS repository would do, and the shell a
     // developer happens to be standing in is not that.
     const env = readEnvFile(projectRoot);
@@ -231,7 +231,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     const production = env.NODE_ENV === "production";
     const { managedDatabase, dockerDatabase, branch, ignoredBranch } = await statusDatabase(projectRoot, env);
 
-    const server = await import("@rebasepro/server");
+    const server = await import("@corabase/server");
     const { resources, blocked } = computeStatus(graph, env, {
         resolverFor: server.resourceResolver,
         resolveDataSources: server.resolveDataSources,
@@ -272,7 +272,7 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     // says so: a switch made yesterday is easy to forget.
     if (branch) {
         console.log(`  ${chalk.gray("on branch")}  ${chalk.bold(branch.name)} ${chalk.gray(`(${branch.database})`)}`
-            + chalk.gray(` — ${chalk.cyan("rebase db branch switch --off")} returns to ${branch.parent ?? "the main database"}`));
+            + chalk.gray(` — ${chalk.cyan("corabase db branch switch --off")} returns to ${branch.parent ?? "the main database"}`));
     } else if (ignoredBranch) {
         console.log(`  ${chalk.yellow("○")} ${chalk.gray(`switched to branch "${ignoredBranch}", which the managed database cannot serve — it uses the main one`)}`);
     }
@@ -293,14 +293,14 @@ export async function statusCommand(rawArgs: string[]): Promise<void> {
     // declarations is not news, and a status view that reports its own
     // bookkeeping as an item trains people to skim past the items that matter.
     //
-    // Nor is one that has not been written yet: `rebase build` writes it on
+    // Nor is one that has not been written yet: `corabase build` writes it on
     // every build and says "commit it" when it changes, so a project that has
     // never been built — every fresh scaffold — has nothing wrong with it.
-    // `rebase resources --check` is the gate that refuses a missing one.
+    // `corabase resources --check` is the gate that refuses a missing one.
     const committed = readResourceGraphFile(projectRoot);
     if (committed !== null && committed !== serializeResourceGraph(graph)) {
         console.log("");
-        console.log(`  ${chalk.yellow("○")} ${RESOURCE_GRAPH_FILENAME} is stale — ${chalk.blue("rebase resources --write")}`);
+        console.log(`  ${chalk.yellow("○")} ${RESOURCE_GRAPH_FILENAME} is stale — ${chalk.blue("corabase resources --write")}`);
         console.log(chalk.gray("      a host reads it to decide what to provision before it runs anything"));
     }
 

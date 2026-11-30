@@ -33,7 +33,7 @@
       "jest"
     ],
     "paths": {
-      "@rebasepro/types": [
+      "@corabase/types": [
         "../types/src"
       ]
     }

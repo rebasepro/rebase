@@ -1,5 +1,5 @@
 import React from "react";
-import { ToggleButtonGroup, ListIcon, LayoutGridIcon, KanbanIcon } from "@rebasepro/ui";
+import { ToggleButtonGroup, ListIcon, LayoutGridIcon, KanbanIcon } from "@corabase/ui";
 
 // Contract fixed by the orchestrator (generics dropped by the .d.ts
 // extractor): { value, onValueChange, options: { value, label, icon?,

@@ -13,7 +13,7 @@ import { writeFile, readFile, readdir, unlink, stat, mkdir, open } from "fs/prom
 import { existsSync, openAsBlob } from "fs";
 import { join } from "path";
 import type { Context } from "hono";
-import { DEFAULT_STORAGE_SOURCE_KEY, type UploadFileResult } from "@rebasepro/types";
+import { DEFAULT_STORAGE_SOURCE_KEY, type UploadFileResult } from "@corabase/types";
 import type { StorageController } from "./types";
 import { UnknownStorageSourceError, type StorageRegistry } from "./storage-registry";
 import { logger } from "../utils/logger.js";

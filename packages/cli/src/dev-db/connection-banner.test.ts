@@ -40,9 +40,9 @@ describe("connectionFailureBanner", () => {
     it("names a database closed to new connections, and the command and statement that open it", () => {
         const text = connectionFailureBanner(URL, pgError("database \"rebase\" is not currently accepting connections", "55000"), options)!.join("\n");
         expect(text).toContain("Database \"rebase\" at 127.0.0.1:5508 is closed to new connections");
-        expect(text).toContain("rebase db branch create --force");
+        expect(text).toContain("corabase db branch create --force");
         expect(text).toContain("The password was not reset.");
-        expect(text).toContain("rebase db branch list");
+        expect(text).toContain("corabase db branch list");
         expect(text).toContain("ALTER DATABASE \"rebase\" ALLOW_CONNECTIONS true;");
         expect(text).not.toContain("s3cret");
     });

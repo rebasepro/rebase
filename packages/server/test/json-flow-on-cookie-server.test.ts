@@ -21,8 +21,8 @@
 
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient, createMemoryStorage } from "@rebasepro/client";
-import { AUTH_FLOW_HEADER } from "@rebasepro/types";
+import { createRebaseClient, createMemoryStorage } from "@corabase/client";
+import { AUTH_FLOW_HEADER } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes } from "../src/auth/routes";

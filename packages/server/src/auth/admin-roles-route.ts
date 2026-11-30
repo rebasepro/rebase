@@ -7,7 +7,7 @@
  */
 
 import { Hono } from "hono";
-import { summarizeRoles } from "@rebasepro/types";
+import { summarizeRoles } from "@corabase/types";
 import { errorHandler } from "../api/errors";
 import type { AuthRepository } from "./interfaces";
 import { createRequireAuth } from "./middleware";

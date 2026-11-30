@@ -1,4 +1,4 @@
-import type { RelationKind } from "@rebasepro/types";
+import type { RelationKind } from "@corabase/types";
 
 /**
  * How each relation kind is named and explained in the editor UI.

@@ -1,5 +1,5 @@
 /**
- * Where a path typed on a `rebase` command line resolves: one rule, one sentence.
+ * Where a path typed on a `corabase` command line resolves: one rule, one sentence.
  *
  * The driver CLI runs with `cwd: backend/` — that is where it and its
  * dependencies resolve from — while people type commands from the project root
@@ -16,7 +16,7 @@
 import fs from "fs";
 import path from "path";
 import chalk from "chalk";
-import { LEGACY_LAYOUT_REMEDY } from "@rebasepro/types";
+import { LEGACY_LAYOUT_REMEDY } from "@corabase/types";
 import { UsageError } from "./args";
 import { SCHEMA_DIR_FLAG } from "./schema-dir";
 
@@ -25,7 +25,7 @@ export const PATH_RESOLUTION_RULE = "relative paths are resolved from where you 
 
 /** The `--schema-dir` line of a help page. */
 export const SCHEMA_DIR_FLAG_HELP = "Schema directory — the one whose index.ts exports the tables " +
-    `(default: backend/schema, or the backend's "tables" in rebase.json); ${PATH_RESOLUTION_RULE}`;
+    `(default: backend/schema, or the backend's "tables" in corabase.json); ${PATH_RESOLUTION_RULE}`;
 
 /** The `--schema-dir` value on a line, as typed, or `null` when there is none. */
 function typedSchemaDir(args: readonly string[]): string | null {
@@ -110,7 +110,7 @@ export function missingSchemaDir(
 
 /**
  * The commands that took the removed `--collections` flag, keyed as the
- * command is named in messages (`rebase <command>`). Their `-c` was the
+ * command is named in messages (`corabase <command>`). Their `-c` was the
  * flag's short form; elsewhere `-c` never existed, so only these name it as
  * removed.
  */
@@ -147,8 +147,8 @@ export function removedCollectionsFlag(args: readonly string[], command: string)
         word === "--collections" || word.startsWith("--collections=") || (shortForm && word === "-c"));
     if (used === undefined) return null;
     const flag = used === "-c" ? "-c" : "--collections";
-    return `\`rebase ${command}\`: ${flag} was removed. Tables are read from backend/schema (or the backend's ` +
-        `"tables" in rebase.json) by default, and \`${SCHEMA_DIR_FLAG} <dir>\` names another directory. ` +
+    return `\`corabase ${command}\`: ${flag} was removed. Tables are read from backend/schema (or the backend's ` +
+        `"tables" in corabase.json) by default, and \`${SCHEMA_DIR_FLAG} <dir>\` names another directory. ` +
         `Nothing was run. A project still on config/collections: ${LEGACY_LAYOUT_REMEDY}.`;
 }
 

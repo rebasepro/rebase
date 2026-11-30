@@ -1,5 +1,5 @@
 ---
-sourceHash: 94bbd2e48f24d766
+sourceHash: ceade128ed04a7e8
 title: Tiempo real entre instancias
 sidebar_label: Tiempo real entre instancias
 description: "Cómo los canales de broadcast y presencia sobreviven a más de un proceso de servidor: el bus LISTEN/NOTIFY, qué posee cada instancia y cómo escribir tu propio transporte."
@@ -94,7 +94,7 @@ Si aún después de eso estás al límite, limita la frecuencia (throttle) de ev
 
 ### Ver qué está haciendo el bus
 
-Con `REBASE_METRICS=true`, cada instancia reporta lo que está transportando en `/metrics`:
+Con `CORABASE_METRICS=true`, cada instancia reporta lo que está transportando en `/metrics`:
 
 | Métrica | Tipo | Significado |
 |---|---|---|
@@ -113,7 +113,7 @@ Cada apertura y cierre de socket es además una línea info: `[WebSocket Server]
 
 Los contadores comienzan desde cero cuando la instancia arranca y cuentan frames, de los cuales el bus puede unir varios en una sola notificación. Los mensajes retenidos siempre viajan, por lo que nunca se omiten. En el bus predeterminado de `memory`, ambos permanecen en cero.
 
-Realiza el scraping en cada instancia en lugar de en un balanceador de carga frente a ellas: los números son por proceso. Un grupo que permanece en una sola instancia se refleja en un incremento de `skipped` mientras que `broadcast` y `presence_diff` se mantienen planos, y los sockets se distribuyen entre las instancias. Si las emisiones broadcast aumentan en todas las instancias, significa que los canales las abarcan. En Corabase Cloud, `rebase cloud metrics` muestra los mismos conteos por instancia.
+Realiza el scraping en cada instancia en lugar de en un balanceador de carga frente a ellas: los números son por proceso. Un grupo que permanece en una sola instancia se refleja en un incremento de `skipped` mientras que `broadcast` y `presence_diff` se mantienen planos, y los sockets se distribuyen entre las instancias. Si las emisiones broadcast aumentan en todas las instancias, significa que los canales las abarcan. En Corabase Cloud, `corabase cloud metrics` muestra los mismos conteos por instancia.
 
 ### Coalescing
 
@@ -140,10 +140,10 @@ Una nota sobre el despliegue: un lote viaja en un formato de transmisión (wire 
 
 ## Escribir tu propio transporte
 
-`realtime.bus` acepta cualquier objeto que implemente la interfaz `ChannelBus`, de modo que un transporte puede distribuirse como su propio paquete: `@rebasepro/types` declara el contrato y no se requiere nada más para implementarlo:
+`realtime.bus` acepta cualquier objeto que implemente la interfaz `ChannelBus`, de modo que un transporte puede distribuirse como su propio paquete: `@corabase/types` declara el contrato y no se requiere nada más para implementarlo:
 
 ```typescript
-import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@rebasepro/types";
+import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@corabase/types";
 
 export class MyChannelBus implements ChannelBus {
     readonly kind = "my-transport";

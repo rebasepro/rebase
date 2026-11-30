@@ -1,12 +1,12 @@
 
-import type { EntityCustomViewParams, Entity } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams, Entity } from "@corabase/cms-types";
 import { hasEntityId } from "../../util/identity";
 import { useRef, useEffect } from "react";
-import { cls, IconButton, Label, Tooltip, Typography } from "@rebasepro/ui";
-import { ErrorBoundary, HistoryIcon } from "@rebasepro/ui";
+import { cls, IconButton, Label, Tooltip, Typography } from "@corabase/ui";
+import { ErrorBoundary, HistoryIcon } from "@corabase/ui";
 import { EntityHistoryEntry } from "./EntityHistoryEntry";
-import { usePermissions, useSnackbarController, useTranslation } from "@rebasepro/app";
-import { ConfirmationDialog } from "@rebasepro/app";
+import { usePermissions, useSnackbarController, useTranslation } from "@corabase/app";
+import { ConfirmationDialog } from "@corabase/app";
 import { useState } from "react";
 import { useHistory } from "../../hooks/useHistory";
 

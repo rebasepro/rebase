@@ -1,7 +1,7 @@
 import { RealtimeService } from "../src/services/realtimeService";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { FixtureTableRegistry } from "./helpers/tables";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { parseCdcPayload, type CdcChangeEvent } from "../src/services/cdc/CdcListener";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { spiedDrizzle, transactionalDrizzle } from "./helpers/spg-a-db";

@@ -14,7 +14,7 @@ export * from "./AIIcon";
 // `UIStyleGuide`, `UIReferenceView` and `CrmDashboardDemo` used to be exported
 // here, which meant every consumer of this package shipped a file that renders
 // every component in the kit and a fake CRM with its sample data. They are
-// `@rebasepro/app/debug` now — see `src/debug/index.ts`.
+// `@corabase/app/debug` now — see `src/debug/index.ts`.
 export * from "./UserSettingsView";
 export * from "./LanguageToggle";
 export * from "./UserSelectPopover";

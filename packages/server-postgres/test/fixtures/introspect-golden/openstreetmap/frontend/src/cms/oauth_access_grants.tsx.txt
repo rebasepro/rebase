@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { oauthAccessGrants } from "../../../backend/schema/oauth_access_grants";
 
 export const oauthAccessGrantsCms = customizeTable<typeof oauthAccessGrants>("oauth_access_grants", {

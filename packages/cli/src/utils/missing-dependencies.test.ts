@@ -21,7 +21,7 @@ describe("missingDependenciesHint", () => {
     it("tells an uninstalled npm project to run npm install", () => {
         const root = project("package-lock.json");
         const hint = missingDependenciesHint(
-            ["Could not import backend/schema/index.ts\n\nCannot find module '@rebasepro/server/schema'"],
+            ["Could not import backend/schema/index.ts\n\nCannot find module '@corabase/server/schema'"],
             root,
             npmEnv
         );
@@ -30,7 +30,7 @@ describe("missingDependenciesHint", () => {
 
     it("names pnpm for a pnpm project", () => {
         const root = project("pnpm-lock.yaml");
-        expect(missingDependenciesHint(["Cannot find module '@rebasepro/types'"], root, npmEnv)).toContain("`pnpm install`");
+        expect(missingDependenciesHint(["Cannot find module '@corabase/types'"], root, npmEnv)).toContain("`pnpm install`");
     });
 
     it("says nothing when the failure is the app's own code", () => {

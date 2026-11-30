@@ -20,7 +20,7 @@ The admin pair is how anyone signs in at all. Every pod runs with
 to admin, and the chart ships with self-registration off — so the runtime
 creates this account once, at boot, while the user table is empty. The chart
 refuses to render without it, unless `existingSecret` names a Secret carrying
-`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`. Setting
+`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`. Setting
 `config.allowSelfRegistration=true` gets past that refusal but not the problem:
 it only drops `DISABLE_SELF_REGISTRATION`, and in production nobody who
 registers becomes an admin. Sign in, then change the password.
@@ -55,22 +55,22 @@ That gives you an `api`, a `functions` tier and a `worker`, all from the same
 image and the same bundle. The chart then derives what a human would otherwise
 have to remember:
 
-- `REBASE_ROLE` per unit — `all` on the api when there is no functions unit, so it still serves your functions
-- `REBASE_MIGRATE_ON_BOOT=none` everywhere, because the migration Job owns the schema
-- `REBASE_CRON_SCHEDULER=false` / `REBASE_JOB_WORKERS=false` on the api once a worker exists
+- `CORABASE_ROLE` per unit — `all` on the api when there is no functions unit, so it still serves your functions
+- `CORABASE_MIGRATE_ON_BOOT=none` everywhere, because the migration Job owns the schema
+- `CORABASE_CRON_SCHEDULER=false` / `CORABASE_JOB_WORKERS=false` on the api once a worker exists
 - `TRUSTED_PROXY_HOPS` on the functions unit
-- `REBASE_RATE_LIMIT_STORE=sql` as soon as a second process serves HTTP
+- `CORABASE_RATE_LIMIT_STORE=sql` as soon as a second process serves HTTP
 
-Those are the settings whose failure mode is silence. A wrong `REBASE_ROLE`
+Those are the settings whose failure mode is silence. A wrong `CORABASE_ROLE`
 serves no HTTP while `/livez` and `/health` both still answer — they answer on
 every role — so startup, liveness and readiness all pass, the rollout reports
-success, and every request 404s. A missing `REBASE_MIGRATE_ON_BOOT` is a crash
+success, and every request 404s. A missing `CORABASE_MIGRATE_ON_BOOT` is a crash
 loop whose reason is in a log nobody is watching.
 
 The chart knows all of them from the values it was given, so it writes them, and
 setting one through `config.env` is **refused** at render rather than ignored.
 Ignoring would have been the quieter bug: unsplit, the chart writes no
-`REBASE_ROLE` of its own, so an operator's would have been the only one and would
+`CORABASE_ROLE` of its own, so an operator's would have been the only one and would
 have taken effect.
 
 ### Splitting cron from job execution
@@ -163,23 +163,23 @@ production, and it is worth making on purpose rather than discovering.
 ## Schema
 
 `migrationJob.enabled` (default) runs a `pre-install,pre-upgrade` Job that
-provisions and exits, and every pod boots with `REBASE_MIGRATE_ON_BOOT=none`.
+provisions and exits, and every pod boots with `CORABASE_MIGRATE_ON_BOOT=none`.
 Nothing on the request path owns the collection schema — the cleanest available
 answer to "exactly one process provisions the schema", because it stops being a
 rule anyone has to remember. The pods still keep the framework's own tables
 (auth, API keys, jobs, cron) current at boot.
 
 `provision: false` is for a database whose schema may only change through your
-own change process. Every pod boots with `REBASE_PROVISION=false` and changes
+own change process. Every pod boots with `CORABASE_PROVISION=false` and changes
 nothing in the database, the framework's tables included, and the Job is not
 rendered. Run the provisioning step yourself before each upgrade: the same
-image with `REBASE_PROVISION_ONLY=true`, and `REBASE_PROVISION_SQL_OUT` to keep
+image with `CORABASE_PROVISION_ONLY=true`, and `CORABASE_PROVISION_SQL_OUT` to keep
 the SQL it ran for review. See
 [When only your change process may change the database](https://corabase.dev/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database).
 
 `mode: ensure` creates what is missing, additively, and is the only mode the
 runtime image accepts. `push` is refused at boot: applying collection schema
-changes is destructive, and `rebase db push` from a checkout or CI dry-runs the
+changes is destructive, and `corabase db push` from a checkout or CI dry-runs the
 change, refuses destructive ones without confirmation, and can take a backup
 first — none of which a pod starting unattended can do.
 

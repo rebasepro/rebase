@@ -1,6 +1,6 @@
 # The quickstart shape: the published runtime fetches your bundle at boot.
 #
-#   rebase build                       # produces ./dist-bundle
+#   corabase build                       # produces ./dist-bundle
 #   tar czf app.tar.gz -C dist-bundle .
 #   # upload app.tar.gz somewhere with a stable URL
 #

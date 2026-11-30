@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import type { StorageSourceDefinition } from "@rebasepro/types";
+import type { StorageSourceDefinition } from "@corabase/types";
 
 import { logger } from "../src/utils/logger";
 import { resolveStorageSources } from "../src/boot/sources";

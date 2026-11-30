@@ -19,8 +19,8 @@ import {
     TerminalIcon,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asBoolean, asNumber, asString, isRecord, useAdminFetch } from "../../utils/adminFetch";
 import { useSourcePath } from "./source";
 import { sqlDraftLink } from "./links";

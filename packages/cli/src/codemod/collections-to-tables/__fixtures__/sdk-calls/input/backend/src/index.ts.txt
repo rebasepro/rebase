@@ -1,5 +1,5 @@
 import path from "path";
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 export const backend = initializeRebaseBackend({
     collectionsDir: path.join(__dirname, "../../config/collections"),

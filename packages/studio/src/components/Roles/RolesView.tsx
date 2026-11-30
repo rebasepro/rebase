@@ -29,9 +29,9 @@ import {
     Trash2Icon,
     Typography,
     XIcon
-} from "@rebasepro/ui";
-import { ConfirmationDialog, useSnackbarController, useTranslation } from "@rebasepro/app";
-import { ADMIN_SCOPES } from "@rebasepro/types";
+} from "@corabase/ui";
+import { ConfirmationDialog, useSnackbarController, useTranslation } from "@corabase/app";
+import { ADMIN_SCOPES } from "@corabase/types";
 import {
     asBoolean,
     asNullableString,

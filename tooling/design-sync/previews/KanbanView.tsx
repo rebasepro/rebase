@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo } from "react";
-import { Typography, Chip, cls, KanbanView, FolderKanbanIcon } from "@rebasepro/ui";
-import type { BoardItem, BoardItemViewProps, ChipHue } from "@rebasepro/ui";
+import { Typography, Chip, cls, KanbanView, FolderKanbanIcon } from "@corabase/ui";
+import type { BoardItem, BoardItemViewProps, ChipHue } from "@corabase/ui";
 
 type ProjectStatus = "backlog" | "in_progress" | "in_review" | "done";
 type ProjectPriority = "low" | "medium" | "high" | "critical";

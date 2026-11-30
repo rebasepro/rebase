@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { checkPolicyDrift, type Queryable } from "../src/security/policy-drift";
 import { generatePostgresPoliciesDdl } from "../src/schema/generate-postgres-ddl-logic";
 import { RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
@@ -10,7 +10,7 @@ import { compileSet } from "./helpers/plan-tables";
  * Built-in auth serves `rebase.users` where no project table is the auth
  * table, and every boot writes its policies from the framework's own
  * definition. A project whose declared tables put `rebase` in scope used to
- * see those policies as orphans, and `rebase doctor` failed. They are the
+ * see those policies as orphans, and `corabase doctor` failed. They are the
  * boot's. A stranger on any other undeclared table in the schema is still
  * reported.
  */

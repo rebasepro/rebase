@@ -15,7 +15,7 @@ import os from "node:os";
 import { previewRemoteSchema } from "../src/schema-edit/remote-source";
 import type { SchemaEditRepository } from "../src/schema-edit/apply-schema-change";
 import { TableSourceEditor } from "../src/api/table-source-editor";
-import type { TablePatch } from "@rebasepro/types";
+import type { TablePatch } from "@corabase/types";
 import { SCHEMA_FILES } from "./helpers/schema-source-fixture";
 
 /** A repository holding whatever the test says it holds, that can list a directory as the GitHub one can. */

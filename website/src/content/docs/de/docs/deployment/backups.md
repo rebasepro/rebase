@@ -1,5 +1,5 @@
 ---
-sourceHash: e1f1324a2f5cde25
+sourceHash: fab77274970e9375
 title: Backups und Wiederherstellung
 sidebar_label: Backups
 description: "Erstellen, planen, auflisten und wiederherstellen von Datenbank-Backups mit pg_dump – was ein Backup enthält, die begleitende Rollendatei und das Einzige, was nicht abgedeckt ist: Ihre hochgeladenen Dateien."
@@ -25,29 +25,29 @@ separat nach einem eigenen Zeitplan.
 
 ```bash
 # Back up to a local directory (custom format, compressed)
-rebase db backup --out ./backups
+corabase db backup --out ./backups
 
 # Back up straight to private object storage
-rebase db backup --out s3://my-private-bucket/backups
+corabase db backup --out s3://my-private-bucket/backups
 
 # List what you have
-rebase db backups list
+corabase db backups list
 
 # Restore into a FRESH database (does not touch the live one)
-rebase db restore ./backups/rebase-app-20260714T030000Z.dump \
+corabase db restore ./backups/rebase-app-20260714T030000Z.dump \
   --create-db --target-db app_restored
 ```
 
-Die Datenbank ist dieselbe, die jeder andere [`rebase db`-Befehl](/docs/cli/database/)
+Die Datenbank ist dieselbe, die jeder andere [`corabase db`-Befehl](/docs/cli/database/)
 auflöst, und zwar in der gleichen Reihenfolge: `--database-url`, `DATABASE_URL` in der Shell, der
 [Branch](/docs/backend/branching/), zu dem der Checkout gewechselt ist, `DATABASE_URL`
-in `.env`, Postgres in Docker (`--docker` oder das letzte `rebase dev --docker`),
+in `.env`, Postgres in Docker (`--docker` oder das letzte `corabase dev --docker`),
 und schließlich die verwaltete Entwicklungsdatenbank, die von `restore` verweigert wird.
 
 Ein relatives
-`--out`, der Standardwert `./backups` und ein an `rebase db restore` übergebener Dump-Pfad
+`--out`, der Standardwert `./backups` und ein an `corabase db restore` übergebener Dump-Pfad
 werden alle relativ zu dem Verzeichnis aufgelöst, aus dem Sie `rebase` ausführen (normalerweise das
-Projekt-Root-Verzeichnis), sodass `rebase db backup` und `rebase db backups list` am selben Ort zusammenlaufen. Ein
+Projekt-Root-Verzeichnis), sodass `corabase db backup` und `corabase db backups list` am selben Ort zusammenlaufen. Ein
 relatives `BACKUP_DESTINATION` wird relativ zum Backend-Verzeichnis aufgelöst, wo auch der
 Server es liest. Alle drei Befehle lehnen eine nicht unterstützte Option ab,
 bevor irgendetwas ausgeführt wird, und schlagen diejenige vor, die Sie wahrscheinlich gemeint haben. Das Passwort geht
@@ -56,7 +56,7 @@ Befehlszeile, sodass es in keiner Fehlermeldung oder Prozessliste sichtbar ist.
 
 ## Was ein Backup ist
 
-`rebase db backup` führt `pg_dump` im benutzerdefinierten Format (`-Fc`) aus, das komprimiert
+`corabase db backup` führt `pg_dump` im benutzerdefinierten Format (`-Fc`) aus, das komprimiert
 ist und selektiv wiederhergestellt werden kann. Dateien werden nach dem Schema
 `rebase-<db>-<YYYYMMDD>T<HHMMSS>Z.dump` benannt; der UTC-Zeitstempel im Namen dient der
 Sortierung bei der Aufbewahrung (Retention) und Auflistung.
@@ -86,7 +86,7 @@ des Dumps benennen eine solche – `rebase_user`. Wird dies in ein neues Postgre
 wiederhergestellt, schlägt das erste `GRANT` an diese Rolle fehl und die Wiederherstellung bricht ab.
 
 Behalten Sie die beiden Dateien zusammen. Das CLI lädt sie als Paar hoch und stellt sie wieder her, ein
-geplantes Backup bereinigt sie gemeinsam, und `rebase db restore` sucht nach der `.globals.sql` im selben
+geplantes Backup bereinigt sie gemeinsam, und `corabase db restore` sucht nach der `.globals.sql` im selben
 Verzeichnis oder Prefix wie nach dem `.dump`. Rollen werden **ohne Passwörter** neu erstellt;
 setzen Sie diese nach einer Wiederherstellung in einem neuen Cluster erneut. `PG_DUMPALL_PATH` verweist auf eine
 bestimmte `pg_dumpall`-Binärdatei.
@@ -101,7 +101,7 @@ Datenbank wiederhergestellt werden: Die darin enthaltenen Tabellen besitzen Rich
 die nicht vorhanden sind.
 
 Daher
-lehnt `rebase db backup` ein `--exclude-schema`, das gemäß den pg_dump-eigenen Mustervorschriften
+lehnt `corabase db backup` ein `--exclude-schema`, das gemäß den pg_dump-eigenen Mustervorschriften
 auf `rebase` zutrifft (einschließlich `reb*` und `*`), ab, bevor irgendetwas ausgeführt wird.
 Diese Regeln leiten reguläre Ausdrücke außerhalb von doppelten Anführungszeichen weiter, sodass
 auch `[r]ebase` und `audit|rebase` abgelehnt werden; der Server wird vor der Ausführung von `pg_dump`
@@ -121,8 +121,8 @@ Legen Sie eine Datei in `backend/crons/` ab, die einen solchen standardmäßig e
 
 ```ts
 // backend/crons/backup.ts
-import { backupStorageFromEnv, type StorageController } from "@rebasepro/server";
-import { createBackupCron, backupCronConfigFromEnv } from "@rebasepro/server-postgres";
+import { backupStorageFromEnv, type StorageController } from "@corabase/server";
+import { createBackupCron, backupCronConfigFromEnv } from "@corabase/server-postgres";
 
 const resolved = backupCronConfigFromEnv(process.env);
 if (resolved.error) throw new Error(resolved.error);
@@ -175,7 +175,7 @@ installieren Sie die Client-Tools selbst (siehe nächster Abschnitt).
 ## Versionskompatibilität
 
 `pg_dump` und `pg_restore` müssen **dieselbe Hauptversion (Major Version) wie der Server oder
-neuer** sein. `rebase db backup` und `rebase db restore` vergleichen die Hauptversion des Clients vor
+neuer** sein. `corabase db backup` und `corabase db restore` vergleichen die Hauptversion des Clients vor
 dem Sichern oder Wiederherstellen mit `server_version_num` des Live-Servers und
 stoppen mit einem Lösungsvorschlag, falls sie nicht zusammenpassen oder
 die Binärdatei fehlt:
@@ -214,7 +214,7 @@ stillschweigend nur die Zeilen, die durch die Richtlinien der sichernden Rolle z
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Corabase setzt `app.uid` und
+2. **`corabase db backup --enable-row-security`.** Corabase setzt `app.uid` und
    `app.user_roles`, sodass die generierte `admin_full_access`-Richtlinie den
    Dump zulässt, und gibt eine Warnung aus, die erklärt, welcher Kompromiss eingegangen wurde: Eine Tabelle, deren
    Richtlinien keine Admin-Regel enthalten, fällt unvollständig aus, ohne dass ein Fehler gemeldet wird.
@@ -222,7 +222,7 @@ stillschweigend nur die Zeilen, die durch die Richtlinien der sichernden Rolle z
 ## Wiederherstellung
 
 ```bash
-rebase db restore <backup> [--target-db <name>] [--create-db] [--clean] [--yes]
+corabase db restore <backup> [--target-db <name>] [--create-db] [--clean] [--yes]
 ```
 
 `restore` führt `pg_restore` aus und ist destruktiv, weshalb es niemals automatisch erfolgt:
@@ -244,11 +244,11 @@ vom Backup erstellte Schema vollständig (z. B. `rebase`) sowie jede vom Backup 
 Tabelle in einem fremden Schema (`public`) mit `CASCADE` und stellt den Dump dann
 in derselben Transaktion wieder her. Vor der Bestätigungsabfrage wird aufgelistet, was gelöscht wird, das nicht im
 Backup enthalten ist – wie etwa `rebase.atlas_schema_revisions` aus
-`rebase db migrate`, Funktionen, Typen oder Sequenzen in einem ersetzten Schema oder
+`corabase db migrate`, Funktionen, Typen oder Sequenzen in einem ersetzten Schema oder
 Views bzw. Fremdschlüssel an anderer Stelle, die auf eine der Tabellen des Backups verweisen. Eine Wiederherstellung, die an irgendeiner Stelle abbricht, wird zurückgerollt, und es wird
 bestätigt, dass die Datenbank ihren vorherigen Zustand behält. Der Dump wird über `psql` ausgeführt, das
 zusammen mit `pg_restore` bereitgestellt wird (`PSQL_PATH` gibt ein anderes an), und wartet höchstens
-15 Sekunden auf ein Lock, das von einem laufenden `rebase dev` gehalten werden kann.
+15 Sekunden auf ein Lock, das von einem laufenden `corabase dev` gehalten werden kann.
 `--continue-on-error` führt weiterhin das eigene `--clean` von pg_restore aus.
 
 Vor der Wiederherstellung werden die Cluster-Rollen aus der `.globals.sql` des Backups
@@ -271,7 +271,7 @@ Rollen fehlen könnten.
 Das sichere Vorgehen besteht darin, neben der aktiven Datenbank wiederherzustellen, diese zu überprüfen und
 die App erst danach umzuziehen:
 
-1. `rebase db restore <backup> --create-db --target-db app_restored`
+1. `corabase db restore <backup> --create-db --target-db app_restored`
 2. Verbinden Sie einen Testprozess (oder `psql`) mit `app_restored` und prüfen Sie Zeilenanzahlen,
    eine Anmeldung sowie die wichtigsten Tabellen.
 3. Leiten Sie `DATABASE_URL` während eines kurzen Wartungsfensters darauf um
@@ -318,7 +318,7 @@ und das ist nicht immer der Prozess, der den Zeitplan ausführt:
   der den Cron ausführt. Ein Ziel, das der Prozess nicht lesen kann, antwortet mit `503`
   samt Ziel und Grund, und das Panel zeigt dies anstelle einer leeren Liste an.
 - Ein lokaler Pfad bezieht sich auf die Festplatte dieses Prozesses. Wenn der Zeitplan in einem anderen Prozess
-  läuft (ein `api` mit `REBASE_CRON_SCHEDULER=false` neben einem `worker`),
+  läuft (ein `api` mit `CORABASE_CRON_SCHEDULER=false` neben einem `worker`),
   weist das Panel darauf hin, dass es die Festplatte dieses Prozesses auflistet: Die geplanten Backups erscheinen
   dort nur, wenn beide Prozesse dasselbe Verzeichnis mounten. Bei einem Split-Deployment
   sollte die Sicherung in einem Object Storage erfolgen.

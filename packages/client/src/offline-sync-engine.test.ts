@@ -3,9 +3,9 @@ import { OfflineManager, type LiveResult, type OfflineStatus, type RowSnapshotMe
 import { MemoryOfflineStore, type PendingMutation } from "./offline-store";
 import { RebaseApiError } from "./transport";
 import type { TableClient } from "./table";
-import type { WriteOptions } from "@rebasepro/types";
+import type { WriteOptions } from "@corabase/types";
 import type { FindParams } from "./transport";
-import type { FindResult } from "@rebasepro/types";
+import type { FindResult } from "@corabase/types";
 import { matchesParams, runLocalQuery } from "./offline-query";
 import { fakeTableClient } from "../test/support/fake-table";
 

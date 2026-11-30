@@ -1,4 +1,4 @@
-import type { StorageReference } from "@rebasepro/types";
+import type { StorageReference } from "@corabase/types";
 import type { StorageController } from "../../src/storage/types";
 
 /** A listed object at `fullPath`, as the built-in sources report one (no root, no parent). */

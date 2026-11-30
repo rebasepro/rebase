@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { PostgresProperties } from "@rebasepro/cms-types";
+import type { PostgresProperties } from "@corabase/cms-types";
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
@@ -33,7 +33,7 @@ jest.mock("../../src/components/field_configs", () => {
     };
 });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const customization = { plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] };
     const snackbar = { open: () => undefined, close: () => undefined };
     const translation = { t: (key: string) => key };
@@ -47,7 +47,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import tailwindcss from "@tailwindcss/vite";
-import { rebaseBackendGuard, rebaseManualChunks, rebaseMcpViewPlugin } from "@rebasepro/app/vitePlugin";
+import { rebaseBackendGuard, rebaseManualChunks, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
 
 export default defineConfig({
     // `import.meta.dirname`, not `__dirname`: vite 8 warns that the latter is
@@ -12,13 +12,13 @@ export default defineConfig({
     // to fix a file they had not written yet. Available since Node 20.11, and
     // this scaffold requires 22.22.
     envDir: path.resolve(import.meta.dirname, ".."),
-    // The public path this app is served under, from its `path` in rebase.json.
-    // `rebase build` sets REBASE_APP_BASE; without this line an app declared at
+    // The public path this app is served under, from its `path` in corabase.json.
+    // `corabase build` sets CORABASE_APP_BASE; without this line an app declared at
     // "/admin" would emit assets rooted at "/" and render a blank page. The
     // build refuses to ship that — see docs/apps-and-runtimes.md §4.2.
-    base: process.env.REBASE_APP_BASE ?? "/",
+    base: process.env.CORABASE_APP_BASE ?? "/",
     // Force a single copy of React and React Router across the app and all
-    // @rebasepro/* packages. Without this, a locally `link:`ed Corabase checkout
+    // @corabase/* packages. Without this, a locally `link:`ed Corabase checkout
     // resolves its own copies of react-router, producing "multiple copies of
     // React" and "useBlocker must be used within a data router" errors in the
     // admin. Safe to keep for npm-installed setups too.
@@ -31,7 +31,7 @@ export default defineConfig({
         ]
     },
     // No `esbuild` block: Vite 8 transforms with oxc and ignores it, and
-    // having one made every `rebase dev` and build print "Both esbuild and oxc
+    // having one made every `corabase dev` and build print "Both esbuild and oxc
     // options were set".
     build: {
         minify: true,
@@ -48,7 +48,7 @@ export default defineConfig({
             output: {
                 // How the admin's dependencies are split into cached chunks,
                 // from the package rather than copied in, so an upgrade of
-                // `@rebasepro/app` brings its improvements with it. Write your
+                // `@corabase/app` brings its improvements with it. Write your
                 // own function here if you need to split this app's code too,
                 // and return `rebaseManualChunks(id)` for the rest.
                 manualChunks: rebaseManualChunks

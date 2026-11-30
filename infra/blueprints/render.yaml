@@ -13,7 +13,7 @@ services:
     name: rebase
     runtime: node
     plan: starter
-    # `rebase build` emits dist-bundle/; `rebase start` boots the runtime on it.
+    # `corabase build` emits dist-bundle/; `corabase start` boots the runtime on it.
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
     startCommand: pnpm start
     # Liveness, not readiness: /health answers before the first database
@@ -26,11 +26,11 @@ services:
           name: rebase-db
           property: connectionString
       # Generated once by Render and never printed. Rotating JWT_SECRET signs
-      # every existing session out; rotating REBASE_SERVICE_KEY invalidates
+      # every existing session out; rotating CORABASE_SERVICE_KEY invalidates
       # anything authenticating with it.
       - key: JWT_SECRET
         generateValue: true
-      - key: REBASE_SERVICE_KEY
+      - key: CORABASE_SERVICE_KEY
         generateValue: true
       # The backend refuses to boot in production without an allowed origin.
       # RENDER_EXTERNAL_URL is this service's own public URL.
@@ -60,10 +60,10 @@ services:
       # nothing on every deploy after that.
       - key: DISABLE_SELF_REGISTRATION
         value: "true"
-      - key: REBASE_ADMIN_EMAIL
+      - key: CORABASE_ADMIN_EMAIL
         sync: false
       # At least 12 characters. Change it after the first sign-in.
-      - key: REBASE_ADMIN_PASSWORD
+      - key: CORABASE_ADMIN_PASSWORD
         generateValue: true
       # Uploads. Leave storage unset and /storage answers 501; set S3 to enable
       # it. The one thing you must not do is leave it `local` in production —

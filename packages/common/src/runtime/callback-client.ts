@@ -1,4 +1,4 @@
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 
 /**
  * The client a hook reads as `context.client` — or a refusal naming why there

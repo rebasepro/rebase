@@ -1,8 +1,8 @@
 import React from "react";
 import { act, render, waitFor } from "@testing-library/react";
-import { MAX_LIST_LIMIT, resolveClientListLimit } from "@rebasepro/types";
+import { MAX_LIST_LIMIT, resolveClientListLimit } from "@corabase/types";
 import { useRelationSelector } from "../../src/hooks/data/useRelationSelector";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * "Load more" in a relation picker raised one read's `limit` by a page. Every

@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/agent-skills",
+  "name": "@corabase/agent-skills",
   "version": "0.38.1",
   "private": false,
   "description": "Bundled AI agent skills for Corabase",

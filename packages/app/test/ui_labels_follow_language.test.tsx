@@ -1,13 +1,13 @@
 import React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { SearchBar, useUiLabels } from "@rebasepro/ui";
-import { formatRelativeTime } from "@rebasepro/utils";
+import { SearchBar, useUiLabels } from "@corabase/ui";
+import { formatRelativeTime } from "@corabase/utils";
 import { RebaseI18nProvider } from "../src/i18n/RebaseI18nProvider";
 
 /**
  * The UI kit's own words follow the admin language.
  *
- * `@rebasepro/ui` said "No entries found", "All 3 entries loaded", "Search"
+ * `@corabase/ui` said "No entries found", "All 3 entries loaded", "Search"
  * and "5m ago" in English inside an admin otherwise in Italian. The admin's
  * i18n provider now fills the kit's labels from its translations, and refills
  * them when the language changes.

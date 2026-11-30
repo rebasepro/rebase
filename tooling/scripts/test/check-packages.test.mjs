@@ -1,9 +1,9 @@
 /**
- * Tests for section 2 of `check-packages.sh` — "Missing @rebasepro/* deps".
+ * Tests for section 2 of `check-packages.sh` — "Missing @corabase/* deps".
  *
- * The section grepped for `from "@rebasepro/[a-zA-Z0-9_-]+"` with a basic
+ * The section grepped for `from "@corabase/[a-zA-Z0-9_-]+"` with a basic
  * regex, where `+` is a literal character. It matched nothing, ever, so the
- * section reported "All @rebasepro/* imports have matching package.json
+ * section reported "All @corabase/* imports have matching package.json
  * entries" over any tree at all.
  *
  * The script builds and packs packages in its later sections, so the test
@@ -45,53 +45,53 @@ function fixture(files) {
     return root;
 }
 
-test("an import of an undeclared @rebasepro package is reported", () => {
+test("an import of an undeclared @corabase package is reported", () => {
     const run = runSection2(fixture({
-        "widget/package.json": JSON.stringify({ name: "@rebasepro/widget", dependencies: { "@rebasepro/types": "workspace:*" } }),
+        "widget/package.json": JSON.stringify({ name: "@corabase/widget", dependencies: { "@corabase/types": "workspace:*" } }),
         "widget/src/index.ts":
-            "import { EntityCollection } from \"@rebasepro/types\";\n" +
-            "import { createRebaseClient } from \"@rebasepro/client\";\n"
+            "import { EntityCollection } from \"@corabase/types\";\n" +
+            "import { createRebaseClient } from \"@corabase/client\";\n"
     }));
     assert.equal(run.status, 1, run.stdout + run.stderr);
-    assert.match(run.stdout, /widget imports @rebasepro\/client but it's NOT in package.json/);
-    assert.doesNotMatch(run.stdout, /@rebasepro\/types but/);
+    assert.match(run.stdout, /widget imports @corabase\/client but it's NOT in package.json/);
+    assert.doesNotMatch(run.stdout, /@corabase\/types but/);
 });
 
 test("declared imports and self-imports pass", () => {
     const run = runSection2(fixture({
-        "widget/package.json": JSON.stringify({ name: "@rebasepro/widget", dependencies: { "@rebasepro/types": "workspace:*" } }),
+        "widget/package.json": JSON.stringify({ name: "@corabase/widget", dependencies: { "@corabase/types": "workspace:*" } }),
         "widget/src/index.ts":
-            "import { EntityCollection } from \"@rebasepro/types\";\n" +
-            "export { thing } from \"@rebasepro/widget\";\n"
+            "import { EntityCollection } from \"@corabase/types\";\n" +
+            "export { thing } from \"@corabase/widget\";\n"
     }));
     assert.equal(run.status, 0, run.stdout + run.stderr);
-    assert.match(run.stdout, /All @rebasepro\/\* imports have matching package.json entries/);
+    assert.match(run.stdout, /All @corabase\/\* imports have matching package.json entries/);
 });
 
 test("code a package writes is not code it imports: emitted strings and __fixtures__ are not read", () => {
     const run = runSection2(fixture({
-        "cli/package.json": JSON.stringify({ name: "@rebasepro/cli", dependencies: { "@rebasepro/types": "workspace:*" } }),
+        "cli/package.json": JSON.stringify({ name: "@corabase/cli", dependencies: { "@corabase/types": "workspace:*" } }),
         "cli/src/codemod.ts":
-            "import { EntityCollection } from \"@rebasepro/types\";\n" +
-            "const header = `import { customizeTable } from \"@rebasepro/cms\";`;\n" +
-            "edits.push({ text: `import { defineFirestoreCollection } from \"@rebasepro/firebase\";\\n` });\n",
-        "cli/src/__fixtures__/blog/App.tsx.txt": "import { Corabase } from \"@rebasepro/app\";\n",
-        "cli/src/__fixtures__/blog/App.tsx": "import { Corabase } from \"@rebasepro/app\";\n"
+            "import { EntityCollection } from \"@corabase/types\";\n" +
+            "const header = `import { customizeTable } from \"@corabase/cms\";`;\n" +
+            "edits.push({ text: `import { defineFirestoreCollection } from \"@corabase/firebase\";\\n` });\n",
+        "cli/src/__fixtures__/blog/App.tsx.txt": "import { Corabase } from \"@corabase/app\";\n",
+        "cli/src/__fixtures__/blog/App.tsx": "import { Corabase } from \"@corabase/app\";\n"
     }));
     assert.equal(run.status, 0, run.stdout + run.stderr);
-    assert.match(run.stdout, /All @rebasepro\/\* imports have matching package.json entries/);
+    assert.match(run.stdout, /All @corabase\/\* imports have matching package.json entries/);
 });
 
 test("a multi-line import and an export-from are statements, and are read", () => {
     const run = runSection2(fixture({
-        "widget/package.json": JSON.stringify({ name: "@rebasepro/widget", dependencies: {} }),
+        "widget/package.json": JSON.stringify({ name: "@corabase/widget", dependencies: {} }),
         "widget/src/index.ts":
-            "import {\n    a,\n    b\n} from \"@rebasepro/common\";\n" +
-            "export type { C } from \"@rebasepro/cms-types\";\n"
+            "import {\n    a,\n    b\n} from \"@corabase/common\";\n" +
+            "export type { C } from \"@corabase/cms-types\";\n"
     }));
     assert.equal(run.status, 2, run.stdout + run.stderr);
-    assert.match(run.stdout, /widget imports @rebasepro\/common but it's NOT in package.json/);
-    assert.match(run.stdout, /widget imports @rebasepro\/cms-types but it's NOT in package.json/);
+    assert.match(run.stdout, /widget imports @corabase\/common but it's NOT in package.json/);
+    assert.match(run.stdout, /widget imports @corabase\/cms-types but it's NOT in package.json/);
 });
 
 test("section 5 reads identifiers, not words: a CJS global in a string is not a reference", async () => {

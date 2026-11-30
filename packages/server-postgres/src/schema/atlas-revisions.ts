@@ -1,7 +1,7 @@
 /**
  * Atlas's revisions table on the managed development database, made by Corabase.
  *
- * `rebase db migrate` passes `--revisions-schema rebase`, so Atlas keeps its
+ * `corabase db migrate` passes `--revisions-schema rebase`, so Atlas keeps its
  * history in `rebase.atlas_schema_revisions`. Atlas finds that table by
  * qualified name, but creates it through a second connection whose startup
  * message sets `search_path=rebase`, with an unqualified `CREATE TABLE`. The

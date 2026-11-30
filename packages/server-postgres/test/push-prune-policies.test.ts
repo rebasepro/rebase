@@ -1,5 +1,5 @@
 /**
- * `rebase db push --prune-policies` drops the policies on declared tables that
+ * `corabase db push --prune-policies` drops the policies on declared tables that
  * no table declares — exactly the ones the dry run lists as left in force —
  * and nothing else.
  *
@@ -14,7 +14,7 @@
  * reconcile — and the catalogue held to what the plan said.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { applyPoliciesFile } from "../src/cli-push";
 import { lockTables } from "../src/schema/ensure-policies";
 import { generatePostgresPoliciesDdl } from "../src/schema/generate-postgres-ddl-logic";
@@ -62,7 +62,7 @@ async function database(): Promise<{ db: PGlite; client: Queryable }> {
     return { db, client };
 }
 
-/** What `rebase db push` does after Atlas, to row-level security, with `pruned` as `--prune-policies` hands it over. */
+/** What `corabase db push` does after Atlas, to row-level security, with `pruned` as `--prune-policies` hands it over. */
 async function push(client: Queryable, collections: LegacyCollectionConfig[], pruned: PolicyRef[]): Promise<void> {
     await lockTables(client, compileSet(collections));
     let policiesSql = generatePostgresPoliciesDdl(compileSet(collections));
@@ -99,7 +99,7 @@ describe("db push --prune-policies", () => {
         expect(keys(plan.prunable)).toEqual(["public.trips.Anyone can read trips", "public.trips.trips_owner_gate"]);
         const notes = formatPolicyPushPlan(plan).notes.join("\n");
         expect(notes).toContain("which the push leaves in force");
-        expect(notes).toContain("`rebase db push --prune-policies` drops the 2 on tables backend/schema declares");
+        expect(notes).toContain("`corabase db push --prune-policies` drops the 2 on tables backend/schema declares");
     });
 
     it("plans dropping exactly the ones left in force on declared tables, as a change to row-level security", async () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 import { useBreadcrumbsController } from "../hooks/useBreadcrumbsController";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 

@@ -8,7 +8,7 @@
  * given: code that probes for them (`if (repo.getTokensValidAfter)`) sees what
  * it saw before.
  */
-import type { ApiKeyMasked } from "@rebasepro/types";
+import type { ApiKeyMasked } from "@corabase/types";
 import type { AuthRepository, UserData } from "../../src/auth/interfaces";
 import type { ApiKeyStore } from "../../src/auth/api-keys/api-key-store";
 import { partialAuthRepository } from "./server-a-g3-auth-repository";

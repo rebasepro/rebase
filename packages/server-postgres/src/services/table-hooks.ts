@@ -31,7 +31,7 @@ import {
     type TableMutationListener,
     type TableRow,
     type TransformNode
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { PostgresTableRegistry } from "../model/PostgresTableRegistry";
 import type { RuntimeTable } from "../model/runtime-table";
 

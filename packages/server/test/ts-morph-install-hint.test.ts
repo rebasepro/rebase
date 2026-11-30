@@ -3,14 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Hono } from "hono";
-import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 /**
  * The `ts-morph` hint works where it is printed, and is printed only where the
  * editor is wanted.
  *
- * `rebase dev` printed `Schema Editor disabled: … Run \`pnpm add -D
+ * `corabase dev` printed `Schema Editor disabled: … Run \`pnpm add -D
  * ts-morph@28.0.0\` to enable it.` on every boot of a headless project that has
  * collections (after `schema introspect`, say). Typed from the project root,
  * where a reader types it, pnpm refuses: `ERR_PNPM_ADDING_TO_ROOT`, since the
@@ -141,7 +141,7 @@ describe("the warning, on a server without ts-morph", () => {
         made.push(root);
         const collectionsDir = path.join(root, "config", "collections");
         fs.mkdirSync(collectionsDir, { recursive: true });
-        // `rebase dev` runs the backend in its member directory.
+        // `corabase dev` runs the backend in its member directory.
         process.chdir(backend);
         const instance = await createRebaseBackend({
             ...tablesFrom([POSTS]),

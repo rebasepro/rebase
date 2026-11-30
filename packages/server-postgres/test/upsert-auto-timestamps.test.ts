@@ -1,5 +1,5 @@
 import { pgTable, text } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { recordingDb, shapedRows, type RecordedStatement } from "./helpers/spg-c-db";
 import { DataService } from "../src/services/dataService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

@@ -63,7 +63,7 @@ const styles = {
         line-height: 1.6;
         margin: 0 0 20px 0;
     `),
-    // #0070f4 is --color-primary in @rebasepro/ui's theme.css, so the email's
+    // #0070f4 is --color-primary in @corabase/ui's theme.css, so the email's
     // button and links match the buttons in the app the email links into.
     button: raw(`
         display: inline-block;
@@ -119,7 +119,7 @@ const DEFAULT_APP_NAME = "Corabase";
  * outright), so this is the PNG rather than `logo.svg`, and it is an absolute
  * URL rather than a data URI because Gmail blocks those in `<img src>` too.
  */
-const REBASE_LOGO_URL = "https://corabase.dev/img/logo_small.png";
+const CORABASE_LOGO_URL = "https://corabase.dev/img/logo_small.png";
 
 /**
  * Whether a configured logo can actually be fetched by a mail client.
@@ -167,7 +167,7 @@ function isUnbranded(appName: string | undefined): boolean {
 export function resolveEmailBranding(
     config?: { appName?: string; logoUrl?: string }
 ): { appName: string; logoUrl?: string } {
-    const logoUrl = config?.logoUrl ?? (isUnbranded(config?.appName) ? REBASE_LOGO_URL : undefined);
+    const logoUrl = config?.logoUrl ?? (isUnbranded(config?.appName) ? CORABASE_LOGO_URL : undefined);
     return {
         appName: config?.appName || DEFAULT_APP_NAME,
         logoUrl: isMailableImageUrl(logoUrl) ? logoUrl : undefined

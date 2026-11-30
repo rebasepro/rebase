@@ -1,5 +1,5 @@
 /**
- * What a followed `rebase cloud deploy` prints at the end, end to end.
+ * What a followed `corabase cloud deploy` prints at the end, end to end.
  *
  * SongBuzz — a managed backend with a static "game" at `/`, live at
  * `songbuzz.rebase.website` — deployed many times and every run ended on
@@ -58,8 +58,8 @@ function write(root: string, relative: string, content: string): void {
 beforeEach(() => {
     project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-report-")));
     bundleDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-deploy-report-bundle-")));
-    write(project, "rebase.json", JSON.stringify({
-        rebase: "^1",
+    write(project, "corabase.json", JSON.stringify({
+        corabase: "^1",
         apps: {
             backend: { type: "backend",
 runtime: "managed" },
@@ -152,7 +152,7 @@ force: true });
 });
 
 function deploy(...flags: string[]): Promise<void> {
-    return deployCommand(["node", "rebase", "cloud", "deploy", "--bundle-dir", bundleDir, "--no-source", ...flags], "songbuzz");
+    return deployCommand(["node", "corabase", "cloud", "deploy", "--bundle-dir", bundleDir, "--no-source", ...flags], "songbuzz");
 }
 
 describe("a followed deploy that succeeded", () => {
@@ -179,7 +179,7 @@ projectId: "657f9e9b-1991-4e28-83d8-cc2e8e033cf2",
 slug: "songbuzz" }));
 
         await deployCommand(
-            ["node", "rebase", "cloud", "deploy", "--bundle-dir", bundleDir, "--no-source"],
+            ["node", "corabase", "cloud", "deploy", "--bundle-dir", bundleDir, "--no-source"],
             "657f9e9b-1991-4e28-83d8-cc2e8e033cf2"
         );
 
@@ -196,7 +196,7 @@ slug: "songbuzz" }));
         context.setJsonModeForTest(true);
 
         await deployCommand(
-            ["node", "rebase", "cloud", "deploy", "--bundle-dir", bundleDir, "--no-source"],
+            ["node", "corabase", "cloud", "deploy", "--bundle-dir", bundleDir, "--no-source"],
             "657f9e9b-1991-4e28-83d8-cc2e8e033cf2"
         );
 
@@ -291,7 +291,7 @@ describe("a followed deploy that failed", () => {
         expect(out).toContain(
             "✗ game + backend failed to deploy: Managed deploy failed: The new version did not become ready: CrashLoopBackOff"
         );
-        expect(out).toContain("Full build log: `rebase cloud logs` (deployment fb3c7442).");
+        expect(out).toContain("Full build log: `corabase cloud logs` (deployment fb3c7442).");
     });
 
     it("carries the same in its JSON error", async () => {
@@ -330,7 +330,7 @@ describe("a deploy the platform would refuse for its layout", () => {
         const out = plain(stderr.join("\n"));
         expect(out).toContain("is a format-2 bundle");
         expect(out).toContain("Nothing was uploaded.");
-        expect(out).toContain("rebase migrate collections-to-tables");
+        expect(out).toContain("corabase migrate collections-to-tables");
         expect(uploads()).toEqual([]);
     });
 
@@ -338,11 +338,11 @@ describe("a deploy the platform would refuse for its layout", () => {
         write(project, "config/collections/index.ts", "export const collections = [];\n");
         const stderr = stderrOf();
 
-        await expect(deployCommand(["node", "rebase", "cloud", "deploy", "--no-source"], "songbuzz")).rejects.toThrow(Exited);
+        await expect(deployCommand(["node", "corabase", "cloud", "deploy", "--no-source"], "songbuzz")).rejects.toThrow(Exited);
 
         const out = plain(stderr.join("\n"));
         expect(out).toContain("This project declares its tables in config/collections");
-        expect(out).toContain("Run `rebase migrate collections-to-tables`");
+        expect(out).toContain("Run `corabase migrate collections-to-tables`");
         expect(uploads()).toEqual([]);
     });
 });

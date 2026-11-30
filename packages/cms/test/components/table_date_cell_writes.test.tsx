@@ -14,8 +14,8 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render } from "@testing-library/react";
-import type { SelectedCellProps, DateProperty, Entity } from "@rebasepro/cms-types";
-import type { DataCollectionTableController, OnCellValueChangeParams } from "@rebasepro/app";
+import type { SelectedCellProps, DateProperty, Entity } from "@corabase/cms-types";
+import type { DataCollectionTableController, OnCellValueChangeParams } from "@corabase/app";
 
 if (typeof globalThis.ResizeObserver === "undefined") {
     class NoopResizeObserver {
@@ -26,7 +26,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     Object.defineProperty(globalThis, "ResizeObserver", { value: NoopResizeObserver, configurable: true });
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
         useAuthController: () => ({ user: null }),
@@ -38,7 +38,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/form", () => ({

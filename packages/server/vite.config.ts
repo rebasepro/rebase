@@ -34,12 +34,12 @@ const CONSUMER_EXTERNALS = [
     // 4.5.x). Anything that crosses the two by class identity then misbehaves:
     // `.merge()` silently dropped every `ZodDefault`, and a tenant came up
     // reporting success while loading none of its functions. `z` is re-exported
-    // from here, so the copy an app gets from `@rebasepro/server` must be the
+    // from here, so the copy an app gets from `@corabase/server` must be the
     // same object as the one it gets from `zod`.
     "zod"
 ];
 /**
- * `@rebasepro/*` packages the runtime image supplies, imported by name rather
+ * `@corabase/*` packages the runtime image supplies, imported by name rather
  * than inlined — the same list, for the same reason, as the driver's
  * `RUNTIME_PROVIDED_SCOPED` in packages/server-postgres/vite.config.ts.
  *
@@ -52,13 +52,13 @@ const CONSUMER_EXTERNALS = [
  *
  * Each is in this package's `dependencies` and in the CLI's RUNTIME_PROVIDED,
  * so an npm consumer installs it, a linked consumer resolves it through the
- * workspace, and a managed bundle gets the image's. `@rebasepro/client` stays
+ * workspace, and a managed bundle gets the image's. `@corabase/client` stays
  * inlined: nothing else in a runtime loads it, so there is no second copy.
  */
 const RUNTIME_PROVIDED_SCOPED = [
-    "@rebasepro/types",
-    "@rebasepro/common",
-    "@rebasepro/utils"
+    "@corabase/types",
+    "@corabase/common",
+    "@corabase/utils"
 ];
 const isExternal = (id: string) => {
     if (id.startsWith(".") || path.isAbsolute(id)) return false;

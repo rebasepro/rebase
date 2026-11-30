@@ -1,5 +1,5 @@
 ---
-sourceHash: b2bc352cb8a5c4b3
+sourceHash: bfa226f7a9f2b8c1
 title: Datenbank-Branching
 sidebar_label: Branching
 description: Erstellen Sie isolierte Datenbank-Branches für Entwicklung, Staging und Tests mithilfe von PostgreSQLs CREATE DATABASE ... TEMPLATE – sofortige, originalgetreue Kopien ohne Ausfallzeiten.
@@ -54,17 +54,17 @@ Die Fehlermeldung benennt, was verbunden ist, anstatt Sie raten zu lassen:
 Cannot create branch: the source database "leadgen" has active connections.
   Connected right now:
     2 × psql
-  A running `rebase dev` is the usual one — stop it, or re-run with --force to
+  A running `corabase dev` is the usual one — stop it, or re-run with --force to
   disconnect them for you.
 ```
 
 `--force` beendet diese Sitzungen vor dem Templating, gleichermaßen bei `create` wie bei `delete`. Die Sitzung, die den Befehl selbst ausführt, wird dabei niemals beendet.
 
-`create --force` schließt die Quelle für die Dauer des Kopiervorgangs auch für neue Verbindungen (`ALTER DATABASE … ALLOW_CONNECTIONS false`, ausgeführt aus der `postgres`-Datenbank des Servers) und öffnet sie danach wieder: bei Fehlern sowie bei jedem Signal, das abgefangen werden kann (Schließen des Terminals, Strg-C, SIGTERM, SIGQUIT). Wird der Prozess hart abgebrochen (SIGKILL), bleibt die Quelle bis zum nächsten beliebigen `rebase db branch`-Befehl geschlossen, welcher sie zuerst wieder öffnet und darüber informiert; ein manuell aus der `postgres`-Datenbank ausgeführtes `ALTER DATABASE "<db>" ALLOW_CONNECTIONS true` bewirkt dasselbe. Während ein erzwungenes Erstellen seine Quelle geschlossen hält, hält es einen Advisory Lock darauf in der `postgres`-Datenbank, sodass ein erneutes Öffnen die Quelle einer laufenden Kopie unberührt lässt und ein zweites erzwungenes Erstellen von derselben Quelle wartet, bis das erste abgeschlossen ist. Ein Client, der sich sofort nach dem Trennen wieder verbindet – wie es ein laufendes `rebase dev` tut –, kann sich so nicht wieder dazwischenschalten, bevor der Kopiervorgang beginnt. Dazu sind die Rechte des Eigentümers der Quelle erforderlich; ohne diese und bei `delete` trennt `--force` die Sitzungen bis zu dreimal, bevor es aufgibt. Ist danach immer noch eine Sitzung vorhanden, besagt der Fehler, dass sich der Client erneut verbunden hat und gestoppt werden muss, anstatt erneut `--force` zu übergeben.
+`create --force` schließt die Quelle für die Dauer des Kopiervorgangs auch für neue Verbindungen (`ALTER DATABASE … ALLOW_CONNECTIONS false`, ausgeführt aus der `postgres`-Datenbank des Servers) und öffnet sie danach wieder: bei Fehlern sowie bei jedem Signal, das abgefangen werden kann (Schließen des Terminals, Strg-C, SIGTERM, SIGQUIT). Wird der Prozess hart abgebrochen (SIGKILL), bleibt die Quelle bis zum nächsten beliebigen `corabase db branch`-Befehl geschlossen, welcher sie zuerst wieder öffnet und darüber informiert; ein manuell aus der `postgres`-Datenbank ausgeführtes `ALTER DATABASE "<db>" ALLOW_CONNECTIONS true` bewirkt dasselbe. Während ein erzwungenes Erstellen seine Quelle geschlossen hält, hält es einen Advisory Lock darauf in der `postgres`-Datenbank, sodass ein erneutes Öffnen die Quelle einer laufenden Kopie unberührt lässt und ein zweites erzwungenes Erstellen von derselben Quelle wartet, bis das erste abgeschlossen ist. Ein Client, der sich sofort nach dem Trennen wieder verbindet – wie es ein laufendes `corabase dev` tut –, kann sich so nicht wieder dazwischenschalten, bevor der Kopiervorgang beginnt. Dazu sind die Rechte des Eigentümers der Quelle erforderlich; ohne diese und bei `delete` trennt `--force` die Sitzungen bis zu dreimal, bevor es aufgibt. Ist danach immer noch eine Sitzung vorhanden, besagt der Fehler, dass sich der Client erneut verbunden hat und gestoppt werden muss, anstatt erneut `--force` zu übergeben.
 
-`DatabasePoolManager` trennt vor dem Klonen oder Löschen seine eigenen inaktiven Pools – jedoch nur die Pools **innerhalb des Prozesses, der die Arbeit ausführt**. Da `rebase db branch` als eigener Prozess läuft, erreicht dies nichts anderes auf Ihrem Rechner:
+`DatabasePoolManager` trennt vor dem Klonen oder Löschen seine eigenen inaktiven Pools – jedoch nur die Pools **innerhalb des Prozesses, der die Arbeit ausführt**. Da `corabase db branch` als eigener Prozess läuft, erreicht dies nichts anderes auf Ihrem Rechner:
 
-- **Ein laufendes `rebase dev` blockiert das Branching.** Dies ist der Regelfall, kein Randfall: Einen Branch anlegen zu wollen und die App auszuführen, fällt meist zusammen. Stoppen Sie den Dev-Server, erstellen Sie den Branch und starten Sie ihn neu.
+- **Ein laufendes `corabase dev` blockiert das Branching.** Dies ist der Regelfall, kein Randfall: Einen Branch anlegen zu wollen und die App auszuführen, fällt meist zusammen. Stoppen Sie den Dev-Server, erstellen Sie den Branch und starten Sie ihn neu.
 - **Ebenso jeder andere Client.** DBeaver, pgAdmin, eine `psql`-Sitzung, eine zweite App-Instanz – PostgreSQL weist die Operation mit `is being accessed by other users` ab, und diese Verbindungen müssen manuell geschlossen werden.
 
 In PostgreSQL selbst gibt es keinen Weg daran vorbei; `CREATE DATABASE ... TEMPLATE` ist eine Kopie auf Dateisystemebene, und das Template muss für die Dauer des Vorgangs im Ruhezustand sein.
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS rebase.branches (
 );
 ```
 
-Ein Server, der auf einem Branch läuft, verwaltet Branches in der Datenbank, aus der der Branch kopiert wurde. Das eigene `rebase.branches` des Branches ist lediglich ein Snapshot, der erstellt wurde, bevor seine Zeile geschrieben wurde. Daher setzt `rebase dev` bei einem [umgeschalteten](#cli-integration) Checkout `REBASE_BRANCH_PARENT_DATABASE` auf die Datenbank, die in `.env` angegeben ist. Ein Server mit dieser Variablen liest und schreibt die Registry dort und kopiert neue Branches standardmäßig von dort. Der Branches-Bereich von Studio listet auf einem Branch die Branches der Hauptdatenbank auf, einschließlich des aktuellen, und ein dort erstellter Branch wird von `rebase db branch list` angezeigt.
+Ein Server, der auf einem Branch läuft, verwaltet Branches in der Datenbank, aus der der Branch kopiert wurde. Das eigene `rebase.branches` des Branches ist lediglich ein Snapshot, der erstellt wurde, bevor seine Zeile geschrieben wurde. Daher setzt `corabase dev` bei einem [umgeschalteten](#cli-integration) Checkout `CORABASE_BRANCH_PARENT_DATABASE` auf die Datenbank, die in `.env` angegeben ist. Ein Server mit dieser Variablen liest und schreibt die Registry dort und kopiert neue Branches standardmäßig von dort. Der Branches-Bereich von Studio listet auf einem Branch die Branches der Hauptdatenbank auf, einschließlich des aktuellen, und ein dort erstellter Branch wird von `corabase db branch list` angezeigt.
 
 ---
 
@@ -99,10 +99,10 @@ Die Branching-API wird über den `BranchService` des Backends bereitgestellt. Na
 
 Erzeugt eine neue Branch-Datenbank aus der Standarddatenbank oder einem expliziten Quell-Template.
 
-Der Standard ist die Datenbank, mit der die eigene Verbindung des Servers besteht, oder `REBASE_BRANCH_PARENT_DATABASE`, wenn der Server auf einem Branch läuft. Es ist niemals die in `ADMIN_CONNECTION_STRING` benannte Datenbank, falls sich diese unterscheidet.
+Der Standard ist die Datenbank, mit der die eigene Verbindung des Servers besteht, oder `CORABASE_BRANCH_PARENT_DATABASE`, wenn der Server auf einem Branch läuft. Es ist niemals die in `ADMIN_CONNECTION_STRING` benannte Datenbank, falls sich diese unterscheidet.
 
 ```typescript no-verify
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 const backend = await initializeRebaseBackend({ /* ... */ });
 const admin = backend.driver.admin;
@@ -155,7 +155,7 @@ await admin.deleteBranch("feature_oauth");
 ```
 
 > [!CAUTION]
-> Schutzmechanismus: Die Hauptdatenbank (der in den Verbindungszeichenfolgen konfigurierte Standard-Datenbankname) ist geschützt. Das ist die Datenbank, mit der die Verbindung des Servers selbst besteht, oder `REBASE_BRANCH_PARENT_DATABASE` auf einem Branch. Wenn Sie versuchen, die übergeordnete Datenbank zu löschen, wirft der `BranchService` den Fehler `"Cannot delete the main database"` und bricht ab.
+> Schutzmechanismus: Die Hauptdatenbank (der in den Verbindungszeichenfolgen konfigurierte Standard-Datenbankname) ist geschützt. Das ist die Datenbank, mit der die Verbindung des Servers selbst besteht, oder `CORABASE_BRANCH_PARENT_DATABASE` auf einem Branch. Wenn Sie versuchen, die übergeordnete Datenbank zu löschen, wirft der `BranchService` den Fehler `"Cannot delete the main database"` und bricht ab.
 
 ---
 
@@ -165,36 +165,36 @@ Datenbank-Branches können direkt über die Corabase-CLI verwaltet werden.
 
 ```bash
 # Create a new branch named 'dev_sandbox'
-rebase db branch create dev_sandbox
+corabase db branch create dev_sandbox
 
 # Clone from a database other than the default
-rebase db branch create pr_review_42 --from rb_staging
+corabase db branch create pr_review_42 --from rb_staging
 
 # List all branches and disk utilization
-rebase db branch list
+corabase db branch list
 
 # Work on it — every later command in this checkout uses it
-rebase db branch switch dev_sandbox
+corabase db branch switch dev_sandbox
 
 # Which branch am I on?
-rebase db branch switch
+corabase db branch switch
 
 # Back to the main database
-rebase db branch switch --off
+corabase db branch switch --off
 
 # Show one branch's parent, age and size
-rebase db branch info dev_sandbox
+corabase db branch info dev_sandbox
 
 # What the branch changed: schema, RLS policies and rows (--json for all of it)
-rebase db branch diff dev_sandbox
+corabase db branch diff dev_sandbox
 
 # Delete a branch
-rebase db branch delete dev_sandbox
+corabase db branch delete dev_sandbox
 ```
 
-`switch` macht einen Branch nutzbar. Es hinterlegt den Branch in `.rebase/branch.json` – einen Namen, niemals eine Verbindungszeichenfolge, sodass Ihre Zugangsdaten ausschließlich in `.env` verbleiben – und jeder `rebase`-Befehl in diesem Checkout löst daraufhin stattdessen die Datenbank des Branches auf: `dev`, `db push`, `db migrate`, `db backup`. Ein bereits laufendes `rebase dev` behält die Datenbank bei, mit der es gestartet wurde, bis Sie es neu starten; `switch` weist darauf hin.
+`switch` macht einen Branch nutzbar. Es hinterlegt den Branch in `.rebase/branch.json` – einen Namen, niemals eine Verbindungszeichenfolge, sodass Ihre Zugangsdaten ausschließlich in `.env` verbleiben – und jeder `rebase`-Befehl in diesem Checkout löst daraufhin stattdessen die Datenbank des Branches auf: `dev`, `db push`, `db migrate`, `db backup`. Ein bereits laufendes `corabase dev` behält die Datenbank bei, mit der es gestartet wurde, bis Sie es neu starten; `switch` weist darauf hin.
 
-`rebase db branch list` markiert den Branch, auf dem sich dieser Checkout befindet, und `prune` entfernt ihn niemals, so wie sich auch `delete` weigert: Der Ausführungsplan führt ihn als beibehalten auf und weist darauf hin, ihn zuerst mit `rebase db branch switch --off` zu verlassen.
+`corabase db branch list` markiert den Branch, auf dem sich dieser Checkout befindet, und `prune` entfernt ihn niemals, so wie sich auch `delete` weigert: Der Ausführungsplan führt ihn als beibehalten auf und weist darauf hin, ihn zuerst mit `corabase db branch switch --off` zu verlassen.
 
 In der Auflösungsreihenfolge steht es zwischen der Shell und der Projektdatei:
 
@@ -202,20 +202,20 @@ In der Auflösungsreihenfolge steht es zwischen der Shell und der Projektdatei:
 2. `DATABASE_URL` in der Shell-Umgebung
 3. **der Branch, zu dem dieser Checkout gewechselt hat**
 4. `DATABASE_URL` in der `.env` des Projekts
-5. `--docker`, oder das letzte `rebase dev`, das damit ausgeführt wurde
+5. `--docker`, oder das letzte `corabase dev`, das damit ausgeführt wurde
 6. die verwaltete Entwicklungsdatenbank
 
-Stufe 5 folgt dem letzten `rebase dev --docker`, sodass ein nachfolgender Branch-Befehl kein eigenes `--docker` benötigt, und ein `--docker`, das von einer höheren Stufe überstimmt wird, startet keinen Container und meldet, dass es ignoriert wurde.
+Stufe 5 folgt dem letzten `corabase dev --docker`, sodass ein nachfolgender Branch-Befehl kein eigenes `--docker` benötigt, und ein `--docker`, das von einer höheren Stufe überstimmt wird, startet keinen Container und meldet, dass es ignoriert wurde.
 
 Ein Branch muss Vorrang vor `.env` haben, da das Wechseln sonst bei keinem Projekt Wirkung zeigen würde, das `DATABASE_URL` setzt; er darf jedoch nicht die beiden darüber liegenden Stufen überstimmen, da ein Flag auf der Befehlszeile eine unmittelbarere Anweisung ist als ein gestern vorgenommener Wechsel.
 
 `.rebase/` wird von git ignoriert (`.gitignore`), sodass der Branch, auf dem Sie sich befinden, eine Eigenschaft Ihres Rechners ist und niemals des Projekts.
 
-Bei einem gewechselten Checkout operieren `rebase db branch create`, `list`, `info`, `delete` und `prune` auf der Hauptdatenbank, wo sich die Registry befindet, und weisen darauf hin. `create` kopiert weiterhin den Branch, auf dem Sie sich befinden, sofern Sie nicht `--from` übergeben; er wird in der Hauptdatenbank registriert, sodass `list` ihn von jedem Checkout aus anzeigt.
+Bei einem gewechselten Checkout operieren `corabase db branch create`, `list`, `info`, `delete` und `prune` auf der Hauptdatenbank, wo sich die Registry befindet, und weisen darauf hin. `create` kopiert weiterhin den Branch, auf dem Sie sich befinden, sofern Sie nicht `--from` übergeben; er wird in der Hauptdatenbank registriert, sodass `list` ihn von jedem Checkout aus anzeigt.
 
 Branches sind gewöhnliche PostgreSQL-Datenbanken, die nach dem Branch mit einem `rb_`-Präfix benannt sind; `dev_sandbox` oben entspricht also der Datenbank `rb_dev_sandbox` auf demselben Server.
 
-Das Erstellen eines Branches ändert **nicht**, mit welcher Datenbank Ihr Projekt kommuniziert. `rebase db branch create` erstellt die Kopie und stoppt dort; es wird nichts in `.env` geschrieben, und das nächste `rebase dev` verwendet weiterhin dieselbe Datenbank wie zuvor. Um auf einem Branch zu arbeiten, wechseln Sie mit `rebase db branch switch <name>` zu diesem, wie oben gezeigt. Um ihn von außerhalb von `rebase`-Befehlen zu erreichen, entspricht seine Verbindungszeichenfolge Ihrer bestehenden, lediglich mit ausgetauschtem Datenbanknamen:
+Das Erstellen eines Branches ändert **nicht**, mit welcher Datenbank Ihr Projekt kommuniziert. `corabase db branch create` erstellt die Kopie und stoppt dort; es wird nichts in `.env` geschrieben, und das nächste `corabase dev` verwendet weiterhin dieselbe Datenbank wie zuvor. Um auf einem Branch zu arbeiten, wechseln Sie mit `corabase db branch switch <name>` zu diesem, wie oben gezeigt. Um ihn von außerhalb von `rebase`-Befehlen zu erreichen, entspricht seine Verbindungszeichenfolge Ihrer bestehenden, lediglich mit ausgetauschtem Datenbanknamen:
 
 ```bash
 postgresql://user:pass@localhost:5432/rb_dev_sandbox
@@ -232,7 +232,7 @@ Auf einem Branch kann ein Agent oder eine Migration, bei der Sie sich nicht sich
 
 Das Überprüfen eines Branches erfordert den Scope `database:write`, der SQL als Datenbankeigentümer ausführt: Die Stichproben sind Zeilen beider Datenbanken, die außerhalb der Row-Level Security gelesen werden. `database:read` listet Branches auf, liest jedoch nicht deren Zeilen.
 
-Derselbe Diff ist über `rebase db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `rebase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
+Derselbe Diff ist über `corabase db branch diff <name>` im Terminal, `GET /api/admin/branches/<name>/diff` über HTTP, das MCP-Tool `rebase_db_branch_diff` sowie `admin.diffBranch(name)` im Code abrufbar. Corabase-eigene Tabellen (Sessions, History, die Branch-Registry) werden dabei ausgelassen.
 
 ### Welche Seite eine Zeile geändert hat
 
@@ -258,7 +258,7 @@ Ein Branch, der erstellt wurde, bevor Corabase diese Transaktion aufzeichnete, l
 - **Zeilen, die nur die übergeordnete Datenbank geändert hat**, seit der Branch erstellt wurde, bleiben exakt so, wie sie sind – es sei denn, eine Zeile verweist auf eine Zeile, die der Branch gelöscht hat, was einen Konflikt darstellt (siehe unten).
 - **Zeilen, die von beiden Seiten geändert wurden**, sind Konflikte. Standardmäßig schreibt der Merge überhaupt nichts; wählen Sie `onConflict: "branch"`, um die Zeile des Branches über die der übergeordneten Datenbank zu schreiben, oder `"target"`, um die der übergeordneten Datenbank beizubehalten.
 - **Eine Zeile, die der Branch gelöscht hat, auf die neuere Zeilen der übergeordneten Datenbank jedoch noch verweisen**, ist ebenfalls ein Konflikt. Angenommen, der Branch hat einen Autor gelöscht, und die übergeordnete Datenbank hat inzwischen einen Beitrag von ihm gespeichert: Das Löschen des Autors auf der übergeordneten Datenbank würde kaskadierend diesen Beitrag löschen, dessen Spalte auf NULL setzen oder am Foreign Key fehlschlagen. Der Diff wertet den Autor als Konflikt und benennt die verweisenden Zeilen (`referencedBy`: die Tabelle, der Fremdschlüssel, sein `ON DELETE` und wie viele Zeilen). Standardmäßig verweigert der Merge die Ausführung, nennt die Tabelle, die Zeilen und den Ausweg; `"target"` behält den Autor und damit den Beitrag; `"branch"` löscht den Autor, lässt den Fremdschlüssel wie definiert greifen und führt die betroffenen Elemente in `warnings` auf.
-- **Schema- und Policy-Änderungen werden niemals gemergt.** Sie gehören zu Ihren Tabellendefinitionen und deren Migrationen: Wenden Sie sie mit `rebase db push` (oder `migrate`) an und mergen Sie anschließend die Zeilen.
+- **Schema- und Policy-Änderungen werden niemals gemergt.** Sie gehören zu Ihren Tabellendefinitionen und deren Migrationen: Wenden Sie sie mit `corabase db push` (oder `migrate`) an und mergen Sie anschließend die Zeilen.
 
 Eine Tabelle, deren Zeilen nicht abgeglichen werden können, blockiert den Merge: eine Tabelle, die der Branch hinzugefügt oder gelöscht hat, eine, deren Spalten oder Primärschlüssel sich zwischen beiden unterscheiden, eine ohne Primärschlüssel oder eine mit mehr als 100.000 Zeilen auf einer Seite. Ihre Zähler stehen auf 0, da nicht bekannt ist, welche Zeilen geändert wurden; `rowCounts` gibt die Zeilenanzahl jeder Seite an. Eine solche Tabelle, die nur die übergeordnete Datenbank geändert hat – der Branch hat keine ihrer Zeilen geschrieben, und die Zeilen von vor dem Fork sind identisch –, wird nicht blockiert. Übergeben Sie `skipBlocked` (aktivieren Sie in Studio **Merge the other tables**), um die restlichen Tabellen zu mergen und diese unberührt zu lassen.
 
@@ -281,11 +281,11 @@ Mergen ist bewusst kein MCP-Tool: Ein Agent schlägt Änderungen auf seinem Bran
 
 ## Branching erfordert einen echten PostgreSQL-Server
 
-Branching funktioniert **nicht** mit der verwalteten Entwicklungsdatenbank – der konfigurationsfreien PGlite-Datenbank, die `rebase dev` startet, wenn ein Projekt keine `DATABASE_URL` besitzt.
+Branching funktioniert **nicht** mit der verwalteten Entwicklungsdatenbank – der konfigurationsfreien PGlite-Datenbank, die `corabase dev` startet, wenn ein Projekt keine `DATABASE_URL` besitzt.
 
 PGlite stellt genau eine Datenbank bereit. Ein darauf ausgeführtes `CREATE DATABASE ... TEMPLATE` schreibt einen Katalogeintrag und kopiert nichts, sodass der „Branch“ zu der Datenbank aufgelöst wird, von der er geklont wurde: Schreibvorgänge, von denen Sie annehmen, dass sie isoliert sind, landen in Ihrer Entwicklungsdatenbank, und es gibt keine zweite Kopie, zu der Sie zurückkehren könnten.
 
-Verwenden Sie Branching mit einem echten Server – Ihrem eigenen PostgreSQL über `DATABASE_URL` oder `rebase dev --docker`, woran sich die Branch-Befehle anschließend orientieren.
+Verwenden Sie Branching mit einem echten Server – Ihrem eigenen PostgreSQL über `DATABASE_URL` oder `corabase dev --docker`, woran sich die Branch-Befehle anschließend orientieren.
 
 ---
 
@@ -295,11 +295,11 @@ Verwenden Sie Branching mit einem echten Server – Ihrem eigenen PostgreSQL üb
 Da PostgreSQL die Dateien auf der Festplatte dupliziert, belegt jeder Branch so viel Speicherplatz wie die Quelldatenbank. Wenn Sie eine 100-GB-Produktionsdatenbank haben, verbraucht das Erstellen von 5 Branches zusätzliche 500 GB Speicherplatz. 
 * *Empfehlung*: Verwenden Sie Subsets von Datenbanken oder schlanke Dev-Templates als Klonquellen anstelle vollständiger Produktionsklone.
 
-Mit `rebase db branch prune` geben Sie den Speicherplatz wieder frei:
+Mit `corabase db branch prune` geben Sie den Speicherplatz wieder frei:
 
 ```bash
-rebase db branch prune                      # orphans only — always safe
-rebase db branch prune --older-than 2w      # and anything older than two weeks
+corabase db branch prune                      # orphans only — always safe
+corabase db branch prune --older-than 2w      # and anything older than two weeks
 ```
 
 Nichts läuft automatisch ab, es sei denn, Sie fordern es an: Ein Branch kann die einzige Kopie der Arbeit eines ganzen Nachmittags sein. Daher ist `--older-than` ein Opt-in, Altersangaben werden abgerundet, und der Befehl zeigt seinen Ausführungsplan an und fragt nach, bevor etwas entfernt wird – es sei denn, Sie übergeben `--yes`.
@@ -315,6 +315,6 @@ Da Branches separate PostgreSQL-Datenbanken sind, können Sie keine SQL-`JOIN`-S
 
 ## Verwandte Themen
 
-- [Database Commands](/docs/cli/database/#rebase-db-branch) – `rebase db branch` und seine Flags
+- [Database Commands](/docs/cli/database/#corabase-db-branch) – `corabase db branch` und seine Flags
 - [Schema Generation](/docs/cli/schema/) – wie das Schema erzeugt wird, das ein Branch kopiert
 - [Environment & Configuration](/docs/getting-started/configuration/) – `DATABASE_URL` und was ein umgeschalteter Branch überstimmt

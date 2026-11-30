@@ -4,7 +4,7 @@ description: Rules for creating UI components in the Corabase codebase
 
 ## Visual Cohesion Rules
 
-1. **Always use the `@rebasepro/ui` kit** for all UI components. Before creating any new component, check what is available in `packages/ui/src/components/`. Available components include:
+1. **Always use the `@corabase/ui` kit** for all UI components. Before creating any new component, check what is available in `packages/ui/src/components/`. Available components include:
    - `Card`, `Paper`, `Container`, `CenteredView`
    - `Typography`, `Markdown`
    - `Button`, `IconButton`, `LoadingButton`
@@ -18,13 +18,13 @@ description: Rules for creating UI components in the Corabase codebase
    - `Tooltip`, `Skeleton`, `CircularProgress`, `Separator`
    - `Avatar`, `Alert`, `Collapse`, `ExpandablePanel`
    - `SearchBar`, `DateTimeField`, `ColorPicker`, `FileUpload`
-   - Icons from `@rebasepro/ui`. These are Lucide names with an `Icon` suffix — `PlusIcon`, `Trash2Icon`, `ArrowRightIcon`, `SearchIcon` — not Material names. If you are unsure, grep `packages/ui/src/icons/` rather than guessing a name that reads plausibly.
+   - Icons from `@corabase/ui`. These are Lucide names with an `Icon` suffix — `PlusIcon`, `Trash2Icon`, `ArrowRightIcon`, `SearchIcon` — not Material names. If you are unsure, grep `packages/ui/src/icons/` rather than guessing a name that reads plausibly.
 
 2. **Never use `as any`** in TypeScript code. Use proper typing or explicit type narrowing instead.
 
 3. **Follow existing patterns**: `UIReferenceView` (`packages/app/src/debug/UIReferenceView.tsx`, served at `/debug/ui`) is the design source of truth for the kit. For layout, read `ContentHomePage`, `StudioHomePage` or `NavigationCardBinding` and follow how they compose kit components. Every component exported from `packages/ui/src/components` is shown there with its states (`ui-reference/ComponentSections.tsx` holds the overlays, disclosure, extra form controls and data display); `packages/app/test/ui_reference_coverage.test.ts` fails when a new kit component is not. `Autocomplete` is pointer-only and not portalled — prefer `Select`/`MultiSelect`.
 
-4. **Use `cls()` from `@rebasepro/ui`** for conditional class merging instead of template literals.
+4. **Use `cls()` from `@corabase/ui`** for conditional class merging instead of template literals.
 
 5. **Use `Typography`** for all text rendering — never use raw `<h1>`, `<p>`, `<span>` for visible UI text.
 
@@ -32,9 +32,9 @@ description: Rules for creating UI components in the Corabase codebase
 
 ## Design Token Rules (MANDATORY — NO EXCEPTIONS)
 
-1. **All borders MUST use `defaultBorderMixin`** from `@rebasepro/ui` — the package barrel, not a `@rebasepro/ui/styles` subpath, which is not in the package's `exports` map and would not resolve for an installed consumer. NEVER hardcode border colors. Import and apply via `cls()`.
+1. **All borders MUST use `defaultBorderMixin`** from `@corabase/ui` — the package barrel, not a `@corabase/ui/styles` subpath, which is not in the package's `exports` map and would not resolve for an installed consumer. NEVER hardcode border colors. Import and apply via `cls()`.
 
-2. **A surface is named by role, never by a numbered pair.** Backgrounds use the semantic surface tokens from `@rebasepro/ui/theme.css`: `bg-surface-frame` (drawer, rail, app bar), `bg-surface-sheet` (the content area), `bg-surface-card` (cards, dialogs, menus, rows), `bg-surface-raised` (neutral buttons, chips, tiles), `bg-surface-lifted` (the active segment on a track), `bg-surface-field` (inputs and other inset regions), and the alpha interaction fills `hover:bg-surface-hover` / `bg-surface-active` on transparent things, `hover:bg-surface-card-hover` / `hover:bg-surface-raised-hover` on solid ones. Borders are `border-hairline` (objects on a surface) or `border-hairline-strong` (floating surfaces). NEVER write `bg-white dark:bg-surface-900` or any other light/dark pair, and NEVER paint a background with `surface-accent-*` — the theme decides the value, the component says what the surface is. See `packages/ui/DESIGN.md` for the ladder and the two rules behind it.
+2. **A surface is named by role, never by a numbered pair.** Backgrounds use the semantic surface tokens from `@corabase/ui/theme.css`: `bg-surface-frame` (drawer, rail, app bar), `bg-surface-sheet` (the content area), `bg-surface-card` (cards, dialogs, menus, rows), `bg-surface-raised` (neutral buttons, chips, tiles), `bg-surface-lifted` (the active segment on a track), `bg-surface-field` (inputs and other inset regions), and the alpha interaction fills `hover:bg-surface-hover` / `bg-surface-active` on transparent things, `hover:bg-surface-card-hover` / `hover:bg-surface-raised-hover` on solid ones. Borders are `border-hairline` (objects on a surface) or `border-hairline-strong` (floating surfaces). NEVER write `bg-white dark:bg-surface-900` or any other light/dark pair, and NEVER paint a background with `surface-accent-*` — the theme decides the value, the component says what the surface is. See `packages/ui/DESIGN.md` for the ladder and the two rules behind it.
 
    - **Hue is information, never decoration.** The chrome is monochrome. A colour may be a dot, an icon, a 1px outline, or a low-alpha tint behind hue-coloured text; it is never a filled control, except the ONE `color="primary"` filled `Button` a screen has for its main action. Every other button is `neutral`. `Chip` with a colour scheme is tinted by default (`variant="filled"` only for a swatch), `BooleanSwitch` is on = primary, and a list shows state as a dot before the word, not a badge. Button labels are sentence case at weight 500 (`typography-button`); never add `uppercase`, `font-semibold` or `tracking-wide` to a control label.
 
@@ -59,7 +59,7 @@ description: Rules for creating UI components in the Corabase codebase
 One keystroke, several listeners: the split view closes the record on Escape, the inspector closes itself, every dropdown and dialog closes itself. The rule that decides who acts:
 
 1. **A handler that acts on a key calls `event.preventDefault()`.** Every kit overlay (`Dialog`, `Sheet`, `Popover`, `Menu`, `Select`, `MultiSelect`) is a Radix layer and already does this for the Escape that closes it.
-2. **A global key handler** (a `keydown` listener on `window` or `document`) **checks `isKeyHandled(event)` from `@rebasepro/ui` first, and returns if it is true.** It also covers an IME composition in progress.
+2. **A global key handler** (a `keydown` listener on `window` or `document`) **checks `isKeyHandled(event)` from `@corabase/ui` first, and returns if it is true.** It also covers an IME composition in progress.
 3. **Global handlers listen in the bubble phase.** Radix layers listen on `document` in the capture phase, so they have run before any bubble listener — whatever mounted first. A capture listener added before a layer opened runs ahead of it and cannot see its claim. Only a layer of your own, sitting above everything while it is open, belongs in the capture phase, and it must call `preventDefault()` when it acts.
 4. **Never ask the DOM whether an overlay is open** (`document.querySelector('[role="dialog"][data-state="open"]')`). A menu is `role="menu"`, a select list `role="listbox"`, and the list is never finished. For shortcuts other than Escape, ask where focus is: a key whose target is inside a dialog, menu or list belongs to that layer.
 
@@ -106,9 +106,9 @@ Each collection view mode has a standard icon from Lucide. When building view sw
 
 ## Agent Enforcement Rules (MANDATORY)
 
-1. **UI Kit First**: The `@rebasepro/ui` component library is the single source of truth for all UI elements. When writing new code, **always** use the UI kit component if one exists. Never introduce a raw HTML element (`<table>`, `<input>`, `<label>`, `<h1>`–`<h6>`, etc.) when a kit equivalent is available.
+1. **UI Kit First**: The `@corabase/ui` component library is the single source of truth for all UI elements. When writing new code, **always** use the UI kit component if one exists. Never introduce a raw HTML element (`<table>`, `<input>`, `<label>`, `<h1>`–`<h6>`, etc.) when a kit equivalent is available.
 
-2. **Proactive Notification**: When performing **any** task (bug fix, feature, refactor), if you encounter an existing file that uses a raw HTML element or hand-rolled styled component where a `@rebasepro/ui` equivalent exists, **immediately tell the user**. Do NOT silently fix it — describe the violation and which kit component should replace it, then let the user decide.
+2. **Proactive Notification**: When performing **any** task (bug fix, feature, refactor), if you encounter an existing file that uses a raw HTML element or hand-rolled styled component where a `@corabase/ui` equivalent exists, **immediately tell the user**. Do NOT silently fix it — describe the violation and which kit component should replace it, then let the user decide.
 
 3. **Common Replacements Reference**:
    | Raw / Legacy | UI Kit Replacement |

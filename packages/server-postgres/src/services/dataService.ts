@@ -1,6 +1,6 @@
 // import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { FilterValues, IncludeSpec, LogicalCondition, OrderByTuple } from "@rebasepro/types";
-import type { VectorSearchParams } from "@rebasepro/types";
+import { FilterValues, IncludeSpec, LogicalCondition, OrderByTuple } from "@corabase/types";
+import type { VectorSearchParams } from "@corabase/types";
 import { FetchService } from "./FetchService";
 import type { ReadCallContextProvider } from "./read-scope";
 import type { WithDeleted } from "./soft-delete";
@@ -8,7 +8,7 @@ import { PersistService, type ConflictRule, type PersistSaveOptions } from "./Pe
 import { RelationService } from "./RelationService";
 import { DataRepository, FetchCollectionOptions, SearchOptions, CountOptions, DrizzleClient } from "../interfaces";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";
-import { logger, rawQueryLoggingEnabled } from "@rebasepro/server";
+import { logger, rawQueryLoggingEnabled } from "@corabase/server";
 import { rowsOfResult } from "../utils/result-rows";
 import { positionalStatement } from "../utils/positional-params";
 

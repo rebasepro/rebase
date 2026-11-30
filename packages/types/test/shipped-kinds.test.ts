@@ -1,7 +1,7 @@
 /**
  * A kind literal that has shipped is a wire contract with every published copy.
  *
- * A published driver — `@rebasepro/server-postgres` and friends — inlines this
+ * A published driver — `@corabase/server-postgres` and friends — inlines this
  * package into its `dist`. When a tenant's bundle brings its own driver to a
  * runtime that has its own copy, both call `registerResourceKind` against one
  * shared registry, and two differing specs at the same revision throw. The
@@ -37,7 +37,7 @@ const SHIPPED: { versions: string; spec: ResourceKindSpec }[] = [
             kind: "database",
             engines: ["postgres", "mongodb", "firestore", "sqlite"],
             defaultEngine: "postgres",
-            envBases: ["DATABASE_URL", "REBASE_DRIVER", "REBASE_DB_POOL_MAX"],
+            envBases: ["DATABASE_URL", "CORABASE_DRIVER", "CORABASE_DB_POOL_MAX"],
             optionKeys: ["databaseId", "migrations"],
             implicitDefault: true
         } as ResourceKindSpec
@@ -50,7 +50,7 @@ const SHIPPED: { versions: string; spec: ResourceKindSpec }[] = [
             kind: "database",
             engines: ["postgres", "mongodb", "firestore", "sqlite"],
             defaultEngine: "postgres",
-            envBases: ["DATABASE_URL", "REBASE_DRIVER", "REBASE_DB_POOL_MAX"],
+            envBases: ["DATABASE_URL", "CORABASE_DRIVER", "CORABASE_DB_POOL_MAX"],
             optionKeys: ["databaseId", "migrations", "extensions"],
             implicitDefault: true
         } as ResourceKindSpec
@@ -63,7 +63,7 @@ const SHIPPED: { versions: string; spec: ResourceKindSpec }[] = [
             kind: "topic",
             engines: ["jobs"],
             defaultEngine: "jobs",
-            envBases: ["REBASE_TOPIC_URL"],
+            envBases: ["CORABASE_TOPIC_URL"],
             optionKeys: ["delivery", "maxAttempts"],
             implicitDefault: false
         } as ResourceKindSpec

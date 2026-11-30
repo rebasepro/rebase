@@ -1,4 +1,4 @@
-import { type CollectionConfig, EntityReference, EntityRelation } from "@rebasepro/cms-types";
+import { type CollectionConfig, EntityReference, EntityRelation } from "@corabase/cms-types";
 import { rowToViewModel } from "../src/data/collection_view_model";
 
 /**

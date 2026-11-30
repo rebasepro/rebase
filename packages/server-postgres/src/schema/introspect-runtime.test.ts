@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 import { compileIntrospectedTables, introspectSchema, Queryable } from "./introspect-runtime";
 import { describeTables, introspectTables, rlsRemediationSql } from "./introspect-tables";

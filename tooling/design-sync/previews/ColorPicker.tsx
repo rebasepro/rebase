@@ -1,5 +1,5 @@
 import React from "react";
-import { ColorPicker } from "@rebasepro/ui";
+import { ColorPicker } from "@corabase/ui";
 
 // Real props read from packages/ui/src/components/ColorPicker.tsx (the
 // emitted .d.ts leaves ChipColorKey unresolved):

@@ -1,10 +1,10 @@
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import type {
     AdminCollection,
     CollectionActionsProps,
     EntitySelectionController,
     EntityTableController
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 /**
  * What the admin's own collection actions (export, the collection editor's

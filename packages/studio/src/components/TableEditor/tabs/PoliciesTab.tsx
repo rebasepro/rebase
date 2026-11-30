@@ -1,6 +1,6 @@
 import React from "react";
-import { cls, defaultBorderMixin, Table, TableBody, TableCell, TableHeader, TableRow, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { cls, defaultBorderMixin, Table, TableBody, TableCell, TableHeader, TableRow, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { TablePolicies } from "../../RLSEditor/TablePolicies";
 import { asPostgresPolicies, type DbTableInfo, type TableDetails } from "../tableModel";
 

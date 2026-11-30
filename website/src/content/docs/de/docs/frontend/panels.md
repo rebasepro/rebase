@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae915920069971c
+sourceHash: 09903b2d132b9a13
 title: Panels auf einer eigenen Seite
 sidebar_label: Panels auf eigenen Seiten
 description: "Zeigen Sie eine Tabelle, das Formular eines Datensatzes, einen Datensatz oder einen Wert auf einer eigenen Seite an: CollectionPanel, RecordForm, RecordDetail, FieldValue und CollectionsProvider, ganz ohne Admin-Shell drumherum."
@@ -10,8 +10,8 @@ eine Tabelle anhand ihres Slugs und funktioniert überall unter `<Rebase>` und e
 ganz ohne `<RebaseCMS>`, `<RebaseNavigation>` oder `<RebaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { CollectionPanel } from "@rebasepro/cms";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { CollectionPanel } from "@corabase/cms";
 // Plus BrowserRouter, or any other router, from "react-router".
 
 export function App() {
@@ -45,8 +45,8 @@ Deskriptors samt aller registrierten `customizeTable`-Anpassungen. Diese Props s
 ein, was Ihre Seite benötigt; keine davon ändert die seiteigene Tabelle im Admin-Panel.
 
 ```tsx
-import { CollectionPanel } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 <CollectionPanel
     collection="orders"
@@ -160,7 +160,7 @@ ihre Gruppierung bei. Children ersetzen die generierten Felder durch Ihr eigenes
 generierte Formular dafür vorsieht:
 
 ```tsx
-import { RecordForm, FormField } from "@rebasepro/cms";
+import { RecordForm, FormField } from "@corabase/cms";
 
 <RecordForm collection="orders" id={orderId}>
     <div className="grid grid-cols-2 gap-4">
@@ -194,7 +194,7 @@ lässt dieselben Felder aus wie dieses: Felder, die eine `conditions.hidden`-Reg
 ausblendet, sowie solche, die der angemeldete Benutzer nicht lesen darf.
 
 ```tsx
-import { RecordDetail } from "@rebasepro/cms";
+import { RecordDetail } from "@corabase/cms";
 
 <RecordDetail
     collection="orders"
@@ -211,8 +211,8 @@ Tabelle muss der Komponente auf übergeordneter Ebene bekannt sein, entweder dur
 Namen nennt.
 
 ```tsx
-import { useRows } from "@rebasepro/app";
-import { FieldValue } from "@rebasepro/cms";
+import { useRows } from "@corabase/app";
+import { FieldValue } from "@corabase/cms";
 
 function OrderList() {
     const { rows } = useRows("orders", { limit: 20 });
@@ -234,7 +234,7 @@ Panels zu nutzen oder die untergeordneten Bausteine (`CollectionViewBinding`, `u
 verwenden. Er akzeptiert dieselben Eingaben wie `<RebaseCMS>`:
 
 ```tsx
-import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
+import { CollectionPanel, CollectionsProvider } from "@corabase/cms";
 import { postsCms } from "./cms/posts";
 
 const tableCustomizations = [postsCms];

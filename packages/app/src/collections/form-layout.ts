@@ -19,18 +19,18 @@ import type {
     PropertySpan,
     EnumValues,
     Property
-} from "@rebasepro/cms-types";
-import { effectiveAccess } from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
+import { effectiveAccess } from "@corabase/cms-types";
 import { isHidden } from "./property_presentation";
 
 /**
  * Columns in the form grid.
  *
  * A local literal rather than an import of `FORM_GRID_COLUMNS`: everything else
- * this module takes from `@rebasepro/cms-types` is a *type*, erased at build
+ * this module takes from `@corabase/cms-types` is a *type*, erased at build
  * time, and a runtime value would make this pure function depend on that
  * package's built output — which is exactly what broke the dev server, since
- * `@rebasepro/app` resolves that package to its dist. `satisfies PropertySpan`
+ * `@corabase/app` resolves that package to its dist. `satisfies PropertySpan`
  * keeps the two honest: a full-width field and the column count are the same
  * number by definition.
  */

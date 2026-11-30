@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import type { TablePatch } from "@rebasepro/types";
+import type { TablePatch } from "@corabase/types";
 import type {
     SidePanelController,
     UrlController,
@@ -7,7 +7,7 @@ import type {
     BreadcrumbEntry,
     BreadcrumbsController,
     CollectionRegistryController
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 export type { BreadcrumbEntry, BreadcrumbsController };
 

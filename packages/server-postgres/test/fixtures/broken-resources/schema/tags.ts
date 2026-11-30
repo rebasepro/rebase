@@ -1,4 +1,4 @@
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 /** One valid table, so the only thing wrong is the sibling `resources.ts`. */
 export const tags = defineTable("tags", {

@@ -1,19 +1,19 @@
 import { useMemo } from "react";
-import { useRebaseContext } from "@rebasepro/app";
+import { useRebaseContext } from "@corabase/app";
 import type {
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     AuthController,
     RebaseContext,
     SideDialogsController,
     SidePanelController
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import type {
     NavigationStateController,
     UrlController,
     CollectionRegistryController
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { useSidePanel } from "./useSidePanel";
 import { useSideDialogsController } from "./useSideDialogsController";
 import {

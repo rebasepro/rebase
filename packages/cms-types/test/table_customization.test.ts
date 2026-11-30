@@ -1,4 +1,4 @@
-import { col, defineTable, json, rel } from "@rebasepro/types";
+import { col, defineTable, json, rel } from "@corabase/types";
 import {
     FIELD_COMPONENT_KEYS,
     FIELD_CUSTOMIZATION_KEYS,
@@ -13,7 +13,7 @@ import {
     type TableFormValues,
     type TableRow
 } from "../src/table_customization";
-import type { EntityRelation } from "@rebasepro/cms-types";
+import type { EntityRelation } from "@corabase/cms-types";
 import type { FieldProps } from "../src/types/plugins";
 
 /**

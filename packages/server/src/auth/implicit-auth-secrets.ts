@@ -1,4 +1,4 @@
-import { isColumnBuilder, type CompiledTable } from "@rebasepro/types";
+import { isColumnBuilder, type CompiledTable } from "@corabase/types";
 import { logger } from "../utils/logger";
 
 /**
@@ -12,7 +12,7 @@ import { logger } from "../utils/logger";
  * control plane did.
  *
  * The table compiler restates it: a `defineAuthTable`'s secret columns (which
- * ones is decided once, by `authSecretsMissingExclusion` in `@rebasepro/common`)
+ * ones is decided once, by `authSecretsMissingExclusion` in `@corabase/common`)
  * come out `private` in the descriptor whatever the declaration says, and every
  * reader — the data driver's row pipeline, the write validation, the schema
  * served to clients — reads the descriptor. What is left for the server is to

@@ -9,21 +9,21 @@
 import {
     compileSchema,
     relationalCollections
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     collectionsToTableDefs,
     isLegacyPostgresCollection,
     type LegacyCollectionConfig,
     type LegacyPostgresCollectionConfig,
     type LegacyPostgresProperties
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 import type {
     AnyTableDef,
     AnyViewDef,
     CompiledTable,
     DefaultRls,
     SecurityRule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { planSchema } from "../../src/schema/plan/plan-schema";
 import { buildTableSearchColumnSpec, type SearchColumnSpec } from "../../src/schema/search-column";
 import { buildTableIndexSpecs, type TableIndexSpec } from "../../src/schema/table-index";

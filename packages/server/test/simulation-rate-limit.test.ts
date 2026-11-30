@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, jest } from "@jest/globals";
 import { Hono } from "hono";
-import type { ApiKeyMasked, AuthAdapter, AuthenticatedUser, DataDriver } from "@rebasepro/types";
+import type { ApiKeyMasked, AuthAdapter, AuthenticatedUser, DataDriver } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { createAdapterAuthMiddleware } from "../src/auth/adapter-middleware";
 import { createDataRateLimiter } from "../src/auth/rate-limiter";

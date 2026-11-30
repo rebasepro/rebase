@@ -13,7 +13,7 @@ not.
 
 ```ts
 // backend/schema/pages.ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -80,7 +80,7 @@ should draw a form for it.
 
 ```tsx
 // frontend/src/cms/pages.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { pages } from "../../../backend/schema/pages";
 
 export const pagesCms = customizeTable<typeof pages>("pages", {

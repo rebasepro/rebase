@@ -7,8 +7,8 @@ import {
   cardSelectedMixin,
   cardClickableMixin,
   cls
-} from "@rebasepro/ui";
-import type { VirtualTableSelectionStore, SelectedCell } from "@rebasepro/ui";
+} from "@corabase/ui";
+import type { VirtualTableSelectionStore, SelectedCell } from "@corabase/ui";
 
 type Row = { id: string; name: string; status: string };
 

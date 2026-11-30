@@ -11,8 +11,8 @@
  * 3. Register "direct" sources manually (e.g. Firebase Storage hook)
  */
 
-import type { StorageSource, StorageSourceRegistry, StorageSourceDefinition } from "@rebasepro/types";
-import { DEFAULT_STORAGE_SOURCE_KEY } from "@rebasepro/types";
+import type { StorageSource, StorageSourceRegistry, StorageSourceDefinition } from "@corabase/types";
+import { DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
 import { createStorage } from "./storage";
 import type { Transport } from "./transport";
 

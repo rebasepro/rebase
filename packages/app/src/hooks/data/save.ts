@@ -1,8 +1,8 @@
 
-import { EntityStatus } from "@rebasepro/types";
+import { EntityStatus } from "@corabase/types";
 import { writeWithSaveCallbacks } from "./writeCallbacks";
 import { copyRow, fromWireRow, toWireRow } from "../../util/wire_row";
-import { RebaseContext, AdminCollection, Entity, EntityValues, RebaseData } from "@rebasepro/cms-types";
+import { RebaseContext, AdminCollection, Entity, EntityValues, RebaseData } from "@corabase/cms-types";
 
 /**
  * @internal

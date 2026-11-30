@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { SqlScriptResult } from "@rebasepro/types";
+import type { SqlScriptResult } from "@corabase/types";
 import { translateEn, useEnTranslation } from "./en-translation";
 
 /**
@@ -29,7 +29,7 @@ const databaseAdmin: Record<string, unknown> = {
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useRebaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),

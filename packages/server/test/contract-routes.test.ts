@@ -1,12 +1,12 @@
 import { Hono } from "hono";
-import { col, computeSchemaVersion, defineTable, rel, SCHEMA_VERSION_HEADER, type TableDescriptor } from "@rebasepro/types";
+import { col, computeSchemaVersion, defineTable, rel, SCHEMA_VERSION_HEADER, type TableDescriptor } from "@corabase/types";
 
 // `computeSchemaVersion` is the expensive call the routes cache, and counting it
 // is the only way to observe that cache. The barrel re-exports it as a getter,
 // which `jest.spyOn` cannot redefine, so the whole module is wrapped instead —
 // every export keeps its real behaviour, this one just also counts.
-jest.mock("@rebasepro/types", () => {
-    const actual = jest.requireActual("@rebasepro/types") as Record<string, unknown>;
+jest.mock("@corabase/types", () => {
+    const actual = jest.requireActual("@corabase/types") as Record<string, unknown>;
     return {
         ...actual,
         computeSchemaVersion: jest.fn(actual.computeSchemaVersion as (...args: unknown[]) => unknown)
@@ -75,7 +75,7 @@ describe("contract routes", () => {
     });
 
     it("computes the version from the compiled tables when the build recorded none", async () => {
-        // A source boot (`rebase dev`) built nothing, so there is no recorded
+        // A source boot (`corabase dev`) built nothing, so there is no recorded
         // stamp to quote: the version is computed from the descriptors.
         const { app, tableRegistry } = mount([authors, posts], { schemaVersion: "" });
 

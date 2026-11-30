@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import type { SDKTableClient } from "@rebasepro/types";
-import type { AdminCollection, RebaseContext, CollectionCallbacks } from "@rebasepro/cms-types";
+import type { SDKTableClient } from "@corabase/types";
+import type { AdminCollection, RebaseContext, CollectionCallbacks } from "@corabase/cms-types";
 import { createDataChanges, type DataChanges } from "../src/hooks/data/dataChanges";
 import { buildContextData, createRowWriter, MAX_WRITE_DEPTH } from "../src/hooks/data/rowWrites";
 import type { SdkDataLayer } from "../src/hooks/data/sdkData";
@@ -139,7 +139,7 @@ describe("createRowWriter", () => {
     });
 
     it("lets writes nest the backend's 16 deep, and refuses a save or a delete one deeper", async () => {
-        // The backend's MAX_WRITE_DEPTH (`@rebasepro/server-postgres`): a chain
+        // The backend's MAX_WRITE_DEPTH (`@corabase/server-postgres`): a chain
         // the server would run, the browser runs too.
         expect(MAX_WRITE_DEPTH).toBe(16);
         const { layer } = layerOver(stubAccessor([]));

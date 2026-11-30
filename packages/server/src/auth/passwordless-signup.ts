@@ -11,7 +11,7 @@
  * @module
  */
 
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { logger } from "../utils/logger";
 import type { AuthModuleConfig } from "./routes";
 import type { ResolvedAuthHooks } from "./auth-hooks";

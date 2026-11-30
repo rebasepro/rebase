@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d29618687855b39
+sourceHash: 0d4f04d2570b2044
 title: Styliser l'UI personnalisée
 sidebar_label: Styliser l'UI personnalisée
 description: Créez des vues personnalisées, des pages d'accueil et des actions à partir des mêmes composants et jetons de thème que le reste de l'administration, afin qu'elles s'intègrent naturellement et respectent le thème.
@@ -17,10 +17,10 @@ L'alternative consiste à inventer un second langage visuel au sein de la même 
 
 ## La règle
 
-**Importez les composants depuis `@rebasepro/ui`. N'utilisez une simple `<div>` et une classe que pour la mise en page.**
+**Importez les composants depuis `@corabase/ui`. N'utilisez une simple `<div>` et une classe que pour la mise en page.**
 
 ```tsx
-import { Alert, Button, Card, Chip, Typography } from "@rebasepro/ui";
+import { Alert, Button, Card, Chip, Typography } from "@corabase/ui";
 
 export function DashboardView() {
     return (
@@ -70,19 +70,19 @@ L'UI du produit ne descend pas en dessous de `text-xs`, à une exception près :
 
 ## Configuration
 
-L'UI personnalisée nécessite le CSS du thème et la configuration de Tailwind pointant vers les packages, sinon les classes utilitaires utilisées *à l'intérieur* de `@rebasepro/ui` ne seront jamais générées :
+L'UI personnalisée nécessite le CSS du thème et la configuration de Tailwind pointant vers les packages, sinon les classes utilitaires utilisées *à l'intérieur* de `@corabase/ui` ne seront jamais générées :
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 /* Without this, Tailwind never scans the kit's own classes. */
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`rebase init` génère cela automatiquement pour vous. Si votre vue personnalisée s'affiche sans style, c'est la première chose à vérifier.
+`corabase init` génère cela automatiquement pour vous. Si votre vue personnalisée s'affiche sans style, c'est la première chose à vérifier.
 
 ## Checklist
 

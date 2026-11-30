@@ -17,7 +17,7 @@ Entity views let you add custom **tabs** to the entity detail page alongside the
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ArticlePreview } from "../components/ArticlePreview";
 
@@ -41,7 +41,7 @@ share. A registered view shows only on the tables that name its key.
 ```tsx
 // frontend/src/components/ArticlePreview.tsx
 import React from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 
 export function ArticlePreview({ row, modifiedValues }: EntityCustomViewParams) {
     // modifiedValues has the unsaved, live form values; row is the saved

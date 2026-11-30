@@ -5,7 +5,7 @@ description: Guide for working with Corabase's auto-generated REST API. Use this
 
 # Corabase Auto-Generated APIs
 
-> **WARNING FOR AGENTS**: If you are writing a script or data task, **default to using the Corabase SDK** (`@rebasepro/client` or `@rebasepro/server`) instead of making raw REST API calls (`fetch` / `curl`). For custom backend functions, use `client.functions.invoke('function-name', payload)` — **NEVER** manually construct `/api/functions/` URLs or extract tokens from localStorage. Only use raw API calls if specifically instructed to do so or if you are demonstrating HTTP usage to the user.
+> **WARNING FOR AGENTS**: If you are writing a script or data task, **default to using the Corabase SDK** (`@corabase/client` or `@corabase/server`) instead of making raw REST API calls (`fetch` / `curl`). For custom backend functions, use `client.functions.invoke('function-name', payload)` — **NEVER** manually construct `/api/functions/` URLs or extract tokens from localStorage. Only use raw API calls if specifically instructed to do so or if you are demonstrating HTTP usage to the user.
 
 Every table declared in `backend/schema` automatically gets full REST CRUD endpoints. No manual route creation needed.
 
@@ -31,7 +31,7 @@ All data routes are mounted under `/api/data/`. Other route categories:
 | `/api/rpc/{name}` | `POST` only: a Postgres function declared with `defineRpc`, its named arguments as the JSON body, run as the caller under RLS. Undeclared: `404 RPC_NOT_FOUND` |
 | `/api/admin/schema-editor/*` | Source-only schema editor: `TablePatch` edits written into `backend/schema` (dev only; `/api/schema-editor/*` is a deprecated alias) |
 | `/api/docs` | OpenAPI 3.0.3 JSON spec — by default for the callers `GET /api/schema/tables` describes tables to, each the tables they may see; everyone with `enableSwagger: true`; admins with `false` |
-| `/api/swagger` | Swagger UI — only with `enableSwagger: true` (`REBASE_ENABLE_SWAGGER=true`), never in production |
+| `/api/swagger` | Swagger UI — only with `enableSwagger: true` (`CORABASE_ENABLE_SWAGGER=true`), never in production |
 | `/api/health` | Health check |
 | `/api/schema/tables` | The tables this backend serves, as `TableDescriptor[]` redacted for the caller (`/api/schema/tables/{slug}` for one) — what the CMS, Studio and MCP read |
 | `/api/meta/contract` | Schema contract, for remote SDK generation (needs `schema:read`) |
@@ -360,10 +360,10 @@ ApiError.serviceUnavailable("Service is down");
 
 From 0.25, a route that catches a database error itself answers an outage the
 way the built-in routes do with `isDatabaseUnreachable` and
-`ApiError.databaseUnavailable()`, both from `@rebasepro/server`:
+`ApiError.databaseUnavailable()`, both from `@corabase/server`:
 
 ```typescript
-import { ApiError, isDatabaseUnreachable, rebase } from "@rebasepro/server";
+import { ApiError, isDatabaseUnreachable, rebase } from "@corabase/server";
 
 export async function countOrders() {
     try {
@@ -416,10 +416,10 @@ A missing scope answers `403 SCOPE_MISSING` with `details.requiredScope`. API ke
 
 ```bash
 # CLI: a scoped key
-rebase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
+corabase api-keys create --name "Order sync" --scopes data:read:orders,data:write:orders --expires-in 30
 
 # CLI: CI / migrations — every scope you hold (less keys:*), plus the admin RLS role
-rebase api-keys create --name "CI" --full-access --roles admin
+corabase api-keys create --name "CI" --full-access --roles admin
 
 # REST
 POST /api/admin/api-keys
@@ -444,7 +444,7 @@ a table's rows is a **table hook**: the `hooks` of a `defineTable`, or, for
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values, context }) {
@@ -474,7 +474,7 @@ fields: `table` (the descriptor), `path`, `values`, `id`, `previousValues`,
 `status` (`"new" | "existing" | "copy"`) and `context`. `context.user` carries
 `uid` and `roles`; an unauthenticated request arrives as
 `{ uid: "anonymous", roles: ["anon"] }`, not as `undefined` — test it with
-`isAnonymousUid` from `@rebasepro/types`.
+`isAnonymousUid` from `@corabase/types`.
 
 > **IMPORTANT FOR AGENTS:** these are not an API-boundary interceptor. They live
 > in the driver, so they fire on *every* data path — REST, WebSocket/realtime,
@@ -581,7 +581,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ### OpenAPI 3.0.3 Spec
 
-Available at `GET /api/docs`. Returns a JSON OpenAPI specification of the data API. It does not cover the auth, storage, functions or admin routes. Who gets it follows `enableSwagger` (`REBASE_ENABLE_SWAGGER`): unset (the default, every environment) — the callers the schema endpoint describes tables to, each a document of exactly the tables, columns and relations `GET /api/schema/tables` describes to them (401 anonymous unless `schemaTables.public`; `404 DOCS_UNAVAILABLE` with no auth configured); `true` — the whole document to everyone; `false` — the admin gate.
+Available at `GET /api/docs`. Returns a JSON OpenAPI specification of the data API. It does not cover the auth, storage, functions or admin routes. Who gets it follows `enableSwagger` (`CORABASE_ENABLE_SWAGGER`): unset (the default, every environment) — the callers the schema endpoint describes tables to, each a document of exactly the tables, columns and relations `GET /api/schema/tables` describes to them (401 anonymous unless `schemaTables.public`; `404 DOCS_UNAVAILABLE` with no auth configured); `true` — the whole document to everyone; `false` — the admin gate.
 
 The spec includes:
 - All table CRUD, bulk and `_batch` routes with parameters and schemas
@@ -594,7 +594,7 @@ The spec includes:
 
 ### Swagger UI
 
-Available at `GET /api/swagger` only when `enableSwagger` is `true` (`REBASE_ENABLE_SWAGGER=true`) and `NODE_ENV` is not `production`. Renders an interactive Swagger UI that loads the spec from `/api/docs`.
+Available at `GET /api/swagger` only when `enableSwagger` is `true` (`CORABASE_ENABLE_SWAGGER=true`) and `NODE_ENV` is not `production`. Renders an interactive Swagger UI that loads the spec from `/api/docs`.
 
 ## Metadata Endpoints
 
@@ -658,18 +658,18 @@ The backend is configured by the object passed to `initializeRebaseBackend(confi
 
 `createRebaseBackend(options)` (new in 0.25) takes `RebaseBackendOptions` itself, with a required `provision`, and mounts nothing: the routes this skill describes are then `backend.mount(app, { basePath })` — the same layout — or one group at a time, at any path, with `app.route("/v2/data", backend.routes.data())` (`routes.auth()`, `data()`, `storage()`, `functions()`, `admin()`, `cron()`, `meta()`). Every path below assumes the default `/api` base path.
 
-> A scaffolded project does not build this object itself. `rebase dev` and the published runtime boot from the bundle: the tables come from `backend/schema/index.ts`, `storageAuthorize` from `backend/storage.ts`, global hooks from `backend/hooks.ts`, and everything else from environment variables. Pass this object directly only when embedding Corabase in a server you own.
+> A scaffolded project does not build this object itself. `corabase dev` and the published runtime boot from the bundle: the tables come from `backend/schema/index.ts`, `storageAuthorize` from `backend/storage.ts`, global hooks from `backend/hooks.ts`, and everything else from environment variables. Pass this object directly only when embedding Corabase in a server you own.
 
 Every option, with its default and what the runtime fills it from, is in the **`rebase-basics`** skill: `../rebase-basics/references/backend-configuration.md`. The points that matter for the API:
 
 - **`requireAuth`, `jwtSecret`, `serviceKey`, `allowRegistration`, OAuth providers and `email` live inside `auth`**, not at the top level.
 - **Storage refuses to boot in production** unless `storageAuthorize`, `storagePolicies`, `storagePublicRead` or `storageInsecureAllowAnyAuthenticated` is set.
-- **`rateLimit` is on by default**, with loose per-caller limits (API key by id, user by uid, everyone else by IP), counted in-process unless you supply a `store` or set `REBASE_RATE_LIMIT_STORE=sql`.
+- **`rateLimit` is on by default**, with loose per-caller limits (API key by id, user by uid, everyone else by IP), counted in-process unless you supply a `store` or set `CORABASE_RATE_LIMIT_STORE=sql`.
 - **CORS itself is not a config key.** It is set from the `CORS_ORIGINS` and `FRONTEND_URL` environment variables, and a production boot fails if neither is set.
 
 ### Pagination is not configurable
 
-There is no `pagination` option. List bounds are constants in `@rebasepro/types`:
+There is no `pagination` option. List bounds are constants in `@corabase/types`:
 
 | Constant | Value | Meaning |
 |----------|-------|---------|

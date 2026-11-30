@@ -1,4 +1,4 @@
-import { Properties, EntityReference, EntityRelation, Entity } from "@rebasepro/cms-types";
+import { Properties, EntityReference, EntityRelation, Entity } from "@corabase/cms-types";
 
 /**
  * A collection export that exercises every way a CSV cell is built: nested

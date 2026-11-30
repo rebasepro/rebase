@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { boolean, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
-import type { WhereFilterOp } from "@rebasepro/types";
+import type { WhereFilterOp } from "@corabase/types";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 
 const things = pgTable("things", {

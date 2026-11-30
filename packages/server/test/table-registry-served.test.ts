@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineAuthTable, defineTable } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { TableRegistry } from "../src/schema/table-registry";
 import { hasReadHooks } from "../src/storage/maintenance";

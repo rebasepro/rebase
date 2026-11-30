@@ -6,14 +6,14 @@
  * Not in the navigation by default. A project that wants it adds the view:
  *
  * ```tsx
- * import { savedAppsView } from "@rebasepro/cms";
+ * import { savedAppsView } from "@corabase/cms";
  * <RebaseCMS tableCustomizations={tableCustomizations} views={[savedAppsView]} />
  * ```
  */
 import React, { useEffect, useMemo, useState } from "react";
-import type { AppView } from "@rebasepro/cms-types";
-import { useApiBase, useApiConfig } from "@rebasepro/app";
-import { Alert, ArrowLeftIcon, Card, Chip, CircularProgress, Container, IconButton, Typography, cls } from "@rebasepro/ui";
+import type { AppView } from "@corabase/cms-types";
+import { useApiBase, useApiConfig } from "@corabase/app";
+import { Alert, ArrowLeftIcon, Card, Chip, CircularProgress, Container, IconButton, Typography, cls } from "@corabase/ui";
 import { createAdminAppsClient, isRecord } from "./admin_apps_client";
 import { SavedAppFrame } from "./saved_app_frame";
 

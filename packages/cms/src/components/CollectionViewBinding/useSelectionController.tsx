@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { EntitySelection, EntitySelectionController, SelectionController, SelectionQuery, CollectionConfig, Entity } from "@rebasepro/cms-types";
-import { selectionControllerOf } from "@rebasepro/app";
+import type { EntitySelection, EntitySelectionController, SelectionController, SelectionQuery, CollectionConfig, Entity } from "@corabase/cms-types";
+import { selectionControllerOf } from "@corabase/app";
 
 /**
  * Same row: id alone is not unique across a junction-backed tab's two paths.

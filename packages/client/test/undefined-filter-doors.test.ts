@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { RebaseClientError, type FindParams, type LogicalCondition } from "@rebasepro/types";
+import { RebaseClientError, type FindParams, type LogicalCondition } from "@corabase/types";
 import { buildAggregateQueryString, buildQueryBody, buildQueryString, writeFilterBody } from "../src/transport";
 import { createTableClient } from "../src/table";
 import { createMockTransport } from "./support/fake-transport";

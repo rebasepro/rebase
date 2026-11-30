@@ -24,14 +24,14 @@
  * Set once per document, before the first render, by the embedding's
  * bootstrap. Outside one it is never set, and every part behaves as before.
  *
- * @internal Framework plumbing between `@rebasepro/cms`' MCP view
+ * @internal Framework plumbing between `@corabase/cms`' MCP view
  * (`startMcpView`) and the parts that read it — not an app-facing API: an app
  * gives `<Rebase>` its data, auth and storage through its props.
  */
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
-import type { AdminCollection, AuthController } from "@rebasepro/cms-types";
-import type { DataDriver, StorageSource, TableDescriptor, UiPreferences } from "@rebasepro/types";
+import type { AdminCollection, AuthController } from "@corabase/cms-types";
+import type { DataDriver, StorageSource, TableDescriptor, UiPreferences } from "@corabase/types";
 
 /** @internal */
 export interface RebaseEmbedHost {

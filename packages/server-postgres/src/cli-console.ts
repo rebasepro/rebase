@@ -1,15 +1,15 @@
 /**
- * `rebase console` — the driver's half.
+ * `corabase console` — the driver's half.
  *
- * Loads the project's tables (`backend/schema`) the way `rebase db push` does,
+ * Loads the project's tables (`backend/schema`) the way `corabase db push` does,
  * and the global table hooks `backend/hooks.ts` exports, opens the database with
  * {@link openRebase}, and either evaluates one piece of code
  * (`--eval`) or starts a Node REPL with `rebase` and `tables` in scope.
- * The `rebase` CLI resolves the database first (the managed one included) and
+ * The `corabase` CLI resolves the database first (the managed one included) and
  * hands this process `DATABASE_URL`, exactly as it does for `db` commands.
  *
  * This is the boot side of `openRebase`: it is where the environment is read
- * — `DATABASE_URL`, and the `REBASE_DB_POOL_MAX` ceiling the managed
+ * — `DATABASE_URL`, and the `CORABASE_DB_POOL_MAX` ceiling the managed
  * development database needs — and turned into explicit options.
  */
 import arg from "arg";
@@ -21,8 +21,8 @@ import { PassThrough } from "node:stream";
 import tty from "node:tty";
 import { pathToFileURL } from "node:url";
 import { inspect } from "node:util";
-import { setLogOutput } from "@rebasepro/server";
-import type { TableDescriptor, TableHooks } from "@rebasepro/types";
+import { setLogOutput } from "@corabase/server";
+import type { TableDescriptor, TableHooks } from "@corabase/types";
 import { RELAYED_FLAGS } from "./cli-flags";
 import { DEFAULT_SCHEMA_DIR } from "./cli-schema-dir";
 import { diagnoseDbError } from "./cli-errors";
@@ -31,7 +31,7 @@ import { poolMaxCeiling } from "./connection";
 import { openRebase, type OpenedRebase } from "./open-rebase";
 
 /**
- * The flags `rebase console` takes. `--history` is the CLI's own: where it
+ * The flags `corabase console` takes. `--history` is the CLI's own: where it
  * keeps the REPL's history (`.rebase/console_history` in the project).
  */
 export const CONSOLE_FLAGS = {
@@ -95,13 +95,13 @@ export interface ConsoleStreams {
 }
 
 /**
- * `rebase console [--eval <code>] [--schema-dir <dir>]`, from the driver
+ * `corabase console [--eval <code>] [--schema-dir <dir>]`, from the driver
  * line `["console", …flags]`. Resolves with the exit code.
  */
 export async function consoleCommand(args: string[], streams: ConsoleStreams = {}): Promise<number> {
     const flags = arg({ ...RELAYED_FLAGS, ...CONSOLE_FLAGS }, { argv: args.slice(1) });
     if (flags["--help"]) {
-        out("Run `rebase console --help` for the options — this is the driver's own entry point.");
+        out("Run `corabase console --help` for the options — this is the driver's own entry point.");
         return 0;
     }
 
@@ -154,16 +154,16 @@ function noFreeConnection(error: unknown, depth = 0): boolean {
  * never the driver's error serialised onto one line, stack and all.
  *
  * The managed development database accepts only a few connections at a time,
- * and a running `rebase dev` holds some of them. Its proxy refuses one over the
+ * and a running `corabase dev` holds some of them. Its proxy refuses one over the
  * limit with SQLSTATE 53300; a database an earlier CLI started resets it
  * instead, and `read ECONNRESET` says nothing about why.
  */
 export function describeOpenFailure(error: unknown, databaseUrl: string, managed: boolean): string {
     if (managed && (connectionCutOff(error) || noFreeConnection(error))) {
         return "✗ The managed development database has no free connection: it accepts only a few at a time, " +
-            "and other clients hold them — a running `rebase dev` holds some.\n" +
-            "  Close another `rebase console`, psql or database GUI and run this again, " +
-            "or stop `rebase dev` while you use the console.";
+            "and other clients hold them — a running `corabase dev` holds some.\n" +
+            "  Close another `corabase console`, psql or database GUI and run this again, " +
+            "or stop `corabase dev` while you use the console.";
     }
     return diagnoseDbError(error, databaseUrl) ?? describeFailure(error);
 }
@@ -245,7 +245,7 @@ async function openAndRun(
             ...(ceiling !== null ? { pool: { max: ceiling } } : {})
         });
     } catch (error) {
-        outError(describeOpenFailure(error, databaseUrl, process.env.REBASE_DEV_DATABASE_KIND === "managed"));
+        outError(describeOpenFailure(error, databaseUrl, process.env.CORABASE_DEV_DATABASE_KIND === "managed"));
         return 1;
     }
 
@@ -284,7 +284,7 @@ async function startRepl(scope: ConsoleScope, options: { history?: string; datab
     // rest of what the console says about itself.
     const say = typed ? out : outError;
     say("");
-    say(`  rebase console — ${options.database}, ${scope.tables.length} table(s)`);
+    say(`  corabase console — ${options.database}, ${scope.tables.length} table(s)`);
     say("  In scope: rebase (dataAsAdmin, sql, withAuth, close) and tables. Top-level await works.");
     say("  Try: await rebase.dataAsAdmin.<table>.find({ limit: 5 })");
     say("");

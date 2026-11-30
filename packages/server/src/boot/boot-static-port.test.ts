@@ -9,7 +9,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@rebasepro/types";
+import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@corabase/types";
 import { bootFromBundle } from "./boot";
 import type { BootedRuntime } from "./boot";
 

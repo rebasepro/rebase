@@ -7,7 +7,7 @@
  * validation hit `statement_timeout` was reported as untouched.
  */
 import { Hono } from "hono";
-import type { DatabaseAdmin, SchemaChangePlan, SchemaEditingAdmin } from "@rebasepro/types";
+import type { DatabaseAdmin, SchemaChangePlan, SchemaEditingAdmin } from "@corabase/types";
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createLiveSchemaRoutes } from "../src/api/live-schema-routes";

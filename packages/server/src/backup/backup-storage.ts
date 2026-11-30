@@ -4,12 +4,12 @@
  * A backup destination is its own bucket, named by `BACKUP_DESTINATION`, and
  * the documented backup cron writes to it through a controller it builds from
  * the `S3_*` variables (GCS: application default credentials) — as
- * `rebase db backups list` does. The admin routes have to read it the same way.
+ * `corabase db backups list` does. The admin routes have to read it the same way.
  * The app's file storage is not that controller: it is configured for the
  * uploads bucket, it is a local directory in development, and in production
  * without an uploads bucket there is none at all.
  */
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 import { GCSStorageController } from "../storage/GCSStorageController";
 import { S3StorageController } from "../storage/S3StorageController";
 import type { StorageController } from "../storage/types";
@@ -33,7 +33,7 @@ export function describeBackupDestination(dest: BackupDestination): string {
 
 /**
  * A controller for an object-storage destination's bucket, built from the
- * environment the way the backup cron and `rebase db backups list` build
+ * environment the way the backup cron and `corabase db backups list` build
  * theirs. Throws when an S3 destination has no credentials to read it with.
  */
 export function backupStorageFromEnv(

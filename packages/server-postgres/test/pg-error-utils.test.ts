@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from "@jest/globals";
 import { extractPgError, extractCauseMessage, pgErrorToFriendlyMessage, sanitizeErrorForClient, isRoleSwitchingPermissionError, isRowLevelSecurityDenial, classifyConnectFailure, reachedDatabase } from "../src/utils/pg-error-utils";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 // Imported from the module rather than the package barrel: the barrel is
 // mocked below, so `ApiError` would come back undefined through it.
 import { ApiError } from "../../server/src/api/errors";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 
 // Suppress logger output during tests
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: {
         error: jest.fn(),
         warn: jest.fn(),
@@ -137,8 +137,8 @@ describe("pg-error-utils", () => {
             // `db push` in development and `db migrate` where migrations
             // are used: "(run migrations)" alone pointed a project on the
             // managed database, which nobody migrates, the wrong way.
-            expect(result.message).toContain("`rebase db push`");
-            expect(result.message).toContain("`rebase db migrate`");
+            expect(result.message).toContain("`corabase db push`");
+            expect(result.message).toContain("`corabase db migrate`");
             expect(result.message).not.toContain("(run migrations)");
         });
 
@@ -151,7 +151,7 @@ describe("pg-error-utils", () => {
             const result = pgErrorToFriendlyMessage(pgError, "clients");
             expect(result.code).toBe("42703");
             expect(result.message).toContain("Unknown column");
-            expect(result.message).toContain("`rebase db push`");
+            expect(result.message).toContain("`corabase db push`");
             expect(result.message).not.toContain("(run migrations)");
         });
 
@@ -341,7 +341,7 @@ describe("pg-error-utils", () => {
         });
 
         it("matches an ApiError structurally, without relying on class identity", () => {
-            // `@rebasepro/server` can be loaded twice (dist vs. source), which
+            // `@corabase/server` can be loaded twice (dist vs. source), which
             // breaks `instanceof` — the guard must not depend on it.
             const error = Object.assign(new Error("Row not visible"), {
                 name: "ApiError",

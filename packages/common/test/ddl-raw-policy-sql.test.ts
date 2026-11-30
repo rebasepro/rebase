@@ -1,6 +1,6 @@
 import { describe, it, expect } from "@jest/globals";
-import { SecurityRule, policy } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { SecurityRule, policy } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { compileRulePolicies } from "./helpers/legacy-policies";
 import { policyToPostgres } from "./helpers/legacy-policies";
 import { sqlToPolicy } from "../src/util/policy/sqlToPolicy";

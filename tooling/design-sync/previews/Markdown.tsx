@@ -1,12 +1,12 @@
 import React from "react";
-import { Markdown } from "@rebasepro/ui";
+import { Markdown } from "@corabase/ui";
 
 const readme = `## Getting started
 
 Install the client and connect to your project:
 
 \`\`\`bash
-npm install @rebasepro/client
+npm install @corabase/client
 \`\`\`
 
 - Works with **Postgres** and *SQLite*

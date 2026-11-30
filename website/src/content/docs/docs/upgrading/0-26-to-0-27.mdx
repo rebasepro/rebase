@@ -38,7 +38,7 @@ test the other in the handler:
 
 ```typescript
 // backend/crons/first-monday.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * 1",
@@ -86,7 +86,7 @@ the caller supplies the value. See [Keys, identity and serials](/docs/schema/col
 A function or cron file that threw or did not parse while importing used to be
 skipped, so a deploy reported `✓ Live` and passed its probes while every route of
 that file answered 404. Pods on Corabase Cloud now run with
-`REBASE_REQUIRE_FILES_LOADED`, on a runtime that has it, so the new version never
+`CORABASE_REQUIRE_FILES_LOADED`, on a runtime that has it, so the new version never
 goes ready, the old one keeps serving, and the deploy ends on the file and the
 reason.
 
@@ -95,7 +95,7 @@ Fleet rollouts and rollbacks are not held to it. A file that imports cleanly and
 exports no function or job, such as a helper, is still skipped.
 
 **What to change:** deploy, then fix or delete the file the deploy names. Off
-Corabase Cloud nothing changes unless you set `REBASE_REQUIRE_FILES_LOADED=true`
+Corabase Cloud nothing changes unless you set `CORABASE_REQUIRE_FILES_LOADED=true`
 yourself. See [Environment & Configuration](/docs/getting-started/configuration/).
 
 ## 101. A browser client defaults to cookie auth

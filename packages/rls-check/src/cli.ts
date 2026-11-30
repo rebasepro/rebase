@@ -725,7 +725,7 @@ function helpText(version: string): string {
     return `rls-check ${version} — audit Row-Level Security on any PostgreSQL database.
 
 Usage
-  npx @rebasepro/rls-check
+  npx @corabase/rls-check
 
 The connection string is taken from, in order: the argument, $DATABASE_URL,
 $POSTGRES_URL, then DATABASE_URL in a .env file in the current directory. Run it
@@ -733,7 +733,7 @@ in a project directory whose .env sets DATABASE_URL and it needs nothing else.
 
 To scan some other database, paste its string at a hidden prompt:
 
-  read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check
+  read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check
 
 Typing the string on the command line instead — as an argument, or as
 DATABASE_URL="…" in front of the command — writes the password to your shell
@@ -776,12 +776,12 @@ Exit codes
   2  The scan did not run: bad arguments, connection refused, auth failed, timeout.
 
 Examples
-  npx @rebasepro/rls-check
-  read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check
-  npx @rebasepro/rls-check --schema public --schema billing --fail-on medium
-  npx @rebasepro/rls-check --json > rls-report.json
-  npx @rebasepro/rls-check --format agent
-  npx @rebasepro/rls-check --html rls-report.html
+  npx @corabase/rls-check
+  read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check
+  npx @corabase/rls-check --schema public --schema billing --fail-on medium
+  npx @corabase/rls-check --json > rls-report.json
+  npx @corabase/rls-check --format agent
+  npx @corabase/rls-check --html rls-report.html
 
 It is read-only: it issues SELECTs against the system catalogs, writes nothing,
 and sends nothing anywhere.
@@ -795,7 +795,7 @@ Run it in a project directory whose .env sets DATABASE_URL, or set
 DATABASE_URL or POSTGRES_URL in the environment. To scan some other database,
 paste its string at a hidden prompt:
 
-  read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check
+  read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check
 
 Typing the string on the command line instead — as an argument, or as
 DATABASE_URL="…" in front of the command — writes the password to your shell
@@ -816,7 +816,7 @@ export function resolveVersion(): string {
         try {
             const raw = readFileSync(new URL(candidate, import.meta.url), "utf8");
             const parsed = JSON.parse(raw) as { name?: string; version?: string };
-            if (parsed.name === "@rebasepro/rls-check" && typeof parsed.version === "string") {
+            if (parsed.name === "@corabase/rls-check" && typeof parsed.version === "string") {
                 return parsed.version;
             }
         } catch {

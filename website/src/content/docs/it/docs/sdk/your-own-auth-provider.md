@@ -1,5 +1,5 @@
 ---
-sourceHash: a8b85fb92057e104
+sourceHash: a4bac6fd9cd60be7
 title: Il tuo provider di autenticazione
 sidebar_label: Il tuo provider di autenticazione
 description: "Autenticazione dell'SDK Corabase con un provider personalizzato — Clerk, Firebase Auth o una sessione esistente — tramite un getter di token, su HTTP e sul socket realtime."
@@ -12,7 +12,7 @@ che è necessario un token: per ogni richiesta HTTP e ogni volta che il socket
 realtime si autentica.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 

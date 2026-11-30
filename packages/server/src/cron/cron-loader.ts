@@ -1,12 +1,12 @@
 import * as fs from "fs";
 import * as path from "path";
 import { pathToFileURL } from "url";
-import { declareCron, type CronJobDefinition, type CronResourceOptions } from "@rebasepro/types";
+import { declareCron, type CronJobDefinition, type CronResourceOptions } from "@corabase/types";
 import { logger } from "../utils/logger.js";
 import { processTimeZone } from "./process-time-zone.js";
 import { nativeDynamicImport, type ModuleImporter } from "../utils/dynamic-import.js";
 import { describeLoadFailure, SYNTAX_ERROR_ADVICE } from "../utils/load-failure.js";
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 import type { LoadDirectoryOptions } from "../functions/function-loader.js";
 
 /**
@@ -64,7 +64,7 @@ export async function loadCrons(directory: string, options: LoadDirectoryOptions
 }
 
 /**
- * Record each cron in the project's resource graph — what `rebase resources`
+ * Record each cron in the project's resource graph — what `corabase resources`
  * lists and a host reads to know a schedule exists, without running it.
  *
  * Keyed by the same id the scheduler, the routes and the Studio use, and built

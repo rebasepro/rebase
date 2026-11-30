@@ -1,7 +1,7 @@
 import { ensureMachineId, ensureProjectId, readConfig, writeConfig } from "./identity";
 import { buildEvent, TelemetryEvent, TelemetryEventName } from "./payload";
 import { readProjectPolicy } from "./project";
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
 export { TELEMETRY_SCHEMA_VERSION, bucket, durationBucket, errorClass, buildEvent, sanitize } from "./payload";
 export type { TelemetryEvent, TelemetryEventName, TelemetryValue } from "./payload";
@@ -17,7 +17,7 @@ export type { ProjectTelemetryPolicy } from "./project";
 export const DEFAULT_TELEMETRY_ENDPOINT = "https://app.corabase.dev/api/functions/telemetry";
 
 export function endpoint(): string {
-    return process.env.REBASE_TELEMETRY_ENDPOINT?.trim() || DEFAULT_TELEMETRY_ENDPOINT;
+    return process.env.CORABASE_TELEMETRY_ENDPOINT?.trim() || DEFAULT_TELEMETRY_ENDPOINT;
 }
 
 /**
@@ -66,7 +66,7 @@ export function suppressionReason(
     cwd: string = process.cwd()
 ): SuppressionReason | null {
     if (setAndNotNo(env.DO_NOT_TRACK)) return "do_not_track";
-    if (setAndNotNo(env.REBASE_TELEMETRY_DISABLED)) return "rebase_telemetry_disabled";
+    if (setAndNotNo(env.CORABASE_TELEMETRY_DISABLED)) return "rebase_telemetry_disabled";
     if (setAndNotNo(env.CI)) return "ci";
     if (readProjectPolicy(cwd) === "opt_out") return "project_opt_out";
 
@@ -87,7 +87,7 @@ export function isEnabled(env: NodeJS.ProcessEnv = process.env, cwd: string = pr
  * home directory makes `writeConfig` throw, and the direction of that failure
  * matters enormously: someone turning sharing **off** who sees a stack trace,
  * or worse sees nothing, is left sharing. The caller is expected to say so and
- * point at `REBASE_TELEMETRY_DISABLED`, which needs no disk.
+ * point at `CORABASE_TELEMETRY_DISABLED`, which needs no disk.
  */
 export function setConsent(enabled: boolean): boolean {
     const config = readConfig();
@@ -110,7 +110,7 @@ export function setConsent(enabled: boolean): boolean {
 /**
  * Build the event that *would* be sent, without sending it.
  *
- * This is what `rebase telemetry show` prints, and it is deliberately the same
+ * This is what `corabase telemetry show` prints, and it is deliberately the same
  * function the sender uses — a preview assembled by separate code is a promise
  * that drifts. Returns `null` when nothing would be sent, so the command can
  * say why instead of showing a payload that is never going anywhere.
@@ -133,7 +133,7 @@ export function previewEvent(
  *
  * Three properties this must hold, in order of importance:
  *
- *  1. **It never throws.** Telemetry failing is not a reason for `rebase dev`
+ *  1. **It never throws.** Telemetry failing is not a reason for `corabase dev`
  *     to fail. Every error is swallowed.
  *  2. **It never blocks meaningfully.** A two-second ceiling, after which the
  *     command carries on regardless — a collector having a bad day must not
@@ -148,7 +148,7 @@ export async function recordEvent(
 ): Promise<void> {
     try {
         // The project's own policy is read relative to the project being acted
-        // on, not the shell's cwd — `rebase dev` run from a subdirectory must
+        // on, not the shell's cwd — `corabase dev` run from a subdirectory must
         // still see its own repository's opt-out.
         if (!isEnabled(process.env, options.projectRoot ?? process.cwd())) return;
 

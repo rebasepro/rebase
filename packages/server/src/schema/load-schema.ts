@@ -12,14 +12,14 @@ import {
     type CompiledTable,
     type DefaultRls,
     type TableDescriptor
-} from "@rebasepro/types";
-import { SchemaDefinitionError, compileSchema, compileTables, type SchemaDefinitionProblem } from "@rebasepro/common";
+} from "@corabase/types";
+import { SchemaDefinitionError, compileSchema, compileTables, type SchemaDefinitionProblem } from "@corabase/common";
 
 /**
  * The one definition of "the tables".
  *
  * Every door that reads a project's `backend/schema` — server boot, the stock
- * runtime, `rebase db generate`, `db push`, the doctor, SDK generation — calls
+ * runtime, `corabase db generate`, `db push`, the doctor, SDK generation — calls
  * {@link loadBackendSchema}, so they cannot disagree about which tables exist
  * or which of them are protected. A definition that would leave a table
  * unprotected stops all of them the same way.
@@ -157,7 +157,7 @@ function missingExtensionHint(error: unknown): string | undefined {
     if (!written.startsWith("../")) written = `./${written}`;
     const extension = found === ".mjs" || found === ".mts" ? ".mjs" : ".js";
     return `The import \`${written}\` in ${path.basename(importer)} has no extension, which Node's ESM loader needs on a relative import: ` +
-        `write \`${written}${extension}\` in the source, or build with \`rebase build\`, which adds it.`;
+        `write \`${written}${extension}\` in the source, or build with \`corabase build\`, which adds it.`;
 }
 
 async function importOrThrow(importModule: SchemaModuleImporter, file: string, role: string): Promise<Record<string, unknown>> {
@@ -266,7 +266,7 @@ export async function loadBackendSchema(dir: string, options: LoadBackendSchemaO
             if (INDEX_FILES.some(name => fs.existsSync(path.join(resolved, name)))) {
                 throw new SchemaLoadError(
                     `The project has ${resolved} and still has ${legacyDir}, which the migration leaves in place ` +
-                    "for `rebase migrate collections-to-tables --check`. Remove what Corabase used to read from config/ " +
+                    "for `corabase migrate collections-to-tables --check`. Remove what Corabase used to read from config/ " +
                     "once you no longer need that check — `git rm -r config/collections`, and config/index.ts, " +
                     "config/resources.ts and config/storage.ts if the migration moved them — then run this again.",
                     legacyDir

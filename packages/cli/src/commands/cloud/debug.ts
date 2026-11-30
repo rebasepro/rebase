@@ -1,5 +1,5 @@
 /**
- * `rebase cloud debug <subcommand>` — one entry point for "why is my deployed
+ * `corabase cloud debug <subcommand>` — one entry point for "why is my deployed
  * app not behaving".
  *
  * ## Why this exists
@@ -17,11 +17,11 @@
  * Every subcommand here only reads. The two things the original script could do
  * that mutate are deliberately NOT reproduced as-is:
  *
- *   - restarting the workload lives at `rebase cloud restart`, which already
+ *   - restarting the workload lives at `corabase cloud restart`, which already
  *     gates downtime behind `--yes`; duplicating it here would give the same
  *     destructive act a second, ungated spelling.
  *   - `debug db` prints the port-forward recipe and the connection's *shape*.
- *     It opens no session and prints no password — `rebase cloud db info
+ *     It opens no session and prints no password — `corabase cloud db info
  *     --reveal` is the explicit, auditable way to get one.
  *
  * ## The probes are the point
@@ -35,7 +35,7 @@
  */
 import arg from "arg";
 import chalk from "chalk";
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 import { unknownCommandMessage } from "../../utils/unknown-command";
 import {
     requireClient,
@@ -815,7 +815,7 @@ function printCoverage(coverage: LogCoverage, tail: TailLimit): void {
 /**
  * Resolve the public origin a project is served at — or `--host`, when given.
  *
- * Shared with `rebase cloud cron`, which reads the runtime at the same address
+ * Shared with `corabase cloud cron`, which reads the runtime at the same address
  * `debug health` probes.
  */
 export async function resolveOrigin(
@@ -965,7 +965,7 @@ export function resolveProbeTable(flags: { "--table"?: string; "--collection"?: 
     const table = flags["--table"];
     const collection = flags["--collection"];
     if (collection === undefined) return table;
-    warnDeprecated("cli.cloud-debug-health-collection", "`rebase cloud debug health --collection` is deprecated; use `--table` instead.");
+    warnDeprecated("cli.cloud-debug-health-collection", "`corabase cloud debug health --collection` is deprecated; use `--table` instead.");
     if (table !== undefined && table !== collection) {
         fail("--table and --collection name the same thing; pass --table alone.", undefined, "usage");
     }
@@ -1292,7 +1292,7 @@ maxPositionals: 0 });
             console.log("");
             if ((replicas.available ?? 0) === 0 && (replicas.desired ?? 0) > 0) {
                 console.log(chalk.yellow("  No replica is available — the pod is not passing its readiness check."));
-                console.log(chalk.gray("  See why with:  ") + chalk.bold("rebase cloud debug logs --previous"));
+                console.log(chalk.gray("  See why with:  ") + chalk.bold("corabase cloud debug logs --previous"));
                 console.log("");
             }
         },
@@ -1342,7 +1342,7 @@ path: projectId });
     // has none, and nothing in the platform issues one. The tunnel is the
     // remedy a reader can actually run.
     const access = info.directAccess;
-    const connectCmd = access ? "rebase cloud db connect" : null;
+    const connectCmd = access ? "corabase cloud db connect" : null;
     const LOCAL_PORT = 5432;
     const psqlCmd =
         access && info.username && info.database
@@ -1389,7 +1389,7 @@ path: projectId });
                 }
                 if (info.passwordAvailable) {
                     console.log(
-                        chalk.gray("  Get the password with:  ") + chalk.bold("rebase cloud db info --reveal")
+                        chalk.gray("  Get the password with:  ") + chalk.bold("corabase cloud db info --reveal")
                     );
                     console.log("");
                 }
@@ -1424,7 +1424,7 @@ export async function debugCommand(action: string | undefined, rawArgs: string[]
     switch (action) {
         case undefined:
         case "health":
-            // Bare `rebase cloud debug` runs the probes: it is the answer to
+            // Bare `corabase cloud debug` runs the probes: it is the answer to
             // "something is wrong" more often than any other view here.
             await healthCommand(rawArgs);
             break;
@@ -1525,7 +1525,7 @@ description: "Connection shape and the port-forward recipe. Never the password" 
         ],
         notes: [
             "Everything here is read-only. `health` exits non-zero when a check fails, so it works in a",
-            "deploy script. To restart a workload, use `rebase cloud restart`.",
+            "deploy script. To restart a workload, use `corabase cloud restart`.",
             "The log views end with the window asked for, the window returned, and anything that cut",
             `between them. The control plane returns at most ${SERVER_MAX_TAIL_LINES} lines per pod.`
         ]

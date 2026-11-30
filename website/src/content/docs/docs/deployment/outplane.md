@@ -1,12 +1,12 @@
 ---
 title: Deploying Corabase on Out Plane
-description: Deploy a rebase init project on Out Plane — one app built from your repository, Out Plane's managed PostgreSQL, and file uploads in an Out Plane bucket.
+description: Deploy a corabase init project on Out Plane — one app built from your repository, Out Plane's managed PostgreSQL, and file uploads in an Out Plane bucket.
 sidebar_label: Out Plane
 ---
 
 [Out Plane](https://outplane.com) builds and runs apps from a GitHub repository, with managed PostgreSQL and S3-compatible buckets in the same console, in Germany. A Corabase backend is one container and a Postgres, so it maps onto three Out Plane resources: an **app**, a **database** and a **bucket**.
 
-This page takes a project fresh from `rebase init` to a live URL, on one instance.
+This page takes a project fresh from `corabase init` to a live URL, on one instance.
 
 **Written for Corabase 0.32.0.** The version is pinned in the Dockerfile in step 3; upgrading later is a change to that one line.
 
@@ -21,7 +21,7 @@ This page takes a project fresh from `rebase init` to a live URL, on one instanc
 ## 1. Create the project and push it
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 cd my-app
 ```
 
@@ -44,7 +44,7 @@ From the database's **Connection** panel, copy the connection string (the `psql`
 postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 ```
 
-**Use `no-verify`, not `require`.** Both encrypt the connection. To `psql`, `require` also means "do not check the certificate against a public authority", but the Postgres driver Corabase runs on reads it as "check it", and a database certificate that is not publicly signed then fails the first connection with `self-signed certificate`. `no-verify` is the driver's spelling of what `require` means everywhere else. Out Plane's own Node.js guide turns the check off for the same reason. The same URL works for `rebase db push` from your machine: the CLI passes it to the Atlas schema engine as `sslmode=require`.
+**Use `no-verify`, not `require`.** Both encrypt the connection. To `psql`, `require` also means "do not check the certificate against a public authority", but the Postgres driver Corabase runs on reads it as "check it", and a database certificate that is not publicly signed then fails the first connection with `self-signed certificate`. `no-verify` is the driver's spelling of what `require` means everywhere else. Out Plane's own Node.js guide turns the check off for the same reason. The same URL works for `corabase db push` from your machine: the CLI passes it to the Atlas schema engine as `sslmode=require`.
 
 ### The role Corabase switches to
 
@@ -114,12 +114,12 @@ Under **Settings → Environment**, choose **Edit as .env** and paste:
 NODE_ENV=production
 DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 JWT_SECRET=<openssl rand -hex 32>
-REBASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
+CORABASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
 CORS_ORIGINS=https://<your-app>.outplane.app
 FRONTEND_URL=https://<your-app>.outplane.app
 DISABLE_SELF_REGISTRATION=true
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=<at least 12 characters>
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=<at least 12 characters>
 STORAGE_TYPE=s3
 S3_BUCKET=<full bucket name, with its suffix>
 S3_REGION=auto
@@ -134,7 +134,7 @@ Then **Save & deploy**. Out Plane applies environment changes on the next deploy
 What the less obvious lines are for:
 
 - **`NODE_ENV=production`.** Out Plane does not set it. Without it the runtime starts in development mode, where the first stranger to register becomes the administrator.
-- **`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`.** In production the first account to register is not promoted, so these name the first administrator. The runtime creates the account once, while the user table is empty. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
+- **`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`.** In production the first account to register is not promoted, so these name the first administrator. The runtime creates the account once, while the user table is empty. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
 - **`S3_FORCE_PATH_STYLE=false`.** Corabase addresses a custom S3 endpoint path-style by default, because MinIO and most self-hosted stores need it. Out Plane buckets accept virtual-hosted requests only (`https://<bucket>.obj.outplane.dev/…`), and path-style requests fail. This line is required.
 - **`S3_REGION=auto`.** Out Plane buckets are global, and clients sign with `auto`.
 
@@ -142,7 +142,7 @@ The app's `outplane.app` address appears once the app exists. If it differs from
 
 ## 6. Open it
 
-Open the app's URL. One container serves the admin panel at `/` and the API at `/api`. Sign in with `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`, then change the password.
+Open the app's URL. One container serves the admin panel at `/` and the API at `/api`. Sign in with `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`, then change the password.
 
 The first start creates every table it needs, your tables included, along with their row-level security policies. There is no migration to run first. Upload a file from the admin panel to confirm the bucket settings: an error there almost always means the bucket name is missing its suffix, or `S3_FORCE_PATH_STYLE=false` is missing.
 
@@ -164,21 +164,21 @@ Who may read, write and list files is decided by `storageAuthorize` in `backend/
 
 ## The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema. It creates missing tables, columns and enum types and applies their row-level security, so a new table is live on the next deploy.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema. It creates missing tables, columns and enum types and applies their row-level security, so a new table is live on the next deploy.
 
 `ensure` never changes something that already exists. It does not alter a column type, drop anything, or edit an existing enum's labels, because a deploy must not reshape a schema as a side effect.
 
-Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `rebase db push`, run from a checkout:
+Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `corabase db push`, run from a checkout:
 
 ```bash
-pnpm exec rebase db push --dry-run --database-url '<your DATABASE_URL>'
+pnpm exec corabase db push --dry-run --database-url '<your DATABASE_URL>'
 ```
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. A change that drops data also needs `--allow-destructive`.
 
 `db push` plans every change in a scratch copy of the schema, in a database named after yours with `_dev_diff` on the end. Create it once on the database's **Access** tab, owned by the same role as your database.
 
-For versioned migrations, commit migration files with `rebase db generate` and run `pnpm exec rebase db migrate --database-url '<your DATABASE_URL>'` from a checkout before you push. Out Plane has no release step that runs before a deploy.
+For versioned migrations, commit migration files with `corabase db generate` and run `pnpm exec corabase db migrate --database-url '<your DATABASE_URL>'` from a checkout before you push. Out Plane has no release step that runs before a deploy.
 
 ## Next steps
 

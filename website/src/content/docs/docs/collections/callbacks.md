@@ -11,7 +11,7 @@ realtime, MCP and server code through `rebase.data` — and their code never
 leaves the server, so an API key or a `process.env` read in a hook is safe.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {
@@ -87,7 +87,7 @@ Runs **before a read is compiled**, to narrow which rows it asks for. Return
 conditions to AND into the query; return nothing to add none.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -148,8 +148,8 @@ To choose the status and code — a 409 for a clash, a 422 for something
 well-formed but unacceptable — throw a `RebaseApiError`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
-import { RebaseApiError } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/server/schema";
+import { RebaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -170,7 +170,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Import `RebaseApiError` from `@rebasepro/types`: schema files load no server
+Import `RebaseApiError` from `@corabase/types`: schema files load no server
 code, and it is the same class the typed SDK throws.
 
 ## `afterSave` and `afterSaveError`
@@ -180,7 +180,7 @@ transaction. Its `values` are the row as stored. A throw rolls the save back,
 together with everything the hook wrote through `context.data`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -229,7 +229,7 @@ driver to run the hooks refuses frames for a table that has them, rather than
 send them unmasked.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const customers = defineTable("customers", {
     columns: {
@@ -286,7 +286,7 @@ the props every hook gets.
 `T | undefined` unless `.required()` comes first.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const contacts = defineTable("contacts", {
     columns: {
@@ -314,7 +314,7 @@ need no code.
 same transaction as the write that ran the hook:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const submissions = defineTable("job_submissions", {
     columns: {
@@ -355,11 +355,11 @@ backend. That **replaces** the hooks the table declared; to add to them, pass
 
 A table has one `hooks` object. When several concerns each want a hook — a slug
 generator, an audit trail, a tenant scope — write each as its own set and
-combine them with `composeTableHooks` from `@rebasepro/common`:
+combine them with `composeTableHooks` from `@corabase/common`:
 
 ```ts
-import { defineTable, col, type TableHooks } from "@rebasepro/server/schema";
-import { composeTableHooks } from "@rebasepro/common";
+import { defineTable, col, type TableHooks } from "@corabase/server/schema";
+import { composeTableHooks } from "@corabase/common";
 
 const auditTrail: TableHooks = {
     afterSave: async ({ table, id, status, context }) => {
@@ -403,9 +403,9 @@ with the generic row, so read its values as `unknown` and check them.
 
 A hook is a plain function of one props object, so a unit test calls it:
 `posts.config.hooks?.beforeSave?.(props)`. `createCallContext` from
-`@rebasepro/server` builds the `context` prop with only the fields the test
+`@corabase/server` builds the `context` prop with only the fields the test
 passes; any other field throws on first use, naming itself. `table` is the
-descriptor `compileTables` from `@rebasepro/common` returns for the table. To run
+descriptor `compileTables` from `@corabase/common` returns for the table. To run
 hooks against a real database, see [Scripts and the Console](/docs/backend/scripts/).
 
 ## Next steps

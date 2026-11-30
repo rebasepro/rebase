@@ -1,5 +1,5 @@
 ---
-sourceHash: bb446e0096fe665a
+sourceHash: 9c0b366426e0036e
 title: Tabellen-Hooks
 sidebar_label: Tabellen-Hooks
 description: "Führen Sie mit Hooks serverseitigen Code bei jedem Schritt des Lebenszyklus einer Tabelle aus: Lesevorgänge einschränken, Felder maskieren, Schreibvorgänge validieren und vervollständigen, auf Speicher- und Löschvorgänge reagieren und einzelne Spalten transformieren."
@@ -8,7 +8,7 @@ description: "Führen Sie mit Hooks serverseitigen Code bei jedem Schritt des Le
 Die `hooks` einer Tabelle werden auf dem Server bei jedem Schritt im Lebenszyklus einer Zeile ausgeführt: vor einem Lesevorgang, für jede Zeile, die den Server verlässt, vor und nach einem Schreibvorgang sowie vor und nach einem Löschvorgang. Sie werden für jeden Zugang zur Tabelle ausgeführt – REST, das SDK, Realtime, MCP und Server-Code über `rebase.data` – und ihr Code verlässt niemals den Server, sodass ein API-Schlüssel oder das Auslesen von `process.env` in einem Hook sicher ist.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {
@@ -73,7 +73,7 @@ Eine Tabelle, die vom CMS direkt im Browser ohne Corabase-Server im Anfragepfad 
 Wird ausgeführt, **bevor ein Lesevorgang kompiliert wird**, um einzugrenzen, welche Zeilen abgefragt werden. Geben Sie Bedingungen zurück, die per AND mit der Abfrage verknüpft werden sollen; geben Sie nichts zurück, um keine hinzuzufügen.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -117,8 +117,8 @@ Werfen Sie einen Fehler (throw), um den **Schreibvorgang abzulehnen**. Nichts ge
 Um den Status und Code selbst zu wählen – ein 409 bei einem Konflikt, ein 422 für etwas Wohlgeformtes, aber Unzulässiges –, werfen Sie einen `RebaseApiError`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
-import { RebaseApiError } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/server/schema";
+import { RebaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -139,14 +139,14 @@ export const products = defineTable("products", {
 });
 ```
 
-Importieren Sie `RebaseApiError` aus `@rebasepro/types`: Schemadateien laden keinen Server-Code, und es handelt sich um dieselbe Klasse, die auch das typisierte SDK wirft.
+Importieren Sie `RebaseApiError` aus `@corabase/types`: Schemadateien laden keinen Server-Code, und es handelt sich um dieselbe Klasse, die auch das typisierte SDK wirft.
 
 ## `afterSave` und `afterSaveError`
 
 `afterSave` wird ausgeführt, nachdem die Zeile geschrieben wurde und vor dem Commit, innerhalb derselben Transaktion. Die `values` entsprechen der Zeile im gespeicherten Zustand. Ein Fehler rollt den Speichervorgang zurück, zusammen mit allem, was der Hook über `context.data` geschrieben hat:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -176,7 +176,7 @@ Er bestimmt ausschließlich, was ein Aufrufer empfängt: `afterSave`, die Lösch
 Zeilen, die in die Antwort einer anderen Tabelle eingebettet sind – ein `include`, Werte einer Relations-Referenz, die Zeilen, die ein Realtime-Frame für eine Relation mitführt –, werden eine Ebene tief mit dem `afterRead` der **Ziel**tabelle maskiert. Die Reihenfolge ist: global, dann Tabelle, dann Spalten-`.transform({ afterRead })`. Ein Realtime-Dienst ohne Treiber zur Ausführung der Hooks weist Frames für eine Tabelle ab, die über Hooks verfügt, anstatt sie unmaskiert zu senden.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const customers = defineTable("customers", {
     columns: {
@@ -219,7 +219,7 @@ Das `.transform()` einer Spalte akzeptiert zwei Hooks auf Feldebene: `beforeSave
 `value` ist präzise typisiert: `T | null` bei einer Nullable-Spalte und `T`, wenn `.notNull()` **vor** `.transform()` deklariert wurde. Bei einem JSON-Feld ist es `T | undefined`, es sei denn, `.required()` steht an erster Stelle.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const contacts = defineTable("contacts", {
     columns: {
@@ -243,7 +243,7 @@ export const contacts = defineTable("contacts", {
 `context.data` liest und schreibt jede Tabelle anhand ihres Slugs im Kontext des Aufrufers und innerhalb derselben Transaktion wie der Schreibvorgang, der den Hook ausgelöst hat:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const submissions = defineTable("job_submissions", {
     columns: {
@@ -275,11 +275,11 @@ Hooks können auch nach dem Booten mit `setTableHooks(slug, hooks)` auf dem Back
 
 ## Hook-Sets kombinieren
 
-Eine Tabelle hat ein einzelnes `hooks`-Objekt. Wenn mehrere Anliegen jeweils einen Hook erfordern – ein Slug-Generator, ein Audit-Trail, ein Mandanten-Scope –, schreiben Sie jedes als eigenes Set und kombinieren Sie sie mit `composeTableHooks` aus `@rebasepro/common`:
+Eine Tabelle hat ein einzelnes `hooks`-Objekt. Wenn mehrere Anliegen jeweils einen Hook erfordern – ein Slug-Generator, ein Audit-Trail, ein Mandanten-Scope –, schreiben Sie jedes als eigenes Set und kombinieren Sie sie mit `composeTableHooks` aus `@corabase/common`:
 
 ```ts
-import { defineTable, col, type TableHooks } from "@rebasepro/server/schema";
-import { composeTableHooks } from "@rebasepro/common";
+import { defineTable, col, type TableHooks } from "@corabase/server/schema";
+import { composeTableHooks } from "@corabase/common";
 
 const auditTrail: TableHooks = {
     afterSave: async ({ table, id, status, context }) => {
@@ -318,7 +318,7 @@ Ein Hook ist nur dann im Ergebnis enthalten, wenn mindestens ein Set ihn definie
 
 ## Einen Hook testen
 
-Ein Hook ist eine gewöhnliche Funktion mit einem einzigen Props-Objekt, sodass ein Unit-Test ihn direkt aufrufen kann: `posts.config.hooks?.beforeSave?.(props)`. `createCallContext` aus `@rebasepro/server` erstellt das `context`-Prop nur mit den Feldern, die der Test übergibt; jedes andere Feld wirft bei der ersten Verwendung einen Fehler und nennt sich selbst. `table` ist der Deskriptor, den `compileTables` aus `@rebasepro/common` für die Tabelle zurückgibt. Um Hooks gegen eine echte Datenbank auszuführen, siehe [Skripte und die Konsole](/docs/backend/scripts/).
+Ein Hook ist eine gewöhnliche Funktion mit einem einzigen Props-Objekt, sodass ein Unit-Test ihn direkt aufrufen kann: `posts.config.hooks?.beforeSave?.(props)`. `createCallContext` aus `@corabase/server` erstellt das `context`-Prop nur mit den Feldern, die der Test übergibt; jedes andere Feld wirft bei der ersten Verwendung einen Fehler und nennt sich selbst. `table` ist der Deskriptor, den `compileTables` aus `@corabase/common` für die Tabelle zurückgibt. Um Hooks gegen eine echte Datenbank auszuführen, siehe [Skripte und die Konsole](/docs/backend/scripts/).
 
 ## Nächste Schritte
 

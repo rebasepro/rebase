@@ -1,5 +1,5 @@
 /**
- * What `rebase cloud` says about itself.
+ * What `corabase cloud` says about itself.
  *
  * Every case here comes from one field report, and they share a shape: the
  * machinery worked and the reporting did not. A deploy that had succeeded was
@@ -232,7 +232,7 @@ runtimeVersion: null }));
 });
 
 /**
- * `rebase cloud cancel` has two outcomes behind one `success: true`.
+ * `corabase cloud cancel` has two outcomes behind one `success: true`.
  *
  * The control plane learned to clear a project stranded at `deploying` with no
  * deployment row behind it — the state `prospector` was wedged in for five days

@@ -1,5 +1,5 @@
 
-import { IconForView, useStudioCollectionRegistry, useStudioSidePanelController, useTableDescriptors } from "@rebasepro/app";
+import { IconForView, useStudioCollectionRegistry, useStudioSidePanelController, useTableDescriptors } from "@corabase/app";
 type StudioBridgeCollection = NonNullable<ReturnType<ReturnType<typeof useStudioCollectionRegistry>["getCollection"]>>;
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
@@ -45,10 +45,10 @@ import {
     VirtualTable,
     VirtualTableColumn,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
-import { useApiBase, useApiConfig, useRebaseContext, useSnackbarController, ConfirmationDialog, ErrorView, useTranslation } from "@rebasepro/app";
-import { isArrayValue, isRecordValue, readStoredJson, readStoredString, writeStoredJson, writeStoredString } from "@rebasepro/utils";
+import { useApiBase, useApiConfig, useRebaseContext, useSnackbarController, ConfirmationDialog, ErrorView, useTranslation } from "@corabase/app";
+import { isArrayValue, isRecordValue, readStoredJson, readStoredString, writeStoredJson, writeStoredString } from "@corabase/utils";
 import { MonacoEditor, type MonacoEditorHandle } from "./MonacoEditor";
 import { FixedEditorOverlay } from "./FixedEditorOverlay";
 import { SQLEditorSidebar, type Snippet } from "./SQLEditorSidebar";
@@ -61,7 +61,7 @@ import { explainResultOfRows } from "../../utils/explain_plan";
 import { missingSqlParameters, sqlParameterNames, substituteSqlParameters, type SqlParameterValue } from "../../utils/sql_params";
 
 import type { SQLEditorColumnInfo, TableInfo } from "./sql_editor_types";
-import type { SqlScriptNotice, SqlScriptResult } from "@rebasepro/types";
+import type { SqlScriptNotice, SqlScriptResult } from "@corabase/types";
 
 export type { SQLEditorColumnInfo, TableInfo };
 

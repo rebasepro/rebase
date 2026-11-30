@@ -1,5 +1,5 @@
 ---
-sourceHash: 76f16feb23d6dc82
+sourceHash: b5f2a8496fefc903
 title: SQL-Funktionen als RPC
 sidebar_label: SQL-Funktionen (RPC)
 description: "Stellen Sie eine Postgres-Funktion unter POST /api/rpc/<name> mit defineRpc bereit: pro Funktion deklariert, Argumente validiert, Ausführung als Aufrufer unter Row-Level Security, öffentliche Funktionen ratenbegrenzt."
@@ -22,7 +22,7 @@ exportiert sie:
 
 ```typescript
 // backend/schema/rpc.ts
-import { defineRpc, json } from "@rebasepro/server/schema";
+import { defineRpc, json } from "@corabase/server/schema";
 
 export const getPublicProposal = defineRpc("get_public_proposal", {
     access: "public",
@@ -92,7 +92,7 @@ Ein authentifizierter Aufruf sendet sein Token wie auf jeder anderen Route. Die 
 anhand der Deklaration typisiert werden, die das Frontend als reinen Typ importiert:
 
 ```typescript
-import type { RpcArgs } from "@rebasepro/server/schema";
+import type { RpcArgs } from "@corabase/server/schema";
 import type { myTrips } from "../../backend/schema/rpc";
 
 const args: RpcArgs<typeof myTrips> = { limit: 20 };
@@ -158,7 +158,7 @@ unterliegt weiterhin den INSERT- und UPDATE-Policies der Tabellen als Aufrufer.
 Jede `public`-RPC ist pro Aufrufer beschränkt (bei angemeldeten Benutzern nach Benutzer-ID,
 andernfalls nach IP-Adresse): 120 Aufrufe pro Minute, sofern sie kein `rateLimit` deklariert. Der Zähler
 wird dort verwaltet, wo das Backend seine [Funktions-Ratenbegrenzungen](/docs/backend/function-rate-limits/) speichert,
-sodass `REBASE_RATE_LIMIT_STORE=sql` ihn über Replikate hinweg teilt. Bei Überschreitung antwortet der Aufruf
+sodass `CORABASE_RATE_LIMIT_STORE=sql` ihn über Replikate hinweg teilt. Bei Überschreitung antwortet der Aufruf
 mit `429 RATE_LIMITED` und `Retry-After`. Aufrufe verbrauchen außerdem das Data-API-Budget
 des Aufrufers. Eine `authenticated`-RPC ist nur dann beschränkt, wenn sie
 `rateLimit` deklariert.
@@ -173,7 +173,7 @@ Alle RPC-Codes sind unter [Fehler](/docs/backend/errors/#sql-functions-as-rpc) a
 ## Auf der Managed Runtime und Corabase Cloud
 
 Es muss nichts konfiguriert werden: Die Deklarationen sind Teil von `backend/schema`,
-das von `rebase build` in das Bundle aufgenommen wird, und die Runtime liest sie dort, wo sie auch
+das von `corabase build` in das Bundle aufgenommen wird, und die Runtime liest sie dort, wo sie auch
 die Tabellen liest. Die Funktion selbst muss in der von dem Deployment verwendeten Datenbank existieren.
 
 Ein ejected Backend, das `schemaDir` übergibt, liest sie aus demselben Index; ein Backend,
@@ -184,7 +184,7 @@ await initializeRebaseBackend({ app, server, tables, rpc: [getPublicProposal, my
 ```
 
 RPCs sind Teil der Datenoberfläche: Ein Prozess, der `/api/data` nicht bereitstellt
-(`REBASE_ROLE=functions`), stellt auch `/api/rpc` nicht bereit, und sie werden auf der
+(`CORABASE_ROLE=functions`), stellt auch `/api/rpc` nicht bereit, und sie werden auf der
 Standarddatenbank ausgeführt.
 
 ## Was nicht unterstützt wird

@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { useLargeLayout } from "@rebasepro/app";
+import { useLargeLayout } from "@corabase/app";
 
 /**
  * The width at which a collection view lays itself out large: Tailwind's

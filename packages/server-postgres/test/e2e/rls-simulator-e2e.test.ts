@@ -26,10 +26,10 @@ import {
     SIMULATE_ROLE_HEADER,
     SIMULATE_USER_ID_HEADER,
     SIMULATED_CONTEXT_HEADER
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type LegacyCollectionConfig
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { tablesFrom } from "../helpers/tables.js";

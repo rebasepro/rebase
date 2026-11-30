@@ -1,6 +1,6 @@
-import type { AdminCollection, Property, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Property, Entity } from "@corabase/cms-types";
 import React from "react";
-import { Chip, cls, Typography } from "@rebasepro/ui";
+import { Chip, cls, Typography } from "@corabase/ui";
 
 import { useEntityDisplayValues } from "../hooks/useEntityDisplay";
 import { PropertyPreview } from "../preview";

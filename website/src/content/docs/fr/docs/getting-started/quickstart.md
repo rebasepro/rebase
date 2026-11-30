@@ -1,5 +1,5 @@
 ---
-sourceHash: 81fcf0d1037f2267
+sourceHash: 305c3e754157cde6
 title: Démarrage rapide
 sidebar_label: Démarrage rapide
 description: Créez un nouveau projet Corabase et lancez-le localement en moins de 2 minutes.
@@ -8,7 +8,7 @@ description: Créez un nouveau projet Corabase et lancez-le localement en moins 
 ## Créer un nouveau projet
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 ```
 
 Cette commande initialise un projet composé de deux packages. Si les termes *table*, *collection*,
@@ -26,7 +26,7 @@ la page [Structure du projet](/docs/getting-started/project-structure/) les déf
 - **pnpm** (recommandé) ou npm
 - **Sous Windows**, lisez d'abord [Windows](/docs/getting-started/windows/) : un outil, Atlas, a besoin de son propre binaire Windows
 
-Aucune base de données à installer, et aucun Docker requis. `rebase dev` exécute un PostgreSQL managé pour le projet, avec ses données stockées sous `.rebase/`. Consultez [Variante : utiliser votre propre PostgreSQL](#variante--utiliser-votre-propre-postgresql) si vous préférez en fournir une — une installation locale, Neon, Supabase, ou le conteneur fourni avec ce modèle.
+Aucune base de données à installer, et aucun Docker requis. `corabase dev` exécute un PostgreSQL managé pour le projet, avec ses données stockées sous `.rebase/`. Consultez [Variante : utiliser votre propre PostgreSQL](#variante--utiliser-votre-propre-postgresql) si vous préférez en fournir une — une installation locale, Neon, Supabase, ou le conteneur fourni avec ce modèle.
 
 ## Votre environnement est déjà configuré
 
@@ -45,7 +45,7 @@ pnpm run dev
 ```
 
 C'est tout pour le premier lancement. Il n'y a aucune base de données à installer ni aucune étape de schéma :
-sans `DATABASE_URL` définie, `rebase dev` démarre un **PostgreSQL managé (PGlite)**
+sans `DATABASE_URL` définie, `corabase dev` démarre un **PostgreSQL managé (PGlite)**
 dans le répertoire du projet, génère le schéma Drizzle à partir de vos tables et
 crée les tables au démarrage — y compris les exemples `posts`, `authors` et `tags`.
 
@@ -56,10 +56,10 @@ Il démarre les deux parties simultanément :
 - **Rechargement à chaud (Hot reload)** pour les deux
 
 Les deux ports sont **dérivés du chemin de ce projet** plutôt que d'être fixes, permettant à plusieurs
-projets Corabase de s'exécuter côte à côte. `rebase dev` affiche les deux URL auxquelles il s'est lié —
+projets Corabase de s'exécuter côte à côte. `corabase dev` affiche les deux URL auxquelles il s'est lié —
 **utilisez celles-ci**, et non `localhost:3001` / `localhost:5173`. (`PORT` et `VITE_API_URL`
-dans `.env` configurent `rebase start`, qui exécute le bundle compilé, et sont ignorés ici.)
-Fixez un port avec `rebase dev --port 3001`.
+dans `.env` configurent `corabase start`, qui exécute le bundle compilé, et sont ignorés ici.)
+Fixez un port avec `corabase dev --port 3001`.
 
 ### Options utiles (Flags)
 
@@ -69,7 +69,7 @@ Fixez un port avec `rebase dev --port 3001`.
 | `--headless` | `init` | Un backend sans `backend/schema/` et sans interface graphique, exposant directement les tables de votre base de données — voir [Backend seul](/docs/getting-started/headless/) |
 | `--template <name>` | `init` | Démarrer à partir d'un autre template que celui par défaut |
 | `--install` / `--no-install` | `init` | Exécuter le gestionnaire de paquets à votre place, ou l'ignorer |
-| `--docker` | `dev` | Utiliser PostgreSQL dans un conteneur au lieu de l'instance managée. Les autres commandes suivent cette option jusqu'à ce que `rebase dev` soit exécuté sans elle. Une variable `DATABASE_URL` est prioritaire : dans ce cas, aucun conteneur n'est démarré, et un message l'indique |
+| `--docker` | `dev` | Utiliser PostgreSQL dans un conteneur au lieu de l'instance managée. Les autres commandes suivent cette option jusqu'à ce que `corabase dev` soit exécuté sans elle. Une variable `DATABASE_URL` est prioritaire : dans ce cas, aucun conteneur n'est démarré, et un message l'indique |
 | `--no-db` | `dev` | Ne démarrer aucune base de données — ni le conteneur ni l'instance managée. Vous devez définir `DATABASE_URL` vous-même |
 
 ## Variante : utiliser votre propre PostgreSQL
@@ -114,27 +114,27 @@ docker compose up -d db
 Si vous vous connectez à une base de données existante contenant déjà des tables, vous pouvez l'introspecter pour générer un fichier `defineTable` pour chacune d'elles :
 
 ```bash
-pnpm rebase schema introspect
+pnpm corabase schema introspect
 ```
 
-Cette commande lit chaque table, colonne, clé étrangère et politique de sécurité au niveau des lignes, puis génère `backend/schema/<table>.ts` ainsi que le fichier `index.ts` qui les exporte, vous évitant de les écrire à la main. Voir [`schema introspect`](/docs/cli/schema/#rebase-schema-introspect).
+Cette commande lit chaque table, colonne, clé étrangère et politique de sécurité au niveau des lignes, puis génère `backend/schema/<table>.ts` ainsi que le fichier `index.ts` qui les exporte, vous évitant de les écrire à la main. Voir [`schema introspect`](/docs/cli/schema/#corabase-schema-introspect).
 
 ## Première connexion
 
-Lorsque vous ouvrez l'URL du frontend affichée par `rebase dev`, vous accédez à l'écran de connexion. Le **premier utilisateur** à s'inscrire devient automatiquement administrateur — c'est le flux d'initialisation (bootstrap).
+Lorsque vous ouvrez l'URL du frontend affichée par `corabase dev`, vous accédez à l'écran de connexion. Le **premier utilisateur** à s'inscrire devient automatiquement administrateur — c'est le flux d'initialisation (bootstrap).
 
 1. L'écran s'ouvre sur **Welcome!**, le formulaire dédié à ce premier compte
 2. Entrez votre e-mail et votre mot de passe, puis cliquez sur **Create account**
 3. Vous êtes connecté — avec un accès administrateur complet
 
-`rebase init` a également inscrit `REBASE_ADMIN_EMAIL` et un mot de passe généré `REBASE_ADMIN_PASSWORD` dans `.env`. Ce ne sont pas vos identifiants ici : `rebase dev` les ignore et le signale au démarrage. Ils sont destinés à un démarrage en production — `docker compose up`, ou tout environnement avec `NODE_ENV=production` — où cette fenêtre d'initialisation est fermée, car le serveur répond sur un nom d'hôte avant que vous n'ayez pu saisir quoi que ce soit. Voir [Votre premier administrateur](/docs/getting-started/deployment#your-first-admin).
+`corabase init` a également inscrit `CORABASE_ADMIN_EMAIL` et un mot de passe généré `CORABASE_ADMIN_PASSWORD` dans `.env`. Ce ne sont pas vos identifiants ici : `corabase dev` les ignore et le signale au démarrage. Ils sont destinés à un démarrage en production — `docker compose up`, ou tout environnement avec `NODE_ENV=production` — où cette fenêtre d'initialisation est fermée, car le serveur répond sur un nom d'hôte avant que vous n'ayez pu saisir quoi que ce soit. Voir [Votre premier administrateur](/docs/getting-started/deployment#your-first-admin).
 
 ## Définir votre première table
 
 Créez un fichier dans `backend/schema/` :
 
 ```typescript title="backend/schema/products.ts"
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -161,7 +161,7 @@ export { products } from "./products";
 
 ## Créer la table
 
-Enregistrez le fichier. C'est tout ce qu'il y a à faire : `rebase dev` régénère
+Enregistrez le fichier. C'est tout ce qu'il y a à faire : `corabase dev` régénère
 `backend/src/schema.generated.ts` et les types du SDK dans `generated/sdk/` à partir de vos
 tables, redémarre le backend, et le démarrage crée la nouvelle table ainsi que ses politiques de sécurité
 au niveau des lignes — et **Products** apparaît dans la navigation du panneau d'administration,
@@ -175,7 +175,7 @@ Pour modifier l'apparence de la table dans le panneau — un éditeur multiligne
 à `<RebaseCMS tableCustomizations>` dans `App.tsx` :
 
 ```tsx title="frontend/src/cms/products.tsx"
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {
@@ -188,7 +188,7 @@ export const productsCms = customizeTable<typeof products>("products", {
 
 Voir [Personnaliser une table](/docs/frontend/customize-table/).
 
-`rebase db push` sert pour les modifications délibérément ignorées au démarrage — une colonne
+`corabase db push` sert pour les modifications délibérément ignorées au démarrage — une colonne
 renommée, un type restreint, un champ supprimé :
 
 ```bash
@@ -202,11 +202,11 @@ base de données managée que sur la vôtre.
 
 | Commande | Description |
 |----------|-------------|
-| `rebase schema generate` | Génère le schéma Drizzle à partir de vos tables. Aucune base de données requise — `rebase dev` l'exécute pour vous |
-| `rebase schema introspect` | Génère les fichiers `defineTable` à partir d'une base de données existante |
-| `rebase db push` | Pousse les modifications de schéma directement vers la base de données, y compris l'instance managée |
-| `rebase db generate` | Génère les fichiers de migration SQL |
-| `rebase db migrate` | Exécute les migrations en attente |
+| `corabase schema generate` | Génère le schéma Drizzle à partir de vos tables. Aucune base de données requise — `corabase dev` l'exécute pour vous |
+| `corabase schema introspect` | Génère les fichiers `defineTable` à partir d'une base de données existante |
+| `corabase db push` | Pousse les modifications de schéma directement vers la base de données, y compris l'instance managée |
+| `corabase db generate` | Génère les fichiers de migration SQL |
+| `corabase db migrate` | Exécute les migrations en attente |
 
 Les trois commandes `db`
 fonctionnent sur la base de données managée.

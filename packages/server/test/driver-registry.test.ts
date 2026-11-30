@@ -4,7 +4,7 @@ import {
     DEFAULT_DRIVER_ID,
     UnknownDatabaseError
 } from "../src/services/driver-registry";
-import { DataDriver } from "@rebasepro/types";
+import { DataDriver } from "@corabase/types";
 
 /**
  * Mock DataDriver for testing

@@ -10,12 +10,12 @@
  * whatever the collection said.
  */
 import React from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { describe, expect, jest, test } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 
-jest.mock("@rebasepro/app", () => {
-    const actual = jest.requireActual("@rebasepro/app") as Record<string, unknown>;
+jest.mock("@corabase/app", () => {
+    const actual = jest.requireActual("@corabase/app") as Record<string, unknown>;
     const overrides: Record<string, unknown> = {
         useLargeLayout: () => true,
         useTranslation: () => ({ t: (key: string) => key }),

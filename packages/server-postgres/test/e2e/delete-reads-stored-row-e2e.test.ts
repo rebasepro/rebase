@@ -28,8 +28,8 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { boolean, pgTable, varchar } from "drizzle-orm/pg-core";
 import { createServer, type Server } from "node:http";
 import { WebSocket as NodeWebSocket } from "ws";
-import type { RebaseSdkData } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { RebaseSdkData } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";
@@ -37,7 +37,7 @@ import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { HistoryService } from "../../src/history/HistoryService.js";
 import { ensureHistoryTableExists } from "../../src/history/ensure-history-table.js";
-import { ensureAppRole, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { ensureAppRole, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
 import { testUser } from "./test-user.js";
 
@@ -181,7 +181,7 @@ describe("a delete reads the row it deletes (E2E)", () => {
             db, realtime, registry,
             undefined, undefined, new HistoryService(db, undefined, historyTable)
         );
-        driver.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
         realtime.setDataDriver(driver);
 
         server = createServer();

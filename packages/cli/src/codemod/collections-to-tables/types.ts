@@ -77,7 +77,7 @@ export interface PlannedFile {
     content: string;
     /** `create` for a new file, `update` when it replaces one, `unchanged` when the file already holds exactly this. */
     action: "create" | "update" | "unchanged";
-    /** Why it is written: "table posts", "customization posts", "rebase.json"… */
+    /** Why it is written: "table posts", "customization posts", "corabase.json"… */
     role: string;
 }
 
@@ -128,7 +128,7 @@ export interface MigrationReport {
 
 /** The modes of one run. */
 export interface MigrateOptions {
-    /** The project root: the directory holding `rebase.json` and `config/`. */
+    /** The project root: the directory holding `corabase.json` and `config/`. */
     projectRoot: string;
     /** Plan and print; write nothing. */
     dryRun?: boolean;
@@ -138,7 +138,7 @@ export interface MigrateOptions {
     force?: boolean;
     /**
      * Module specifiers mapped to files for evaluating the project's modules
-     * (`@rebasepro/types` → its source). Tests and the in-repo corpora use it;
+     * (`@corabase/types` → its source). Tests and the in-repo corpora use it;
      * a user's project resolves through its own `node_modules`.
      */
     moduleAliases?: Record<string, string>;
@@ -153,14 +153,14 @@ export interface MigrateOptions {
 
 /**
  * One exported name that left where a 0.30 project imported it from
- * (`moved-symbols.generated.ts`, `export-changes.ts`). `rebase migrate
+ * (`moved-symbols.generated.ts`, `export-changes.ts`). `corabase migrate
  * sdk-calls` moves the import when `to` is a package, and prints a manual step
  * with `instead` when `to` is null.
  */
 export interface MovedSymbol {
     /** The exported name, as a 0.30 project imported it. */
     symbol: string;
-    /** The module specifier it was imported from (`@rebasepro/common`). */
+    /** The module specifier it was imported from (`@corabase/common`). */
     from: string;
     /** The module specifier to import it from now, or null when the codemod does not rewrite it. */
     to: string | null;

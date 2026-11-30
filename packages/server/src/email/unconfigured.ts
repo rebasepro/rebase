@@ -1,5 +1,5 @@
 import type { EmailSendOptions, EmailSendResult } from "./types";
-import type { EmailService } from "@rebasepro/types";
+import type { EmailService } from "@corabase/types";
 
 /**
  * What `rebase.email` is when nothing configured mail.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 080f57a9a0608cd6
+sourceHash: bbce1ff6465cdcba
 title: Aufteilung in mehrere Prozesse
 sidebar_label: Aufgeteilte Prozesse
 description: Führen Sie ein Bundle als mehrere kooperierende Prozesse aus – eine API, eine Functions-Ebene, ein Worker – aus demselben veröffentlichten Runtime-Image, sodass eine ressourcenintensive benutzerdefinierte Funktion nicht mehr mit der Daten-API konkurriert.
@@ -20,10 +20,10 @@ ein Client muss nichts davon wissen: Die URLs ändern sich nicht.
 Eine einzige Umgebungsvariable bestimmt, welche Rolle ein Prozess übernimmt:
 
 ```bash
-REBASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
-REBASE_ROLE=functions  # custom functions only
-REBASE_ROLE=worker     # no HTTP surface: cron and the job queue
-REBASE_ROLE=all        # the default: everything, one process
+CORABASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
+CORABASE_ROLE=functions  # custom functions only
+CORABASE_ROLE=worker     # no HTTP surface: cron and the job queue
+CORABASE_ROLE=all        # the default: everything, one process
 ```
 
 ## Was die einzelnen Rollen bereitstellen
@@ -40,7 +40,7 @@ REBASE_ROLE=all        # the default: everything, one process
 | Führt den Cron-Scheduler aus | ✅ | ✅ | — | ✅ |
 | Führt Job-Queue-Worker aus | ✅ | ✅ | — | ✅ |
 
-Health- und Metrics-Endpunkte sind ausnahmslos auf jeder Rolle vorhanden; `/metrics` antwortet nur bei `REBASE_METRICS=true`. Ein Prozess, den
+Health- und Metrics-Endpunkte sind ausnahmslos auf jeder Rolle vorhanden; `/metrics` antwortet nur bei `CORABASE_METRICS=true`. Ein Prozess, den
 ein Orchestrator nicht überprüfen kann, kann auch nicht im Rolling-Update ersetzt werden.
 
 `GET /api/auth/config`,
@@ -73,11 +73,11 @@ services:
   api:
     image: rebasepro/server:latest
     environment:
-      REBASE_ROLE: api
-      REBASE_FUNCTIONS_UPSTREAM: http://functions:8080
+      CORABASE_ROLE: api
+      CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
       DATABASE_URL: postgres://rebase:${POSTGRES_PASSWORD}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
     volumes:
       - ./dist-bundle:/bundle
@@ -87,12 +87,12 @@ services:
   functions:
     image: rebasepro/server:latest
     environment:
-      REBASE_ROLE: functions
-      REBASE_MIGRATE_ON_BOOT: none
+      CORABASE_ROLE: functions
+      CORABASE_MIGRATE_ON_BOOT: none
       TRUSTED_PROXY_HOPS: 1
       DATABASE_URL: postgres://rebase:${POSTGRES_PASSWORD}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
     volumes:
       - ./dist-bundle:/bundle
@@ -103,14 +103,14 @@ docker compose up --scale functions=3
 ```
 
 Beide Prozesse benötigen dieselbe `DATABASE_URL`, dasselbe `JWT_SECRET` und denselben
-`REBASE_SERVICE_KEY` – sie bilden ein gemeinsames Deployment, und ein von einem Prozess erstelltes
-Token muss vom anderen akzeptiert werden. Ein Prozess mit `REBASE_FUNCTIONS_UPSTREAM` und ohne
-`REBASE_SERVICE_KEY` verweigert den Start: Seine eigenen `rebase.functions.invoke(...)`-Aufrufe
+`CORABASE_SERVICE_KEY` – sie bilden ein gemeinsames Deployment, und ein von einem Prozess erstelltes
+Token muss vom anderen akzeptiert werden. Ein Prozess mit `CORABASE_FUNCTIONS_UPSTREAM` und ohne
+`CORABASE_SERVICE_KEY` verweigert den Start: Seine eigenen `rebase.functions.invoke(...)`-Aufrufe
 aus einem Hook oder einem Cron-Job erreichen den Functions-Prozess mit diesem Schlüssel.
 
 ## Beibehaltung der URLs
 
-`REBASE_FUNCTIONS_UPSTREAM` weist den `api`-Prozess an, `/api/functions/*`
+`CORABASE_FUNCTIONS_UPSTREAM` weist den `api`-Prozess an, `/api/functions/*`
 an den Functions-Prozess weiterzuleiten, anstatt die Anfragen selbst zu verarbeiten. Es muss eine `http://`- oder
 `https://`-URL sein; jeder andere Wert bricht den Start ab. Nur `api` und `worker` lesen diese Variable
 (siehe [Cron- und Hintergrund-Jobs](#cron--und-hintergrund-jobs) für den Worker). Clients, generierte SDKs und API-Keys
@@ -118,7 +118,7 @@ sehen exakt dieselbe Oberfläche wie vor dem Split. Daher muss kein Anwendungsco
 angepasst werden, und Sie müssen keinen separaten Reverse Proxy einrichten, um dies zu testen.
 
 In einem Produktiv-Deployment kann es bevorzugt sein, den Pfad stattdessen auf Ingress-Ebene zu routen.
-In diesem Fall lassen Sie `REBASE_FUNCTIONS_UPSTREAM` ungesetzt – der `api`-Prozess
+In diesem Fall lassen Sie `CORABASE_FUNCTIONS_UPSTREAM` ungesetzt – der `api`-Prozess
 antwortet auf diese Pfade dann mit 404, und der vorgeschaltete Proxy entscheidet über das Ziel.
 
 ### Proxy Hops
@@ -149,7 +149,7 @@ RLS-Policies an: der `api`- (oder `all`-)Prozess. Jeder andere Prozess muss Folg
 setzen:
 
 ```bash
-REBASE_MIGRATE_ON_BOOT=none
+CORABASE_MIGRATE_ON_BOOT=none
 ```
 
 Dies ist **erforderlich** und keine bloße Empfehlung: Ein `functions`- oder `worker`-Prozess, bei dem der
@@ -162,7 +162,7 @@ In einem
 [Custom Server](/docs/backend/custom-server/) entspricht diese Konfiguration der
 Option `provision` von `createRebaseBackend`: `true` in dem Prozess, der das
 Schema verwaltet, und `{ tables: false, realtime: false }` in allen anderen,
-wodurch die framework-eigenen Tabellen erhalten bleiben. `REBASE_MIGRATE_ON_BOOT=none` deaktiviert
+wodurch die framework-eigenen Tabellen erhalten bleiben. `CORABASE_MIGRATE_ON_BOOT=none` deaktiviert
 das Tabellenschema auch dort. Hintergrundaufgaben werden nach demselben Prinzip geregelt:
 Ein Prozess, der `start()` niemals aufruft, führt weder Cron-Scheduler noch Job-Worker aus. Ein
 Prozess, der es aufruft, führt jene aus, die ihm über die Option `ownership` zugewiesen wurden.
@@ -173,8 +173,8 @@ Ein Prozess kann eine benannte Teilmenge von Funktionen bedienen. So erhält ein
 Funktion ihre eigene Replika-Anzahl, ohne dass ihr Code verschoben werden muss:
 
 ```bash
-REBASE_FUNCTIONS_ONLY=send-invoice
-REBASE_FUNCTIONS_EXCLUDE=debug-tools
+CORABASE_FUNCTIONS_ONLY=send-invoice
+CORABASE_FUNCTIONS_EXCLUDE=debug-tools
 ```
 
 Namen entsprechen den Dateinamen ohne Dateiendung – derselbe Name, unter dem die Funktion bereitgestellt
@@ -195,16 +195,16 @@ und deaktivieren Sie diese auf der API:
 ```yaml
   api:
     environment:
-      REBASE_CRON_SCHEDULER: "false"
-      REBASE_JOB_WORKERS: "false"
+      CORABASE_CRON_SCHEDULER: "false"
+      CORABASE_JOB_WORKERS: "false"
 
   worker:
     environment:
-      REBASE_ROLE: worker
-      REBASE_MIGRATE_ON_BOOT: none
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_ROLE: worker
+      CORABASE_MIGRATE_ON_BOOT: none
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       # Only if a job calls rebase.functions:
-      REBASE_FUNCTIONS_UPSTREAM: http://functions:8080
+      CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
 ```
 
 Ein Job, der auf einen Worker verschoben wird, behält den Zugriff auf `rebase.dataAsAdmin`, `rebase.sql`,
@@ -214,11 +214,11 @@ dem Mailserver kommunizieren. Er behält außerdem:
 - **`rebase.admin`** (Benutzer, Rollen, Passwort-Resets) **und `rebase.cron`.** Ein
   Worker stellt auf seinem Port keine Admin-Oberfläche bereit, bindet diese beiden jedoch in-process ein –
   ausschließlich für seine eigenen Jobs.
-- **`rebase.functions` mit `REBASE_FUNCTIONS_UPSTREAM`.** Ein Worker stellt selbst keine
+- **`rebase.functions` mit `CORABASE_FUNCTIONS_UPSTREAM`.** Ein Worker stellt selbst keine
   Functions bereit. Ist der Upstream konfiguriert, werden seine eigenen `rebase.functions.invoke(...)`-Aufrufe
   an den Functions-Prozess weitergeleitet, wo die Funktion den Aufruf
   als vom Service ausgehend sieht. Der Worker liefert auf seinem Port weiterhin nichts unter `/api/functions` aus.
-  Hierfür benötigt der Worker, genau wie die `api`, den `REBASE_SERVICE_KEY` des Deployments.
+  Hierfür benötigt der Worker, genau wie die `api`, den `CORABASE_SERVICE_KEY` des Deployments.
 
 Der Zugriff auf `rebase.auth` entfällt: Dies sind Anmelde-Flows für Benutzer, und ein Worker
 stellt keine solchen bereit. Für Account-Verwaltung innerhalb eines Jobs verwenden Sie stattdessen `rebase.admin`. Zudem entfällt der
@@ -239,7 +239,7 @@ und nur letztere wird durch eine Rolle deaktiviert.
 
 **Gemeinsame Rate Limits, sofern nicht explizit konfiguriert.** Der standardmäßige Speicher arbeitet pro Prozess. N
 Prozesse vervielfachen daher das Kontingent jedes Aufrufers um den Faktor N, ohne dass ein Log-Eintrag
-darauf hinweist. Setzen Sie `REBASE_RATE_LIMIT_STORE=sql` auf jedem Prozess, der HTTP bedient – die
+darauf hinweist. Setzen Sie `CORABASE_RATE_LIMIT_STORE=sql` auf jedem Prozess, der HTTP bedient – die
 Zählung erfolgt dann in Postgres, sodass das Limit unabhängig von der Anzahl der Replikas gilt.
 (Das Helm-Chart setzt dies automatisch und verweigert das Rendern einer Multi-Prozess-Topologie,
 wenn der Wert auf `memory` belassen wird.)
@@ -305,7 +305,7 @@ vergleicht diese. Bei einer Abweichung wird eine Warnung mit beiden Versionen au
 
 Es wird gewarnt, die Anfragen werden jedoch weiterhin verarbeitet, da eine solche Abweichung während eines Rollouts
 *vorgesehen* ist – Einheiten, die noch nicht aktualisiert wurden, sollen hinterherhinken. Setzen Sie
-`REBASE_REQUIRE_SCHEMA_MATCH=true` (oder `sharedState.requireSchemaMatch` im
+`CORABASE_REQUIRE_SCHEMA_MATCH=true` (oder `sharedState.requireSchemaMatch` im
 Chart), um den Start stattdessen abzubrechen, falls Ihr Deployment im Zweifel lieber
 gar keine Anfragen als fehlerhafte Anfragen bedienen soll.
 
@@ -327,5 +327,5 @@ die anderen Prozesse darauf zugreifen: Eine Einheit darf hinterherhinken, niemal
 ## Verwandte Themen
 
 - [Deployment-Leitfaden](/docs/getting-started/deployment/) – das Single-Process-Deployment, das hier aufgeteilt wird
-- [Umgebung & Konfiguration](/docs/getting-started/configuration/) – `REBASE_ROLE`, `REBASE_CRON_SCHEDULER` und `REBASE_MIGRATE_ON_BOOT`
+- [Umgebung & Konfiguration](/docs/getting-started/configuration/) – `CORABASE_ROLE`, `CORABASE_CRON_SCHEDULER` und `CORABASE_MIGRATE_ON_BOOT`
 - [Kubernetes](/docs/deployment/kubernetes/) – ein Deployment pro Rolle

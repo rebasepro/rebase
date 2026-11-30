@@ -2,11 +2,11 @@
  * The driver is told where `rebase` was run.
  *
  * It runs in `backend/`, so the paths it resolves itself were relative to the
- * wrong directory: `rebase db backup` with no `--out` wrote to
- * `<root>/backend/backups` and `rebase db backups list` looked there, while
- * `rebase db backup --out ./backups`, whose path this CLI resolves, wrote to
- * `<root>/backups`. `REBASE_INVOCATION_CWD` is what the driver resolves against
- * (`INVOCATION_CWD_ENV` in `@rebasepro/server-postgres`).
+ * wrong directory: `corabase db backup` with no `--out` wrote to
+ * `<root>/backend/backups` and `corabase db backups list` looked there, while
+ * `corabase db backup --out ./backups`, whose path this CLI resolves, wrote to
+ * `<root>/backups`. `CORABASE_INVOCATION_CWD` is what the driver resolves against
+ * (`INVOCATION_CWD_ENV` in `@corabase/server-postgres`).
  */
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +21,7 @@ vi.mock("../utils/project", async importOriginal => ({
     findEnvFile: () => path.join(ROOT, ".env"),
     readEnvFile: () => ({ DATABASE_URL: "postgres://u:p@127.0.0.1:5432/shop" }),
     resolveTsx: () => "/bin/true",
-    getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+    getActiveBackendPlugin: () => "@corabase/server-postgres",
     resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
 }));
 
@@ -34,7 +34,7 @@ vi.mock("../dev-db/prepare", () => ({
         description: "the configured database"
     })),
     managedNotices: () => [],
-    DEV_DATABASE_KIND_ENV: "REBASE_DEV_DATABASE_KIND",
+    DEV_DATABASE_KIND_ENV: "CORABASE_DEV_DATABASE_KIND",
     // The scaffold default; a flag can name another database for one command.
     devDatabaseKind: () => "managed" as const,
     resolveProjectDatabase: () => ({ kind: "external" as const, url: "postgres://u:p@127.0.0.1:5432/shop", source: "env-file" as const }),
@@ -72,17 +72,17 @@ describe("the directory `rebase` was run from", () => {
         await dbCommand(subcommand, argv(...line));
 
         expect(driverSpawn().cwd).toBe(path.join(ROOT, "backend"));
-        expect(driverSpawn().env?.REBASE_INVOCATION_CWD).toBe(process.cwd());
+        expect(driverSpawn().env?.CORABASE_INVOCATION_CWD).toBe(process.cwd());
     });
 });
 
 // The driver's "Cannot connect" banner said "Verify DATABASE_URL in your .env
 // file" whatever named the database; it is told which, to name that instead.
 describe("what named the database", () => {
-    it("reaches the driver as REBASE_DATABASE_SOURCE", async () => {
+    it("reaches the driver as CORABASE_DATABASE_SOURCE", async () => {
         await dbCommand("push", argv("db", "push"));
 
-        expect(driverSpawn().env?.REBASE_DATABASE_SOURCE).toBe("env-file");
+        expect(driverSpawn().env?.CORABASE_DATABASE_SOURCE).toBe("env-file");
     });
 
     // The driver gives the managed database its own Atlas handling
@@ -92,6 +92,6 @@ describe("what named the database", () => {
     it("reaches the driver as the kind this command resolved, not the project's default", async () => {
         await dbCommand("migrate", argv("db", "migrate", "--database-url", "postgres://u:p@127.0.0.1:5432/shop"));
 
-        expect(driverSpawn().env?.REBASE_DEV_DATABASE_KIND).toBe("external");
+        expect(driverSpawn().env?.CORABASE_DEV_DATABASE_KIND).toBe("external");
     });
 });

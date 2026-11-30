@@ -1,8 +1,8 @@
 import React from "react";
 
 import { format } from "date-fns";
-import { useCustomizationController } from "@rebasepro/app";
-import { defaultDateFormat } from "@rebasepro/utils";
+import { useCustomizationController } from "@corabase/app";
+import { defaultDateFormat } from "@corabase/utils";
 import type { Locale as DateFnsLocale } from "date-fns";
 import { getLoadedDateFnsLocale, loadDateFnsLocale } from "./date_fns_locales";
 

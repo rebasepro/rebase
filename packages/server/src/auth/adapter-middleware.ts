@@ -20,8 +20,8 @@
  */
 
 import type { MiddlewareHandler, Context } from "hono";
-import type { DataDriver, AuthAdapter, AuthenticatedUser } from "@rebasepro/types";
-import { ANONYMOUS_USER_ID, hasAdminRole } from "@rebasepro/types";
+import type { DataDriver, AuthAdapter, AuthenticatedUser } from "@corabase/types";
+import { ANONYMOUS_USER_ID, hasAdminRole } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import type { ApiKeyStore } from "./api-keys/api-key-store";
 import { scopeDataDriver, SERVICE_IDENTITY } from "./rls-scope";

@@ -7,7 +7,7 @@ import type {
     RegisteredDatabase,
     StorageSource,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { buildSdkData } from "./sdk-data";
 
 /**
@@ -30,7 +30,7 @@ import { buildSdkData } from "./sdk-data";
  *   no signed-in caller, exactly as it does on the server.
  *
  * For a `data` plane backed by a real or in-memory driver, `buildSdkData(driver)`
- * from `@rebasepro/common` builds the same flat accessor the server hands a
+ * from `@corabase/common` builds the same flat accessor the server hands a
  * callback.
  *
  * `DB` is the `Database` the context is typed from: the one the project
@@ -40,8 +40,8 @@ import { buildSdkData } from "./sdk-data";
  *
  * @example
  * ```ts
- * import { createCallContext } from "@rebasepro/server";
- * import type { User } from "@rebasepro/types";
+ * import { createCallContext } from "@corabase/server";
+ * import type { User } from "@corabase/types";
  * import posts from "../config/collections/posts";
  *
  * const editor: User = { uid: "u1", displayName: null, email: null, photoURL: null,

@@ -13,7 +13,7 @@
  * arrived at the platform as nothing. Two green suites and a broken product
  * is what a seam with no test across it looks like.
  *
- * Run with REBASE_UPDATE_CONTRACTS=1 to rewrite the file after a deliberate
+ * Run with CORABASE_UPDATE_CONTRACTS=1 to rewrite the file after a deliberate
  * change to the manifest shape — and then make the control plane's test pass
  * against the new one before shipping either side.
  */
@@ -21,7 +21,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { describe, expect, it } from "vitest";
-import { resourceKinds } from "@rebasepro/types";
+import { resourceKinds } from "@corabase/types";
 import { composeBundleManifest } from "./bundle";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -59,7 +59,7 @@ export function exampleManifest() {
                 { kind: "topic", key: "signups", engine: "jobs", transport: "server", options: {} }
             ]
         },
-        declaredDeps: { "@rebasepro/server": "^1.0.0" },
+        declaredDeps: { "@corabase/server": "^1.0.0" },
         build: { cli: "0.0.0-contract", node: "22", createdAt: "2026-01-01T00:00:00.000Z" }
     });
 }
@@ -67,12 +67,12 @@ export function exampleManifest() {
 describe("the bundle manifest contract", () => {
     it("matches the committed file the control plane's tests read", () => {
         const expected = `${JSON.stringify(exampleManifest(), null, 2)}\n`;
-        if (process.env.REBASE_UPDATE_CONTRACTS) {
+        if (process.env.CORABASE_UPDATE_CONTRACTS) {
             fs.mkdirSync(path.dirname(CONTRACT_FILE), { recursive: true });
             fs.writeFileSync(CONTRACT_FILE, expected);
         }
         const committed = fs.existsSync(CONTRACT_FILE) ? fs.readFileSync(CONTRACT_FILE, "utf8") : null;
-        expect(committed, `${path.relative(process.cwd(), CONTRACT_FILE)} is missing or stale — run with REBASE_UPDATE_CONTRACTS=1, then make saas's contract test pass`)
+        expect(committed, `${path.relative(process.cwd(), CONTRACT_FILE)} is missing or stale — run with CORABASE_UPDATE_CONTRACTS=1, then make saas's contract test pass`)
             .toBe(expected);
     });
 

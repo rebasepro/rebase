@@ -20,8 +20,8 @@ import {
     TextField,
     Typography,
     UserIcon
-} from "@rebasepro/ui";
-import type { AccessSimulation, RebaseClient } from "@rebasepro/types";
+} from "@corabase/ui";
+import type { AccessSimulation, RebaseClient } from "@corabase/types";
 import { useRlsSimulation, type RlsSimulationLabel } from "../../contexts/RlsSimulationContext";
 import { useApiBase, useApiConfig } from "../../hooks/ApiConfigContext";
 import { useRebaseClient } from "../../hooks/useRebaseClient";

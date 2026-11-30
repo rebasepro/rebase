@@ -7,7 +7,7 @@
         "backend"
     ],
     "scripts": {
-        "db:push": "rebase db push",
+        "db:push": "corabase db push",
         "build": "pnpm --filter \"./frontend\" -r run build"
     }
 }

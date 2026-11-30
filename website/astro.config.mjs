@@ -339,7 +339,7 @@ export default defineConfig({
                         { label: "CLI Commands", slug: "docs/cli" },
                         { label: "A running app", slug: "docs/cli/project" },
                         { label: "Database Commands", slug: "docs/cli/database" },
-                        { label: "rebase cloud", slug: "docs/cli/cloud" },
+                        { label: "corabase cloud", slug: "docs/cli/cloud" },
                         { label: "Schema Generation", slug: "docs/cli/schema" },
                         { label: "rls-check (RLS audit)", slug: "docs/rls-check" }
                     ]
@@ -474,12 +474,12 @@ export default defineConfig({
             tailwindcss()
         ],
         resolve: {
-            // `@rebasepro/*` is here for the same reason React is, and the symptom
+            // `@corabase/*` is here for the same reason React is, and the symptom
             // was worse. The aliases below point three packages at their `src`,
-            // so an import of `@rebasepro/types` from inside `packages/cms/src`
+            // so an import of `@corabase/types` from inside `packages/cms/src`
             // and one from `packages/ui/src` reach the same file down two
             // different symlink chains — and Vite kept them as two modules. The
-            // FieldWidgetPreview island shipped `@rebasepro/types` twice.
+            // FieldWidgetPreview island shipped `@corabase/types` twice.
             //
             // Two copies is normally waste. Here it is a build failure, because
             // `packages/types` registers resource kinds at module scope against a
@@ -487,37 +487,37 @@ export default defineConfig({
             // both register `topic`; identical specs are idempotent, so the site
             // built — until one copy was a stale `dist` whose `topic` had
             // `envBases: []` and the other a fresh one with
-            // `["REBASE_TOPIC_URL"]`. Then `registerResourceKind` did what it is
+            // `["CORABASE_TOPIC_URL"]`. Then `registerResourceKind` did what it is
             // supposed to do and refused, and `astro build` died rendering
             // /de/docs/collections/properties. The failure therefore depended on
             // how stale someone's `dist` was, which is why it followed no one.
             dedupe: [
                 "react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "react-compiler-runtime",
-                "@rebasepro/app",
-                "@rebasepro/cli",
-                "@rebasepro/client",
-                "@rebasepro/cms-types",
-                "@rebasepro/cms",
-                "@rebasepro/codegen",
-                "@rebasepro/common",
-                "@rebasepro/firebase",
-                "@rebasepro/forms",
-                "@rebasepro/inference",
-                "@rebasepro/mcp",
-                "@rebasepro/plugin-ai",
-                "@rebasepro/plugin-insights",
-                "@rebasepro/rls-check",
-                "@rebasepro/server-postgres",
-                "@rebasepro/server",
-                "@rebasepro/studio",
-                "@rebasepro/types",
-                "@rebasepro/ui",
-                "@rebasepro/utils"
+                "@corabase/app",
+                "@corabase/cli",
+                "@corabase/client",
+                "@corabase/cms-types",
+                "@corabase/cms",
+                "@corabase/codegen",
+                "@corabase/common",
+                "@corabase/firebase",
+                "@corabase/forms",
+                "@corabase/inference",
+                "@corabase/mcp",
+                "@corabase/plugin-ai",
+                "@corabase/plugin-insights",
+                "@corabase/rls-check",
+                "@corabase/server-postgres",
+                "@corabase/server",
+                "@corabase/studio",
+                "@corabase/types",
+                "@corabase/ui",
+                "@corabase/utils"
             ],
             alias: {
-                "@rebasepro/ui": path.resolve(new URL(".", import.meta.url).pathname, "../packages/ui/src"),
-                "@rebasepro/editor": path.resolve(new URL(".", import.meta.url).pathname, "../packages/editor/src"),
-                "@rebasepro/cms": path.resolve(new URL(".", import.meta.url).pathname, "../packages/cms/src")
+                "@corabase/ui": path.resolve(new URL(".", import.meta.url).pathname, "../packages/ui/src"),
+                "@corabase/editor": path.resolve(new URL(".", import.meta.url).pathname, "../packages/editor/src"),
+                "@corabase/cms": path.resolve(new URL(".", import.meta.url).pathname, "../packages/cms/src")
             }
         },
         optimizeDeps: {
@@ -549,7 +549,7 @@ export default defineConfig({
                     //                   client entry. Without it NOTHING hydrates:
                     //                   no Neat canvases, no live demos, just
                     //                   static HTML.
-                    //   @rebasepro/*  — the workspace packages, linked to the
+                    //   @corabase/*  — the workspace packages, linked to the
                     //                   primary's `packages/`. Without it the
                     //                   /ui reference view 403s on
                     //                   `packages/app/dist/index.es.js` and the
@@ -565,9 +565,9 @@ export default defineConfig({
                         // Both scopes: pnpm puts the workspace links in the
                         // IMPORTER's own node_modules (website/), not only at the
                         // repo root, and it is the website one that carries
-                        // @rebasepro/app. Checking only the root silently allows
+                        // @corabase/app. Checking only the root silently allows
                         // nothing and the 403 persists.
-                        for (const rel of ["node_modules/@rebasepro", "../node_modules/@rebasepro"]) {
+                        for (const rel of ["node_modules/@corabase", "../node_modules/@corabase"]) {
                             const scope = path.resolve(here, rel);
                             if (!fs.existsSync(scope)) continue;
                             for (const entry of fs.readdirSync(scope)) {

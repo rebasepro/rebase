@@ -13,14 +13,14 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { createServer } from "node:http";
 import { Hono } from "hono";
 import { PGlite } from "@electric-sql/pglite";
-import { isSQLAdmin, type SQLAdmin, type TableDescriptor } from "@rebasepro/types";
+import { isSQLAdmin, type SQLAdmin, type TableDescriptor } from "@corabase/types";
 import type { HonoEnv } from "../../server/src/api/types";
 import {
     createZeroCodeBundle,
     initializeRebaseBackend,
     WebhookDispatcher,
     _resetRebaseMock
-} from "@rebasepro/server";
+} from "@corabase/server";
 import {
     ensureBaasCatalogTables,
     createDbAdminRoutes,

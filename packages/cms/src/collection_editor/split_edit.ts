@@ -37,10 +37,10 @@ import type {
     WireRelation,
     UI_PREFERENCE_FIELD_KEYS,
     UI_PREFERENCE_TABLE_KEYS
-} from "@rebasepro/types";
-import { isRedactedSecurityRule, isUiTablePreferences, rulePatches } from "@rebasepro/types";
-import { enumValueLabel } from "@rebasepro/utils";
-import type { AdminCollection, FIELD_CUSTOMIZATION_KEYS, TABLE_CUSTOMIZATION_KEYS, EnumValueConfig, EnumValues, Properties, Property, Relation } from "@rebasepro/cms-types";
+} from "@corabase/types";
+import { isRedactedSecurityRule, isUiTablePreferences, rulePatches } from "@corabase/types";
+import { enumValueLabel } from "@corabase/utils";
+import type { AdminCollection, FIELD_CUSTOMIZATION_KEYS, TABLE_CUSTOMIZATION_KEYS, EnumValueConfig, EnumValues, Properties, Property, Relation } from "@corabase/cms-types";
 import { SplitEditError } from "./split_edit_error";
 import {
     PropertyNotAColumnError,

@@ -1,13 +1,13 @@
 /**
- * Adapts an `EntityTableController<M>` (from @rebasepro/types) to a
- * `CollectionDataController<T>` (from @rebasepro/ui), bridging the
+ * Adapts an `EntityTableController<M>` (from @corabase/types) to a
+ * `CollectionDataController<T>` (from @corabase/ui), bridging the
  * entity-aware data layer to the headless collection view.
  */
 
 import { useMemo } from "react";
-import type { EntityTableController, Entity } from "@rebasepro/cms-types";
-import type { CollectionDataController } from "@rebasepro/ui";
-import { warnDeprecated } from "@rebasepro/common";
+import type { EntityTableController, Entity } from "@corabase/cms-types";
+import type { CollectionDataController } from "@corabase/ui";
+import { warnDeprecated } from "@corabase/common";
 
 /**
  * Unwrap `Entity<M>` objects to flat rows for the headless view.
@@ -32,7 +32,7 @@ function flattenEntities<M extends Record<string, unknown>>(
  * <CollectionView dataController={dataController} ... />
  * ```
  *
- * @deprecated It feeds `CollectionView` from `@rebasepro/ui`, which is
+ * @deprecated It feeds `CollectionView` from `@corabase/ui`, which is
  * deprecated: render the collection with `CollectionPanel` instead. Will be
  * removed in a future release.
  */
@@ -80,7 +80,7 @@ export function useCollectionDataController<M extends Record<string, unknown>>(
  * Non-hook version for cases where you already have the data
  * and just need to build a static controller.
  *
- * @deprecated It feeds `CollectionView` from `@rebasepro/ui`, which is
+ * @deprecated It feeds `CollectionView` from `@corabase/ui`, which is
  * deprecated: render the collection with `CollectionPanel` instead. Will be
  * removed in a future release.
  */

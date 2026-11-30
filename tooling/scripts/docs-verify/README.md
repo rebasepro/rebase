@@ -25,11 +25,11 @@ locales plus `tooling/rebase-agent-skills/`, then checks three things textually 
 the real export surface (resolved with the TypeScript API, so re-exports across
 barrels are handled):
 
-- named imports from `@rebasepro/*` are actually exported by that package —
+- named imports from `@corabase/*` are actually exported by that package —
   and if another workspace package exports the name, the report says which;
-- subpath imports (`@rebasepro/server/services/webhook-service`) appear in the
+- subpath imports (`@corabase/server/services/webhook-service`) appear in the
   package's `exports` map. These resolve in-repo because
-  `tsconfig.typecheck.json` maps `@rebasepro/x/*` to source, but throw
+  `tsconfig.typecheck.json` maps `@corabase/x/*` to source, but throw
   `ERR_PACKAGE_PATH_NOT_EXPORTED` for anyone who installed from npm — so the
   snippet typechecker cannot see this class at all;
 - member access on a receiver with a known SDK type (`channel.x`) exists on
@@ -39,8 +39,8 @@ Stage 1 also carries the checks that are textual rather than type-driven —
 deploy build contexts, **version pins** (below), marketing snippets, documented
 shell commands, MCP manifests, type names claimed in prose, and the entry point
 each page teaches `defineFunction` from (`check-portable-imports.mjs`). That
-last one is the class the export surface cannot catch: `@rebasepro/server` and
-`@rebasepro/server/functions` both resolve, so a page teaching the root is a
+last one is the class the export surface cannot catch: `@corabase/server` and
+`@corabase/server/functions` both resolve, so a page teaching the root is a
 page whose readers silently lose portability.
 
 Stage 1 also holds **fences that declare a real type** to that type
@@ -49,7 +49,7 @@ is a declaration, and a declaration always compiles, so the snippet stage
 accepts any members it lists. In the 2026-10-24 sweep this was the most common
 drift in every slice, with the gate green the whole time. The check takes each
 top-level `interface X` / `type X = { … }` in the English docs, skills, READMEs
-and agent instructions. When `X` is a type a `@rebasepro/*` package exports, it
+and agent instructions. When `X` is a type a `@corabase/*` package exports, it
 compares the members with the real declaration through the stage-1 program. A
 member the type does not have is a finding, and so is a `?` that disagrees with
 source. A member the doc leaves out is not: showing part of a type is fine,
@@ -77,9 +77,9 @@ stage 1 is the net for locale-only drift.
 ## Version pins
 
 Every shipped artifact that names the runtime version reads it from a variable
-— the compose template says `rebasepro/server:${REBASE_VERSION}`, the chart
+— the compose template says `rebasepro/server:${CORABASE_VERSION}`, the chart
 falls back to `.Chart.appVersion`, `main.tf` interpolates `var.runtime_version`
-— and `check:runtime-image` holds the chart to `@rebasepro/server`. Prose and
+— and `check:runtime-image` holds the chart to `@corabase/server`. Prose and
 mock terminals have no variable to read, so the versions an author typed by hand
 are the only ones that rot, and they rot silently. The self-hosting guide sat on
 `rebasepro/server:0.14.1` for three minors, in three places, telling every
@@ -87,7 +87,7 @@ reader to deploy a runtime three releases old — and the five machine-translate
 locales were a release behind *that*, still on `0.13.0`. Every gate was green.
 
 `check-version-pins.mjs` holds a literal version on a Corabase-owned anchor to
-`@rebasepro/server`'s: an image tag, an `@rebasepro/x@1.2.3` pin, a chart
+`@corabase/server`'s: an image tag, an `@corabase/x@1.2.3` pin, a chart
 `--version`, a bundle manifest's `builtAgainst`, an `image.tag`, the `rls-check`
 banner, a tag of this repository (the Terraform module's `?ref=v…`, a link to a
 tagged tree or release). Those name a version *to use*, and no reading of them
@@ -101,7 +101,7 @@ Bare versions are checked only where a reader would copy them — inside a fence
 or on a non-comment line of a code file. Two things are deliberately left alone:
 
 - **Prose and comments**, because that is where the honest history lives.
-  "`rebase doctor --policies` catches this, from 0.10.0 on" is a frozen fact
+  "`corabase doctor --policies` catches this, from 0.10.0 on" is a frozen fact
   about a past release, not a pin, and flagging it would mean an allowlist that
   grows every release.
 - **Thresholds.** The chart validator's `semverCompare "<=0.16.0"` names where
@@ -167,7 +167,7 @@ instructions: `AGENTS.md` and `.agent/workflows/*.md`
 (`AGENT_INSTRUCTION_GLOBS` in `extract.mjs`).
 
 The package READMEs joined late, and paid for themselves on the first run:
-`@rebasepro/mcp` told two different readers to run `npx rebase-mcp`, which is
+`@corabase/mcp` told two different readers to run `npx rebase-mcp`, which is
 this package's *binary* name and an unrelated third party's package on npm.
 That is the npm landing page for the server, and the check that catches the
 mistake had existed for months — it had just never been pointed at the file.
@@ -218,7 +218,7 @@ the check meaningful rather than to silence it:
 
 1. **Unresolvable imports are stubbed.** Relative paths, `virtual:` ids, and
    deps the monorepo does not carry become ambient `any` modules.
-   `@rebasepro/*` is *never* stubbed — that is the surface under test.
+   `@corabase/*` is *never* stubbed — that is the surface under test.
    Third-party packages have to be named in `EXTERNAL_PACKAGES`; an
    unresolvable specifier that is not on that list is reported. See
    "Degradation is reported, not absorbed" below.
@@ -245,7 +245,7 @@ everything. So a module that silently drops out of the program does not produce
 errors — it produces a clean run over unchecked code.
 
 That is not hypothetical. `react` left the program twice. The second time it
-took fifteen generated `@rebasepro/ui` pages with it: their examples called
+took fifteen generated `@corabase/ui` pages with it: their examples called
 `React.useState` with no import, which is a `ReferenceError` for anyone who
 copies them, and the verifier passed them because `React` was merely an
 undeclared name it helpfully stubbed. Three guards now make that loud:

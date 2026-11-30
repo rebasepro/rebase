@@ -7,7 +7,7 @@
  *     pnpm build:stock-bundle --no-vendor          # no npm, for an offline build
  *     pnpm build:stock-bundle --write-contract     # after changing its shape on purpose
  *
- * It is the project at `infra/stock-bundle`, built with the real `rebase build`,
+ * It is the project at `infra/stock-bundle`, built with the real `corabase build`,
  * so it is a bundle in every sense the control plane and the runtime check:
  *
  *  - **No `backend/schema`.** The runtime introspects the project's database
@@ -23,12 +23,12 @@
  *    about every key no rule covers, so the rules the console shows would not
  *    be the whole answer; this script refuses to build one in.
  *
- * Two things `rebase build` cannot do here, done after it:
+ * Two things `corabase build` cannot do here, done after it:
  *
- *  1. **Pin the driver.** Inside this repository every `@rebasepro/*` is
+ *  1. **Pin the driver.** Inside this repository every `@corabase/*` is
  *     `workspace:*`, which the CLI rightly leaves out of `deps.declared` (it
  *     means nothing on the registry the pod installs from). The bundle still
- *     needs `@rebasepro/server-postgres` — the image supplies the server, not
+ *     needs `@corabase/server-postgres` — the image supplies the server, not
  *     the driver — so it is declared here at exactly this checkout's version.
  *     The release flow bumps that version only once it is on npm.
  *  2. **Mark it stock** (`manifest.stock.version`), so the control plane and
@@ -37,7 +37,7 @@
  *
  * Output, in `--out`:
  *
- *  - `stock-bundle.tar.gz` — the archive, packed exactly as `rebase cloud
+ *  - `stock-bundle.tar.gz` — the archive, packed exactly as `corabase cloud
  *    deploy` packs one (so `node_modules` travels when it was vendored).
  *  - `stock-bundle.json` — `{ version, sha256, bytes, manifest }`. The control
  *    plane reads this rather than unpacking the archive: the manifest is what
@@ -65,7 +65,7 @@ const projectRoot = path.join(repoRoot, "infra/stock-bundle");
 const bundleDir = path.join(projectRoot, "dist-bundle");
 
 /** The driver the image does not supply, which the bundle therefore declares. */
-export const STOCK_DRIVER_PACKAGE = "@rebasepro/server-postgres";
+export const STOCK_DRIVER_PACKAGE = "@corabase/server-postgres";
 
 function argValue(flag: string): string | undefined {
     const index = process.argv.indexOf(flag);
@@ -103,7 +103,7 @@ const contractPath = path.join(repoRoot, "tooling/contracts/stock-bundle-manifes
 const serverVersion = readJson<{ version: string }>(path.join(repoRoot, "packages/server/package.json")).version;
 const driverVersion = readJson<{ version: string }>(path.join(repoRoot, "packages/server-postgres/package.json")).version;
 if (serverVersion !== driverVersion) {
-    fail(`@rebasepro/server is ${serverVersion} and ${STOCK_DRIVER_PACKAGE} is ${driverVersion}; they ship together.`);
+    fail(`@corabase/server is ${serverVersion} and ${STOCK_DRIVER_PACKAGE} is ${driverVersion}; they ship together.`);
 }
 const version = serverVersion;
 
@@ -119,20 +119,21 @@ if (fs.existsSync(stockStorage)) {
 // ── The runtime range is the one every project's bundle declares ─────────────
 //
 // So the stock bundle resolves onto exactly the releases a customer's bundle
-// does — whatever the platform does with `"rebase"` for them, it does here.
+// does — whatever the platform does with `"corabase"` for them, it does here.
 const { CURRENT_RUNTIME_RANGE } = await import(path.join(repoRoot, "packages/cli/src/manifest.ts")) as { CURRENT_RUNTIME_RANGE: string };
-const declaredRange = readJson<{ rebase: string }>(path.join(projectRoot, "rebase.json")).rebase;
+const stockManifest = readJson<{ corabase?: string; rebase?: string }>(path.join(projectRoot, "corabase.json"));
+const declaredRange = stockManifest.corabase ?? stockManifest.rebase;
 if (declaredRange !== CURRENT_RUNTIME_RANGE) {
     fail(
-        `infra/stock-bundle/rebase.json targets "${declaredRange}", and the CLI scaffolds "${CURRENT_RUNTIME_RANGE}" ` +
+        `infra/stock-bundle/corabase.json targets "${declaredRange}", and the CLI scaffolds "${CURRENT_RUNTIME_RANGE}" ` +
         "(CURRENT_RUNTIME_RANGE). The stock bundle has to resolve where every project's bundle does."
     );
 }
 
-console.log(`Building the stock bundle for @rebasepro ${version}`);
+console.log(`Building the stock bundle for @corabase ${version}`);
 
 // ── 1. The admin panel ───────────────────────────────────────────────────────
-run("pnpm", ["--filter", "rebase-stock-bundle-admin", "run", "build"], repoRoot, { REBASE_APP_BASE: "/" });
+run("pnpm", ["--filter", "rebase-stock-bundle-admin", "run", "build"], repoRoot, { CORABASE_APP_BASE: "/" });
 
 // ── 2. The bundle, with the real CLI ─────────────────────────────────────────
 //
@@ -140,10 +141,10 @@ run("pnpm", ["--filter", "rebase-stock-bundle-admin", "run", "build"], repoRoot,
 // and vendoring is done below once the driver is declared.
 fs.rmSync(bundleDir, { recursive: true,
 force: true });
-run("pnpm", ["exec", "rebase", "build", "backend", "--skip-static-build", "--no-vendor", "--output", "dist-bundle"], projectRoot);
+run("pnpm", ["exec", "corabase", "build", "backend", "--skip-static-build", "--no-vendor", "--output", "dist-bundle"], projectRoot);
 
 // ── 3. Pin the driver and mark it stock ──────────────────────────────────────
-type Manifest = import("@rebasepro/types").RebaseBundleManifest;
+type Manifest = import("@corabase/types").RebaseBundleManifest;
 const manifestPath = path.join(bundleDir, "manifest.json");
 const manifest = readJson<Manifest>(manifestPath);
 manifest.deps.declared = { ...manifest.deps.declared,

@@ -1,4 +1,4 @@
-import { useSnackbarController } from "@rebasepro/app";
+import { useSnackbarController } from "@corabase/app";
 
 export function useSafeSnackbarController(): ReturnType<typeof useSnackbarController> | undefined {
     try {

@@ -7,9 +7,9 @@ import {
     iconKeys,
     iconSize,
     LucideIconByName
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { deepEqual as equal } from "fast-equals"
-import { hashString, slugify } from "@rebasepro/utils";
+import { hashString, slugify } from "@corabase/utils";
 
 let iconKeysMapCache: Record<string, string> | null = null;
 

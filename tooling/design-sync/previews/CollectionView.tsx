@@ -1,6 +1,6 @@
 import React from "react";
-import { CollectionView } from "@rebasepro/ui";
-import type { CollectionPropertyConfig, CollectionDataController } from "@rebasepro/ui";
+import { CollectionView } from "@corabase/ui";
+import type { CollectionPropertyConfig, CollectionDataController } from "@corabase/ui";
 
 interface SampleProject extends Record<string, unknown> {
     id: string;

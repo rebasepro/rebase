@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
-import { storageObjectPath } from "@rebasepro/types";
+import { storageObjectPath } from "@corabase/types";
 import { createStorage } from "../src/storage";
 import { Transport } from "../src/transport";
 import { fakeTransport, type RequestAnswer } from "./support/fake-transport";

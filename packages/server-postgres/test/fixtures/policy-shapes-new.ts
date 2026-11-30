@@ -9,7 +9,7 @@
  * `policy-shapes-new.recorded.json` from the release that introduced them,
  * and `policy-new-shapes.test.ts` runs them against Postgres.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 export const ORG_A = "6f1c2a52-6a0e-4f3c-9a59-2a6f1d0c7a01";
 export const ORG_B = "9b2d3e61-1c4f-4a77-8d10-5e3a9c2b4f02";

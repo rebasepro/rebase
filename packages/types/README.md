@@ -1,11 +1,11 @@
-# @rebasepro/types
+# @corabase/types
 
 Shared TypeScript type definitions and interfaces for the Corabase ecosystem.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/types
+pnpm add @corabase/types
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-Provides the canonical type definitions used across all Corabase packages — both client-side and server-side. It has no runtime dependencies, but it is not types-only: it also exports the constants and small runtime helpers those packages share (`declaredDataSources`, `bucket`, …). Every other `@rebasepro/*` package depends on it.
+Provides the canonical type definitions used across all Corabase packages — both client-side and server-side. It has no runtime dependencies, but it is not types-only: it also exports the constants and small runtime helpers those packages share (`declaredDataSources`, `bucket`, …). Every other `@corabase/*` package depends on it.
 
 ## Key Exports
 
@@ -22,7 +22,7 @@ Provides the canonical type definitions used across all Corabase packages — bo
 
 | Export | Description |
 |--------|-------------|
-| `defineTable`, `defineAuthTable`, `defineView` | Declare a table, the users table, or a SQL view. `rls` is required on every table. Re-exported by `@rebasepro/server/schema`, the entry a `backend/schema` file imports. New in 0.31. |
+| `defineTable`, `defineAuthTable`, `defineView` | Declare a table, the users table, or a SQL view. `rls` is required on every table. Re-exported by `@corabase/server/schema`, the entry a `backend/schema` file imports. New in 0.31. |
 | `col`, `rel`, `json`, `policy` | The column, relation, JSON-shape and policy-expression builders. New in 0.31. |
 | `TableDescriptor`, `ColumnDescriptor`, `RelationDescriptor`, `RlsDescriptor` | The compiled form of a table: what the backend serves at `GET /api/schema/tables` and the SDK generator reads. New in 0.31. |
 | `TableHooks` | A table's lifecycle hooks (`beforeQuery`, `afterRead`, `beforeSave`, `afterSave`, `afterSaveError`, `beforeDelete`, `afterDelete`). New in 0.31. |
@@ -67,7 +67,7 @@ Provides the canonical type definitions used across all Corabase packages — bo
 | `CronJobDefinition` | Cron job configuration type |
 | `WebSocketMessage` | WebSocket protocol message types |
 
-The admin panel's own types — `AuthController`, the plugin type `RebasePlugin`, `Locale`, and the collection and property view model it draws (`CollectionConfig`, `StringProperty` and every `…Property`, `CollectionCallbacks`) — live in `@rebasepro/cms-types`.
+The admin panel's own types — `AuthController`, the plugin type `RebasePlugin`, `Locale`, and the collection and property view model it draws (`CollectionConfig`, `StringProperty` and every `…Property`, `CollectionCallbacks`) — live in `@corabase/cms-types`.
 
 ## Quick Start
 
@@ -77,16 +77,16 @@ import type {
   DataDriver,
   DatabaseAdapter,
   User,
-} from "@rebasepro/types";
+} from "@corabase/types";
 ```
 
 ## Related Packages
 
-Every `@rebasepro/*` package depends on this one. Key consumers:
+Every `@corabase/*` package depends on this one. Key consumers:
 
 | Package | Uses |
 |---------|------|
-| `@rebasepro/server` | the table builders, `DataDriver`, `DatabaseAdapter`, `BackendBootstrapper`, `AuthAdapter` |
-| `@rebasepro/server-postgres` | `BackendBootstrapper`, `InitializedDriver`, `RealtimeProvider` |
-| `@rebasepro/client` | `RebaseClient`, `StorageSource` |
-| `@rebasepro/cms` | `TableDescriptor`, controller interfaces |
+| `@corabase/server` | the table builders, `DataDriver`, `DatabaseAdapter`, `BackendBootstrapper`, `AuthAdapter` |
+| `@corabase/server-postgres` | `BackendBootstrapper`, `InitializedDriver`, `RealtimeProvider` |
+| `@corabase/client` | `RebaseClient`, `StorageSource` |
+| `@corabase/cms` | `TableDescriptor`, controller interfaces |

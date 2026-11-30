@@ -32,7 +32,7 @@ const monorepoRoot = path.resolve(pkgRoot, "../..");            // repo root
 
 /** Minimal table definitions used by the tests, one column per line (scenario 3 edits them by line). */
 function tasksTableTs(): string {
-    return `import { col, defineTable } from "@rebasepro/types";
+    return `import { col, defineTable } from "@corabase/types";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -46,7 +46,7 @@ export const tasks = defineTable("tasks", {
 }
 
 function notesTableTs(): string {
-    return `import { col, defineTable } from "@rebasepro/types";
+    return `import { col, defineTable } from "@corabase/types";
 
 export const notes = defineTable("notes", {
     columns: {
@@ -70,14 +70,14 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema modules import `@rebasepro/types` from a directory outside the
-    // workspace; the typecheck config maps every `@rebasepro/*` onto source, so
+    // The schema modules import `@corabase/types` from a directory outside the
+    // workspace; the typecheck config maps every `@corabase/*` onto source, so
     // the driver and the modules share one copy of the builders.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }
 
-// Resolve the CLI script path that the `rebase` command dispatches to
+// Resolve the CLI script path that the `corabase` command dispatches to
 function resolveCliScript(): string {
     const cliScript = path.join(pkgRoot, "src", "cli.ts");
     if (!fs.existsSync(cliScript)) {
@@ -311,7 +311,7 @@ describe("Database migration E2E", () => {
     // ── Scenario 4: A column boot already added, on a database with a history ──
 
     /**
-     * The development loop: `rebase dev` adds a new column at boot, `db
+     * The development loop: `corabase dev` adds a new column at boot, `db
      * generate` writes the migration that adds it, and `db migrate` finds it
      * there (42701). The remedy is `--baseline <version>`, and on a database
      * that already records migrations Atlas ignored `apply --baseline` without
@@ -341,7 +341,7 @@ describe("Database migration E2E", () => {
         const failed = await run("db", "migrate");
         expect(failed.exitCode).toBe(1);
         expect(failed.all).toContain("42701");
-        expect(failed.all).toContain(`rebase db migrate --baseline ${version}`);
+        expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
 
         // A baseline that names no migration file is refused before anything
         // runs, naming the versions there are — not after "Marking every
@@ -415,7 +415,7 @@ describe("Database migration E2E", () => {
             expect(failed.exitCode).toBe(1);
             expect(failed.all).toContain("records no migration as applied. Nothing was run.");
             expect(failed.all).toContain("\"tasks\"");
-            expect(failed.all).toContain(`rebase db migrate --baseline ${version}`);
+            expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
             expect((await revisionTables()).filter(schema => schema !== "rebase")).toEqual([]);
 
             const baselined = await run("db", "migrate", "--baseline", version);

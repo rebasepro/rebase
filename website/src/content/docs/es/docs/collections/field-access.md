@@ -1,5 +1,5 @@
 ---
-sourceHash: caf07251f2cb579f
+sourceHash: d15af5cc592e52e0
 title: Acceso a campos
 sidebar_label: Acceso a campos
 description: "Permisos de lectura y escritura por columna según el rol con .access(), columnas que nunca salen del servidor con .private() y columnas que los clientes no pueden escribir con .readOnly(). Un emisor de llamada al que las políticas de fila le permiten el paso sigue sin recibir una columna que sus roles no pueden leer."
@@ -19,7 +19,7 @@ Las relaciones aceptan las mismas reglas como opciones: `rel.*(target, { access:
 y `rel.*(target, { private: true })`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const staff = defineTable("staff", {
     columns: {

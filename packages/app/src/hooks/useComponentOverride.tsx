@@ -1,5 +1,5 @@
 import React, { useContext, useMemo } from "react";
-import type { ComponentOverrideMap, OverridableComponentName } from "@rebasepro/cms-types";
+import type { ComponentOverrideMap, OverridableComponentName } from "@corabase/cms-types";
 import { ComponentOverrideContext } from "../contexts/ComponentOverrideContext";
 
 /**
@@ -24,7 +24,7 @@ import { ComponentOverrideContext } from "../contexts/ComponentOverrideContext";
  *
  * @example
  * ```tsx
- * import { useComponentOverride } from "@rebasepro/app";
+ * import { useComponentOverride } from "@corabase/app";
  *
  * function EntityFormWrapper(props: EntityFormProps) {
  *     const ResolvedForm = useComponentOverride("Entity.Form", DefaultEntityForm);

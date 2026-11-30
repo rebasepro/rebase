@@ -1,10 +1,10 @@
-# design-sync notes — @rebasepro/ui
+# design-sync notes — @corabase/ui
 
 Repo-specific gotchas for future syncs. Read this before re-running.
 
 ## The big one: the package ships no compiled CSS
 
-`@rebasepro/ui` ships Tailwind **source**, not compiled CSS:
+`@corabase/ui` ships Tailwind **source**, not compiled CSS:
 
 - `dist/theme.css` is an `@theme` block (tokens only).
 - `dist/index.css` has 16 `.typography-*` rules built with `@apply`, plus a
@@ -18,7 +18,7 @@ So the sync compiles them: `tooling/design-sync/tailwind-entry.css` →
 points at that. Without this step every preview renders unstyled.
 
 - Regenerate with `bash tooling/design-sync/rebuild.sh` (or `--css-only` to skip the
-  package build). **Order matters**: `pnpm --filter @rebasepro/ui build` starts
+  package build). **Order matters**: `pnpm --filter @corabase/ui build` starts
   with `rm -rf dist`, which deletes the compiled stylesheet.
 - The entry mirrors `app/frontend/src/index.css` (the real consumer) but imports
   `index.css` **unlayered**. The app wraps it in `layer(base)`; `theme.css`'s own
@@ -77,7 +77,7 @@ points at that. Without this step every preview renders unstyled.
 ## API drift + component gaps found while authoring
 
 Five real bugs surfaced by this sync. **All five were fixed on 2026-07-31**, in
-the same working tree as the sync — verified by typecheck, the `@rebasepro/ui`
+the same working tree as the sync — verified by typecheck, the `@corabase/ui`
 build, and fresh preview captures:
 
 | Bug | Fix |
@@ -341,7 +341,7 @@ now live in `cfg.overrides`:
 
 `packages/app/src/debug/UIReferenceView.tsx` is the canonical composition
 source and is worth reading first — it explicitly mirrors real screens rather
-than inventing styles. It is published as `@rebasepro/app/debug`; the
+than inventing styles. It is published as `@corabase/app/debug`; the
 `/debug/ui` route that renders it exists only in the dogfood app
 (`app/frontend/src/App.tsx`). Its sibling demos carry
 fabricated datasets that the heavy data views need:

@@ -10,7 +10,7 @@ import {
     MenubarRadioItem,
     MenubarItemIndicator,
     MenubarSeparator
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 function useOpenMenu(ref: React.RefObject<HTMLDivElement | null>, triggerIndex: number) {
     React.useEffect(() => {

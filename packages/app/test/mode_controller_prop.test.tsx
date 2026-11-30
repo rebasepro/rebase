@@ -1,7 +1,7 @@
 import React from "react";
 import { act, render } from "@testing-library/react";
-import { Rebase, useModeController } from "@rebasepro/app";
-import type { ModeController } from "@rebasepro/app";
+import { Rebase, useModeController } from "@corabase/app";
+import type { ModeController } from "@corabase/app";
 import { fakeClient, fakeStorageSource } from "./helpers/fakes";
 
 /**

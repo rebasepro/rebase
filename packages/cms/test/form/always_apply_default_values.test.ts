@@ -6,7 +6,7 @@
  * opened with `status: null` next to a `defaultValue: "draft"` and the flag did
  * nothing at all.
  */
-import type { AdminCollection, AuthController } from "@rebasepro/cms-types";
+import type { AdminCollection, AuthController } from "@corabase/cms-types";
 import { getInitialEntityValues } from "../../src/form/form_utils";
 import { fakeAuthController } from "../helpers/fakes";
 

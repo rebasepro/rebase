@@ -1,4 +1,4 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 import { toSerializableCollectionConfig } from "../../src/collection_editor/serializable_utils";
 import { fakeCollection } from "../helpers/fakes";

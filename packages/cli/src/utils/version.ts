@@ -31,7 +31,7 @@ function readVersion(): string {
         if (fs.existsSync(manifest)) {
             try {
                 const pkg = JSON.parse(fs.readFileSync(manifest, "utf-8"));
-                if (pkg.name === "@rebasepro/cli" && typeof pkg.version === "string") return pkg.version;
+                if (pkg.name === "@corabase/cli" && typeof pkg.version === "string") return pkg.version;
             } catch {
                 // A malformed manifest on the way up is not ours to complain
                 // about; keep walking.

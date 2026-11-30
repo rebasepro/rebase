@@ -1,4 +1,4 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { resolveFormLayout } from "../../src/collections/form-layout";
 
 describe("resolveFormLayout — secondary field disclosure", () => {

@@ -1,5 +1,5 @@
 /**
- * The pure halves of `rebase db request-role migrate` and `rebase db provision
+ * The pure halves of `corabase db request-role migrate` and `corabase db provision
  * --print`: the lines they accept, which roles a migration moves between, and
  * what they print. The database halves are the security modules' own.
  */
@@ -107,12 +107,12 @@ describe("renderMigrationPlan", () => {
 
 describe("requestRoleReminder", () => {
     it("names the environment variable for one role", () => {
-        expect(requestRoleReminder(["acme_prod_user"])).toContain("REBASE_RLS_REQUEST_ROLE=acme_prod_user");
+        expect(requestRoleReminder(["acme_prod_user"])).toContain("CORABASE_RLS_REQUEST_ROLE=acme_prod_user");
     });
 
     it("sends several roles to the setting in code, which is the only place they fit", () => {
         const text = requestRoleReminder(["authenticated", "anon"]);
-        expect(text).not.toContain("REBASE_RLS_REQUEST_ROLE");
+        expect(text).not.toContain("CORABASE_RLS_REQUEST_ROLE");
         expect(text).toContain("rls.requestRoles: [\"authenticated\", \"anon\"]");
     });
 });

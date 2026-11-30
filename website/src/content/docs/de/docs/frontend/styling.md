@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d29618687855b39
+sourceHash: 0d4f04d2570b2044
 title: Styling benutzerdefinierter UI
 sidebar_label: Styling benutzerdefinierter UI
 description: Erstellen Sie benutzerdefinierte Ansichten, Startseiten und Aktionen aus denselben Komponenten und Theme-Tokens wie der Rest des Admin-Bereichs, damit sie nativ wirken und dem Theme folgen.
@@ -17,10 +17,10 @@ Die Alternative besteht darin, eine zweite Designsprache innerhalb derselben App
 
 ## Die Regel
 
-**Importieren Sie Komponenten aus `@rebasepro/ui`. Greifen Sie nur für das Layout auf ein reines `<div>` und CSS-Klassen zurück.**
+**Importieren Sie Komponenten aus `@corabase/ui`. Greifen Sie nur für das Layout auf ein reines `<div>` und CSS-Klassen zurück.**
 
 ```tsx
-import { Alert, Button, Card, Chip, Typography } from "@rebasepro/ui";
+import { Alert, Button, Card, Chip, Typography } from "@corabase/ui";
 
 export function DashboardView() {
     return (
@@ -70,19 +70,19 @@ Die Produkt-UI geht nicht unter `text-xs`, mit einer Ausnahme: Die `micro`-Varia
 
 ## Setup
 
-Custom UI benötigt das CSS des Themes und Tailwind muss auf die Packages verweisen, da die *innerhalb* von `@rebasepro/ui` verwendeten Utility-Klassen sonst niemals generiert werden:
+Custom UI benötigt das CSS des Themes und Tailwind muss auf die Packages verweisen, da die *innerhalb* von `@corabase/ui` verwendeten Utility-Klassen sonst niemals generiert werden:
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 /* Without this, Tailwind never scans the kit's own classes. */
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`rebase init` schreibt dies automatisch für Sie. Wenn Ihre benutzerdefinierte Ansicht ungestylt gerendert wird, ist dies der erste Punkt, den Sie überprüfen sollten.
+`corabase init` schreibt dies automatisch für Sie. Wenn Ihre benutzerdefinierte Ansicht ungestylt gerendert wird, ist dies der erste Punkt, den Sie überprüfen sollten.
 
 ## Checkliste
 

@@ -1,12 +1,12 @@
 /**
- * `rebase doctor` reads the database the way the planner built it.
+ * `corabase doctor` reads the database the way the planner built it.
  *
  * Two places it did not, each found against a real database:
  *
  *  - **Long enum names.** An enum type is named `<table>_<column>` and Postgres
  *    keeps 63 bytes of it. The planner truncates the same way; the doctor looked
  *    up the full name, so every enum on a long column was "missing" and its
- *    remedy — `rebase db push` — could never clear it. It also matched a type of
+ *    remedy — `corabase db push` — could never clear it. It also matched a type of
  *    the same name in any schema.
  *  - **Primary keys.** `id` sat in a skip list, so a collection whose key type
  *    or key column disagreed with the table read "In sync". So did a table
@@ -17,7 +17,7 @@
  * `pg.Pool` the doctor opens.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTables } from "../src/schema/ensure-tables";
 import { checkTablesVsDatabase, type DoctorIssue } from "../src/schema/doctor";
 import { compileSet } from "./helpers/plan-tables";
@@ -123,7 +123,7 @@ describe("the doctor against the database the planner built", () => {
         expect(issues.some(i => i.category === "missing_enum" && i.column === "kind")).toBe(true);
     });
 
-    it("does not send a removed enum label back to `rebase db push`, which cannot remove it", async () => {
+    it("does not send a removed enum label back to `corabase db push`, which cannot remove it", async () => {
         const tags = (labels: string[]): LegacyCollectionConfig => ({
             slug: "tags",
             table: "tags",
@@ -135,7 +135,7 @@ describe("the doctor against the database the planner built", () => {
         });
         await ensureTables(mockDb!, compileSet([tags(["a", "b"])]));
         const issue = (await issuesOf([tags(["a"])])).find(i => i.category === "enum_value_mismatch");
-        expect(issue?.fix).not.toMatch(/^Run `rebase db push`/);
+        expect(issue?.fix).not.toMatch(/^Run `corabase db push`/);
         expect(issue?.fix).toContain("DROP TYPE");
     });
 

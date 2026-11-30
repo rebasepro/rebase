@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
-import { DEFAULT_LIST_LIMIT } from "@rebasepro/types";
+import { DEFAULT_LIST_LIMIT } from "@corabase/types";
 import { createTableClient, type TableRealtime } from "./table";
-import type { FindResult } from "@rebasepro/types";
+import type { FindResult } from "@corabase/types";
 import { fakeTransport, type RequestAnswer } from "../test/support/fake-transport";
 
 type Row = { id: string };

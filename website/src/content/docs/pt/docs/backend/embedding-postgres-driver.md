@@ -1,16 +1,16 @@
 ---
-sourceHash: f3538d71b8d21ca0
+sourceHash: 5cbeeb3598857423
 title: Embutindo o Driver Postgres
 sidebar_label: Embutindo o Driver Postgres
-description: Abra o driver de dados e o socket em tempo real do @rebasepro/server-postgres dentro do Express, Fastify ou Node puro, sem o servidor Corabase — réplicas de leitura, Drizzle e draining incluídos.
+description: Abra o driver de dados e o socket em tempo real do @corabase/server-postgres dentro do Express, Fastify ou Node puro, sem o servidor Corabase — réplicas de leitura, Drizzle e draining incluídos.
 ---
 
-Um nível abaixo de um [servidor customizado](/docs/backend/custom-server/), o `@rebasepro/server-postgres` funciona completamente sem o servidor Corabase. Ele depende do Drizzle e do `http.Server` do Node, para que você possa abrir o driver de dados e o socket em tempo real dentro do Express, Fastify ou Node puro. Neste nível, você mesmo monta o backend: não há rotas de autenticação, nem armazenamento e nem API de administração, a menos que você as construa.
+Um nível abaixo de um [servidor customizado](/docs/backend/custom-server/), o `@corabase/server-postgres` funciona completamente sem o servidor Corabase. Ele depende do Drizzle e do `http.Server` do Node, para que você possa abrir o driver de dados e o socket em tempo real dentro do Express, Fastify ou Node puro. Neste nível, você mesmo monta o backend: não há rotas de autenticação, nem armazenamento e nem API de administração, a menos que você as construa.
 
 ## Instalação
 
 ```bash
-npm install @rebasepro/server-postgres @rebasepro/types express pg drizzle-orm
+npm install @corabase/server-postgres @corabase/types express pg drizzle-orm
 ```
 
 ## Abrindo o driver e o socket
@@ -26,7 +26,7 @@ import {
     createPostgresWebSocket,
     openPostgresDriver,
     postgresDriverConfigFromEnv
-} from "@rebasepro/server-postgres";
+} from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 async function startServer() {
@@ -114,10 +114,10 @@ async function startServer() {
 startServer();
 ```
 
-`./tables` é um módulo seu que compila suas `defineTable`s com `compileSchema` de `@rebasepro/common`: o descritor de cada tabela com seus hooks, a partir do qual o driver constrói seu modelo de tempo de execução ([Scripts](/docs/backend/scripts/#openrebase) aceita a mesma lista):
+`./tables` é um módulo seu que compila suas `defineTable`s com `compileSchema` de `@corabase/common`: o descritor de cada tabela com seus hooks, a partir do qual o driver constrói seu modelo de tempo de execução ([Scripts](/docs/backend/scripts/#openrebase) aceita a mesma lista):
 
 ```typescript
-import { compileSchema } from "@rebasepro/common";
+import { compileSchema } from "@corabase/common";
 import { products, orders } from "./schema";
 
 export const tables = compileSchema([products, orders]);
@@ -125,7 +125,7 @@ export const tables = compileSchema([products, orders]);
 
 `openPostgresDriver` é o que `createPostgresAdapter` executa quando o servidor Corabase inicializa, após `postgresDriverConfigFromEnv` ter lido o ambiente para a configuração. Seu segundo argumento define o que abrir: as `tables`, se a abertura pode executar seu próprio DDL (`provision`, padrão `true`), e que papel este processo desempenha no realtime (`realtime: false` para nenhum).
 
-Ele não cria nenhuma tabela da aplicação, portanto, contra um banco de dados sem elas, `POST /api/products` responde com `500` "Table not found for 'products' (table: products)". Crie as tabelas primeiro. `rebase db push` faz isso a partir de um projeto Corabase cujo `backend/schema` as declara. Neste servidor, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` antes de `openPostgresDriver` adiciona as tabelas e colunas que faltam no banco de dados, assim como a inicialização do servidor Corabase faz, e não altera nada do que já existe.
+Ele não cria nenhuma tabela da aplicação, portanto, contra um banco de dados sem elas, `POST /api/products` responde com `500` "Table not found for 'products' (table: products)". Crie as tabelas primeiro. `corabase db push` faz isso a partir de um projeto Corabase cujo `backend/schema` as declara. Neste servidor, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` antes de `openPostgresDriver` adiciona as tabelas e colunas que faltam no banco de dados, assim como a inicialização do servidor Corabase faz, e não altera nada do que já existe.
 
 ## Conexões com Réplicas de Leitura
 Defina `readConnectionString` na configuração do driver, ou a variável de ambiente `DATABASE_READ_URL`, que a inicialização do servidor e `postgresDriverConfigFromEnv` leem para ele, e o driver abre um segundo pool de conexões contra sua réplica de leitura, sob `internals.readDb`. As leituras vão para a réplica; as escritas permanecem no primário.

@@ -4,7 +4,7 @@ import os from "os";
 import path from "path";
 
 /**
- * `rebase telemetry`.
+ * `corabase telemetry`.
  *
  * The command exists to make the subsystem checkable, so the assertions are
  * about what it *shows*: that `show` refuses to invent a payload when nothing
@@ -23,7 +23,7 @@ beforeEach(() => {
     vi.spyOn(os, "homedir").mockReturnValue(home);
     vi.resetModules();
     delete process.env.DO_NOT_TRACK;
-    delete process.env.REBASE_TELEMETRY_DISABLED;
+    delete process.env.CORABASE_TELEMETRY_DISABLED;
     delete process.env.CI;
     out = [];
     vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => {
@@ -40,14 +40,14 @@ force: true });
     process.exitCode = undefined;
 });
 
-/** argv as the dispatcher passes it: ["node", "rebase", "telemetry", <sub>]. */
+/** argv as the dispatcher passes it: ["node", "corabase", "telemetry", <sub>]. */
 async function run(sub?: string) {
     const { telemetryCommand } = await import("./telemetry");
-    await telemetryCommand(["node", "rebase", "telemetry", ...(sub ? [sub] : [])]);
+    await telemetryCommand(["node", "corabase", "telemetry", ...(sub ? [sub] : [])]);
     return out.join("\n");
 }
 
-describe("rebase telemetry", () => {
+describe("corabase telemetry", () => {
 
     it("defaults to status", async () => {
         expect(await run()).toMatch(/Status:/);
@@ -95,7 +95,7 @@ describe("rebase telemetry", () => {
 
     it("names the unknown subcommand and fails", async () => {
         // It used to print the status/help page and set exit 1 — which made a
-        // typo indistinguishable from `rebase telemetry --help` apart from an
+        // typo indistinguishable from `corabase telemetry --help` apart from an
         // exit code nobody reads at a prompt.
         const exit = vi.spyOn(process, "exit").mockImplementation(code => {
             throw new Error(`process.exit(${code})`);
@@ -107,7 +107,7 @@ describe("rebase telemetry", () => {
 
         await expect(run("frobnicate")).rejects.toThrow("process.exit(1)");
         expect(errors.join("\n")).toMatch(/Unknown telemetry command "frobnicate"/);
-        expect(errors.join("\n")).toMatch(/rebase telemetry --help/);
+        expect(errors.join("\n")).toMatch(/corabase telemetry --help/);
         expect(exit).toHaveBeenCalledWith(1);
     });
 
@@ -129,7 +129,7 @@ describe("rebase telemetry", () => {
         setConsent(true);
 
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-proj-"));
-        fs.writeFileSync(path.join(dir, "rebase.json"), '{"rebase":"^1","apps":{},"telemetry":true}', "utf-8");
+        fs.writeFileSync(path.join(dir, "corabase.json"), '{"corabase":"^1","apps":{},"telemetry":true}', "utf-8");
         const previousCwd = process.cwd();
         try {
             process.chdir(dir);
@@ -144,8 +144,8 @@ force: true });
     });
 
     it("names the endpoint it would send to", async () => {
-        process.env.REBASE_TELEMETRY_ENDPOINT = "https://collector.example.com";
+        process.env.CORABASE_TELEMETRY_ENDPOINT = "https://collector.example.com";
         expect(await run("status")).toMatch(/collector\.example\.com/);
-        delete process.env.REBASE_TELEMETRY_ENDPOINT;
+        delete process.env.CORABASE_TELEMETRY_ENDPOINT;
     });
 });

@@ -1,11 +1,11 @@
 import { describe, expect, it, afterEach } from "@jest/globals";
 import { Hono } from "hono";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
-import { database, resetDeclaredResources } from "@rebasepro/types";
+import { database, resetDeclaredResources } from "@corabase/types";
 import { tablesFrom } from "./helpers/tables";
 
 /**

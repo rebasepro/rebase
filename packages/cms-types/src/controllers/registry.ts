@@ -7,7 +7,7 @@ import type { EntityAction } from "../types/entity_actions";
 import type { AppView, NavigationGroupMapping } from "./navigation";
 import type { AdminCollection } from "../admin_collection";
 import type { TableCustomization } from "../table_customization";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 /**
  * Options to enable the built-in collection editor.
@@ -88,7 +88,7 @@ export interface RebaseCMSConfig {
      * For embedding and tests: the tables to render instead of the ones the
      * server serves. Given, the panel asks the server for none and projects
      * these, with `tableCustomizations` folded in, exactly as it would the
-     * served ones — build them with `compileTables` from `@rebasepro/common`.
+     * served ones — build them with `compileTables` from `@corabase/common`.
      *
      * An app talking to its own backend leaves this out.
      *
@@ -187,7 +187,7 @@ export interface RebaseStudioConfig {
  * Props of the `<RebaseAuth>` front-end route — what the sign-in screen renders.
  *
  * Named `RebaseAuthConfig` until it collided head-on with `RebaseAuthConfig` in
- * `@rebasepro/server`, which is the *backend* auth configuration: JWT secrets,
+ * `@corabase/server`, which is the *backend* auth configuration: JWT secrets,
  * OAuth providers, password hooks, the users collection. Two unrelated shapes
  * under one name, one of them exported from a package whose whole job is to be
  * imported alongside the other.

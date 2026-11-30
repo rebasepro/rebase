@@ -30,7 +30,7 @@
  * ## And `test:watch`
  *
  * The same argument one step further. CONTRIBUTING now tells people to iterate
- * with `pnpm --filter @rebasepro/<pkg> test:watch`, and that sentence was false
+ * with `pnpm --filter @corabase/<pkg> test:watch`, and that sentence was false
  * for all twenty-one packages when it was written: not one declared the script,
  * so the documented loop was "run the whole suite again". An instruction nothing
  * checks is one that stops being true, so the gate checks it.

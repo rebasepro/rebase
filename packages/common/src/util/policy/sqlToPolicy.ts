@@ -1,5 +1,5 @@
-import { ANONYMOUS_USER_ID, ANONYMOUS_USER_IDS, LiteralPolicyOperand, PolicyExpression, policy, rewriteLegacyRlsFunctions } from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+import { ANONYMOUS_USER_ID, ANONYMOUS_USER_IDS, LiteralPolicyOperand, PolicyExpression, policy, rewriteLegacyRlsFunctions } from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 /**
  * A tiny, regex-based SQL "parser" for security rules.

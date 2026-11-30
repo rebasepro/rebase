@@ -1,5 +1,5 @@
 /**
- * Generate the @rebasepro/ui component reference into the Starlight docs.
+ * Generate the @corabase/ui component reference into the Starlight docs.
  *
  * Source of truth is the design-sync output, not hand-written prose:
  *   ds-bundle/components/<group>/<Name>/<Name>.d.ts  → the props table
@@ -307,11 +307,11 @@ function main() {
             const dts = fs.readFileSync(dtsPath, "utf8");
             const props = readProps(dts, name);
             const example = readExample(name);
-            const summary = (dts.match(/\/\*\*\s*\n\s*\*\s*(.+?)\s*\n/) || [])[1] || `${name} from @rebasepro/ui.`;
+            const summary = (dts.match(/\/\*\*\s*\n\s*\*\s*(.+?)\s*\n/) || [])[1] || `${name} from @corabase/ui.`;
 
             let md = `---\ntitle: ${name}\nsidebar_label: ${name}\n`;
-            md += `description: ${name} — a component from @rebasepro/ui, the library Corabase CMS and Corabase Studio are built from.\n---\n\n`;
-            md += `\`\`\`ts\nimport { ${name} } from "@rebasepro/ui";\n\`\`\`\n\n`;
+            md += `description: ${name} — a component from @corabase/ui, the library Corabase CMS and Corabase Studio are built from.\n---\n\n`;
+            md += `\`\`\`ts\nimport { ${name} } from "@corabase/ui";\n\`\`\`\n\n`;
 
             const deprecation = readDeprecation(dts, name);
             if (deprecation) md += `:::caution[Deprecated]\n${deprecation}\n:::\n\n`;
@@ -345,7 +345,7 @@ function main() {
     for (const [section, names] of Object.entries(bySection)) {
         const label = SECTION_LABEL[section] || section;
         let md = `---\ntitle: ${label}\nsidebar_label: Overview\n`;
-        md += `description: ${label} in @rebasepro/ui — the component library Corabase CMS and Corabase Studio are built from.\n---\n\n`;
+        md += `description: ${label} in @corabase/ui — the component library Corabase CMS and Corabase Studio are built from.\n---\n\n`;
         md += `${names.length} components.\n\n`;
         md += names.sort().map(n => `- [${n}](/docs/ui/${section}/${n.toLowerCase()})`).join("\n") + "\n";
         fs.writeFileSync(path.join(OUT, section, "index.mdx"), md);

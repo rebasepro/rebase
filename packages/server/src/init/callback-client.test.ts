@@ -1,4 +1,4 @@
-import type { InitializedDriver } from "@rebasepro/types";
+import type { InitializedDriver } from "@corabase/types";
 import { injectCallbackClient } from "./callback-client";
 
 /** A driver result the way a bootstrapper returns one: the driver sits on `internals`. */

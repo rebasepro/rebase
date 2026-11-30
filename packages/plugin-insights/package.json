@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/plugin-insights",
+  "name": "@corabase/plugin-insights",
   "version": "0.38.1",
   "description": "KPI tiles and charts for the admin panel of Corabase, the open-source Postgres BaaS: useInsightData loads each figure once per signed-in user and shares it.",
   "keywords": [
@@ -40,11 +40,11 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@rebasepro/cms-types": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/app": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/ui": "workspace:*"
+    "@corabase/cms-types": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/app": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/ui": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.2.7",
@@ -102,8 +102,8 @@
       "node"
     ],
     "moduleNameMapper": {
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
     },
     "maxWorkers": 4
   },

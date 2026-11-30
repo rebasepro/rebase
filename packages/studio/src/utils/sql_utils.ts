@@ -1,6 +1,6 @@
 import { astVisitor, parse, type Statement } from "pgsql-ast-parser";
-import { csvRecord } from "@rebasepro/utils";
-import type { SqlScriptResult, TableDescriptor } from "@rebasepro/types";
+import { csvRecord } from "@corabase/utils";
+import type { SqlScriptResult, TableDescriptor } from "@corabase/types";
 import type { TableInfo } from "../components/SQLEditor/sql_editor_types";
 
 /** The statements in `sqlText`, or `null` when the parser cannot read it. */

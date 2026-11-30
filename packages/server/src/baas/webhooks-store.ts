@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import type { WebhookConfig, WebhookDispatcher } from "../services/webhook-service";

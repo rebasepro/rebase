@@ -1,8 +1,8 @@
 ---
-sourceHash: a76d47a7319790df
+sourceHash: bd3b9864394684b1
 title: Weiterleitungen und Clean URLs
 sidebar_label: Weiterleitungen & Clean URLs
-description: "Eine statische App in rebase.json kann Anfragen mit Weiterleitungen beantworten (Vercel-ähnliches :param-Matching, Host-, negierte Host- und Query-Bedingungen) und mit cleanUrls x.html unter /x bereitstellen."
+description: "Eine statische App in corabase.json kann Anfragen mit Weiterleitungen beantworten (Vercel-ähnliches :param-Matching, Host-, negierte Host- und Query-Bedingungen) und mit cleanUrls x.html unter /x bereitstellen."
 ---
 
 Eine statische App kann bestimmte Anfragen mit einer Weiterleitung statt einer Datei beantworten und ihre HTML-Seiten ohne das `.html` bereitstellen:
@@ -49,7 +49,7 @@ Weiterleitungen werden in der Reihenfolge geprüft, in der sie definiert sind, n
 Builds, und die erste Übereinstimmung antwortet. Ein Pfad, den eine der
 [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) der App an eine Funktion weiterleitet, gehört der
 Funktion, und die Pfade des Backends (`/api`, `/health` und der Rest) werden niemals
-weitergeleitet. `rebase.json` wird abgelehnt, wenn eine Weiterleitung niemals zutreffen könnte (ein
+weitergeleitet. `corabase.json` wird abgelehnt, wenn eine Weiterleitung niemals zutreffen könnte (ein
 `from` außerhalb der App oder unter dem Pfad einer anderen App), wenn zwei Weiterleitungen auf
 dieselben Anfragen zutreffen, und wenn eine Weiterleitung eine Anfrage an einen Pfad sendet, auf den ihr eigenes
 `from` erneut zutrifft, was zu einer Endlosschleife führen würde.
@@ -87,7 +87,7 @@ wobei Pfad und Query beibehalten werden:
 Behalten Sie darin eine Platzhalterdatei, wie etwa eine `index.html`, da Git keine leeren
 Verzeichnisse speichert. Keine Anfrage erreicht diese. Auf Corabase Cloud registriert das Deployment
 `example.com` wie den Hostnamen jeder App und gibt den A-Record aus, den der
-Apex der Domain benötigt. Anders als [`rebase cloud domains redirect`](/docs/cli/cloud/), das
+Apex der Domain benötigt. Anders als [`corabase cloud domains redirect`](/docs/cli/cloud/), das
 eine Domain an die primäre Domain des Projekts weiterleitet, kann eine Weiterleitung sie
 überallhin senden, und eine Domain, unter der eine App bereitgestellt wird, wird niemals an die primäre weitergeleitet.
 
@@ -117,7 +117,7 @@ ein Verzeichnis mit dem exakten Namen der Anfrage wird zuerst ausgeliefert, soda
 }
 ```
 
-wird in der statischen App in `rebase.json` zu:
+wird in der statischen App in `corabase.json` zu:
 
 ```json
 {
@@ -131,7 +131,7 @@ wird in der statischen App in `rebase.json` zu:
 }
 ```
 
-| `vercel.json` | `rebase.json` |
+| `vercel.json` | `corabase.json` |
 | --- | --- |
 | `source` | `from` |
 | `destination` | `to` |
@@ -152,14 +152,14 @@ Funktion, die mit einer beliebigen Weiterleitung antworten kann.
 ## Wo sie gelten
 
 Beide werden von der Runtime aus dem erstellten Bundle bereitgestellt, wo immer sie ausgeführt wird:
-`rebase start`, ein selbst gehosteter Server, und auf Corabase Cloud jede statische App, die
-`rebase cloud deploy` in das Bundle des Backends einbindet. Unter `rebase dev` wird eine
+`corabase start`, ein selbst gehosteter Server, und auf Corabase Cloud jede statische App, die
+`corabase cloud deploy` in das Bundle des Backends einbindet. Unter `corabase dev` wird eine
 App ohne Build-Schritt vom Dev-Backend mit beidem bedient. Eine App mit einem
 Build läuft auf dem Dev-Server von Vite, der keines von beiden anwendet; testen Sie diese mit
-`rebase start` gegen einen Build. Eine statische App, die eigenständig auf Corabase Cloud bereitgestellt wird
-(`rebase cloud deploy <app>`), wird über statisches Hosting bereitgestellt, das diese noch nicht
+`corabase start` gegen einen Build. Eine statische App, die eigenständig auf Corabase Cloud bereitgestellt wird
+(`corabase cloud deploy <app>`), wird über statisches Hosting bereitgestellt, das diese noch nicht
 anwendet, weshalb dieses Deployment abgelehnt wird; stellen Sie das Backend bereit, welches die App einbindet.
 
 ## Verwandte Themen
 
-- [Apps und Repositories](/docs/architecture/apps-and-repositories/): die App-Einträge in `rebase.json`, zu denen diese Felder gehören, und die beiden Formen von `path`.
+- [Apps und Repositories](/docs/architecture/apps-and-repositories/): die App-Einträge in `corabase.json`, zu denen diese Felder gehören, und die beiden Formen von `path`.

@@ -1,15 +1,15 @@
 import type { FieldProps } from "../../types/fields";
-import type { ArrayProperty, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, Property } from "@corabase/cms-types";
 import React from "react";
 ;
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { PropertyFieldBinding } from "../PropertyFieldBinding";
-import { ExpandablePanel, Typography } from "@rebasepro/ui";
-import { getArrayResolvedProperties } from "@rebasepro/cms-types";
-import { isDisabled, isReadOnly } from "@rebasepro/app";
+import { ExpandablePanel, Typography } from "@corabase/ui";
+import { getArrayResolvedProperties } from "@corabase/cms-types";
+import { isDisabled, isReadOnly } from "@corabase/app";
 import { getIconForProperty } from "../../util/property_utils";
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 
 /**
  * Array field used for custom

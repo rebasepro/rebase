@@ -3,8 +3,8 @@
  * before that fixture moved to `defineTable`: the legacy half of its parity
  * proof (see `legacy-collections.ts`).
  */
-import { defineLegacyCollection } from "@rebasepro/common/migrate";
-import type { LegacyAnyCollectionConfig } from "@rebasepro/common/migrate";
+import { defineLegacyCollection } from "@corabase/common/migrate";
+import type { LegacyAnyCollectionConfig } from "@corabase/common/migrate";
 
 export const authors = defineLegacyCollection({
     name: "Authors",

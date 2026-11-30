@@ -1,9 +1,9 @@
-import type { EntityStatus, RebaseSdkData, SDKTableClient, WriteOptions } from "@rebasepro/types";
-import { RebaseApiError } from "@rebasepro/types";
-import type { AdminCollection, RebaseContext } from "@rebasepro/cms-types";
-import { buildCompositeId } from "@rebasepro/common";
-import { resolvePrimaryKeys } from "@rebasepro/cms-types";
-import { toSnakeCase } from "@rebasepro/utils";
+import type { EntityStatus, RebaseSdkData, SDKTableClient, WriteOptions } from "@corabase/types";
+import { RebaseApiError } from "@corabase/types";
+import type { AdminCollection, RebaseContext } from "@corabase/cms-types";
+import { buildCompositeId } from "@corabase/common";
+import { resolvePrimaryKeys } from "@corabase/cms-types";
+import { toSnakeCase } from "@corabase/utils";
 import type { SdkDataLayer } from "./sdkData";
 import { signalWrite } from "./dataChanges";
 import { deleteWithCallbacks, writeWithSaveCallbacks } from "./writeCallbacks";
@@ -12,7 +12,7 @@ type Row = Record<string, unknown>;
 
 /**
  * How deep writes started by browser callbacks may nest — the backend's cap
- * (`MAX_WRITE_DEPTH` in `@rebasepro/server-postgres`), for the same reason: a
+ * (`MAX_WRITE_DEPTH` in `@corabase/server-postgres`), for the same reason: a
  * `browserCallbacks` hook that writes its own collection through
  * `context.data` runs that collection's hooks again, and nothing else stops
  * it. Deep enough for any chain that ends, shallow enough that a loop stops

@@ -1,9 +1,9 @@
 /**
  * The auth limiters count in the store the deployment configured.
  *
- * `REBASE_RATE_LIMIT_STORE=sql` is documented as where auth rate-limit counters
+ * `CORABASE_RATE_LIMIT_STORE=sql` is documented as where auth rate-limit counters
  * live, and the OTP route's own comment said its per-address budget was
- * "shared with `REBASE_RATE_LIMIT_STORE=sql`". It was wired into the data,
+ * "shared with `CORABASE_RATE_LIMIT_STORE=sql`". It was wired into the data,
  * functions and storage limiters only. Every auth limiter was a module-level
  * constant built at import time with a private in-memory store, so on N
  * replicas the OTP brute-force limit (5 attempts per address), the MFA limit,
@@ -16,7 +16,7 @@
 import { describe, expect, it, afterEach, beforeEach, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import type { BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
+import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import type { RateLimitDecision } from "../src/auth/rate-limit-store";
@@ -84,20 +84,20 @@ const post = (app: Hono<HonoEnv>, path: string, body: unknown) => app.request(pa
     body: JSON.stringify(body)
 });
 
-const ORIGINAL = process.env.REBASE_RATE_LIMIT_STORE;
+const ORIGINAL = process.env.CORABASE_RATE_LIMIT_STORE;
 
 beforeEach(() => {
     mockSharedHits.length = 0;
 });
 
 afterEach(() => {
-    if (ORIGINAL === undefined) delete process.env.REBASE_RATE_LIMIT_STORE;
-    else process.env.REBASE_RATE_LIMIT_STORE = ORIGINAL;
+    if (ORIGINAL === undefined) delete process.env.CORABASE_RATE_LIMIT_STORE;
+    else process.env.CORABASE_RATE_LIMIT_STORE = ORIGINAL;
 });
 
-describe("with REBASE_RATE_LIMIT_STORE=sql", () => {
+describe("with CORABASE_RATE_LIMIT_STORE=sql", () => {
     beforeEach(() => {
-        process.env.REBASE_RATE_LIMIT_STORE = "sql";
+        process.env.CORABASE_RATE_LIMIT_STORE = "sql";
     });
 
     it("counts the per-address OTP verification budget in the shared store", async () => {
@@ -133,9 +133,9 @@ describe("with REBASE_RATE_LIMIT_STORE=sql", () => {
 
 describe("with the default store", () => {
     it("keeps the auth limiters off a store an earlier boot configured", async () => {
-        process.env.REBASE_RATE_LIMIT_STORE = "sql";
+        process.env.CORABASE_RATE_LIMIT_STORE = "sql";
         await boot();
-        delete process.env.REBASE_RATE_LIMIT_STORE;
+        delete process.env.CORABASE_RATE_LIMIT_STORE;
         const app = await boot();
         mockSharedHits.length = 0;
 

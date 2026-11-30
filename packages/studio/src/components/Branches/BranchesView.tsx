@@ -23,11 +23,11 @@ import {
     TextField,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
-import { useRebaseContext, useSnackbarController, ConfirmationDialog, useTranslation } from "@rebasepro/app";
-import { isBranchAdmin } from "@rebasepro/types";
-import type { BranchInfo } from "@rebasepro/types";
-import { formatRelativeTime } from "@rebasepro/utils";
+} from "@corabase/ui";
+import { useRebaseContext, useSnackbarController, ConfirmationDialog, useTranslation } from "@corabase/app";
+import { isBranchAdmin } from "@corabase/types";
+import type { BranchInfo } from "@corabase/types";
+import { formatRelativeTime } from "@corabase/utils";
 
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 import { BranchDiffView } from "./BranchDiffView";
@@ -320,11 +320,11 @@ export function BranchesView() {
                                             <Typography variant="body2" className="text-[13px]">
                                                 {t("studio_branches_usage_switch")}
                                             </Typography>
-                                            <UsageCommand command={`rebase db branch switch ${selected.name}`}/>
+                                            <UsageCommand command={`corabase db branch switch ${selected.name}`}/>
                                             <Typography variant="body2" className="text-[13px]">
                                                 {t("studio_branches_usage_off")}
                                             </Typography>
-                                            <UsageCommand command="rebase db branch switch --off"/>
+                                            <UsageCommand command="corabase db branch switch --off"/>
                                             <Typography variant="body2" className="text-[13px]">
                                                 {t("studio_branches_usage_isolated")}
                                             </Typography>

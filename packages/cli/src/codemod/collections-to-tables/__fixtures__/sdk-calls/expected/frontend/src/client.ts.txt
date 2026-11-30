@@ -1,4 +1,4 @@
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import type { TableName, TablesDictionary } from "./generated/sdk/database.types";
 
 export const client = createRebaseClient({

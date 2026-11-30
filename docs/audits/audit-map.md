@@ -123,7 +123,7 @@ sweep log and the changelog as usual.
     `GCSStorageController.ts`. Three implementations of one interface: list/delete/copy
     semantics, error mapping, streaming and memory behaviour. **partial**
 30. **Multi-source storage topology** — `storage-registry.ts`, `client/src/storage-registry.ts`,
-    `rebase.json` topology, `<BASE>__<KEY>` env suffix, migration between sources. **partial**
+    `corabase.json` topology, `<BASE>__<KEY>` env suffix, migration between sources. **partial**
 31. **Uploads: tus + image transforms** — `tus-handler.ts`, `image-transform.ts`.
     Resumable-upload state, orphan cleanup, transform param validation, decompression bombs. **done 2026-08-08**.
 
@@ -198,15 +198,15 @@ sweep log and the changelog as usual.
 
 ## H. CLI & developer experience
 
-58. **`rebase init`** — `commands/init.ts` + tests. Port probing (the loopback-postgres
+58. **`corabase init`** — `commands/init.ts` + tests. Port probing (the loopback-postgres
     misroute), template correctness, refusal guards, re-run on an existing project. **partial**
-59. **`rebase dev` / `start`** — two processes, port reporting, reload, crash surfacing. **partial**
-60. **`rebase build` / bundle / fold-static** — `bundle.ts`, `fold-static.ts`, `manifest.ts`.
+59. **`corabase dev` / `start`** — two processes, port reporting, reload, crash surfacing. **partial**
+60. **`corabase build` / bundle / fold-static** — `bundle.ts`, `fold-static.ts`, `manifest.ts`.
     Bundle contract vs. runtime expectations, declared deps, reproducibility. **partial**
-61. **`rebase db` / `schema`** — push/pull safety, destructive gate, dry-run honesty. **partial**
-62. **`rebase cloud`** — `commands/cloud/`. JSON-mode off-TTY, error messages, auth,
+61. **`corabase db` / `schema`** — push/pull safety, destructive gate, dry-run honesty. **partial**
+62. **`corabase cloud`** — `commands/cloud/`. JSON-mode off-TTY, error messages, auth,
     idempotency of deploy. **partial**
-63. **`rebase eject`** — does the ejected project actually build and run? **done 2026-08-08**.
+63. **`corabase eject`** — does the ejected project actually build and run? **done 2026-08-08**.
 64. **CLI auth, api-keys, apps, telemetry, skills commands** — smaller surfaces, never
     swept together: consent, storage of credentials, what telemetry sends. **done 2026-08-08**.
 65. **Scaffolded templates** — `tooling/scripts/check-templates.mjs`, `test-cli-init-*-project`.

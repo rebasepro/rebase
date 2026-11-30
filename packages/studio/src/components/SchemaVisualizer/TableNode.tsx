@@ -1,8 +1,8 @@
 import React, { memo, useMemo } from "react";
 import { Handle, Position } from "@xyflow/react";
 import type { NodeProps } from "@xyflow/react";
-import { Typography, Chip, Tooltip, cls } from "@rebasepro/ui";
-import { IconForView, useTranslation } from "@rebasepro/app";
+import { Typography, Chip, Tooltip, cls } from "@corabase/ui";
+import { IconForView, useTranslation } from "@corabase/app";
 import type { TableNodeData, ColumnInfo } from "./useSchemaGraph";
 import { getColumnRowY, getHeaderHeight } from "./schema-visualizer.utils";
 

@@ -1,4 +1,4 @@
-import type { RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { RelationDescriptor, TableDescriptor } from "@corabase/types";
 
 /**
  * Relation lookup over a {@link TableDescriptor}. A relation names its target

@@ -6,7 +6,7 @@
  * A managed runtime boots someone else's compiled project against a database it
  * has never seen. Auth tables are ensured at boot already, but collection tables
  * were not created by anything: the platform ran the app and every `/api/data/*`
- * request answered 500 on a missing relation. `rebase db push` cannot help — it
+ * request answered 500 on a missing relation. `corabase db push` cannot help — it
  * is an Atlas-driven CLI command, and the runtime image ships no CLI.
  *
  * Two halves, and only one of them is here. *What the collections ask for* is
@@ -23,11 +23,11 @@
  */
 import {
     declaredDatabaseExtensions,
-    REBASE_SCHEMA,
+    CORABASE_SCHEMA,
     type CompiledTable,
     type TableDescriptor
-} from "@rebasepro/types";
-import { logger, isConcurrentDdlRace, isDuplicateObjectRace } from "@rebasepro/server";
+} from "@corabase/types";
+import { logger, isConcurrentDdlRace, isDuplicateObjectRace } from "@corabase/server";
 import { SEARCH_STAMP_PREFIX } from "./search-column";
 import { vectorExtensionHint } from "./vector-index";
 import { planJunctionTables, quoteSqlLiteral } from "./generate-postgres-ddl-logic";
@@ -614,7 +614,7 @@ export async function ensureTables(
     // so a project with no trigger issues no statement — and not added to the
     // read set: what is *in* `rebase` is auth's business, not this planner's.
     if (schema.tables.some(table => table.triggers.length > 0)) {
-        await client.query(`CREATE SCHEMA IF NOT EXISTS "${REBASE_SCHEMA}";`);
+        await client.query(`CREATE SCHEMA IF NOT EXISTS "${CORABASE_SCHEMA}";`);
     }
 
     const existing = await readExistingSchema(client, schemas, {
@@ -706,8 +706,8 @@ export async function ensureTables(
             "table no longer declares it. Every insert will be rejected for a field you cannot set " +
             `(PG_23502, naming "${orphan.column}"). This is what a removed or renamed column looks like: ` +
             "boot neither relaxes nor drops a column unattended. Fix it with ONE of (each shows the plan and asks):\n" +
-            `      rebase schema reconcile                                    -- keep the data, stop requiring it\n` +
-            `      rebase schema reconcile --drop ${orphan.slug}.${orphan.column}  -- the column is no longer wanted\n` +
+            `      corabase schema reconcile                                    -- keep the data, stop requiring it\n` +
+            `      corabase schema reconcile --drop ${orphan.slug}.${orphan.column}  -- the column is no longer wanted\n` +
             "      ...or declare the column again, if it is still wanted.";
         logger.warn(`[schema] ${message}`);
         log?.(message);

@@ -12,7 +12,7 @@ import type {
     EntityAction,
     CollectionCustomView,
     CustomizationController
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { fakeCustomization } from "../helpers/fakes";
 
 // ---------------------------------------------------------------------------

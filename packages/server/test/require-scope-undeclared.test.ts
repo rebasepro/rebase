@@ -11,14 +11,14 @@
  * registration, for everything that can be known then, and with a 500 naming
  * the fix for an app scope this backend does not declare.
  *
- * Both guards: the one exported from `@rebasepro/server`, and the one custom
- * functions import from `@rebasepro/server/functions`.
+ * Both guards: the one exported from `@corabase/server`, and the one custom
+ * functions import from `@corabase/server/functions`.
  */
 import { afterEach, describe, expect, it } from "@jest/globals";
 import { randomUUID } from "node:crypto";
 import { Hono, type MiddlewareHandler } from "hono";
-import type { DataDriver } from "@rebasepro/types";
-import type { LegacyAuthCollectionConfig, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver } from "@corabase/types";
+import type { LegacyAuthCollectionConfig, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { createRebaseBackend, requireAuth, requireScope, type HonoEnv, type RebaseBackend } from "../src/index";
 import { defineFunction, requireScope as functionRequireScope } from "../src/functions";
 import { _resetRebaseMock } from "../src/singleton";
@@ -28,8 +28,8 @@ import { tablesFrom } from "./helpers/tables";
 
 type Guard = (scope: string, target?: string) => MiddlewareHandler<HonoEnv>;
 const GUARDS: [string, Guard][] = [
-    ["@rebasepro/server", requireScope],
-    ["@rebasepro/server/functions", functionRequireScope]
+    ["@corabase/server", requireScope],
+    ["@corabase/server/functions", functionRequireScope]
 ];
 
 describe.each(GUARDS)("requireScope from %s, at registration", (_from, guard) => {

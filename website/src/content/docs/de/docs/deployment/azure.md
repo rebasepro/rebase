@@ -1,5 +1,5 @@
 ---
-sourceHash: 5357b4e1a5e8e5f0
+sourceHash: e804c9bbce153a91
 title: Corabase auf Microsoft Azure bereitstellen
 description: Stellen Sie Ihre Corabase-Instanz sicher auf Azure mithilfe von Azure Database for PostgreSQL und Azure Container Apps bereit.
 sidebar_label: Azure
@@ -9,7 +9,7 @@ Microsoft Azure bietet enge Integrationen und Enterprise-Compliance. Die optimal
 
 Um europäische Daten-Compliance und schnelle lokale Antwortzeiten zu gewährleisten, stellen Sie Ihre Ressourcen in Regionen wie **West Europe (Amsterdam)**, **North Europe (Irland)** oder **France Central (Paris)** bereit.
 
-Nichts auf dieser Seite bezüglich Ihres Projekts ist Azure-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `rebase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, auf Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
+Nichts auf dieser Seite bezüglich Ihres Projekts ist Azure-spezifisch. Ein Corabase-Deployment besteht aus zwei trennbaren Teilen – dem veröffentlichten Runtime-Image und dem **Bundle**, das `corabase build` erzeugt – und dasselbe Bundle läuft unter Docker Compose auf einem Laptop, auf Corabase Cloud, unter dem [Helm-Chart](/docs/deployment/kubernetes) und hier.
 
 ## 1. PostgreSQL Flexible Server bereitstellen
 
@@ -26,10 +26,10 @@ Wenn Ihre Tabellen eine `col.vector()`-Spalte deklarieren, aktivieren Sie die Ex
 
 ## 2. Das Bundle bauen und in ein Image einbinden
 
-Es gibt **kein Anwendungs-Image, das aus Ihrem Quellcode gebaut werden muss**. `rebase build` erzeugt ein `dist-bundle`-Verzeichnis mit Ihren kompilierten Tabellen, Funktionen, Cronjobs und – falls Ihr Projekt eine statische App deklariert – Ihrem erstellten Frontend. Das veröffentlichte Runtime-Image führt es aus:
+Es gibt **kein Anwendungs-Image, das aus Ihrem Quellcode gebaut werden muss**. `corabase build` erzeugt ein `dist-bundle`-Verzeichnis mit Ihren kompilierten Tabellen, Funktionen, Cronjobs und – falls Ihr Projekt eine statische App deklariert – Ihrem erstellten Frontend. Das veröffentlichte Runtime-Image führt es aus:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Container Apps bezieht Images aus einer Registry, betten Sie das Bundle also in ein abgeleitetes Image ein. Drei Zeilen, und es legt exakt fest, was ausgeführt wird:
@@ -65,13 +65,13 @@ Azure Container Apps bietet eine serverlose Container-Umgebung mit integriertem 
 |------|-------|
 | `DATABASE_URL` | Ihr Azure-Postgres-Verbindungsstring |
 | `JWT_SECRET` | Eine sichere zufällige Zeichenfolge mit mindestens 32 Zeichen |
-| `REBASE_SERVICE_KEY` | Eine sichere zufällige Zeichenfolge mit mindestens 32 Zeichen |
+| `CORABASE_SERVICE_KEY` | Eine sichere zufällige Zeichenfolge mit mindestens 32 Zeichen |
 | `NODE_ENV` | `production` |
 | `CORS_ORIGINS` | Ihre Frontend-Domain (z. B. `https://yourdomain.com`) |
 | `FRONTEND_URL` | Ihre Frontend-URL (verwendet für E-Mail-Links und als CORS-Fallback) |
 | `DISABLE_SELF_REGISTRATION` | `true` |
-| `REBASE_ADMIN_EMAIL` | Die Adresse des ersten Administrators, festgelegt **vor dem ersten Start** |
-| `REBASE_ADMIN_PASSWORD` | Mindestens 12 Zeichen |
+| `CORABASE_ADMIN_EMAIL` | Die Adresse des ersten Administrators, festgelegt **vor dem ersten Start** |
+| `CORABASE_ADMIN_PASSWORD` | Mindestens 12 Zeichen |
 
 Über die letzten drei Einstellungen erhält dieses Deployment überhaupt erst einen Administrator: In der Produktionsumgebung wird das erste registrierte Konto nicht hochgestuft, sodass es sonst keine Möglichkeit gäbe, den ersten angemeldeten Aufrufer zu erzeugen. Siehe [Ihr erster Administrator](/docs/getting-started/deployment/#your-first-admin). Speichern Sie die Secrets als Container Apps Secrets und referenzieren Sie diese, anstatt sie als einfache Umgebungswerte im Klartext zu hinterlegen.
 
@@ -82,19 +82,19 @@ Azure Container Apps bietet eine serverlose Container-Umgebung mit integriertem 
 
 ## 4. Das Schema
 
-**Die Runtime erstellt beim Start fehlende Tabellen, einschließlich jener, die in `backend/schema` deklariert sind.** `REBASE_MIGRATE_ON_BOOT` ist standardmäßig auf `ensure` gesetzt, was über das gesamte Schema hinweg additiv wirkt – es erstellt fehlende Tabellen, Spalten und Enum-Typen und wendet deren Row-Level Security an – sodass der erste Start gegen einen leeren Server direkt mit der Bereitstellung Ihrer Tabellen hochfährt.
+**Die Runtime erstellt beim Start fehlende Tabellen, einschließlich jener, die in `backend/schema` deklariert sind.** `CORABASE_MIGRATE_ON_BOOT` ist standardmäßig auf `ensure` gesetzt, was über das gesamte Schema hinweg additiv wirkt – es erstellt fehlende Tabellen, Spalten und Enum-Typen und wendet deren Row-Level Security an – sodass der erste Start gegen einen leeren Server direkt mit der Bereitstellung Ihrer Tabellen hochfährt.
 
 Was `ensure` niemals tut, ist etwas zu ändern, das bereits existiert: Es ändert keinen Spaltentyp, löscht nichts und bearbeitet keine bestehenden Enum-Werte, da ein Container-Neustart ein Schema niemals als Nebeneffekt eines Deployments umstrukturieren darf.
 
 Für eine Sache ist daher weiterhin die CLI erforderlich, ausgeführt aus einem Checkout oder einem CI-Job, wobei `DATABASE_URL` auf Ihren Flexible Server verweist (fügen Sie bei Bedarf eine Firewall-Regel hinzu, die Ihre Client-IP erlaubt):
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Jede Änderung, die nicht rein additiv ist – eine umbenannte Spalte, ein eingeschränkter Datentyp, ein entferntes Feld.
 
-Das Runtime-Image wird ohne die CLI ausgeliefert, weshalb dies niemals innerhalb des Containers ausgeführt wird. Für versionierte Migrationen committen Sie stattdessen Migrationsdateien mit `rebase db generate` und führen `rebase db migrate` als Release-Schritt aus.
+Das Runtime-Image wird ohne die CLI ausgeliefert, weshalb dies niemals innerhalb des Containers ausgeführt wird. Für versionierte Migrationen committen Sie stattdessen Migrationsdateien mit `corabase db generate` und führen `corabase db migrate` als Release-Schritt aus.
 
 ## Dateispeicher
 

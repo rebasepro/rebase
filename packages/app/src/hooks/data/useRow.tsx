@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { isUnsupported } from "@rebasepro/types";
+import { isUnsupported } from "@corabase/types";
 import { messageOf, useSdkData } from "./sdkData";
 
 /**

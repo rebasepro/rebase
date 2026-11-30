@@ -1,5 +1,5 @@
 ---
-sourceHash: 72e7a6c714154369
+sourceHash: 42baba9a2697a13f
 title: Abonnements en temps réel
 sidebar_label: Temps réel
 description: Abonnez-vous aux modifications de données en direct avec le SDK typé Corabase grâce aux écouteurs temps réel basés sur WebSocket.
@@ -214,7 +214,7 @@ Le client WebSocket gère l'authentification automatiquement :
 Tous les éléments de la liste après la déconnexion ont été introduits dans la version 0.24.
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },

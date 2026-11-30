@@ -36,13 +36,13 @@ export interface RebaseBackendConfig extends Omit<RebaseBackendOptions, "provisi
      * `false` on every process but one in a split deployment: `CREATE … IF NOT
      * EXISTS` reads the catalog and then writes to it, so N processes racing to
      * provision the same schema is a state nobody designed. `bootFromBundle`
-     * derives it from `REBASE_ROLE`.
+     * derives it from `CORABASE_ROLE`.
      *
      * Becomes `createRebaseBackend`'s `provision`: everything when `true`; the
      * framework's own tables and role but neither the collection schema nor
      * change capture when `false`.
      *
-     * @internal Derived from `REBASE_ROLE` by `bootFromBundle`.
+     * @internal Derived from `CORABASE_ROLE` by `bootFromBundle`.
      */
     provisionSchema?: boolean;
 }
@@ -94,7 +94,7 @@ export async function initializeRebaseBackend(config: RebaseBackendConfig): Prom
     // shared between tenants). Log it and keep serving. Process-wide, so it belongs to the one call that owns the
     // process: a backend built with `createRebaseBackend` leaves the decision
     // to whoever does. Idempotent, and opt-out via
-    // REBASE_EXIT_ON_UNHANDLED_REJECTION.
+    // CORABASE_EXIT_ON_UNHANDLED_REJECTION.
     installUnhandledRejectionHandler();
 
     const backend = await createRebaseBackend({
@@ -102,8 +102,8 @@ export async function initializeRebaseBackend(config: RebaseBackendConfig): Prom
         // Everything this backend serves — unless this process is one of
         // several booting the same project and not the one that owns the
         // schema, which still keeps the framework's own tables current.
-        // `REBASE_MIGRATE_ON_BOOT=none` turns the collection schema off on top
-        // of either, where the DDL runs. `REBASE_PROVISION=false` turns off
+        // `CORABASE_MIGRATE_ON_BOOT=none` turns the collection schema off on top
+        // of either, where the DDL runs. `CORABASE_PROVISION=false` turns off
         // everything, the framework's own tables included: the database is
         // changed by something else, and only read here.
         provision: !resolveProvisionEnv(process.env)

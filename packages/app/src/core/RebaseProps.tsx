@@ -1,7 +1,7 @@
 import React from "react";
-import type { RebaseThemeConfig } from "@rebasepro/ui";
-import { User, DataDriver, DataSourceDefinition, StorageSource, StorageSourceDefinition, DatabaseAdmin, RebaseClient } from "@rebasepro/types";
-import { Locale, AuthController, AnalyticsEvent, UserConfigurationPersistence, UrlController, NavigationStateController, RebaseContext, EntityLinkBuilder, RebasePlugin, AnySlotContribution, PropertyConfig, EntityCustomView, CollectionCustomView, EntityAction, RebaseTranslations, ComponentOverrideMap, CollectionRegistryController } from "@rebasepro/cms-types";
+import type { RebaseThemeConfig } from "@corabase/ui";
+import { User, DataDriver, DataSourceDefinition, StorageSource, StorageSourceDefinition, DatabaseAdmin, RebaseClient } from "@corabase/types";
+import { Locale, AuthController, AnalyticsEvent, UserConfigurationPersistence, UrlController, NavigationStateController, RebaseContext, EntityLinkBuilder, RebasePlugin, AnySlotContribution, PropertyConfig, EntityCustomView, CollectionCustomView, EntityAction, RebaseTranslations, ComponentOverrideMap, CollectionRegistryController } from "@corabase/cms-types";
 
 /**
  * A data source registered on `<Rebase>`. Extends the shared
@@ -48,8 +48,8 @@ type DeepPartial<T> = T extends object
  * Controller to simulate different roles when dev mode is active.
  * @group Models
  */
-export type { EffectiveRoleController } from "@rebasepro/cms-types";
-import type { EffectiveRoleController } from "@rebasepro/cms-types";
+export type { EffectiveRoleController } from "@corabase/cms-types";
+import type { EffectiveRoleController } from "@corabase/cms-types";
 import type { ModeController } from "../hooks/useModeController";
 
 

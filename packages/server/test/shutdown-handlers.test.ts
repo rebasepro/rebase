@@ -2,7 +2,7 @@ import { createServer } from "http";
 import type { AddressInfo } from "node:net";
 import { Hono } from "hono";
 import { getRequestListener } from "@hono/node-server";
-import type { RealtimeProvider } from "@rebasepro/types";
+import type { RealtimeProvider } from "@corabase/types";
 import { createShutdown, installShutdownHandlers } from "../src/init/shutdown";
 import { waitUntil } from "../src/functions/wait-until";
 import { createExpiredTokenSweep } from "../src/auth/expired-token-sweep";

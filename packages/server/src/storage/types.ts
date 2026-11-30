@@ -2,8 +2,8 @@
  * Storage configuration and types for Corabase backend
  */
 
-import { StorageSource, UploadFileProps, UploadFileResult, DownloadConfig, DownloadMetadata, StorageListResult, StorageReference } from "@rebasepro/types";
-import type { PutObjectStreamProps, PutObjectStreamResult, StoredObjectInfo, StoredObjectRange, StoredObjectStream } from "@rebasepro/types";
+import { StorageSource, UploadFileProps, UploadFileResult, DownloadConfig, DownloadMetadata, StorageListResult, StorageReference } from "@corabase/types";
+import type { PutObjectStreamProps, PutObjectStreamResult, StoredObjectInfo, StoredObjectRange, StoredObjectStream } from "@corabase/types";
 
 /**
  * Local filesystem storage configuration
@@ -22,7 +22,7 @@ export interface LocalStorageConfig {
      * Set when this local backend stands in for an object store the source
      * declared and nothing bound — `bucket("media", { engine: "s3" })` with no
      * `S3_BUCKET__MEDIA` in a development process. Names the engine it stands
-     * in for, so boot can say so and `rebase status` can show it. Never set in
+     * in for, so boot can say so and `corabase status` can show it. Never set in
      * production, where an unbound object store stays unbound.
      */
     standsInFor?: string;
@@ -85,7 +85,7 @@ export interface GCSStorageConfig {
  *
  * Set by the platform, not by hand: `STORAGE_TYPE=platform` with
  * `STORAGE_BROKER_URL`, `STORAGE_BROKER_PROJECT` and the deployment's own
- * `REBASE_SERVICE_KEY`.
+ * `CORABASE_SERVICE_KEY`.
  */
 export interface PlatformStorageConfig {
     type: "platform";
@@ -130,7 +130,7 @@ export type {
     StoredObjectInfo,
     StoredObjectRange,
     StoredObjectStream
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * How the server writes an object. See {@link StorageController.putObject}.
@@ -278,7 +278,7 @@ export interface StorageController {
      * resolved directory, an endpoint and bucket.
      *
      * Two sources declared over one bucket or directory are one store under
-     * two names, and `rebase storage move --delete-source` between them found
+     * two names, and `corabase storage move --delete-source` between them found
      * every object "already there" — it is the same object — and deleted it
      * from both. A controller without this is found out by a probe object.
      */

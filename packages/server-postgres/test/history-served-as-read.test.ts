@@ -16,14 +16,14 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { boolean, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
-import { col, defineTable, type User } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
-import { createHistoryRoutes, type HonoEnv } from "@rebasepro/server";
+import { col, defineTable, type User } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
+import { createHistoryRoutes, type HonoEnv } from "@corabase/server";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { buildTableRegistry } from "../src/model/build-registry";
 import { RealtimeService } from "../src/services/realtimeService";
-import { REBASE_USER_ROLE } from "../src/security/rls-enforcement";
+import { CORABASE_USER_ROLE } from "../src/security/rls-enforcement";
 import { HistoryService } from "../src/history/HistoryService";
 import { ensureHistoryTableExists } from "../src/history/ensure-history-table";
 import { testUser } from "./helpers/spg-b-fixtures";
@@ -91,7 +91,7 @@ async function boot(): Promise<void> {
     // request transaction holds the restricted role.
     historyService = new HistoryService(orm, undefined, { ...state, pruneOnRecord: false });
     base = new PostgresBackendDriver(orm, new RealtimeService(orm, registry), registry, undefined, undefined, historyService);
-    base.rlsUserRole = REBASE_USER_ROLE;
+    base.rlsUserRole = CORABASE_USER_ROLE;
 }
 
 function app(user: User): Hono<HonoEnv> {
@@ -137,7 +137,7 @@ beforeEach(async () => {
     await db.waitReady;
     await db.exec(`
         CREATE SCHEMA IF NOT EXISTS rebase;
-        CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;
+        CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
         CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text
             LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('app.uid', true), '') $$;
         CREATE TABLE contacts (
@@ -149,10 +149,10 @@ beforeEach(async () => {
         -- Read: your own rows and the shared ones. Write: your own.
         CREATE POLICY read_rows ON contacts FOR SELECT USING (owner_id = rebase.uid() OR shared);
         CREATE POLICY write_rows ON contacts FOR UPDATE USING (owner_id = rebase.uid()) WITH CHECK (owner_id = rebase.uid());
-        GRANT USAGE ON SCHEMA public, rebase TO ${REBASE_USER_ROLE};
-        GRANT SELECT, INSERT, UPDATE, DELETE ON contacts TO ${REBASE_USER_ROLE};
-        GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ${REBASE_USER_ROLE};
-        GRANT EXECUTE ON FUNCTION rebase.uid() TO ${REBASE_USER_ROLE};
+        GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};
+        GRANT SELECT, INSERT, UPDATE, DELETE ON contacts TO ${CORABASE_USER_ROLE};
+        GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO ${CORABASE_USER_ROLE};
+        GRANT EXECUTE ON FUNCTION rebase.uid() TO ${CORABASE_USER_ROLE};
         INSERT INTO contacts (name, email, handle, secret, salary, code, owner_id, shared) VALUES
             ('Ann', 'ann@example.com', 'ann', 's3cret', 90000, 'C-1', 'u-owner', true),
             ('Bob', 'bob@example.com', 'bob', 'hidden', 50000, 'C-2', 'u-owner', false);

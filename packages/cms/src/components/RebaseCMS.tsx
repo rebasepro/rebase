@@ -1,6 +1,6 @@
 import React, { useLayoutEffect } from "react";
-import { useRebaseEmbedHost, useRebaseRegistryDispatch } from "@rebasepro/app";
-import type { RebaseCMSConfig } from "@rebasepro/cms-types";
+import { useRebaseEmbedHost, useRebaseRegistryDispatch } from "@corabase/app";
+import type { RebaseCMSConfig } from "@corabase/cms-types";
 
 /**
  * The admin panel's content: every table the backend serves the signed-in

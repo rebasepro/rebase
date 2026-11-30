@@ -1,12 +1,12 @@
 import type { FieldProps } from "../../types/fields";
-import type { BooleanProperty } from "@rebasepro/cms-types";
+import type { BooleanProperty } from "@corabase/cms-types";
 import React from "react";
 
 ;
 import { getIconForProperty } from "../../util/property_utils";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
-import { BooleanSwitchWithLabel } from "@rebasepro/ui";
+import { BooleanSwitchWithLabel } from "@corabase/ui";
 
 /**
  * Simple boolean switch biding to a boolean property.

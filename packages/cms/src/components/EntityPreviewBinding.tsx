@@ -4,8 +4,8 @@ import * as React from "react";
 import { useEffect, useMemo } from "react";
 
 import type { PreviewSize } from "../types/components/PropertyPreviewProps";
-import { buildEnumLabel, getEntityImagePreviewPropertyKey } from "@rebasepro/app";
-import { enumToObjectEntries, Entity } from "@rebasepro/cms-types";
+import { buildEnumLabel, getEntityImagePreviewPropertyKey } from "@corabase/app";
+import { enumToObjectEntries, Entity } from "@corabase/cms-types";
 import {
     ArrowRightToLineIcon,
     Chip,
@@ -15,25 +15,25 @@ import {
     Skeleton,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { PropertyPreview, SkeletonPropertyComponent } from "../preview";
 import {
     useAuthController,
     useCustomizationController,
     useData,
     ErrorView
-} from "@rebasepro/app";
-import { useAnalyticsController } from "@rebasepro/app";
-import { IconForView } from "@rebasepro/app";
+} from "@corabase/app";
+import { useAnalyticsController } from "@corabase/app";
+import { IconForView } from "@corabase/app";
 import { getPropertyInPath } from "../util/property_utils";
 import { resolveCollectionSlotKeys } from "./CollectionViewBinding/usePreviewSlots";
 import { useEntityTitle } from "../hooks/useEntityDisplay";
-import { getValueInPath } from "@rebasepro/utils";
+import { getValueInPath } from "@corabase/utils";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useSidePanel } from "../hooks/useSidePanel";
 import { EntityPreviewLayout, NestedEntityPreviewBoundary } from "./EntityPreviewNesting";
 import { isEmptyPreviewValue } from "../preview/util";
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, Property } from "@corabase/cms-types";
 
 export type EntityPreviewBindingProps = {
     size?: PreviewSize,

@@ -1,5 +1,5 @@
-import type { ColumnDef, ColumnType, JoinStep } from "@rebasepro/types";
-import { generateForeignKeyName, toSnakeCase, toWireKey } from "@rebasepro/utils";
+import type { ColumnDef, ColumnType, JoinStep } from "@corabase/types";
+import { generateForeignKeyName, toSnakeCase, toWireKey } from "@corabase/utils";
 
 /**
  * Every name the schema compiler derives, in one place.

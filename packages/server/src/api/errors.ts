@@ -12,7 +12,7 @@ import { noteDbConnectionError } from "../metrics/db-connection-errors";
  * `createSchemaDriftDetector` puts the two stamps on the context when a request
  * carries an `x-rebase-schema` older than this backend's. It lives next door;
  * this half is here because `errors.ts` is in the graph of
- * `@rebasepro/server/functions` and may not reach `@rebasepro/types` at runtime.
+ * `@corabase/server/functions` and may not reach `@corabase/types` at runtime.
  */
 function schemaDriftCause(drift: { client: string; server: string } | undefined): {
     code: string;
@@ -26,7 +26,7 @@ function schemaDriftCause(drift: { client: string; server: string } | undefined)
         message:
             `This client was generated against schema ${drift.client}; this backend serves `
             + `${drift.server}. If the field named above was renamed or removed, regenerate the `
-            + "SDK (`rebase generate-sdk`) and rebuild.",
+            + "SDK (`corabase generate-sdk`) and rebuild.",
         clientSchema: drift.client,
         serverSchema: drift.server
     };
@@ -39,42 +39,42 @@ let _schemaDriftHinted = false;
  * The schema-drift remedy, in the words that work on *this* database.
  *
  * On the managed development database boot applies additive changes, so
- * restarting `rebase dev` is the first fix there, and `rebase db push` — which
+ * restarting `corabase dev` is the first fix there, and `corabase db push` — which
  * plans against a throwaway database of its own — applies what boot leaves
  * alone. Elsewhere the push or the migrations are the fix, and a deployed
  * runtime applies the schema at boot, so the remedy has to know which database
  * is under this run.
  *
- * `REBASE_DEV_DATABASE_KIND` is set by the CLI from the database it resolved,
- * the same variable `rebase schema generate`'s closing line already branches
+ * `CORABASE_DEV_DATABASE_KIND` is set by the CLI from the database it resolved,
+ * the same variable `corabase schema generate`'s closing line already branches
  * on. Absent — a deployed backend, a container, anything not started by
- * `rebase dev` — the answer is the general one.
+ * `corabase dev` — the answer is the general one.
  */
 export function schemaDriftRemedy(): { short: string; lines: string[] } {
-    if (hostEnv().REBASE_DEV_DATABASE_KIND === "managed") {
+    if (hostEnv().CORABASE_DEV_DATABASE_KIND === "managed") {
         return {
-            short: "Restart `rebase dev` — boot applies additive schema changes to the managed database — " +
-                "or run `rebase db push` for a change boot leaves alone.",
+            short: "Restart `corabase dev` — boot applies additive schema changes to the managed database — " +
+                "or run `corabase db push` for a change boot leaves alone.",
             lines: [
                 "  Quick fixes (managed development database):",
-                "    restart `rebase dev`   boot applies additive changes",
-                "    rebase db push         applies what boot leaves alone",
+                "    restart `corabase dev`   boot applies additive changes",
+                "    corabase db push         applies what boot leaves alone",
                 "                           (a drop or a retype; it asks first)",
-                "    rebase doctor          full 3-way drift report"
+                "    corabase doctor          full 3-way drift report"
             ]
         };
     }
 
     return {
-        short: "Run `rebase db push` to sync your schema, or `rebase db migrate` to apply pending migrations.",
+        short: "Run `corabase db push` to sync your schema, or `corabase db migrate` to apply pending migrations.",
         lines: [
             "  Quick fixes (local dev, against DATABASE_URL):",
-            "    rebase db push        sync schema to database (dev)",
-            "    rebase db migrate     apply pending migrations (prod)",
-            "    rebase doctor         full 3-way drift report",
+            "    corabase db push        sync schema to database (dev)",
+            "    corabase db migrate     apply pending migrations (prod)",
+            "    corabase doctor         full 3-way drift report",
             "",
             "  Managed cloud: the runtime applies schema + RLS at boot",
-            "  (REBASE_MIGRATE_ON_BOOT); redeploy rather than db push,",
+            "  (CORABASE_MIGRATE_ON_BOOT); redeploy rather than db push,",
             "  which cannot reach the tenant database."
         ]
     };
@@ -366,7 +366,7 @@ function warnConnectionLimit(sqlState: string): void {
     logger.warn(
         `⚠️ The database server refused a connection (SQLSTATE ${sqlState}): it is out of connections, so ` +
         "requests are answered 503. Every process connecting to it shares max_connections — lower DB_POOL_MAX " +
-        "(or cap it with REBASE_DB_POOL_MAX) across instances, put a pooler in front of the database " +
+        "(or cap it with CORABASE_DB_POOL_MAX) across instances, put a pooler in front of the database " +
         "(DATABASE_POOLED), or raise max_connections. Not repeated for a minute."
     );
 }
@@ -597,7 +597,7 @@ export interface DeclaredErrorAnswer {
  * masked.
  *
  * Two classes carry one. The server's `ApiError`, and `RebaseApiError` (or its
- * `RebaseClientError` subclass) from `@rebasepro/types` once it has a status.
+ * `RebaseClientError` subclass) from `@corabase/types` once it has a status.
  * The second is the browser-safe class: a `config/collections/*.ts` file is
  * bundled into the admin SPA and cannot import this package, so it is what a
  * collection callback throws, and what a callback refusal becomes —
@@ -614,8 +614,8 @@ export interface DeclaredErrorAnswer {
  *
  * Matched by name as well as `instanceof`: a monorepo can resolve two copies of
  * a package, and `instanceof` is false across them. Name matching is also why
- * this file needs no runtime import of `@rebasepro/types`, which it may not
- * have — it is in the graph of `@rebasepro/server/functions`.
+ * this file needs no runtime import of `@corabase/types`, which it may not
+ * have — it is in the graph of `@corabase/server/functions`.
  */
 export function declaredErrorAnswer(error: unknown): DeclaredErrorAnswer | undefined {
     if (error === null || typeof error !== "object") return undefined;
@@ -906,7 +906,7 @@ export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
             `⚠️ [API] ${c.req.method} ${c.req.path} → ${statusCode} ${code}: ${logMessage}` +
             (reqId ? ` [${reqId}]` : "")
         );
-        // In dev mode, show a one-time hint to run `rebase doctor`
+        // In dev mode, show a one-time hint to run `corabase doctor`
         if (!_schemaDriftHinted && hostEnv().NODE_ENV !== "production") {
             _schemaDriftHinted = true;
             // Drawn rather than hand-aligned: the remedy inside it now varies
@@ -919,7 +919,7 @@ export const errorHandler: ErrorHandler<HonoEnv> = (err, c) => {
                 `┌${"─".repeat(WIDTH)}┐`,
                 // One space short, deliberately: the emoji occupies two columns
                 // in a terminal and one in `String.length`.
-                `│${"  💡 TIP: Run `rebase doctor` for full schema diagnostics".padEnd(WIDTH - 1)}│`,
+                `│${"  💡 TIP: Run `corabase doctor` for full schema diagnostics".padEnd(WIDTH - 1)}│`,
                 row(""),
                 ...schemaDriftRemedy().lines.map(row),
                 `└${"─".repeat(WIDTH)}┘`,

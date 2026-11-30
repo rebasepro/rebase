@@ -1,9 +1,9 @@
 /**
- * `rebase dev` serves a static app with no build step from its sources.
+ * `corabase dev` serves a static app with no build step from its sources.
  *
- * A no-build site declared in `rebase.json` (`root` and `output` the same
- * directory, no `build`) was served by `rebase build && rebase start` and by
- * nothing under `rebase dev`: `/app.html` answered 404.
+ * A no-build site declared in `corabase.json` (`root` and `output` the same
+ * directory, no `build`) was served by `corabase build && corabase start` and by
+ * nothing under `corabase dev`: `/app.html` answered 404.
  */
 import { describe, it, expect, afterEach } from "@jest/globals";
 import fs from "fs";
@@ -15,7 +15,7 @@ const dirs: string[] = [];
 function project(apps: Record<string, unknown>, files: string[] = []): string {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-source-static-"));
     dirs.push(root);
-    fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify({ rebase: "^1", apps }));
+    fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1", apps }));
     for (const file of files) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         fs.writeFileSync(path.join(root, file), "<!doctype html>");
@@ -42,7 +42,7 @@ describe("sourceStaticApps", () => {
         expect(sourceStaticApps(root)).toEqual([]);
     });
 
-    it("serves nothing for a project with no rebase.json", () => {
+    it("serves nothing for a project with no corabase.json", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-source-static-"));
         dirs.push(root);
         expect(sourceStaticApps(root)).toEqual([]);

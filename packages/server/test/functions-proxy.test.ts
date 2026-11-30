@@ -4,8 +4,8 @@ import { serve } from "@hono/node-server";
 import type { AddressInfo } from "node:net";
 import { createServer } from "node:http";
 import path from "node:path";
-import type { BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
@@ -272,7 +272,7 @@ describe("the api role forwarding /api/functions", () => {
         expect(seen).toEqual({ uid: "service", roles: ["admin"] });
     });
 
-    it("refuses to boot a forwarder without REBASE_SERVICE_KEY", async () => {
+    it("refuses to boot a forwarder without CORABASE_SERVICE_KEY", async () => {
         // Without one, each process mints its own per-boot key. The forwarder
         // carried the api's to a functions process that had never heard of
         // it, so every `rebase.functions.invoke(...)` from a hook or a cron
@@ -282,7 +282,7 @@ describe("the api role forwarding /api/functions", () => {
             auth: { jwtSecret: JWT_SECRET },
             surfaces: { functions: false },
             functionsUpstream: upstream.url
-        })).rejects.toThrow(/REBASE_SERVICE_KEY/);
+        })).rejects.toThrow(/CORABASE_SERVICE_KEY/);
     });
 
     it("serves the functions itself, and does not forward, when the surface is on", async () => {
@@ -302,8 +302,8 @@ describe("the api role forwarding /api/functions", () => {
  * The `worker` role forwarding its own function calls.
  *
  * A cron job that calls `rebase.functions.invoke(...)` works under
- * `REBASE_ROLE=all` and, after the documented move of cron to a worker, found
- * no route: a worker serves no functions. With `REBASE_FUNCTIONS_UPSTREAM` set
+ * `CORABASE_ROLE=all` and, after the documented move of cron to a worker, found
+ * no route: a worker serves no functions. With `CORABASE_FUNCTIONS_UPSTREAM` set
  * on it, the in-process client forwards the call to the functions process —
  * and the worker's own port still answers nothing under `/api/functions`.
  */
@@ -318,7 +318,7 @@ describe("the worker role forwarding its own function calls", () => {
         for (const backend of backends) await backend.shutdown(0);
     });
 
-    /** A worker, as `bootFromBundle` builds one for `REBASE_ROLE=worker`, with the deployment's service key. */
+    /** A worker, as `bootFromBundle` builds one for `CORABASE_ROLE=worker`, with the deployment's service key. */
     async function worker(functionsUpstream?: string): Promise<RebaseBackend> {
         const backend = await createRebaseBackend({
             ...tablesFrom([collection("jobs")]),
@@ -361,6 +361,6 @@ describe("the worker role forwarding its own function calls", () => {
         if (!functions) throw new Error("backend.rebase.functions is missing");
 
         await expect(functions.invoke("echo", undefined, { method: "GET", path: "hello" }))
-            .rejects.toThrow(/functions surface is off.*REBASE_FUNCTIONS_UPSTREAM/s);
+            .rejects.toThrow(/functions surface is off.*CORABASE_FUNCTIONS_UPSTREAM/s);
     });
 });

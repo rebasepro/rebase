@@ -24,19 +24,19 @@
  * migration job, a cron, a person with `psql`), how much of the demand is ever
  * used at once. Guessed low, it serializes a production server whose
  * database had room — the failure `poolMaxCeiling` is written to never cause.
- * `REBASE_DB_POOL_MAX` is the cap, and the warning computes the value to set.
+ * `CORABASE_DB_POOL_MAX` is the cap, and the warning computes the value to set.
  */
 
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 /** One pool or dedicated connection, and what it may open. */
 export interface ConnectionDemand {
     /** What it is, as the warning names it: `main pool`, `LISTEN rebase_cdc`. */
     label: string;
-    /** Connections it may hold at once — a pool's `max` after `REBASE_DB_POOL_MAX`. */
+    /** Connections it may hold at once — a pool's `max` after `CORABASE_DB_POOL_MAX`. */
     max: number;
     /**
-     * The size asked for before `REBASE_DB_POOL_MAX`, for a pool the ceiling
+     * The size asked for before `CORABASE_DB_POOL_MAX`, for a pool the ceiling
      * applies to. Absent for a fixed demand: one dedicated connection, or a
      * pool opened without reading the ceiling. Used to work out the ceiling
      * that would fit.
@@ -127,7 +127,7 @@ export interface DatabaseConnectionLimits {
     superuser: boolean;
 }
 
-/** The query {@link readConnectionLimits} runs. Read-only: fine with `REBASE_PROVISION=false`. */
+/** The query {@link readConnectionLimits} runs. Read-only: fine with `CORABASE_PROVISION=false`. */
 export const CONNECTION_LIMITS_SQL =
     "SELECT current_setting('max_connections') AS max_connections, " +
     "current_setting('superuser_reserved_connections') AS superuser_reserved, " +
@@ -222,7 +222,7 @@ export function demandUnderCeiling(demands: readonly ConnectionDemand[], ceiling
 }
 
 /**
- * The largest `REBASE_DB_POOL_MAX` that keeps `demands` within `budget`, or
+ * The largest `CORABASE_DB_POOL_MAX` that keeps `demands` within `budget`, or
  * `undefined` when not even 1 would (what no ceiling reaches is too much on
  * its own) or no pool follows the ceiling at all.
  */
@@ -294,7 +294,7 @@ export function formatConnectionBudgetWarning(
             : `${processesThatFit} processes like this one fill the database; past that, requests fail with SQLSTATE 53300 "too many clients".`;
     const fixes: string[] = [];
     if (ceiling !== undefined) {
-        fixes.push(`set REBASE_DB_POOL_MAX=${ceiling} (caps every pool in the process; leaves room for two instances)`);
+        fixes.push(`set CORABASE_DB_POOL_MAX=${ceiling} (caps every pool in the process; leaves room for two instances)`);
     }
     fixes.push(`run fewer instances (with N instances, keep N × ${demand} at most ${usable})`);
     fixes.push("or move to a database tier with more connections");

@@ -2,12 +2,12 @@
  * `POST /admin/users` with `invite: false`: an account with no password and no
  * email, for an app that signs in by magic link, a code or a provider.
  *
- * `rebase users create` always sent a set-password invitation, which is the
+ * `corabase users create` always sent a set-password invitation, which is the
  * wrong mail for a magic-link-only app.
  */
 import { describe, it, expect, beforeAll } from "@jest/globals";
 import { Hono } from "hono";
-import type { EmailSendOptions, EmailService } from "@rebasepro/types";
+import type { EmailSendOptions, EmailService } from "@corabase/types";
 import { createBuiltinAuthAdapter } from "../src/auth/builtin-auth-adapter";
 import type { UserData } from "../src/auth/interfaces";
 import { errorHandler } from "../src/api/errors";

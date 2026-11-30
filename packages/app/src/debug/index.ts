@@ -1,5 +1,5 @@
 /**
- * `@rebasepro/app/debug` — the design reference and the demo dashboard.
+ * `@corabase/app/debug` — the design reference and the demo dashboard.
  *
  * These three used to be on the package's main barrel, which meant every
  * consumer shipped them: `UIReferenceView` is a single file that renders every

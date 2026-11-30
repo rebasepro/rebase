@@ -1,8 +1,8 @@
 /**
- * CLI command: rebase apps
+ * CLI command: corabase apps
  *
  * Inspect the apps this repository contributes to a project, adopt a
- * `rebase.json` for a project that predates it, and print the client bootstrap
+ * `corabase.json` for a project that predates it, and print the client bootstrap
  * an app needs to reach its backend.
  *
  * The distinction that runs through all of this: a *repository* declares apps,
@@ -13,7 +13,7 @@
  */
 import path from "path";
 import chalk from "chalk";
-import type { RebaseAppConfig, RebaseProjectManifest } from "@rebasepro/types";
+import type { RebaseAppConfig, RebaseProjectManifest } from "@corabase/types";
 import { failAsJson, requireProjectRoot } from "../utils/project";
 import { devServerUrl, runningBackendUrl } from "../utils/dev-server";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
@@ -35,19 +35,19 @@ import { foldableApps } from "../fold-static";
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase apps")} — the apps this repository contributes
+${chalk.bold("corabase apps")} — the apps this repository contributes
 
 ${chalk.bold("Usage")}
-  rebase apps list             List declared apps and their build outputs
-  rebase apps init             Write a rebase.json inferred from this project
-  rebase apps config <app>     Print the client configuration for an app
-  rebase apps add admin        Add the admin panel to a project that has none: frontend/,
-                               its workspace and its app in rebase.json, as rebase init
-                               scaffolds them, pinned to the project's @rebasepro version
+  corabase apps list             List declared apps and their build outputs
+  corabase apps init             Write a corabase.json inferred from this project
+  corabase apps config <app>     Print the client configuration for an app
+  corabase apps add admin        Add the admin panel to a project that has none: frontend/,
+                               its workspace and its app in corabase.json, as corabase init
+                               scaffolds them, pinned to the project's @corabase version
 
 ${chalk.bold("Options")}
   --json                       Machine-readable output
-  --force                      Replace an existing rebase.json (apps init), keeping
+  --force                      Replace an existing corabase.json (apps init), keeping
                                each app's name, path and cms
   --path <path>                Where the admin is served (apps add): a path or an https URL.
                                Default /, or /admin when another app is at /
@@ -59,7 +59,7 @@ ${chalk.bold("Options")}
 export const APPS_SUBCOMMANDS = ["list", "init", "config", "add"] as const;
 
 export async function appsCommand(subcommand: string | undefined, rawArgs: string[] = []): Promise<void> {
-    // Help is answered before parsing, so `rebase apps config --help` prints the
+    // Help is answered before parsing, so `corabase apps config --help` prints the
     // page rather than being rejected for naming no app.
     if (!subcommand || subcommand === "--help" || wantsHelp(rawArgs)) {
         printHelp();
@@ -89,9 +89,9 @@ export async function appsCommand(subcommand: string | undefined, rawArgs: strin
             if (positionals[1] !== undefined) {
                 // It never registered one app: the name was ignored and the
                 // whole manifest inferred, which is not what the reader asked for.
-                console.error(chalk.red(`✗ rebase apps init takes no app name (got "${positionals[1]}").`));
-                console.error(chalk.dim("  It infers every app from this project and writes the whole rebase.json."));
-                console.error(chalk.dim("  To add one app, declare it under \"apps\" in rebase.json; to add the admin panel, run rebase apps add admin."));
+                console.error(chalk.red(`✗ corabase apps init takes no app name (got "${positionals[1]}").`));
+                console.error(chalk.dim("  It infers every app from this project and writes the whole corabase.json."));
+                console.error(chalk.dim("  To add one app, declare it under \"apps\" in corabase.json; to add the admin panel, run corabase apps add admin."));
                 process.exit(1);
             }
             await initManifest(Boolean(args["--force"]));
@@ -112,7 +112,7 @@ export async function appsCommand(subcommand: string | undefined, rawArgs: strin
 }
 
 /**
- * One app's line in `rebase apps list`.
+ * One app's line in `corabase apps list`.
  *
  * A static app shows its full address — the https URL when its `path` gives it
  * a hostname — and the CMS as the address a browser would open. `CMS at /` on
@@ -149,7 +149,7 @@ async function listApps(asJson: boolean): Promise<void> {
         console.log(JSON.stringify(
             {
                 source: loaded.source,
-                rebase: loaded.manifest.rebase,
+                corabase: loaded.manifest.corabase,
                 apps: loaded.manifest.apps,
                 managed: compatibility
             },
@@ -160,11 +160,11 @@ async function listApps(asJson: boolean): Promise<void> {
     }
 
     if (loaded.source === "synthesized") {
-        console.log(chalk.dim("No rebase.json — showing the layout inferred from this project."));
-        console.log(chalk.dim(`Run ${chalk.cyan("rebase apps init")} to write it down.\n`));
+        console.log(chalk.dim("No corabase.json — showing the layout inferred from this project."));
+        console.log(chalk.dim(`Run ${chalk.cyan("corabase apps init")} to write it down.\n`));
     }
 
-    console.log(chalk.bold(`Corabase   ${loaded.manifest.rebase}`));
+    console.log(chalk.bold(`Corabase   ${loaded.manifest.corabase}`));
     console.log("");
 
     const entries = Object.entries(loaded.manifest.apps);
@@ -262,7 +262,7 @@ async function initManifest(force: boolean): Promise<void> {
     let declared: RebaseProjectManifest | undefined;
     if (manifestExists(projectRoot)) {
         if (!force) {
-            console.error(chalk.red("✗ rebase.json already exists."));
+            console.error(chalk.red("✗ corabase.json already exists."));
             console.error(chalk.dim("  Pass --force to replace it with an inferred one, keeping each app's name, path and cms."));
             process.exit(1);
         }
@@ -271,7 +271,7 @@ async function initManifest(force: boolean): Promise<void> {
         } catch (err) {
             if (!(err instanceof ManifestError)) throw err;
             const issues = err.issues.map(issue => `${issue.path ? `${issue.path}: ` : ""}${issue.message}`);
-            console.log(chalk.yellow("• The existing rebase.json is invalid, so no app name, path or cms in it is kept:"));
+            console.log(chalk.yellow("• The existing corabase.json is invalid, so no app name, path or cms in it is kept:"));
             for (const issue of issues.length > 0 ? issues : [err.message]) console.log(chalk.dim(`    ${issue}`));
         }
     }
@@ -315,20 +315,20 @@ async function printAppConfig(appName: string | undefined, asJson: boolean): Pro
 
     if (!appName) {
         if (asJson) {
-            failAsJson("Which app? Usage: rebase apps config <app>", "app_not_named",
+            failAsJson("Which app? Usage: corabase apps config <app>", "app_not_named",
                 `Declared: ${Object.keys(loaded.manifest.apps).join(", ") || "(none)"}`);
         }
-        console.error(chalk.red("✗ Which app? Usage: rebase apps config <app>"));
+        console.error(chalk.red("✗ Which app? Usage: corabase apps config <app>"));
         process.exit(1);
     }
 
     const app = loaded.manifest.apps[appName];
     if (!app) {
         if (asJson) {
-            failAsJson(`No app named "${appName}" in rebase.json.`, "app_not_found",
+            failAsJson(`No app named "${appName}" in corabase.json.`, "app_not_found",
                 `Declared: ${Object.keys(loaded.manifest.apps).join(", ") || "(none)"}`);
         }
-        console.error(chalk.red(`✗ No app named "${appName}" in rebase.json.`));
+        console.error(chalk.red(`✗ No app named "${appName}" in corabase.json.`));
         console.error(chalk.dim(`  Declared: ${Object.keys(loaded.manifest.apps).join(", ") || "(none)"}`));
         process.exit(1);
     }
@@ -359,29 +359,29 @@ async function printAppConfig(appName: string | undefined, asJson: boolean): Pro
         console.log("");
         console.log("VITE_API_URL=");
         console.log("");
-        console.log(chalk.dim(`Empty on purpose: \`rebase build\` folds ${appName} into the backend bundle, so it`));
+        console.log(chalk.dim(`Empty on purpose: \`corabase build\` folds ${appName} into the backend bundle, so it`));
         console.log(chalk.dim("calls the API on the same origin it is served from, locally and deployed alike."));
-        console.log(chalk.dim("(`rebase dev` points it at the dev backend by itself.)"));
+        console.log(chalk.dim("(`corabase dev` points it at the dev backend by itself.)"));
         return;
     }
 
     // Whether the checkout is linked is a fact about the link, not about
-    // whether `rebase dev` happens to be running: a running dev's address
+    // whether `corabase dev` happens to be running: a running dev's address
     // used to fill the same slot, and the notice disappeared with it.
     if (!link?.apiUrl) {
         console.log(chalk.yellow("This checkout is not linked to a project yet."));
-        // `rebase cloud link`, not `rebase link`. There has never been a
+        // `corabase cloud link`, not `corabase link`. There has never been a
         // top-level `link` command — `cli.ts` dispatches `cloud`, and the link
         // lives inside that family — so this hint named something that exits 1
         // on the very screen that exists to tell you what to run next.
-        console.log(chalk.dim(`  Run ${chalk.cyan("rebase cloud link")} (cloud) or ${chalk.cyan("rebase cloud link <url>")} (self-hosted).`));
-        console.log(chalk.dim(`  Until then, this is the address ${chalk.cyan("rebase dev")} serves this project on.`));
+        console.log(chalk.dim(`  Run ${chalk.cyan("corabase cloud link")} (cloud) or ${chalk.cyan("corabase cloud link <url>")} (self-hosted).`));
+        console.log(chalk.dim(`  Until then, this is the address ${chalk.cyan("corabase dev")} serves this project on.`));
         console.log("");
     }
 
     console.log(chalk.bold(`# ${appName}`));
     console.log("");
-    // Unlinked: the dev backend this project runs on, not a fixed 3001 — `rebase dev`
+    // Unlinked: the dev backend this project runs on, not a fixed 3001 — `corabase dev`
     // derives a port per project.
     console.log(`VITE_API_URL=${apiUrl ?? devServerUrl(projectRoot).url}`);
     console.log("");
@@ -404,7 +404,7 @@ function resolveApiUrl(projectRoot: string, link: ReturnType<typeof readLink>): 
 }
 
 /**
- * Whether `rebase build` folds this static app into the backend bundle, which
+ * Whether `corabase build` folds this static app into the backend bundle, which
  * then serves it on the API's own origin: a managed backend, and an app with
  * built output to fold. The same predicate the build folds by.
  */
@@ -424,7 +424,7 @@ function loadManifestOrExit(projectRoot: string, asJson = false): ReturnType<typ
             // `apps list --json` against the one manifest a caller most needs
             // to be told about.
             if (asJson) {
-                failAsJson(err.message, "manifest_invalid", "Fix rebase.json, then run this again.",
+                failAsJson(err.message, "manifest_invalid", "Fix corabase.json, then run this again.",
                     err.issues.map(issue => ({ path: issue.path, message: issue.message })));
             }
             console.error(chalk.red(`✗ ${err.message}`));

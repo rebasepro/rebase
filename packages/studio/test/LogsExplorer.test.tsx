@@ -27,7 +27,7 @@ Object.assign(globalThis, { TextDecoder: NodeTextDecoder,
  * the user nothing.
  */
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useApiConfig: () => ({
         apiUrl: "http://api.test",
         apiPath: "/api",

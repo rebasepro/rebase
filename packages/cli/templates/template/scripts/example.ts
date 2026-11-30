@@ -3,16 +3,16 @@
  *
  * Scripts run OUTSIDE the server and need explicit authentication. This one
  * sends the project's service key as a Bearer token, which the API treats as
- * admin — similar to a Service Account credential. `rebase init` already wrote
- * one into .env as REBASE_SERVICE_KEY, and the dev server reads the same file,
+ * admin — similar to a Service Account credential. `corabase init` already wrote
+ * one into .env as CORABASE_SERVICE_KEY, and the dev server reads the same file,
  * so there is nothing to set up.
  *
  * Usage:
  *   # With local dev server running (`pnpm dev` in another terminal):
  *   npx tsx scripts/example.ts
  *
- *   # Against another backend, with that backend's own REBASE_SERVICE_KEY:
- *   REBASE_SERVICE_KEY=<its key> REBASE_URL=https://api.yourdomain.com npx tsx scripts/example.ts
+ *   # Against another backend, with that backend's own CORABASE_SERVICE_KEY:
+ *   CORABASE_SERVICE_KEY=<its key> CORABASE_URL=https://api.yourdomain.com npx tsx scripts/example.ts
  *
  * To replace the key, put a new one in .env and restart the server:
  *   node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
@@ -21,9 +21,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as dotenv from "dotenv";
-import { createRebaseClient } from "@rebasepro/client";
-// Optional: fully typed tables. `rebase dev` writes these under
-// ./generated/sdk (`rebase generate-sdk` outside it) — the dictionary is what
+import { createRebaseClient } from "@corabase/client";
+// Optional: fully typed tables. `corabase dev` writes these under
+// ./generated/sdk (`corabase generate-sdk` outside it) — the dictionary is what
 // maps a hyphenated slug to the property name, so a client built without it
 // 404s at runtime.
 // import { tablesDictionary, type Database } from "../generated/sdk/database.types";
@@ -33,7 +33,7 @@ import { createRebaseClient } from "@rebasepro/client";
 dotenv.config({ path: path.resolve(process.cwd(), ".env"), quiet: true });
 
 // ─── Resolve Backend URL ─────────────────────────────────────────────
-let baseUrl = process.env.REBASE_URL;
+let baseUrl = process.env.CORABASE_URL;
 
 if (!baseUrl) {
     try {
@@ -53,16 +53,16 @@ if (!baseUrl) {
     console.error("");
     console.error("Please make sure you have either:");
     console.error("1. Started the local dev server in another terminal (`pnpm dev`)");
-    console.error("2. Set the REBASE_URL environment variable (e.g. `REBASE_URL=https://api.yourdomain.com npx tsx scripts/example.ts`)");
+    console.error("2. Set the CORABASE_URL environment variable (e.g. `CORABASE_URL=https://api.yourdomain.com npx tsx scripts/example.ts`)");
     process.exit(1);
 }
 
 // ─── Resolve Service Key ─────────────────────────────────────────────
-const serviceKey = process.env.REBASE_SERVICE_KEY;
+const serviceKey = process.env.CORABASE_SERVICE_KEY;
 
 if (!serviceKey) {
-    console.warn("⚠️  No REBASE_SERVICE_KEY found — requests will be unauthenticated.");
-    console.warn("   Set REBASE_SERVICE_KEY in your .env to get admin access.");
+    console.warn("⚠️  No CORABASE_SERVICE_KEY found — requests will be unauthenticated.");
+    console.warn("   Set CORABASE_SERVICE_KEY in your .env to get admin access.");
     console.warn("   Generate one with: node -e \"console.log(require('crypto').randomBytes(48).toString('base64'))\"");
     console.warn("");
 }
@@ -89,7 +89,7 @@ async function run() {
             headers: serviceKey ? { Authorization: `Bearer ${serviceKey}` } : {}
         });
         if (!tablesRes.ok) {
-            console.log(`ℹ️  Listing tables answered ${tablesRes.status}; set REBASE_SERVICE_KEY to read them.`);
+            console.log(`ℹ️  Listing tables answered ${tablesRes.status}; set CORABASE_SERVICE_KEY to read them.`);
         } else {
             const tables = (await tablesRes.json()) as Array<{ slug: string }>;
             console.log("📚 Tables:", tables.map(t => t.slug).join(", ") || "(none yet: add one in backend/schema)");
@@ -102,7 +102,7 @@ async function run() {
             }
         }
 
-        // Typed access: `rebase dev` writes generated/sdk/database.types.ts. Pass
+        // Typed access: `corabase dev` writes generated/sdk/database.types.ts. Pass
         // its `tablesDictionary` and `Database` to createRebaseClient (see the
         // import above) and `rebase.data.<table>.find()` is typed end to end.
 

@@ -1,11 +1,14 @@
 /**
- * @rebasepro/server
+ * @corabase/server
  *
  * Database-Agnostic Backend Core for Corabase.
  * This package provides the core backend services, generic driver routing,
  * and API layers. Database implementations (e.g., PostgreSQL) are provided
- * by specialized driver packages like `@rebasepro/server-postgres`.
+ * by specialized driver packages like `@corabase/server-postgres`.
  */
+// First: REBASE_* → CORABASE_* before any module reads a variable at import time.
+import "./legacy-env";
+export { aliasLegacyEnvironment, LEGACY_ENV_PREFIX, ENV_PREFIX } from "./legacy-env";
 
 // =============================================================================
 // Core Initialization
@@ -73,20 +76,20 @@ export type {
 } from "./baas";
 
 // =============================================================================
-// Server-side singleton (import { rebase } from "@rebasepro/server")
+// Server-side singleton (import { rebase } from "@corabase/server")
 // =============================================================================
 export { rebase, _setRebaseMock, _resetRebaseMock } from "./singleton";
 
 // Collection callbacks are plain functions: one combines sets of them, the
 // other builds the `context` one is called with, so a hook can be run from a
 // test or a script without booting a driver.
-export { createCallContext } from "@rebasepro/common";
+export { createCallContext } from "@corabase/common";
 
 // What a schema file imports: the table builders, `policy` and the authoring
-// types — also served alone, loading no server code, as `@rebasepro/server/schema`.
+// types — also served alone, loading no server code, as `@corabase/server/schema`.
 export * from "./schema/index";
 
-// The single definition of "the tables": boot, the stock runtime, `rebase db
+// The single definition of "the tables": boot, the stock runtime, `corabase db
 // generate`, the doctor and SDK generation all read backend/schema through
 // this, so what is served and what is protected can never drift apart.
 export {
@@ -334,7 +337,7 @@ export type {
     PushSubscriptionInfo,
     PushTarget,
     PushDelivery
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 // =============================================================================
 // Storage
@@ -368,7 +371,7 @@ export { createHistoryRoutes } from "./history";
 // =============================================================================
 // Custom Functions (auto-discovered Hono routes)
 //
-// The authoring surface has its own entry point — `@rebasepro/server/functions`
+// The authoring surface has its own entry point — `@corabase/server/functions`
 // — which is the one a function file should import, because this barrel reaches
 // the whole framework and does not resolve on a runtime without Node built-ins.
 // See `functions/index.ts` for why that mattered enough to split.
@@ -411,7 +414,7 @@ export {
     // subpath it sits beside `getEnv` and `requireEnv` and reads as one of
     // three, while on this barrel it would sit beside `loadEnv` — which reads
     // a `.env` file into the process — and the two would be indistinguishable
-    // at the import line. Reach it through `@rebasepro/server/functions`.
+    // at the import line. Reach it through `@corabase/server/functions`.
     getEnv,
     requireEnv,
     runtimeKey,
@@ -478,7 +481,7 @@ export * from "./services/driver-registry";
 // =============================================================================
 // The docs and the rebase-webhooks skill teach `WebhookDispatcher`. The package
 // exports map is `{ ".": … }` only, so the deep import they used
-// (`@rebasepro/server/services/webhook-service`) resolves in-repo and fails for
+// (`@corabase/server/services/webhook-service`) resolves in-repo and fails for
 // every installed consumer. Exported from the root, where it is reachable.
 export * from "./services/webhook-service";
 // The destination guard the dispatcher runs on every connection. Exported on

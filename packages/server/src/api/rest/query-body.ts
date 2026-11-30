@@ -1,5 +1,5 @@
-import { RESERVED_QUERY_KEYS } from "@rebasepro/common";
-import { isObject } from "@rebasepro/utils";
+import { RESERVED_QUERY_KEYS } from "@corabase/common";
+import { isObject } from "@corabase/utils";
 import { ApiError } from "../errors";
 
 /**

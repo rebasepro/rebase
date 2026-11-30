@@ -1,8 +1,8 @@
 ---
-sourceHash: aafa65179ee81797
+sourceHash: b05c4a4ffc877c2f
 title: Scripts y la Consola
 sidebar_label: Scripts y la Consola
-description: Abra los datos de un proyecto desde un script, una prueba o un REPL con openRebase, o desde la terminal con rebase console. Sin servidor, sin cambios en el esquema.
+description: Abra los datos de un proyecto desde un script, una prueba o un REPL con openRebase, o desde la terminal con corabase console. Sin servidor, sin cambios en el esquema.
 ---
 
 ## Descripción general
@@ -11,24 +11,24 @@ Para ver algunas filas, corregir una, probar un filtro o verificar lo que una
 política le permite ver a un usuario, no debería tener que iniciar un servidor.
 Corabase le proporciona los datos del proyecto como un objeto, en dos lugares:
 
-- **`rebase console`**, un REPL de Node en su terminal con el proyecto abierto;
+- **`corabase console`**, un REPL de Node en su terminal con el proyecto abierto;
 - **`openRebase`**, el mismo objeto en un script o en una prueba propia.
 
 Ambos abren la base de datos sin modificarla: no se crea ninguna tabla, rol,
 trigger o función. El `close()` de un script finaliza lo que `openRebase` abrió.
-En la base de datos de desarrollo administrada, `rebase console` inicia esa base
+En la base de datos de desarrollo administrada, `corabase console` inicia esa base
 de datos cuando no se está ejecutando y la deja en ejecución posteriormente, tal
-como lo hacen los comandos `rebase db`; `rebase db stop` la detiene. El objeto
+como lo hacen los comandos `corabase db`; `corabase db stop` la detiene. El objeto
 tiene el vocabulario que una [función personalizada](/docs/backend/custom-functions/)
 obtiene del servidor, `dataAsAdmin` y `sql`, por lo que un fragmento de código
 se traslada entre una función, un script y la consola sin cambios.
 
-## `rebase console`
+## `corabase console`
 
 Ejecútelo en su proyecto:
 
 ```bash
-rebase console
+corabase console
 ```
 
 ```text
@@ -45,9 +45,9 @@ Hay dos nombres disponibles en el alcance y `await` de nivel superior funciona:
 | Nombre | Qué es |
 |---|---|
 | `rebase` | Lo que devuelve [`openRebase`](#openrebase): `dataAsAdmin`, `sql`, `withAuth(user)` y `close()` |
-| `tables` | Los descriptores de las tablas que sirve el proyecto, cargados desde `backend/schema` de la misma manera que los carga `rebase db push` (`rebase.tables`) |
+| `tables` | Los descriptores de las tablas que sirve el proyecto, cargados desde `backend/schema` de la misma manera que los carga `corabase db push` (`rebase.tables`) |
 
-La consola abre el proyecto de la misma manera que lo hace `rebase db push`: el
+La consola abre el proyecto de la misma manera que lo hace `corabase db push`: el
 mismo `.env`, la misma base de datos y las mismas tablas, desde `backend/schema`.
 También carga los `hooks` globales desde `backend/hooks.ts`, por lo que sus
 operaciones de escritura ejecutan los mismos hooks que una escritura del
@@ -57,21 +57,21 @@ primero. El historial de lo que ha escrito se guarda en
 
 La entrada enviada mediante tuberías (pipes) se ejecuta línea por línea, cada
 una después de que el `await` de la línea anterior se haya resuelto, de modo que
-la transcripción anterior funciona como `printf '…\n…\n' | rebase console`.
+la transcripción anterior funciona como `printf '…\n…\n' | corabase console`.
 Cualquier cosa después de `.exit` se ignora, y los valores se colorean solo en
 una terminal. Todo lo que la consola registra va a stderr.
 
 ### Un único fragmento: `--eval`
 
-`rebase console -e "<code>"` ejecuta un fragmento de código en lugar del REPL.
+`corabase console -e "<code>"` ejecuta un fragmento de código en lugar del REPL.
 El valor de una expresión, o el `return` del cuerpo de una función, se espera
 con `await` y se imprime como JSON en stdout, por lo que la salida se puede
 redirigir a través de tuberías:
 
 ```bash
-rebase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
-rebase console -e "rebase.sql('select count(*) from posts')" | jq .
-rebase console -e "const u = await rebase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
+corabase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+corabase console -e "rebase.sql('select count(*) from posts')" | jq .
+corabase console -e "const u = await rebase.withAuth({ uid: 'u1', roles: ['user'] }); return (await u.data.posts.find()).data"
 ```
 
 Todo lo que la consola registra, independientemente de lo que indique
@@ -82,35 +82,35 @@ Una base de datos que la consola no pueda abrir se reporta una vez y sale con
 código `1`: el banner "Cannot connect to PostgreSQL" que imprimen los comandos
 `db` o, en la base de datos de desarrollo administrada, que no tiene conexiones
 libres. Esa base de datos solo acepta unas pocas conexiones a la vez y una
-instancia en ejecución de `rebase dev` mantiene algunas ocupadas, así que cierre
-otro cliente o detenga `rebase dev` y ejecútelo de nuevo.
+instancia en ejecución de `corabase dev` mantiene algunas ocupadas, así que cierre
+otro cliente o detenga `corabase dev` y ejecútelo de nuevo.
 
 ### Opciones
 
 | Flag | Qué hace |
 |---|---|
 | `--eval`, `-e` | Ejecuta este código en lugar del REPL, imprime su resultado esperado con await como JSON y sale con 1 si lanza un error |
-| `--schema-dir` | El directorio de esquemas, si no es el del propio proyecto (`backend/schema`, o la clave `tables` de `rebase.json`) |
+| `--schema-dir` | El directorio de esquemas, si no es el del propio proyecto (`backend/schema`, o la clave `tables` de `corabase.json`) |
 | `--database-url` | Abre esta base de datos en lugar de la del proyecto |
 | `--docker` | Usa la base de datos de docker compose, iniciándola si es necesario |
 
 ## `openRebase`
 
-`openRebase` de `@rebasepro/server-postgres` es lo que llama la consola. Úselo
+`openRebase` de `@corabase/server-postgres` es lo que llama la consola. Úselo
 en un script, un seed, una corrección de datos o una prueba. En un proyecto
 generado a partir de un scaffold, coloque el script dentro de `backend/`, por
 ejemplo en `backend/scripts/publish-drafts.ts`: el workspace de backend es el que
-depende de `@rebasepro/server-postgres`, y un script en la carpeta raíz
+depende de `@corabase/server-postgres`, y un script en la carpeta raíz
 `scripts/` no puede importarlo.
 
 `openRebase` recibe las tablas compiladas del proyecto: `compileSchema` de
-`@rebasepro/common` convierte los resultados de `defineTable` en las tablas
+`@corabase/common` convierte los resultados de `defineTable` en las tablas
 sobre las que opera el driver, hooks incluidos. Coloque eso en un módulo
 compartido por los scripts, `backend/scripts/tables.ts`, después de añadir
-`@rebasepro/common` a `backend/package.json`:
+`@corabase/common` a `backend/package.json`:
 
 ```typescript no-verify
-import { compileSchema } from "@rebasepro/common";
+import { compileSchema } from "@corabase/common";
 import * as schema from "../schema";
 
 // Every table the index exports, and the defaultRls its "inherit" tables take.
@@ -125,10 +125,10 @@ escrituras del script los ejecutarán al igual que lo hace una escritura del
 servidor; sin ellos, un `beforeSave` global que estampe un tenant o escriba una
 fila de auditoría no se ejecutará en ninguna escritura del script. Omita
 `tables` y `openRebase` leerá las tablas desde la base de datos, tal como lo hace
-un servidor sin `backend/schema`. `rebase console` carga ambos por usted.
+un servidor sin `backend/schema`. `corabase console` carga ambos por usted.
 
 ```typescript
-import { openRebase } from "@rebasepro/server-postgres";
+import { openRebase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
@@ -142,12 +142,12 @@ for (const draft of drafts) {
 await rebase.close();
 ```
 
-Ejecútelo desde `backend/`. `rebase db url` imprime la URL de la base de datos
+Ejecútelo desde `backend/`. `corabase db url` imprime la URL de la base de datos
 que utiliza el proyecto, incluida la de desarrollo administrada:
 
 ```bash
 cd backend
-DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec tsx scripts/publish-drafts.ts
+DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx scripts/publish-drafts.ts
 ```
 
 | Miembro | Qué hace |
@@ -167,10 +167,10 @@ Sus opciones:
 | `tables` | Las tablas del proyecto, compiladas con `compileSchema` (ver arriba). Si está ausente o vacío, las lee de la base de datos, tal como lo hace un servidor sin `backend/schema`, y las sirve en modo de solo lectura |
 | `pool` | Configuración del pool, con `databaseUrl` |
 | `dataSourceKey` | La base de datos desde la que se sirven estas tablas. Predeterminado: `(default)` |
-| `hooks` | Los hooks globales del proyecto: los `hooks` que exporta `backend/hooks.ts`, los cuales el servidor ejecuta antes de los de cada tabla. Páselos aquí y una escritura del script los ejecutará también. `rebase console` hace esto por usted |
+| `hooks` | Los hooks globales del proyecto: los `hooks` que exporta `backend/hooks.ts`, los cuales el servidor ejecuta antes de los de cada tabla. Páselos aquí y una escritura del script los ejecutará también. `corabase console` hace esto por usted |
 
 `openRebase` no lee ninguna variable de entorno. La `DATABASE_URL` anterior es
-leída por su script, y configuraciones como `REBASE_DB_POOL_MAX` o
+leída por su script, y configuraciones como `CORABASE_DB_POOL_MAX` o
 `REALTIME_CDC` no cambian nada aquí.
 
 Al abrirse no registra nada a nivel `info`, por lo que el stdout de un script
@@ -183,7 +183,7 @@ con un único error, `Cannot connect to PostgreSQL at <host>:<port>: <reason>.`,
 y no registra nada: qué imprimir es decisión de la llamada del script.
 
 Sus descriptores de acceso (accessors) están tipados por el `Database` que
-registra `rebase generate-sdk --register`, al igual que el `rebase` de una
+registra `corabase generate-sdk --register`, al igual que el `rebase` de una
 función, por lo que una tabla, campo o valor de enum mal escrito en un script es
 un error de tipo. El `backend/tsconfig.json` del scaffold incluye `scripts/`,
 por lo que `tsc --noEmit` en `backend/` lo notificará. Sin un registro,
@@ -195,7 +195,7 @@ cual el primer ejemplo convierte `draft.id` con `String()`.
 ### Comprobar lo que un usuario puede ver
 
 `withAuth` es la forma más rápida de probar una regla de seguridad contra datos
-reales. El scaffold del blog, el predeterminado de `rebase init`, declara
+reales. El scaffold del blog, el predeterminado de `corabase init`, declara
 reglas en `posts`: un usuario que ha iniciado sesión sin ningún rol lee
 publicaciones publicadas y ningún borrador, y solo un administrador puede
 escribir una. (Las otras tablas indican `rls: "inherit"` y toman el `defaultRls`
@@ -203,7 +203,7 @@ en `backend/schema/index.ts`). Esto comprueba ambas partes, como
 `backend/scripts/ada-check.ts`:
 
 ```typescript
-import { openRebase } from "@rebasepro/server-postgres";
+import { openRebase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
@@ -229,7 +229,7 @@ Ejecútelo de la misma forma en que se ejecuta el primer script, e imprimirá
 
 ```bash
 cd backend
-DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec tsx scripts/ada-check.ts
+DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx scripts/ada-check.ts
 ```
 
 Una regla que filtra filas por propietario se comprueba de la misma manera:
@@ -244,14 +244,14 @@ Un usuario es `{ uid, roles?, isAnonymous?, claims? }`; `claims` es lo que
 (`rebase_user`). Frente a una base de datos en la que no se haya iniciado ningún
 servidor de Corabase, ese rol no existe y las solicitudes con `withAuth` fallarán
 con el error de rol desconocido de Postgres en lugar de ejecutarse sin filtros.
-Ejecute `rebase db push` o arranque el servidor una vez primero.
+Ejecute `corabase db push` o arranque el servidor una vez primero.
 
 ### En una prueba
 
 ```typescript
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { openRebase, type OpenedRebase } from "@rebasepro/server-postgres";
+import { openRebase, type OpenedRebase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 let rebase: OpenedRebase;
@@ -273,7 +273,7 @@ el test runner de Node, apuntando `TEST_DATABASE_URL` a una base de datos en la
 que se haya iniciado un servidor Corabase:
 
 ```bash
-TEST_DATABASE_URL="$(pnpm exec rebase db url)" pnpm exec tsx --test scripts/posts.test.ts
+TEST_DATABASE_URL="$(pnpm exec corabase db url)" pnpm exec tsx --test scripts/posts.test.ts
 ```
 
 Lo mismo funciona bajo Vitest o Jest.
@@ -285,7 +285,7 @@ registra su entrada de la misma manera que lo hace una escritura del servidor.
 La entrada se escribe en la propia transacción de la fila, por lo que una
 escritura que se revierte (rollback) no deja ninguna entrada. Se registra con
 la identidad con la que se ejecutó la escritura: `service` para `dataAsAdmin`, o
-el `uid` del usuario bajo `withAuth`. Las escrituras desde `rebase console` se
+el `uid` del usuario bajo `withAuth`. Las escrituras desde `corabase console` se
 registran de la misma manera.
 
 `openRebase` no crea nada en lo que registrar. Si ningún backend con historial
@@ -294,7 +294,7 @@ existirá. En ese caso, una escritura en una tabla con historial se rechazará
 con [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes)
 antes de que se ejecute cualquiera de sus hooks, y el mensaje indicará qué es
 lo que falta. Las lecturas funcionan como siempre. Inicie el backend una vez
-con el historial activado (`rebase dev` lo hace), y las escrituras se procesarán.
+con el historial activado (`corabase dev` lo hace), y las escrituras se procesarán.
 
 Las entradas se registran, nunca se purgan. La retención es una configuración
 del servidor que un script no puede ver, por lo que el servidor las purga como
@@ -314,7 +314,7 @@ autenticación y sus funciones no están disponibles en él.
 
 Los hooks propios de cada tabla se ejecutan en cada escritura, como en el
 servidor. Los hooks globales del proyecto solo se ejecutan cuando los pasa en la
-opción `callbacks`. `rebase console` los pasa por usted: lee los `hooks` que
+opción `callbacks`. `corabase console` los pasa por usted: lee los `hooks` que
 exporta su `backend/hooks.ts`, por lo que un `beforeSave` global también se
 ejecuta en sus escrituras. Si ese archivo no se puede importar (por ejemplo,
 requiere una variable de entorno que no se le proporcionó a la consola), la

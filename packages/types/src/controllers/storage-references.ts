@@ -16,7 +16,7 @@ import type { StorageSource } from "./storage";
  * `rebase-storage:posts/cover.png` (`?storageId=media` for a named source),
  * and whoever renders the text exchanges each reference for a fresh URL with
  * {@link resolveStorageReferences} — `resolveStorageReferences(text, client)`
- * from `@rebasepro/client` on a site.
+ * from `@corabase/client` on a site.
  *
  * @group Models
  */

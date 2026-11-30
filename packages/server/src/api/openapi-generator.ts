@@ -12,9 +12,9 @@ import {
     type JsonShape,
     type RelationDescriptor,
     type TableDescriptor
-} from "@rebasepro/types";
-import { boundKeyColumn, columnAccess, relationJoinColumns, tenantOf, textMaxLength, validationPattern } from "@rebasepro/common";
-import { labelFromIdentifier, singularLabel } from "@rebasepro/utils";
+} from "@corabase/types";
+import { boundKeyColumn, columnAccess, relationJoinColumns, tenantOf, textMaxLength, validationPattern } from "@corabase/common";
+import { labelFromIdentifier, singularLabel } from "@corabase/utils";
 import { DELETED_QUERY_PARAM, HARD_DELETE_QUERY_PARAM } from "./rest/soft-delete-params";
 import type { TableLookup } from "./rest/served-table";
 
@@ -22,7 +22,7 @@ import type { TableLookup } from "./rest/served-table";
  * OpenAPI 3.0.3 specification generator.
  *
  * Produces a spec that exactly mirrors the REST API consumed by the
- * Corabase SDK client (`@rebasepro/client`).
+ * Corabase SDK client (`@corabase/client`).
  *
  * Routes are mounted at `{basePath}/data/{slug}` by `initializeRebaseBackend`.
  */
@@ -65,7 +65,7 @@ interface DocumentedTable {
  * A table has no labels of its own (presentation is the panel's,
  * `customizeTable`); these are the defaults a collection that declared none
  * was always given — `order_items` → "Order Items" / "Order Item" — through
- * the same `@rebasepro/utils` helpers, so every component name, `$ref` and
+ * the same `@corabase/utils` helpers, so every component name, `$ref` and
  * `operationId` in the document stays what it was.
  */
 function documentedNames(slug: string): Pick<DocumentedTable, "slug" | "name" | "singularName"> {
@@ -274,7 +274,7 @@ export function generateOpenApiSpec(
             version: "1.0.0",
             description:
                 "Auto-generated REST API from Corabase table definitions. " +
-                "This is the same API consumed by the `@rebasepro/client` SDK."
+                "This is the same API consumed by the `@corabase/client` SDK."
         },
         servers: [
             {

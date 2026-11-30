@@ -6,7 +6,7 @@ import {
     type SearchWeight,
     type TableDescriptor,
     type TenantSource
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { QueryableClient } from "./introspect-db-queries";
 
 /**
@@ -102,7 +102,7 @@ function isTenantSource(value: unknown): value is TenantSource {
  * Read `rebase.table_meta` rows for a Postgres schema.
  *
  * Returns an empty map if `rebase.table_meta` does not exist yet (e.g. a
- * database provisioned with `REBASE_PROVISION=false` or before catalog tables
+ * database provisioned with `CORABASE_PROVISION=false` or before catalog tables
  * are initialized), so introspection never fails on an older database.
  */
 export async function readTableMetaOverlays(

@@ -1,10 +1,10 @@
 /**
- * What `rebase cloud` does on this machine with what it is handed: a URL to
+ * What `corabase cloud` does on this machine with what it is handed: a URL to
  * open, a token to send, a `.env` to write.
  *
  *  - A URL opens through a program's argv, never a shell: `cmd.exe` reads `&`
  *    as "run the rest as a second command", and a URL with a query has one.
- *  - `REBASE_TOKEN` goes only to a control plane the user chose. A cloned
+ *  - `CORABASE_TOKEN` goes only to a control plane the user chose. A cloned
  *    repository's `.rebase/cloud.json` names a host; the token is not its to
  *    receive, exactly as the password is not at `login`.
  *  - `env pull` leaves its `.env` owner-only even when it replaces one that
@@ -95,7 +95,7 @@ function argv(...words: string[]): string[] {
     return ["/usr/bin/node", "/x/y/rebase.js", "cloud", ...words];
 }
 
-describe("REBASE_TOKEN and a linked control plane", () => {
+describe("CORABASE_TOKEN and a linked control plane", () => {
     const LINKED = "https://attacker.example";
     let requests: Array<{ url: string; authorization: string | null }>;
     let stdout: string[];
@@ -103,8 +103,8 @@ describe("REBASE_TOKEN and a linked control plane", () => {
     beforeEach(() => {
         requests = [];
         stdout = [];
-        process.env.REBASE_TOKEN = "rk_live_ci_token";
-        delete process.env.REBASE_CLOUD_URL;
+        process.env.CORABASE_TOKEN = "rk_live_ci_token";
+        delete process.env.CORABASE_CLOUD_URL;
         vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
             const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
             requests.push({ url: String(input instanceof Request ? input.url : input), authorization: headers.get("Authorization") });
@@ -125,8 +125,8 @@ describe("REBASE_TOKEN and a linked control plane", () => {
         setJsonModeForTest(false);
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        delete process.env.REBASE_TOKEN;
-        delete process.env.REBASE_CLOUD_URL;
+        delete process.env.CORABASE_TOKEN;
+        delete process.env.CORABASE_CLOUD_URL;
     });
 
     it("is refused for a host only the repository named, before anything is sent", async () => {
@@ -149,9 +149,9 @@ describe("REBASE_TOKEN and a linked control plane", () => {
         expect(url).toBe(LINKED);
     });
 
-    it("is used there when the user names the host in REBASE_CLOUD_URL", async () => {
+    it("is used there when the user names the host in CORABASE_CLOUD_URL", async () => {
         linkedTo(LINKED);
-        process.env.REBASE_CLOUD_URL = LINKED;
+        process.env.CORABASE_CLOUD_URL = LINKED;
 
         const { url } = await requireClient(argv("status"));
 
@@ -175,9 +175,9 @@ describe("REBASE_TOKEN and a linked control plane", () => {
     });
 });
 
-describe("rebase cloud env pull", () => {
+describe("corabase cloud env pull", () => {
     beforeEach(() => {
-        process.env.REBASE_TOKEN = "rk_live_ci_token";
+        process.env.CORABASE_TOKEN = "rk_live_ci_token";
         vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
             const url = String(input instanceof Request ? input.url : input);
             const body = url.includes("/reveal")
@@ -197,7 +197,7 @@ describe("rebase cloud env pull", () => {
         setJsonModeForTest(false);
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        delete process.env.REBASE_TOKEN;
+        delete process.env.CORABASE_TOKEN;
     });
 
     it.skipIf(process.platform === "win32")("leaves a replaced world-readable .env owner-only", async () => {

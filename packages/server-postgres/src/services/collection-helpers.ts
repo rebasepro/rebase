@@ -2,16 +2,16 @@ import { PgTable, AnyPgColumn, getTableConfig } from "drizzle-orm/pg-core";
 import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";
 import type { RuntimeTable } from "../model/runtime-table";
-import { keyAddressInfoOf } from "@rebasepro/common";
-import { ApiError } from "@rebasepro/server";
+import { keyAddressInfoOf } from "@corabase/common";
+import { ApiError } from "@corabase/server";
 
 // Row identity is derived on both sides of the wire — the driver parses an
 // incoming address into key columns, the admin derives one from a served row —
 // so the implementation lives in `common` and both agree by construction.
-export { buildCompositeId, parseIdValues, isAddressableId, COMPOSITE_ID_SEPARATOR } from "@rebasepro/common";
-export type { PrimaryKeyInfo } from "@rebasepro/common";
-import { buildCompositeId, COMPOSITE_ID_SEPARATOR, isAddressableId, parseIdValues } from "@rebasepro/common";
-import type { PrimaryKeyInfo } from "@rebasepro/common";
+export { buildCompositeId, parseIdValues, isAddressableId, COMPOSITE_ID_SEPARATOR } from "@corabase/common";
+export type { PrimaryKeyInfo } from "@corabase/common";
+import { buildCompositeId, COMPOSITE_ID_SEPARATOR, isAddressableId, parseIdValues } from "@corabase/common";
+import type { PrimaryKeyInfo } from "@corabase/common";
 
 /**
  * Shared helper functions for row operations.
@@ -246,7 +246,7 @@ export function assertWritableColumns(
         "would have been dropped before the statement was built. " +
         "If you just added the propert" + (unknown.length > 1 ? "ies" : "y") +
         ", the database does not have the column yet: apply the schema " +
-        "(`rebase db push`, or redeploy so boot creates it).",
+        "(`corabase db push`, or redeploy so boot creates it).",
         "VALIDATION_UNKNOWN_FIELDS"
     );
 }
@@ -270,7 +270,7 @@ export function relationMisconfigured(label: string, detail: string): ApiError {
         `Relation '${label}' does not resolve against the registered schema: ${detail}. ` +
         "The operation was refused rather than skipped — silently dropping it would report " +
         "success for a write that never happened, or emptiness for rows that exist. Run " +
-        "`rebase schema generate` if the generated schema is older than the database.",
+        "`corabase schema generate` if the generated schema is older than the database.",
         "RELATION_MISCONFIGURED"
     );
 }

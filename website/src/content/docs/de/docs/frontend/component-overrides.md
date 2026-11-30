@@ -1,5 +1,5 @@
 ---
-sourceHash: a421719008cc9d4a
+sourceHash: d6148eea3a4e7e2c
 title: Komponenten-Überschreibungen (Swizzling)
 sidebar_label: Komponenten-Überschreibungen
 description: Standard-UI-Komponenten durch eigene Implementierungen auf Anwendungs- oder Collection-Ebene überschreiben.
@@ -22,7 +22,7 @@ Komponenten-Überschreibungen können **global** auf Anwendungsebene (am `<Rebas
 Um Komponenten global in Ihrer gesamten Anwendung zu überschreiben, übergeben Sie ein `components`-Objekt an den Root-`<Rebase>`-Provider.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
@@ -67,7 +67,7 @@ die Datei wird ausschließlich im Browser ausgeführt.
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ProductCustomForm } from "../../../../../components/ProductCustomForm";
 import { ProductsEmptyState } from "../../../../../components/ProductsEmptyState";
@@ -166,19 +166,19 @@ Ihre Ersatzkomponente erhält dieselben Props, die der integrierten Komponente �
 Überschreibungs-Map definiert keinen Props-Typ pro Schlüssel – `ComponentOverride<P>` setzt für
 `P` standardmäßig `Record<string, unknown>` ein – typisieren Sie den Parameter daher selbst oder übergeben Sie ein
 Typargument, wenn Sie möchten, dass die Props überprüft werden. Einige der integrierten Komponenten exportieren
-einen Props-Typ, den Sie importieren und wiederverwenden können: `CollectionViewProps` (`@rebasepro/ui`);
+einen Props-Typ, den Sie importieren und wiederverwenden können: `CollectionViewProps` (`@corabase/ui`);
 `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps`
-und `FilterFieldBindingProps` (`@rebasepro/cms-types`); `EntityFormProps`,
+und `FilterFieldBindingProps` (`@corabase/cms-types`); `EntityFormProps`,
 `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`,
 `DetailViewBindingProps`, `DrawerNavigationItemProps` und
-`DrawerNavigationGroupProps` (`@rebasepro/cms`); `LoginViewProps`
-(`@rebasepro/app`). Für die übrigen gibt es keinen exportierten Props-Typ – schreiben Sie die Struktur, die Sie
+`DrawerNavigationGroupProps` (`@corabase/cms`); `LoginViewProps`
+(`@corabase/app`). Für die übrigen gibt es keinen exportierten Props-Typ – schreiben Sie die Struktur, die Sie
 tatsächlich auslesen.
 
 ### Was eine `Collection.View`-Überschreibung berücksichtigen muss
 
 `Collection.View` ist das, was ein `CollectionPanel` darstellt. Daher erreichen die Props des Panels
-Ihre Überschreibung als `CollectionViewBindingProps` (`@rebasepro/cms`), überlagert mit den
+Ihre Überschreibung als `CollectionViewBindingProps` (`@corabase/cms`), überlagert mit den
 eigenen Props der Collection. Ein Ersatz, der diese ignoriert, bricht jede Seite, die
 die Collection einbettet. Berücksichtigen Sie mindestens folgende:
 

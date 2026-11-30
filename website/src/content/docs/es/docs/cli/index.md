@@ -1,5 +1,5 @@
 ---
-sourceHash: 946ae0adcd875ea4
+sourceHash: 02c51d3f874ebba0
 title: Referencia de la CLI
 sidebar_label: CLI
 description: Comandos de la CLI de Corabase para la inicialización de proyectos, generación de esquemas, migraciones de bases de datos y generación del SDK.
@@ -12,23 +12,23 @@ La CLI de Corabase (`rebase`) gestiona tu proyecto desde el andamiaje (scaffoldi
 ## Instalación
 
 ```bash
-pnpm add -g @rebasepro/cli
+pnpm add -g @corabase/cli
 ```
 
-O ejecuta cualquier comando sin instalarlo: `pnpm dlx @rebasepro/cli <command>`.
+O ejecuta cualquier comando sin instalarlo: `pnpm dlx @corabase/cli <command>`.
 
 ## Salida legible por máquina
 
-`--json` es el modificador, y fuera de la familia `cloud` es el único: `rebase status`, `rebase resources`, `rebase apps list`, `rebase upgrade` y `rebase verify` colocan entonces un único valor JSON en stdout —el resultado, o una envoltura `{"error": {"message", "code", "hint", "issues"}}` con una salida distinta de cero— en **cada** finalización del comando, para que quien lo invoque pueda analizar stdout incondicionalmente. Sin él, escriben texto legible por humanos y los fallos van a stderr. `rebase cloud` utiliza la misma envoltura y es la única excepción al modificador: también activa JSON por sí mismo cuando stdout no es una TTY, o cuando se establece `REBASE_JSON=1`. Por lo tanto, `rebase cloud status | cat` es JSON mientras que `rebase status | cat` no lo es; en un script, pasa `--json` explícitamente en lugar de depender de cualquiera de las reglas.
+`--json` es el modificador, y fuera de la familia `cloud` es el único: `corabase status`, `corabase resources`, `corabase apps list`, `corabase upgrade` y `corabase verify` colocan entonces un único valor JSON en stdout —el resultado, o una envoltura `{"error": {"message", "code", "hint", "issues"}}` con una salida distinta de cero— en **cada** finalización del comando, para que quien lo invoque pueda analizar stdout incondicionalmente. Sin él, escriben texto legible por humanos y los fallos van a stderr. `corabase cloud` utiliza la misma envoltura y es la única excepción al modificador: también activa JSON por sí mismo cuando stdout no es una TTY, o cuando se establece `CORABASE_JSON=1`. Por lo tanto, `corabase cloud status | cat` es JSON mientras que `corabase status | cat` no lo es; en un script, pasa `--json` explícitamente en lugar de depender de cualquiera de las reglas.
 
 ## Comandos
 
-### `rebase init`
+### `corabase init`
 
 Inicializa un nuevo proyecto de Corabase:
 
 ```bash
-rebase init [directory]
+corabase init [directory]
 ```
 
 Configura un `backend/` (las tablas en `backend/schema/`) y un `frontend/` (el panel de administración, con sus personalizaciones de tablas en `frontend/src/cms/`); `--headless` genera únicamente el `backend/`, sin `backend/schema/`. [Estructura del proyecto](/docs/getting-started/project-structure/) muestra ambos árboles.
@@ -47,42 +47,42 @@ Configura un `backend/` (las tablas en `backend/schema/`) y un `frontend/` (el p
 | `--setup-key <key>` | La clave de un solo uso que autentica esa vinculación |
 | `-a, --agent <name>` | Configura agentes de programación de IA: las [skills](/docs/ai/skills) y el [servidor MCP](/docs/ai/mcp). Repetible o separado por comas: `claude`, `cursor`, `windsurf`, `gemini`, `codex`, `kiro`, `copilot` o `all`. Sin él, `init` pregunta y preselecciona los agentes instalados en la máquina; bajo `--yes`, ninguno |
 
-### `rebase dev`
+### `corabase dev`
 
 Inicia el servidor de desarrollo:
 
 ```bash
-rebase dev
+corabase dev
 ```
 
-Inicia tanto el frontend como el backend con recarga en caliente (hot reloading), y regenera el esquema de Drizzle y los tipos del SDK (`generated/sdk/`) al iniciar y en cada guardado bajo `backend/schema/`. El backend que inicia también expone el [endpoint MCP remoto](/docs/ai/remote-mcp/) en `/mcp` sin necesidad de configuración, a menos que una línea `REBASE_MCP_ENABLED` en la shell o en `.env` determine lo contrario; la línea `MCP:` del banner imprime su URL, y [`rebase mcp connect`](/docs/cli/project/#rebase-mcp) conecta un cliente de IA a él.
+Inicia tanto el frontend como el backend con recarga en caliente (hot reloading), y regenera el esquema de Drizzle y los tipos del SDK (`generated/sdk/`) al iniciar y en cada guardado bajo `backend/schema/`. El backend que inicia también expone el [endpoint MCP remoto](/docs/ai/remote-mcp/) en `/mcp` sin necesidad de configuración, a menos que una línea `CORABASE_MCP_ENABLED` en la shell o en `.env` determine lo contrario; la línea `MCP:` del banner imprime su URL, y [`corabase mcp connect`](/docs/cli/project/#corabase-mcp) conecta un cliente de IA a él.
 
 Ambos puertos se derivan de la ruta del proyecto para que varios proyectos de Corabase puedan ejecutarse
-en paralelo. Usa las URLs que imprime `rebase dev`. Fija uno con `rebase dev --port 3001`.
+en paralelo. Usa las URLs que imprime `corabase dev`. Fija uno con `corabase dev --port 3001`.
 
-Una aplicación estática en `rebase.json` sin paso de compilación (sin `build`, y donde `output` es
+Una aplicación estática en `corabase.json` sin paso de compilación (sin `build`, y donde `output` es
 su `root`, como un sitio HTML simple) es servida por el backend desde ese
-directorio, en su `path`, del mismo modo que `rebase start` la sirve desde el bundle, y
+directorio, en su `path`, del mismo modo que `corabase start` la sirve desde el bundle, y
 `FRONTEND_URL` se establece hacia ella (en el puerto del backend) para que los enlaces enviados por correo aterricen allí.
 Sus [`redirects` y `cleanUrls`](/docs/architecture/redirects-and-clean-urls/) también se sirven, y una aplicación que declare redirecciones no necesita un `index.html`.
 Una aplicación con compilación se ejecuta en Vite en su propio puerto, y `FRONTEND_URL` es el de Vite.
 
 Una edición en `.env` reinicia el backend, que vuelve a leer el archivo, al igual que hace el panel de administración. Lo que
-`rebase dev` define por sí mismo se conserva hasta que lo reinicies: `PORT`, y
+`corabase dev` define por sí mismo se conserva hasta que lo reinicies: `PORT`, y
 `DATABASE_URL` cuando está en la base de datos gestionada o en Docker.
 
 Con
-`--database-url`, `rebase dev` primero comprueba que algo responda en ese host
+`--database-url`, `corabase dev` primero comprueba que algo responda en ese host
 y puerto. Si nada lo hace, lo indica mencionando la flag, y sale con código `1` sin
 haber iniciado nada; también deja intactas las variables de base de datos en `.env`, sin iniciar nunca
 su contenedor de compose.
 
-### `rebase build`
+### `corabase build`
 
 Compila el proyecto en un bundle desplegable en `dist-bundle/`:
 
 ```bash
-rebase build
+corabase build
 ```
 
 El bundle es el artefacto que despliegas: la imagen de runtime lo carga, por lo que no hay
@@ -97,8 +97,8 @@ ninguna imagen de aplicación que debas construir tú mismo. Flags útiles:
 | `--no-static` | No integra el frontend dentro del bundle del backend (cada app estática sigue obteniendo su propio bundle) |
 | `--skip-static-build` | Integra el frontend tal como ya está compilado, sin ejecutar su comando de build |
 
-Un frontend —cada app estática de `rebase.json` con una configuración de Vite— cuya configuración no use `rebaseBackendGuard()` (de
-`@rebasepro/app/vitePlugin`) es rechazado: es lo que mantiene el código del servidor fuera del
+Un frontend —cada app estática de `corabase.json` con una configuración de Vite— cuya configuración no use `rebaseBackendGuard()` (de
+`@corabase/app/vitePlugin`) es rechazado: es lo que mantiene el código del servidor fuera del
 bundle del navegador, y evita que Vite incluya en línea un archivo de backend como una URL `data:`
 (falla la compilación, mencionándose a sí mismo, cuando otro plugin reemplaza su
 `build.assetsInlineLimit`). `frontend/src/cms/ui-config.json` se traslada al bundle como
@@ -118,10 +118,10 @@ JavaScript del administrador). La propia salida de compilación de tu frontend s
 la copia dentro del bundle. En la aplicación de ejemplo, esto añade menos de un segundo a la compilación
 y unos 2.4 MB al bundle.
 
-### `rebase upgrade`
+### `corabase upgrade`
 
-Actualiza cada paquete `@rebasepro/*` que el proyecto tenga fijado a una versión, y luego
-instala con el gestor de paquetes los nombres de su archivo de bloqueo (lockfile). `rebase upgrade` toma la
+Actualiza cada paquete `@corabase/*` que el proyecto tenga fijado a una versión, y luego
+instala con el gestor de paquetes los nombres de su archivo de bloqueo (lockfile). `corabase upgrade` toma la
 versión más reciente; `--to 0.21.0` una versión exacta, sin búsqueda en el registro; `--to canary` un
 dist-tag. Cada versión fijada en `dependencies`, `devDependencies` y
 `optionalDependencies`, en cada `package.json` del proyecto, conserva su `^`
@@ -138,43 +138,43 @@ sea más reciente. Un dist-tag que movería una versión fijada hacia atrás es 
 exacto se aplica y se marca como una degradación. Un `--dry-run` de una actualización que
 la ejecución real rechazaría muestra lo que cambiaría y sale con código 0, y bajo `--json` su
 documento incluye el rechazo como `wouldRefuse` (`{ code, message, hint }`).
-Una vez instalado, también actualiza las [agent skills](/docs/ai/skills/#updating-the-skills) del proyecto a partir de la nueva CLI (`skills` en el documento `--json`). Otros comandos terminan con una línea en stderr cuando hay una versión más reciente disponible; [`REBASE_NO_UPDATE_CHECK=1`](/docs/getting-started/configuration/) la oculta.
+Una vez instalado, también actualiza las [agent skills](/docs/ai/skills/#updating-the-skills) del proyecto a partir de la nueva CLI (`skills` en el documento `--json`). Otros comandos terminan con una línea en stderr cuando hay una versión más reciente disponible; [`CORABASE_NO_UPDATE_CHECK=1`](/docs/getting-started/configuration/) la oculta.
 
-### `rebase start`
+### `corabase start`
 
 Ejecuta el bundle compilado de la misma manera que lo ejecuta un despliegue:
 
 ```bash
-rebase start
+corabase start
 ```
 
-Lee `PORT` y el resto de `.env`, a diferencia de `rebase dev`, en el `NODE_ENV` que
+Lee `PORT` y el resto de `.env`, a diferencia de `corabase dev`, en el `NODE_ENV` que
 establezcan. Un `.env` generado por el andamiaje indica `development`, por lo que la primera cuenta en registrarse
-sigue convirtiéndose en administrador, y `rebase start` lo indica al principio; define `NODE_ENV=production`
-para un servidor de producción. `rebase start --bundle ./dist-bundle` ejecuta un bundle en otra ubicación.
+sigue convirtiéndose en administrador, y `corabase start` lo indica al principio; define `NODE_ENV=production`
+para un servidor de producción. `corabase start --bundle ./dist-bundle` ejecuta un bundle en otra ubicación.
 
-`rebase start` no inicia ninguna base de datos, y el `.env` del andamiaje no tiene
-`DATABASE_URL`, por lo que una ejecución local sobre la base de datos que usa `rebase dev` es
-`DATABASE_URL="$(rebase db url)" rebase start`.
+`corabase start` no inicia ninguna base de datos, y el `.env` del andamiaje no tiene
+`DATABASE_URL`, por lo que una ejecución local sobre la base de datos que usa `corabase dev` es
+`DATABASE_URL="$(corabase db url)" corabase start`.
 Sin una URL, imprime esa línea antes de arrancar.
 
-### `rebase apps list`
+### `corabase apps list`
 
 Muestra las aplicaciones que declara este repositorio:
 
 ```bash
-rebase apps list
+corabase apps list
 ```
 
 Un repositorio puede declarar más de una aplicación desplegable (un backend y un sitio de marketing,
-por ejemplo). Así es como ves sobre qué actuarán `rebase build` y el despliegue.
+por ejemplo). Así es como ves sobre qué actuarán `corabase build` y el despliegue.
 
-### `rebase eject`
+### `corabase eject`
 
 Toma el control del proceso del servidor y su imagen:
 
 ```bash
-rebase eject
+corabase eject
 ```
 
 Escribe el punto de entrada del backend y un `Dockerfile` en el proyecto y desacopla su
@@ -182,114 +182,114 @@ backend, de modo que el repositorio construye su propia imagen en lugar de ejecu
 runtime publicado. A partir de ese momento, **las actualizaciones del runtime de la plataforma ya no lo alcanzarán**,
 y CORS, la configuración de autenticación, el almacenamiento y el apagado quedan bajo tu control.
 
-Previsualízalo con `rebase eject --dry-run`, que lista lo que cambiaría y
+Previsualízalo con `corabase eject --dry-run`, que lista lo que cambiaría y
 no modifica nada. `--force` reemplaza un `backend/src/index.ts` o
 `env.ts` existente, conservando el archivo actual como `<name>.bak`.
 
 El servidor expulsado (ejected)
 mantiene las subidas locales en `uploads/` del proyecto, ejecutado desde el código fuente o compilado, tal como
-hace `rebase dev`. Se ejecuta en `backend/`, por lo que un `STORAGE_PATH` relativo allí se
+hace `corabase dev`. Se ejecuta en `backend/`, por lo que un `STORAGE_PATH` relativo allí se
 lee desde `backend/`.
 
-### `rebase schema generate` / `rebase schema stale`
+### `corabase schema generate` / `corabase schema stale`
 
 ```bash
-rebase schema generate       # backend/schema → backend/src/schema.generated.ts
-rebase schema stale          # name what differs from the tables, exit 1 if anything does
-rebase schema stale --fix    # regenerate the file instead
+corabase schema generate       # backend/schema → backend/src/schema.generated.ts
+corabase schema stale          # name what differs from the tables, exit 1 if anything does
+corabase schema stale --fix    # regenerate the file instead
 ```
 
 Cada comando que lee el esquema acepta `--schema-dir <dir>` para un proyecto
-que lo mantenga en otra parte; `--collections` fue eliminado. `rebase dev` mantiene el
+que lo mantenga en otra parte; `--collections` fue eliminado. `corabase dev` mantiene el
 archivo actualizado, por lo que `stale` es la comprobación adecuada para una compilación o CI. Consulta
 [Generación de esquemas](/docs/cli/schema/).
 
-### `rebase db`
+### `corabase db`
 
 ```bash
-rebase db push                 # apply the tables to the database (development)
-rebase db generate             # write a SQL migration file
-rebase db migrate              # apply the pending migrations
-rebase db url                  # print the connection string this project uses
-rebase db pull --from <url>    # copy another database into the local one
-rebase db backup               # pg_dump; db backups list and db restore beside it
-rebase db branch create <name> # a copy to work on; switch, list and prune it too
-rebase db stop                 # stop the managed development database
-rebase db reset                # delete it and start over
-rebase db request-role migrate --to <role> # move requests to another Postgres role
-rebase db provision --print    # the SQL that sets up the request role, for a DBA
+corabase db push                 # apply the tables to the database (development)
+corabase db generate             # write a SQL migration file
+corabase db migrate              # apply the pending migrations
+corabase db url                  # print the connection string this project uses
+corabase db pull --from <url>    # copy another database into the local one
+corabase db backup               # pg_dump; db backups list and db restore beside it
+corabase db branch create <name> # a copy to work on; switch, list and prune it too
+corabase db stop                 # stop the managed development database
+corabase db reset                # delete it and start over
+corabase db request-role migrate --to <role> # move requests to another Postgres role
+corabase db provision --print    # the SQL that sets up the request role, for a DBA
 ```
 
 Cada uno se encuentra en [Comandos de base de datos](/docs/cli/database/), junto con el orden en que un
 comando selecciona su base de datos; `push`, `generate` y `migrate` se tratan en
 profundidad en [Generación de esquemas](/docs/cli/schema/).
 
-### `rebase console`
+### `corabase console`
 
 Un REPL de Node con los datos del proyecto disponibles, o un fragmento ejecutado con `-e`:
 
 ```bash
-rebase console
-rebase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+corabase console
+corabase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
 ```
 
 `rebase` (`dataAsAdmin`, `sql`, `withAuth(user)`) y `tables` (las
 tablas del proyecto, cargadas desde `backend/schema`) están en el ámbito (scope), y `await`
 en el nivel superior funciona. La base de datos se resuelve de la misma forma que la
-resuelve `rebase db push`, y abrirla no cambia nada en ella. Con `-e`, el resultado esperado
+resuelve `corabase db push`, y abrirla no cambia nada en ella. Con `-e`, el resultado esperado
 se imprime como JSON en stdout y cualquier error lanzado sale con código `1`. Flags: `--eval`/`-e`,
 `--schema-dir`, `--database-url`, `--docker`. Consulta
 [Scripts y la consola](/docs/backend/scripts/).
 
-### `rebase migrate`
+### `corabase migrate`
 
 Migraciones unidireccionales desde una estructura que esta versión ya no lee:
-`rebase migrate collections-to-tables` (`config/collections` → `backend/schema`
-y `frontend/src/cms`) y `rebase migrate sdk-calls` (`data.collection("x")`
+`corabase migrate collections-to-tables` (`config/collections` → `backend/schema`
+y `frontend/src/cms`) y `corabase migrate sdk-calls` (`data.collection("x")`
 → `data.table("x")` en tu propio código). Sus flags, lo que escriben y la
 sección "Revisar antes de desplegar" se encuentran en
-[Generación de esquemas](/docs/cli/schema/#rebase-migrate).
+[Generación de esquemas](/docs/cli/schema/#corabase-migrate).
 
-### `rebase apps init` / `rebase apps config`
+### `corabase apps init` / `corabase apps config`
 
 ```bash
-rebase apps list             # the apps this project declares
-rebase apps init             # write a rebase.json inferred from this project
-rebase apps config <app>     # the client configuration for one app
+corabase apps list             # the apps this project declares
+corabase apps init             # write a corabase.json inferred from this project
+corabase apps config <app>     # the client configuration for one app
 ```
 
 `apps init` no toma ningún nombre: infiere cada aplicación a partir del proyecto y escribe
-el `rebase.json` completo, y se niega a reemplazar uno existente a menos que pases
+el `corabase.json` completo, y se niega a reemplazar uno existente a menos que pases
 `--force`.
 
 Se rechaza un argumento
 de nombre. `--force` conserva lo que la inferencia no puede deducir del archivo que reemplaza:
 el nombre de cada aplicación, su `path` y su ruta `cms`. Todo lo demás se infiere
 nuevamente, y una aplicación declarada que ya no encuentre se marcará como eliminada, por lo que en un
-andamiaje vuelve a escribir el `rebase.json` con el que se inicializó. El comando de
+andamiaje vuelve a escribir el `corabase.json` con el que se inicializó. El comando de
 compilación de la app estática usa el gestor de paquetes del proyecto.
 
 Para una
 copia de trabajo no vinculada a un proyecto de Cloud, `apps config` indica que no está vinculada,
-esté o no ejecutándose `rebase dev`, y proporciona la URL del backend tal como
-la sirve `rebase dev`.
+esté o no ejecutándose `corabase dev`, y proporciona la URL del backend tal como
+la sirve `corabase dev`.
 
-### `rebase apps add admin`
+### `corabase apps add admin`
 
 ```bash
-rebase apps add admin                  # at /, or at /admin when another app is at /
-rebase apps add admin --path /console  # anywhere else, or an https URL of its own
+corabase apps add admin                  # at /, or at /admin when another app is at /
+corabase apps add admin --path /console  # anywhere else, or an https URL of its own
 ```
 
-Añade el panel de administración a un proyecto headless o migrado, tal como `rebase init` lo habría generado. Qué escribe, qué versión fija y cuándo se rechaza: [Añadir un panel de administración más adelante](/docs/getting-started/headless/#adding-an-admin-panel-later).
+Añade el panel de administración a un proyecto headless o migrado, tal como `corabase init` lo habría generado. Qué escribe, qué versión fija y cuándo se rechaza: [Añadir un panel de administración más adelante](/docs/getting-started/headless/#adding-an-admin-panel-later).
 
-### `rebase status`
+### `corabase status`
 
 Todo lo que declara este proyecto y si el entorno realmente lo vincula:
 
 ```bash
-rebase status               # every resource, and the variables it reads
-rebase status --json        # machine-readable
+corabase status               # every resource, and the variables it reads
+corabase status --json        # machine-readable
 ```
 
 ```
@@ -307,7 +307,7 @@ rebase status --json        # machine-readable
 ```
 
 Tres archivos deciden a qué puede acceder un backend, y esto imprime los tres juntos:
-`rebase.json` indica dónde está tu código y quién ejecuta el servidor,
+`corabase.json` indica dónde está tu código y quién ejecuta el servidor,
 `backend/resources.ts` indica qué necesita el proyecto, y el entorno indica cómo
 acceder a cada recurso. Todo lo demás —`rebase.resources.json`, el manifiesto
 del bundle— se genera a partir del segundo para lectores que no pueden ejecutar tu
@@ -319,26 +319,26 @@ lo que impide el arranque en lugar de degradar el servicio.
 
 Un
 `rebase.resources.json` que ya no coincida con las declaraciones recibe una línea `○`.
-Uno que aún no se haya escrito no la recibe: `rebase build` lo escribe en cada
+Uno que aún no se haya escrito no la recibe: `corabase build` lo escribe en cada
 compilación, por lo que un proyecto que nunca se ha compilado, como un andamiaje recién creado, no
 tiene nada que corregir.
 
-### `rebase resources`
+### `corabase resources`
 
 Lo que este proyecto declara que necesita: las bases de datos, buckets, topics y
 queues que solicita `backend/resources.ts`, y los crons y funciones que definen sus archivos:
 
 ```bash
-rebase resources            # list them
-rebase resources --write    # regenerate rebase.resources.json
-rebase resources --check    # fail if the committed graph is stale
-rebase resources --json     # machine-readable
+corabase resources            # list them
+corabase resources --write    # regenerate rebase.resources.json
+corabase resources --check    # fail if the committed graph is stale
+corabase resources --json     # machine-readable
 ```
 
-`rebase resources --check` es la flag que un trabajo de CI utiliza para fallar en caso de que un
+`corabase resources --check` es la flag que un trabajo de CI utiliza para fallar en caso de que un
 `rebase.resources.json` ya no coincida con `backend/resources.ts`.
 `--json` se combina
-con él: ante una discrepancia, `rebase resources --check --json` sale con código 1 con una
+con él: ante una discrepancia, `corabase resources --check --json` sale con código 1 con una
 envoltura de error (`resource_graph_missing` o `resource_graph_stale`), y en caso de éxito
 el grafo incluye `check.status`. `--write --json` escribe el archivo y reporta
 `written.changed`.
@@ -361,28 +361,28 @@ se muestran. Solo declarar la predeterminada en sí, o marcar un bucket con
 
 Para ver qué mantiene la plataforma para un proyecto en comparación con lo que declara su código,
 y para eliminar una base de datos aprovisionada que el código ya no mencione, consulta
-[`rebase cloud resources`](/docs/cli/cloud#resources).
+[`corabase cloud resources`](/docs/cli/cloud#resources).
 
-`rebase cloud` —todos los comandos para Corabase Cloud: auth, vinculación de proyectos, despliegues, configuración, bases de datos, recursos, cómputo y más— tiene [su propia página](/docs/cli/cloud).
+`corabase cloud` —todos los comandos para Corabase Cloud: auth, vinculación de proyectos, despliegues, configuración, bases de datos, recursos, cómputo y más— tiene [su propia página](/docs/cli/cloud).
 
-### `rebase generate-sdk`
+### `corabase generate-sdk`
 
 ```bash
-rebase generate-sdk
+corabase generate-sdk
 ```
 
 Escribe un cliente tipado para las tablas que exporta `backend/schema/index.ts` en
 `generated/sdk/`, con `TableName` y `tablesDictionary`; `--from <link|url>`
 lee en su lugar el contrato de un backend en ejecución. `--register` también tipa
 los datos del lado del servidor: escribe los tipos y la declaración `Register` en
-`backend/generated/` y lo recuerda en `rebase.json` (`registerDatabase`).
+`backend/generated/` y lo recuerda en `corabase.json` (`registerDatabase`).
 Consulta [Datos tipados en el servidor](/docs/backend/typed-server-data) y
-[Generación de esquemas](/docs/cli/schema/#rebase-generate-sdk).
+[Generación de esquemas](/docs/cli/schema/#corabase-generate-sdk).
 
-### `rebase doctor`
+### `corabase doctor`
 
 ```bash
-rebase doctor
+corabase doctor
 ```
 
 El comando que debes ejecutar cuando algo va mal y aún no sabes qué es.
@@ -398,12 +398,12 @@ funcione en absoluto ocurre antes de que se pueda comparar una tabla:
 | Gestores de paquetes | Dos archivos de bloqueo (lockfiles) en un proyecto. `npm install` en un workspace de pnpm reescribe `node_modules` en una estructura con la que pnpm discrepa, y el síntoma es `Cannot find module` horas después. |
 | Slugs duplicados | Dos tablas que declaran el mismo slug. El esquema se niega a compilar con ello, y esto nombra a ambas. |
 | Sanidad de `.env` | Un `JWT_SECRET` de menos de 32 caracteres (con el cual producción se niega a arrancar), y `NODE_ENV=production` sin `CORS_ORIGINS` ni `FRONTEND_URL`. Los valores nunca se imprimen. |
-| Desajuste de versión de `@rebasepro/*` | El mismo paquete fijado a diferentes versiones en los archivos `package.json` del proyecto. Dos copias rompen el `instanceof` entre ellas, lo que falla como un type guard que rechaza su propio tipo. |
+| Desajuste de versión de `@corabase/*` | El mismo paquete fijado a diferentes versiones en los archivos `package.json` del proyecto. Dos copias rompen el `instanceof` entre ellas, lo que falla como un type guard que rechaza su propio tipo. |
 | Cadenas de conexión | Un `=` no codificado en un parámetro de URL, que las propias herramientas de PostgreSQL se niegan a analizar; por lo tanto, las copias de seguridad y `psql` fallan mientras la aplicación sigue funcionando. |
 | Funciones personalizadas | Lo que cada función necesita de su host, y cuáles de ellas no se ejecutarían en un runtime de edge. |
 
 **Contra la base de datos**: la del propio proyecto, resuelta de la misma forma que la
-resuelve `rebase db url`, por lo que en un andamiaje nuevo es la base de datos gestionada, la cual inicia
+resuelve `corabase db url`, por lo que en un andamiaje nuevo es la base de datos gestionada, la cual inicia
 `doctor`:
 
 | Comprobación | Por qué |
@@ -411,7 +411,7 @@ resuelve `rebase db url`, por lo que en un andamiaje nuevo es la base de datos g
 | Tablas → esquema generado | Si `schema.generated.ts` está desactualizado. |
 | Tablas → base de datos | Tablas, columnas, enums, claves foráneas y uniones (junctions) faltantes. |
 | Extensiones requeridas | Una columna `col.vector()` necesita pgvector, que Corabase instala solo donde un proyecto lo declaró. |
-| Sello de esquema (Schema stamp) | Si esta base de datos fue aprovisionada a partir de estas tablas. Es un hash, por lo que puede indicar que las dos difieren, pero nunca cuál va por delante. Un sello `v1:` de un runtime anterior a 0.31 se reporta una vez, con la reasignación de sello: `rebase db push`. |
+| Sello de esquema (Schema stamp) | Si esta base de datos fue aprovisionada a partir de estas tablas. Es un hash, por lo que puede indicar que las dos difieren, pero nunca cuál va por delante. Un sello `v1:` de un runtime anterior a 0.31 se reporta una vez, con la reasignación de sello: `corabase db push`. |
 | Tablas → tipos del SDK | Si el SDK tipado generado está desactualizado. |
 | Políticas RLS | Si las políticas de la base de datos coinciden con el `rls` que declaraste, y si alguna política nombra un rol que este servidor no puede usar. |
 
@@ -422,11 +422,11 @@ Sale con código distinto de cero cuando una comprobación encuentra un error, o
 porque la base de datos proporcionada rechaza las conexiones. Una fase omitida porque
 no se pudo resolver ninguna base de datos no se considera un fallo.
 
-`rebase doctor --policies` ejecuta únicamente las comprobaciones de RLS (sin diferencias de esquema, sin
+`corabase doctor --policies` ejecuta únicamente las comprobaciones de RLS (sin diferencias de esquema, sin
 tipos de SDK) y falla por bloqueo cerrado (fails closed), lo que lo convierte en la opción adecuada para usar como control en CI contra una
 base de datos desplegada.
 
-`rebase doctor --database`
+`corabase doctor --database`
 ejecuta únicamente la verificación previa de la base de datos: si el rol con el que se ejecutan las peticiones autenticadas
 existe, está restringido y se puede cambiar a él, qué otros usuarios pueden cambiar
 a él, si cada rol puede conectarse y qué tablas, permisos y políticas
@@ -436,13 +436,13 @@ ambos. Lee el catálogo y no cambia nada, y sale con código 1 cuando un hallazg
 un fallo. También funciona en un proyecto headless. Consulta
 [Ejecución en una base de datos existente o compartida](/docs/deployment/existing-database/).
 
-### `rebase verify`
+### `corabase verify`
 
 ```bash
-rebase verify
-rebase verify --json
-rebase verify --live
-rebase verify --live --database-url postgresql://…
+corabase verify
+corabase verify --json
+corabase verify --live
+corabase verify --live --database-url postgresql://…
 ```
 
 Comprueba si las tablas son seguras para desplegar, en un comando rápido para CI y para
@@ -453,7 +453,7 @@ hooks de agentes de IA. Funciona sin conexión por defecto y nunca modifica nada
 | Definiciones de tablas (`schema`) | `backend/schema` no carga o no compila a través del cargador con el que arranca el backend: una relación con una tabla que el índice no exporta, `rls: "inherit"` sin `defaultRls`, una tabla sin clave primaria: un hallazgo por problema. Una tabla sin `rls` es uno de ellos. |
 | Cobertura de RLS (`rls`) | Una tabla con una columna `user_id`, `owner_id`, `organization_id` o `tenant_id` cuyas reglas —las suyas propias o el `defaultRls` que hereda— permiten que un rol lea todas las filas sin tenerla en cuenta. Una advertencia. `rls-policy-recursion`: una regla que lee su propia tabla en una subconsulta, o dos tablas cuyas reglas se leen mutuamente, lo que Postgres se niega a expandir, de modo que cada sentencia que protege falla con `42P17 infinite recursion detected in policy`; el hallazgo nombra la tabla que lee y la solución, trasladando la lectura a una función `SECURITY DEFINER`. Un error, o una advertencia cuando el bucle no es seguro. |
 | Actualización de migraciones (`migrations`) | Una tabla o columna que declaran las tablas pero que ningún archivo en `backend/drizzle/migrations` crea, o una que eliminaron pero que una migración aún crea. Se omite para un proyecto que aún no tiene migraciones. |
-| Personalizaciones del CMS (`cms`) | Un `customizeTable(...)` en `frontend/src/cms` (o el `src/cms` de una app estática en `rebase.json`) que no coincide con las tablas, leído estáticamente (los módulos no se ejecutan). `cms-unknown-table`: el slug no nombra ninguna tabla, por lo que el panel lo ignora (se sugiere el slug más cercano). `cms-unknown-field`: una clave bajo `fields` no es ni una columna ni una relación (el nombre SQL de una columna se responde con su clave). `cms-hidden-required`: un campo fuera del formulario (`hiddenInForm`, `readOnly`, `disabled`) cuya columna es `NOT NULL` sin valor por defecto y sin nada que el servidor rellene, por lo que crear un registro desde el panel siempre falla; una advertencia cuando un hook o transformación `beforeSave` pueda rellenarlo, y silenciado por `filledByServer`. `cms-duplicate-customization`: un mismo slug personalizado dos veces. `cms-not-static` (una advertencia): una llamada cuyo slug, opciones o `fields` no son literales o una `const` del mismo archivo, por lo que nada en ella fue comprobado. `cms-ui-config-not-mounted` (una advertencia): `frontend/src/cms/ui-config.json` existe pero no se pasa a `<RebaseCMS>` como `uiConfig`. `cms-backend-guard-missing`: la configuración de Vite del frontend no usa `rebaseBackendGuard()`, por lo que `rebase build` lo rechazaría. Un proyecto headless no tiene `frontend/src/cms` y omite el paso. |
+| Personalizaciones del CMS (`cms`) | Un `customizeTable(...)` en `frontend/src/cms` (o el `src/cms` de una app estática en `corabase.json`) que no coincide con las tablas, leído estáticamente (los módulos no se ejecutan). `cms-unknown-table`: el slug no nombra ninguna tabla, por lo que el panel lo ignora (se sugiere el slug más cercano). `cms-unknown-field`: una clave bajo `fields` no es ni una columna ni una relación (el nombre SQL de una columna se responde con su clave). `cms-hidden-required`: un campo fuera del formulario (`hiddenInForm`, `readOnly`, `disabled`) cuya columna es `NOT NULL` sin valor por defecto y sin nada que el servidor rellene, por lo que crear un registro desde el panel siempre falla; una advertencia cuando un hook o transformación `beforeSave` pueda rellenarlo, y silenciado por `filledByServer`. `cms-duplicate-customization`: un mismo slug personalizado dos veces. `cms-not-static` (una advertencia): una llamada cuyo slug, opciones o `fields` no son literales o una `const` del mismo archivo, por lo que nada en ella fue comprobado. `cms-ui-config-not-mounted` (una advertencia): `frontend/src/cms/ui-config.json` existe pero no se pasa a `<RebaseCMS>` como `uiConfig`. `cms-backend-guard-missing`: la configuración de Vite del frontend no usa `rebaseBackendGuard()`, por lo que `corabase build` lo rechazaría. Un proyecto headless no tiene `frontend/src/cms` y omite el paso. |
 | Auditoría de RLS en vivo (`live`) | Con `--live`: el catálogo [`rls-check`](/docs/rls-check) contra la base de datos del proyecto, y si se han aplicado todas las migraciones. La base de datos se resuelve de la misma forma que los comandos `db`: `--database-url`, `DATABASE_URL`, `--docker`, de lo contrario la base de datos de desarrollo gestionada. Una base de datos que no esté configurada o no responda es un error, no una omisión: se solicitó la auditoría explícitamente. Una política de lectura `USING (true)` compilada a partir de una regla `access: "public"` es una advertencia mientras la API requiera un token (`AUTH_REQUIRE`, activado por defecto) —cada usuario autenticado lee todas las filas— y un error con `AUTH_REQUIRE=false`, donde las filas son anónimas. |
 
 `--json` imprime un único objeto, `{ ok, schemaDir, steps, findings, summary }`:
@@ -465,51 +465,51 @@ reparar lo que rompió. `summary` cuenta `errors` y `warnings`. `--quiet` no imp
 de cero ante un error; las advertencias no provocan fallo.
 
 Un proyecto creado mediante andamiaje lo ejecuta para Claude Code tras cada edición bajo `backend/schema/`: consulta
-[`rebase skills install`](#rebase-skills-install).
+[`corabase skills install`](#corabase-skills-install).
 
 ### Comandos para una aplicación en ejecución
 
-`rebase api`, `rebase data`, `rebase users`, `rebase cron`, `rebase logs`, `rebase functions`, `rebase rls simulate`, `rebase auth login` y `rebase storage ls|cp|rm|url|stat` actúan sobre una aplicación en ejecución a través de su API: el `rebase dev` local, un servidor que indiques con `--url`, o un proyecto de Corabase Cloud con `--project`. Consulta [Una aplicación en ejecución](/docs/cli/project/).
+`corabase api`, `corabase data`, `corabase users`, `corabase cron`, `corabase logs`, `corabase functions`, `corabase rls simulate`, `corabase auth login` y `corabase storage ls|cp|rm|url|stat` actúan sobre una aplicación en ejecución a través de su API: el `corabase dev` local, un servidor que indiques con `--url`, o un proyecto de Corabase Cloud con `--project`. Consulta [Una aplicación en ejecución](/docs/cli/project/).
 
-### `rebase auth`
+### `corabase auth`
 
 Comandos de gestión de autenticación:
 
 ```bash
-rebase auth reset-password --email admin@example.com --password NewPassword123!
+corabase auth reset-password --email admin@example.com --password NewPassword123!
 ```
 
-### `rebase api-keys`
+### `corabase api-keys`
 
 Gestiona las claves de API de servicio del proyecto: la credencial que utiliza un agente, script u
 otro servicio, a diferencia de la sesión de un usuario final:
 
 ```bash
-rebase api-keys list
-rebase api-keys get abc123-def456
-rebase api-keys create --name "Blog CI" --scopes data:read:posts,data:write:posts --expires-in 90
-rebase api-keys create --name "Ops" --full-access --roles admin --expires-at 2027-01-31
-rebase api-keys revoke abc123-def456
+corabase api-keys list
+corabase api-keys get abc123-def456
+corabase api-keys create --name "Blog CI" --scopes data:read:posts,data:write:posts --expires-in 90
+corabase api-keys create --name "Ops" --full-access --roles admin --expires-at 2027-01-31
+corabase api-keys revoke abc123-def456
 ```
 
 `--scopes` define lo que puede hacer la clave, separado por comas o repetido; `--full-access`
 le otorga todos los ámbitos que posee la clave de servicio excepto `keys:*`. `--roles` añade roles
 de RLS además de `service`, `--expires-in` toma días y `--expires-at` una fecha ISO.
-`rebase api-keys scopes` lista todos los ámbitos que conoce el backend. Una clave se muestra una sola vez.
+`corabase api-keys scopes` lista todos los ámbitos que conoce el backend. Una clave se muestra una sola vez.
 Se aplican tanto los ámbitos de la clave como la seguridad a nivel de fila (RLS) de la identidad con la que actúa.
 Consulta [Claves de API](/docs/backend/api-keys/).
 
-### `rebase storage`
+### `corabase storage`
 
 Mantenimiento
 global de archivos almacenados a través del backend en ejecución con
-`REBASE_SERVICE_KEY` de `.env`:
+`CORABASE_SERVICE_KEY` de `.env`:
 
 ```bash
-rebase storage orphans                         # files no row names
-rebase storage orphans --source media --delete # and delete them, after asking
-rebase storage move --from "(default)" --to media --prefix avatars
-rebase storage move --from "(default)" --to media --prefix avatars --delete-source
+corabase storage orphans                         # files no row names
+corabase storage orphans --source media --delete # and delete them, after asking
+corabase storage move --from "(default)" --to media --prefix avatars
+corabase storage move --from "(default)" --to media --prefix avatars --delete-source
 ```
 
 `orphans` lee cada fila de cada tabla tal como está almacenada (incluidas las filas
@@ -554,28 +554,28 @@ ejecutar el mismo traslado de nuevo lo procesa. `--json` los imprime como `notMo
 un escaneo requiere `database:read`. Iniciar un escaneo, eliminar y mover requieren
 `database:write`, que posee la clave de servicio.
 
-### `rebase skills install`
+### `corabase skills install`
 
 Instala las skills de referencia de Corabase para tus asistentes de programación con IA (cada `--agent` mencionado anteriormente):
 
 ```bash
-rebase skills install
-rebase skills install --agent claude,cursor
-rebase skills install --agent all
-rebase skills --hooks
+corabase skills install
+corabase skills install --agent claude,cursor
+corabase skills install --agent all
+corabase skills --hooks
 ```
 
 Consulta [Agent Skills](/docs/ai/skills) para ver la lista completa y dónde se escriben los archivos.
 
-`--hooks` instala la protección de Claude Code con la que `rebase init` suministra cada
+`--hooks` instala la protección de Claude Code con la que `corabase init` suministra cada
 proyecto: `.claude/hooks/post-edit-collection.sh`, registrado como un hook
-`PostToolUse` en `.claude/settings.json`, que ejecuta `rebase verify --quiet` tras cada edición
+`PostToolUse` en `.claude/settings.json`, que ejecuta `corabase verify --quiet` tras cada edición
 bajo `backend/schema/` o `frontend/src/cms/` y devuelve cualquier problema al agente. Las
-configuraciones y hooks existentes se conservan. `rebase skills --hooks` instala únicamente el hook.
+configuraciones y hooks existentes se conservan. `corabase skills --hooks` instala únicamente el hook.
 
-### `rebase telemetry`
+### `corabase telemetry`
 
-Uso compartido de telemetría anónima, desactivado hasta que des tu consentimiento. Un `rebase init` interactivo
+Uso compartido de telemetría anónima, desactivado hasta que des tu consentimiento. Un `corabase init` interactivo
 pregunta al final, y el prompt es 'no' por defecto, por lo que no se comparte nada a menos que
 respondas afirmativamente. La respuesta se guarda por máquina (`~/.rebase/telemetry.json`): tras un sí,
 `init` nunca vuelve a preguntar, y tras un no, el siguiente `init` vuelve a preguntar. Cada
@@ -583,10 +583,10 @@ copia del proyecto obtiene un id aleatorio de proyecto, conservado en su archivo
 `.rebase/telemetry-project.json`.
 
 ```bash
-rebase telemetry status
-rebase telemetry show
-rebase telemetry enable
-rebase telemetry disable
+corabase telemetry status
+corabase telemetry show
+corabase telemetry enable
+corabase telemetry disable
 ```
 
 `status` imprime la configuración actual, `show` imprime exactamente lo que se enviaría

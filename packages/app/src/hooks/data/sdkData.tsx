@@ -1,6 +1,6 @@
 import React, { useContext, useRef } from "react";
-import { DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, RebaseSdkData } from "@rebasepro/types";
-import { buildRoutedSdkData, buildSdkData, resolveDataSource } from "@rebasepro/common";
+import { DataDriver, DataSourceDefinition, DEFAULT_DATA_SOURCE_KEY, RebaseSdkData } from "@corabase/types";
+import { buildRoutedSdkData, buildSdkData, resolveDataSource } from "@corabase/common";
 import type { DataChanges } from "./dataChanges";
 
 /**

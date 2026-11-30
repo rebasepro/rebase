@@ -1,22 +1,22 @@
-import type { Properties } from "@rebasepro/cms-types";
+import type { Properties } from "@corabase/cms-types";
 
 import React, { useCallback } from "react";
-import { useAuthController, useTranslation, useSlot } from "@rebasepro/app";
-import { CollectionActionsProps, EntityTableController, EntitySelectionController, SelectionQuery, AdminCollection, ViewMode } from "@rebasepro/cms-types";
-import { ErrorBoundary, iconSize } from "@rebasepro/ui";
-import { IconButton, Skeleton, Tooltip, XIcon } from "@rebasepro/ui";
+import { useAuthController, useTranslation, useSlot } from "@corabase/app";
+import { CollectionActionsProps, EntityTableController, EntitySelectionController, SelectionQuery, AdminCollection, ViewMode } from "@corabase/cms-types";
+import { ErrorBoundary, iconSize } from "@corabase/ui";
+import { IconButton, Skeleton, Tooltip, XIcon } from "@corabase/ui";
 import { ClearFilterSortButton } from "../ClearFilterSortButton";
 import { FiltersButton } from "./FiltersButton";
 import { FilterPresetsButton } from "./FilterPresetsButton";
 import { SortButton } from "./SortButton";
-import { toArray } from "@rebasepro/utils";
+import { toArray } from "@corabase/utils";
 import { useNavigate } from "react-router";
 import { useUrlController } from "../../hooks/navigation/contexts/UrlContext";
 import { useAdminContext } from "../../hooks/useAdminContext";
 import { withListState } from "../../util/view_mode";
 import { useSplitView } from "./SplitViewContext";
 import { SelectionMenu } from "../../selection";
-import { selectionControllerOf, tableControllerOf } from "@rebasepro/app";
+import { selectionControllerOf, tableControllerOf } from "@corabase/app";
 import { useToolbarLabels } from "../CollectionTableBinding/internal/CollectionTableToolbar";
 
 export type CollectionViewStartActionsProps<M extends Record<string, unknown>> = {

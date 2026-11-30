@@ -11,7 +11,7 @@ import {
     useBuildAdminModeController,
     AdminModeControllerProvider,
     RebaseRoutes
-} from "@rebasepro/app";
+} from "@corabase/app";
 import {
     AppBar,
     Drawer,
@@ -25,11 +25,11 @@ import {
     NavigationStateContext,
     SidePanelProvider,
     RebaseRoute
-} from "@rebasepro/cms";
-import { DEFAULT_DATA_SOURCE_KEY } from "@rebasepro/types";
-import { PropertyConfig, RebaseContext, buildRebaseData } from "@rebasepro/cms-types";
-import { CenteredView, CircularProgressCenter } from "@rebasepro/ui";
-import { buildSdkData } from "@rebasepro/common";
+} from "@corabase/cms";
+import { DEFAULT_DATA_SOURCE_KEY } from "@corabase/types";
+import { PropertyConfig, RebaseContext, buildRebaseData } from "@corabase/cms-types";
+import { CenteredView, CircularProgressCenter } from "@corabase/ui";
+import { buildSdkData } from "@corabase/common";
 import { Route, Outlet, Navigate } from "react-router";
 
 import { RebaseFirebaseAppProps } from "./RebaseFirebaseAppProps";

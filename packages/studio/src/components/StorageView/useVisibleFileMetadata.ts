@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { DownloadConfig, StorageSource } from "@rebasepro/types";
+import type { DownloadConfig, StorageSource } from "@corabase/types";
 
 /**
  * What the storage browser shows of a file beyond its name. The listing carries

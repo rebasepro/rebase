@@ -1,13 +1,13 @@
 /**
- * Adopting a database keeps its row-level security: `rebase schema introspect`
+ * Adopting a database keeps its row-level security: `corabase schema introspect`
  * carries each policy into the table's `rls`, and the
- * `rebase db push` after it leaves every policy as it was.
+ * `corabase db push` after it leaves every policy as it was.
  *
  * Introspection read the tables and none of their policies. The generated
  * collections then described no rules, so the database's own policies became
  * "orphans" the collections did not describe:
  *
- * - `rebase doctor --policies` failed on them as "left behind by an earlier
+ * - `corabase doctor --policies` failed on them as "left behind by an earlier
  *   push", which a hand-written `customers_owner` never was;
  * - every `db push` warned "Drop them by hand if they are stale" about the
  *   policies that were the table's whole access model;
@@ -74,8 +74,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The generated modules import `@rebasepro/server/schema` from outside the
-    // workspace: the typecheck config maps every `@rebasepro/*` onto source.
+    // The generated modules import `@corabase/server/schema` from outside the
+    // workspace: the typecheck config maps every `@corabase/*` onto source.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }
@@ -119,7 +119,7 @@ describe("introspect, then push: a database's own policies survive", () => {
         const base = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-introspect-policies-"));
         backend = path.join(base, "backend");
         schemaDir = path.join(backend, "schema");
-        fs.writeFileSync(path.join(base, "rebase.json"), JSON.stringify({ rebase: "^1" }));
+        fs.writeFileSync(path.join(base, "corabase.json"), JSON.stringify({ corabase: "^1" }));
         fs.mkdirSync(schemaDir, { recursive: true });
         fs.writeFileSync(path.join(backend, "package.json"), JSON.stringify({ name: "introspect-policies-backend", type: "module" }));
     }, 120_000);

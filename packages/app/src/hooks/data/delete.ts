@@ -1,6 +1,6 @@
 
-import { User } from "@rebasepro/types";
-import { RebaseContext, AdminCollection, Entity, RebaseData } from "@rebasepro/cms-types";
+import { User } from "@corabase/types";
+import { RebaseContext, AdminCollection, Entity, RebaseData } from "@corabase/cms-types";
 import { deleteWithCallbacks } from "./writeCallbacks";
 import { toWireRow } from "../../util/wire_row";
 

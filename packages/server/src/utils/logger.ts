@@ -14,7 +14,7 @@
  *   logger.error("Request failed", { path: "/api/test", error: err });
  *
  * Every host global goes through `./host`, and that is load-bearing rather than
- * tidy: this module is reachable from `@rebasepro/server/functions`, the
+ * tidy: this module is reachable from `@corabase/server/functions`, the
  * authoring surface that has to import cleanly on a runtime with no `process`.
  * A bare `process.env.NODE_ENV` here would make the first log line of the first
  * request on workerd a `ReferenceError`.
@@ -92,7 +92,7 @@ let everyLineToStderr = false;
  * `undefined`, where errors (and in development, warnings) go to stderr and
  * the rest to stdout.
  *
- * For a process whose stdout is its answer: `rebase console --eval` prints a
+ * For a process whose stdout is its answer: `corabase console --eval` prints a
  * value for `jq` to read, and a log line on stdout would be part of it.
  */
 export function setLogOutput(output?: "stderr"): void {
@@ -128,7 +128,7 @@ export function logLevelEnabled(level: LogLevel): boolean {
  */
 export type LogLineHook = (level: LogLevel, write: () => void) => boolean;
 
-const LINE_HOOK_SLOT = Symbol.for("@rebasepro/server:log-line-hook");
+const LINE_HOOK_SLOT = Symbol.for("@corabase/server:log-line-hook");
 
 type GlobalWithLineHook = typeof globalThis & { [LINE_HOOK_SLOT]?: LogLineHook };
 
@@ -166,7 +166,7 @@ function lineTaken(level: LogLevel, write: () => void): boolean {
  */
 export type LogContextProvider = () => Record<string, unknown> | undefined;
 
-const CONTEXT_SLOT = Symbol.for("@rebasepro/server:log-context");
+const CONTEXT_SLOT = Symbol.for("@corabase/server:log-context");
 
 type GlobalWithContext = typeof globalThis & { [CONTEXT_SLOT]?: LogContextProvider };
 
@@ -272,11 +272,11 @@ const FAILED_QUERY_MARKER = "Failed query:";
  * Every DDL, RLS and CDC failure ends at this string, and the statement is the
  * whole diagnosis — three of them landed in one boot of a two-database project,
  * each a dead end. The switch existed; nothing named it, in the log or in the
- * docs, so `grep -rn REBASE_LOG_RAW_QUERIES` over the documentation, the
+ * docs, so `grep -rn CORABASE_LOG_RAW_QUERIES` over the documentation, the
  * templates and the agent skills came back empty.
  */
 const REDACTED_QUERY =
-    "Failed query: [redacted — set REBASE_LOG_RAW_QUERIES=true in development to see it]";
+    "Failed query: [redacted — set CORABASE_LOG_RAW_QUERIES=true in development to see it]";
 const REDACTED_VALUE = "[redacted]";
 
 /** The start of a V8 stack frame line: what follows a redacted span in a `.stack`. */
@@ -326,7 +326,7 @@ function isSensitiveKey(key: string): boolean {
  */
 export function rawQueryLoggingEnabled(): boolean {
     return hostEnv().NODE_ENV !== "production"
-        && hostEnv().REBASE_LOG_RAW_QUERIES === "true";
+        && hostEnv().CORABASE_LOG_RAW_QUERIES === "true";
 }
 
 /**

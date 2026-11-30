@@ -51,16 +51,16 @@ describe("local storage on a case-insensitive file system", () => {
     });
 
     /**
-     * The file system does not change between boots, and `rebase dev` boots
+     * The file system does not change between boots, and `corabase dev` boots
      * again at every hot restart: the warning at each one buried the warnings
      * that do change. It is said once per project, remembered in `.rebase/`.
      */
-    it("warns once per project, across restarts of rebase dev", async () => {
+    it("warns once per project, across restarts of corabase dev", async () => {
         jest.spyOn(LocalStorageController.prototype, "isCaseInsensitive").mockResolvedValue(true);
         const warn = jest.spyOn(logger, "warn").mockImplementation(() => undefined);
         const basePath = path.join(dir, "uploads");
-        const previous = process.env.REBASE_DEV_PROJECT_ROOT;
-        process.env.REBASE_DEV_PROJECT_ROOT = dir;
+        const previous = process.env.CORABASE_DEV_PROJECT_ROOT;
+        process.env.CORABASE_DEV_PROJECT_ROOT = dir;
         const caseWarnings = () => warn.mock.calls.map(call => String(call[0])).filter(m => m.includes("case-insensitive")).length;
         try {
             await initializeStorage({ type: "local", basePath }, false);
@@ -72,8 +72,8 @@ describe("local storage on a case-insensitive file system", () => {
             expect(caseWarnings()).toBe(1);
             expect(fs.existsSync(path.join(dir, ".rebase", "notices.json"))).toBe(true);
         } finally {
-            if (previous === undefined) delete process.env.REBASE_DEV_PROJECT_ROOT;
-            else process.env.REBASE_DEV_PROJECT_ROOT = previous;
+            if (previous === undefined) delete process.env.CORABASE_DEV_PROJECT_ROOT;
+            else process.env.CORABASE_DEV_PROJECT_ROOT = previous;
         }
     });
 
@@ -81,14 +81,14 @@ describe("local storage on a case-insensitive file system", () => {
         jest.spyOn(LocalStorageController.prototype, "isCaseInsensitive").mockResolvedValue(true);
         const warn = jest.spyOn(logger, "warn").mockImplementation(() => undefined);
         const basePath = path.join(dir, "uploads");
-        const previous = process.env.REBASE_DEV_PROJECT_ROOT;
-        delete process.env.REBASE_DEV_PROJECT_ROOT;
+        const previous = process.env.CORABASE_DEV_PROJECT_ROOT;
+        delete process.env.CORABASE_DEV_PROJECT_ROOT;
         try {
             await initializeStorage({ type: "local", basePath }, false);
             await initializeStorage({ type: "local", basePath }, false);
             expect(warn.mock.calls.map(call => String(call[0])).filter(m => m.includes("case-insensitive"))).toHaveLength(1);
         } finally {
-            if (previous !== undefined) process.env.REBASE_DEV_PROJECT_ROOT = previous;
+            if (previous !== undefined) process.env.CORABASE_DEV_PROJECT_ROOT = previous;
         }
     });
 

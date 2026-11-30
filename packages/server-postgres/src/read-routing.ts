@@ -26,9 +26,9 @@
  *
  * @module
  */
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
-/** How reads are routed, from `REBASE_READ_STICKY_MS` / `REBASE_READ_MAX_LAG_MS`. */
+/** How reads are routed, from `CORABASE_READ_STICKY_MS` / `CORABASE_READ_MAX_LAG_MS`. */
 export interface ReadRoutingOptions {
     /** How long a principal reads from the primary after a write. Default 5000. */
     stickyMs: number;
@@ -73,11 +73,11 @@ export function parseReadRoutingMs(raw: string, variable: string): number {
 
 /** The routing options from the environment, defaults filled in. */
 export function readRoutingOptionsFromEnv(env: Record<string, string | undefined>): ReadRoutingOptions {
-    const sticky = env.REBASE_READ_STICKY_MS?.trim();
-    const lag = env.REBASE_READ_MAX_LAG_MS?.trim();
+    const sticky = env.CORABASE_READ_STICKY_MS?.trim();
+    const lag = env.CORABASE_READ_MAX_LAG_MS?.trim();
     return {
-        stickyMs: sticky ? parseReadRoutingMs(sticky, "REBASE_READ_STICKY_MS") : DEFAULT_READ_STICKY_MS,
-        maxLagMs: lag ? parseReadRoutingMs(lag, "REBASE_READ_MAX_LAG_MS") : DEFAULT_READ_MAX_LAG_MS
+        stickyMs: sticky ? parseReadRoutingMs(sticky, "CORABASE_READ_STICKY_MS") : DEFAULT_READ_STICKY_MS,
+        maxLagMs: lag ? parseReadRoutingMs(lag, "CORABASE_READ_MAX_LAG_MS") : DEFAULT_READ_MAX_LAG_MS
     };
 }
 

@@ -1,4 +1,4 @@
-import { applyDefaultValuesOnCreate, updateDateAutoValues, updateUserAutoValues, Properties } from "@rebasepro/cms-types";
+import { applyDefaultValuesOnCreate, updateDateAutoValues, updateUserAutoValues, Properties } from "@corabase/cms-types";
 
 describe("applyDefaultValuesOnCreate", () => {
     const properties: Properties = {

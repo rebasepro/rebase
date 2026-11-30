@@ -48,11 +48,11 @@ export default defineConfig(() => ({
     },
     resolve: {
         alias: {
-            "@rebasepro/client": path.resolve(__dirname, "../client/src"),
-            "@rebasepro/common": path.resolve(__dirname, "../common/src"),
-            "@rebasepro/forms": path.resolve(__dirname, "../forms/src"),
-            "@rebasepro/types": path.resolve(__dirname, "../types/src"),
-            "@rebasepro/ui": path.resolve(__dirname, "../ui/src")
+            "@corabase/client": path.resolve(__dirname, "../client/src"),
+            "@corabase/common": path.resolve(__dirname, "../common/src"),
+            "@corabase/forms": path.resolve(__dirname, "../forms/src"),
+            "@corabase/types": path.resolve(__dirname, "../types/src"),
+            "@corabase/ui": path.resolve(__dirname, "../ui/src")
         }
     },
     plugins: [

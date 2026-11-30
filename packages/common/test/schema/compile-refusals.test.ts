@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { ColumnBuilder, TABLE_BRAND, VIEW_BRAND, col, defineAuthTable, defineTable, defineView, json, policy, rel, pgEnum } from "@rebasepro/types";
-import type { AnyTableDef, AnyViewDef, ColumnDef, DefaultRls } from "@rebasepro/types";
+import { ColumnBuilder, TABLE_BRAND, VIEW_BRAND, col, defineAuthTable, defineTable, defineView, json, policy, rel, pgEnum } from "@corabase/types";
+import type { AnyTableDef, AnyViewDef, ColumnDef, DefaultRls } from "@corabase/types";
 
 import { compileTables, type AnySchemaDef } from "../../src/schema/compile-tables";
 import { SchemaDefinitionError, isSchemaDefinitionError, type SchemaDefinitionProblem } from "../../src/schema/errors";

@@ -1,5 +1,5 @@
 ---
-sourceHash: 7b184bd2f66df9a1
+sourceHash: 92419e44c3899e83
 title: Estendere Corabase
 sidebar_label: Estendere Corabase
 description: Una guida alle decisioni per scegliere il meccanismo di estensione corretto — plugin, slot, override di componenti, viste entità, azioni e altro ancora.
@@ -16,7 +16,7 @@ Sotto il cofano, ogni meccanismo riportato di seguito è la stessa cosa: un comp
 :::
 
 Tutto ciò che trovi qui riguarda il **pannello di amministrazione**. Per il server — restringere una lettura,
-aggiungere una route, incorporare il driver nel proprio processo, `rebase eject` — consulta
+aggiungere una route, incorporare il driver nel proprio processo, `corabase eject` — consulta
 [Corabase non fa X](/docs/backend/extending), che offre lo stesso tipo di tabella
 per il backend.
 
@@ -41,11 +41,11 @@ per il backend.
 | Inserire una cifra/grafico sulla card di una collezione nella home page | slot `home.card.widget` | app/plugin | [Slot](/docs/frontend/slots) |
 | Iniettare UI in una posizione specifica del chrome dell'interfaccia | `slots` | app/plugin | [Slot](/docs/frontend/slots) |
 | Distribuire più estensioni come un'unica unità installabile | `plugins` | app | [Plugin](/docs/plugins) |
-| Personalizzare lo stile di ciò che ho appena creato | `@rebasepro/ui` + token del tema | qualsiasi | [Stile della UI personalizzata](/docs/frontend/styling) |
+| Personalizzare lo stile di ciò che ho appena creato | `@corabase/ui` + token del tema | qualsiasi | [Stile della UI personalizzata](/docs/frontend/styling) |
 
 :::tip[Qualsiasi cosa tu scelga, costruiscila usando il kit]
 Ogni meccanismo di seguito ti fornisce un componente React senza imporre come
-riempirlo. Usa i componenti di `@rebasepro/ui` e i token colore del tema anziché
+riempirlo. Usa i componenti di `@corabase/ui` e i token colore del tema anziché
 CSS scritto a mano: una vista personalizzata è pur sempre una vista di amministrazione,
 e un colore hardcoded risulterà invisibile in uno dei due temi. Consulta
 [Stile della UI personalizzata](/docs/frontend/styling).
@@ -139,7 +139,7 @@ offerto nel selettore delle viste della collezione accanto a Elenco, Tabella, Sc
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 import { MapView } from "../../../../../components/MapView";
 
@@ -162,7 +162,7 @@ Oppure registra il componente una volta e richiamalo tramite chiave:
 ```
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -192,8 +192,8 @@ accanto, `tableController.ids[i]` per `tableController.rows[i]`.
 anche `selectionController` opera con id e righe:
 
 ```tsx
-import type { CollectionCustomViewParams } from "@rebasepro/cms-types";
-import { Card, Typography } from "@rebasepro/ui";
+import type { CollectionCustomViewParams } from "@corabase/cms-types";
+import { Card, Typography } from "@corabase/ui";
 
 function CardsView({ tableController, highlightedIds, onRowClick }: CollectionCustomViewParams) {
     return <div className="grid grid-cols-3 gap-4 p-4">
@@ -260,7 +260,7 @@ pannello, questa non è la pagina giusta. Il server ha la sua scala di opzioni:
 | Oscurare un valore in uscita | hook `afterRead` | [Hook di tabella](/docs/collections/callbacks) |
 | Aggiungere un endpoint personalizzato | funzione personalizzata | [Funzioni personalizzate](/docs/backend/custom-functions) |
 | Fare in modo che la ricerca trovi sottostringhe *e* ignori gli accenti | `search.mode: "hybrid"` | [Ricerca](/docs/backend/search) |
-| Gestire direttamente il processo del server | server personalizzato, poi `rebase eject` | [Estendere il server](/docs/backend/extending) |
+| Gestire direttamente il processo del server | server personalizzato, poi `corabase eject` | [Estendere il server](/docs/backend/extending) |
 
 → [Corabase non fa X](/docs/backend/extending)
 

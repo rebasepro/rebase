@@ -1,4 +1,4 @@
-import { lazyChunk } from "@rebasepro/ui";
+import { lazyChunk } from "@corabase/ui";
 
 /**
  * The collection table, the record views and the side panel, loaded on demand.

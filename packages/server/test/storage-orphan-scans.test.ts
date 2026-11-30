@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { Hono } from "hono";
-import type { DataDriver, FetchCollectionProps, TableDescriptor } from "@rebasepro/types";
+import type { DataDriver, FetchCollectionProps, TableDescriptor } from "@corabase/types";
 import { plainTable, servedTablesFor } from "./helpers/tables";
 
 import { LocalStorageController } from "../src/storage/LocalStorageController";
@@ -27,7 +27,7 @@ import type { EnqueueOptions, JobQueueClient } from "../src/jobs/types";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 
 /**
- * `rebase storage orphans` as background work.
+ * `corabase storage orphans` as background work.
  *
  * The scan read every object and every row inside one HTTP request, and an
  * ingress in front of a big project answered 504 long before it finished —

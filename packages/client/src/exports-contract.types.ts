@@ -1,5 +1,5 @@
 /**
- * Compile-time assertion that a consumer can name, from `@rebasepro/client`
+ * Compile-time assertion that a consumer can name, from `@corabase/client`
  * alone, the types its own calls are written in.
  *
  * A plain module under `src`, imported by nothing, for the reason

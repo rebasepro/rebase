@@ -4,9 +4,9 @@
  */
 import { buildTableInputSchema } from "../src/api/openapi-generator";
 import { tableFrom } from "./helpers/tables";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 describe("openapi create body and databaseDefault", () => {
     it("lists a required column the database fills as optional", () => {

@@ -16,8 +16,8 @@ import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 import { saveToUiConfigFile, UI_CONFIG_FILE } from "../../../server/src/ui-config/ui-config-routes";
 import { splitEdit } from "../../src/collection_editor/split_edit";

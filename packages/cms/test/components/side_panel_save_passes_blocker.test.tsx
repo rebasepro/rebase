@@ -16,7 +16,7 @@
 import React from "react";
 import { act, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
-import { NavigationBlockerProvider } from "@rebasepro/app";
+import { NavigationBlockerProvider } from "@corabase/app";
 import { SideDialogs, useSideDialogContext, type SideDialogController } from "../../src/components/SideDialogs";
 import { useBuildSideDialogsController } from "../../src/hooks/useBuildSideDialogsController";
 import { SideDialogsControllerContext } from "../../src/contexts/SideDialogsControllerContext";

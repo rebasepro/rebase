@@ -1,8 +1,8 @@
 ---
-sourceHash: f33085abd8f990ad
+sourceHash: 9888a17650ce13d2
 title: Portabilité du runtime
 sidebar_label: Portabilité du runtime
-description: Ce qu'importe une fonction personnalisée détermine si elle peut s'exécuter en dehors d'un processus Node — ce qui est portable, ce qui est réservé à Node, et comment rebase build et rebase doctor le signalent.
+description: Ce qu'importe une fonction personnalisée détermine si elle peut s'exécuter en dehors d'un processus Node — ce qui est portable, ce qui est réservé à Node, et comment corabase build et corabase doctor le signalent.
 ---
 
 Une fonction personnalisée est une application Hono, et Hono s'exécute sur tous les runtimes JavaScript côté serveur. La possibilité que *votre* fonction puisse s'exécuter ailleurs que dans un processus Node dépend donc de ce que son propre fichier importe et utilise.
@@ -11,7 +11,7 @@ Rien ici ne constitue une restriction sur ce que vous pouvez écrire aujourd'hui
 
 **Portable — fonctionne sur tous les runtimes :**
 
-- Tout ce qui est exporté depuis `@rebasepro/server/functions`
+- Tout ce qui est exporté depuis `@corabase/server/functions`
 - `getDriver(c)` et `rebase.dataAsAdmin` — tous deux transitent par le même canal quel que soit l'endroit où ils s'exécutent
 - `rebase.auth`, `rebase.storage`, `rebase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` — la plateforme web
@@ -32,7 +32,7 @@ Rien ici ne constitue une restriction sur ce que vous pouvez écrire aujourd'hui
 
 ## Vérifier vos propres fonctions
 
-`rebase build` affiche une ligne par résultat exploitable et enregistre le verdict par fonction dans le manifeste du bundle :
+`corabase build` affiche une ligne par résultat exploitable et enregistre le verdict par fonction dans le manifeste du bundle :
 
 ```json
 {
@@ -44,14 +44,14 @@ Rien ici ne constitue une restriction sur ce que vous pouvez écrire aujourd'hui
 }
 ```
 
-`rebase doctor` signale la même chose sans effectuer de build.
+`corabase doctor` signale la même chose sans effectuer de build.
 
 ## Si vous avez besoin d'une logique spécifique au runtime
 
 `runtimeKey()` renvoie `"node"`, `"workerd"`, `"deno"`, `"bun"`, `"edge-light"`, `"fastly"` ou `"other"` ; `isNodeRuntime()` est la vérification habituelle. Utilisez-les pour une dégradation gracieuse, pas pour scinder une implémentation — une fonction qui nécessite deux implémentations correspond en réalité à deux fonctions distinctes.
 
 ```typescript
-import { defineFunction, isNodeRuntime } from "@rebasepro/server/functions";
+import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/stats", async (c) => {

@@ -1,8 +1,8 @@
-import { CopyIcon, ExternalLinkIcon, ImageOffIcon } from "@rebasepro/ui";
-import React, { CSSProperties, useMemo, useState, useEffect } from "react";import { IconButton, Tooltip } from "@rebasepro/ui";
+import { CopyIcon, ExternalLinkIcon, ImageOffIcon } from "@corabase/ui";
+import React, { CSSProperties, useMemo, useState, useEffect } from "react";import { IconButton, Tooltip } from "@corabase/ui";
 import { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { getThumbnailMeasure } from "../util";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import { sanitizeUrl } from "../util";
 
 /**

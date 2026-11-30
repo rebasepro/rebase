@@ -1,5 +1,5 @@
 /**
- * Tests for `rebase cloud debug`.
+ * Tests for `corabase cloud debug`.
  *
  * The guarantees worth pinning here are the ones that make the command
  * trustworthy rather than merely present:
@@ -670,7 +670,7 @@ import * as context from "./context";
 import type { CloudClient } from "./context";
 import { fakeCloudClient, type CollectionAnswers, type InvokeAnswer } from "../../../test/helpers/cloud-client";
 import { debugCommand, resolveProbeTable } from "./debug";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import { cloudCommand, positionals } from "./index";
 
 function fakeClient(spec: {
@@ -734,7 +734,7 @@ describe("debug health --json", () => {
         useClient(fakeClient({}));
 
         const cap = captureStdout();
-        await debugCommand("health", ["node", "rebase", "cloud", "debug", "health", "--json"]);
+        await debugCommand("health", ["node", "corabase", "cloud", "debug", "health", "--json"]);
         cap.restore();
 
         // The WHOLE of stdout must parse: one JSON value, nothing human.
@@ -754,7 +754,7 @@ describe("debug health --json", () => {
             throw new Error("__exit__");
         });
         await expect(
-            debugCommand("health", ["node", "rebase", "cloud", "debug", "health", "--json"])
+            debugCommand("health", ["node", "corabase", "cloud", "debug", "health", "--json"])
         ).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
@@ -791,8 +791,7 @@ headers: { "Content-Type": "application/json" } }
 
         const cap = captureStdout();
         const exit = vi.spyOn(process, "exit").mockImplementation(() => { throw new ExitCalled(); });
-        await untilExit(() => debugCommand("health", [
-            "node", "rebase", "cloud", "debug", "health", "--function", "doc-content", "--json"
+        await untilExit(() => debugCommand("health", ["node", "corabase", "cloud", "debug", "health", "--function", "doc-content", "--json"
         ]));
         cap.restore();
 
@@ -818,7 +817,7 @@ headers: { "Content-Type": "application/json" } }
         const exit = vi.spyOn(process, "exit").mockImplementation(() => {
             throw new Error("__exit__");
         });
-        await debugCommand("health", ["node", "rebase", "cloud", "debug", "health", "--json"]);
+        await debugCommand("health", ["node", "corabase", "cloud", "debug", "health", "--json"]);
         cap.restore();
         exit.mockRestore();
 
@@ -833,7 +832,7 @@ headers: { "Content-Type": "application/json" } }
 
         const cap = captureStdout();
         const exit = vi.spyOn(process, "exit").mockImplementation(() => { throw new ExitCalled(); });
-        await untilExit(() => debugCommand("health", ["node", "rebase", "cloud", "debug", "health", "--host", "staging.example", "--json"]));
+        await untilExit(() => debugCommand("health", ["node", "corabase", "cloud", "debug", "health", "--host", "staging.example", "--json"]));
         cap.restore();
         exit.mockRestore();
 
@@ -851,8 +850,7 @@ headers: { "Content-Type": "application/json" } }
 
         const cap = captureStdout();
         const exit = vi.spyOn(process, "exit").mockImplementation(() => { throw new ExitCalled(); });
-        await untilExit(() => debugCommand("health", [
-            "node", "rebase", "cloud", "debug", "health", "--collection", "documents", "--json"
+        await untilExit(() => debugCommand("health", ["node", "corabase", "cloud", "debug", "health", "--collection", "documents", "--json"
         ]));
         cap.restore();
         exit.mockRestore();
@@ -880,7 +878,7 @@ headers: { "Content-Type": "application/json" } }
             useClient(fakeClient({}));
             const cap = captureStdout();
             const exit = vi.spyOn(process, "exit").mockImplementation(() => { throw new ExitCalled(); });
-            await untilExit(() => debugCommand("health", ["node", "rebase", "cloud", "debug", "health", ...words, "--json"]));
+            await untilExit(() => debugCommand("health", ["node", "corabase", "cloud", "debug", "health", ...words, "--json"]));
             cap.restore();
             exit.mockRestore();
             return seen;
@@ -945,7 +943,7 @@ describe("debug is read-only", () => {
         useClient(fakeClient({ invoke }));
 
         const cap = captureStdout();
-        await debugCommand("db", ["node", "rebase", "cloud", "debug", "db", "--json"]);
+        await debugCommand("db", ["node", "corabase", "cloud", "debug", "db", "--json"]);
         cap.restore();
 
         const text = cap.output().trim();
@@ -955,7 +953,7 @@ describe("debug is read-only", () => {
         // The remedy has to be runnable: a customer holds no kubeconfig for
         // the platform's cluster, so `kubectl` is offered only when the cluster
         // is their own — which this project's is not.
-        expect(parsed.connectCommand).toBe("rebase cloud db connect");
+        expect(parsed.connectCommand).toBe("corabase cloud db connect");
         expect(parsed.kubectlCommand).toBe(null);
         expect(parsed.psqlCommand).toContain("psql -h 127.0.0.1 -p 5432 -U app -d rebase");
         expect(invoke.mock.calls.filter((c) => c[2]?.path === "reveal")).toHaveLength(0);
@@ -989,7 +987,7 @@ desired: 1 }
         useClient(client);
 
         const cap = captureStdout();
-        await debugCommand("pod", ["node", "rebase", "cloud", "debug", "pod", "--json"]);
+        await debugCommand("pod", ["node", "corabase", "cloud", "debug", "pod", "--json"]);
         cap.restore();
 
         expect(update).not.toHaveBeenCalled();
@@ -1016,7 +1014,7 @@ describe("debug logs / boot --json report the window they covered", () => {
 
     async function run(action: string, ...flags: string[]) {
         const cap = captureStdout();
-        await debugCommand(action, ["node", "rebase", "cloud", "debug", action, ...flags, "--json"]);
+        await debugCommand(action, ["node", "corabase", "cloud", "debug", action, ...flags, "--json"]);
         cap.restore();
         return JSON.parse(cap.output().trim());
     }
@@ -1055,7 +1053,7 @@ truncatedBy: "tail" });
         });
         const cap = captureStdout();
         await expect(
-            debugCommand("logs", ["node", "rebase", "cloud", "debug", "logs", "--tail", "0", "--json"])
+            debugCommand("logs", ["node", "corabase", "cloud", "debug", "logs", "--tail", "0", "--json"])
         ).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
@@ -1150,7 +1148,7 @@ pods: [] }) }));
             throw new Error("__exit__");
         });
         await expect(
-            debugCommand("logs", ["node", "rebase", "cloud", "debug", "logs", "--since", "yesterday", "--json"])
+            debugCommand("logs", ["node", "corabase", "cloud", "debug", "logs", "--since", "yesterday", "--json"])
         ).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();
@@ -1176,7 +1174,7 @@ describe("debug subcommand dispatch", () => {
         expect(positionals(["/usr/bin/node", "/path/rebase.js", "cloud", "debug", "health"]))
             .toEqual(["debug", "health"]);
         expect(positionals(["node", "cli", "cloud", "debug", "logs", "--since", "1h"])[1]).toBe("logs");
-        // Bare `rebase cloud debug` has no action — that is the health path.
+        // Bare `corabase cloud debug` has no action — that is the health path.
         expect(positionals(["node", "cli", "cloud", "debug"])[1]).toBeUndefined();
     });
 
@@ -1188,7 +1186,7 @@ describe("debug subcommand dispatch", () => {
         const cap = captureStdout();
         const exit = vi.spyOn(process, "exit").mockImplementation(() => { throw new ExitCalled(); });
 
-        await untilExit(() => cloudCommand("debug", ["node", "rebase", "cloud", "debug", "health", "--json"]));
+        await untilExit(() => cloudCommand("debug", ["node", "corabase", "cloud", "debug", "health", "--json"]));
 
         cap.restore();
         exit.mockRestore();
@@ -1202,7 +1200,7 @@ describe("debug subcommand dispatch", () => {
         useClient(fakeClient({}));
         const cap = captureStdout();
         const exit = vi.spyOn(process, "exit").mockImplementation(() => { throw new ExitCalled(); });
-        await untilExit(() => debugCommand(undefined, ["node", "rebase", "cloud", "debug", "--json"]));
+        await untilExit(() => debugCommand(undefined, ["node", "corabase", "cloud", "debug", "--json"]));
         cap.restore();
         exit.mockRestore();
 
@@ -1216,7 +1214,7 @@ describe("debug subcommand dispatch", () => {
             throw new Error("__exit__");
         });
         await expect(
-            debugCommand("frobnicate", ["node", "rebase", "cloud", "debug", "frobnicate", "--json"])
+            debugCommand("frobnicate", ["node", "corabase", "cloud", "debug", "frobnicate", "--json"])
         ).rejects.toThrow("__exit__");
         cap.restore();
         exit.mockRestore();

@@ -1,11 +1,11 @@
-# @rebasepro/forms
+# @corabase/forms
 
 Lightweight React form state management with undo/redo support.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/forms
+pnpm add @corabase/forms
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -68,7 +68,7 @@ Formex is a minimal, Formik-inspired form library used throughout the Corabase a
 ## Quick Start
 
 ```tsx
-import { useCreateFormex, Formex, useFormex, Field } from "@rebasepro/forms";
+import { useCreateFormex, Formex, useFormex, Field } from "@corabase/forms";
 
 function MyForm() {
     const controller = useCreateFormex({
@@ -105,5 +105,5 @@ function SubmitButton() {
 
 ## Related Packages
 
-- `@rebasepro/cms` — Uses Formex for all entity editing forms
-- `@rebasepro/app` — Core Corabase framework
+- `@corabase/cms` — Uses Formex for all entity editing forms
+- `@corabase/app` — Core Corabase framework

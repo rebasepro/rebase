@@ -9,7 +9,7 @@ import {
  *
  * The distinction is the whole point of the module. A managed deployment builds
  * its runtime from two independently versioned halves — the image supplies
- * `@rebasepro/server`, the bundle's own dependencies supply the driver — so a
+ * `@corabase/server`, the bundle's own dependencies supply the driver — so a
  * platform-side fix can be fully shipped and still absent from every tenant. On
  * the day that happened, boot reported the driver "does not implement" the
  * capability, which reads as a permanent property of that driver rather than a
@@ -130,7 +130,7 @@ describe("schemaRecoveryGuidance", () => {
         // redeploying alone re-installs the same pinned version and changes
         // nothing, which is what made the first recovery attempt fail.
         expect(schemaRecoveryGuidance({ staleDriver: true })).toContain("package.json");
-        expect(schemaRecoveryGuidance({ staleDriver: true })).toContain("@rebasepro/server-postgres");
+        expect(schemaRecoveryGuidance({ staleDriver: true })).toContain("@corabase/server-postgres");
         expect(schemaRecoveryGuidance({ staleDriver: false })).not.toContain("package.json");
     });
 });

@@ -26,7 +26,7 @@ output "ssh_command" {
 output "db_tunnel_command" {
   description = <<-EOT
     Postgres is bound to loopback and blocked at the firewall, so reaching it
-    means tunnelling. Run this, then point `rebase db push` at
+    means tunnelling. Run this, then point `corabase db push` at
     postgres://rebase:<postgres_password>@localhost:5433/rebase — needed for
     junction-table RLS on many-to-many relations and for any change that is not
     purely additive, neither of which boot performs.
@@ -57,7 +57,7 @@ output "jwt_secret" {
 }
 
 output "service_key" {
-  description = "REBASE_SERVICE_KEY in effect. This bypasses row-level security — treat it as a superuser credential."
+  description = "CORABASE_SERVICE_KEY in effect. This bypasses row-level security — treat it as a superuser credential."
   value       = local.service_key
   sensitive   = true
 }

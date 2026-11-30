@@ -1,5 +1,5 @@
 ---
-sourceHash: bc8544d05692f345
+sourceHash: 2f9aab0ed215bd1a
 title: Implantando o Corabase na Railway
 description: Implante o Corabase na Railway a partir da imagem de runtime publicada e do bundle do seu projeto. Mantenha o foco na UE.
 sidebar_label: Railway
@@ -7,7 +7,7 @@ sidebar_label: Railway
 
 A Railway é uma PaaS moderna que elimina as dores do DevOps e oferece suporte a regiões de implantação europeias (Amsterdã), para que você mantenha a conformidade com a hospedagem regional.
 
-Nada nesta página é específico da Railway em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `rebase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, com o [Helm chart](/docs/deployment/kubernetes) e aqui.
+Nada nesta página é específico da Railway em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** que o `corabase build` produz — e o mesmo bundle é executado no Docker Compose em um laptop, no Corabase Cloud, com o [Helm chart](/docs/deployment/kubernetes) e aqui.
 
 ## 1. Criar um projeto e uma região da UE
 
@@ -25,10 +25,10 @@ Se suas tabelas declararem uma coluna `col.vector()`, habilite a extensão uma v
 
 ## 3. Construir o bundle e embuti-lo em uma imagem
 
-Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O `rebase build` produz um diretório `dist-bundle` com suas tabelas, funções e crons compilados e — se o seu projeto declarar uma aplicação estática — seu frontend construído. A imagem de runtime publicada o executa:
+Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O `corabase build` produz um diretório `dist-bundle` com suas tabelas, funções e crons compilados e — se o seu projeto declarar uma aplicação estática — seu frontend construído. A imagem de runtime publicada o executa:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Faça o commit de um `Dockerfile` de três linhas na raiz do repositório, para que a etapa de build da Railway seja apenas uma cópia em vez de uma compilação:
@@ -38,7 +38,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-Gere o bundle no CI e faça o commit ou envie-o como parte do seu release, ou execute `rebase build` antes de fazer o push. De qualquer forma, a imagem criada pela Railway não contém toolchain nem código-fonte — atualizar o Corabase mais tarde consiste apenas em alterar essa linha `FROM`, mantendo o seu bundle intocado.
+Gere o bundle no CI e faça o commit ou envie-o como parte do seu release, ou execute `corabase build` antes de fazer o push. De qualquer forma, a imagem criada pela Railway não contém toolchain nem código-fonte — atualizar o Corabase mais tarde consiste apenas em alterar essa linha `FROM`, mantendo o seu bundle intocado.
 
 Em seguida: **New → GitHub Repo**, selecione o seu repositório e deixe a Railway detectar o Dockerfile na raiz.
 
@@ -48,13 +48,13 @@ Em seguida: **New → GitHub Repo**, selecione o seu repositório e deixe a Rail
 2. Vá para a aba **Variables**.
 3. Adicione:
    - `JWT_SECRET`: uma string aleatória segura com mais de 32 caracteres.
-   - `REBASE_SERVICE_KEY`: outra string aleatória segura com mais de 32 caracteres.
+   - `CORABASE_SERVICE_KEY`: outra string aleatória segura com mais de 32 caracteres.
    - `NODE_ENV`: `production`
    - `CORS_ORIGINS`: o domínio do seu frontend (ex.: `https://your-app.up.railway.app`)
    - `FRONTEND_URL`: o mesmo que `CORS_ORIGINS`
    - `DISABLE_SELF_REGISTRATION`: `true`
-   - `REBASE_ADMIN_EMAIL`: o endereço do primeiro administrador
-   - `REBASE_ADMIN_PASSWORD`: no mínimo 12 caracteres
+   - `CORABASE_ADMIN_EMAIL`: o endereço do primeiro administrador
+   - `CORABASE_ADMIN_PASSWORD`: no mínimo 12 caracteres
 
    As três últimas são a forma como este serviço obtém um administrador: em produção, a primeira conta a se registrar não é promovida automaticamente, portanto nada mais gerará o primeiro usuário autenticado. Defina-as antes de o serviço atender ao tráfego pela primeira vez — consulte [Seu primeiro administrador](/docs/getting-started/deployment/#your-first-admin).
 
@@ -69,19 +69,19 @@ A Railway define a variável `PORT` e o runtime vincula-se a ela, portanto não 
 
 ## 6. O schema
 
-**O runtime cria tabelas ausentes na inicialização, incluindo aquelas declaradas em `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` tem como padrão `ensure`, que é aditivo em todo o schema — ele cria tabelas, colunas e tipos enum ausentes e aplica sua segurança em nível de linha (row-level security) — portanto, a primeira inicialização em um banco de dados vazio já começa servindo suas tabelas.
+**O runtime cria tabelas ausentes na inicialização, incluindo aquelas declaradas em `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` tem como padrão `ensure`, que é aditivo em todo o schema — ele cria tabelas, colunas e tipos enum ausentes e aplica sua segurança em nível de linha (row-level security) — portanto, a primeira inicialização em um banco de dados vazio já começa servindo suas tabelas.
 
 O que o `ensure` nunca faz é alterar algo que já existe: ele não altera o tipo de uma coluna, não exclui nada nem edita os rótulos de um enum existente, pois o reinício de um contêiner não deve remodelar um schema como efeito colateral de um deploy.
 
 Portanto, uma coisa ainda requer o CLI, executado a partir de um checkout local ou de um job de CI:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Qualquer alteração que não seja puramente aditiva — uma coluna renomeada, um tipo mais restrito, um campo removido.
 
-Aponte `DATABASE_URL` para a string de conexão **pública** do seu serviço Postgres (widget do Postgres → **Connect**); a URL interna referenciada só é acessível de dentro da Railway. A imagem de runtime é distribuída sem o CLI, portanto isso nunca é executado dentro do contêiner. Para migrações versionadas, faça commit dos arquivos de migração com `rebase db generate` e execute `rebase db migrate` como uma etapa de release.
+Aponte `DATABASE_URL` para a string de conexão **pública** do seu serviço Postgres (widget do Postgres → **Connect**); a URL interna referenciada só é acessível de dentro da Railway. A imagem de runtime é distribuída sem o CLI, portanto isso nunca é executado dentro do contêiner. Para migrações versionadas, faça commit dos arquivos de migração com `corabase db generate` e execute `corabase db migrate` como uma etapa de release.
 
 ## Armazenamento de arquivos
 

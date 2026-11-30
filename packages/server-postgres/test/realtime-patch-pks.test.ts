@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { RealtimeService } from "../src/services/realtimeService";
 import { FixtureTableRegistry } from "./helpers/tables";
@@ -9,7 +9,7 @@ import { recordingDb, shapedRows } from "./helpers/spg-c-db";
  * A realtime message names rows by address; the subscriber's cached rows are
  * columns only, and the SDK holds no collection config to derive an address
  * from. So the message carries the key columns, and this pins that it actually
- * does — the client-side half lives in `@rebasepro/client`
+ * does — the client-side half lives in `@corabase/client`
  * (realtime-row-identity.test.ts), and the two only work together.
  *
  * This used to be asserted on `collection_patch`, the immediate row patch that

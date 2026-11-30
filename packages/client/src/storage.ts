@@ -1,4 +1,4 @@
-import { ClientStorageSource, ClientUploadFileProps, UploadFileResult, DownloadConfig, StorageListResult, DownloadMetadata, PUBLIC_STORAGE_PREFIX, RebaseApiError, RebaseClientError, isPublicStoragePath, storageObjectPath } from "@rebasepro/types";
+import { ClientStorageSource, ClientUploadFileProps, UploadFileResult, DownloadConfig, StorageListResult, DownloadMetadata, PUBLIC_STORAGE_PREFIX, RebaseApiError, RebaseClientError, isPublicStoragePath, storageObjectPath } from "@corabase/types";
 import {
     DOWNLOAD_URL_CONCURRENCY,
     RESUMABLE_UPLOAD_THRESHOLD,
@@ -8,7 +8,7 @@ import {
     type DownloadMetadataBatchEntry,
     type ResolvedDownload,
     type ResumableUploadSend
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { defaultCodeForStatus, Transport, type ResponseMeta } from "./transport";
 
 /**

@@ -4,8 +4,8 @@
  * and the record a row it handed out stands for.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { CollectionConfig, Entity } from "@rebasepro/cms-types";
-import { EntityRelation } from "@rebasepro/cms-types";
+import type { CollectionConfig, Entity } from "@corabase/cms-types";
+import { EntityRelation } from "@corabase/cms-types";
 import { entityOfRow, idOfRow, rowOfEntity } from "../src/util/entity_row";
 
 const people = {

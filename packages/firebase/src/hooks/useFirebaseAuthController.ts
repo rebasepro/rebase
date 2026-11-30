@@ -24,7 +24,7 @@ import {
 } from "firebase/auth";
 import { FirebaseApp } from "firebase/app";
 import { FirebaseAuthController, FirebaseSignInOption, FirebaseSignInProvider, FirebaseUserWrapper } from "../types";
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 /**
  * Resolve `user`'s roles through `defineRolesFor` and report whether they

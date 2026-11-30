@@ -1,4 +1,4 @@
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 import type { FormContext } from "../types/fields";
 import React, { Suspense, useEffect } from "react";
 import {
@@ -14,8 +14,8 @@ import {
     Tabs,
     Typography,
     XIcon
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 
 const EntityHistoryView = lazyChunk(() => import("./history").then(m => ({ default: m.EntityHistoryView })));

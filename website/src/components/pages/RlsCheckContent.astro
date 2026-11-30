@@ -1,7 +1,7 @@
 ---
 const { lang, t } = Astro.props;
 /**
- * The landing page for `@rebasepro/rls-check`.
+ * The landing page for `@corabase/rls-check`.
  *
  * ── Why this page did not exist and had to ───────────────────────────────────
  * The tool is real, published, free, and needs no account — and its only
@@ -35,23 +35,23 @@ import ClosingCta from "../ClosingCta.astro";
 // password into two places rls-check cannot redact. `$DATABASE_URL` is not a
 // fix — the shell expands it first. With no argument the tool reads
 // DATABASE_URL, POSTGRES_URL, then a .env in the working directory.
-const COMMAND = "npx @rebasepro/rls-check";
+const COMMAND = "npx @corabase/rls-check";
 const PAGE_URL = "https://corabase.dev/rls-check";
 const SOURCE_URL = "https://github.com/rebasepro/rebase/tree/main/packages/rls-check";
-const NPM_URL = "https://www.npmjs.com/package/@rebasepro/rls-check";
+const NPM_URL = "https://www.npmjs.com/package/@corabase/rls-check";
 
 // The output formats the terminal report does not show. Each command is one the
 // tool's --help prints; the copy for each is in i18n (rlscheckpage.more.*).
 const OUTPUTS = [
-    { key: "html", command: "npx @rebasepro/rls-check --html rls-report.html" },
-    { key: "agent", command: "npx @rebasepro/rls-check --format agent" },
-    { key: "json", command: "npx @rebasepro/rls-check --json > rls-report.json" }
+    { key: "html", command: "npx @corabase/rls-check --html rls-report.html" },
+    { key: "agent", command: "npx @corabase/rls-check --format agent" },
+    { key: "json", command: "npx @corabase/rls-check --json > rls-report.json" }
 ] as const;
 
 // The same step the docs give under "In CI" (/docs/rls-check#in-ci). A string,
 // because `${{ … }}` is not something an Astro template can hold literally.
 const CI_YAML = `- name: Audit RLS
-  run: npx @rebasepro/rls-check --fail-on high
+  run: npx @corabase/rls-check --fail-on high
   env:
     DATABASE_URL: \${{ secrets.DATABASE_URL }}`;
 
@@ -80,14 +80,14 @@ const appSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "@id": `${PAGE_URL}#tool`,
-    name: "@rebasepro/rls-check",
+    name: "@corabase/rls-check",
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Linux, macOS, Windows",
     description:
         "A read-only Row-Level Security audit for any PostgreSQL database. Fifteen checks for the "
         + "failures that make Postgres leak in practice. One command, no account, no install.",
     url: PAGE_URL,
-    downloadUrl: "https://www.npmjs.com/package/@rebasepro/rls-check",
+    downloadUrl: "https://www.npmjs.com/package/@corabase/rls-check",
     softwareHelp: "https://corabase.dev/docs/rls-check",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     featureList: RLS_CHECKS.map((check) => check.title)

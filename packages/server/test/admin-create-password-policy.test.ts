@@ -16,9 +16,9 @@
  */
 import { describe, it, expect, beforeAll, afterEach } from "@jest/globals";
 import { Hono } from "hono";
-import { EMPTY_ACCESS_MODEL } from "@rebasepro/types";
-import type { SaveManyProps, SaveProps } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { EMPTY_ACCESS_MODEL } from "@corabase/types";
+import type { SaveManyProps, SaveProps } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { createBuiltinAuthAdapter } from "../src/auth/builtin-auth-adapter";
 import type { AuthHooks } from "../src/auth/auth-hooks";

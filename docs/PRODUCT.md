@@ -97,15 +97,15 @@ is the useful part; keep it stated as a fact about what gets installed.
 
 ## Operating Context
 
-- Adoption starts at a terminal: `pnpm dlx @rebasepro/cli init`, then
+- Adoption starts at a terminal: `pnpm dlx @corabase/cli init`, then
   `pnpm install` and `pnpm run dev` — no Docker and no schema step. With no
-  `DATABASE_URL` set, `rebase dev` runs a managed PostgreSQL (PGlite) inside the
+  `DATABASE_URL` set, `corabase dev` runs a managed PostgreSQL (PGlite) inside the
   project and creates the tables at boot. Ports are derived from the project's
-  path, so the panel and API URLs are the ones `rebase dev` prints.
+  path, so the panel and API URLs are the ones `corabase dev` prints.
 - Self-hosting is the default deployment story: the developer runs it on their
   own infrastructure and holds their own credentials. Corabase Cloud runs the same
   bundle on the same published runtime image, as a private beta.
-- `npx @rebasepro/rls-check $DATABASE_URL` audits a database Corabase has never
+- `npx @corabase/rls-check $DATABASE_URL` audits a database Corabase has never
   seen, with nothing installed — the one claim that can be verified by a stranger
   in seconds.
 - Evaluation happens against named competitors: Supabase, Firebase, Payload,
@@ -128,7 +128,7 @@ is the useful part; keep it stated as a fact about what gets installed.
 **Durable constraints**
 
 - Open source, MIT, at `github.com/rebasepro/rebase`. Packages publish to npm
-  under `@rebasepro/*`, all at one version, and the line is still `0.x`: a
+  under `@corabase/*`, all at one version, and the line is still `0.x`: a
   public beta, not a 1.0.
 - **Self-hosting ships without conditions; Corabase Cloud is a private beta.**
   Cloud is live, runs real tenants, and opens in batches. It is priced per
@@ -154,7 +154,7 @@ three adoption modes; internal names, see Positioning).
 
 ## Brand Commitments
 
-- Name **Corabase**; domain `corabase.dev`; npm scope `@rebasepro`; logo at
+- Name **Corabase**; domain `corabase.dev`; npm scope `@corabase`; logo at
   `https://corabase.dev/img/logo_small.png`.
 - **Backend-first positioning is binding.** The backend leads. The admin panel
   comes second, and it comes with it: it is never framed as optional, an add-on,

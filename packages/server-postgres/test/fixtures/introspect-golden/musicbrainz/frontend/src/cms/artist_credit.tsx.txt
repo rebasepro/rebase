@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { artistCredit } from "../../../backend/schema/artist_credit";
 
 export const artistCreditCms = customizeTable<typeof artistCredit>("artist_credit", {

@@ -28,9 +28,9 @@
  * only to enumerate the columns; every fact below is read back out of a
  * generated file or a planned statement.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { columnByKey, getTableVarName } from "@rebasepro/common";
-import { legacyTableName } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { columnByKey, getTableVarName } from "@corabase/common";
+import { legacyTableName } from "@corabase/common/migrate";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { generatePostgresDdl } from "../src/schema/generate-postgres-ddl-logic";
 import { planTableSchemaEnsure, type ExistingSchema } from "../src/schema/ensure-tables";

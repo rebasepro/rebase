@@ -1,5 +1,5 @@
 import React from "react";
-import { Select, SelectItem } from "@rebasepro/ui";
+import { Select, SelectItem } from "@corabase/ui";
 
 // SelectItem only renders inside a Select's content surface, so the true
 // render is the parent composition with the menu open. `open` is the

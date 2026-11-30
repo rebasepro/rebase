@@ -12,7 +12,7 @@
  * a guarantee, and what will notice if someone later re-derives the expression
  * in one place "just for this case".
  */
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import {
     generatePostgresDdl,
     generatePostgresSearchDdl,
@@ -202,7 +202,7 @@ describe("what Atlas is allowed to read", () => {
      *   drizzle/schema.sql:6: functions and procedures are available to
      *   logged-in users only. Use 'atlas login' to access this feature
      *
-     * Emitting the search helpers there took `rebase db push` down for every
+     * Emitting the search helpers there took `corabase db push` down for every
      * project declaring a `search` block — the whole feature, not the helpers.
      * They live in `search.sql` now and the CLI applies them first, to the
      * target database and to the dev database Atlas diffs against.

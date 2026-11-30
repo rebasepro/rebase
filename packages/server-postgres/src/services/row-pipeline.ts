@@ -1,6 +1,6 @@
-import { INCLUDE_COUNT_KEY, JUNCTION_PIVOT_KEY, type ColumnDescriptor } from "@rebasepro/types";
-import { arrayElementType, canReadRelation as canReadRelationFor, hasColumnAccessRules, restrictedKeys, restCodecOf, type RelatedTables, type RestCodec } from "@rebasepro/common";
-import type { RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import { INCLUDE_COUNT_KEY, JUNCTION_PIVOT_KEY, type ColumnDescriptor } from "@corabase/types";
+import { arrayElementType, canReadRelation as canReadRelationFor, hasColumnAccessRules, restrictedKeys, restCodecOf, type RelatedTables, type RestCodec } from "@corabase/common";
+import type { RelationDescriptor, TableDescriptor } from "@corabase/types";
 import { currentFieldViewer } from "./field-viewer";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";
 import type { RuntimeTable } from "../model/runtime-table";

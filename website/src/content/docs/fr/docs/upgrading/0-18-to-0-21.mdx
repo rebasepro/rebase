@@ -1,5 +1,5 @@
 ---
-sourceHash: abe345c2c37dab70
+sourceHash: 5f28a520feca92d7
 slug: fr/docs/upgrading/0-18-to-0-21
 title: Mise à niveau de 0.18 vers 0.21
 sidebar_label: 0.18 → 0.21
@@ -59,7 +59,7 @@ les lignes qu'elle a chargées, donc `SelectionController` ne renvoie plus un
 dont la plupart n'ont pas été lues.
 
 **Ce qu'il faut changer :** une action personnalisée qui lit la sélection la transforme en lignes
-avec `resolveSelection` de `@rebasepro/cms`. Elle renvoie immédiatement les lignes cochées,
+avec `resolveSelection` de `@corabase/cms`. Elle renvoie immédiatement les lignes cochées,
 et lit une sélection par requête une page à la fois — avec un callback de progression
 optionnel — en levant une erreur plutôt qu'en retournant un préfixe lorsque la requête correspond à plus
 de 20 000 lignes.

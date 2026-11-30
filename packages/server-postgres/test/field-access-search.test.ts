@@ -12,7 +12,7 @@
  * generated `tsvector` shared by every caller. `checkSearchFieldsAreReadable` in
  * `validate-config.ts` refuses that combination at boot instead.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, PgDialect, serial, text, integer } from "drizzle-orm/pg-core";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 import { withFieldViewer } from "../src/services/field-viewer";

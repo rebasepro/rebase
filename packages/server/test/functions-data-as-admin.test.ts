@@ -1,8 +1,8 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
 import { createServer } from "node:http";
 import { Hono } from "hono";
-import type { BackendBootstrapper, DataDriver, InitializedDriver, RebaseServerClient } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver, InitializedDriver, RebaseServerClient } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 
 import { initializeRebaseBackend } from "../src/init";

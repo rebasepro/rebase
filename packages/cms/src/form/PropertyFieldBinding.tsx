@@ -1,24 +1,24 @@
 
-import type { FieldProps as CoreFieldProps, AdminCollection } from "@rebasepro/cms-types";
+import type { FieldProps as CoreFieldProps, AdminCollection } from "@corabase/cms-types";
 import type { FieldProps, PropertyFieldBindingProps } from "../types/fields";
-import type { RebasePlugin, PluginFieldBuilderParams, PropertyConfig, Property } from "@rebasepro/cms-types";
+import type { RebasePlugin, PluginFieldBuilderParams, PropertyConfig, Property } from "@corabase/cms-types";
 import React, { ComponentType, ReactElement, Suspense, useCallback, useRef } from "react";
 import { deepEqual as equal } from "fast-equals"
 
 
-import { FormexController, getIn, useFormexGetter, useFormexSelector } from "@rebasepro/forms";
+import { FormexController, getIn, useFormexGetter, useFormexSelector } from "@corabase/forms";
 
 ;
 import { ReadOnlyFieldBinding } from "./field_bindings/ReadOnlyFieldBinding";
 import { resolveFormProperty } from "./resolve_form_properties";
 import { useClearRestoreValue } from "./useClearRestoreValue";
 
-import { isPropertyBuilder, resolveProperty } from "@rebasepro/cms-types";
-import { isDisabled, isHidden, isReadOnly } from "@rebasepro/app";
-import { useAuthController, useCustomizationController, useRebaseContext, useSlot, useTranslation } from "@rebasepro/app";
-import { Typography } from "@rebasepro/ui";
+import { isPropertyBuilder, resolveProperty } from "@corabase/cms-types";
+import { isDisabled, isHidden, isReadOnly } from "@corabase/app";
+import { useAuthController, useCustomizationController, useRebaseContext, useSlot, useTranslation } from "@corabase/app";
+import { Typography } from "@corabase/ui";
 import { getFieldConfig, getFieldId } from "../components/field_configs";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 /**
  * This component renders a form field creating the corresponding configuration

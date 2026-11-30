@@ -18,8 +18,8 @@ options of [`customizeTable`](/docs/frontend/customize-table/).
 
 ## Recipes
 
-Working, tested examples ship inside `@rebasepro/cms`, so the ones in
-`node_modules/@rebasepro/cms/recipes` always match your installed version. They
+Working, tested examples ship inside `@corabase/cms`, so the ones in
+`node_modules/@corabase/cms/recipes` always match your installed version. They
 import only public packages: copy one into your project as-is.
 
 | Recipe | What it shows |
@@ -40,8 +40,8 @@ always opens the same row. `RecordForm` given an id edits that record, and
 creates it under that id the first time, so nothing needs seeding.
 
 ```ts
-// backend/schema/site_settings.ts: `rebase db push` creates the table.
-import { defineTable, col } from "@rebasepro/server/schema";
+// backend/schema/site_settings.ts: `corabase db push` creates the table.
+import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
     columns: {
@@ -56,9 +56,9 @@ export const siteSettings = defineTable("site_settings", {
 ```tsx
 // frontend/src/cms/site_settings.tsx
 import React from "react";
-import { customizeTable, RecordForm } from "@rebasepro/cms";
-import type { AppView } from "@rebasepro/cms-types";
-import { Container, Typography } from "@rebasepro/ui";
+import { customizeTable, RecordForm } from "@corabase/cms";
+import type { AppView } from "@corabase/cms-types";
+import { Container, Typography } from "@corabase/ui";
 import type { siteSettings } from "../../../backend/schema/site_settings";
 
 // Reachable only through the page below, not from the drawer.
@@ -119,19 +119,19 @@ validates only what it shows — see
 
 | Hook | Package | Gives you |
 |---|---|---|
-| `useRows` / `useRow` | `@rebasepro/app` | A live list of rows / one live row, as the server sends them. |
-| `useRowWrites` | `@rebasepro/app` | `create / update / remove`, through the server, so table hooks and row-level security apply. |
-| `useRebaseContext` | `@rebasepro/app` | `context.data.orders.find / findById / create / update / delete`, for code outside React state; the same rows, and writes that run the same hooks. |
-| `useAuthController` | `@rebasepro/app` | The signed-in `user` (uid, roles), sign-in and sign-out. |
-| `useSnackbarController` | `@rebasepro/app` | `open({ type, message })` for a toast. |
-| `useSidePanel` | `@rebasepro/cms` | Open any record in the side panel. |
-| `useUrlController` | `@rebasepro/cms` | Admin URLs and navigation. |
-| `resolveSelection` | `@rebasepro/cms` | A table selection — ticked rows or "all matching" — as rows and their ids: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
+| `useRows` / `useRow` | `@corabase/app` | A live list of rows / one live row, as the server sends them. |
+| `useRowWrites` | `@corabase/app` | `create / update / remove`, through the server, so table hooks and row-level security apply. |
+| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, for code outside React state; the same rows, and writes that run the same hooks. |
+| `useAuthController` | `@corabase/app` | The signed-in `user` (uid, roles), sign-in and sign-out. |
+| `useSnackbarController` | `@corabase/app` | `open({ type, message })` for a toast. |
+| `useSidePanel` | `@corabase/cms` | Open any record in the side panel. |
+| `useUrlController` | `@corabase/cms` | Admin URLs and navigation. |
+| `resolveSelection` | `@corabase/cms` | A table selection — ticked rows or "all matching" — as rows and their ids: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
 
 ## Copying a built-in part
 
 When a built-in part is close to what you want, copy its source from the
-`@rebasepro/cms` (or `@rebasepro/app`) repository into your project, point its
+`@corabase/cms` (or `@corabase/app`) repository into your project, point its
 relative imports at the packages, change it, and register it under its name in
 `<Rebase components>`. Everything a part imports is a public export, so the copy
 compiles — for every part except three, and the three are deliberate:

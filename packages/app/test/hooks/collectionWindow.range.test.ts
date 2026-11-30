@@ -1,9 +1,9 @@
 /**
  * @jest-environment jsdom
  */
-import { resolveClientListLimit } from "@rebasepro/types";
-import type { FindParams } from "@rebasepro/types";
-import type { Entity, FindResponse } from "@rebasepro/cms-types";
+import { resolveClientListLimit } from "@corabase/types";
+import type { FindParams } from "@corabase/types";
+import type { Entity, FindResponse } from "@corabase/cms-types";
 import { CollectionWindow, CollectionWindowState } from "../../src/hooks/data/collectionWindow";
 
 /**

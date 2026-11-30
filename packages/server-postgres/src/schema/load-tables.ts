@@ -4,7 +4,7 @@
  * Every command of this package that reads the schema — `db generate`,
  * `db push` and each of its steps, `schema generate`, `schema stale`, the
  * doctor and `console` — calls {@link loadTables}, which reads
- * `backend/schema` through `@rebasepro/server`'s `loadBackendSchema` (the same
+ * `backend/schema` through `@corabase/server`'s `loadBackendSchema` (the same
  * loader server boot uses) and compiles the definitions into the
  * `CompiledTable`s the planner reads (docs/plans/POSTGRES-FIRST.md Part II D).
  *
@@ -16,8 +16,8 @@
  */
 import fs from "fs";
 import path from "path";
-import { computeSchemaVersion, DEFAULT_DATA_SOURCE_KEY, type CompiledTable, type TableDescriptor } from "@rebasepro/types";
-import { compileLoadedSchema, loadBackendSchema } from "@rebasepro/server";
+import { computeSchemaVersion, DEFAULT_DATA_SOURCE_KEY, type CompiledTable, type TableDescriptor } from "@corabase/types";
+import { compileLoadedSchema, loadBackendSchema } from "@corabase/server";
 import { outWarn } from "../cli-output";
 import { scopedDatabaseTarget, storedByDatabase, tablesStoredByDatabase } from "../database-target";
 
@@ -39,8 +39,8 @@ const warnedMissing = new Set<string>();
  * written (`assertSchemaDirExists`).
  *
  * @param schemaDir the schema directory, resolved against the working directory.
- * @throws SchemaDefinitionError (from `@rebasepro/common`) naming every table
- *   and key that is wrong, or SchemaLoadError (from `@rebasepro/server`) naming
+ * @throws SchemaDefinitionError (from `@corabase/common`) naming every table
+ *   and key that is wrong, or SchemaLoadError (from `@corabase/server`) naming
  *   the file that could not be read.
  */
 export async function loadTables(schemaDir: string, options: LoadTablesOptions = {}): Promise<CompiledTable[]> {
@@ -113,7 +113,7 @@ export async function loadTableSchema(schemaDir: string, options: LoadTablesOpti
 }
 
 /**
- * The schema version of what `rebase db push` provisions: the descriptors of
+ * The schema version of what `corabase db push` provisions: the descriptors of
  * the tables the default database holds.
  *
  * Exactly the set, and the function, the server stamps at boot

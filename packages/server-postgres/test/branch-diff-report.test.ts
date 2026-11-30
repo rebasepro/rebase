@@ -1,9 +1,9 @@
 import { describe, it, expect } from "@jest/globals";
-import type { BranchDiff } from "@rebasepro/types";
+import type { BranchDiff } from "@corabase/types";
 import { branchDiffReport } from "../src/branching/branch-diff-report";
 
 /**
- * `rebase db branch diff` in a terminal. What is pinned is what it promises:
+ * `corabase db branch diff` in a terminal. What is pinned is what it promises:
  * a row the target wrote is "kept" only when nothing the branch deleted is
  * referenced by it.
  */

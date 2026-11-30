@@ -5,7 +5,7 @@
  * accepting the removed value. These are the labels the push now names.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { Queryable } from "../src/schema/ensure-tables";
 import { findKeptEnumLabels, formatKeptEnumLabelsNotice, keptEnumLabels } from "../src/schema/enum-labels-kept";
 import { compileSet } from "./helpers/plan-tables";
@@ -41,6 +41,6 @@ describe("enum labels the database keeps after a collection drops them", () => {
         const notice = formatKeptEnumLabelsNotice([{ type: "public.people_status", labels: ["old"] }]);
         expect(notice).toContain('public.people_status: "old"');
         expect(notice).toContain("UPDATE");
-        expect(notice).toContain("rebase db migrate");
+        expect(notice).toContain("corabase db migrate");
     });
 });

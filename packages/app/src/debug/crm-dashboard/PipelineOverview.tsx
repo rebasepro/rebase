@@ -11,7 +11,7 @@ import {
     UsersIcon,
     ChevronRightIcon,
     SettingsIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /* ── Types ────────────────────────────────────────────── */
 
@@ -74,7 +74,7 @@ export function PipelineOverview({
                         Pipeline{!loading && totalInPipeline > 0 ? ` (${totalInPipeline} clients)` : ""}
                     </Typography>
 
-                    {/* Pipeline selector — using @rebasepro/ui Select */}
+                    {/* Pipeline selector — using @corabase/ui Select */}
                     {insights && insights.pipelines.length > 1 && (
                         <Select
                             value={selectedPipelineId ?? ""}

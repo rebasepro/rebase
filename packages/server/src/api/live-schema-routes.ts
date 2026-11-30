@@ -44,7 +44,7 @@ import {
     type SchemaEditingAdmin,
     type TableDescriptor,
     type TablePatch
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { HonoEnv } from "./types";
 import { ApiError, errorHandler } from "./errors";
 import { logger } from "../utils/logger";
@@ -538,7 +538,7 @@ function followUpFor(config: LiveSchemaRoutesConfig, statements: string[]): stri
     return [
         "This project keeps versioned migrations, and applying here does not write one — " +
         "a migration needs Atlas and a throwaway database, which a running server does not " +
-        "have. The schema change has been committed, and `rebase db generate` writes the migration " +
+        "have. The schema change has been committed, and `corabase db generate` writes the migration " +
         "from it, so run that to record this change. Without it, the next environment " +
         "built by replaying migrations will not have it."
     ];

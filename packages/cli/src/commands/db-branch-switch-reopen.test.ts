@@ -1,5 +1,5 @@
 /**
- * `rebase db branch switch <name>` opens a database a killed forced create
+ * `corabase db branch switch <name>` opens a database a killed forced create
  * left closed, before it connects — as every `branch` action the driver runs
  * does.
  *
@@ -40,7 +40,7 @@ vi.mock("../dev-db/prepare", () => ({
 
 vi.mock("../utils/dev-preflight", () => ({ ensureDevDatabase: vi.fn(async () => undefined) }));
 
-vi.mock("@rebasepro/server-postgres", () => ({
+vi.mock("@corabase/server-postgres", () => ({
     reopenClosedDatabases: vi.fn(async (url: string, others: readonly (string | undefined)[]) => {
         events.push(`reopen ${url} ${others.join(",")}`);
         return { reopened: ["shop"], failed: [] };

@@ -3,11 +3,11 @@
  *
  * @module
  */
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 
 /**
  * Give `target` a deprecated property `alias` that reads `target[key]`, the
- * name that replaced it, and warns once per process (via `warnDeprecated` from `@rebasepro/common`,
+ * name that replaced it, and warns once per process (via `warnDeprecated` from `@corabase/common`,
  * under `warnKey`) the first time anyone reads it.
  *
  * For an object Corabase hands to user code — a builder's props, a callback's

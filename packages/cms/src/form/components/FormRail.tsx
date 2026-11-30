@@ -1,7 +1,7 @@
-import type { Entity } from "@rebasepro/cms-types";
-import type { ResolvedFormField } from "@rebasepro/app";
+import type { Entity } from "@corabase/cms-types";
+import type { ResolvedFormField } from "@corabase/app";
 import React from "react";
-import { CheckIcon, cls, CopyIcon, defaultBorderMixin, IconButton, iconSize, Tooltip, Typography } from "@rebasepro/ui";
+import { CheckIcon, cls, CopyIcon, defaultBorderMixin, IconButton, iconSize, Tooltip, Typography } from "@corabase/ui";
 import { FormDensityContext, useFormFieldsContext } from "../FormFieldsContext";
 
 export interface FormRailProps {

@@ -1,8 +1,8 @@
-import { useData } from "@rebasepro/app";
-import { Button, CenteredView, CircularProgress, Typography } from "@rebasepro/ui";
+import { useData } from "@corabase/app";
+import { Button, CenteredView, CircularProgress, Typography } from "@corabase/ui";
 import { useEffect, useRef, useState } from "react";
 import { ImportConfig } from "../types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { IMPORT_BATCH_SIZE, ImportSaveError, saveImportedEntities } from "../utils/save_entities";
 
 export function ImportSaveInProgress<C extends AdminCollection<any>>

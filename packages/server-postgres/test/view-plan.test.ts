@@ -5,7 +5,7 @@
  * changes.
  */
 import { describe, it, expect } from "@jest/globals";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderViewsDdl, viewCreateStatements } from "../src/schema/plan/render-ddl";
 import { generatePostgresDdl } from "../src/schema/generate-postgres-ddl-logic";

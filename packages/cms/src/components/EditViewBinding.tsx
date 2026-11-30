@@ -1,15 +1,15 @@
 import { hasEntityId } from "../util/identity";
-import type { EntityCustomViewParams, FormViewConfig, AdminCollection } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams, FormViewConfig, AdminCollection } from "@corabase/cms-types";
 import type { FormContext } from "../types/fields";
-import type { PluginFormActionProps } from "@rebasepro/cms-types";
+import type { PluginFormActionProps } from "@corabase/cms-types";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EntityStatus } from "@rebasepro/types";
-import { Entity } from "@rebasepro/cms-types";
-import { PluginProviderStack, useComponentOverride, CollectionScopeProvider, getAdminEntityChildViews } from "@rebasepro/app";
+import { EntityStatus } from "@corabase/types";
+import { Entity } from "@corabase/cms-types";
+import { PluginProviderStack, useComponentOverride, CollectionScopeProvider, getAdminEntityChildViews } from "@corabase/app";
 
 import { CollectionViewBinding } from "./CollectionViewBinding/CollectionViewBinding";
 import { EntityViewBinding } from "./EntityViewBinding";
-import { CircularProgressCenter, iconSize } from "@rebasepro/ui";
+import { CircularProgressCenter, iconSize } from "@corabase/ui";
 import {
     Alert,
     Button,
@@ -26,11 +26,11 @@ import {
     Tabs,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { ErrorView } from "@rebasepro/app";
+} from "@corabase/ui";
+import { ErrorBoundary } from "@corabase/ui";
+import { ErrorView } from "@corabase/app";
 
-import { removeInitialAndTrailingSlashes, resolveDefaultSelectedView } from "@rebasepro/app";
+import { removeInitialAndTrailingSlashes, resolveDefaultSelectedView } from "@corabase/app";
 import { resolvedSelectedEntityView } from "../util/resolutions";
 import {
     useCustomizationController,
@@ -39,8 +39,8 @@ import {
     useLargeLayout,
     useSlot,
     getIcon
-} from "@rebasepro/app";
-import { getEntityFromMemoryCache, removeEntityFromMemoryCache, saveEntityToMemoryCache } from "@rebasepro/app";
+} from "@corabase/app";
+import { getEntityFromMemoryCache, removeEntityFromMemoryCache, saveEntityToMemoryCache } from "@corabase/app";
 import { EntityFormBinding } from "../form";
 import { EntityFormSkeleton } from "../form/components/EntityFormSkeleton";
 import { getEditHandoffValues } from "../form/form_utils";
@@ -56,12 +56,12 @@ import { useSideDialogContext } from "./SideDialogs";
 import { useAdminContext } from "../hooks/useAdminContext";
 import { EntityInspector, InspectorTab } from "./EntityInspector";
 import { useEntityDisplayTitle } from "../hooks/useEntityDisplayTitle";
-import { createFormexStub, getEntityFromCache } from "@rebasepro/app";
-import { usePermissions, useTranslation } from "@rebasepro/app";
+import { createFormexStub, getEntityFromCache } from "@corabase/app";
+import { usePermissions, useTranslation } from "@corabase/app";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { withListState } from "../util/view_mode";
 import { navigateToEntity } from "../util/navigation_utils";
-import { entityOfRow, rowOfEntity } from "@rebasepro/app";
+import { entityOfRow, rowOfEntity } from "@corabase/app";
 import { Link, useNavigate } from "react-router";
 
 import {

@@ -6,11 +6,11 @@ import { loadBootEnv } from "../src/boot/env";
  * `rebase-server --help` is the only reference a VPS deployment has.
  *
  * There is no CLI in the runtime image and none on a box that installed
- * `@rebasepro/server` from npm, so this text is where an operator finds out
+ * `@corabase/server` from npm, so this text is where an operator finds out
  * what the process reads. It had drifted twice over: it did not mention
- * REBASE_SERVICE_KEY, it did not mention the admin seed — the one thing a
+ * CORABASE_SERVICE_KEY, it did not mention the admin seed — the one thing a
  * production deployment cannot recover from omitting — and its
- * REBASE_MIGRATE_ON_BOOT line said collection tables need `rebase db push`,
+ * CORABASE_MIGRATE_ON_BOOT line said collection tables need `corabase db push`,
  * which stopped being true when `ensure` started provisioning them at boot.
  *
  * Read from the source rather than spawned: the bin imports the built
@@ -36,17 +36,17 @@ describe("rebase-server --help", () => {
             "NODE_ENV",
             "DATABASE_URL",
             "JWT_SECRET",
-            "REBASE_SERVICE_KEY",
+            "CORABASE_SERVICE_KEY",
             "CORS_ORIGINS",
-            "REBASE_ADMIN_EMAIL",
-            "REBASE_ADMIN_PASSWORD"
+            "CORABASE_ADMIN_EMAIL",
+            "CORABASE_ADMIN_PASSWORD"
         ]) {
             expect(help).toContain(name);
         }
     });
 
     it("says boot provisions the project's tables, not that `db push` does", () => {
-        const migrate = help.slice(help.indexOf("REBASE_MIGRATE_ON_BOOT"));
+        const migrate = help.slice(help.indexOf("CORABASE_MIGRATE_ON_BOOT"));
         // The claim the self-hosting page makes, and the one this line
         // contradicted: `ensure` creates the project's tables too.
         expect(migrate).toMatch(/INCLUDING your schema's/);
@@ -56,7 +56,7 @@ describe("rebase-server --help", () => {
         // tables and applies their policies with everything else, so naming it
         // here told an operator their many-to-many tables were unprotected
         // until a push nobody needed to run.
-        expect(migrate).toMatch(/never alters, drops or narrows: those go through\s+'rebase db push'/);
+        expect(migrate).toMatch(/never alters, drops or narrows: those go through\s+'corabase db push'/);
         expect(migrate).not.toMatch(/junction/i);
     });
 

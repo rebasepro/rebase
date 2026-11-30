@@ -12,7 +12,7 @@ import path from "path";
 // `execa` is ESM-only and nothing here runs a process.
 jest.mock("execa", () => ({ execa: jest.fn() }));
 import { uploadBackup } from "../src/backup/backup-service";
-import { LocalStorageController } from "@rebasepro/server";
+import { LocalStorageController } from "@corabase/server";
 
 describe("uploadBackup", () => {
     let dir: string;

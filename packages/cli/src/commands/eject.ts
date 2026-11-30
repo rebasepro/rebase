@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase eject
+ * CLI command: corabase eject
  *
  * The supported route from the managed runtime to a custom one.
  *
@@ -14,7 +14,7 @@
  * asks for it gets it together with the Dockerfile and the manifest change that
  * make it actually run.
  *
- * There is deliberately no `rebase uneject`. Going back is deleting two files
+ * There is deliberately no `corabase uneject`. Going back is deleting two files
  * and editing one line, and a command that silently discarded a user's server
  * code would be worse than its absence.
  */
@@ -22,7 +22,7 @@ import chalk from "chalk";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import type { RebaseBackendAppConfig } from "@rebasepro/types";
+import type { RebaseBackendAppConfig } from "@corabase/types";
 import { requireProjectRoot } from "../utils/project";
 import { findBackendApp, loadManifest, ManifestError, resolveBackendPaths, writeManifest } from "../manifest";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
@@ -52,7 +52,7 @@ interface ProjectShape {
     /**
      * Tables declared in code: the schema directory has an index. Without
      * them the server derives its API from the live database instead — the
-     * same signal `rebase build` reads.
+     * same signal `corabase build` reads.
      */
     tables: boolean;
     /** A `frontend` workspace for the image to build and the entrypoint to serve. */
@@ -142,7 +142,7 @@ const PAYLOAD: { from: string; to: string; overwrite: boolean }[] = [
     // there — but only with `--force`, and only after keeping the old file as
     // `.bak`. `runtime: "custom"` (the guard below) means "already ejected",
     // not "nobody wrote a server here": a managed project can have a
-    // hand-written `backend/src/index.ts` that `rebase dev` has been running.
+    // hand-written `backend/src/index.ts` that `corabase dev` has been running.
     { from: "backend/src/index.ts",
 to: "backend/src/index.ts",
 overwrite: true },
@@ -187,7 +187,7 @@ function projectNameOf(projectRoot: string): string {
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase eject")} — take ownership of the server process
+${chalk.bold("corabase eject")} — take ownership of the server process
 
 Writes the backend entrypoint and a Dockerfile into this project, and flips its
 backend to ${chalk.cyan('runtime: "custom"')}. From then on this repository builds its own
@@ -195,7 +195,7 @@ image: platform runtime upgrades no longer reach it, and CORS, auth wiring,
 storage and shutdown become yours to configure.
 
 ${chalk.bold("Usage")}
-  rebase eject [app]           Take ownership of the server process
+  corabase eject [app]           Take ownership of the server process
 
 ${chalk.bold("Options")}
   --dry-run                    List what would change, and change nothing
@@ -251,7 +251,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
     if (requested) {
         const declared = manifest.apps[requested];
         if (!declared) {
-            console.error(chalk.red(`✗ No app named "${requested}" in rebase.json.`));
+            console.error(chalk.red(`✗ No app named "${requested}" in corabase.json.`));
             console.error(chalk.dim(`  Declared: ${Object.keys(manifest.apps).join(", ") || "(none)"}`));
             process.exit(1);
         }
@@ -281,7 +281,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
 
     const cliRoot = findCliRoot(__dirname);
     if (!cliRoot) {
-        console.error(chalk.red("✗ Could not locate the eject templates. Reinstall @rebasepro/cli."));
+        console.error(chalk.red("✗ Could not locate the eject templates. Reinstall @corabase/cli."));
         process.exit(1);
     }
     const payloadDir = path.join(cliRoot!, "templates", "eject");
@@ -305,7 +305,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
     for (const file of PAYLOAD) {
         const source = path.join(payloadDir, file.from);
         if (!fs.existsSync(source)) {
-            console.error(chalk.red(`✗ The eject template is missing ${file.from}. Reinstall @rebasepro/cli.`));
+            console.error(chalk.red(`✗ The eject template is missing ${file.from}. Reinstall @corabase/cli.`));
             process.exit(1);
         }
         const exists = fs.existsSync(path.join(projectRoot, file.to));
@@ -317,7 +317,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
     }
 
     if (blocked.length > 0) {
-        // A managed backend never loads `backend/src/index.ts`, but `rebase dev`
+        // A managed backend never loads `backend/src/index.ts`, but `corabase dev`
         // does — it picks the entrypoint by file existence — so this file is very
         // often a server someone is running and editing. Replacing it without
         // being asked is the one unrecoverable thing this command could do.
@@ -338,7 +338,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
                 console.log(`  ${chalk.yellow("overwrite")}  ${item.to} ${chalk.dim(`(kept as ${item.to}.bak)`)}`);
             } else console.log(`  ${chalk.dim("keep")}       ${item.to} ${chalk.dim("(already exists)")}`);
         }
-        console.log(`  ${chalk.green("write")}      rebase.json ${chalk.dim('(runtime: "custom")')}`);
+        console.log(`  ${chalk.green("write")}      corabase.json ${chalk.dim('(runtime: "custom")')}`);
         // Not part of the payload table, but it is changed on the real run, and
         // a dry run's whole purpose is to enumerate what changes.
         if (fs.existsSync(path.join(projectRoot, "backend", "package.json"))) {
@@ -388,7 +388,7 @@ export async function ejectCommand(rawArgs: string[] = []): Promise<void> {
     console.log(`  ${chalk.cyan("backend/src/env.ts".padEnd(26))} the environment it reads`);
     console.log(`  ${chalk.cyan(dockerfile.padEnd(26))} your image`);
     console.log(`  ${chalk.cyan("docker-compose.custom.yml".padEnd(26))} runs it`);
-    console.log(`  ${chalk.cyan("rebase.json".padEnd(26))} runtime: custom`);
+    console.log(`  ${chalk.cyan("corabase.json".padEnd(26))} runtime: custom`);
     for (const backup of backups) {
         console.log(`  ${chalk.cyan(backup.padEnd(26))} what was there before`);
     }

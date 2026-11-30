@@ -4,9 +4,9 @@
  * `check-env-reference.mjs` already checks the two Zod boot schemas against
  * `getting-started/configuration.md`. That is the front door, and plenty of
  * variables come in through a window: `MFA_ENCRYPTION_KEY_PREVIOUS` is read
- * directly in `auth/mfa-crypto.ts`, `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`
+ * directly in `auth/mfa-crypto.ts`, `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`
  * decides whether a machine may rewrite your collection files, and
- * `REBASE_BUNDLE_TOKEN` is the credential a tenant fetches its bundle with —
+ * `CORABASE_BUNDLE_TOKEN` is the credential a tenant fetches its bundle with —
  * none of them is in a schema, so none of them was checked, and none of them
  * was on the page.
  *
@@ -21,8 +21,8 @@
  *   - `env.NAME` — the boot env object and the telemetry env, both plain
  *     `process.env`-shaped records passed around rather than read in place.
  *   - a `NAME`-shaped string literal on a line that also mentions `env` —
- *     `export const BUNDLE_TOKEN_ENV = "REBASE_BUNDLE_TOKEN"` and
- *     `readVar(env, "REBASE_DRIVER", suffix)`. Both are reads; neither looks
+ *     `export const BUNDLE_TOKEN_ENV = "CORABASE_BUNDLE_TOKEN"` and
+ *     `readVar(env, "CORABASE_DRIVER", suffix)`. Both are reads; neither looks
  *     like one.
  *
  * Comments are stripped first, so a variable named in a docblock is not a read.
@@ -59,7 +59,7 @@ const NC = "[0m";
  * running (`K_SERVICE`, `KUBERNETES_SERVICE_HOST`), test hooks that exist so
  * the suite can drive a code path, and names that appear only in a kind
  * literal frozen at what 0.17.3 shipped — kept byte-identical for the copies
- * of `@rebasepro/types` inlined in published drivers, which compare it and
+ * of `@corabase/types` inlined in published drivers, which compare it and
  * throw on a difference. This runtime binds from the amendment beside it, so
  * those names are not reads here; the page lists what the amendment names.
  *
@@ -68,9 +68,9 @@ const NC = "[0m";
  */
 const NOT_OURS = new Map([
     ["NODE_ENV", "the platform's, and the page explains it in prose"],
-    // A test hook: the e2e suite keeps the sessions `rebase auth login`
+    // A test hook: the e2e suite keeps the sessions `corabase auth login`
     // stores out of the home directory of whoever runs it.
-    ["REBASE_SESSIONS_FILE", "a test hook: where `rebase auth login` keeps sessions, for the suite"],
+    ["CORABASE_SESSIONS_FILE", "a test hook: where `corabase auth login` keeps sessions, for the suite"],
     ["DOTENV_CONFIG_PATH", "dotenv's own preload variable"],
     ["DOTENV_CONFIG_QUIET", "dotenv's own preload variable"],
     // libuv's: Node sizes its thread pool from it. Read only to learn how many
@@ -90,45 +90,45 @@ const NOT_OURS = new Map([
     ["K_SERVICE", "Cloud Run sets it; read to detect the platform"],
     ["JEST_WORKER_ID", "the test runner's; read to refuse a dev secret under test"],
     ["VITEST_WORKER_ID", "the test runner's; read to refuse a dev secret under test"],
-    ["REBASE_E2E", "a test hook: the e2e suite sets it to skip a prompt"],
-    ["REBASE_RESET_EMAIL", "a test hook for `rebase auth reset-password`"],
-    ["REBASE_RESET_PASSWORD", "a test hook for `rebase auth reset-password`"],
-    ["REBASE_DEV_PROJECT_ROOT", "set by `rebase dev` for the child process it spawns"],
+    ["CORABASE_E2E", "a test hook: the e2e suite sets it to skip a prompt"],
+    ["CORABASE_RESET_EMAIL", "a test hook for `corabase auth reset-password`"],
+    ["CORABASE_RESET_PASSWORD", "a test hook for `corabase auth reset-password`"],
+    ["CORABASE_DEV_PROJECT_ROOT", "set by `corabase dev` for the child process it spawns"],
     // `--port` is known in the CLI and needed in the server, and the child's
     // environment is the only channel between them. Nobody sets it by hand; a
     // reader who did would be telling the server a port was named when it was
     // derived, and turning a harmless walk into a boot failure.
-    ["REBASE_DEV_PORT_EXPLICIT", "set by `rebase dev` for the backend it spawns"],
-    // `rebase init` closes on its own numbered next steps, so the introspect and
+    ["CORABASE_DEV_PORT_EXPLICIT", "set by `corabase dev` for the backend it spawns"],
+    // `corabase init` closes on its own numbered next steps, so the introspect and
     // generate children it runs leave out theirs. Nobody sets it by hand.
-    ["REBASE_INIT_SCAFFOLD", "set by `rebase init` for the introspect and generate children it runs"],
+    ["CORABASE_INIT_SCAFFOLD", "set by `corabase init` for the introspect and generate children it runs"],
     // The port dev hands its backend, for the `generate-sdk` child it runs
     // before that backend has bound — the SDK README's example names it.
     // Nobody sets it; the README of a hand-run `generate-sdk` reads
     // `.rebase/state.json` instead.
-    ["REBASE_DEV_BACKEND_URL", "set by `rebase dev` for the generate-sdk child it spawns"],
+    ["CORABASE_DEV_BACKEND_URL", "set by `corabase dev` for the generate-sdk child it spawns"],
     // The CLI resolves which database this project is on — a pure decision, no
     // daemon started — and tells the driver, so the driver's own text can stop
-    // recommending `rebase db generate` on a database that refuses it. Nobody
+    // recommending `corabase db generate` on a database that refuses it. Nobody
     // sets it; a reader who did would only be lying to the driver about which
     // database they are on.
-    ["REBASE_DEV_DATABASE_KIND", "set by the CLI for the driver child it spawns"],
-    // `rebase cloud init --claim` asks for the app's key itself once the deploy
+    ["CORABASE_DEV_DATABASE_KIND", "set by the CLI for the driver child it spawns"],
+    // `corabase cloud init --claim` asks for the app's key itself once the deploy
     // it runs is done, so it tells that child deploy not to ask too: a second
     // key would revoke the first. Nobody sets it by hand.
-    ["REBASE_CLOUD_INIT_DEPLOY", "set by `rebase cloud init` for the deploy it spawns"],
+    ["CORABASE_CLOUD_INIT_DEPLOY", "set by `corabase cloud init` for the deploy it spawns"],
     // The driver runs in `backend/`, so it cannot see where `rebase` was run;
     // the CLI tells it, and backup paths resolve against that. Nobody sets it.
-    ["REBASE_INVOCATION_CWD", "set by the CLI for the driver child it spawns"],
+    ["CORABASE_INVOCATION_CWD", "set by the CLI for the driver child it spawns"],
     // What named the database a db command resolved (`--database-url`, `.env`,
     // Docker, the managed one), so the driver's "Cannot connect" banner names
     // it. Nobody sets it.
-    ["REBASE_DATABASE_SOURCE", "set by the CLI for the driver child it spawns"],
+    ["CORABASE_DATABASE_SOURCE", "set by the CLI for the driver child it spawns"],
     // The database the checkout is switched to, from the CLI's branch pointer,
     // so the driver's `branch prune` keeps it and `branch list` marks it.
-    // Nobody sets it; `rebase db branch switch` is how a checkout moves.
-    ["REBASE_ACTIVE_BRANCH_DATABASE", "set by the CLI for the driver child it spawns"],
-    ["REBASE_JSON", "set by the CLI for its own subprocesses"],
+    // Nobody sets it; `corabase db branch switch` is how a checkout moves.
+    ["CORABASE_ACTIVE_BRANCH_DATABASE", "set by the CLI for the driver child it spawns"],
+    ["CORABASE_JSON", "set by the CLI for its own subprocesses"],
     // Only in the frozen 0.17.3 `bucket` literal in resource_kinds.ts; the
     // runtime binds from the amendment, which the page documents.
     ["STORAGE_BUCKET", "the frozen 0.17.3 bucket literal; not read by this runtime"],
@@ -142,7 +142,7 @@ const NOT_OURS = new Map([
  * `packages/server/src/init.ts`: a `/*` inside a string literal paired with a
  * closing marker thousands of lines later, and the gate then reported clean on
  * a quarter of the file — the worst outcome a check can have.
- * `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` was in the eaten part.
+ * `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY` was in the eaten part.
  *
  * Strings, template literals and regex literals are all recognised, because
  * each can contain the others' delimiters. Regex detection uses the usual
@@ -243,7 +243,7 @@ export function checkEnvReads(root = DEFAULT_ROOT) {
 
         // `hostEnv().NAME` — a function that hands back the environment, read
         // in place. A fourth shape, and the one that got away: the logger's
-        // `REBASE_LOG_RAW_QUERIES` is the only thing that un-redacts a failed
+        // `CORABASE_LOG_RAW_QUERIES` is the only thing that un-redacts a failed
         // statement, and every DDL, RLS and CDC failure ends at that marker.
         // It matched none of the three patterns above, so the gate reported
         // "all documented" while the page had never named it.

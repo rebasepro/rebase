@@ -61,7 +61,7 @@ const REPORT: Line[] = [
 
 export const S05_Proof: React.FC = () => {
     const frame = useCurrentFrame();
-    const CMD = "npx @rebasepro/rls-check $DATABASE_URL";
+    const CMD = "npx @corabase/rls-check $DATABASE_URL";
 
     // Typed at a readable rate, then the report streams under it.
     const typed = Math.round(ramp(frame, 12, CMD.length * 0.95) * CMD.length);

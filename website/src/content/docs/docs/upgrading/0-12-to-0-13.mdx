@@ -37,7 +37,7 @@ Corabase now creates exactly one schema in your database: `rebase`. Nothing else
 
 **If your `securityRules` use the structured helpers** — `policy.authUid()`,
 `policy.rolesOverlap()`, `ownerField`, `roles` — **nothing.** They never spelled
-a schema name. Re-run `rebase db push` (or redeploy) and your policies are
+a schema name. Re-run `corabase db push` (or redeploy) and your policies are
 recompiled.
 
 **If you wrote raw policy SQL**, it keeps working: the compiler rewrites
@@ -127,7 +127,7 @@ and both are quiet:
 | Upgrade packages, **do not** re-run `db push` | Your database keeps the bare `IS NOT NULL` tautology — spelled `auth.uid()` if it was pushed before section 0, `rebase.uid()` after. **Anonymous visitors keep the access they should never have had.** Nothing warns you. |
 | Upgrade packages **and** re-run `db push` | The policy tightens. Anything that was relying on the permissive behaviour — an unauthenticated read your frontend does on page load, a public listing, a webhook without a session — starts returning zero rows or 403. |
 
-> **`rebase doctor --policies` catches this, from 0.10.0 on.** It reads the live
+> **`corabase doctor --policies` catches this, from 0.10.0 on.** It reads the live
 > `qual` and `with_check` straight out of `pg_policies` and reports, under
 > **Insecure**, any policy still carrying the bare `IS NOT NULL` tautology, in
 > either schema spelling (`rebase.uid()` or the pre-1.0 `auth.uid()`). It reports the other half of the problem under **Orphaned**: a
@@ -137,7 +137,7 @@ and both are quiet:
 > grant outrank the tightening that replaced it. The command exits non-zero, so
 > CI can gate on it.
 >
-> Plain `rebase doctor` runs the same policy checks alongside the schema diff;
+> Plain `corabase doctor` runs the same policy checks alongside the schema diff;
 > `--policies` is the policies-only form, and the one to point at a deployed
 > database. Both need `DATABASE_URL` (or `ADMIN_CONNECTION_STRING`) — without it
 > the policy checks are *skipped with a warning*, not failed.
@@ -196,7 +196,7 @@ ORDER BY tablename, policyname;
 
 Any `qual` containing `rebase.uid() IS NOT NULL` — or `auth.uid()` on a
 database not yet re-pushed — **without** the
-`<> 'anonymous'` clause is a stale permissive policy. `rebase doctor --policies`
+`<> 'anonymous'` clause is a stale permissive policy. `corabase doctor --policies`
 reports exactly those, and the superseded policies alongside them; this query is
 how you read the expressions yourself, which is what catches a fail-open policy
 written in a spelling the detector does not match.
@@ -206,7 +206,7 @@ policies and then drops the ones an earlier push superseded. Confirm every polic
 you expected to change did change, then run:
 
 ```bash
-rebase doctor --policies
+corabase doctor --policies
 ```
 
 It should exit 0 with no Insecure or Orphaned entries.
@@ -258,7 +258,7 @@ protection was "the socket requires auth" rather than a policy.
 
 ```bash
 # Every collection reachable over the socket relies on RLS, not on the gate.
-pnpm rebase doctor --policies
+pnpm corabase doctor --policies
 ```
 
 Then exercise your app **signed out, in a private window**, with the network
@@ -319,7 +319,7 @@ A CommonJS consumer must use dynamic `import()` or move to ESM.
 
 ## 6. `react-router` 8, and `react-router-dom` is gone
 
-Only relevant if you use the admin panel — `@rebasepro/cms`, `app`, `studio`
+Only relevant if you use the admin panel — `@corabase/cms`, `app`, `studio`
 or `plugin-ai`. A headless install has no router.
 
 react-router 8 deletes the `react-router-dom` package. It was only ever a
@@ -381,17 +381,17 @@ Import paths only — no behaviour moved with them.
 
 | Old | New |
 |---|---|
-| `@rebasepro/core` | `@rebasepro/app` |
-| `@rebasepro/server-core` | `@rebasepro/server` |
-| `@rebasepro/server-postgresql` | `@rebasepro/server-postgres` |
-| `@rebasepro/server-mongodb` | `@rebasepro/server-mongo` |
-| `@rebasepro/client-postgresql` | `@rebasepro/client-postgres` |
-| `@rebasepro/client-firebase` | `@rebasepro/firebase` |
-| `@rebasepro/formex` | `@rebasepro/forms` |
-| `@rebasepro/sdk-generator` | `@rebasepro/codegen` |
-| `@rebasepro/schema-inference` | `@rebasepro/inference` |
-| `@rebasepro/mcp-server` | `@rebasepro/mcp` |
-| `@rebasepro/plugin-data-enhancement` | `@rebasepro/plugin-ai` |
+| `@corabase/core` | `@corabase/app` |
+| `@corabase/server-core` | `@corabase/server` |
+| `@corabase/server-postgresql` | `@corabase/server-postgres` |
+| `@corabase/server-mongodb` | `@corabase/server-mongo` |
+| `@corabase/client-postgresql` | `@corabase/client-postgres` |
+| `@corabase/client-firebase` | `@corabase/firebase` |
+| `@corabase/formex` | `@corabase/forms` |
+| `@corabase/sdk-generator` | `@corabase/codegen` |
+| `@corabase/schema-inference` | `@corabase/inference` |
+| `@corabase/mcp-server` | `@corabase/mcp` |
+| `@corabase/plugin-data-enhancement` | `@corabase/plugin-ai` |
 
 Unchanged: `types`, `utils`, `common`, `client`, `ui`, `admin`, `studio`,
 `cli`, `plugin-insights`.
@@ -399,9 +399,9 @@ Unchanged: `types`, `utils`, `common`, `client`, `ui`, `admin`, `studio`,
 The retired names are deprecated on npm, so installing one tells you rather
 than resolving to an abandoned version.
 
-Additionally, **`@rebasepro/auth` is removed**. `useRebaseAuthController`,
+Additionally, **`@corabase/auth` is removed**. `useRebaseAuthController`,
 `fetchAuthConfig`, `createAuthConfigCache` and `clearAuthConfigCache` now come
-from `@rebasepro/app`, beside the `RebaseAuth` and `LoginView` components they
+from `@corabase/app`, beside the `RebaseAuth` and `LoginView` components they
 are used with.
 
 **`RebaseCMS` is now `RebaseAdmin`** (and becomes `RebaseCMS` again in [0.17](/docs/upgrading/0-14-to-0-17/)). `mode: "cms"` on `RebaseBackendConfig` is
@@ -458,20 +458,20 @@ Each is a rename at the import site:
 
 | Removed | From | Use instead |
 |---|---|---|
-| `buildCollection` | `@rebasepro/common` | `defineCollection` |
-| `buildProperty` | `@rebasepro/common` | a plain property object |
-| `RebaseUser` | `@rebasepro/client` | `User` |
-| `RebaseTokens` | `@rebasepro/client` | `AuthTokens` |
-| `UserInfo` | `@rebasepro/app` | `User` |
-| `Session` | `@rebasepro/app` | `DeviceSession` |
-| `AuthApiError` | `@rebasepro/app` | `RebaseApiError` |
-| `DatabaseConnection` | `@rebasepro/server` | `DriverConnection` |
-| `createApiKeyRateLimiter` | `@rebasepro/server` | `createDataRateLimiter` |
-| `resolveChannelBusConfig` | `@rebasepro/server-postgres` | `resolveChannelBusSetting` |
+| `buildCollection` | `@corabase/common` | `defineCollection` |
+| `buildProperty` | `@corabase/common` | a plain property object |
+| `RebaseUser` | `@corabase/client` | `User` |
+| `RebaseTokens` | `@corabase/client` | `AuthTokens` |
+| `UserInfo` | `@corabase/app` | `User` |
+| `Session` | `@corabase/app` | `DeviceSession` |
+| `AuthApiError` | `@corabase/app` | `RebaseApiError` |
+| `DatabaseConnection` | `@corabase/server` | `DriverConnection` |
+| `createApiKeyRateLimiter` | `@corabase/server` | `createDataRateLimiter` |
+| `resolveChannelBusConfig` | `@corabase/server-postgres` | `resolveChannelBusSetting` |
 
 `User`, `AuthTokens`, `DeviceSession` and `RebaseApiError` are all exported from
-`@rebasepro/client` and `@rebasepro/app` directly — you do not need to add
-`@rebasepro/types` to your `package.json` to name them.
+`@corabase/client` and `@corabase/app` directly — you do not need to add
+`@corabase/types` to your `package.json` to name them.
 
 Three of these are worth reading past the table:
 
@@ -484,9 +484,9 @@ wired it expecting protection, you had none for browser traffic.
 were not.** If you migrated then, nothing changes now. If you did not, your
 build kept working and breaks here.
 
-**`DatabaseConnection` is still importable from `@rebasepro/server`** — that is
+**`DatabaseConnection` is still importable from `@corabase/server`** — that is
 the point. Two shapes answered to the name; the local alias for
-`DriverConnection` is gone and the canonical type from `@rebasepro/types`
+`DriverConnection` is gone and the canonical type from `@corabase/types`
 remains. If your code still type-checks, you were already using the right one.
 
 ```bash

@@ -451,7 +451,7 @@ export function isPolicyShorthand(value: unknown): value is PolicyShorthand {
 
 // ── Constructor helpers ──────────────────────────────────────────────
 // Small, dependency-free builders so callers (and the desugaring in
-// `@rebasepro/common`) can assemble expressions without object-literal noise.
+// `@corabase/common`) can assemble expressions without object-literal noise.
 
 /** @group Models */
 export const policy = {

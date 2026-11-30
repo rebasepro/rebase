@@ -1,4 +1,4 @@
-import { ArrowRightIcon, Card, cls, iconSize, Markdown, Typography } from "@rebasepro/ui";
+import { ArrowRightIcon, Card, cls, iconSize, Markdown, Typography } from "@corabase/ui";
 import React from "react";
 
 export type NavigationCardProps = {

@@ -67,7 +67,7 @@ do. See [Roles and scopes](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/users/:uid` | Read one user |
 | `PUT` | `/api/admin/users/:uid` | Update one user. `{ disabled: true }` switches the account off without deleting it: every sign-in and refresh is refused (`ACCOUNT_DISABLED`), its sessions end and every token it holds is refused; `false` switches it back on |
 | `DELETE` | `/api/admin/users/:uid` | Delete one user. Their sessions end, and every access token they hold is refused from that request on |
-| `POST` | `/api/admin/users/:uid/reset-password` | Reset a user's password without their current one. `rebase auth reset-password` calls it, and writes to the database directly only when the backend cannot be reached; either way the account's sessions end |
+| `POST` | `/api/admin/users/:uid/reset-password` | Reset a user's password without their current one. `corabase auth reset-password` calls it, and writes to the database directly only when the backend cannot be reached; either way the account's sessions end |
 | `DELETE` | `/api/admin/users/:uid/mfa` | Remove a user's second factors and recovery codes, and end their sessions — for someone who lost both |
 | `GET` | `/api/admin/roles` | `admin` and the roles the users table declares, with their scopes |
 | `POST` | `/api/admin/bootstrap` | Let the earliest-registered user claim the admin role while none exists. Refused in production — see [First User Bootstrap](/docs/backend/authentication/#first-user-bootstrap) |
@@ -146,7 +146,7 @@ The answer is `200` with one outcome per account, in order:
 }
 ```
 
-`rebase users import <file>` sends a CSV or JSON file this way, 100 accounts
+`corabase users import <file>` sends a CSV or JSON file this way, 100 accounts
 at a time, and `client.admin.importUsers(users, { dryRun })` is the SDK's call.
 
 ### Password policy
@@ -167,7 +167,7 @@ else it waives nothing, and the refusal says so. It is never stored. The admin
 panel's import sends it for every row that carries a `password`. Sign-in
 never checks the policy, so an older password keeps working. To set your own rules, pass
 `auth.hooks.validatePasswordStrength` from an [ejected](/docs/backend/authentication/#configuration)
-backend. The first admin seeded from `REBASE_ADMIN_PASSWORD` is held to a
+backend. The first admin seeded from `CORABASE_ADMIN_PASSWORD` is held to a
 different rule: at least 12 characters, and nothing else.
 
 ### Response format
@@ -469,7 +469,7 @@ For server-to-server communication (e.g., cron jobs, external services), configu
 
 ```typescript
 auth: {
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     // ...
 }
 ```
@@ -478,7 +478,7 @@ Clients authenticate with the `Authorization: Bearer <service-key>` header.
 
 ### Internal Per-Boot Key
 
-If `REBASE_SERVICE_KEY` is not provided in your configuration, Corabase automatically generates a random **internal per-boot key**. 
+If `CORABASE_SERVICE_KEY` is not provided in your configuration, Corabase automatically generates a random **internal per-boot key**. 
 
 This key is never logged and never leaves the process. It is used by the `rebase` singleton to authenticate against the server's own control-plane APIs (auth, storage, etc.). This ensures that administrative tasks (like sending a welcome email or generating a storage URL) always function out-of-the-box in development and production without requiring manual key management.
 

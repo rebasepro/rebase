@@ -1,4 +1,4 @@
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tags = defineTable("tags", {
     columns: {

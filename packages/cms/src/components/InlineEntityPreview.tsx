@@ -1,9 +1,9 @@
 import * as React from "react";
 
-import { Entity } from "@rebasepro/cms-types";
-import { cls, LinkIcon, Skeleton, Tooltip } from "@rebasepro/ui";
-import { useAnalyticsController } from "@rebasepro/app";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
+import { cls, LinkIcon, Skeleton, Tooltip } from "@corabase/ui";
+import { useAnalyticsController } from "@corabase/app";
+import type { AdminCollection } from "@corabase/cms-types";
 
 import { useEntityTitle } from "../hooks/useEntityDisplay";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";

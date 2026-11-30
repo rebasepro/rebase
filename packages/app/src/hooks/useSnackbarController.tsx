@@ -1,7 +1,7 @@
-import type { SnackbarAction, SnackbarMessageType } from "@rebasepro/cms-types";
+import type { SnackbarAction, SnackbarMessageType } from "@corabase/cms-types";
 import React, { useCallback, useMemo } from "react";
 import { useSnackbar } from "notistack";
-import { Button } from "@rebasepro/ui";
+import { Button } from "@corabase/ui";
 
 /**
  * Hook to retrieve the SnackbarContext.

@@ -1,4 +1,4 @@
-import { isArrayValue, readStoredJson, writeStoredJson } from "@rebasepro/utils";
+import { isArrayValue, readStoredJson, writeStoredJson } from "@corabase/utils";
 
 export function addRecentId(collectionId: string, id: string | number) {
     const recentIds = getRecentIds(collectionId);

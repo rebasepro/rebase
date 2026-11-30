@@ -1,9 +1,9 @@
 import type { CollectionConfig } from "./collections";
-import type { QueryNarrowing, ReadOperation, ReadQuery } from "@rebasepro/types";
+import type { QueryNarrowing, ReadOperation, ReadQuery } from "@corabase/types";
 import type { EntityValues } from "./entities";
-import type { User } from "@rebasepro/types";
-import type { RebaseCallContext } from "@rebasepro/types";
-import type { GeneratedDatabase, EntityStatus } from "@rebasepro/types";
+import type { User } from "@corabase/types";
+import type { RebaseCallContext } from "@corabase/types";
+import type { GeneratedDatabase, EntityStatus } from "@corabase/types";
 
 /**
  * Lifecycle callbacks for entity CRUD operations.
@@ -54,7 +54,7 @@ export type CollectionCallbacks<M extends Record<string, unknown> = Record<strin
      * handed the parsed query and asked to return one could drop a condition,
      * and on an RLS data plane a dropped condition is a widened read — the same
      * reasoning that makes `UnknownFilterFieldsMode` in
-     * `@rebasepro/server-postgres` default to `"error"` rather than to dropping
+     * `@corabase/server-postgres` default to `"error"` rather than to dropping
      * what it cannot compile.
      *
      * For the same reason the returned filter is compiled with unknown fields
@@ -83,7 +83,7 @@ export type CollectionCallbacks<M extends Record<string, unknown> = Record<strin
      *
      * ### Postgres only
      *
-     * Implemented by `@rebasepro/server-postgres`, the only server engine.
+     * Implemented by `@corabase/server-postgres`, the only server engine.
      *
      * @example
      * ```ts

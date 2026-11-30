@@ -28,8 +28,8 @@ import {
     Tooltip,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { useDdlConfirm } from "../DdlConfirm";
 import {
     formatBytes,

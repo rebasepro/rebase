@@ -1,7 +1,7 @@
 # The production shape: the bundle is baked into an image, so the deployment has
 # no runtime dependency on a bundle host being reachable.
 #
-#   rebase build
+#   corabase build
 #   cat > Dockerfile <<'EOF'
 #   FROM rebasepro/server:0.38.1
 #   COPY dist-bundle /bundle

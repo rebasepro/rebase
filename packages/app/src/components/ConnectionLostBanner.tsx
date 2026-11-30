@@ -1,6 +1,6 @@
 import React, { useCallback, useSyncExternalStore } from "react";
-import { Alert, Typography } from "@rebasepro/ui";
-import type { RealtimeConnectionState, RebaseClient } from "@rebasepro/types";
+import { Alert, Typography } from "@corabase/ui";
+import type { RealtimeConnectionState, RebaseClient } from "@corabase/types";
 import { useRebaseClient } from "../hooks/useRebaseClient";
 import { useTranslation } from "../hooks/useTranslation";
 

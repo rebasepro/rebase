@@ -13,8 +13,8 @@ import { Hono } from "hono";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { UiPreferences, UiTablePreferences } from "@rebasepro/types";
-import { mergeUiTablePreferences } from "@rebasepro/types";
+import type { UiPreferences, UiTablePreferences } from "@corabase/types";
+import { mergeUiTablePreferences } from "@corabase/types";
 
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";

@@ -46,7 +46,7 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(HERE, "..", "..", "..");
 const PAGE = "website/src/content/docs/docs/backend/endpoints.md";
-// The parser reads its reserved names from the one set `@rebasepro/common`
+// The parser reads its reserved names from the one set `@corabase/common`
 // shares with the SDK, which sends a filter on a column so named inside `?where=`.
 const QUERY_PARSER = "packages/common/src/data/filter-dialect.ts";
 
@@ -146,7 +146,7 @@ const MOUNTS = new Map([
     ["packages/server/src/boot/boot.ts#app", ""],
     ["packages/server/src/metrics/index.ts#router", "/metrics"],
 
-    // ── The MCP surface (opt-in, REBASE_MCP_ENABLED) ──────────────────────
+    // ── The MCP surface (opt-in, CORABASE_MCP_ENABLED) ──────────────────────
     // Three routers, two prefixes. The well-known metadata mounts at the ROOT
     // rather than under `basePath` because RFC 8414 and RFC 9728 define those
     // paths relative to the origin — the same reason `jwks.json` sits there —

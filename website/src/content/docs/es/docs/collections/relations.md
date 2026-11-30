@@ -1,5 +1,5 @@
 ---
-sourceHash: 40ba7a704b88c071
+sourceHash: 0d08622cd85d42e2
 title: Relaciones
 sidebar_label: Relaciones
 description: "Vincula tablas con rel.belongsTo, hasOne, hasMany, manyToMany y via: claves foráneas vinculadas o derivadas, tablas de unión con columnas _pivot, reglas de eliminación, reglas de nomenclatura y uniones de múltiples saltos."
@@ -9,7 +9,7 @@ Las `relations` de una tabla nombran los enlaces que tiene con otras tablas. Cad
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -61,7 +61,7 @@ La relación se **vincula** a una columna que declaraste o **deriva** una:
 - **Derivada.** De lo contrario, la relación agrega la columna después de las declaradas, con el tipo de la clave de destino. Su clave en la conexión (wire key) es el camelCase de su columna: `author_id` se sirve como `authorId`. `notNull: true` y `unique: true` en la relación se aplican a esta columna derivada.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Derived: an `author_id` column, served as `authorId`.
@@ -103,7 +103,7 @@ La columna de clave foránea se indexa a menos que se indique `index: false`: Po
 `hasMany` lee filas del destino que apuntan de vuelta a esta. `hasOne` es el mismo enlace con a lo sumo una fila en el otro extremo. Ninguno añade una columna aquí: el destino declara el `belongsTo` que contiene la clave.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 import { profiles } from "./profiles";
 
@@ -134,7 +134,7 @@ El orden declarado se aplica a un include, a la lectura de relación de un únic
 Por defecto, la clave del destino contiene la clave primaria de esta fila. Cuando los dos lados se unen mediante otro elemento (un identificador de identidad externa, un SKU), `sourceKey` nombra la columna en esta tabla:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { applications } from "./applications";
 
 export const talents = defineTable("talents", {
@@ -157,7 +157,7 @@ La columna `sourceKey` debe ser única: un enlace que apunte a varias filas de o
 `manyToMany` vincula filas a través de una tabla de unión que Corabase crea, con su propia seguridad a nivel de fila. Eliminar un enlace borra la fila de la unión, nunca el destino.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const projects = defineTable("projects", {
@@ -188,7 +188,7 @@ Ambos lados de un enlace pueden declararlo, cada uno desde su propio punto de vi
 El destino puede ser la propia tabla; por ejemplo, pistas similares a otras pistas. Sus dos columnas de unión tendrían por defecto `track_id`, por lo que se debe diferenciar la del destino mediante `targetKey`; un autoenlace cuyas dos columnas resuelvan con el mismo nombre se rechaza al compilar el esquema:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 
 export const tracks = defineTable("tracks", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text().notNull() },
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-El destino también puede ser una vista (`defineView`): `db push`, el arranque y `schema generate` crean la tabla de unión para ella, y `rebase doctor` considera esa unión como administrada. Una vista no declara ningún `manyToMany` propio.
+El destino también puede ser una vista (`defineView`): `db push`, el arranque y `schema generate` crean la tabla de unión para ella, y `corabase doctor` considera esa unión como administrada. Una vista no declara ningún `manyToMany` propio.
 
 ### `_pivot`: las columnas propias de la unión
 
@@ -231,7 +231,7 @@ Un include de una relación to-many (`hasMany`, `manyToMany`, un `via` to-many) 
 `via` lee a través de joins que especificas explícitamente: varios saltos, claves compuestas o una condición que no sea una simple clave foránea.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { permissions } from "./permissions";
 
 export const members = defineTable("members", {

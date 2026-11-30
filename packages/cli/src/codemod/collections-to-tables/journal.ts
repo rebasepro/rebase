@@ -4,7 +4,7 @@
  *
  * The migrated modules have to be verified where they will live: their
  * relative imports point at the project's own files, and their bare imports
- * (`@rebasepro/server/schema`) resolve through the backend workspace's
+ * (`@corabase/server/schema`) resolve through the backend workspace's
  * `node_modules`, which a temporary directory elsewhere cannot see. So the
  * files are written in place under a journal — every created file and
  * directory recorded, every replaced file's previous content kept — and

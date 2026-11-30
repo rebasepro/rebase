@@ -4,7 +4,7 @@
  * This file used to `export *` from sixteen modules: every command function,
  * `detectPackageManager`, `findProjectRoot`, the whole of `commands/cloud`. None
  * of it was imported by anything, in this repository or the control plane, and
- * none of it was meant to be: `@rebasepro/cli` is a program, and a program's
+ * none of it was meant to be: `@corabase/cli` is a program, and a program's
  * internals become an API the moment they are exported and published. The
  * barrel was written the way barrels get written — one line per file — and the
  * surface it created was an accident of that convention rather than a decision.

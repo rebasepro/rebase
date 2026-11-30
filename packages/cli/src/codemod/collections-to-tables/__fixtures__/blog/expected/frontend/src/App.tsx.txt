@@ -1,5 +1,5 @@
-import { Corabase } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
+import { Corabase } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 // How the collection editor laid out the tables in development (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";

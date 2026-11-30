@@ -1,9 +1,9 @@
-import type { Properties, Property } from "@rebasepro/cms-types";
+import type { Properties, Property } from "@corabase/cms-types";
 
 /**
  * The property at a dotted path, walking `map` children — `address.street`.
  *
- * The value counterpart is `getValueInPath` in `@rebasepro/utils`; this is the
+ * The value counterpart is `getValueInPath` in `@corabase/utils`; this is the
  * schema half, and the two have to be used together. Reading a dotted path off
  * an entity while looking its property up with a flat `properties[path]` gives
  * the value and `undefined` for how to render it, which is how a declared title

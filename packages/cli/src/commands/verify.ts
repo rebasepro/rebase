@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase verify
+ * CLI command: corabase verify
  *
  * One command that says whether the tables are safe to ship, fast enough to
  * run after every edit. An agent editing `backend/schema/*.ts` gets a table
@@ -7,7 +7,7 @@
  * `rls: "inherit"` with no `defaultRls`, a table with no primary key — or
  * writes rules that hand every row of a per-user table to everyone; each of
  * those used to surface late: at boot, in review, or never. The project's
- * Claude Code hook (written by `rebase init` and `rebase skills --hooks`) runs
+ * Claude Code hook (written by `corabase init` and `corabase skills --hooks`) runs
  * this after each edit to a schema file, and CI runs it on every push.
  *
  * Five steps, each reported on its own:
@@ -30,7 +30,7 @@
  * 4. **Migration freshness** — whether `drizzle/migrations` still builds the
  *    tables and columns the schema declares (offline), and with `--live`
  *    whether the database has applied every migration.
- * 5. **Live RLS audit** — with `--live`, the `@rebasepro/rls-check` catalogue
+ * 5. **Live RLS audit** — with `--live`, the `@corabase/rls-check` catalogue
  *    against the project's database, resolved as `db *` resolves it (the
  *    managed one unless something names another).
  *
@@ -43,14 +43,14 @@ import path from "path";
 import {
     adminRequestRoleFor,
     parseEnvBoolean,
-    REBASE_ADMIN_REQUEST_ROLE,
-    REBASE_ADMIN_ROLE,
+    CORABASE_ADMIN_REQUEST_ROLE,
+    CORABASE_ADMIN_ROLE,
     type SecurityRule,
     type TableDescriptor
-} from "@rebasepro/types";
-import { isSchemaDefinitionError } from "@rebasepro/common";
-import type { PolicyRecursion } from "@rebasepro/rls-check";
-import type { PlannedPolicy } from "@rebasepro/server-postgres";
+} from "@corabase/types";
+import { isSchemaDefinitionError } from "@corabase/common";
+import type { PolicyRecursion } from "@corabase/rls-check";
+import type { PlannedPolicy } from "@corabase/server-postgres";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { failAsJson, findBackendDir, getActiveBackendPlugin, readEnvFile, requireProjectRoot } from "../utils/project";
 import { SCHEMA_DIR_FLAG_HELP, missingSchemaDir, refuseRemovedCollectionsFlag } from "../utils/path-flags";
@@ -59,7 +59,7 @@ import { loadProjectSchema, type ModuleAliases, type ProjectSchema } from "../ut
 import { checkCmsCustomizations } from "./verify-cms";
 import { declaredAdditionalKeys } from "../dev-db/declared-databases";
 
-/** The flags `rebase verify` takes. */
+/** The flags `corabase verify` takes. */
 export const VERIFY_FLAGS = {
     "--schema-dir": String,
     "--json": Boolean,
@@ -392,13 +392,13 @@ function describeLoop(recursion: PolicyRecursion): string {
  * are sub-selects as well, so such a rule fails on every statement it guards,
  * with 42P17 — for users, the service key and `dataAsAdmin` alike — where it
  * worked on 0.21. The analysis is `findPolicyRecursion` from
- * `@rebasepro/rls-check`, over the compiled SQL rather than the rules, so a
+ * `@corabase/rls-check`, over the compiled SQL rather than the rules, so a
  * structured `existsIn` and a junction's derived policy are read as well as
  * raw SQL.
  */
 async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFinding[]> {
-    const { planPolicyDefinitions, REBASE_USER_ROLE } = await import("@rebasepro/server-postgres");
-    const { findPolicyRecursion } = await import("@rebasepro/rls-check");
+    const { planPolicyDefinitions, CORABASE_USER_ROLE } = await import("@corabase/server-postgres");
+    const { findPolicyRecursion } = await import("@corabase/rls-check");
     let policies: PlannedPolicy[];
     try {
         // A database the boot made both admin roles on: every policy, every companion.
@@ -409,18 +409,18 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
             check: "rls-policy-plan",
             severity: "error",
             message: `The rules do not compile to policies: ${error instanceof Error ? error.message : String(error)}`,
-            fix: "Change the rules as the message says. The boot and `rebase db push` compile the same policies, and refuse them the same way."
+            fix: "Change the rules as the message says. The boot and `corabase db push` compile the same policies, and refuse them the same way."
         }];
     }
 
     // The two roles a request runs as: the request role, and the admin request
     // role that inherits it with both admin roles. The server context holds
     // `rebase_admin` alone, a subset of the second.
-    const adminRequestRole = adminRequestRoleFor(REBASE_USER_ROLE);
+    const adminRequestRole = adminRequestRoleFor(CORABASE_USER_ROLE);
     const recursions = findPolicyRecursion(policies, {
         contexts: [
-            { name: REBASE_USER_ROLE, roles: [REBASE_USER_ROLE] },
-            { name: adminRequestRole, roles: [adminRequestRole, REBASE_USER_ROLE, REBASE_ADMIN_ROLE, REBASE_ADMIN_REQUEST_ROLE] }
+            { name: CORABASE_USER_ROLE, roles: [CORABASE_USER_ROLE] },
+            { name: adminRequestRole, roles: [adminRequestRole, CORABASE_USER_ROLE, CORABASE_ADMIN_ROLE, CORABASE_ADMIN_REQUEST_ROLE] }
         ],
         // The search path Corabase pins on its connections, which the boot creates the policies under.
         searchPath: ["public"]
@@ -446,7 +446,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
         const certain = loops.some(loop => loop.confidence === "certain");
         // An admin request is subject to every policy a user's request is, and
         // more, so a loop a user's request closes closes for admins too.
-        const who = loops.some(loop => loop.contexts.includes(REBASE_USER_ROLE))
+        const who = loops.some(loop => loop.contexts.includes(CORABASE_USER_ROLE))
             ? ""
             : " for admin requests (the service key, `dataAsAdmin` and admin users)";
         const caveats = certain ? [] : [...new Set(loops.flatMap(loop => loop.caveats))];
@@ -474,7 +474,7 @@ async function checkPolicyRecursion(verified: VerifiedSchema): Promise<VerifyFin
 
 // ─── Step 3: migration freshness ──────────────────────────────────────────────
 
-const POSTGRES_PLUGIN = "@rebasepro/server-postgres";
+const POSTGRES_PLUGIN = "@corabase/server-postgres";
 
 /** One row of `rebase.atlas_schema_revisions`, as far as "applied" needs it. */
 export interface AppliedRevision {
@@ -492,10 +492,10 @@ const REVISION_TYPE_BASELINE = 1;
  *
  * A file is applied when its version has a row, or when it is at or behind the
  * newest *baseline* row: `migrate apply --baseline V` records V alone, and
- * means "everything up to V is already here". `rebase db migrate --baseline` is
+ * means "everything up to V is already here". `corabase db migrate --baseline` is
  * what the CLI prescribes for a booted database, so set membership alone
  * reported the earlier migrations of every baselined database as not applied —
- * and prescribed `rebase db migrate`, which answers "No migration files to
+ * and prescribed `corabase db migrate`, which answers "No migration files to
  * execute". That run failed forever.
  */
 export function pendingMigrations(
@@ -536,13 +536,13 @@ async function checkMigrations(
         ? fs.readdirSync(migrationsDir).filter(f => f.endsWith(".sql")).sort()
         : [];
     if (files.length === 0) {
-        return skip("no migrations yet — the schema is applied with `rebase db push`; `rebase db generate` starts versioned migrations");
+        return skip("no migrations yet — the schema is applied with `corabase db push`; `corabase db generate` starts versioned migrations");
     }
 
     const relativeDir = path.relative(options.projectRoot, migrationsDir);
-    const { findUnmigratedSchema } = await import("@rebasepro/server-postgres");
+    const { findUnmigratedSchema } = await import("@corabase/server-postgres");
     const findings: VerifyFinding[] = [];
-    const fix = "Run `rebase db generate` to write the migration, then `rebase db migrate` to apply it.";
+    const fix = "Run `corabase db generate` to write the migration, then `corabase db migrate` to apply it.";
 
     let changes: ReturnType<typeof findUnmigratedSchema>;
     try {
@@ -556,7 +556,7 @@ async function checkMigrations(
             check: "migration-plan",
             severity: "error",
             message: `Could not derive the SQL schema from the tables: ${error instanceof Error ? error.message : String(error)}`,
-            fix: "`rebase schema generate` reports the same problem with more context."
+            fix: "`corabase schema generate` reports the same problem with more context."
         }];
     }
 
@@ -601,14 +601,14 @@ async function checkAppliedMigrations(databaseUrl: string, files: string[]): Pro
                 step: "migrations",
                 check: "migration-unapplied",
                 severity: "warning",
-                message: "The database has no migration history (rebase.atlas_schema_revisions) — it was provisioned with `rebase db push`, or never migrated.",
-                fix: "`rebase db migrate --baseline <version>` adopts an existing database; `rebase db migrate` applies the migrations to a new one."
+                message: "The database has no migration history (rebase.atlas_schema_revisions) — it was provisioned with `corabase db push`, or never migrated.",
+                fix: "`corabase db migrate --baseline <version>` adopts an existing database; `corabase db migrate` applies the migrations to a new one."
             }];
         }
         const applied = await client.query<{ version: string; type: string | number }>(
             "SELECT version, type FROM rebase.atlas_schema_revisions WHERE error IS NULL OR error = ''"
         );
-        const { compareMigrationVersions, migrationVersionOf } = await import("@rebasepro/server-postgres");
+        const { compareMigrationVersions, migrationVersionOf } = await import("@corabase/server-postgres");
         const pending = pendingMigrations(
             files,
             applied.rows.map(row => ({ version: row.version, type: Number(row.type) })),
@@ -621,7 +621,7 @@ async function checkAppliedMigrations(databaseUrl: string, files: string[]): Pro
             check: "migration-unapplied",
             severity: "error",
             message: `${pending.length} migration${pending.length === 1 ? " has" : "s have"} not been applied to the database: ${pending.join(", ")}.`,
-            fix: "Run `rebase db migrate`."
+            fix: "Run `corabase db migrate`."
         }];
     } catch (error) {
         return [{
@@ -688,8 +688,8 @@ function isTokenGatedPublicRead(
 }
 
 async function checkLive(databaseUrl: string, step: VerifyStep, authRequired: boolean): Promise<VerifyFinding[]> {
-    const { scan, CHECKS } = await import("@rebasepro/rls-check");
-    const { isGeneratedPolicyName } = await import("@rebasepro/server-postgres");
+    const { scan, CHECKS } = await import("@corabase/rls-check");
+    const { isGeneratedPolicyName } = await import("@corabase/server-postgres");
     let result: Awaited<ReturnType<typeof scan>>;
     try {
         result = await scan({ connectionString: databaseUrl, statementTimeoutMs: 10_000 });
@@ -700,7 +700,7 @@ async function checkLive(databaseUrl: string, step: VerifyStep, authRequired: bo
             check: "live-scan-failed",
             severity: "error",
             message: `The live RLS audit failed: ${error instanceof Error ? error.message : String(error)}`,
-            fix: "`npx @rebasepro/rls-check <database-url>` runs the same audit on its own and reports the failure in full."
+            fix: "`npx @corabase/rls-check <database-url>` runs the same audit on its own and reports the failure in full."
         }];
     }
     step.detail = `${CHECKS.length} rls-check checks against ${result.database.host}/${result.database.name}`;
@@ -822,7 +822,7 @@ export async function runVerify(options: VerifyOptions): Promise<VerifyReport> {
                     check: "live-unreachable",
                     severity: "error",
                     message: `--live was asked for, and the database could not be reached: ${unreachable}. Neither the migration check nor the RLS audit ran.`,
-                    fix: "Check the database is running and the URL is right (`rebase db url` prints the one this project resolves), or run without --live for the offline checks."
+                    fix: "Check the database is running and the URL is right (`corabase db url` prints the one this project resolves), or run without --live for the offline checks."
                 });
             } else {
                 liveUrl = options.databaseUrl;
@@ -873,13 +873,13 @@ function summaryLine(report: VerifyReport): string {
 export function printReport(report: VerifyReport, quiet: boolean): void {
     if (quiet) {
         if (report.findings.length === 0) return;
-        if (!report.ok) console.log(chalk.red(`rebase verify: ${summaryLine(report)}`));
+        if (!report.ok) console.log(chalk.red(`corabase verify: ${summaryLine(report)}`));
         for (const finding of report.findings) printFinding(finding);
         return;
     }
 
     console.log("");
-    console.log(`  ${chalk.bold("rebase verify")} ${chalk.gray(report.schemaDir)}`);
+    console.log(`  ${chalk.bold("corabase verify")} ${chalk.gray(report.schemaDir)}`);
     console.log("");
     for (const step of report.steps) {
         const mark = step.status === "passed" ? chalk.green("✓")
@@ -900,10 +900,10 @@ export function printReport(report: VerifyReport, quiet: boolean): void {
 
 function printVerifyHelp(): void {
     console.log(`
-${chalk.bold("rebase verify")} — Check the tables are safe to ship
+${chalk.bold("corabase verify")} — Check the tables are safe to ship
 
 ${chalk.green.bold("Usage")}
-  rebase verify [options]
+  corabase verify [options]
 
 ${chalk.green.bold("Options")}
 ${Object.entries(VERIFY_FLAG_HELP).map(([flag, help]) => `  ${chalk.blue(flag.padEnd(20))} ${help}`).join("\n")}
@@ -918,7 +918,7 @@ ${chalk.green.bold("Steps")}
 
 Exits 1 when any step reports an error; warnings do not fail. Under --live, a
 database that is missing or does not answer is an error. Fast and offline
-without --live: for CI, and for the Claude Code hook that ${chalk.cyan("rebase skills --hooks")} installs.
+without --live: for CI, and for the Claude Code hook that ${chalk.cyan("corabase skills --hooks")} installs.
 `);
 }
 
@@ -940,7 +940,7 @@ export function authRequiredFrom(
 /**
  * The database `--live` audits, resolved as every other database door resolves
  * it (`db *`, `console`, `doctor`): `--database-url`, `DATABASE_URL`, `.env`,
- * `--docker` or the last `rebase dev --docker`, and otherwise the managed
+ * `--docker` or the last `corabase dev --docker`, and otherwise the managed
  * development database — started if it is not running. Reading only
  * `DATABASE_URL` meant the audit never ran on a fresh scaffold, whose database
  * is the managed one.

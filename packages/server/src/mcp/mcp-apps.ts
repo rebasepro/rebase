@@ -13,14 +13,14 @@
  * A host without the extension ignores `_meta` and reads the tool's text
  * result, which is the full answer on its own.
  *
- * The HTML itself is built by `@rebasepro/mcp-apps`; this file only knows its
- * shape, so `@rebasepro/server` carries no UI code.
+ * The HTML itself is built by `@corabase/mcp-apps`; this file only knows its
+ * shape, so `@corabase/server` carries no UI code.
  */
 import { sha256Hex } from "../utils/portable-crypto.js";
 
 /**
  * Compile an app the model wrote for the view (show_app's `code`): the code
- * to run, or the error to hand back. Built by `@rebasepro/mcp-apps`, and
+ * to run, or the error to hand back. Built by `@corabase/mcp-apps`, and
  * loaded with the views.
  */
 export type McpAppCompiler = (source: string) => { ok: true; code: string } | { ok: false; error: string };
@@ -120,7 +120,7 @@ export const PROJECT_VIEW_FILE = "rebase-view.html";
  * generic one where the project built it: its admin app, started inside the
  * view, so its custom views, fields and actions are what the client draws.
  *
- * Looked for at `REBASE_MCP_VIEW` (a path to the file), then beside each
+ * Looked for at `CORABASE_MCP_VIEW` (a path to the file), then beside each
  * frontend `serveSPA` serves. Read once, with the views.
  */
 export function withProjectView(

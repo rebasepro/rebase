@@ -13,7 +13,7 @@
  */
 import React from "react";
 import { act, render } from "@testing-library/react";
-import type { AuthChangeEvent, AuthClient, RebaseSession } from "@rebasepro/types";
+import type { AuthChangeEvent, AuthClient, RebaseSession } from "@corabase/types";
 import type { ClientAuth } from "../../src/auth/types";
 import {
     fakeAuthClient,

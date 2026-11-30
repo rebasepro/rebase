@@ -1,5 +1,5 @@
 ---
-sourceHash: 40ba7a704b88c071
+sourceHash: 0d08622cd85d42e2
 title: Relations
 sidebar_label: Relations
 description: "Liez des tables avec rel.belongsTo, hasOne, hasMany, manyToMany et via : clés étrangères liées ou dérivées, tables de jonction avec colonnes _pivot, règles de suppression, règles de nommage et jointures multi-sauts."
@@ -9,7 +9,7 @@ Les `relations` d'une table nomment les liens qu'elle entretient avec d'autres t
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -61,7 +61,7 @@ La relation est soit **liée** à une colonne que vous avez déclarée, soit ell
 - **Dérivée.** Sinon, la relation ajoute la colonne après celles déclarées, avec le type de la clé de la cible. Sa clé exposée (wire key) est le camelCase de sa colonne : `author_id` est renvoyé sous la forme `authorId`. `notNull: true` et `unique: true` sur la relation s'appliquent à cette colonne dérivée.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Derived: an `author_id` column, served as `authorId`.
@@ -103,7 +103,7 @@ La colonne de clé étrangère est indexée sauf si `index: false` : Postgres in
 `hasMany` lit les lignes de la cible qui pointent vers celle-ci. `hasOne` représente le même lien avec au plus une ligne du côté distant. Aucun des deux n'ajoute de colonne ici : la cible déclare le `belongsTo` qui contient la clé.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 import { profiles } from "./profiles";
 
@@ -134,7 +134,7 @@ L'ordre déclaré s'applique à un include, à la lecture d'une relation à pare
 Par défaut, la clé de la cible contient la clé primaire de cette ligne. Lorsque les deux côtés sont joints sur autre chose (un identifiant d'identité externe, un SKU), `sourceKey` nomme la colonne sur cette table :
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { applications } from "./applications";
 
 export const talents = defineTable("talents", {
@@ -157,7 +157,7 @@ La colonne `sourceKey` doit être unique : un lien qui adresse plusieurs lignes 
 `manyToMany` relie les lignes via une table de jonction créée par Corabase, disposant de sa propre sécurité au niveau des lignes (RLS). La suppression d'un lien supprime la ligne de jonction, jamais la cible.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const projects = defineTable("projects", {
@@ -188,7 +188,7 @@ Les deux côtés d'un même lien peuvent le déclarer, chacun de son propre poin
 La cible peut être la table elle-même — des morceaux (tracks) similaires à d'autres morceaux. Ses deux colonnes de jonction prendraient toutes deux par défaut le nom `track_id`, il convient donc de distinguer celle de la cible avec `targetKey` ; un auto-lien dont les deux colonnes résolvent vers le même nom est refusé lors de la compilation du schéma :
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 
 export const tracks = defineTable("tracks", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text().notNull() },
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-La cible peut également être une vue (`defineView`) : `db push`, le démarrage et `schema generate` créent la table de jonction pour celle-ci, et `rebase doctor` comptabilise cette jonction comme gérée. Une vue ne déclare aucun `manyToMany` qui lui soit propre.
+La cible peut également être une vue (`defineView`) : `db push`, le démarrage et `schema generate` créent la table de jonction pour celle-ci, et `corabase doctor` comptabilise cette jonction comme gérée. Une vue ne déclare aucun `manyToMany` qui lui soit propre.
 
 ### `_pivot` : les colonnes propres à la jonction
 
@@ -231,7 +231,7 @@ Un include d'une relation to-many (`hasMany`, `manyToMany`, un `via` to-many) pe
 `via` effectue la lecture à travers des jointures explicites : plusieurs sauts, des clés composites, ou une condition qui n'est pas une simple clé étrangère.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { permissions } from "./permissions";
 
 export const members = defineTable("members", {

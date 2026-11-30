@@ -10,7 +10,7 @@ import {
     AlertTriangleIcon,
     ListTodoIcon,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /* ── Types ──────────────────────────────────────────────────── */
 
@@ -99,7 +99,7 @@ export function TaskFilters({
                         Overdue{overdueTasks.length > 0 ? ` (${overdueTasks.length})` : ""}
                     </FilterChip>
 
-                    {/* Clear all filters using @rebasepro/ui Button */}
+                    {/* Clear all filters using @corabase/ui Button */}
                     {hasActiveFilter && (
                         <Button
                             variant="text"

@@ -1,9 +1,9 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CheckIcon, ChevronsUpDownIcon, cls, FilterChip, Menu, MenuItem, Tooltip } from "@rebasepro/ui";
-import type { FilterValues, OrderByTuple } from "@rebasepro/types";
-import { normalizeOrderBy } from "@rebasepro/common";
-import { useTranslation } from "@rebasepro/app";
-import type { EntityTableController, PropertyPath, FilterPreset } from "@rebasepro/cms-types";
+import { CheckIcon, ChevronsUpDownIcon, cls, FilterChip, Menu, MenuItem, Tooltip } from "@corabase/ui";
+import type { FilterValues, OrderByTuple } from "@corabase/types";
+import { normalizeOrderBy } from "@corabase/common";
+import { useTranslation } from "@corabase/app";
+import type { EntityTableController, PropertyPath, FilterPreset } from "@corabase/cms-types";
 
 export interface FilterPresetsButtonProps<M extends Record<string, unknown>> {
     // Matches `admin.filterPresets`, which is keyed by property path — the

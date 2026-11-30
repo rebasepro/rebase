@@ -1,5 +1,5 @@
 import React from "react";
-import { Alert, Button } from "@rebasepro/ui";
+import { Alert, Button } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Chips & Alerts" section.
 export const Colors = () => (

@@ -3,10 +3,10 @@ import {
     useAuthController,
     useCustomizationController,
     useSnackbarController
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { getPropertiesWithPropertiesOrder, getPropertyInPath } from "../../util";
-import { User } from "@rebasepro/types";
-import { CollectionActionsProps, AdminCollection, Properties, Property } from "@rebasepro/cms-types";
+import { User } from "@corabase/types";
+import { CollectionActionsProps, AdminCollection, Properties, Property } from "@corabase/cms-types";
 import { getFieldConfig } from "../../components/field_configs";
 import { PropertyConfigBadge } from "../../components/PropertyConfigBadge";
 import { useEntitySelectionController } from "../../components/CollectionViewBinding/useSelectionController";
@@ -27,8 +27,8 @@ import {
     Tooltip,
     Typography,
     UploadIcon
-} from "@rebasepro/ui";
-import { buildEntityPropertiesFromData } from "@rebasepro/inference";
+} from "@corabase/ui";
+import { buildEntityPropertiesFromData } from "@corabase/inference";
 import { useImportConfig } from "../hooks";
 import { convertImportData, getInferenceType, ImportConversionProblem } from "../utils";
 import { guessIdColumn, remapImportColumn } from "../utils/id_column";

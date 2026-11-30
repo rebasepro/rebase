@@ -37,7 +37,7 @@ jest.mock("drizzle-orm/node-postgres", () => ({
 }));
 
 // ── Stub the logger so it doesn't try to write anywhere ──
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: {
         error: jest.fn(),
         warn: jest.fn(),
@@ -57,7 +57,7 @@ import {
     searchPathList,
     transactionSettingsStatements
 } from "../src/connection";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────
 function lastPool(): MockPoolInstance {

@@ -12,7 +12,7 @@ This document is the single source of truth for the visual design language used 
 
 ## 0. Ground truth — the UI reference ships with your project
 
-Corabase ships a live reference of every UI pattern it uses: `UIReferenceView`, on the `@rebasepro/app/debug` subpath. **It is installed in your project already** — you do not need the Corabase monorepo to see it.
+Corabase ships a live reference of every UI pattern it uses: `UIReferenceView`, on the `@corabase/app/debug` subpath. **It is installed in your project already** — you do not need the Corabase monorepo to see it.
 
 ### Read the source
 
@@ -24,7 +24,7 @@ packages/app/src/debug/crm-dashboard/       # dashboard composition
 packages/app/src/debug/collection-views/    # table, card, kanban
 ```
 
-The npm package publishes only its build, so in your project the same code is `node_modules/@rebasepro/app/dist/debug.js` — compiled but not minified, class strings intact, and each file headed by a `// src/debug/…` comment. Read that, or the TSX on GitHub (`github.com/rebasepro/rebase`, same paths).
+The npm package publishes only its build, so in your project the same code is `node_modules/@corabase/app/dist/debug.js` — compiled but not minified, class strings intact, and each file headed by a `// src/debug/…` comment. Read that, or the TSX on GitHub (`github.com/rebasepro/rebase`, same paths).
 
 Its header says the markup and classes are copied from the source files they name, with no invented styles — that makes it the highest-fidelity reference available. **When this document and `UIReferenceView` disagree, the reference wins.**
 
@@ -33,8 +33,8 @@ Its header says the markup and classes are copied from the source files they nam
 `/debug/ui` is not a framework route: the Corabase repository's own app registers the reference as a hidden custom view. Do the same in yours while you work:
 
 ```tsx
-import type { AppView } from "@rebasepro/cms-types";
-import { UIReferenceView } from "@rebasepro/app/debug";
+import type { AppView } from "@corabase/cms-types";
+import { UIReferenceView } from "@corabase/app/debug";
 
 // <RebaseCMS tableCustomizations={tableCustomizations} views={[uiReference]} />
 export const uiReference: AppView = {
@@ -45,7 +45,7 @@ export const uiReference: AppView = {
 };
 ```
 
-Then open `/debug/ui` on the frontend URL `rebase dev` prints. Use it to check spacing and dark mode before you call a view done. It is a development aid, a quarter of a megabyte of demo UI: drop it before shipping, or load it with `React.lazy` as the Corabase app does.
+Then open `/debug/ui` on the frontend URL `corabase dev` prints. Use it to check spacing and dark mode before you call a view done. It is a development aid, a quarter of a megabyte of demo UI: drop it before shipping, or load it with `React.lazy` as the Corabase app does.
 
 ### What to read for what you're building
 
@@ -72,9 +72,9 @@ Corabase applications render inside the Corabase Shell — an admin panel with a
 
 ---
 
-## 2. Component Library (`@rebasepro/ui`)
+## 2. Component Library (`@corabase/ui`)
 
-**MANDATORY**: Use `@rebasepro/ui` components for ALL UI elements. Never use raw HTML elements when a kit equivalent exists.
+**MANDATORY**: Use `@corabase/ui` components for ALL UI elements. Never use raw HTML elements when a kit equivalent exists.
 
 ### Core Imports
 
@@ -104,14 +104,14 @@ import {
     Avatar, SearchBar, ErrorBoundary,
     // Utilities
     cls, defaultBorderMixin, cardMixin, cardClickableMixin, paperMixin, codeSurfaceMixin,
-    // Icons (all from @rebasepro/ui, under their lucide names)
+    // Icons (all from @corabase/ui, under their lucide names)
     PlusIcon, Trash2Icon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 ```
 
 ### The `cls()` Utility
 
-Always use `cls()` from `@rebasepro/ui` for combining class names. Never use template literals for conditional classes.
+Always use `cls()` from `@corabase/ui` for combining class names. Never use template literals for conditional classes.
 
 ```tsx
 // ✅ CORRECT
@@ -390,7 +390,7 @@ For grids of cards (like navigation cards on the home page):
 
 ### Using the `Card` Component
 
-The `Card` component from `@rebasepro/ui` automatically applies `cardMixin` and, if an `onClick` is provided, `cardClickableMixin`.
+The `Card` component from `@corabase/ui` automatically applies `cardMixin` and, if an `onClick` is provided, `cardClickableMixin`.
 
 ```tsx
 // Style mixins applied by Card:
@@ -466,9 +466,9 @@ This is the gold standard for how a card should look:
 
 ---
 
-## 7. Style Mixins (`@rebasepro/ui`)
+## 7. Style Mixins (`@corabase/ui`)
 
-Always import and use these mixins rather than hardcoding equivalent classes. They are on the package barrel; there is no `@rebasepro/ui/styles` subpath for an installed consumer.
+Always import and use these mixins rather than hardcoding equivalent classes. They are on the package barrel; there is no `@corabase/ui/styles` subpath for an installed consumer.
 
 ### Layout & Card Mixins
 
@@ -501,7 +501,7 @@ Always import and use these mixins rather than hardcoding equivalent classes. Th
 Use `cardSelectedMixin` to visually mark a card as the active/selected item in a list or grid:
 
 ```tsx
-import { Card, cls, cardSelectedMixin } from "@rebasepro/ui";
+import { Card, cls, cardSelectedMixin } from "@corabase/ui";
 
 <Card className={cls("p-4", isSelected && cardSelectedMixin)}>
     <Typography variant="subtitle1">{item.name}</Typography>
@@ -666,7 +666,7 @@ When displaying numeric KPIs, use plain muted icons (matching NavigationCard) �
 ## 12. Icons
 
 - Never add a direct `lucide-react` dependency.
-- Import icons from `@rebasepro/ui`, which re-exports a curated set of lucide icons under their lucide names with an `Icon` suffix — `PlusIcon`, `Trash2Icon`, `ArrowRightIcon`. There are no `AddIcon` or `DeleteIcon` exports. An icon outside that set (`packages/ui/src/icons/index.ts`) is not exported by name: render it with `<LucideIconByName name="…" />`.
+- Import icons from `@corabase/ui`, which re-exports a curated set of lucide icons under their lucide names with an `Icon` suffix — `PlusIcon`, `Trash2Icon`, `ArrowRightIcon`. There are no `AddIcon` or `DeleteIcon` exports. An icon outside that set (`packages/ui/src/icons/index.ts`) is not exported by name: render it with `<LucideIconByName name="…" />`.
 - **Icon treatment**: plain muted color (`text-surface-400 dark:text-surface-500`). **No** background pill, **no** primary tint at rest, **no** gradients.
 - Icon size: typically `h-4 w-4` or `h-5 w-5`.
 - No decorative arrow icons on cards — the card itself is the affordance.
@@ -703,7 +703,7 @@ For larger content sections (like a table, form, or embedded panel), use `Paper`
 
 ## 14. Forms
 
-Form inputs should use `@rebasepro/ui` components directly without excessive class overrides:
+Form inputs should use `@corabase/ui` components directly without excessive class overrides:
 
 ```tsx
 // ✅ CORRECT
@@ -770,11 +770,11 @@ The project CSS file should:
 1. Import Tailwind and the UI kit CSS:
    ```css
    @import "tailwindcss";
-   @import "@rebasepro/ui/index.css" layer(base);
+   @import "@corabase/ui/index.css" layer(base);
    ```
 2. Source the UI kit JS for Tailwind scanning:
    ```css
-   @source "../node_modules/@rebasepro";
+   @source "../node_modules/@corabase";
    ```
 3. Define the dark mode variant:
    ```css
@@ -794,7 +794,7 @@ Before submitting UI code, verify you have NONE of these:
 | 1 | Raw HTML (`<h1>`, `<p>`, `<span>`, `<label>`)       | Use `Typography` with appropriate variant              |
 | 2 | Hardcoded border colors                               | Use `defaultBorderMixin`                               |
 | 3 | `as any` type casts on component props                | Use correct prop values from component types           |
-| 4 | Template literal class concatenation                  | Use `cls()` from `@rebasepro/ui`                       |
+| 4 | Template literal class concatenation                  | Use `cls()` from `@corabase/ui`                       |
 | 5 | Gradient text on headings                             | Remove gradient, use `Typography` color prop           |
 | 6 | Glassmorphism (`backdrop-blur`, translucent bg)       | Use `Card`, `Paper`, or solid backgrounds              |
 | 7 | `rounded-2xl` on cards/panels                         | Use `Card` (`rounded-xl`) / `Paper` (`rounded-lg`)     |
@@ -820,7 +820,7 @@ Before submitting UI code, verify you have NONE of these:
 
 ## 20. Reference Components
 
-When building new views, always reference these existing implementations. The paths are in the Corabase repository (read them on GitHub, `github.com/rebasepro/rebase`): the npm packages publish only `dist`, not `src`, so none of these files is in your `node_modules`. The reference itself is the exception — its compiled, readable copy is `node_modules/@rebasepro/app/dist/debug.js` (see §0).
+When building new views, always reference these existing implementations. The paths are in the Corabase repository (read them on GitHub, `github.com/rebasepro/rebase`): the npm packages publish only `dist`, not `src`, so none of these files is in your `node_modules`. The reference itself is the exception — its compiled, readable copy is `node_modules/@corabase/app/dist/debug.js` (see §0).
 
 | Component            | Location (in the Corabase repository)                         | What it demonstrates           |
 |----------------------|-------------------------------------------------------------|--------------------------------|

@@ -1,5 +1,5 @@
-import type { NullsPlacement, OrderBySortTuple, OrderBySpec, OrderByTuple } from "@rebasepro/types";
-import { isRelationAggregateSort, sortKeyToString } from "@rebasepro/types";
+import type { NullsPlacement, OrderBySortTuple, OrderBySpec, OrderByTuple } from "@corabase/types";
+import { isRelationAggregateSort, sortKeyToString } from "@corabase/types";
 
 /**
  * Sort-order wire codec.

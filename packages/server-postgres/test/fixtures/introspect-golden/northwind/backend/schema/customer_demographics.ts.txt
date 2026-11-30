@@ -1,4 +1,4 @@
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 // Introspection notes:
 //   - the many-to-many with customers through customer_customer_demo is declared on customers only: declaring it here too would re-key customer_customer_demo from (customer_id, customer_type_id).

@@ -145,7 +145,7 @@ describe("createSqlRateLimitStore", () => {
 
     // Without its table the store falls back to counting in this process's
     // memory — what its log says it does. It used to allow every request, so
-    // `REBASE_RATE_LIMIT_STORE=sql` with no table switched off every auth
+    // `CORABASE_RATE_LIMIT_STORE=sql` with no table switched off every auth
     // limiter (login, email code, MFA, the platform door's one-use mark)
     // while the log said "counts stay per-process". Refusing every request
     // instead would turn the limiter's broken bookkeeping into an outage.

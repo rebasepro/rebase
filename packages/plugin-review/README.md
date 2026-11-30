@@ -1,21 +1,21 @@
-# @rebasepro/plugin-review
+# @corabase/plugin-review
 
 Agents propose inserts, updates and deletes; people approve them in the Corabase
 admin panel.
 
 ```bash
-pnpm add @rebasepro/plugin-review
+pnpm add @corabase/plugin-review
 ```
 
 | Entry | Loaded by | What it holds |
 |---|---|---|
-| `@rebasepro/plugin-review/config` | `backend/schema` table files, the function, the panel | `ReviewConfig`, `reviewRls()`, the config checks, `diffStagedChange()` |
-| `@rebasepro/plugin-review/server` | a function file | `reviewFunction()` — propose, list, approve, reject |
-| `@rebasepro/plugin-review` | the admin panel | `useReviewPlugin()` — the review queue |
+| `@corabase/plugin-review/config` | `backend/schema` table files, the function, the panel | `ReviewConfig`, `reviewRls()`, the config checks, `diffStagedChange()` |
+| `@corabase/plugin-review/server` | a function file | `reviewFunction()` — propose, list, approve, reject |
+| `@corabase/plugin-review` | the admin panel | `useReviewPlugin()` — the review queue |
 
 ```ts
 // backend/review.ts — keyed by the slugs of tables in backend/schema
-import type { ReviewConfig } from "@rebasepro/plugin-review/config";
+import type { ReviewConfig } from "@corabase/plugin-review/config";
 
 export const review: ReviewConfig = {
     collections: {
@@ -27,7 +27,7 @@ export const review: ReviewConfig = {
 
 ```ts
 // functions/review.ts — answers under /api/functions/review
-import { reviewFunction } from "@rebasepro/plugin-review/server";
+import { reviewFunction } from "@corabase/plugin-review/server";
 import { review } from "../review";
 
 export default reviewFunction(review);
@@ -59,8 +59,8 @@ const reviewPlugin = useReviewPlugin(review);
 
   ```ts
   // backend/schema/posts.ts
-  import { col, defineTable } from "@rebasepro/server/schema";
-  import { reviewRls } from "@rebasepro/plugin-review/config";
+  import { col, defineTable } from "@corabase/server/schema";
+  import { reviewRls } from "@corabase/plugin-review/config";
   import { review } from "../review";
 
   export const posts = defineTable("posts", {
@@ -87,6 +87,6 @@ Full guide: https://corabase.dev/docs/backend/review-queue
 ## Tests
 
 ```bash
-pnpm --filter @rebasepro/plugin-review test       # unit and component tests
-pnpm --filter @rebasepro/plugin-review test:e2e   # a real backend and Postgres; needs Docker
+pnpm --filter @corabase/plugin-review test       # unit and component tests
+pnpm --filter @corabase/plugin-review test:e2e   # a real backend and Postgres; needs Docker
 ```

@@ -18,9 +18,9 @@
  * writes these tables, which is what lets the refresh-token rotation invariant
  * — one use, and a second use kills the family — be stated once.
  */
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
+import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap.js";
 import { sha256Hex } from "../utils/portable-crypto.js";

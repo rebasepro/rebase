@@ -24,7 +24,7 @@ const PUNCT = "text-[#d1d4d9]";
 const INDENT: Seg = { t: "    " };
 
 const PREAMBLE: Seg[][] = [
-    [{ t: "import", c: CTRL }, { t: " { ", c: PUNCT }, { t: "createRebaseClient", c: ID }, { t: " } ", c: PUNCT }, { t: "from", c: CTRL }, { t: " " }, { t: "'@rebasepro/client'", c: STR }, { t: ";", c: PUNCT }],
+    [{ t: "import", c: CTRL }, { t: " { ", c: PUNCT }, { t: "createRebaseClient", c: ID }, { t: " } ", c: PUNCT }, { t: "from", c: CTRL }, { t: " " }, { t: "'@corabase/client'", c: STR }, { t: ";", c: PUNCT }],
     [{ t: "import", c: CTRL }, { t: " " }, { t: "type", c: CTRL }, { t: " { ", c: PUNCT }, { t: "Database", c: TYPE }, { t: " } ", c: PUNCT }, { t: "from", c: CTRL }, { t: " " }, { t: "'./generated/sdk/database.types'", c: STR }, { t: ";", c: PUNCT }],
     [],
     [{ t: "const", c: KW }, { t: " " }, { t: "client", c: ID }, { t: " = ", c: PUNCT }, { t: "createRebaseClient", c: FN }, { t: "<", c: PUNCT }, { t: "Database", c: TYPE }, { t: ">({ ", c: PUNCT }, { t: "baseUrl", c: ID }, { t: ": ", c: PUNCT }, { t: "API_URL", c: ID }, { t: " });", c: PUNCT }],
@@ -205,7 +205,7 @@ export function SdkMiniDemo() {
             </div>
 
             <div className="h-5 bg-[#007acc] flex items-center px-2 gap-3 text-[9px] text-white/90 shrink-0">
-                <span>TypeScript 5.8 · @rebasepro/client</span>
+                <span>TypeScript 5.8 · @corabase/client</span>
                 <span className="hidden sm:inline text-tone-max/75">schema synced from backend/schema/posts.ts</span>
                 <span className="ml-auto">UTF-8</span>
                 <span>Ln {caretRow + 1}, Col {caretCol + 1}</span>

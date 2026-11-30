@@ -81,10 +81,10 @@ importers:
 
   app:
     devDependencies:
-      '@rebasepro/cli':
+      '@corabase/cli':
         specifier: workspace:*
         version: link:../packages/cli
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../packages/types
       concurrently:
@@ -102,15 +102,15 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1096.0
         version: 3.1096.0
+      '@corabase/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+      '@corabase/server-postgres':
+        specifier: workspace:*
+        version: link:../../packages/server-postgres
       '@hono/node-server':
         specifier: ^2.1.6
         version: 2.1.11(hono@4.13.22)
-      '@rebasepro/server':
-        specifier: workspace:*
-        version: link:../../packages/server
-      '@rebasepro/server-postgres':
-        specifier: workspace:*
-        version: link:../../packages/server-postgres
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
@@ -136,6 +136,36 @@ importers:
 
   app/frontend:
     dependencies:
+      '@corabase/app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../../packages/client
+      '@corabase/cms':
+        specifier: workspace:*
+        version: link:../../packages/cms
+      '@corabase/cms-types':
+        specifier: workspace:*
+        version: link:../../packages/cms-types
+      '@corabase/common':
+        specifier: workspace:*
+        version: link:../../packages/common
+      '@corabase/plugin-ai':
+        specifier: workspace:*
+        version: link:../../packages/plugin-ai
+      '@corabase/plugin-insights':
+        specifier: workspace:*
+        version: link:../../packages/plugin-insights
+      '@corabase/studio':
+        specifier: workspace:*
+        version: link:../../packages/studio
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@corabase/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@fontsource-variable/instrument-sans':
         specifier: ^5.3.0
         version: 5.3.0
@@ -145,36 +175,6 @@ importers:
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.0
         version: 5.3.0
-      '@rebasepro/app':
-        specifier: workspace:*
-        version: link:../../packages/app
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../../packages/client
-      '@rebasepro/cms':
-        specifier: workspace:*
-        version: link:../../packages/cms
-      '@rebasepro/cms-types':
-        specifier: workspace:*
-        version: link:../../packages/cms-types
-      '@rebasepro/common':
-        specifier: workspace:*
-        version: link:../../packages/common
-      '@rebasepro/plugin-ai':
-        specifier: workspace:*
-        version: link:../../packages/plugin-ai
-      '@rebasepro/plugin-insights':
-        specifier: workspace:*
-        version: link:../../packages/plugin-insights
-      '@rebasepro/studio':
-        specifier: workspace:*
-        version: link:../../packages/studio
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@rebasepro/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@tailwindcss/typography':
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.3)
@@ -242,6 +242,24 @@ importers:
 
   examples/firebase:
     dependencies:
+      '@corabase/app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@corabase/cms':
+        specifier: workspace:*
+        version: link:../../packages/cms
+      '@corabase/common':
+        specifier: workspace:*
+        version: link:../../packages/common
+      '@corabase/firebase':
+        specifier: workspace:*
+        version: link:../../packages/firebase
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@corabase/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@fontsource-variable/instrument-sans':
         specifier: ^5.3.0
         version: 5.3.0
@@ -251,24 +269,6 @@ importers:
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.0
         version: 5.3.0
-      '@rebasepro/app':
-        specifier: workspace:*
-        version: link:../../packages/app
-      '@rebasepro/cms':
-        specifier: workspace:*
-        version: link:../../packages/cms
-      '@rebasepro/common':
-        specifier: workspace:*
-        version: link:../../packages/common
-      '@rebasepro/firebase':
-        specifier: workspace:*
-        version: link:../../packages/firebase
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@rebasepro/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       firebase:
         specifier: ^12.16.0
         version: 12.16.0
@@ -336,7 +336,7 @@ importers:
 
   examples/hybrid:
     devDependencies:
-      '@rebasepro/cli':
+      '@corabase/cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@types/node':
@@ -348,13 +348,13 @@ importers:
 
   examples/hybrid/backend:
     dependencies:
-      '@rebasepro/server':
+      '@corabase/server':
         specifier: workspace:*
         version: link:../../../packages/server
-      '@rebasepro/server-postgres':
+      '@corabase/server-postgres':
         specifier: workspace:*
         version: link:../../../packages/server-postgres
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../../../packages/types
     devDependencies:
@@ -367,22 +367,22 @@ importers:
 
   examples/hybrid/frontend:
     dependencies:
-      '@rebasepro/app':
+      '@corabase/app':
         specifier: workspace:*
         version: link:../../../packages/app
-      '@rebasepro/client':
+      '@corabase/client':
         specifier: workspace:*
         version: link:../../../packages/client
-      '@rebasepro/cms':
+      '@corabase/cms':
         specifier: workspace:*
         version: link:../../../packages/cms
-      '@rebasepro/firebase':
+      '@corabase/firebase':
         specifier: workspace:*
         version: link:../../../packages/firebase
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../../../packages/types
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
       firebase:
@@ -425,7 +425,7 @@ importers:
 
   examples/sdk-demo:
     dependencies:
-      '@rebasepro/client':
+      '@corabase/client':
         specifier: workspace:*
         version: link:../../packages/client
       react:
@@ -474,10 +474,10 @@ importers:
 
   infra/stock-bundle:
     devDependencies:
-      '@rebasepro/cli':
+      '@corabase/cli':
         specifier: workspace:*
         version: link:../../packages/cli
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../../packages/types
       tsx:
@@ -489,6 +489,24 @@ importers:
 
   infra/stock-bundle/admin:
     dependencies:
+      '@corabase/app':
+        specifier: workspace:*
+        version: link:../../../packages/app
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../../../packages/client
+      '@corabase/cms':
+        specifier: workspace:*
+        version: link:../../../packages/cms
+      '@corabase/studio':
+        specifier: workspace:*
+        version: link:../../../packages/studio
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../../../packages/types
+      '@corabase/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
       '@fontsource-variable/instrument-sans':
         specifier: ^5.3.0
         version: 5.3.0
@@ -498,24 +516,6 @@ importers:
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.0
         version: 5.3.0
-      '@rebasepro/app':
-        specifier: workspace:*
-        version: link:../../../packages/app
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../../../packages/client
-      '@rebasepro/cms':
-        specifier: workspace:*
-        version: link:../../../packages/cms
-      '@rebasepro/studio':
-        specifier: workspace:*
-        version: link:../../../packages/studio
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../../../packages/types
-      '@rebasepro/ui':
-        specifier: workspace:*
-        version: link:../../../packages/ui
       react:
         specifier: ^19.2.8
         version: 19.2.8
@@ -556,13 +556,13 @@ importers:
 
   infra/stock-bundle/backend:
     dependencies:
-      '@rebasepro/server':
+      '@corabase/server':
         specifier: workspace:*
         version: link:../../../packages/server
-      '@rebasepro/server-postgres':
+      '@corabase/server-postgres':
         specifier: workspace:*
         version: link:../../../packages/server-postgres
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../../../packages/types
     devDependencies:
@@ -575,22 +575,22 @@ importers:
 
   packages/app:
     dependencies:
-      '@rebasepro/cms-types':
+      '@corabase/cms-types':
         specifier: workspace:*
         version: link:../cms-types
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/forms':
+      '@corabase/forms':
         specifier: workspace:*
         version: link:../forms
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../ui
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
       compressorjs:
@@ -687,31 +687,31 @@ importers:
 
   packages/cli:
     dependencies:
-      '@rebasepro/agent-skills':
+      '@corabase/agent-skills':
         specifier: workspace:*
         version: link:../../tooling/rebase-agent-skills
-      '@rebasepro/client':
+      '@corabase/client':
         specifier: workspace:*
         version: link:../client
-      '@rebasepro/codegen':
+      '@corabase/codegen':
         specifier: workspace:*
         version: link:../codegen
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/rls-check':
+      '@corabase/rls-check':
         specifier: workspace:*
         version: link:../rls-check
-      '@rebasepro/server':
+      '@corabase/server':
         specifier: workspace:*
         version: link:../server
-      '@rebasepro/server-postgres':
+      '@corabase/server-postgres':
         specifier: workspace:*
         version: link:../server-postgres
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
       acorn:
@@ -776,13 +776,13 @@ importers:
 
   packages/client:
     dependencies:
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -825,6 +825,30 @@ importers:
 
   packages/cms:
     dependencies:
+      '@corabase/app':
+        specifier: workspace:*
+        version: link:../app
+      '@corabase/cms-types':
+        specifier: workspace:*
+        version: link:../cms-types
+      '@corabase/common':
+        specifier: workspace:*
+        version: link:../common
+      '@corabase/forms':
+        specifier: workspace:*
+        version: link:../forms
+      '@corabase/inference':
+        specifier: workspace:*
+        version: link:../inference
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../types
+      '@corabase/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@corabase/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -840,30 +864,6 @@ importers:
       '@floating-ui/dom':
         specifier: ^1.8.0
         version: 1.8.0
-      '@rebasepro/app':
-        specifier: workspace:*
-        version: link:../app
-      '@rebasepro/cms-types':
-        specifier: workspace:*
-        version: link:../cms-types
-      '@rebasepro/common':
-        specifier: workspace:*
-        version: link:../common
-      '@rebasepro/forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@rebasepro/inference':
-        specifier: workspace:*
-        version: link:../inference
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../types
-      '@rebasepro/ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@rebasepro/utils':
-        specifier: workspace:*
-        version: link:../utils
       cmdk:
         specifier: ^1.1.1
         version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -1009,13 +1009,13 @@ importers:
 
   packages/cms-types:
     dependencies:
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
       fast-equals:
@@ -1070,16 +1070,16 @@ importers:
 
   packages/codegen:
     dependencies:
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
     devDependencies:
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../types
       '@jest/globals':
         specifier: ^30.4.1
         version: 30.4.1
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../types
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -1101,10 +1101,10 @@ importers:
 
   packages/common:
     dependencies:
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -1156,25 +1156,25 @@ importers:
 
   packages/firebase:
     dependencies:
-      '@rebasepro/app':
+      '@corabase/app':
         specifier: workspace:*
         version: link:../app
-      '@rebasepro/cms':
+      '@corabase/cms':
         specifier: workspace:*
         version: link:../cms
-      '@rebasepro/cms-types':
+      '@corabase/cms-types':
         specifier: workspace:*
         version: link:../cms-types
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../ui
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
       fast-equals:
@@ -1302,13 +1302,13 @@ importers:
 
   packages/inference:
     dependencies:
-      '@rebasepro/cms-types':
+      '@corabase/cms-types':
         specifier: workspace:*
         version: link:../cms-types
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -1333,15 +1333,15 @@ importers:
 
   packages/mcp:
     dependencies:
+      '@corabase/agent-skills':
+        specifier: workspace:*
+        version: link:../../tooling/rebase-agent-skills
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../client
       '@modelcontextprotocol/server':
         specifier: 2.4.0
         version: 2.4.0
-      '@rebasepro/agent-skills':
-        specifier: workspace:*
-        version: link:../../tooling/rebase-agent-skills
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../client
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
@@ -1358,7 +1358,7 @@ importers:
 
   packages/mcp-apps:
     devDependencies:
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../ui
       '@tailwindcss/vite':
@@ -1403,25 +1403,25 @@ importers:
 
   packages/plugin-ai:
     dependencies:
-      '@rebasepro/app':
+      '@corabase/app':
         specifier: workspace:*
         version: link:../app
-      '@rebasepro/cms':
+      '@corabase/cms':
         specifier: workspace:*
         version: link:../cms
-      '@rebasepro/cms-types':
+      '@corabase/cms-types':
         specifier: workspace:*
         version: link:../cms-types
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../ui
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
       react:
@@ -1479,19 +1479,19 @@ importers:
 
   packages/plugin-insights:
     dependencies:
-      '@rebasepro/app':
+      '@corabase/app':
         specifier: workspace:*
         version: link:../app
-      '@rebasepro/cms-types':
+      '@corabase/cms-types':
         specifier: workspace:*
         version: link:../cms-types
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../ui
       react:
@@ -1540,19 +1540,19 @@ importers:
 
   packages/plugin-review:
     dependencies:
-      '@rebasepro/app':
+      '@corabase/app':
         specifier: workspace:*
         version: link:../app
-      '@rebasepro/cms-types':
+      '@corabase/cms-types':
         specifier: workspace:*
         version: link:../cms-types
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/ui':
+      '@corabase/ui':
         specifier: workspace:*
         version: link:../ui
       hono:
@@ -1565,12 +1565,12 @@ importers:
         specifier: ^19.2.7
         version: 19.2.8(react@19.2.8)
     devDependencies:
+      '@corabase/server':
+        specifier: workspace:*
+        version: link:../server
       '@jest/globals':
         specifier: ^30.4.1
         version: 30.4.1
-      '@rebasepro/server':
-        specifier: workspace:*
-        version: link:../server
       '@testing-library/react':
         specifier: ^16.3.2
         version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -1644,24 +1644,24 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1068.0
         version: 3.1068.0
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../client
+      '@corabase/common':
+        specifier: workspace:*
+        version: link:../common
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../types
+      '@corabase/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@google-cloud/storage':
         specifier: ^7.0.0
         version: 7.21.0
       '@hono/node-server':
         specifier: ^2.1.6
         version: 2.1.11(hono@4.13.22)
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../client
-      '@rebasepro/common':
-        specifier: workspace:*
-        version: link:../common
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../types
-      '@rebasepro/utils':
-        specifier: workspace:*
-        version: link:../utils
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -1690,15 +1690,15 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@corabase/mcp-apps':
+        specifier: workspace:*
+        version: link:../mcp-apps
+      '@corabase/rls-check':
+        specifier: workspace:*
+        version: link:../rls-check
       '@jest/globals':
         specifier: ^30.4.1
         version: 30.4.1
-      '@rebasepro/mcp-apps':
-        specifier: workspace:*
-        version: link:../mcp-apps
-      '@rebasepro/rls-check':
-        specifier: workspace:*
-        version: link:../rls-check
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -1744,19 +1744,19 @@ importers:
       '@ariga/atlas':
         specifier: ^1.2.3
         version: 1.2.3
-      '@rebasepro/codegen':
+      '@corabase/codegen':
         specifier: workspace:*
         version: link:../codegen
-      '@rebasepro/common':
+      '@corabase/common':
         specifier: workspace:*
         version: link:../common
-      '@rebasepro/server':
+      '@corabase/server':
         specifier: workspace:*
         version: link:../server
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
-      '@rebasepro/utils':
+      '@corabase/utils':
         specifier: workspace:*
         version: link:../utils
       arg:
@@ -1784,6 +1784,9 @@ importers:
         specifier: '>=8.21.0 <9'
         version: 8.21.1
     devDependencies:
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../client
       '@electric-sql/pglite':
         specifier: 0.5.6
         version: 0.5.6
@@ -1793,9 +1796,6 @@ importers:
       '@jest/globals':
         specifier: ^30.4.1
         version: 30.4.1
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../client
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
@@ -1829,27 +1829,27 @@ importers:
 
   packages/studio:
     dependencies:
+      '@corabase/app':
+        specifier: workspace:*
+        version: link:../app
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../client
+      '@corabase/common':
+        specifier: workspace:*
+        version: link:../common
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../types
+      '@corabase/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@corabase/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@monaco-editor/react':
         specifier: ^4.7.0
         version: 4.7.0(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@rebasepro/app':
-        specifier: workspace:*
-        version: link:../app
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../client
-      '@rebasepro/common':
-        specifier: workspace:*
-        version: link:../common
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../types
-      '@rebasepro/ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@rebasepro/utils':
-        specifier: workspace:*
-        version: link:../utils
       '@types/dagre':
         specifier: 0.7.54
         version: 0.7.54
@@ -2122,7 +2122,7 @@ importers:
 
   packages/utils:
     dependencies:
-      '@rebasepro/types':
+      '@corabase/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -2192,6 +2192,21 @@ importers:
 
   saas/backend:
     dependencies:
+      '@corabase/agent-skills':
+        specifier: workspace:*
+        version: link:../../tooling/rebase-agent-skills
+      '@corabase/common':
+        specifier: workspace:*
+        version: link:../../packages/common
+      '@corabase/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+      '@corabase/server-postgres':
+        specifier: workspace:*
+        version: link:../../packages/server-postgres
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@google-cloud/storage':
         specifier: ^7.0.0
         version: 7.21.0
@@ -2204,21 +2219,6 @@ importers:
       '@kubernetes/client-node':
         specifier: ^1.4.0
         version: 1.4.0
-      '@rebasepro/agent-skills':
-        specifier: workspace:*
-        version: link:../../tooling/rebase-agent-skills
-      '@rebasepro/common':
-        specifier: workspace:*
-        version: link:../../packages/common
-      '@rebasepro/server':
-        specifier: workspace:*
-        version: link:../../packages/server
-      '@rebasepro/server-postgres':
-        specifier: workspace:*
-        version: link:../../packages/server-postgres
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../../packages/types
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
@@ -2244,7 +2244,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@rebasepro/cli':
+      '@corabase/cli':
         specifier: workspace:*
         version: link:../../packages/cli
       '@types/node':
@@ -2271,6 +2271,24 @@ importers:
 
   saas/frontend:
     dependencies:
+      '@corabase/app':
+        specifier: workspace:*
+        version: link:../../packages/app
+      '@corabase/client':
+        specifier: workspace:*
+        version: link:../../packages/client
+      '@corabase/cms':
+        specifier: workspace:*
+        version: link:../../packages/cms
+      '@corabase/studio':
+        specifier: workspace:*
+        version: link:../../packages/studio
+      '@corabase/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@corabase/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@firecms/neat':
         specifier: 1.1.0
         version: 1.1.0
@@ -2283,24 +2301,6 @@ importers:
       '@fontsource/jetbrains-mono':
         specifier: 5.3.0
         version: 5.3.0
-      '@rebasepro/app':
-        specifier: workspace:*
-        version: link:../../packages/app
-      '@rebasepro/client':
-        specifier: workspace:*
-        version: link:../../packages/client
-      '@rebasepro/cms':
-        specifier: workspace:*
-        version: link:../../packages/cms
-      '@rebasepro/studio':
-        specifier: workspace:*
-        version: link:../../packages/studio
-      '@rebasepro/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@rebasepro/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       lucide-react:
         specifier: ^1.27.0
         version: 1.27.0(react@19.2.8)
@@ -2407,6 +2407,21 @@ importers:
       '@astrojs/starlight':
         specifier: ^0.41.5
         version: 0.41.5(astro@7.2.10(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(@types/node@26.1.2)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.1)(yaml@2.9.0))(typescript@6.0.3)
+      '@corabase/app':
+        specifier: workspace:^
+        version: link:../packages/app
+      '@corabase/cms':
+        specifier: workspace:^
+        version: link:../packages/cms
+      '@corabase/firebase':
+        specifier: workspace:^
+        version: link:../packages/firebase
+      '@corabase/plugin-ai':
+        specifier: workspace:^
+        version: link:../packages/plugin-ai
+      '@corabase/ui':
+        specifier: workspace:^
+        version: link:../packages/ui
       '@firecms/neat':
         specifier: 1.1.0
         version: 1.1.0
@@ -2419,21 +2434,6 @@ importers:
       '@google/generative-ai':
         specifier: 0.24.1
         version: 0.24.1
-      '@rebasepro/app':
-        specifier: workspace:^
-        version: link:../packages/app
-      '@rebasepro/cms':
-        specifier: workspace:^
-        version: link:../packages/cms
-      '@rebasepro/firebase':
-        specifier: workspace:^
-        version: link:../packages/firebase
-      '@rebasepro/plugin-ai':
-        specifier: workspace:^
-        version: link:../packages/plugin-ai
-      '@rebasepro/ui':
-        specifier: workspace:^
-        version: link:../packages/ui
       '@rollup/plugin-yaml':
         specifier: ^5.0.0
         version: 5.0.0(rollup@4.62.0)

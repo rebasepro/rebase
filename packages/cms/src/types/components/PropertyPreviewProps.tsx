@@ -1,5 +1,5 @@
-import { InferPropertyType } from "@rebasepro/cms-types";
-import { Property } from "@rebasepro/cms-types";
+import { InferPropertyType } from "@corabase/cms-types";
+import { Property } from "@corabase/cms-types";
 
 /**
  * @group Preview components

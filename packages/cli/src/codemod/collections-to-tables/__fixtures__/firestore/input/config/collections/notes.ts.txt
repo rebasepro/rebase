@@ -1,4 +1,4 @@
-import type { FirebaseCollectionConfig } from "@rebasepro/types";
+import type { FirebaseCollectionConfig } from "@corabase/types";
 
 const notesCollection: FirebaseCollectionConfig = {
     name: "Notes",

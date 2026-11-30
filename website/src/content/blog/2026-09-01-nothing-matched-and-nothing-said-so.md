@@ -14,9 +14,9 @@ pnpm treats a filter that matches nothing as a warning. It prints `No projects m
 
 ## The part that was worse than not publishing
 
-`packages/cli` depends on that package as `workspace:*`, and pnpm resolves `workspace:*` at publish time against *the depended-on package's own manifest*. The skills package was still sitting at 0.16.0, so every published CLI carried a hard `"@rebasepro/agent-skills": "0.16.0"` — a pin nobody wrote, four versions behind, in three separate releases.
+`packages/cli` depends on that package as `workspace:*`, and pnpm resolves `workspace:*` at publish time against *the depended-on package's own manifest*. The skills package was still sitting at 0.16.0, so every published CLI carried a hard `"@corabase/agent-skills": "0.16.0"` — a pin nobody wrote, four versions behind, in three separate releases.
 
-Which means `rebase skills install` had been writing the 0.16.0 skill set for a week. Every agent skill authored or edited in that window reached no user at all.
+Which means `corabase skills install` had been writing the 0.16.0 skill set for a week. Every agent skill authored or edited in that window reached no user at all.
 
 Then CI ran against the fix, and a fourth copy of the list surfaced — the one that could not be repaired by correcting a path. Our registry-install end-to-end test builds its set with `readdirSync("packages")`. It structurally could not see a package under `tooling/`. So the package was never packed into the local registry, the CLI's dependency on it was never rewritten to a local tarball, and the test fetched it **from the public npm registry** instead. It passed. It passed because 0.16.0 — the version this very bug had stranded there — happened to exist and happened to install.
 
@@ -38,7 +38,7 @@ Once you are looking for this shape you find it everywhere. Every one of the fol
 
 **The same pattern in `atlas.hcl`.** An `env` block's `exclude = [...]` is accepted by `atlas migrate diff` and then ignored. Measured: it still wrote the drop.
 
-**`grep`, when `grep` is not grep.** On this machine `grep` is a shell function, and recursive runs respect `.gitignore` like ripgrep does. `grep -rn '@rebasepro/admin' .` returned nothing while `grep -c '@rebasepro/admin' AGENT.md` returned 2 — because `AGENT.md` is gitignored. A sweep that skips ignored files reads *exactly* like a clean sweep. It cost two wrong answers in one session.
+**`grep`, when `grep` is not grep.** On this machine `grep` is a shell function, and recursive runs respect `.gitignore` like ripgrep does. `grep -rn '@corabase/admin' .` returned nothing while `grep -c '@corabase/admin' AGENT.md` returned 2 — because `AGENT.md` is gitignored. A sweep that skips ignored files reads *exactly* like a clean sweep. It cost two wrong answers in one session.
 
 **`grep`, when the file tests as binary.** `packages/client/src/offline.ts` held a sentinel written with a raw NUL byte. That made the file binary, so every repo-wide grep skipped all 1,700 of its lines in silence — including while we were auditing that exact file. A repo-wide grep returning no matches is not evidence of absence. It can mean the file was never opened.
 
@@ -60,7 +60,7 @@ Three more habits came out of it, and they generalise past this repo:
 
 **Put a vacuity floor under any data-driven test matrix.** `upgrade-e2e.test.ts` asserts `snapshots.length >= MINIMUM_SNAPSHOTS` before `describe.each` ever sees the array. It is two lines and it is the difference between a suite that verifies upgrades and a suite that verifies nothing at exactly the same speed.
 
-**Run the guard on every PR, not at release time.** `pnpm check:publishable-set` fails when publishable packages fall out of version lockstep (the symptom), when any release file enumerates packages by hand (the cause), when a publishable `@rebasepro/*` package sits outside the workspace globs where nothing would see it, when a package declares no `files`, or when its `repository.directory` no longer matches where it lives — which the same August move had also left stale. A check that only runs during a release is a check you discover during a release.
+**Run the guard on every PR, not at release time.** `pnpm check:publishable-set` fails when publishable packages fall out of version lockstep (the symptom), when any release file enumerates packages by hand (the cause), when a publishable `@corabase/*` package sits outside the workspace globs where nothing would see it, when a package declares no `files`, or when its `repository.directory` no longer matches where it lives — which the same August move had also left stale. A check that only runs during a release is a check you discover during a release.
 
 ## The question that would have caught it
 

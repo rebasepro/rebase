@@ -2,7 +2,7 @@
  * Forwarding `/api/functions/*` to the process that serves it.
  *
  * A split deployment normally puts a reverse proxy in front and routes the path
- * there. This exists so it does not have to: set `REBASE_FUNCTIONS_UPSTREAM` on
+ * there. This exists so it does not have to: set `CORABASE_FUNCTIONS_UPSTREAM` on
  * the API process and the two-container topology presents the identical URL
  * surface as the one-container one, with nothing new to install and nothing for
  * a client or an SDK to know about.

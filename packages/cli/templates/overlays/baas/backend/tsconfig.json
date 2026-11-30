@@ -17,14 +17,14 @@
   },
   // `functions/` as well as `src/`, because this project has nothing in src:
   // its tables come from the database, so there is no generated schema, and
-  // the server entrypoint lives behind `rebase eject`. An include matching only
+  // the server entrypoint lives behind `corabase eject`. An include matching only
   // an empty directory is TS18003 — tsc reports "no inputs" as an error.
   //
   // `rootDir` is `.`: everything compiled lives under backend/, so the emit
   // mirrors it (`dist/functions/…`, `dist/src/…`). Inferring it stopped being
   // an option in TypeScript 6 (TS5011).
   //
-  // `crons/` too: `rebase build` compiles it through a generated tsconfig, but
+  // `crons/` too: `corabase build` compiles it through a generated tsconfig, but
   // an ejected project builds with *this* file, so leaving it out meant an
   // ejected server had no compiled jobs to load and silently stopped running
   // every schedule.

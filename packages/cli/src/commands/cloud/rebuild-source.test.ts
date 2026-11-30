@@ -23,7 +23,7 @@ import {
     uploadRebuildSource,
     type SourceListing
 } from "./rebuild-source";
-import type { RebaseProjectManifest } from "@rebasepro/types";
+import type { RebaseProjectManifest } from "@corabase/types";
 
 let scratch: string;
 
@@ -102,7 +102,7 @@ describe("neverUploaded", () => {
 describe("listSourceFiles outside a repository", () => {
     it("walks the project, skipping what is never source", () => {
         for (const file of [
-            "rebase.json",
+            "corabase.json",
             "backend/src/index.ts",
             "frontend/src/main.tsx",
             ".env.example",
@@ -127,18 +127,23 @@ describe("listSourceFiles outside a repository", () => {
             projectPath: "",
             fromGit: false,
             files: [
+
                 ".env.example",
+
                 ".github/workflows/ci.yml",
+
                 "backend/src/index.ts",
-                "frontend/src/main.tsx",
-                "rebase.json"
+
+                "corabase.json",
+
+                "frontend/src/main.tsx"
             ]
         });
     });
 });
 
 /**
- * A scaffold made without `git init` — `rebase init --yes` makes one — still
+ * A scaffold made without `git init` — `corabase init --yes` makes one — still
  * carries the stock `.gitignore`, and that file is the only statement of what is
  * not source. The walk used to read none of it, so `backups/*.dump` (every row,
  * password hashes included), `uploads/` and the dev secrets all went up.
@@ -149,7 +154,7 @@ describe("listSourceFiles outside a repository, with ignore files", () => {
     it("leaves out everything the scaffold's .gitignore names", () => {
         write(".gitignore", fs.readFileSync(scaffoldGitignore, "utf8"));
         for (const file of [
-            "rebase.json",
+            "corabase.json",
             "backend/src/index.ts",
             "frontend/src/main.tsx",
             // Ignored by the scaffold's .gitignore:
@@ -169,7 +174,7 @@ describe("listSourceFiles outside a repository, with ignore files", () => {
             root: scratch,
             projectPath: "",
             fromGit: false,
-            files: [".gitignore", "backend/src/index.ts", "frontend/src/main.tsx", "rebase.json"]
+            files: [".gitignore", "backend/src/index.ts", "corabase.json", "frontend/src/main.tsx"]
         });
     });
 
@@ -229,7 +234,7 @@ describe("listSourceFiles in a repository that ignores the project", () => {
         write(".gitignore", "tmp/\n");
         write("src/internal.ts", "export const secret = 1;");
         git(scratch, "add", "-A");
-        write("tmp/my-app/rebase.json", "{}");
+        write("tmp/my-app/corabase.json", "{}");
         write("tmp/my-app/backend/src/index.ts");
         write("tmp/my-app/.gitignore", "uploads/\n");
         write("tmp/my-app/uploads/avatar.png");
@@ -242,7 +247,7 @@ describe("listSourceFiles in a repository that ignores the project", () => {
             root: project,
             projectPath: "",
             fromGit: false,
-            files: [".gitignore", "backend/src/index.ts", "rebase.json"]
+            files: [".gitignore", "backend/src/index.ts", "corabase.json"]
         });
     });
 });
@@ -251,7 +256,7 @@ describe("listSourceFiles in a repository", () => {
     beforeEach(() => {
         git(scratch, "init", "-q");
         write(".gitignore", "ignored.txt\nbuild/\n");
-        write("app/rebase.json", "{}");
+        write("app/corabase.json", "{}");
         write("app/backend/src/index.ts");
         write("app/new-untracked.ts");
         write("app/.env", "SECRET=1");
@@ -278,8 +283,8 @@ describe("listSourceFiles in a repository", () => {
             ".gitignore",
             "app/.env.example",
             "app/backend/src/index.ts",
+            "app/corabase.json",
             "app/new-untracked.ts",
-            "app/rebase.json",
             "packages/editor/src/index.ts"
         ]);
     });
@@ -318,7 +323,7 @@ describe("listSourceFiles in a repository", () => {
     it("is the same listing from the repository root", () => {
         const listing = listSourceFiles(scratch);
         expect(listing.projectPath).toBe("");
-        expect(listing.files).toContain("app/rebase.json");
+        expect(listing.files).toContain("app/corabase.json");
     });
 });
 
@@ -343,14 +348,14 @@ describe("listSourceFiles across a link out of the project's repository", () => 
         const cloud = path.join(scratch, "cloud");
         fs.mkdirSync(cloud);
         git(cloud, "init", "-q");
-        write("cloud/rebase.json", "{}");
+        write("cloud/corabase.json", "{}");
         write("cloud/.env.production", "VITE_X=1");
         write("cloud/frontend/package.json", JSON.stringify({
             name: "cloud-frontend",
             dependencies: {
                 "@dadaki/editor": "link:../../packages/editor",
                 // A local framework checkout: never followed.
-                "@rebasepro/cms": "link:../../../rebase/packages/cms"
+                "@corabase/cms": "link:../../../rebase/packages/cms"
             }
         }));
         write("cloud/frontend/src/App.tsx", "import '@dadaki/editor';");
@@ -374,7 +379,7 @@ describe("listSourceFiles across a link out of the project's repository", () => 
         // the framework link is left as written.
         const manifest = JSON.parse(listing.contents?.["frontend/package.json"] ?? "{}");
         expect(manifest.dependencies["@dadaki/editor"]).toBe(`link:../${linked}/packages/editor`);
-        expect(manifest.dependencies["@rebasepro/cms"]).toBe("link:../../../rebase/packages/cms");
+        expect(manifest.dependencies["@corabase/cms"]).toBe("link:../../../rebase/packages/cms");
         // On disk, nothing changed.
         expect(JSON.parse(fs.readFileSync(path.join(scratch, "cloud/frontend/package.json"), "utf8"))
             .dependencies["@dadaki/editor"]).toBe("link:../../packages/editor");
@@ -501,7 +506,7 @@ describe("collectBuildEnv", () => {
 describe("staticAppRoots", () => {
     it("lists every static app's root, in declaration order", () => {
         const manifest = {
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: { type: "backend", runtime: "managed" },
                 site: { type: "static", root: "site", output: "site/dist" },

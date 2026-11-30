@@ -24,9 +24,9 @@
  * Every fact this reads is the descriptor's, and the target's key type is the
  * target descriptor's.
  */
-import type { ColumnDescriptor, ColumnType, TableDescriptor } from "@rebasepro/types";
-import type { RelationOfKind } from "@rebasepro/common";
-import { toSnakeCase, toWireKey } from "@rebasepro/utils";
+import type { ColumnDescriptor, ColumnType, TableDescriptor } from "@corabase/types";
+import type { RelationOfKind } from "@corabase/common";
+import { toSnakeCase, toWireKey } from "@corabase/utils";
 
 /** A `belongsTo` relation descriptor. */
 export type BelongsToDescriptor = RelationOfKind<"belongsTo">;

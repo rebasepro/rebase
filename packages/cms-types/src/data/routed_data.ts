@@ -1,10 +1,10 @@
 import { RebaseData } from "../types/table_accessor";
-import { toSnakeCase } from "@rebasepro/utils";
+import { toSnakeCase } from "@corabase/utils";
 
 /**
  * What the admin's router routes: its Entity-shaped {@link RebaseData}, or
  * just a `.table(slug)` accessor of one, which is all the router needs. The
- * SDK's rows are routed by `buildRoutedSdkData` (`@rebasepro/common`).
+ * SDK's rows are routed by `buildRoutedSdkData` (`@corabase/common`).
  */
 export type RoutableData = RebaseData | Pick<RebaseData, "table">;
 

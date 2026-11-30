@@ -15,8 +15,8 @@ import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { compileSchema, compileTables, isSchemaDefinitionError } from "@rebasepro/common";
-import { col, defineTable, rel, type AnyTableDef, type WhereFilterOp, pgEnum } from "@rebasepro/types";
+import { compileSchema, compileTables, isSchemaDefinitionError } from "@corabase/common";
+import { col, defineTable, rel, type AnyTableDef, type WhereFilterOp, pgEnum } from "@corabase/types";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";

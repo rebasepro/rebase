@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
-import { removeInitialAndTrailingSlashes } from "@rebasepro/app";
+import { removeInitialAndTrailingSlashes } from "@corabase/app";
 
 export function RebaseRouter({
     children,

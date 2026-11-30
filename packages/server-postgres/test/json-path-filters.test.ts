@@ -2,10 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { SQL, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { deserializeFilter } from "@rebasepro/common";
+import { deserializeFilter } from "@corabase/common";
 import { integer, jsonb, pgTable, PgDialect, serial, varchar } from "drizzle-orm/pg-core";
-import { ApiError } from "@rebasepro/server";
-import type { FilterValues } from "@rebasepro/types";
+import { ApiError } from "@corabase/server";
+import type { FilterValues } from "@corabase/types";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 
 /**

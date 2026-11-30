@@ -1,5 +1,5 @@
 ---
-sourceHash: c75bfea30303f60e
+sourceHash: 1e3de7da980f8a31
 title: Soft Delete
 sidebar_label: Soft Delete
 description: "softDelete auf einer Tabelle verwandelt Löschvorgänge in einen Zeitstempel, blendet markierte Zeilen bei jedem Lesevorgang aus und stellt sie mit einer gewöhnlichen Aktualisierung wieder her."
@@ -10,7 +10,7 @@ description: "softDelete auf einer Tabelle verwandelt Löschvorgänge in einen Z
 Wenn `softDelete` aktiviert ist, versieht ein Löschvorgang **eine Spalte mit einem Zeitstempel, anstatt die Zeile zu entfernen**, und jeder Lesevorgang filtert die markierten Zeilen heraus. Alles andere an der Operation bleibt unverändert: Es ist dieselbe Berechtigung erforderlich, `beforeDelete` kann weiterhin ein Veto einlegen und `afterDelete` wird weiterhin ausgelöst. Aus Sicht des Aufrufers wurde die Zeile gelöscht; wie die Tabelle dies aufzeichnet, ist Aufgabe dieses Flags.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {

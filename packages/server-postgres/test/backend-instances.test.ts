@@ -27,9 +27,9 @@ import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
 import { WebSocket } from "ws";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
-import type { AccessModel, BackendBootstrapper, DataDriver, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { CORABASE_USER_ROLE } from "@corabase/common";
+import type { AccessModel, BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     configureAccess,
     configureJwt,
@@ -42,7 +42,7 @@ import {
     verifyCredential,
     type HonoEnv,
     type RebaseBackend
-} from "@rebasepro/server";
+} from "@corabase/server";
 import { generateAccessToken, generateMcpAccessToken, verifyAccessToken } from "../../server/src/auth/jwt";
 import { MemoryRateLimitStore } from "../../server/src/auth/rate-limit-store";
 import { _resetRebaseMock } from "../../server/src/singleton";
@@ -193,7 +193,7 @@ interface Instance {
 
 async function database(name: string): Promise<PGlite> {
     const db = new PGlite();
-    await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN`);
+    await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
     await db.exec("CREATE TABLE whoami (name text)");
     await db.query("INSERT INTO whoami (name) VALUES ($1)", [name]);
     return db;
@@ -239,8 +239,8 @@ async function processDefaults() {
         jwtVerifiesDefaultToken: (await verifyAccessToken(probe))?.uid ?? null,
         jwtVerifiesA: (await verifyAccessToken(token("A", "user-1")).catch(() => null))?.uid ?? null,
         accessModel: getAccessModel(),
-        singleton: (globalThis as Record<symbol, unknown>)[Symbol.for("@rebasepro/server:singleton-instance")] ?? null,
-        resolver: (globalThis as Record<symbol, unknown>)[Symbol.for("@rebasepro/server:singleton-resolver")] ?? null
+        singleton: (globalThis as Record<symbol, unknown>)[Symbol.for("@corabase/server:singleton-instance")] ?? null,
+        resolver: (globalThis as Record<symbol, unknown>)[Symbol.for("@corabase/server:singleton-resolver")] ?? null
     };
 }
 
@@ -463,8 +463,8 @@ describe("a read reached over any door sees its backend as rebase", () => {
     it("an MCP tool call", async () => {
         const publicUrl = "https://mcp-scope.test";
         const db = await database("M");
-        const previous = process.env.REBASE_PUBLIC_URL;
-        process.env.REBASE_PUBLIC_URL = publicUrl;
+        const previous = process.env.CORABASE_PUBLIC_URL;
+        process.env.CORABASE_PUBLIC_URL = publicUrl;
         let backend: RebaseBackend;
         try {
             // Signed with the process default's secret, so the token below —
@@ -478,8 +478,8 @@ describe("a read reached over any door sees its backend as rebase", () => {
                 provision: true
             });
         } finally {
-            if (previous === undefined) delete process.env.REBASE_PUBLIC_URL;
-            else process.env.REBASE_PUBLIC_URL = previous;
+            if (previous === undefined) delete process.env.CORABASE_PUBLIC_URL;
+            else process.env.CORABASE_PUBLIC_URL = previous;
         }
         built.push({ backend, db });
         const app = new Hono<HonoEnv>();
@@ -501,14 +501,14 @@ describe("a read reached over any door sees its backend as rebase", () => {
         expect(text).toContain("\\\"imported\\\":\\\"M\\\"");
     });
 
-    it("an MCP surface switched on by REBASE_MCP_ENABLED alone", async () => {
+    it("an MCP surface switched on by CORABASE_MCP_ENABLED alone", async () => {
         // The documented switch. A backend built in code took its surfaces
         // from its options only, so the variable left `/mcp` a bare 404.
         const publicUrl = "https://mcp-env.test";
         const db = await database("N");
-        const previous = { url: process.env.REBASE_PUBLIC_URL, enabled: process.env.REBASE_MCP_ENABLED };
-        process.env.REBASE_PUBLIC_URL = publicUrl;
-        process.env.REBASE_MCP_ENABLED = "true";
+        const previous = { url: process.env.CORABASE_PUBLIC_URL, enabled: process.env.CORABASE_MCP_ENABLED };
+        process.env.CORABASE_PUBLIC_URL = publicUrl;
+        process.env.CORABASE_MCP_ENABLED = "true";
         let backend: RebaseBackend;
         try {
             backend = await createRebaseBackend({
@@ -519,10 +519,10 @@ describe("a read reached over any door sees its backend as rebase", () => {
                 provision: true
             });
         } finally {
-            if (previous.url === undefined) delete process.env.REBASE_PUBLIC_URL;
-            else process.env.REBASE_PUBLIC_URL = previous.url;
-            if (previous.enabled === undefined) delete process.env.REBASE_MCP_ENABLED;
-            else process.env.REBASE_MCP_ENABLED = previous.enabled;
+            if (previous.url === undefined) delete process.env.CORABASE_PUBLIC_URL;
+            else process.env.CORABASE_PUBLIC_URL = previous.url;
+            if (previous.enabled === undefined) delete process.env.CORABASE_MCP_ENABLED;
+            else process.env.CORABASE_MCP_ENABLED = previous.enabled;
         }
         built.push({ backend, db });
         const app = new Hono<HonoEnv>();

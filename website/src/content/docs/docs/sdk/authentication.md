@@ -89,7 +89,7 @@ signs in with the code. Call it from a click handler. Call `preloadAppleSignIn()
 on mount, because Safari blocks a popup that waits for a script to download:
 
 ```typescript
-import { preloadAppleSignIn } from "@rebasepro/client";
+import { preloadAppleSignIn } from "@corabase/client";
 
 void preloadAppleSignIn();                                          // on mount
 await client.auth.signInWithApplePopup({ clientId: "com.example.web" }); // on click
@@ -190,7 +190,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 A guest that never comes back stays as a row. An administrator clears
 them with `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` and
 `client.admin.deleteGuests({ lastSeenBefore })`, or on Corabase Cloud with
-[`rebase cloud guests`](/docs/cli/cloud/#guests). These only ever touch guests,
+[`corabase cloud guests`](/docs/cli/cloud/#guests). These only ever touch guests,
 and `deleteGuests` works in batches: repeat it while `remaining` is not 0, with
 `offset` set to how many it has skipped so far.
 
@@ -374,7 +374,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` in `@rebasepro/app` already does this, so an app built
+`useRebaseAuthController` in `@corabase/app` already does this, so an app built
 on the generated template gets it for free. Data requests need not wait: one made
 mid-restore is sent once it settles — as the restored user, or anonymously — so a
 first render never reads a public listing in place of the user's own.
@@ -552,7 +552,7 @@ const config = await client.auth.getAuthConfig();
 By default, sessions are stored in `localStorage`. You can customize this with the `auth` option:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@rebasepro/client";
+import { createRebaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
 const client = createRebaseClient({
@@ -577,7 +577,7 @@ instead of `client.auth`: [Your Own Auth Provider](/docs/sdk/your-own-auth-provi
 ## User Object Shape
 
 ```typescript
-// Canonical type — import from @rebasepro/types
+// Canonical type — import from @corabase/types
 interface User {
     uid: string;
     email: string | null;

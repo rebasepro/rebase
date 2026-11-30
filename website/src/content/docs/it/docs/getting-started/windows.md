@@ -1,5 +1,5 @@
 ---
-sourceHash: 98493666577f1e06
+sourceHash: 59a1cf1812cff3e2
 title: Windows
 sidebar_label: Windows
 description: Installa ed esegui un progetto Corabase su Windows — cosa funziona nativamente, l'unico strumento (Atlas) che necessita del proprio binario per Windows per db push, db generate e db migrate, e quando usare invece WSL2.
@@ -10,8 +10,8 @@ Un progetto Corabase si installa e si esegue su Windows. Un solo strumento richi
 pacchetto npm, `@ariga/atlas`, include solo build per Linux e macOS, quindi su Windows si
 installa invece il binario di Windows dedicato di Atlas.
 
-Solo tre comandi utilizzano Atlas: [`rebase db push`, `rebase db generate` e
-`rebase db migrate`](/docs/cli/database/#commands). L'esecuzione dell'app non lo richiede. `rebase dev` crea le tabelle
+Solo tre comandi utilizzano Atlas: [`corabase db push`, `corabase db generate` e
+`corabase db migrate`](/docs/cli/database/#commands). L'esecuzione dell'app non lo richiede. `corabase dev` crea le tabelle
 e le colonne mancanti all'avvio senza di esso, consentendoti di iniziare a sviluppare prima di
 installarlo.
 
@@ -26,7 +26,7 @@ esattamente a un server Linux, usa invece [WSL2](#alternativa-wsl2).
 ## 2. Crea il progetto
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 ```
 
 L'installazione mostra un errore di `preinstall` per `@ariga/atlas`, con
@@ -72,11 +72,11 @@ quindi una volta che `atlas.exe` si trova nel `PATH`, i tre comandi lo troverann
 pnpm run db:push
 ```
 
-Anche [`rebase doctor`](/docs/cli/#rebase-doctor) esegue questa verifica. Finché `atlas.exe` non si trova nel `PATH`, mostrerà un avviso con un link a questa pagina.
+Anche [`corabase doctor`](/docs/cli/#corabase-doctor) esegue questa verifica. Finché `atlas.exe` non si trova nel `PATH`, mostrerà un avviso con un link a questa pagina.
 
 ## Un progetto creato in precedenza
 
-Un progetto generato con una versione precedente di `@rebasepro/cli` dichiara `@ariga/atlas` sotto
+Un progetto generato con una versione precedente di `@corabase/cli` dichiara `@ariga/atlas` sotto
 `dependencies`, e la sua installazione fallisce su Windows con
 `ELIFECYCLE Command failed with exit code 1`. Spostalo in `optionalDependencies`
 in `backend/package.json`:

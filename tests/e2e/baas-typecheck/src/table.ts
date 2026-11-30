@@ -6,11 +6,11 @@
  * database and the API care about — and none of it should require the admin
  * panel's type surface to exist.
  *
- * Every builder used here must stay in `@rebasepro/types`. If a future
+ * Every builder used here must stay in `@corabase/types`. If a future
  * refactor moves one into the admin layer, this file stops compiling, which is
  * the intent.
  */
-import { col, defineTable, policy, rel, type InferInsert, type InferRow } from "@rebasepro/types";
+import { col, defineTable, policy, rel, type InferInsert, type InferRow } from "@corabase/types";
 
 export const authors = defineTable("authors", {
     columns: {

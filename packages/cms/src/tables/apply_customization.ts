@@ -43,7 +43,7 @@ import type {
     ReferenceProperty,
     Relation,
     StorageConfig
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 /**
  * A table's collection in the panel, after customization.

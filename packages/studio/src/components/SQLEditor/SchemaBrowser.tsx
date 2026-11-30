@@ -13,10 +13,10 @@ import {
     MoreVerticalIcon,
     RefreshCwIcon,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import type { TableInfo } from "./sql_editor_types";
 import { tableStatementTemplates } from "../../utils/sql_utils";
-import { ErrorView, useTranslation } from "@rebasepro/app";
+import { ErrorView, useTranslation } from "@corabase/app";
 
 export const SchemaBrowser = ({
     onTableClick,

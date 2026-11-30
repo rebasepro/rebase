@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Property, Entity } from "@rebasepro/cms-types";
+import { Property, Entity } from "@corabase/cms-types";
 import { ImportConfig } from "../types";
 
 export const useImportConfig = (): ImportConfig => {

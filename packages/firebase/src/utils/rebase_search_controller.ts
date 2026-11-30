@@ -1,7 +1,7 @@
 import { FirestoreTextSearchController, FirestoreTextSearchControllerBuilder } from "../types";
 import { FirebaseApp } from "firebase/app";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { CollectionConfig } from "@rebasepro/cms-types";
+import { CollectionConfig } from "@corabase/cms-types";
 
 /**
  * Configuration returned by the Corabase Search Extension
@@ -58,7 +58,7 @@ export interface RebaseSearchControllerOptions {
  *
  * @example
  * ```typescript
- * import { buildRebaseSearchController } from "@rebasepro/firebase";
+ * import { buildRebaseSearchController } from "@corabase/firebase";
  *
  * // Using the extension (recommended)
  * const textSearchControllerBuilder = buildRebaseSearchController();

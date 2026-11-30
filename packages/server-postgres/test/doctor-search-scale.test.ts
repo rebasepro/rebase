@@ -1,13 +1,13 @@
 /**
- * `rebase doctor` names the tables whose search reads the whole table.
+ * `corabase doctor` names the tables whose search reads the whole table.
  *
  * With no `search` block a search is `ILIKE '%term%'` over every text column,
  * which no index can serve: 326 ms per search on 100k rows, and growing with
  * the table. Doctor now says so above 10,000 rows, and points at the block.
  */
 import { PGlite } from "@electric-sql/pglite";
-import { col, defineTable, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import {
     estimateRowCounts,
     formatUnindexedSearches,

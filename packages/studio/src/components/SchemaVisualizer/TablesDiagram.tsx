@@ -23,8 +23,8 @@ import {
     Tooltip,
     Typography,
     useIsDarkMode
-} from "@rebasepro/ui";
-import { useTableDescriptors, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTableDescriptors, useTranslation } from "@corabase/app";
 import { useSchemaGraph, type CatalogGraphTable, type NeighbourhoodDepth, type TableNodeData } from "./useSchemaGraph";
 import { useLiveRlsTables } from "./useLiveRls";
 import { TableNode } from "./TableNode";

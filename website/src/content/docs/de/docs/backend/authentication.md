@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f8f877657d6fea4
+sourceHash: b3bb4756088cd1ab
 title: Authentifizierung
 sidebar_label: Authentifizierung
 description: Konfigurieren Sie JWT-Authentifizierung, OAuth-Provider, SMTP-E-Mail, Bot-Schutz und die Users-Tabelle im Corabase-Backend.
@@ -20,7 +20,7 @@ Corabase enthält ein vollständiges Backend-Authentifizierungssystem:
 - **Auth-Hooks** — Lifecycle-Hooks für Benutzererstellung und mehr
 - **Benutzerdefinierte Auth-Adapter** — Binden Sie Firebase Auth, Auth0, Clerk oder beliebige externe Provider an
 - **Service-Key** — Statischer Schlüssel für Server-zu-Server-Authentifizierung
-- **Automatisches Bootstrapping** — Außerhalb der Produktion erhält der erste Benutzer automatisch die Administratorrolle; ein produktives Deployment benennt seinen Administrator über `REBASE_ADMIN_EMAIL` / `REBASE_ADMIN_PASSWORD`
+- **Automatisches Bootstrapping** — Außerhalb der Produktion erhält der erste Benutzer automatisch die Administratorrolle; ein produktives Deployment benennt seinen Administrator über `CORABASE_ADMIN_EMAIL` / `CORABASE_ADMIN_PASSWORD`
 
 ## Konfiguration
 
@@ -39,7 +39,7 @@ const backend = await initializeRebaseBackend({
         jwtSecret: env.JWT_SECRET,           // Required — signing secret
         accessExpiresIn: "1h",               // Access token lifetime (default: 1h)
         refreshExpiresIn: "30d",             // Refresh token lifetime (default: 30d)
-        serviceKey: env.REBASE_SERVICE_KEY,  // Optional — for server-to-server calls
+        serviceKey: env.CORABASE_SERVICE_KEY,  // Optional — for server-to-server calls
         allowRegistration: true,             // Allow new signups (default: false)
 
         // OAuth providers
@@ -89,7 +89,7 @@ const backend = await initializeRebaseBackend({
 | `refreshTokenReuseIntervalSeconds` | `number` | `10` | Wie lange ein rotierter Refresh-Token noch ein Geschwistertoken seiner Session ausstellen darf, damit ein Client, der eine Refresh-Antwort verloren hat, nicht abgemeldet wird |
 | `refreshTokenReuse` | `"reject" \| "revoke-session"` | `"reject"` | Was geschieht, wenn ein Refresh-Token nach diesem Zeitfenster vorgelegt wird. `"reject"` weist ihn ab (`TOKEN_ALREADY_USED`) und protokolliert dies, während die Session bestehen bleibt: Dies ist keine Wiederverwendungserkennung (Reuse Detection), da derjenige, der zuerst aktualisiert hat, die Session behält. `"revoke-session"` beendet bei einem solchen Replay die gesamte Anmeldung (`SESSION_REVOKED`), so wie es GoTrue tut, und der Inhaber muss sich erneut anmelden. `AUTH_REFRESH_TOKEN_REUSE` |
 | `requireAuth` | `boolean` | `true` | Eine Session für die Data-API voraussetzen |
-| `allowRegistration` | `boolean` | `false` | Öffnet `POST /api/auth/register`. Außerhalb der Produktion wird der erste Benutzer bei leerer Tabelle in jedem Fall zugelassen; in der Produktion wird der Admin mit `REBASE_ADMIN_EMAIL` benannt |
+| `allowRegistration` | `boolean` | `false` | Öffnet `POST /api/auth/register`. Außerhalb der Produktion wird der erste Benutzer bei leerer Tabelle in jedem Fall zugelassen; in der Produktion wird der Admin mit `CORABASE_ADMIN_EMAIL` benannt |
 | `disableSelfRegistration` | `boolean` | `false` | Kill-Switch: Schließt auch das Bootstrap-Fenster für den ersten Benutzer, das `allowRegistration: false` offen lässt |
 | `allowAnonymous` | `boolean` | `false` | Aktiviert `POST /api/auth/anonymous`. Bewusst nicht von `allowRegistration` abhängig — eine öffentliche Read-Mostly-App benötigt möglicherweise Sessions ohne Konten. Die Umwandlung eines Gasts in ein Konto (`POST /api/auth/anonymous/link`) ist eine Registrierung und erfordert zusätzlich `allowRegistration` — sowie weiterhin aktiviertes `allowAnonymous`: Ist es deaktiviert, werden auch bereits angemeldete Gäste abgewiesen, sodass keiner zu einem Konto werden kann (`403 ANONYMOUS_AUTH_DISABLED`) |
 | `allowUserLookup` | `boolean` | `false` | Stellt `POST /api/auth/find-user` für Einladungsabläufe per E-Mail bereit |
@@ -234,7 +234,7 @@ Die Adresse wird zusammen mit dem Code erneut gesendet, und das ist kein bloßer
 Was sechs Ziffern sonst noch sicher macht:
 
 - **Zehn Minuten** Gültigkeit und einmalige Verwendung.
-- **Fünf Verifizierungsversuche pro Adresse und Zeitfenster**, bezogen auf die Adresse und nicht auf die IP des Aufrufers: Eine IP kann vom Angreifer gewechselt werden, das angegriffene Konto jedoch nicht. Die Zähler befinden sich dort, wo der Rate-Limit-Speicher des Deployments liegt — standardmäßig pro Replik, geteilt bei `REBASE_RATE_LIMIT_STORE=sql`.
+- **Fünf Verifizierungsversuche pro Adresse und Zeitfenster**, bezogen auf die Adresse und nicht auf die IP des Aufrufers: Eine IP kann vom Angreifer gewechselt werden, das angegriffene Konto jedoch nicht. Die Zähler befinden sich dort, wo der Rate-Limit-Speicher des Deployments liegt — standardmäßig pro Replik, geteilt bei `CORABASE_RATE_LIMIT_STORE=sql`.
 - **Gleichmäßig verteilte Ziffern**, erzeugt über `randomInt` statt über einen Modulo von Zufallsbytes.
 - `POST /auth/otp` antwortet bei einer Adresse ohne Konto identisch, sodass der Endpunkt nicht verwendet werden kann, um herauszufinden, ob jemand Kunde ist.
 
@@ -301,7 +301,7 @@ Zwei Optionen besitzen keine Umgebungsvariablen-Entsprechung und erfordern den `
 Jedes benannte Feld wird beim Start in `auth.providers` aufgelöst, welches das kanonische Array und der Erweiterungspunkt für alles ist, was die benannten Felder nicht abdecken. Einträge werden mit den `create*Provider`-Factories erstellt, und beide Formen werden zusammengeführt — benannte Felder werden nach expliziten Einträgen angehängt:
 
 ```typescript no-verify
-import { createGoogleProvider, createGitHubProvider } from "@rebasepro/server";
+import { createGoogleProvider, createGitHubProvider } from "@corabase/server";
 
 auth: {
     providers: [
@@ -358,13 +358,13 @@ Beim ersten Start richtet Corabase automatisch das `rebase`-Schema und die folge
 - **`rebase.recovery_codes`** — Gehashte Multi-Faktor-Backup-/Wiederherstellungscodes.
 - **`rebase.app_config`** — Key-Value-Store für Systemkonfigurationen.
 
-Ablaufende Tokens — Reset-Links, Magic Links und E-Mail-Codes, Refresh-Tokens, MFA-Challenges — werden einmal pro Stunde nach ihrem Ablauf gelöscht. Der Bereinigungsprozess läuft auf den Prozessen, die die Timer verwalten (in einem aufgeteilten Deployment jede Rolle außer `functions`, es sei denn, `REBASE_CRON_SCHEDULER=false` entfernt sie von der `api`) und auf einer Instanz der Flotte: Jede Stunde wird in `rebase.cron_claims` unter der Job-ID `rebase:auth:expired-tokens` beansprucht, ähnlich wie ein Cron-Slot. Bei `cronPersistence: false` existiert keine Claims-Tabelle, und jede dieser Instanzen führt die Bereinigung durch. Ein abgelaufenes Token wird bei der Vorlage abgewiesen, unabhängig davon, ob die Bereinigung bereits gelaufen ist; die Bereinigung verhindert lediglich das unbegrenzte Anwachsen der Tabellen.
+Ablaufende Tokens — Reset-Links, Magic Links und E-Mail-Codes, Refresh-Tokens, MFA-Challenges — werden einmal pro Stunde nach ihrem Ablauf gelöscht. Der Bereinigungsprozess läuft auf den Prozessen, die die Timer verwalten (in einem aufgeteilten Deployment jede Rolle außer `functions`, es sei denn, `CORABASE_CRON_SCHEDULER=false` entfernt sie von der `api`) und auf einer Instanz der Flotte: Jede Stunde wird in `rebase.cron_claims` unter der Job-ID `rebase:auth:expired-tokens` beansprucht, ähnlich wie ein Cron-Slot. Bei `cronPersistence: false` existiert keine Claims-Tabelle, und jede dieser Instanzen führt die Bereinigung durch. Ein abgelaufenes Token wird bei der Vorlage abgewiesen, unabhängig davon, ob die Bereinigung bereits gelaufen ist; die Bereinigung verhindert lediglich das unbegrenzte Anwachsen der Tabellen.
 
 ## Bootstrapping des ersten Benutzers
 
 Wenn keine Benutzer in der Datenbank existieren und der Server **nicht** mit `NODE_ENV=production` läuft, wird die erste Person, die sich registriert, automatisch zum Administrator. Danach wird die Registrierung über die Einstellung `allowRegistration` gesteuert.
 
-In der Produktion ist dieses Fenster geschlossen, da ein Host mit einem öffentlichen Namen erreichbar ist, bevor sein Betreiber sich registriert hat, und wer auch immer zuerst da wäre, hätte die Kontrolle. Ein produktives Deployment benennt seinen ersten Administrator stattdessen in der Umgebung — `REBASE_ADMIN_EMAIL` und `REBASE_ADMIN_PASSWORD`, erstellt beim Booten, solange die Tabelle noch leer ist — oder weist die Rolle mit dem Service-Key zu. Bei geschlossenem Fenster weist eine leere Tabelle die Bootstrap-Registrierung mit `SETUP_REQUIRED` ab (und meldet dies entsprechend), ein über die offene Registrierung erstelltes erstes Konto ist ein gewöhnliches Konto, `GET /api/auth/config` meldet niemals `needsSetup`, `POST /api/admin/bootstrap` verweigert die Ausführung und das Boot-Protokoll warnt, wenn die Tabelle leer ist und kein Administrator benannt wurde.
+In der Produktion ist dieses Fenster geschlossen, da ein Host mit einem öffentlichen Namen erreichbar ist, bevor sein Betreiber sich registriert hat, und wer auch immer zuerst da wäre, hätte die Kontrolle. Ein produktives Deployment benennt seinen ersten Administrator stattdessen in der Umgebung — `CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD`, erstellt beim Booten, solange die Tabelle noch leer ist — oder weist die Rolle mit dem Service-Key zu. Bei geschlossenem Fenster weist eine leere Tabelle die Bootstrap-Registrierung mit `SETUP_REQUIRED` ab (und meldet dies entsprechend), ein über die offene Registrierung erstelltes erstes Konto ist ein gewöhnliches Konto, `GET /api/auth/config` meldet niemals `needsSetup`, `POST /api/admin/bootstrap` verweigert die Ausführung und das Boot-Protokoll warnt, wenn die Tabelle leer ist und kein Administrator benannt wurde.
 
 Auf einem lokalen Entwicklungsrechner bedeutet dies, dass Sie eine neue Datenbank jederzeit ohne manuelles Seeding initialisieren können. Um gleichzeitige Ausführungen und Race Conditions bei der Schema-Generierung bei Hot Reloading (HMR) oder beim Start zu verhindern, werden Bootstrapping-Vorgänge über ein PostgreSQL Advisory Lock synchronisiert:
 ```sql
@@ -376,7 +376,7 @@ SELECT pg_advisory_xact_lock(hashtext('rebase_auth_functions_init'));
 Benutzer werden in der Tabelle gespeichert, die mit `defineAuthTable` in `backend/schema` deklariert ist. Es handelt sich um eine gewöhnliche Tabelle, die um die von der Authentifizierung benötigten Spalten, eine Policy, die jedem Benutzer das Lesen seiner eigenen Zeile erlaubt, sowie eine Admin-Only-Zugriffsbeschränkung für die Spalte `roles` erweitert wurde. Ihr `auth`-Block deklariert die Rollen, die Scopes der App, persönliche API-Keys und die Hooks, die ausgeführt werden, wenn ein Administrator einen Benutzer erstellt oder ein Passwort zurücksetzt:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {

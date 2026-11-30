@@ -1,10 +1,10 @@
-import { policy, type User } from "@rebasepro/types";
-import { checkOperation, type CollectionConfig } from "@rebasepro/cms-types";
+import { policy, type User } from "@corabase/types";
+import { checkOperation, type CollectionConfig } from "@corabase/cms-types";
 
 /**
  * `policy.registered()` in the panel's client-side evaluator: a guest — a real
  * uid from anonymous sign-in — is not an account. The SQL half of the rule is
- * tested in `@rebasepro/common` (`policy-registered.test.ts`).
+ * tested in `@corabase/common` (`policy-registered.test.ts`).
  */
 describe("policy.registered()", () => {
     /**

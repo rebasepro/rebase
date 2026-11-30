@@ -1,5 +1,5 @@
 ---
-sourceHash: 7388f52715d2a5f1
+sourceHash: e00ce5d63a28ead5
 title: Storage & Datei-Uploads
 sidebar_label: Storage & Datei-Uploads
 description: Fügen Sie Ihren Collections Datei-Upload-Felder hinzu, verwalten Sie Dateien programmatisch und leiten Sie Uploads an verschiedene Storage-Backends weiter.
@@ -40,7 +40,7 @@ image: {
 Für **direkte** Storage-Backends (z. B. Firebase Storage, bei dem der Browser direkt in die Cloud hochlädt), registrieren Sie diese über die `storageSources`-Prop an `<Rebase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@rebasepro/app";
+import type { RebaseStorageSource } from "@corabase/app";
 
 <Rebase
     client={rebaseClient}
@@ -67,7 +67,7 @@ Das System ermittelt automatisch die korrekte Quelle pro Property – Collection
 Für programmatische Dateioperationen außerhalb von Collection-Formularen:
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 // Returns the default storage source
 const storageSource = useStorageSource();

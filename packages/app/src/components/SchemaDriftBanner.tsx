@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { Alert, Typography } from "@rebasepro/ui";
+import { Alert, Typography } from "@corabase/ui";
 
 // ── Schema Drift Context ────────────────────────────────────────────────
 

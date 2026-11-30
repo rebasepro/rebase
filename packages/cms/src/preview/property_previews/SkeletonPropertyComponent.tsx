@@ -1,8 +1,8 @@
-import type { Properties } from "@rebasepro/cms-types";
-import type { ArrayProperty, MapProperty, Property, StringProperty } from "@rebasepro/cms-types";
+import type { Properties } from "@corabase/cms-types";
+import type { ArrayProperty, MapProperty, Property, StringProperty } from "@corabase/cms-types";
 import { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import React from "react";
-import { Skeleton, Table, TableBody, TableRow, TableCell, Typography } from "@rebasepro/ui";
+import { Skeleton, Table, TableBody, TableRow, TableCell, Typography } from "@corabase/ui";
 import { getThumbnailMeasure } from "../util";
 
 export interface SkeletonPropertyComponentProps {

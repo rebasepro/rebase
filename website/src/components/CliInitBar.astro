@@ -34,7 +34,7 @@ const {
 } = Astro.props;
 
 const isHero = variant === "hero";
-const DEFAULT_COMMAND = "pnpm dlx @rebasepro/cli init";
+const DEFAULT_COMMAND = "pnpm dlx @corabase/cli init";
 ---
 
 <div
@@ -46,7 +46,7 @@ const DEFAULT_COMMAND = "pnpm dlx @rebasepro/cli init";
         className,
     ]}
     data-cli-init-bar
-    data-cli-package="@rebasepro/cli"
+    data-cli-package="@corabase/cli"
     data-cli-verb="init"
 >
     <div
@@ -91,7 +91,7 @@ const DEFAULT_COMMAND = "pnpm dlx @rebasepro/cli init";
             <span class="select-none text-tone-500" aria-hidden="true">$</span>
             <code class="truncate">
                 <span class="cli-init-runner-text" data-cli-runner-text>pnpm dlx</span>{" "}
-                <span class="cli-init-pkg-text">@rebasepro/cli</span>{" "}
+                <span class="cli-init-pkg-text">@corabase/cli</span>{" "}
                 <span class="text-tone-max">init</span>
             </code>
         </span>

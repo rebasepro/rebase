@@ -12,14 +12,14 @@ import { highlight } from "./highlight";
 type Mode = "backend" | "full";
 
 const BACKEND_DEPS = [
-    "@rebasepro/server",
-    "@rebasepro/server-postgres",
-    "@rebasepro/client"
+    "@corabase/server",
+    "@corabase/server-postgres",
+    "@corabase/client"
 ];
 
 const ADMIN_DEPS = [
-    "@rebasepro/app",
-    "@rebasepro/cms"
+    "@corabase/app",
+    "@corabase/cms"
 ];
 
 const SCHEMA_CODE = `export const users = defineAuthTable("users", {

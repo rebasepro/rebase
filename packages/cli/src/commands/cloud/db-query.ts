@@ -1,8 +1,8 @@
 /**
- * `rebase cloud db query` — run SQL on the project's managed database, from
+ * `corabase cloud db query` — run SQL on the project's managed database, from
  * here, with nothing installed but the CLI.
  *
- * Applying a SQL file to a Cloud database used to take `rebase cloud db
+ * Applying a SQL file to a Cloud database used to take `corabase cloud db
  * connect --reveal --json` held open in the background and a local `psql`
  * pointed at the URL it printed. This opens the same tunnel on an ephemeral
  * port for the length of one query, connects with the CLI's own Postgres
@@ -49,10 +49,10 @@ export interface QueryResultSummary {
 /** The SQL to run: the file, or the one positional. Exactly one of them. */
 export function querySql(file: string | undefined, positional: string | undefined, read: (path: string) => string = (p) => fs.readFileSync(p, "utf-8")): string {
     if (file !== undefined && positional !== undefined) {
-        fail("Give the SQL as an argument or with --file, not both.", "rebase cloud db query --file schema-extras.sql", "usage");
+        fail("Give the SQL as an argument or with --file, not both.", "corabase cloud db query --file schema-extras.sql", "usage");
     }
     if (file === undefined && positional === undefined) {
-        fail("rebase cloud db query needs SQL: rebase cloud db query \"select 1\", or --file <path>.", undefined, "usage");
+        fail("corabase cloud db query needs SQL: corabase cloud db query \"select 1\", or --file <path>.", undefined, "usage");
     }
     let sql: string;
     if (file !== undefined) {
@@ -68,7 +68,7 @@ export function querySql(file: string | undefined, positional: string | undefine
     if (/^\s*\\copy\b|\bfrom\s+stdin\b/im.test(sql)) {
         fail(
             "`COPY … FROM STDIN` needs a client-side stream, which this command does not open.",
-            "Load rows with INSERT statements, or use `rebase cloud db connect` and psql's \\copy.",
+            "Load rows with INSERT statements, or use `corabase cloud db connect` and psql's \\copy.",
             "copy_from_stdin"
         );
     }

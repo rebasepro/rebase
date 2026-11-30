@@ -1,7 +1,7 @@
-import { LegacyCollectionConfig, LegacyRelation, resolveLegacyRelation } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyRelation, resolveLegacyRelation } from "@corabase/common/migrate";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { compileSet } from "./helpers/plan-tables";
 
 const mockAuthorCollection: LegacyCollectionConfig = {

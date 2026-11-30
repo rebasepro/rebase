@@ -1,4 +1,4 @@
-import { toDriverAggregate, toDriverAggregateGroup } from "@rebasepro/types";
+import { toDriverAggregate, toDriverAggregateGroup } from "@corabase/types";
 import {
     DataDriver,
     DEFAULT_VECTOR_LIST_LIMIT,
@@ -12,7 +12,7 @@ import {
     type FilteredWriteParams,
     type RefreshOptions,
     type WhereFor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { cursorToStartAfter, decodeCursor, reconcileCursorOrder } from "./cursor";
 import { resolveFindWindow } from "./paginate";
 import { normalizeOrderBy } from "./sort-dialect";

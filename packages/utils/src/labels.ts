@@ -2,7 +2,7 @@
  * The words an identifier reads as, for a person.
  *
  * One rule, shared by every party that derives a label from a name the
- * backend serves: the zero-config CMS (`@rebasepro/cms`, which labels every
+ * backend serves: the zero-config CMS (`@corabase/cms`, which labels every
  * projected table, column, relation and enum value with these) and the
  * collections-to-tables codemod (which drops a legacy label equal to the
  * derived one, so a migrated `customizeTable` file states only real deltas).

@@ -109,7 +109,7 @@ type JsonValidationFor<K extends JsonKind> =
 export type JsonTransformValue<TData, TRequired extends boolean> = TRequired extends true ? TData : TData | undefined;
 
 /** The brand every JSON field builder carries, so one built by another copy of this package is still recognised. */
-export const JSON_FIELD_BRAND = "rebase.json-field";
+export const JSON_FIELD_BRAND = "corabase.json-field";
 
 /**
  * One field of a JSON document: `json.string()`, `json.object({...})`, ….

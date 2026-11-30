@@ -2,7 +2,7 @@
  * A platform upgrade that moved the live app past this checkout.
  *
  * A fleet rollout rebuilds a managed app from its last deploy's source on a
- * newer `@rebasepro` release, and records that release on the project as
+ * newer `@corabase` release, and records that release on the project as
  * `platformRebuiltVersion` while the rebuilt bundle is the live one. The next
  * deploy from a checkout still pinning the old release is refused by intake
  * (`FRAMEWORK_DOWNGRADE`) — rightly, since it would put the older admin panel
@@ -19,16 +19,16 @@ import { isDowngrade } from "../../upgrade";
 import type { CloudClient } from "./context";
 
 /**
- * The `@rebasepro` version a project directory resolves: `@rebasepro/server`
+ * The `@corabase` version a project directory resolves: `@corabase/server`
  * (at the root or under `backend/`, where a bundle built here reads it as
- * `runtime.builtAgainst`), else `@rebasepro/client`. Walked up from `dir`, so a
+ * `runtime.builtAgainst`), else `@corabase/client`. Walked up from `dir`, so a
  * subdirectory of the project answers for it. Undefined when none is installed.
  */
 export function localFrameworkVersion(dir: string): string | undefined {
     const candidates = [
-        ["node_modules", "@rebasepro", "server"],
-        ["backend", "node_modules", "@rebasepro", "server"],
-        ["node_modules", "@rebasepro", "client"]
+        ["node_modules", "@corabase", "server"],
+        ["backend", "node_modules", "@corabase", "server"],
+        ["node_modules", "@corabase", "client"]
     ];
     let current = path.resolve(dir);
     for (;;) {
@@ -64,13 +64,13 @@ export function frameworkDrift(
 ): FrameworkDrift | undefined {
     const live = platformRebuiltVersion?.trim();
     if (!live || !local || !isDowngrade(live, local)) return undefined;
-    return { live, local, nextAction: `rebase upgrade --to ${live}` };
+    return { live, local, nextAction: `corabase upgrade --to ${live}` };
 }
 
 /** What both commands say about a drift: the fact, and what to do before deploying. */
 export function driftSentence(drift: FrameworkDrift): { message: string; hint: string } {
     return {
-        message: `A platform upgrade rebuilt this app on @rebasepro ${drift.live}; this checkout is on ${drift.local}.`,
+        message: `A platform upgrade rebuilt this app on @corabase ${drift.live}; this checkout is on ${drift.local}.`,
         hint: `Run \`${drift.nextAction}\` before the next deploy: a deploy built on ${drift.local} is refused, `
             + "because it would put the older admin panel and database driver back. "
             + "`--allow-downgrade` deploys the older release on purpose."

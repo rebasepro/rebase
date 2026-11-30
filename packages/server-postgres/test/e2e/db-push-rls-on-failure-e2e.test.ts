@@ -1,5 +1,5 @@
 /**
- * A `rebase db push` that fails part-way must not leave a table open.
+ * A `corabase db push` that fails part-way must not leave a table open.
  *
  * Push runs Atlas first — which commits the new tables — and then a row of
  * steps that can each refuse: the vector DDL, the search DDL, the triggers, the
@@ -9,7 +9,7 @@
  * SECURITY` because Atlas's free tier neither plans nor reads it. So RLS was
  * switched on by the policies step, last: when the search step refused, a new
  * `secrets` table stayed RLS-off with full DML for every caller until a later
- * push or boot — and with `REBASE_MIGRATE_ON_BOOT=none`, forever.
+ * push or boot — and with `CORABASE_MIGRATE_ON_BOOT=none`, forever.
  *
  * The failure here is deterministic and is one push itself prescribes: a
  * `search` block edited after its column was built is refused by the search
@@ -37,7 +37,7 @@ function peopleTs(searchBio: boolean): string {
     const fields = searchBio
         ? `[{ path: "name", weight: "A" }, { path: "bio", weight: "B" }]`
         : `[{ path: "name", weight: "A" }]`;
-    return `import { col, defineTable } from "@rebasepro/types";
+    return `import { col, defineTable } from "@corabase/types";
 
 export const people = defineTable("people", {
     columns: {
@@ -54,7 +54,7 @@ export const people = defineTable("people", {
 }
 
 /** A table whose rows only an admin may read — and a junction to `tags`. */
-const SECRETS_TS = `import { col, defineTable, rel } from "@rebasepro/types";
+const SECRETS_TS = `import { col, defineTable, rel } from "@corabase/types";
 import { tags } from "./tags";
 
 export const secrets = defineTable("secrets", {
@@ -71,7 +71,7 @@ export const secrets = defineTable("secrets", {
 });
 `;
 
-const TAGS_TS = `import { col, defineTable } from "@rebasepro/types";
+const TAGS_TS = `import { col, defineTable } from "@corabase/types";
 
 export const tags = defineTable("tags", {
     columns: {
@@ -88,8 +88,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema modules import `@rebasepro/types` from outside the workspace;
-    // the typecheck config maps every `@rebasepro/*` onto source.
+    // The schema modules import `@corabase/types` from outside the workspace;
+    // the typecheck config maps every `@corabase/*` onto source.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }

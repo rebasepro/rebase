@@ -1,6 +1,6 @@
 # API conventions
 
-What every HTTP surface in `@rebasepro/server` is expected to look like, and
+What every HTTP surface in `@corabase/server` is expected to look like, and
 where the exceptions are.
 
 This exists because the API grew one feature at a time. Each surface was
@@ -142,7 +142,7 @@ history the feature exists to replace, using the credential most likely to be
 sitting in a CI environment variable.
 
 So machines plan and do not apply. `liveSchema.allowMachineApply` (or
-`REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`) turns it on for a deployment that
+`CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`) turns it on for a deployment that
 genuinely wants an automated schema change, and the commit is then attributed to
 the credential by name — `Corabase API key (7c3f)` — so that reading `git log` a
 month later still distinguishes a change somebody made from one a pipeline made.
@@ -172,7 +172,7 @@ scope: `/auth/keys`, a person's own API keys, and `/auth/scopes`, the scope
 catalogue. Neither is an admin surface — each answers about the caller only.
 
 **The client SDK calls the moved paths; older SDKs still call the legacy ones.**
-`@rebasepro/client` defaults `cronPath` to `/admin/cron`. Every SDK released
+`@corabase/client` defaults `cronPath` to `/admin/cron`. Every SDK released
 before that default changed still calls `/cron`, so the alias in §8 stays until
 those clients are gone, and is removed at a major.
 
@@ -240,13 +240,13 @@ Paths are relative to `basePath` unless they start at `/.well-known`, `/mcp`,
 | `/livez` | ✓ — not under `basePath`, because a probe should not depend on it |
 | `/health` | ✓ — also answered at `/api/health`. It touches the database, so it is the readiness probe; in production the reason for a `degraded` verdict is logged, not returned |
 
-### MCP — only when the `mcp` surface is on (`REBASE_MCP_ENABLED=true`) and `REBASE_PUBLIC_URL` is set
+### MCP — only when the `mcp` surface is on (`CORABASE_MCP_ENABLED=true`) and `CORABASE_PUBLIC_URL` is set
 
 | Path | Gate | Notes |
 |---|---|---|
 | `/mcp` | an OAuth access token minted for this resource, or an `rk_` API key | not under `basePath`. `POST` is JSON-RPC; `GET` answers 405, since the server opens no streams |
 | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | none | discovery documents, public by the RFCs that define them (9728, 8414); the protected-resource one is also served at its path-suffixed form |
-| `/oauth/register` | none | dynamic client registration; `REBASE_MCP_OPEN_REGISTRATION=false` turns it off |
+| `/oauth/register` | none | dynamic client registration; `CORABASE_MCP_OPEN_REGISTRATION=false` turns it off |
 | `/oauth/authorize`, `/oauth/authorize/decision` | a signed-in person's consent | PKCE (`S256`) is mandatory |
 | `/oauth/token`, `/oauth/revoke` | the client: its code and PKCE verifier, or its refresh token | ✓ |
 | `/oauth/grants` | the signed-in person | lists and withdraws their own connected applications |
@@ -258,7 +258,7 @@ Paths are relative to `basePath` unless they start at `/.well-known`, `/mcp`,
 | `/meta/contract` | `schema:read`-gated inside an ungated router — see §7 |
 | `/docs` | the OpenAPI document. Unset `enableSwagger` (the default, every environment): the schema endpoint's audience, each caller the document of the tables `/schema/tables` describes to it (`404 DOCS_UNAVAILABLE` with no auth configured); `true`: public; `false`: the admin gate. With no tables served it answers `404 NO_TABLES` |
 | `/swagger` | Swagger UI over `/docs`. Only with `enableSwagger: true`, never in production |
-| `/metrics` | Prometheus text, only when `REBASE_METRICS=true`. Bearer `REBASE_METRICS_TOKEN` when that is set; readable by anyone who can reach the port when it is not, which boot warns about |
+| `/metrics` | Prometheus text, only when `CORABASE_METRICS=true`. Bearer `CORABASE_METRICS_TOKEN` when that is set; readable by anyone who can reach the port when it is not, which boot warns about |
 
 ### Known drift, not yet fixed
 

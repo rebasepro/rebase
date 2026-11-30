@@ -1,8 +1,8 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver, TableDescriptor } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyStringProperty } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, CompiledTable, DataDriver, InitializedDriver, TableDescriptor } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyStringProperty } from "@corabase/common/migrate";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 
@@ -29,7 +29,7 @@ import { tablesFrom } from "./helpers/tables";
 
 /**
  * A string column carrying only the admin's "hide this" hints. `admin` is
- * declared by `@rebasepro/cms-types`, which the server does not load, so the
+ * declared by `@corabase/cms-types`, which the server does not load, so the
  * property is built apart from the collection literal: a collection file that
  * loads that package carries exactly this object.
  */

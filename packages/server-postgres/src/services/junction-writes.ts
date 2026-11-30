@@ -1,8 +1,8 @@
 import { and, eq, getTableColumns, inArray, sql, type SQL } from "drizzle-orm";
 import { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
-import { ApiError, logger } from "@rebasepro/server";
-import { JUNCTION_PIVOT_KEY, soleJoinCondition, type ColumnDescriptor, type JoinStep } from "@rebasepro/types";
-import { canReadColumn, type RelationOfKind } from "@rebasepro/common";
+import { ApiError, logger } from "@corabase/server";
+import { JUNCTION_PIVOT_KEY, soleJoinCondition, type ColumnDescriptor, type JoinStep } from "@corabase/types";
+import { canReadColumn, type RelationOfKind } from "@corabase/common";
 import { DrizzleClient } from "../interfaces";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";
 import { relationMisconfigured } from "./collection-helpers";

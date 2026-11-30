@@ -6,7 +6,7 @@ sidebar_label: Railway
 
 Railway is a modern PaaS that takes the pain out of DevOps, and it supports European deployment regions (Amsterdam), so you keep regional hosting compliance.
 
-Nothing on this page is Railway-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Railway-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Create a project and an EU region
 
@@ -24,10 +24,10 @@ If your tables declare a `col.vector()` column, enable the extension once agains
 
 ## 3. Build the bundle and bake it into an image
 
-There is **no application image to build from your source**. `rebase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
+There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend. The published runtime image runs it:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Commit a three-line `Dockerfile` at the repository root, so Railway's build step is a copy rather than a compilation:
@@ -37,7 +37,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-Build the bundle in CI and commit or upload it as part of your release, or run `rebase build` before pushing. Either way the image Railway builds contains no toolchain and no source — upgrading Corabase later is a change to that `FROM` line, with your bundle untouched.
+Build the bundle in CI and commit or upload it as part of your release, or run `corabase build` before pushing. Either way the image Railway builds contains no toolchain and no source — upgrading Corabase later is a change to that `FROM` line, with your bundle untouched.
 
 Then: **New → GitHub Repo**, select your repository, and let Railway detect the Dockerfile at the root.
 
@@ -47,13 +47,13 @@ Then: **New → GitHub Repo**, select your repository, and let Railway detect th
 2. Go to the **Variables** tab.
 3. Add:
    - `JWT_SECRET`: a secure 32+ character random string.
-   - `REBASE_SERVICE_KEY`: another secure 32+ character random string.
+   - `CORABASE_SERVICE_KEY`: another secure 32+ character random string.
    - `NODE_ENV`: `production`
    - `CORS_ORIGINS`: your frontend domain (e.g. `https://your-app.up.railway.app`)
    - `FRONTEND_URL`: same as `CORS_ORIGINS`
    - `DISABLE_SELF_REGISTRATION`: `true`
-   - `REBASE_ADMIN_EMAIL`: the first administrator's address
-   - `REBASE_ADMIN_PASSWORD`: at least 12 characters
+   - `CORABASE_ADMIN_EMAIL`: the first administrator's address
+   - `CORABASE_ADMIN_PASSWORD`: at least 12 characters
 
    The last three are how this service gets an administrator at all: in production the first account to register is not promoted, so nothing else produces the first signed-in caller. Set them before the service first serves traffic — see [Your first admin](/docs/getting-started/deployment/#your-first-admin).
 
@@ -68,19 +68,19 @@ Railway sets `PORT` and the runtime binds to it, so there is no port to configur
 
 ## 6. The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty database comes up serving your tables.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty database comes up serving your tables.
 
 What `ensure` never does is change something that already exists: it does not alter a column type, drop anything, or edit an existing enum's labels, because a container restart must not reshape a schema as a side effect of a deploy.
 
 One thing therefore still needs the CLI, run from a checkout or a CI job:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-Point `DATABASE_URL` at your Postgres service's **public** connection string (Postgres widget → **Connect**); the referenced internal URL is only reachable from inside Railway. The runtime image ships without the CLI, so this never runs inside the container. For versioned migrations, commit migration files with `rebase db generate` and run `rebase db migrate` as a release step instead.
+Point `DATABASE_URL` at your Postgres service's **public** connection string (Postgres widget → **Connect**); the referenced internal URL is only reachable from inside Railway. The runtime image ships without the CLI, so this never runs inside the container. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
 
 ## File storage
 

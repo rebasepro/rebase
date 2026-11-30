@@ -1,7 +1,7 @@
 import {
     getDataSourceCapabilities
-} from "@rebasepro/types";
-import { CollectionRegistry, CollectionConfig, PostgresCollectionConfig, FirebaseCollectionConfig, ReferenceProperty, RelationProperty, StringProperty } from "@rebasepro/cms-types";
+} from "@corabase/types";
+import { CollectionRegistry, CollectionConfig, PostgresCollectionConfig, FirebaseCollectionConfig, ReferenceProperty, RelationProperty, StringProperty } from "@corabase/cms-types";
 
 /**
  * These fixtures used to declare the engine as `driver: "firestore"`. There is

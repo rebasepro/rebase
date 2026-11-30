@@ -2,15 +2,15 @@ import { useEntitySelectionDialog } from "../hooks/useSelectionDialog";
 
 import React, { useCallback, useMemo } from "react";
 
-import { FilterValues } from "@rebasepro/types";
-import { EntityReference, Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { EntityReference, Entity } from "@corabase/cms-types";
 import type { PreviewSize } from "../types/components/PropertyPreviewProps";
 import { ReferencePreview } from "../preview";
-import { Button, cls } from "@rebasepro/ui";
+import { Button, cls } from "@corabase/ui";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../hooks/useReferencePaths";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { rowOfEntity } from "@rebasepro/app";
+import type { AdminCollection } from "@corabase/cms-types";
+import { rowOfEntity } from "@corabase/app";
 
 export type ReferenceWidgetProps<M extends Record<string, unknown>> = {
     name?: string,

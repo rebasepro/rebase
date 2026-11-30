@@ -20,7 +20,7 @@
  * future change to one that is not made to the other fails here.
  */
 
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { prepareAdminUserValues, type AdminUserContext } from "../src/auth/admin-user-ops";
 import { resolveAuthHooks } from "../src/auth/auth-hooks";
 import { partialAuthRepository } from "./helpers/server-a-g3-auth-repository";

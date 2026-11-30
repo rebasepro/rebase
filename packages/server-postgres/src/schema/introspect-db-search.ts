@@ -25,7 +25,7 @@ import {
     type ColumnType,
     type SearchConfig,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { buildTableSearchColumnSpec, searchColumnStamps, SEARCH_STAMP_PREFIX } from "./search-column";
 import type { TableColumn } from "./introspect-db-logic";
 

@@ -31,7 +31,7 @@ When each user belongs to exactly one tenant, put it on their session token
 and name the claim:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -60,7 +60,7 @@ organizations), keep the memberships in a table of their own:
 
 ```ts
 // backend/schema/site-members.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 // One row per person per site they work on.
 export const siteMembers = defineTable("site_members", {
@@ -77,7 +77,7 @@ export const siteMembers = defineTable("site_members", {
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {

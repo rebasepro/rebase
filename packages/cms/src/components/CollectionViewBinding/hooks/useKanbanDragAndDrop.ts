@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
-import { setIn } from "@rebasepro/forms";
-import { RebaseContext, AnalyticsController, AdminCollection, RebaseData, Entity } from "@rebasepro/cms-types";
-import { saveEntityWithCallbacks, SaveEntityWithCallbacksProps, useSnackbarController, useTranslation } from "@rebasepro/app";
-import { BoardItem } from "@rebasepro/ui";
+import { setIn } from "@corabase/forms";
+import { RebaseContext, AnalyticsController, AdminCollection, RebaseData, Entity } from "@corabase/cms-types";
+import { saveEntityWithCallbacks, SaveEntityWithCallbacksProps, useSnackbarController, useTranslation } from "@corabase/app";
+import { BoardItem } from "@corabase/ui";
 import { BoardDataController } from "../useBoardDataController";
 import { generateKeyBetween } from "fractional-indexing";
 

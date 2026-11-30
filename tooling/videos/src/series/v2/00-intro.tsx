@@ -17,7 +17,7 @@ import { Body, checkFilm, Editor, Headline, Label, lines, Log, Prompt, useBodyFo
  *   4. Agents as first-class callers: scoped keys, staged review queue, and
  *      real Claude MCP App screenshots (`claude/1-table.png`, `2-edit-plan.png`).
  *   5. MIT self-hosting on any Postgres vs. Corabase Cloud (dedicated Postgres,
- *      hardware pricing, €0/seat CMS, same-day `pg_dump` + `rebase eject`).
+ *      hardware pricing, €0/seat CMS, same-day `pg_dump` + `corabase eject`).
  */
 
 const CYAN = CHROMA.cyan;
@@ -80,7 +80,7 @@ const Problem: React.FC = () => {
             <Headline text={H_PROBLEM} at={2} accent={CYAN} mark={["Wide-open", "tables"]} />
             <Body x={x} y={y} w={w} style={{ opacity: termO }}>
                 <Window title="zsh · rls-check 0.18.1" at={0} accent={CORAL} pad={tall ? "16px 20px" : "20px 26px"}>
-                    <Prompt command="npx @rebasepro/rls-check" at={2} size={tall ? 21 : 25} rate={0.45} />
+                    <Prompt command="npx @corabase/rls-check" at={2} size={tall ? 21 : 25} rate={0.45} />
                     <div style={{ height: 10 }} />
                     <Log
                         size={tall ? 17 : 20}
@@ -758,7 +758,7 @@ const Cloud: React.FC = () => {
                     }}
                 >
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 18, color: INK.high }}>
-                        pg_dump <span style={{ color: INK.muted }}>+</span> rebase eject{" "}
+                        pg_dump <span style={{ color: INK.muted }}>+</span> corabase eject{" "}
                         <span style={{ color: GREEN }}>→ same MIT image on your own server</span>
                     </span>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 13 : 15, color: GREEN }}>ZERO LOCK-IN</span>
@@ -777,7 +777,7 @@ export const INTRO_FILM: FilmSpec = checkFilm({
     accent: CYAN,
     backdrop: "neat",
     palette: "dawn",
-    endCommand: "pnpm dlx @rebasepro/cli init",
+    endCommand: "pnpm dlx @corabase/cli init",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

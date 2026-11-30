@@ -5,7 +5,7 @@ import {
     serializeLogicalCondition,
     deserializeLogicalCondition
 } from "../src/data/filter-dialect";
-import type { WhereFilterOp, FilterValues } from "@rebasepro/types";
+import type { WhereFilterOp, FilterValues } from "@corabase/types";
 
 // ---------------------------------------------------------------------------
 // Helper: round-trip assertion

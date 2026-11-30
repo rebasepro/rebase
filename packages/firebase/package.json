@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/firebase",
+  "name": "@corabase/firebase",
   "version": "0.38.1",
   "description": "Firebase data source for Corabase (open-source Postgres BaaS) — run the Corabase admin panel and SDK against Firestore.",
   "keywords": [
@@ -34,13 +34,13 @@
   "module": "./dist/index.es.js",
   "types": "./dist/index.d.ts",
   "dependencies": {
-    "@rebasepro/cms": "workspace:*",
-    "@rebasepro/cms-types": "workspace:*",
-    "@rebasepro/app": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/ui": "workspace:*",
-    "@rebasepro/utils": "workspace:*",
+    "@corabase/cms": "workspace:*",
+    "@corabase/cms-types": "workspace:*",
+    "@corabase/app": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/ui": "workspace:*",
+    "@corabase/utils": "workspace:*",
     "fast-equals": "6.0.2",
     "fuse.js": "^7.5.0",
     "react-router": "^8.3.0"
@@ -119,8 +119,8 @@
     ],
     "testEnvironment": "node",
     "moduleNameMapper": {
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
     },
     "maxWorkers": 4
   }

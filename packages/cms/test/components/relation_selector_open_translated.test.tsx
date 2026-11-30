@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { type Relation, EntityRelation } from "@rebasepro/cms-types";
+import { type Relation, EntityRelation } from "@corabase/cms-types";
 
 /**
  * The relation field's "open this record" button is named in the admin's
@@ -24,7 +24,7 @@ jest.mock("../../src/components/EntityPreviewBinding", () => ({
     EntityPreviewContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useData: () => ({
             table: () => ({ find: async () => ({ data: [], meta: { hasMore: false } }) })
@@ -50,11 +50,11 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { RelationSelector } from "../../src/components/RelationSelector";
 
 beforeAll(() => {

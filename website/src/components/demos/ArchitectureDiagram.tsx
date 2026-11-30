@@ -247,7 +247,7 @@ export function ArchitectureDiagram() {
                                 <svg className="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                             </div>
                             <span className="text-sm font-semibold text-tone-max">Typed SDK</span>
-                            <code className="text-[10px] bg-blue-500/5 border border-blue-500/15 px-1.5 py-0.5 rounded text-blue-300/70 font-mono">@rebasepro/client</code>
+                            <code className="text-[10px] bg-blue-500/5 border border-blue-500/15 px-1.5 py-0.5 rounded text-blue-300/70 font-mono">@corabase/client</code>
                             <span className="ml-auto text-[10px] text-tone-600">Browser · Node · Serverless · Edge</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-2.5">
@@ -283,7 +283,7 @@ export function ArchitectureDiagram() {
                         </div>
                         <span className="text-xs font-semibold text-tone-max">CLI</span>
                     </div>
-                    <code className="text-[9px] text-tone-600 font-mono mb-3">@rebasepro/cli</code>
+                    <code className="text-[9px] text-tone-600 font-mono mb-3">@corabase/cli</code>
                     <div className="flex-1 font-mono text-[10px] leading-[22px] text-tone-400">
                         {([
                             "init",
@@ -424,7 +424,7 @@ export function ArchitectureDiagram() {
                     <div className="rounded-lg border border-hairline bg-[#0f0f11] island-dark p-3.5 mb-2.5">
                         <div className="flex items-center gap-2 mb-2.5">
                             <span className="text-xs font-semibold text-primary-light">UI Kit</span>
-                            <code className="text-[10px] bg-primary/5 border border-primary/15 px-1.5 py-0.5 rounded text-primary-light/70 font-mono">@rebasepro/ui</code>
+                            <code className="text-[10px] bg-primary/5 border border-primary/15 px-1.5 py-0.5 rounded text-primary-light/70 font-mono">@corabase/ui</code>
                             <div className="ml-auto flex items-center gap-2">
                                 <Stat value="55+" label="components" />
                                 <Stat value="4" label="views" />

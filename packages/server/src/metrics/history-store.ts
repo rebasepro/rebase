@@ -30,7 +30,7 @@
  * The bootstrapper's own `SqlExec` takes an options object; each store wraps it
  * once and reads better for it. Same two shapes, same reason, as `job-store`.
  */
-import { revokeInternalTableSql, sqlRows } from "@rebasepro/common";
+import { revokeInternalTableSql, sqlRows } from "@corabase/common";
 
 
 export type Exec = (sql: string, params?: unknown[]) => Promise<unknown>;
@@ -183,7 +183,7 @@ export async function ensureMetricsHistory(exec: Exec): Promise<void> {
     // rls-disabled` the first time CI saw the table.
     //
     // REVOKE rather than `ENABLE ROW LEVEL SECURITY`, matching every other table
-    // in `REBASE_INTERNAL_TABLES`: RLS with no policy denies the same rows but
+    // in `CORABASE_INTERNAL_TABLES`: RLS with no policy denies the same rows but
     // is the weaker statement, because the grant survives and a later policy
     // reopens it. There is no row here any end user should reach, so "this role
     // has no privilege at all" is the honest encoding. The owner connection the

@@ -4,8 +4,8 @@ import { AuthenticatedPostgresBackendDriver, PostgresBackendDriver } from "../sr
 import { RealtimeService } from "../src/services/realtimeService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
-import { isSQLAdmin, type RebaseServerClient, type User } from "@rebasepro/types";
-import { type LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { isSQLAdmin, type RebaseServerClient, type User } from "@corabase/types";
+import { type LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { recordingDb, type RecordedQuery } from "./helpers/spg-b-recording-db";
 import { tableMetadata, testUser } from "./helpers/spg-b-fixtures";
 

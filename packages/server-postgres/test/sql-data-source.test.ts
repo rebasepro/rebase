@@ -18,16 +18,16 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
-import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { database as declareDatabase } from "@rebasepro/types";
-import { createRebaseBackend, type RebaseBackend } from "@rebasepro/server";
+import { CORABASE_USER_ROLE } from "@corabase/common";
+import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { database as declareDatabase } from "@corabase/types";
+import { createRebaseBackend, type RebaseBackend } from "@corabase/server";
 import { tablesFrom } from "./helpers/tables";
 
 async function whoamiDb(name: string): Promise<PGlite> {
     const db = new PGlite();
-    await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN`);
+    await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
     await db.exec("CREATE TABLE whoami (name text)");
     await db.query("INSERT INTO whoami (name) VALUES ($1)", [name]);
     return db;

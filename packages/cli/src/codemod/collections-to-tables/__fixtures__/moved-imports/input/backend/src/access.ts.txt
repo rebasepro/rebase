@@ -1,9 +1,9 @@
-import { checkOperation } from "@rebasepro/common";
-import type { MongoDBCollectionConfig } from "@rebasepro/types";
+import { checkOperation } from "@corabase/common";
+import type { MongoDBCollectionConfig } from "@corabase/types";
 
 export type Legacy = MongoDBCollectionConfig;
 
 export async function allowed() {
-    const { evaluateCondition } = await import("@rebasepro/common");
+    const { evaluateCondition } = await import("@corabase/common");
     return checkOperation("read", {}) && evaluateCondition({}, {});
 }

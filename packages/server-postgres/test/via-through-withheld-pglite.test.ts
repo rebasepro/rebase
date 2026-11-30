@@ -17,8 +17,8 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { RebaseApiError, col, defineTable, rel, type RelationDescriptor } from "@rebasepro/types";
-import { UNSERVED_TABLE, canReadRelation, compileSchema, viaJoinTableNames, type RelatedTables } from "@rebasepro/common";
+import { RebaseApiError, col, defineTable, rel, type RelationDescriptor } from "@corabase/types";
+import { UNSERVED_TABLE, canReadRelation, compileSchema, viaJoinTableNames, type RelatedTables } from "@corabase/common";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";

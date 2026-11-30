@@ -1,5 +1,5 @@
 ---
-sourceHash: 94903637e19db24e
+sourceHash: a377c02dc9a46bcf
 title: El endpoint remoto de MCP
 sidebar_label: Endpoint remoto de MCP
 description: Sirve MCP desde un backend desplegado en /mcp, para que las personas que usan tu app puedan conectar Claude o Cursor como ellas mismas — OAuth con pantalla de consentimiento, diecisiete herramientas bajo tres alcances, cada llamada bajo su propia seguridad a nivel de fila.
@@ -7,7 +7,7 @@ description: Sirve MCP desde un backend desplegado en /mcp, para que las persona
 
 :::tip[¿Conectando Claude a tus propios proyectos?]
 Ese es el [conector de Corabase](/docs/ai/rebase-connector/): un conector para
-todos ellos, y un servidor autoalojado se une a él con `rebase cloud connect`. Esta
+todos ellos, y un servidor autoalojado se une a él con `corabase cloud connect`. Esta
 página es para las personas que **usan** tu aplicación.
 :::
 
@@ -20,41 +20,41 @@ seguridad a nivel de fila (row-level security).
 Está desactivado a menos que lo actives, y ambas variables son obligatorias:
 
 ```bash
-REBASE_MCP_ENABLED=true
-REBASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
+CORABASE_MCP_ENABLED=true
+CORABASE_PUBLIC_URL=https://app.example.com   # this deployment's real origin
 ```
 
-Sin `REBASE_PUBLIC_URL`, un secreto JWT o un controlador de datos que pueda delimitar el alcance de una consulta
+Sin `CORABASE_PUBLIC_URL`, un secreto JWT o un controlador de datos que pueda delimitar el alcance de una consulta
 a un solo usuario, el endpoint se niega a montarse y explica el motivo en el registro de inicio. Ningún
-`REBASE_ROLE` lo activa.
+`CORABASE_ROLE` lo activa.
 
-Un despliegue que responde con más de un nombre, como un dominio antiguo que se mantiene mientras los clientes pasan a uno nuevo, enumera los demás en `REBASE_PUBLIC_URL_ALIASES`:
+Un despliegue que responde con más de un nombre, como un dominio antiguo que se mantiene mientras los clientes pasan a uno nuevo, enumera los demás en `CORABASE_PUBLIC_URL_ALIASES`:
 
 ```bash
-REBASE_PUBLIC_URL=https://app.example.com
-REBASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
+CORABASE_PUBLIC_URL=https://app.example.com
+CORABASE_PUBLIC_URL_ALIASES=https://app.example.org   # comma-separated origins
 ```
 
-Una petición a un alias recibe documentos, un emisor y un desafío que nombran ese alias, de modo que un cliente conectado con cualquiera de las dos URL sigue funcionando, y se acepta un token emitido con cualquiera de ellos. Un Host que no figura en la lista se responde como `REBASE_PUBLIC_URL`. Una entrada que no es un origen se omite con un aviso.
+Una petición a un alias recibe documentos, un emisor y un desafío que nombran ese alias, de modo que un cliente conectado con cualquiera de las dos URL sigue funcionando, y se acepta un token emitido con cualquiera de ellos. Un Host que no figura en la lista se responde como `CORABASE_PUBLIC_URL`. Una entrada que no es un origen se omite con un aviso.
 
-`rebase dev` es la única excepción: activa `/mcp` para el servidor que
+`corabase dev` es la única excepción: activa `/mcp` para el servidor que
 inicia, y ese servidor define su propia dirección, `http://localhost:<port>`, como
-la URL pública, por lo que no hay nada que configurar. Una línea `REBASE_MCP_ENABLED`
+la URL pública, por lo que no hay nada que configurar. Una línea `CORABASE_MCP_ENABLED`
 en la shell o en `.env` sigue decidiendo, `false` incluido. El banner de desarrollo
 imprime el endpoint en una línea `MCP:` una vez que se ha montado.
 
 ## Conectar un cliente
 
 ```bash
-rebase mcp connect            # pick the clients to connect, from a list
-rebase mcp connect --client claude-code,cursor
-rebase mcp connect --print    # the URL, the command and the install links; changes nothing
-rebase mcp url                # the URL alone
+corabase mcp connect            # pick the clients to connect, from a list
+corabase mcp connect --client claude-code,cursor
+corabase mcp connect --print    # the URL, the command and the install links; changes nothing
+corabase mcp url                # the URL alone
 ```
 
-`rebase mcp connect` le pregunta al servidor dónde está `/mcp`, leyendo el documento que
+`corabase mcp connect` le pregunta al servidor dónde está `/mcp`, leyendo el documento que
 publica en `/.well-known/oauth-protected-resource/mcp`, de modo que la URL sea la correcta
-detrás de un proxy, bajo `REBASE_PUBLIC_URL`, y en un puerto de desarrollo que haya cambiado. Luego
+detrás de un proxy, bajo `CORABASE_PUBLIC_URL`, y en un puerto de desarrollo que haya cambiado. Luego
 conecta cada cliente que elijas:
 
 | Cliente | `--client` | Qué sucede |
@@ -71,8 +71,8 @@ se listan indicando que necesitan un proyecto desplegado. `--client all` nombra 
 Sin una terminal, o bajo `--json`, y sin `--client`, el comando imprime lo que
 hace `--print` y no conecta nada.
 
-El servidor al que consulta es el del propio proyecto: `REBASE_BASE_URL`, o de lo contrario el
-`rebase dev` en ejecución. `--cloud` consulta al proyecto de Corabase Cloud al que está vinculado el
+El servidor al que consulta es el del propio proyecto: `CORABASE_BASE_URL`, o de lo contrario el
+`corabase dev` en ejecución. `--cloud` consulta al proyecto de Corabase Cloud al que está vinculado el
 directorio, y `--url <server>` a cualquier backend. Un servidor con `/mcp` desactivado no responde nada
 allí, y el comando indica cómo activarlo.
 
@@ -94,7 +94,7 @@ lo ve, con instrucciones sobre cómo activarlo.
 
 - **OAuth, con una pantalla de consentimiento.** Un cliente encuentra el servidor de autorización
   a través de `/.well-known/oauth-protected-resource`, se registra a sí mismo (el registro dinámico
-  está activo por defecto; `REBASE_MCP_OPEN_REGISTRATION=false` lo limita a los clientes que registres)
+  está activo por defecto; `CORABASE_MCP_OPEN_REGISTRATION=false` lo limita a los clientes que registres)
   y envía a la persona a una pantalla de consentimiento que inicia su sesión a través de tu `/auth/login` existente.
   A una cuenta con un segundo factor de autenticación se le solicita su código de autenticador o un código de recuperación,
   a través de las rutas existentes de `/auth/mfa/challenge`. Cuando el propio frontend de tu aplicación
@@ -132,19 +132,19 @@ lo ve, con instrucciones sobre cómo activarlo.
   - `show_app` ejecuta una aplicación que el modelo escribe para la tarea en cuestión: un
     componente de React (`code`) y las tablas (`tables`) que lee. Importa los
     propios paquetes de Corabase, de modo que el mismo código funcione en tu proyecto:
-    - `@rebasepro/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate`
+    - `@corabase/app`: `useRows`, `useRow`, `useRowCount`, `useAggregate`
       y `useRowWrites` sobre las filas del proyecto;
-    - `@rebasepro/cms`: el `CollectionPanel` del panel de administración (con
+    - `@corabase/cms`: el `CollectionPanel` del panel de administración (con
       `CollectionToolbar` y sus componentes, y `onRowClick`, que pasa a la
       app la fila clickeada tal como la lee `useRows`), `RecordForm` y `FormField`,
       `RecordDetail`, `FieldValue` y `useSidePanel`, cada uno nombrando su
       tabla por ruta, con tus campos personalizados, vistas y acciones;
-    - `@rebasepro/ui`, todo el kit de interfaz de usuario, incluyendo `SplitView` y las tarjetas de KPI y
+    - `@corabase/ui`, todo el kit de interfaz de usuario, incluyendo `SplitView` y las tarjetas de KPI y
       gráficos.
 
     El servidor lo compila primero, por lo que un error de sintaxis, un módulo que la vista
-    no sirva o un nombre que no proporcione desde `@rebasepro/cms` o
-    `@rebasepro/app` será el error de la llamada, junto con su línea. Un error durante
+    no sirva o un nombre que no proporcione desde `@corabase/cms` o
+    `@corabase/app` será el error de la llamada, junto con su línea. Un error durante
     su ejecución se muestra en su lugar y se comunica al modelo con el siguiente
     mensaje de la persona. Una app solo puede usar las tablas que enumera. Sus estilos son
     las utilidades estándar de Tailwind, compiladas con la vista antes de que
@@ -184,11 +184,11 @@ lo ve, con instrucciones sobre cómo activarlo.
   su RLS. Las apps residen en `rebase.saved_apps`, que el backend crea
   la primera vez que una herramienta lo utiliza y no se concede a ningún usuario final.
   El panel de administración abre las mismas apps: añade `savedAppsView` de
-  `@rebasepro/cms` a tus `views`. Ejecuta una app en un iframe aislado (sandboxed)
+  `@corabase/cms` a tus `views`. Ejecuta una app en un iframe aislado (sandboxed)
   sin `allow-same-origin` y sin red propia, y retransmite sus llamadas
   a herramientas a `POST /api/admin/apps/mcp`, las mismas herramientas para la sesión del
   panel de administración, que se monta con las rutas de administración independientemente de si
-  `REBASE_MCP_ENABLED` está establecido o no. Los nombres y formas de las herramientas aún pueden cambiar.
+  `CORABASE_MCP_ENABLED` está establecido o no. Los nombres y formas de las herramientas aún pueden cambiar.
 - **Las autorizaciones otorgadas antes de 0.24 conservan su alcance.** `mcp:read` se interpreta como
   `data:read`, y `mcp:write` como `data:write data:delete`, en autorizaciones almacenadas y
   en tokens ya emitidos.

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "@jest/globals";
 import { Hono } from "hono";
-import type { EmailSendOptions, EmailService, SaveProps } from "@rebasepro/types";
-import type { LegacyAuthCollectionConfig, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { EmailSendOptions, EmailService, SaveProps } from "@corabase/types";
+import type { LegacyAuthCollectionConfig, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { createBuiltinAuthAdapter } from "../src/auth/builtin-auth-adapter";
 import type { AuthHooks } from "../src/auth/auth-hooks";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createMemoryStorage, resolveAuthFlowMode } from "../src/auth";
 import { createRebaseClient } from "../src/index";
-import { AUTH_FLOW_HEADER } from "@rebasepro/types";
+import { AUTH_FLOW_HEADER } from "@corabase/types";
 
 /**
  * Signed out about an hour after signing in.

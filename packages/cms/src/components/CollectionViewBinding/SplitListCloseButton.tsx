@@ -1,7 +1,7 @@
 import React from "react";
 
-import { IconButton, iconSize, PanelLeftCloseIcon, Tooltip } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { IconButton, iconSize, PanelLeftCloseIcon, Tooltip } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 import { useSplitView } from "./SplitViewContext";
 

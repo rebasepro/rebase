@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { PushDelivery, PushSender, PushTarget } from "@rebasepro/types";
+import type { PushDelivery, PushSender, PushTarget } from "@corabase/types";
 import { createPushService, createUnconfiguredPushService } from "./push-service";
 import type { PushStore, StoredPushSubscription } from "./push-store";
 

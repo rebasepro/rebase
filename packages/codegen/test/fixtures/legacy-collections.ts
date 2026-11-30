@@ -14,7 +14,7 @@
  * no longer admit (bare enum ids, a property type nothing defines), because
  * they are the shapes the generator was hardened against.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 /** Loosely written fixture data, handed to the generator as the collections it is. */
 const loose = (data: unknown[]): LegacyCollectionConfig[] => data.map(entry => entry as LegacyCollectionConfig);

@@ -1,5 +1,5 @@
 /**
- * CLI command: `rebase cloud <group> [action] [options]`
+ * CLI command: `corabase cloud <group> [action] [options]`
  *
  * A single entry point for everything you do against Corabase Cloud — the hosted
  * control plane. Auth, project link, deploys, databases, and the rest are all
@@ -60,14 +60,14 @@ import {
 import { ACTION_HELP, printActionHelp } from "./action-help";
 
 /**
- * Every flag in the `rebase cloud` family that takes a value, and the short
+ * Every flag in the `corabase cloud` family that takes a value, and the short
  * spellings of them — the globals aside, which `GLOBAL_CLOUD_FLAGS` declares.
  *
  * {@link positionals} needs them for one reason: `arg` only consumes a flag's
  * value when the flag is declared, and an undeclared one leaves its value
- * behind as a bare word in the action's position. `rebase cloud deployments
- * --limit 5` dispatched to an action called "5", `rebase cloud debug --host
- * staging.example.com` to one called "staging.example.com", and `rebase cloud
+ * behind as a bare word in the action's position. `corabase cloud deployments
+ * --limit 5` dispatched to an action called "5", `corabase cloud debug --host
+ * staging.example.com` to one called "staging.example.com", and `corabase cloud
  * projects --name shop create` to one called "shop" — each refused as an unknown
  * command, for a line the command's own help offers.
  *
@@ -182,7 +182,7 @@ export const CLOUD_VALUE_FLAGS = {
 } as const;
 
 /**
- * Positional tokens after `rebase cloud` (group, action, …).
+ * Positional tokens after `corabase cloud` (group, action, …).
  *
  * Two things stop a flag being mistaken for the group or the action.
  * `GLOBAL_CLOUD_FLAGS` and {@link CLOUD_VALUE_FLAGS} are declared so `arg`
@@ -285,7 +285,7 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
     // alone printed text, so an agent reading the family's help as JSON
     // choked on exactly the command it most needed to read.
     if ((group === "deploy" || group === "access-token") && !wantsHelp) initOutputMode(rawArgs, { whenPiped: "human" });
-    // A flag is never an action. `rebase cloud env --frobnicate` used to read
+    // A flag is never an action. `corabase cloud env --frobnicate` used to read
     // the flag as the action and refuse it as an unknown *command* — a refusal,
     // but about the wrong half of the line; the group's own parser is what
     // knows the flag is undeclared, and it never got the chance to say so.
@@ -293,10 +293,10 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
     // action is deliberately "these are somebody else's positionals".
     const action = pos.slice(1).find(token => !token.startsWith("-"));
 
-    // The index help is for `rebase cloud` and `rebase cloud --help` — that is,
+    // The index help is for `corabase cloud` and `corabase cloud --help` — that is,
     // when no group was named. It used to also fire whenever `subcommand` was
     // the literal `"--help"`, which `cli.ts` set for *any* `--help` anywhere in
-    // the line, so `rebase cloud env --help` printed this page instead of env's
+    // the line, so `corabase cloud env --help` printed this page instead of env's
     // and the per-group help in seven modules was unreachable. Keyed on the
     // group now, which is the thing that actually decides whose help this is.
     if (!group) {
@@ -310,8 +310,8 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
     // to have a `case "--help"`. The others took `rawArgs` and ignored the
     // action entirely, so the flag did nothing and the command ran: `rebase
     // cloud env --help` tried to list variables and failed on "No project
-    // specified", `rebase cloud deploy --help` started resolving a project, and
-    // `rebase cloud link --help` opened an *interactive project picker* — a
+    // specified", `corabase cloud deploy --help` started resolving a project, and
+    // `corabase cloud link --help` opened an *interactive project picker* — a
     // prompt, from a flag whose entire job is to print text and exit.
     //
     // Answering centrally makes that structurally impossible: `--help` cannot
@@ -320,15 +320,15 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
     // to running something.
     //
     // Resolved most-specific-first. Group-level was all there was, so `rebase
-    // cloud projects create --help` and `rebase cloud deploy --help` printed the
+    // cloud projects create --help` and `corabase cloud deploy --help` printed the
     // index — a list of groups, no flags — and `--name`, `--subdomain` and
     // `--type` had no discoverable spelling anywhere in the CLI. They were found
     // on a real first deploy by reading `dist/index.es.js.map`.
     if (wantsHelp) {
         // Through the alias, because the dispatch accepts both spellings and a
-        // page keyed on one of them is not a page for the other: `rebase cloud
+        // page keyed on one of them is not a page for the other: `corabase cloud
         // database create --help` reached the group index while
-        // `rebase cloud db create --help` printed the flags.
+        // `corabase cloud db create --help` printed the flags.
         const canonical = GROUP_ALIASES[group] ?? group;
         // Most specific first: `storage keys create --help` has a page of its
         // own, and falls back to `storage keys`'s when the third word is an
@@ -496,8 +496,8 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
             // here is the one thing worth a pointed refusal.
             if (action === "set") {
                 fail(
-                    "`rebase cloud resources set` is now `rebase cloud compute set` — CPU, memory, replicas and cost.",
-                    "`rebase cloud resources` lists what this project declares against what the platform provisioned.",
+                    "`corabase cloud resources set` is now `corabase cloud compute set` — CPU, memory, replicas and cost.",
+                    "`corabase cloud resources` lists what this project declares against what the platform provisioned.",
                     "renamed"
                 );
             }
@@ -531,12 +531,12 @@ export async function cloudCommand(subcommand: string | undefined, rawArgs: stri
             //
             // It used to print a red line to stderr and then the ENTIRE help
             // page to stdout before exiting 1. Two things wrong with that: a
-            // piped `rebase cloud typo` handed its caller ~60 lines of
+            // piped `corabase cloud typo` handed its caller ~60 lines of
             // ANSI-coloured help where the contract promises one JSON value,
             // and even on a terminal it put the remedy on the RESULTS stream of
             // a command that produced no result. The hint names `--help`, which
             // is the one command whose result the page actually is.
-            fail(`Unknown cloud command: ${group}`, "Run `rebase cloud --help`.", "unknown_command");
+            fail(`Unknown cloud command: ${group}`, "Run `corabase cloud --help`.", "unknown_command");
     }
 }
 
@@ -567,7 +567,7 @@ async function projectsGroup(action: string | undefined, rawArgs: string[]): Pro
             printCloudHelp();
             break;
         default:
-            fail(`Unknown projects command: ${action}`, "Run `rebase cloud --help`.", "unknown_command");
+            fail(`Unknown projects command: ${action}`, "Run `corabase cloud --help`.", "unknown_command");
     }
 }
 
@@ -581,7 +581,7 @@ async function deploymentsGroup(action: string | undefined, rawArgs: string[]): 
             printCloudHelp();
             break;
         default:
-            fail(`Unknown deployments command: ${action}`, "Run `rebase cloud --help`.", "unknown_command");
+            fail(`Unknown deployments command: ${action}`, "Run `corabase cloud --help`.", "unknown_command");
     }
 }
 
@@ -603,7 +603,7 @@ async function deploymentsGroup(action: string | undefined, rawArgs: string[]): 
 export const CLOUD_GROUPS: HelpAction[] = [
     { action: "login", section: "Auth", description: "Sign in to the control plane" },
     { action: "logout", section: "Auth", description: "Sign out" },
-    { action: "whoami", section: "Auth", description: "Show the current session, or what REBASE_TOKEN may do" },
+    { action: "whoami", section: "Auth", description: "Show the current session, or what CORABASE_TOKEN may do" },
     { action: "access-token", section: "Auth", description: "Print the bearer this CLI would send now, refreshed if close to expiry" },
     { action: "tokens", section: "Auth", description: "Tokens for CI and agents, each narrowed to one project" },
 
@@ -639,7 +639,7 @@ export const CLOUD_GROUPS: HelpAction[] = [
     { action: "extensions", section: "Config", description: "The Postgres extension allowlist" },
     { action: "settings", section: "Config", description: "Name, subdomain, repository, branch, Studio access" },
     { action: "app-key", section: "Config", args: "[rotate]", description: "The app key `init --claim` wrote into .env, and replacing it. Owners and admins" },
-    { action: "service-key", section: "Config", args: "[rotate] [--preview <name>]", description: "REBASE_SERVICE_KEY, admin on the app's API: its state, and replacing it; a backend preview's own with --preview. Owners and admins" },
+    { action: "service-key", section: "Config", args: "[rotate] [--preview <name>]", description: "CORABASE_SERVICE_KEY, admin on the app's API: its state, and replacing it; a backend preview's own with --preview. Owners and admins" },
 
     { action: "orgs", section: "Organizations", description: "Organizations you belong to, and their members" },
     { action: "access", section: "Organizations", description: "Who can reach one project, with what role, and its invitations" },
@@ -652,7 +652,7 @@ export const CLOUD_GROUPS: HelpAction[] = [
     { action: "notifications", section: "Deploy & observe", description: "Send deploy, backup, billing and usage events to Slack, Discord or any URL" },
     // Both of these dispatch and have a page, and both were absent from this
     // list — so the command that names what a project costs, and the one that
-    // names what it declares, were undiscoverable from `rebase cloud --help`,
+    // names what it declares, were undiscoverable from `corabase cloud --help`,
     // which is where an agent finds the family.
     { action: "resources", section: "Other resources", description: "What the code declares against what the platform provisioned" },
     { action: "compute", section: "Other resources", description: "What this project reserves, what it costs, and how to change it" },
@@ -672,7 +672,7 @@ function printCloudHelp(): void {
         actions: CLOUD_GROUPS,
         notes: [
             "Most commands act on the linked project (.rebase/cloud.json) unless --project is given.",
-            "With REBASE_TOKEN set (a token from `rebase cloud tokens create`), commands use it instead of your login.",
+            "With CORABASE_TOKEN set (a token from `corabase cloud tokens create`), commands use it instead of your login.",
             "Every group answers `--help` with its own page: actions, arguments and flags.",
             "Docs: https://corabase.dev/docs"
         ]

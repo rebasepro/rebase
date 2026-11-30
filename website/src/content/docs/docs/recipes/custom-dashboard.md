@@ -1,14 +1,14 @@
 ---
 title: "Recipe: Custom Dashboard"
 sidebar_label: Custom Dashboard
-description: "Build a dashboard page with KPI tiles and charts — numbers computed in SQL, drawn with the blocks from @rebasepro/ui."
+description: "Build a dashboard page with KPI tiles and charts — numbers computed in SQL, drawn with the blocks from @corabase/ui."
 ---
 
 ## Overview
 
 A dashboard is three pieces: a backend function that computes the numbers in
 SQL, a component that loads them with `useInsightData` and draws them with the
-blocks from `@rebasepro/ui`, and a place to show it — here, a page
+blocks from `@corabase/ui`, and a place to show it — here, a page
 of its own in the drawer.
 
 Count on the server. Fetching rows into the browser and adding them up is right
@@ -22,7 +22,7 @@ and row-level security apply to the figures too:
 
 ```ts
 // functions/dashboard.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.use("/*", requireAuth);
@@ -67,10 +67,10 @@ component reading the same key shares the result. The blocks draw their own
 loading, error and empty states:
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
@@ -170,10 +170,10 @@ the drawer orders groups rather than individual views.
 
 A view component receives no props. To route somewhere — another custom view, a
 collection, an entity — reach for `useUrlController`, which is exported from
-`@rebasepro/cms`:
+`@corabase/cms`:
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
+import { useUrlController } from "@corabase/cms";
 
 function DashboardView() {
     const urlController = useUrlController();
@@ -207,8 +207,8 @@ usually what you want for a row in a list.
 counts, or one record in the side panel.
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard } from "@rebasepro/ui";
+import { useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard } from "@corabase/ui";
 
 function OrdersByStatus({ counts, loading }: { counts?: Record<string, number>; loading: boolean }) {
     const urls = useUrlController();

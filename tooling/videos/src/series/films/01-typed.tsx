@@ -11,7 +11,7 @@ const Editor: React.FC<React.ComponentProps<typeof KitEditor>> = (p) => <KitEdit
  * 01 — TYPED, END TO END.
  *
  * One collection file; the generator writes the client's types from it and
- * `rebase dev` keeps them current; the editor checks every query; a typo is a
+ * `corabase dev` keeps them current; the editor checks every query; a typo is a
  * compile error; server code gets the same typed accessors.
  *
  * Every line on screen is the product's own: the collection is an excerpt of
@@ -71,7 +71,7 @@ const QUERY = `const { data } = await client.data.posts.find({
     limit: 10,
 });`;
 
-const SERVER = `import { defineFunction } from "@rebasepro/server/functions";
+const SERVER = `import { defineFunction } from "@corabase/server/functions";
 import type { Database } from "../generated/sdk/database.types";
 
 export default defineFunction<Database>((app, { rebase }) => {
@@ -100,14 +100,14 @@ const Generate: React.FC = () => {
     const frame = useCurrentFrame();
     const { x, y, w, format } = useBody(format2(useStage().format));
     const tall = format === "tall";
-    const t = 8 + "rebase generate-sdk".length * 0.6 + 8;
+    const t = 8 + "corabase generate-sdk".length * 0.6 + 8;
     const kept = useCue({ line: "generate", word: "current", plus: -6 }) ?? 9999;
     return (
         <>
             <Headline text="Corabase writes the types." accent={ACCENT} mark={["types."]} />
             <At x={x} y={y} w={tall ? w : 1240}>
                 <Window title="zsh">
-                    <Prompt command="rebase generate-sdk" at={8} size={tall ? 27 : 30} rate={0.6} />
+                    <Prompt command="corabase generate-sdk" at={8} size={tall ? 27 : 30} rate={0.6} />
                     <Log
                         size={tall ? 23 : 26}
                         lines={[
@@ -123,7 +123,7 @@ const Generate: React.FC = () => {
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 25 : 28, color: INK.high, padding: "10px 18px", borderRadius: 9, border: `2px solid ${ACCENT}` }}>
                         generated/sdk/database.types.ts
                     </span>
-                    <span style={{ fontFamily: FONT.body, fontSize: tall ? 25 : 28, color: INK.copy }}>regenerated on every save by rebase dev</span>
+                    <span style={{ fontFamily: FONT.body, fontSize: tall ? 25 : 28, color: INK.copy }}>regenerated on every save by corabase dev</span>
                 </div>
             </At>
         </>

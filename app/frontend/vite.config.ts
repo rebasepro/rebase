@@ -4,7 +4,7 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import svgr from "vite-plugin-svgr";
 import tailwindcss from "@tailwindcss/vite";
-import { rebaseBackendGuard, rebaseMcpViewPlugin, rebasePreloadFonts } from "@rebasepro/app/vitePlugin";
+import { rebaseBackendGuard, rebaseMcpViewPlugin, rebasePreloadFonts } from "@corabase/app/vitePlugin";
 import { visualizer } from "rollup-plugin-visualizer";
 
 const PACKAGES_DIR = path.resolve(__dirname, "../../packages");
@@ -15,7 +15,7 @@ const PACKAGES_DIR = path.resolve(__dirname, "../../packages");
  * This was a hand-written list of fourteen, and it carried a comment about the
  * one it had already been caught missing: "without this one `utils` alone came
  * from its built `dist`, so edits to it did nothing in dev until the package
- * was rebuilt." It was still missing `@rebasepro/cms-types`, with exactly
+ * was rebuilt." It was still missing `@corabase/cms-types`, with exactly
  * that consequence — an edit there does nothing, and what runs is whatever
  * `dist` was last built, which is worse than nothing happening because it looks
  * like the edit was wrong.
@@ -38,9 +38,9 @@ function workspaceSourceAliases(): Record<string, string> {
 
 export default defineConfig({
     envDir: path.resolve(__dirname, ".."),
-    // The public path this app is served under, from its `path` in rebase.json.
+    // The public path this app is served under, from its `path` in corabase.json.
     // See docs/apps-and-runtimes.md §4.2.
-    base: process.env.REBASE_APP_BASE ?? "/",
+    base: process.env.CORABASE_APP_BASE ?? "/",
     server: {
         port: 5173,
         strictPort: false,
@@ -49,7 +49,7 @@ export default defineConfig({
         }
     },
     // No `esbuild` block: Vite 8 transforms with oxc and ignores it, and
-    // having one made every `rebase dev` and build print "Both esbuild and oxc
+    // having one made every `corabase dev` and build print "Both esbuild and oxc
     // options were set".
     build: {
         minify: true,
@@ -95,7 +95,7 @@ export default defineConfig({
                             test: /[\\/]packages[\\/]app[\\/]src[\\/]/,
                             tags: ["$initial"]
                         },
-                        // @rebasepro/common, utils and types: what the entry reaches
+                        // @corabase/common, utils and types: what the entry reaches
                         // statically, in one chunk. common and utils declare
                         // `"sideEffects": false`, so the modules the entry does not use
                         // stay out, and the ones it shares with lazy chunks would
@@ -105,7 +105,7 @@ export default defineConfig({
                             test: /[\\/]packages[\\/](common|utils|types)[\\/]src[\\/]/,
                             tags: ["$initial"]
                         },
-                        // @rebasepro/client: the same, and for the same reason.
+                        // @corabase/client: the same, and for the same reason.
                         // Its offline engine is fetched with `import()` when a
                         // client turns offline on; without this group the
                         // modules the entry shares with it (transport, collection
@@ -171,7 +171,7 @@ export default defineConfig({
                                 // preload set. The `$initial` group above takes the static
                                 // ones; the map gets its own async chunk.
 
-                                // No `@rebasepro/*` package is named here. This app resolves
+                                // No `@corabase/*` package is named here. This app resolves
                                 // them to SOURCE, so a name applies to individual modules,
                                 // and a named group takes a module's dependencies with it:
                                 // every lazy module of the package is welded to its static
@@ -202,7 +202,7 @@ export default defineConfig({
         }
     },
     optimizeDeps: { include: ["react/jsx-runtime", "pgsql-ast-parser"] },
-    // This app bundles @rebasepro/studio from source, so the schema
+    // This app bundles @corabase/studio from source, so the schema
     // visualizer's layout worker (`dagre-layout.worker.ts`) is built here, by
     // this config, not by the library's. Module workers, as the library builds
     // them: under Vite's `iife` default dagre's CommonJS files find no
@@ -243,8 +243,8 @@ template: "raw-data" })
             "react-dom": path.resolve(__dirname, "./node_modules/react-dom"),
             // Package-name aliases, and they cover subpaths too: Vite matches an
             // alias against the prefix up to a "/" boundary and the FIRST match
-            // wins, so `@rebasepro/ui/index.css` is rewritten to
-            // packages/ui/src/index.css by the `@rebasepro/ui` entry this spread
+            // wins, so `@corabase/ui/index.css` is rewritten to
+            // packages/ui/src/index.css by the `@corabase/ui` entry this spread
             // registers. There used to be a second entry below claiming the
             // opposite — "subpath exports are not covered" — pointing at
             // packages/ui/index.css, which does not exist. It was dead, and the

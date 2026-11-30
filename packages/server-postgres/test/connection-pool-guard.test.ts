@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { guardPoolAgainstDirtyRelease } from "../src/connection";
 
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: {
         error: jest.fn(),
         warn: jest.fn(),
@@ -10,7 +10,7 @@ jest.mock("@rebasepro/server", () => ({
     }
 }));
 
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 /**
  * A real pg-pool, never connected, with its private `_expired` set swapped

@@ -15,13 +15,13 @@ import { describe, it, expect, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { integer, jsonb, numeric, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { RealtimeService } from "../src/services/realtimeService";
 import { serializeColumnToServer } from "../src/data-transformer";
-import { col } from "@rebasepro/types";
+import { col } from "@corabase/types";
 import { columnOf } from "./helpers/codec-columns";
 
 const peopleTable = pgTable("people", {

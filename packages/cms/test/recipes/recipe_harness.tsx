@@ -1,8 +1,8 @@
 import React from "react";
 import { BrowserRouter } from "react-router";
-import type { DataDriver, FilterValues, OrderByTuple, User, WhereFilterOp } from "@rebasepro/types";
-import type { ComponentOverrideMap, CollectionCustomView } from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
+import type { DataDriver, FilterValues, OrderByTuple, User, WhereFilterOp } from "@corabase/types";
+import type { ComponentOverrideMap, CollectionCustomView } from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
 import { fakeStorageSource } from "../helpers/fakes";
 
 /**

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "@jest/globals";
-import type { DatabaseAdmin } from "@rebasepro/types";
-import { ApiError } from "@rebasepro/server";
+import type { DatabaseAdmin } from "@corabase/types";
+import { ApiError } from "@corabase/server";
 import {
     classifyRows,
     columnDefinitionSql,

@@ -21,7 +21,7 @@
  *
  * To see the oracle fail, make `classifyTable` ignore one column attribute.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { SchemaFacts } from "../src/schema/classify-change";
 import { classifyEditedTables as classifyCompiledTables, generateSchemaCommit as generateCompiledCommit } from "../src/schema/generate-schema-commit";
 import { planSchema } from "../src/schema/plan/plan-schema";

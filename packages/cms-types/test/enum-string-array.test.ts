@@ -1,5 +1,5 @@
-import type { CollectionConfig, EnumValueConfig, EnumValues, StringProperty } from "@rebasepro/cms-types";
-import { resolvePropertyEnum, enumToObjectEntries, CollectionRegistry } from "@rebasepro/cms-types";
+import type { CollectionConfig, EnumValueConfig, EnumValues, StringProperty } from "@corabase/cms-types";
+import { resolvePropertyEnum, enumToObjectEntries, CollectionRegistry } from "@corabase/cms-types";
 
 /**
  * `enum: ["draft", "published"]` — a plain list of values — is what a JS

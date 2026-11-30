@@ -1,5 +1,5 @@
 ---
-sourceHash: 68aa6b76fbe1dd6b
+sourceHash: 52407f0e8683b639
 title: Modos de Visualização
 sidebar_label: Modos de Visualização
 description: "Mostre as linhas de uma tabela como lista, planilha, cards ou quadro kanban; escolha o que preenche o título, imagem, status e data de cada registro; e defina a ordenação padrão, filtros e predefinições de filtro com um clique."
@@ -22,7 +22,7 @@ galeria) no mesmo seletor, controlados pela mesma barra de ferramentas: consulte
 
 ```ts
 // backend/schema/tasks.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -39,7 +39,7 @@ export const tasks = defineTable("tasks", {
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -155,7 +155,7 @@ O CMS preenche alguns slots a partir das colunas da tabela (consulte
 um deles, como um caminho de campo ou como uma função:
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -207,7 +207,7 @@ ao seu id como fallback.
 ## Filtros, predefinições e ordenação
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {

@@ -1,5 +1,5 @@
 ---
-sourceHash: c75bfea30303f60e
+sourceHash: 1e3de7da980f8a31
 title: Soft delete
 sidebar_label: Soft delete
 description: "softDelete sur une table transforme delete en un horodatage, masque les lignes marquées de chaque lecture et les restaure avec une simple mise à jour."
@@ -10,7 +10,7 @@ description: "softDelete sur une table transforme delete en un horodatage, masqu
 Lorsque `softDelete` est activé, une suppression **horodate une colonne au lieu de supprimer la ligne**, et chaque lecture filtre les lignes ainsi marquées. Rien d'autre ne change dans l'opération : la même permission est requise, `beforeDelete` peut toujours y mettre son veto et `afterDelete` se déclenche toujours. Du point de vue de l'appelant, la ligne a été supprimée ; la manière dont la table l'enregistre concerne ce flag.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {

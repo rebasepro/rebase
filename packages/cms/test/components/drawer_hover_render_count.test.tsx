@@ -55,7 +55,7 @@ function OverrideItem({ drawerOpen, name }: { drawerOpen: boolean, name: string 
     return <span>{name}</span>;
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const t = (key: string) => key;
     const translation = { t };
     const analytics = {};

@@ -3,7 +3,7 @@ import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals
 /**
  * A LISTEN connection that cannot be opened, and is retried, is one warning.
  *
- * Two backends in one process beside `rebase dev` (cs-08): the second found no
+ * Two backends in one process beside `corabase dev` (cs-08): the second found no
  * free connection for its LISTEN. Change capture fell back to app-level
  * realtime, which one INFO line explains, and the cross-instance listener —
  * which retries — logged `❌ [ERROR] … Failed to connect LISTEN client` with
@@ -34,7 +34,7 @@ jest.mock("pg", () => ({
 }));
 
 const mockLogger = { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn() };
-jest.mock("@rebasepro/server", () => ({ logger: mockLogger }));
+jest.mock("@corabase/server", () => ({ logger: mockLogger }));
 
 import { PgNotifyListener } from "../src/services/pg-notify-listener";
 

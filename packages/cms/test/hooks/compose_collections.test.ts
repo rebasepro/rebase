@@ -3,10 +3,10 @@
  * external collections beside them. A slug names one collection only.
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import type { TableDescriptor } from "@rebasepro/types";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import type { AdminCollection } from "@corabase/cms-types";
+import type { TableDescriptor } from "@corabase/types";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { composeCollections } from "../../src/hooks/navigation/compose_collections";
 import { registeredCollection } from "../../src/hooks/navigation/registered_collection";
 import { composeCollectionsInput } from "../../src/hooks/navigation/compose_collections_input";

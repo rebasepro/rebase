@@ -24,8 +24,8 @@
  */
 import { RelationService } from "../src/services/RelationService";
 import { FixtureTableRegistry } from "./helpers/tables";
-import type { RelationDescriptor } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { RelationDescriptor } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { relationOfTable } from "./helpers/relation-descriptors";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 

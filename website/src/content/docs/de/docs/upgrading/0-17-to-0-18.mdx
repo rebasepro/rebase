@@ -1,5 +1,5 @@
 ---
-sourceHash: 8361698c6e191ecf
+sourceHash: bd5f6422a1716d29
 slug: de/docs/upgrading/0-17-to-0-18
 title: Upgrade von 0.17 auf 0.18
 sidebar_label: 0.17 → 0.18
@@ -94,7 +94,7 @@ anderen Felds.
 
 Der Boot-Vorgang lehnt den alten Schlüssel namentlich ab, statt ihn zu ignorieren.
 Code, der eine Relation gefragt hat, ob sie erforderlich ist, fragt nun
-`import { isRelationRequired, relationDeclaringProperty } from "@rebasepro/common"`.
+`import { isRelationRequired, relationDeclaringProperty } from "@corabase/common"`.
 
 ## 24. Ein erforderliches `belongsTo` löscht mit `RESTRICT`, nicht `CASCADE`
 
@@ -107,7 +107,7 @@ den Constraint. Optionale Relationen bleiben unverändert (`SET NULL`), ebenso e
 `manyToMany`-Verknüpfungstabelle (`CASCADE` — die Zeile, die sie löscht, ist die
 Verknüpfung).
 
-**Das ist eine DDL-Änderung.** Der nächste `rebase db push` plant für jede
+**Das ist eine DDL-Änderung.** Der nächste `corabase db push` plant für jede
 erforderliche Relation, die nie ein `onDelete` benannt hat, ein `DROP CONSTRAINT` /
 `ADD CONSTRAINT`, und danach schlagen diese Löschvorgänge an den Eltern fehl, wo
 sie vorher kaskadierten.
@@ -118,12 +118,12 @@ sie vorher kaskadierten.
 + relation: { kind: "belongsTo", onDelete: "cascade", target: () => authors }
 ```
 
-Lesen Sie danach den Plan, bevor Sie ihn anwenden — `rebase db push` gibt die
+Lesen Sie danach den Plan, bevor Sie ihn anwenden — `corabase db push` gibt die
 Anweisungen aus.
 
 ## 25. Die Node-Untergrenze ist `>=22.22.0`
 
-In 0.17.3 deklarierte jedes veröffentlichte Paket `>=20` — `@rebasepro/cli`
+In 0.17.3 deklarierte jedes veröffentlichte Paket `>=20` — `@corabase/cli`
 deklarierte gar kein `engines` —, und auf `main` deklarieren alle `>=22.22.0`. Die
 einzige Quelle ist die `.nvmrc` des Repositorys.
 
@@ -144,19 +144,19 @@ blieb danach als Laufzeit-Alias am Objekt. Sie wird beim Boot gelöscht:
 des Aufrufers gemeint ist. Typisierter Code bekommt den Fehler schon seit der
 Typänderung; was jetzt bricht, ist untypisierter Code — und die
 `ai-instructions.md` eines Scaffolds, die einem Assistenten weiterhin
-`rebase.data.<slug>` nahelegt: `rebase init` schreibt diese Datei, also erzeugen
+`rebase.data.<slug>` nahelegt: `corabase init` schreibt diese Datei, also erzeugen
 Sie sie neu oder korrigieren Sie die Regel von Hand. Browsercode bleibt
 unberührt: `rebase.data` im typisierten SDK ist die nutzergebundene Ebene und
 bleibt.
 
-## 27. `@rebasepro/cli` veröffentlicht drei Exporte
+## 27. `@corabase/cli` veröffentlicht drei Exporte
 
 `src/index.ts` reexportierte sechzehn Module und stellte 95 Namen auf npm. Jetzt
 exportiert es `entry`, `manifest` und `bundle`.
 
-**Zu ändern:** nichts, außer Sie führen ein `import` aus `@rebasepro/cli` aus — was
+**Zu ändern:** nichts, außer Sie führen ein `import` aus `@corabase/cli` aus — was
 unwahrscheinlich ist, da weder dieses Repository noch die Control Plane das taten.
-Falls doch: Die CLI ist eine Binärdatei. Rufen Sie `rebase <command>` als Prozess
+Falls doch: Die CLI ist eine Binärdatei. Rufen Sie `corabase <command>` als Prozess
 auf, statt ihre Kommandofunktionen aufzurufen, deren Signaturen nie ein Vertrag
 waren.
 
@@ -166,22 +166,22 @@ waren.
 `react >=19.0.0` — ein Bereich, dessen untere Hälfte `app` und `cms` bei 19.2.7
 nicht erfüllen kann —, sodass ein Installer, der 19.0.0 wählte, einen Baum
 erzeugte, der sauber auflöste und beim Rendern brach. Alle fünf sagen jetzt
-`^19.2.7`. Der `typescript`-Peer von `@rebasepro/app` geht von `>=5.0.0` auf
+`^19.2.7`. Der `typescript`-Peer von `@corabase/app` geht von `>=5.0.0` auf
 `^6.0.0`.
 
 **Zu ändern:** Seien Sie auf React 19.2.7 oder neuer, und auf TypeScript 6, wenn
-Sie das Vite-Plugin von `@rebasepro/app` nutzen. Löste Ihre Installation vorher
+Sie das Vite-Plugin von `@corabase/app` nutzen. Löste Ihre Installation vorher
 React 19.0.x auf, sehen Sie jetzt eine Peer-Warnung, bis Sie anheben; diese
 Warnung ist der Baum, den Sie ohnehin schon ausgeführt haben, laut ausgesprochen.
 
-## 29. `rebase cloud webhooks create` nimmt `--endpoint`
+## 29. `corabase cloud webhooks create` nimmt `--endpoint`
 
 `--url` benennt in dieser Befehlsfamilie die Control Plane, deshalb konnte das
 zweite `--url`, das dieser Befehl für den Endpunkt des Kunden deklarierte, nie
 gewinnen: Das dokumentierte Beispiel schickte die Webhook-URL an den Client als
 Host, gegen den er sich authentifizieren sollte.
 
-**Zu ändern:** `rebase cloud webhooks create --endpoint https://…` in jedem
+**Zu ändern:** `corabase cloud webhooks create --endpoint https://…` in jedem
 Skript, das einen anlegt. Die alte Schreibweise konnte nicht funktionieren — es
 gibt also kein Verhalten zu bewahren, nur Zeilen zu korrigieren.
 
@@ -192,7 +192,7 @@ kommt, und schreibt strikt, weil ein Aufrufer, der ihn dem Serialisierer
 übergibt, die Bedingung von Hand gebaut hat. `serializeFilter({ a: ["gt", 5] })`
 wirft, statt `gte` zurückzuliefern.
 
-**Zu ändern:** nur, wenn Sie die Serialisierer von `@rebasepro/common` direkt
+**Zu ändern:** nur, wenn Sie die Serialisierer von `@corabase/common` direkt
 aufrufen. Verwenden Sie die Operatornamen, die die Typen deklarieren (`>`, `>=`,
 `<`, `<=`, …), statt REST-Kurzcodes (`gt`, `gte`, …). Query Builder und SDK
 schrieben sie ohnehin schon so; neu ist, dass die falsche Schreibweise das jetzt

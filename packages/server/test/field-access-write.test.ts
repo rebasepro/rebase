@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { assertKnownWriteFields, assertWriteRequestValid } from "../src/api/rest/write-validation";
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { ApiError, errorHandler } from "../src/api/errors";

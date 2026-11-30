@@ -1,5 +1,5 @@
 import React from "react";
-import { Sheet, Typography, TextField, MultiSelect, MultiSelectItem, Button, LoadingButton, IconButton, XIcon, Checkbox } from "@rebasepro/ui";
+import { Sheet, Typography, TextField, MultiSelect, MultiSelectItem, Button, LoadingButton, IconButton, XIcon, Checkbox } from "@corabase/ui";
 
 // Sheet's `open` prop is required (not optional) — always pass it. It has
 // no visible header of its own (only a sr-only DialogPrimitive.Title), so

@@ -1,6 +1,6 @@
-import type { CollectionConfig, Entity } from "@rebasepro/cms-types";
-import { buildCompositeId } from "@rebasepro/common";
-import { rowToViewModel, resolvePrimaryKeys } from "@rebasepro/cms-types";
+import type { CollectionConfig, Entity } from "@corabase/cms-types";
+import { buildCompositeId } from "@corabase/common";
+import { rowToViewModel, resolvePrimaryKeys } from "@corabase/cms-types";
 import { toWireRow } from "./wire_row";
 
 const NO_CONFIG: CollectionConfig = { slug: "", name: "", properties: {} };

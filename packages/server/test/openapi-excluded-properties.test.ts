@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import path from "node:path";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
 import { compileLoadedSchema, loadBackendSchema } from "../src/schema/load-schema";
@@ -17,7 +17,7 @@ import { tablesFromCollections } from "./helpers/tables";
  * the column from every row the API serves, for every caller, admins and
  * service keys included — and the generator consulted it nowhere. Three loops
  * (read schema, input schema, filter parameters) each skipped `relation` and
- * nothing else, so every project scaffolded by `rebase init` published its
+ * nothing else, so every project scaffolded by `corabase init` published its
  * `users` collection's `passwordHash` and `emailVerificationToken` by name,
  * described as readable, writable and filterable.
  *
@@ -141,7 +141,7 @@ describe("relation properties", () => {
 });
 
 describe("the scaffolded users table", () => {
-    // The table every `rebase init` project starts with, through the generator
+    // The table every `corabase init` project starts with, through the generator
     // that publishes it. Loaded from the template itself, the way boot loads it,
     // so a rename there cannot quietly retire the test.
     const templateSchema = path.resolve(__dirname, "../../cli/templates/template/backend/schema");

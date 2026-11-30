@@ -23,14 +23,14 @@ vi.mock("../utils/project", async importOriginal => ({
     requireBackendDir: () => path.join(SCRATCH, "backend"),
     findEnvFile: () => path.join(SCRATCH, ".env"),
     readEnvFile: () => ({}),
-    getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+    getActiveBackendPlugin: () => "@corabase/server-postgres",
     resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
 }));
 
 vi.mock("../dev-db/prepare", () => ({
     prepareDatabaseEnv: vi.fn(),
     managedNotices: () => [],
-    DEV_DATABASE_KIND_ENV: "REBASE_DEV_DATABASE_KIND",
+    DEV_DATABASE_KIND_ENV: "CORABASE_DEV_DATABASE_KIND",
     devDatabaseKind: () => kind,
     resolveActiveBranch: () => null,
     resolveComposeUrl: () => null
@@ -106,7 +106,7 @@ describe.each(["stop", "reset"] as const)("db %s on a project on Postgres in Doc
     });
 });
 
-// "Data is kept — `rebase dev` will start it again", under a running dev that
+// "Data is kept — `corabase dev` will start it again", under a running dev that
 // does not: what it says now comes from `stoppedManagedDatabaseLines`.
 describe("db stop once the managed database has stopped", () => {
     it("prints what stoppedManagedDatabaseLines says, headline first", async () => {

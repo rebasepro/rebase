@@ -13,7 +13,7 @@
  */
 
 import { randomBytes, createHash, randomInt } from "node:crypto";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import type { AuthRepository } from "./interfaces";
 import type { EmailService, EmailConfig } from "../email";
 import type { ResolvedAuthHooks } from "./auth-hooks";
@@ -24,7 +24,7 @@ import type {
     UserCreationFinalizeResult,
     UserCreationOptions,
     UserCreationPrepareResult
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { ApiError } from "../api/errors";
 import { readRoleNames } from "./access";
 import { getUserInvitationTemplate, resolveEmailBranding, USER_INVITATION_LINK_TTL_MS } from "../email/templates";

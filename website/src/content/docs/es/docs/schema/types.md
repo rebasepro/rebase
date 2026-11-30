@@ -1,5 +1,5 @@
 ---
-sourceHash: 293c14de9200de9f
+sourceHash: 5127612e4327ac4b
 title: Inferencia de tipos
 sidebar_label: Inferencia de tipos
 description: "InferRow, InferInsert e InferUpdate leen las columnas y modificadores de una tabla para tipar las filas que entrega y las escrituras que acepta: en hooks, en código de servidor y en un frontend que importe el tipo de la tabla."
@@ -10,7 +10,7 @@ se escribe dos veces: cambia una columna y todos los tipos derivados de ella cam
 con ella.
 
 ```ts
-import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@rebasepro/server/schema";
+import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -70,7 +70,7 @@ Declara la columna cuando desees su tipo exacto; los tipos generados por el SDK 
 en ambos casos.
 
 ```ts
-import { defineTable, col, rel, type InferRow } from "@rebasepro/server/schema";
+import { defineTable, col, rel, type InferRow } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const comments = defineTable("comments", {
@@ -93,11 +93,11 @@ type Comment = InferRow<typeof comments>;
 `ColumnKeyOf<typeof posts>` es la unión de las claves de columna de una tabla, y
 `RelationKeyOf<typeof posts>` la unión de sus nombres de relación. Ambos funcionan
 también en vistas. Utilízalos para tipar código que reciba una columna o una relación
-por su nombre. Provienen de `@rebasepro/types`, ya que `@rebasepro/server/schema` no
+por su nombre. Provienen de `@corabase/types`, ya que `@corabase/server/schema` no
 los reexporta:
 
 ```ts
-import type { ColumnKeyOf, RelationKeyOf } from "@rebasepro/types";
+import type { ColumnKeyOf, RelationKeyOf } from "@corabase/types";
 import type { posts } from "./posts";
 
 type PostColumn = ColumnKeyOf<typeof posts>;     // "id" | "title" | "status" | …
@@ -119,7 +119,7 @@ recibe el tipo de dicha columna como `value`: `T | null`, o `T` cuando se escrib
 Un frontend puede importar el **tipo** de una tabla desde `backend/schema`, pero nunca su valor:
 
 ```ts
-import type { InferRow } from "@rebasepro/server/schema";
+import type { InferRow } from "@corabase/server/schema";
 import type { posts } from "../../backend/schema/posts";
 
 export function PostTitle({ post }: { post: InferRow<typeof posts> }) {

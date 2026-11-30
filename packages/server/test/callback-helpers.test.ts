@@ -1,13 +1,13 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, type TableHooks } from "@rebasepro/types";
-import { compileTables, composeTableHooks } from "@rebasepro/common";
+import { col, defineTable, type TableHooks } from "@corabase/types";
+import { compileTables, composeTableHooks } from "@corabase/common";
 
 import { createCallContext } from "../src/index";
 
 /**
  * Testing a table hook is calling it — no driver, no database, no boot: the
  * hooks compose with `composeTableHooks`, and `createCallContext` (from
- * `@rebasepro/server`) builds the context a hook reads.
+ * `@corabase/server`) builds the context a hook reads.
  */
 describe("testing a table hook", () => {
     const [posts] = compileTables([defineTable("posts", {

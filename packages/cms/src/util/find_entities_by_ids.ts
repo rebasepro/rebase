@@ -1,7 +1,7 @@
-import { MAX_LIST_LIMIT } from "@rebasepro/types";
-import type { WhereFor } from "@rebasepro/types";
-import type { CollectionConfig, TableAccessor, Entity } from "@rebasepro/cms-types";
-import { getPrimaryKeys } from "@rebasepro/cms-types";
+import { MAX_LIST_LIMIT } from "@corabase/types";
+import type { WhereFor } from "@corabase/types";
+import type { CollectionConfig, TableAccessor, Entity } from "@corabase/cms-types";
+import { getPrimaryKeys } from "@corabase/cms-types";
 
 /**
  * The rows of one collection with these ids, in as few requests as its key

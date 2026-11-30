@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/cms",
+  "name": "@corabase/cms",
   "version": "0.38.1",
   "description": "Admin panel views, forms and routing for Corabase, the open-source Postgres BaaS",
   "keywords": [
@@ -84,14 +84,14 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@floating-ui/dom": "^1.8.0",
-    "@rebasepro/app": "workspace:*",
-    "@rebasepro/cms-types": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/forms": "workspace:*",
-    "@rebasepro/inference": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/ui": "workspace:*",
-    "@rebasepro/utils": "workspace:*",
+    "@corabase/app": "workspace:*",
+    "@corabase/cms-types": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/forms": "workspace:*",
+    "@corabase/inference": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/ui": "workspace:*",
+    "@corabase/utils": "workspace:*",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "fast-equals": "6.0.2",
@@ -184,12 +184,12 @@
     ],
     "moduleNameMapper": {
       "\\.(css|less)$": "<rootDir>/test/__mocks__/styleMock.js",
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts",
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts",
       "^react$": "<rootDir>/node_modules/react",
       "^react-dom$": "<rootDir>/node_modules/react-dom",
       "^react/jsx-runtime$": "<rootDir>/node_modules/react/jsx-runtime",
-      "^@rebasepro/cms-types$": "<rootDir>/../cms-types/src/index.ts"
+      "^@corabase/cms-types$": "<rootDir>/../cms-types/src/index.ts"
     },
     "testTimeout": 30000,
     "maxWorkers": 4

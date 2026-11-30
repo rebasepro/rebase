@@ -1,5 +1,5 @@
-import type { AnyTableDef, AnyViewDef, TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import type { AnyTableDef, AnyViewDef, TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 // The server's own serializer: what `GET /api/schema/tables` answers is
 // exactly this, so the Studio is tested against the wire rather than a
 // hand-written imitation of it.

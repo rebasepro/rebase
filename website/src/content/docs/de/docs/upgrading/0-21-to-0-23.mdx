@@ -1,5 +1,5 @@
 ---
-sourceHash: 5a1b0eaf68fab44e
+sourceHash: 47f5ec410a9af093
 slug: de/docs/upgrading/0-21-to-0-23
 title: Upgrade von 0.21 auf 0.23
 sidebar_label: 0.21 → 0.23
@@ -41,8 +41,8 @@ Siehe [API-Schlüssel](/docs/backend/api-keys/#data). Seit 0.24 wird dieselbe Re
 
 ## 34. Eine numerische Umgebungsvariable, die keine Zahl ist, lässt den Start fehlschlagen
 
-`PORT`, `SMTP_PORT`, `REBASE_MAX_BODY_SIZE` und die `DB_POOL_*`-Variablen reichten früher
-`NaN` weiter oder lasen einen leeren Wert als `0`. Ein leeres `REBASE_MAX_BODY_SIZE`
+`PORT`, `SMTP_PORT`, `CORABASE_MAX_BODY_SIZE` und die `DB_POOL_*`-Variablen reichten früher
+`NaN` weiter oder lasen einen leeren Wert als `0`. Ein leeres `CORABASE_MAX_BODY_SIZE`
 entfernte das Body-Limit von jeder Route, und ein leeres `PORT` ließ einen Produktionsserver
 auf einem zufälligen Port lauschen. Ein leerer Wert bedeutet nun „nicht gesetzt“ und nimmt den
 Standard, ein ausdrückliches `0` zählt weiterhin, und alles, was keine Zahl ist, stoppt
@@ -52,7 +52,7 @@ den Start unter Nennung der Variable.
 Wert oder entfernen Sie sie.
 
 ```bash
-grep -nE "^(PORT|SMTP_PORT|REBASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
+grep -nE "^(PORT|SMTP_PORT|CORABASE_MAX_BODY_SIZE|DB_POOL_[A-Z_]+)=" .env*
 ```
 
 ## 35. Eine Sitzungsdauer, die der Token-Signierer nicht lesen kann, verweigert den Start

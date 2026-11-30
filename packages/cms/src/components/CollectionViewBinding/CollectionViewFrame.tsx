@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { cls, useElementWidth } from "@rebasepro/ui";
+import { cls, useElementWidth } from "@corabase/ui";
 import { CollectionViewLayoutContext, LARGE_COLLECTION_WIDTH } from "./useCollectionLargeLayout";
 
 /**

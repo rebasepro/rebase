@@ -87,14 +87,14 @@ const VERIFIER_README_SECTION = /<!-- gates:start -->([\s\S]*?)<!-- gates:end --
  * the docs site in six locales, in docs/compatibility.md and in the audit
  * notes, and the right change for those readers is not `check:rls` — it is to
  * stop pointing them at a monorepo script and give them the published
- * `npx @rebasepro/rls-check` binary. Renaming first would leave twelve
+ * `npx @corabase/rls-check` binary. Renaming first would leave twelve
  * translated pages naming a command that does not exist.
  *
  * Not a list to grow. Every entry is the naming rule not applying.
  */
 const NAMED_EXCEPTIONS = {
     typecheck: "predates the convention; renaming it buys nothing and rewrites every reference",
-    "rls:check": "printed under this name in six locales; the fix for those pages is `npx @rebasepro/rls-check`, not a rename",
+    "rls:check": "printed under this name in six locales; the fix for those pages is `npx @corabase/rls-check`, not a rename",
     test: "the root aggregate `pnpm -r test`, which is what the `test:` prefix is derived from"
 };
 
@@ -249,12 +249,12 @@ const unregistered = [];
 
         const packageSuites = [];
         for (const line of text.split("\n")) {
-            // `pnpm --filter @rebasepro/a --filter @rebasepro/b … test:e2e` — one
+            // `pnpm --filter @corabase/a --filter @corabase/b … test:e2e` — one
             // step, several packages, and CI ran three where CONTRIBUTING named one.
             if (line.includes("test:e2e")) {
-                for (const [, pkg] of line.matchAll(/--filter (@rebasepro\/[\w-]+)/g)) packageSuites.push([pkg, "test:e2e"]);
+                for (const [, pkg] of line.matchAll(/--filter (@corabase\/[\w-]+)/g)) packageSuites.push([pkg, "test:e2e"]);
             }
-            for (const [, pkg, script] of line.matchAll(/pkg:\s*"(@rebasepro\/[\w-]+)",\s*script:\s*"([\w:-]+)"/g)) {
+            for (const [, pkg, script] of line.matchAll(/pkg:\s*"(@corabase\/[\w-]+)",\s*script:\s*"([\w:-]+)"/g)) {
                 packageSuites.push([pkg, script]);
             }
         }
@@ -378,7 +378,7 @@ const unlistedPackageScripts = [];
     } else {
         const after = doc.indexOf("\n## ", start + 1);
         const body = doc.slice(start, after === -1 ? undefined : after);
-        const listed = new Set([...body.matchAll(/^- `(@rebasepro\/[\w-]+)` `([\w:.-]+)`/gm)].map(([, p, sc]) => `${p} ${sc}`));
+        const listed = new Set([...body.matchAll(/^- `(@corabase\/[\w-]+)` `([\w:.-]+)`/gm)].map(([, p, sc]) => `${p} ${sc}`));
         const existing = new Set();
         const packagesDir = path.join(ROOT, "packages");
         for (const entry of fs.readdirSync(packagesDir)) {
@@ -555,7 +555,7 @@ if (unlistedPackageScripts.length > 0) {
     console.error(red(`  ${unlistedPackageScripts.length} package script(s) out of step with "## Package scripts":`));
     for (const line of unlistedPackageScripts) console.error(`    ${line}`);
     console.error(dim(
-        "\n    One line per package test script: - `@rebasepro/<pkg>` `<script>` — where it runs\n" +
+        "\n    One line per package test script: - `@corabase/<pkg>` `<script>` — where it runs\n" +
         "    (a ci:e2e lane, a gate that covers it), or that nothing does and why.\n"
     ));
 }

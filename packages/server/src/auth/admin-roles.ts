@@ -1,14 +1,14 @@
 /**
  * The admin role and scope matching, for code that may not import
- * `@rebasepro/types`.
+ * `@corabase/types`.
  *
- * The custom-functions surface (`@rebasepro/server/functions`) must bundle for
+ * The custom-functions surface (`@corabase/server/functions`) must bundle for
  * a runtime with no Node built-ins and imports nothing but `hono`, so its
- * guards cannot reach the canonical definitions in `@rebasepro/types`
+ * guards cannot reach the canonical definitions in `@corabase/types`
  * (`ADMIN_ROLE`, `hasAdminRole`, `scopeGrants`). These are the same rules,
  * restated, and `test/admin-roles.test.ts` holds them equal.
  *
- * Everything else imports the `@rebasepro/types` versions — except
+ * Everything else imports the `@corabase/types` versions — except
  * {@link scopeGuardProblem}, which both `requireScope` guards ask, so the root
  * one and the functions one refuse the same scope names in the same words.
  */

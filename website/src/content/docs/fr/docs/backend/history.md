@@ -1,5 +1,5 @@
 ---
-sourceHash: a0c661b1716664d6
+sourceHash: 2906a4b999af6674
 title: Historique des entités
 sidebar_label: Historique des entités
 description: Suivez chaque modification apportée à vos entités avec une piste d'audit complète — qui a modifié quoi, quand, ainsi que l'entité complète avant/après.
@@ -12,7 +12,7 @@ L'historique des entités enregistre un instantané des valeurs de l'entité à 
 ## Activer l'historique
 
 :::note[Où placer ceci]
-**Runtime géré** — activé par défaut. `REBASE_HISTORY=false` dans `.env` le désactive.
+**Runtime géré** — activé par défaut. `CORABASE_HISTORY=false` dans `.env` le désactive.
 
 **Éjecté** — `history: true` dans `initializeRebaseBackend({ … })`. La forme objet ci-dessous — `{ retention }` — est réservée au mode éjecté ; la variable d'environnement est un booléen.
 
@@ -22,7 +22,7 @@ La cartographie complète se trouve dans [Vue d'ensemble du backend](/docs/backe
 ### Backend
 
 :::note[Où placer ceci]
-**Runtime géré :** `REBASE_HISTORY` (`true` par défaut ; définissez sur `false` pour le désactiver). Les paramètres de rétention n'ont pas de forme d'environnement — éjectez pour les modifier.
+**Runtime géré :** `CORABASE_HISTORY` (`true` par défaut ; définissez sur `false` pour le désactiver). Les paramètres de rétention n'ont pas de forme d'environnement — éjectez pour les modifier.
 **Éjecté :** `initializeRebaseBackend({ history })` dans `backend/src/index.ts`.
 :::
 
@@ -48,7 +48,7 @@ history: {
 Indiquez les tables qui suivent l'historique avec `history: true` :
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -141,7 +141,7 @@ La rétention est appliquée à deux endroits :
 GET /api/data/:slug/:entityId/history
 ```
 
-Renvoie une liste d'entrées d'historique pour une entité spécifique, triées de la plus récente à la plus ancienne. Les entrées enregistrées par une même transaction — une création et la mise à jour consécutive dans un même `_batch`, un rétablissement et son propre rétablissement — sont retournées dans l'ordre où elles ont été écrites : le `updated_at` de chaque entrée est postérieur à celui de l'entrée précédente de la ligne. Une base de données existante bénéficie de ce comportement lors de son prochain démarrage de provisionnement, ou lors d'une exécution de `REBASE_PROVISION_ONLY=true`, qui remplace la fonction `rebase.record_history` ; un déploiement qui ne provisionne jamais conserve l'ancien ordre jusque-là. Les entrées enregistrées avant cela conservent leur ordre.
+Renvoie une liste d'entrées d'historique pour une entité spécifique, triées de la plus récente à la plus ancienne. Les entrées enregistrées par une même transaction — une création et la mise à jour consécutive dans un même `_batch`, un rétablissement et son propre rétablissement — sont retournées dans l'ordre où elles ont été écrites : le `updated_at` de chaque entrée est postérieur à celui de l'entrée précédente de la ligne. Une base de données existante bénéficie de ce comportement lors de son prochain démarrage de provisionnement, ou lors d'une exécution de `CORABASE_PROVISION_ONLY=true`, qui remplace la fonction `rebase.record_history` ; un déploiement qui ne provisionne jamais conserve l'ancien ordre jusque-là. Les entrées enregistrées avant cela conservent leur ordre.
 
 ```json
 {
@@ -209,7 +209,7 @@ Après chaque modification enregistrée par le serveur, l'entité modifiée est 
 entrées antérieures à la période de rétention sont supprimées, puis tout ce qui dépasse ses 200
 plus récentes. Ce processus s'exécute de manière asynchrone et ne bloque pas l'écriture.
 
-Une écriture effectuée via [`openRebase` ou `rebase console`](/docs/backend/scripts/)
+Une écriture effectuée via [`openRebase` ou `corabase console`](/docs/backend/scripts/)
 enregistre son entrée d'historique mais ne purge rien, car un script ne peut pas connaître
 la rétention configurée sur votre serveur. Le serveur purgera cette entité lors de sa
 prochaine écriture, ainsi que lors du balayage horaire ci-dessous.

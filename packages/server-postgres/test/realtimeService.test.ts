@@ -1,7 +1,7 @@
 import { RealtimeService } from "../src/services/realtimeService";
 import { FixtureTableRegistry } from "./helpers/tables";
-import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { fakeRealtimeSocket, type FakeRealtimeSocket, fakeDataDriver } from "./helpers/spg-c-socket";
 import { recordingDb, type RecordedStatement } from "./helpers/spg-c-db";
 

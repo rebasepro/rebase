@@ -21,14 +21,14 @@ import path from "node:path";
 const GROUPS = [
     { const: "CLI_TOOLS", title: "Schema & database", note: "Spawn the Corabase CLI in the active project directory." },
     { const: "SCHEMA_TOOLS", title: "Schema planning", note: "Ask the backend what a change would do. No CLI, no files written." },
-    { const: "DATA_TOOLS", title: "Rows", note: "Read and write the rows of a table through `@rebasepro/client` (`data.table(slug)`)." },
+    { const: "DATA_TOOLS", title: "Rows", note: "Read and write the rows of a table through `@corabase/client` (`data.table(slug)`)." },
     { const: "ADMIN_TOOLS", title: "Users & roles", note: "" },
     { const: "DEV_TOOLS", title: "Dev server", note: "" },
     { const: "STORAGE_TOOLS", title: "Storage", note: "" },
     { const: "CRON_TOOLS", title: "Cron", note: "" },
     { const: "FUNCTION_TOOLS", title: "Functions", note: "" },
     { const: "PROJECT_TOOLS", title: "Project registry", note: "" },
-    { const: "CLOUD_TOOLS", title: "Corabase Cloud", note: "Spawn `rebase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`." }
+    { const: "CLOUD_TOOLS", title: "Corabase Cloud", note: "Spawn `corabase cloud … --json` in the active project directory, against the project it is linked to, with the CLI's own credential. Provisioning creates a project; deploy, env set and rollback change the linked one. The loopback gate does not apply to them, because they never use `baseUrl` or `DATABASE_URL`." }
 ];
 
 /** The body of the array literal whose `[` sits at `open`. */
@@ -195,7 +195,7 @@ export function renderMcpToolTables(root) {
     const lines = [];
     lines.push(
         `${total} tools, in ${groups.length} groups. Tools marked ⚠ are refused against a non-local`,
-        "target unless `REBASE_MCP_ALLOW_REMOTE_WRITES=true` — see the gate above."
+        "target unless `CORABASE_MCP_ALLOW_REMOTE_WRITES=true` — see the gate above."
     );
     for (const group of groups) {
         lines.push("", `### ${group.title} (${group.tools.length})`, "");

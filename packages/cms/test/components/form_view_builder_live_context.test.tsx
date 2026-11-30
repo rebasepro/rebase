@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest, beforeEach, afterEach } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { AdminCollection, AdminCollectionOptions, CustomizationController, EntityCustomViewParams } from "@rebasepro/cms-types";
+import type { AdminCollection, AdminCollectionOptions, CustomizationController, EntityCustomViewParams } from "@corabase/cms-types";
 
 /**
  * A collection's `formView` Builder is the record's editor, not a picture of it.
@@ -46,7 +46,7 @@ let canEdit = true;
 
 /**
  * Handed to the barrel mock below and to the real context: `useSlot` and the
- * other hooks `@rebasepro/app` calls from inside itself do not go through the
+ * other hooks `@corabase/app` calls from inside itself do not go through the
  * mocked barrel.
  */
 const customization: CustomizationController = {
@@ -57,7 +57,7 @@ const customization: CustomizationController = {
     resolvedSlots: []
 };
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useFetch: ({ entityId }: { entityId?: string }) =>
             ({ entity: entityId ? ENTITY : undefined, dataLoading: false, dataLoadingError: undefined }),
@@ -77,7 +77,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
@@ -85,7 +85,7 @@ jest.mock("../../src/hooks/useAdminContext", () => ({
     useAdminContext: () => ({ sidePanelController: {} })
 }));
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@rebasepro/app";
+import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { DetailViewBinding } from "../../src/components/DetailViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";

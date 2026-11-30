@@ -1,8 +1,8 @@
 /**
  * The root help and the root flag spec, held against each other.
  *
- * `dev.test.ts` already does this for `rebase dev`, and the root was the one
- * command nobody had pointed it at. `--debug` and `REBASE_DEBUG=1` have been
+ * `dev.test.ts` already does this for `corabase dev`, and the root was the one
+ * command nobody had pointed it at. `--debug` and `CORABASE_DEBUG=1` have been
  * implemented since the launcher gained its catch — the failure hint even says
  * "Re-run with --debug for the stack trace" — and the Options block listed
  * `--version` and `--help` and nothing else. The flag lived in
@@ -58,9 +58,9 @@ describe("the root help and the root flag spec", () => {
     });
 
     it("names the environment variable that does the same thing", () => {
-        // `REBASE_DEBUG=1` is the form that survives a wrapper script, and it
+        // `CORABASE_DEBUG=1` is the form that survives a wrapper script, and it
         // is not a flag, so nothing else in this file would notice it going.
-        expect(helpText()).toContain("REBASE_DEBUG");
+        expect(helpText()).toContain("CORABASE_DEBUG");
     });
 
     it("is not documenting a flag the launcher stopped implementing", () => {
@@ -70,7 +70,7 @@ describe("the root help and the root flag spec", () => {
         const launcher = fs.readFileSync(path.join(HERE, "..", "bin", "rebase.js"), "utf8");
 
         expect(launcher).toContain('process.argv.includes("--debug")');
-        expect(launcher).toContain('process.env.REBASE_DEBUG');
+        expect(launcher).toContain('process.env.CORABASE_DEBUG');
     });
 });
 
@@ -131,7 +131,7 @@ describe("the failure telemetry records", () => {
         (refused as NodeJS.ErrnoException).code = "ECONNREFUSED";
         thrown = refused;
 
-        await expect(entry(["node", "rebase", "status"])).rejects.toThrow(refused);
+        await expect(entry(["node", "corabase", "status"])).rejects.toThrow(refused);
 
         const event = telemetry.recorded.find(e => e.event === "cli.error");
         expect(event?.properties.error_type).toBe("ECONNREFUSED");
@@ -141,9 +141,9 @@ describe("the failure telemetry records", () => {
         // The continuity half: `UsageError` is what a mistyped command has
         // always been recorded as, and nothing about preferring a `code`
         // should change that.
-        thrown = new UsageError("rebase status takes 0 arguments, got 1: extra");
+        thrown = new UsageError("corabase status takes 0 arguments, got 1: extra");
 
-        await expect(entry(["node", "rebase", "status"])).rejects.toThrow(UsageError);
+        await expect(entry(["node", "corabase", "status"])).rejects.toThrow(UsageError);
 
         expect(telemetry.recorded.at(-1)?.properties.error_type).toBe("UsageError");
         expect(telemetry.recorded.at(-1)?.properties.usage).toBe(true);
@@ -156,7 +156,7 @@ describe("the failure telemetry records", () => {
         (refused as NodeJS.ErrnoException).code = "ECONNREFUSED";
         thrown = refused;
 
-        await expect(entry(["node", "rebase", "status"])).rejects.toThrow(refused);
+        await expect(entry(["node", "corabase", "status"])).rejects.toThrow(refused);
 
         const serialized = JSON.stringify(telemetry.recorded.at(-1)?.properties);
         expect(serialized).not.toMatch(/127\.0\.0\.1|5432|DATABASE_URL/);
@@ -165,18 +165,18 @@ describe("the failure telemetry records", () => {
 
 describe("a usage error under --json", () => {
     it("puts the {error} envelope on stdout, as every other --json exit does", async () => {
-        thrown = new UsageError("Unknown option for `rebase status`: --bogus");
+        thrown = new UsageError("Unknown option for `corabase status`: --bogus");
         const stdout: string[] = [];
         const log = vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => { stdout.push(args.map(String).join(" ")); });
         const exit = vi.spyOn(process, "exit").mockImplementation(((code?: number) => {
             throw new Error(`exit ${code}`);
         }) as typeof process.exit);
         try {
-            await expect(entry(["node", "rebase", "status", "--json", "--bogus"])).rejects.toThrow("exit 1");
+            await expect(entry(["node", "corabase", "status", "--json", "--bogus"])).rejects.toThrow("exit 1");
             const envelope = JSON.parse(stdout.join("\n")) as { error: { code: string; message: string; hint: string } };
             expect(envelope.error.code).toBe("usage");
             expect(envelope.error.message).toContain("--bogus");
-            expect(envelope.error.hint).toContain("rebase status --help");
+            expect(envelope.error.hint).toContain("corabase status --help");
         } finally {
             log.mockRestore();
             exit.mockRestore();
@@ -184,8 +184,8 @@ describe("a usage error under --json", () => {
     });
 
     it("is left to bin/rebase.js to print when JSON was not asked for", async () => {
-        thrown = new UsageError("Unknown option for `rebase status`: --bogus");
-        await expect(entry(["node", "rebase", "status", "--bogus"])).rejects.toThrow(UsageError);
+        thrown = new UsageError("Unknown option for `corabase status`: --bogus");
+        await expect(entry(["node", "corabase", "status", "--bogus"])).rejects.toThrow(UsageError);
     });
 });
 
@@ -193,7 +193,7 @@ describe("a usage error under --json", () => {
  * The command words `cli.error` carries.
  *
  * They were the raw words typed, and a word typed after a command is as often
- * a project name, a slug or a typo as it is a subcommand: `rebase init
+ * a project name, a slug or a typo as it is a subcommand: `corabase init
  * acme-payroll-internal --headles` sent `subcommand: "acme-payroll-internal"`
  * — the one thing the consent screen says is never sent. `sanitize` could not
  * catch it, because a project name has no separator in it.
@@ -205,7 +205,7 @@ describe("the command words the failure telemetry records", () => {
     });
 
     it("does not send a positional that is not a subcommand", async () => {
-        await expect(entry(["node", "rebase", "init", "acme-payroll-internal", "--headles"])).rejects.toThrow(UsageError);
+        await expect(entry(["node", "corabase", "init", "acme-payroll-internal", "--headles"])).rejects.toThrow(UsageError);
 
         const properties = telemetry.recorded.at(-1)?.properties;
         expect(properties?.command).toBe("init");
@@ -224,10 +224,10 @@ describe("the command words the failure telemetry records", () => {
 
     it("still names a subcommand the command dispatches", async () => {
         // Through a cloud group alias too: `database` is `db`'s other spelling.
-        await expect(entry(["node", "rebase", "cloud", "database", "acme-payroll-internal", "--bogus"])).rejects.toThrow(UsageError);
+        await expect(entry(["node", "corabase", "cloud", "database", "acme-payroll-internal", "--bogus"])).rejects.toThrow(UsageError);
         expect(telemetry.recorded.at(-1)?.properties).toMatchObject({ command: "cloud", subcommand: "db" });
 
-        await expect(entry(["node", "rebase", "status"])).rejects.toThrow(UsageError);
+        await expect(entry(["node", "corabase", "status"])).rejects.toThrow(UsageError);
         expect(telemetry.recorded.at(-1)?.properties).toMatchObject({ command: "status", subcommand: "none" });
 
         expect(await telemetryCommandWords("db", "push")).toEqual({ command: "db", subcommand: "push" });

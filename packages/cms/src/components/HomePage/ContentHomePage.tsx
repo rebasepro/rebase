@@ -1,10 +1,10 @@
-import type { HomePageSection, NavigationEntry, NavigationGroupMapping, PluginGenericProps } from "@rebasepro/cms-types";
+import type { HomePageSection, NavigationEntry, NavigationGroupMapping, PluginGenericProps } from "@corabase/cms-types";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type Fuse from "fuse.js";
-import { CircularProgressCenter, Container, loadChunk, SearchBar } from "@rebasepro/ui";
-import { AnalyticsEvent } from "@rebasepro/cms-types";
+import { CircularProgressCenter, Container, loadChunk, SearchBar } from "@corabase/ui";
+import { AnalyticsEvent } from "@corabase/cms-types";
 import { FavouritesView } from "./FavouritesView";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 import { NavigationGroup } from "./NavigationGroup";
 import {
     NavigationGroupDroppable,
@@ -18,11 +18,11 @@ import { NavigationCardBinding } from "./NavigationCardBinding";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis, restrictToWindowEdges } from "@dnd-kit/modifiers";
 import { RenameGroupDialog } from "./RenameGroupDialog";
-import { toArray } from "@rebasepro/utils";
-import { useCollapsedGroups, buildCollapsedDefaults, useComponentOverride, useCustomizationController, useTranslation, useSlot, useAdminModeController, useRebaseRegistry } from "@rebasepro/app";
-import { useRestoreScroll } from "@rebasepro/app";
+import { toArray } from "@corabase/utils";
+import { useCollapsedGroups, buildCollapsedDefaults, useComponentOverride, useCustomizationController, useTranslation, useSlot, useAdminModeController, useRebaseRegistry } from "@corabase/app";
+import { useRestoreScroll } from "@corabase/app";
 
-import { SchemaDriftBanner } from "@rebasepro/app";
+import { SchemaDriftBanner } from "@corabase/app";
 import { useBreadcrumbsController } from "../../hooks/useBreadcrumbsController";
 import { useAdminContext } from "../../hooks/useAdminContext";
 import { NAVIGATION_DEFAULT_GROUP_NAME } from "../../hooks/navigation/utils";

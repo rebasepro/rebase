@@ -9,7 +9,7 @@ Postgres type; the modifiers say everything else: whether the column may be
 null, its default, its validation, who may read and write it.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -131,7 +131,7 @@ A default is any of `.default()`, `` .default(sql`…`) ``, `.defaultNow()`,
 default may be left out of a create:
 
 ```ts
-import { defineTable, col, sql } from "@rebasepro/server/schema";
+import { defineTable, col, sql } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -191,7 +191,7 @@ type: the column stays `text` (or `varchar`, `char`, `uuid`), and the
 descriptor the server serves carries `semantic: "user"`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -245,7 +245,7 @@ A `RegExp` is stored as its source and flags, and a `Date` bound as its ISO
 string, so the rules served on the wire are the rules the server checks.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const signups = defineTable("signups", {
     columns: {
@@ -283,7 +283,7 @@ All of them type the column as the union of their values: `status` below is
 is `1 | 2 | 3 | 4 | 5`.
 
 ```ts
-import { defineTable, col, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, pgEnum } from "@corabase/server/schema";
 
 const reviewStatus = pgEnum("review_status", ["draft", "published"]);
 
@@ -366,7 +366,7 @@ referenced while a row holds its path. `.multiple()` makes the column hold
 several paths (`TEXT[]`).
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {

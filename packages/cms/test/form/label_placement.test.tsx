@@ -15,7 +15,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { PostgresProperties, Property, Entity } from "@rebasepro/cms-types";
+import type { PostgresProperties, Property, Entity } from "@corabase/cms-types";
 
 class ResizeObserverStub {
     observe() {}
@@ -24,7 +24,7 @@ class ResizeObserverStub {
 }
 Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], resolvedSlots: [] }),
@@ -35,11 +35,11 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@rebasepro/app";
+import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { FieldBlock } from "../../src/form/components/FieldBlock";
 import { labelsInsideControl } from "../../src/form/label_placement";

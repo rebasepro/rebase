@@ -5,7 +5,7 @@ import { fileURLToPath } from "url";
 import { detectStorageAuthorize } from "../bundle";
 import { storageAuthorize } from "../../templates/template/backend/storage";
 import { storageAuthorize as baasStorageAuthorize } from "../../templates/overlays/baas/backend/storage";
-import type { StorageAuthorizeContext } from "@rebasepro/types";
+import type { StorageAuthorizeContext } from "@corabase/types";
 
 /**
  * The scaffolded project must declare a storage access model.
@@ -21,7 +21,7 @@ import type { StorageAuthorizeContext } from "@rebasepro/types";
  * exists rather than a note in a README:
  *
  * - the guard only **throws** in production and merely warns in development, so
- *   `rebase dev` and every dev-mode test passed;
+ *   `corabase dev` and every dev-mode test passed;
  * - the container restarts fast enough that a health check can answer `ok` in the
  *   gap between attempts, so the visible symptom was a `fetch failed / ECONNRESET`
  *   on some later call, pointing nowhere near storage;
@@ -37,7 +37,7 @@ const templateRoot = path.resolve(here, "../../templates/template");
 describe("the scaffolded project declares a storage access model", () => {
     it("exports storageAuthorize from backend/storage.ts", () => {
         // The *real* detector, not a copy of its regex. This is the same function
-        // `rebase build` uses to fill in the bundle manifest, and the same signal
+        // `corabase build` uses to fill in the bundle manifest, and the same signal
         // the cloud intake gate refuses a deploy on — so the template and the host
         // cannot disagree about whether a hook exists.
         expect(detectStorageAuthorize(path.join(templateRoot, "backend", "storage"))).toBe(true);
@@ -48,7 +48,7 @@ describe("the scaffolded project declares a storage access model", () => {
         // the boot guard. They are separate mistakes.
         //
         // A managed project has no entrypoint of its own — the runtime reads the
-        // export above. The entrypoint exists only after `rebase eject`, and it
+        // export above. The entrypoint exists only after `corabase eject`, and it
         // has to wire the hook itself, so the payload is what is checked here.
         const backend = fs.readFileSync(
             path.resolve(here, "../../templates/eject/backend/src/index.ts"),
@@ -173,7 +173,7 @@ describe("the scaffolded BaaS project declares a storage access model", () => {
     });
 
     it("declares no tables, which is what makes this flavour headless", () => {
-        // `rebase build` reads the absence of this directory as "introspect from
+        // `corabase build` reads the absence of this directory as "introspect from
         // the live database". The storage hook itself must survive.
         expect(fs.existsSync(path.join(overlayBackend, "schema"))).toBe(false);
         expect(fs.existsSync(path.join(overlayBackend, "storage.ts"))).toBe(true);

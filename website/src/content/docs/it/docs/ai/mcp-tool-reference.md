@@ -1,11 +1,11 @@
 ---
-sourceHash: 36c23a213e974593
+sourceHash: d153ef739ca811b6
 title: Riferimento degli strumenti MCP
 sidebar_label: Riferimento degli strumenti MCP
 description: Tutti gli strumenti registrati dal server MCP di Corabase, raggruppati per categoria — cosa richiede e cosa fa ciascuno, e quali il loopback gate rifiuta nei confronti di un progetto non locale.
 ---
 
-Gli strumenti che [`@rebasepro/mcp`](/docs/ai/mcp) offre a un assistente. Il modo in cui si connette, quali credenziali possiede e come il [loopback gate](/docs/ai/mcp#the-loopback-gate) stabilisce cosa significhi ⚠ sono descritti nella pagina del [server MCP](/docs/ai/mcp).
+Gli strumenti che [`@corabase/mcp`](/docs/ai/mcp) offre a un assistente. Il modo in cui si connette, quali credenziali possiede e come il [loopback gate](/docs/ai/mcp#the-loopback-gate) stabilisce cosa significhi ⚠ sono descritti nella pagina del [server MCP](/docs/ai/mcp).
 
 53 strumenti, suddivisi in dieci gruppi. Gli strumenti contrassegnati con ⚠ vengono rifiutati sui target non locali a meno che non si scelga di disattivare la protezione.
 
@@ -118,11 +118,11 @@ Questo chiama codice che il server MCP non ha mai visto, con un metodo e un body
 
 ## Corabase Cloud (9)
 
-Esegue `rebase cloud … --json` nella directory del progetto attivo, rispetto al progetto a cui è collegata, con le credenziali della CLI stessa. Consulta [Corabase Cloud](/docs/ai/mcp#corabase-cloud) per sapere su cosa agiscono e perché nessuno di essi è protetto da gate.
+Esegue `corabase cloud … --json` nella directory del progetto attivo, rispetto al progetto a cui è collegata, con le credenziali della CLI stessa. Consulta [Corabase Cloud](/docs/ai/mcp#corabase-cloud) per sapere su cosa agiscono e perché nessuno di essi è protetto da gate.
 
 | Strumento | Obbligatorio | Descrizione |
 |---|---|---|
-| `rebase_cloud_provision` | — | Un backend live senza account (`rebase cloud init --claim`): l'URL live, l'URL admin e un URL di claim (`name`, `deploy`, `confirm`). Senza `confirm: true` descrive solo ciò che farebbe |
+| `rebase_cloud_provision` | — | Un backend live senza account (`corabase cloud init --claim`): l'URL live, l'URL admin e un URL di claim (`name`, `deploy`, `confirm`). Senza `confirm: true` descrive solo ciò che farebbe |
 | `rebase_cloud_status` | — | L'URL del progetto collegato, lo stato, l'ultimo deploy, il runtime, il database, lo storage e il relativo URL di claim finché non viene riscattato |
 | `rebase_cloud_deploy` | — | Esegue il deploy e lo segue fino al completamento (`app`, `bundle`, `message`, `wait`, `timeoutSeconds`, `preview`, `previewName`, `confirm`). Un deploy in produzione senza `confirm: true` descrive solo ciò che farebbe |
 | `rebase_cloud_logs` | — | Uno snapshot del log di runtime, oppure il log di build più recente (`source`, `since`, `tail`, `grep`, `level`, `previous`, `preview`). Non rimane mai in ascolto continuo |

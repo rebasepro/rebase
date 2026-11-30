@@ -4,7 +4,7 @@
  * `packages/ui/src/styles.ts`, `packages/ui/DESIGN.md`, and the reference the
  * ladder was measured against, `docs/design/instatic-distilled.html`.
  *
- * Nothing here is invented markup: every specimen is a `@rebasepro/ui`
+ * Nothing here is invented markup: every specimen is a `@corabase/ui`
  * component or a role token from `theme.css`. The Tailwind palette hues
  * (`bg-green-500` and friends) appear only as dots and icons, which is the
  * rule this page exists to show.
@@ -36,7 +36,7 @@ import {
     Typography,
     UploadIcon,
     UsersIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { Dot, SectionBlock, SpecimenLabel } from "./SectionBlock";
 
 /* ────────────────────────────────────────────────────────────────────────────

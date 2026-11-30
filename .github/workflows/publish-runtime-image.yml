@@ -89,7 +89,7 @@ jobs:
         run: |
           PKG=$(node -p "require('./packages/server/package.json').version")
           if [ "$PKG" != "${{ inputs.version }}" ]; then
-            echo "::error::${{ steps.ref.outputs.ref }} carries @rebasepro/server $PKG, not ${{ inputs.version }}."
+            echo "::error::${{ steps.ref.outputs.ref }} carries @corabase/server $PKG, not ${{ inputs.version }}."
             echo "The image would be tagged with a version its own contents do not claim."
             exit 1
           fi

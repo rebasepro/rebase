@@ -2,7 +2,7 @@
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorBubbleItem } from "../components/editor-bubble-item";
 import type { SelectorItem } from "./node-selector";
-import { BoldIcon, Button, cls, CodeIcon, ItalicIcon, StrikethroughIcon, UnderlineIcon } from "@rebasepro/ui";
+import { BoldIcon, Button, cls, CodeIcon, ItalicIcon, StrikethroughIcon, UnderlineIcon } from "@corabase/ui";
 import { useProseMirrorContext } from "../hooks/useProseMirrorContext";
 import { isMarkActive } from "../utils/prosemirror-utils";
 import { schema } from "../schema";

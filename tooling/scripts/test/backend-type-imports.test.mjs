@@ -24,7 +24,7 @@ test("a type import of a table is allowed", () => {
 
 test("every form that loads a backend module at runtime is reported, with its line", () => {
     const text = [
-        "import { customizeTable } from \"@rebasepro/cms\";",
+        "import { customizeTable } from \"@corabase/cms\";",
         "import { posts } from \"../../../backend/schema/posts\";",
         "import \"../../../backend/storage\";",
         "export { tags } from \"../../../backend/schema/tags\";",
@@ -67,7 +67,7 @@ test("a sibling directory whose name starts like the backend's is not the backen
  */
 function project(files) {
     const all = {
-        "/p/rebase.json": "{}",
+        "/p/corabase.json": "{}",
         "/p/backend/package.json": JSON.stringify({ name: "rebase-app-backend" }),
         "/p/backend/schema/posts.ts": "export const posts = {};",
         "/p/shared/reexports-backend.ts": "export { posts } from \"../backend/schema/posts\";",

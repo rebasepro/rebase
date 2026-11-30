@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { constraintShapesChild } from "../../../backend/schema/constraint_shapes_child";
 
 export const constraintShapesChildCms = customizeTable<typeof constraintShapesChild>("constraint_shapes_child", {

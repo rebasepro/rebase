@@ -71,6 +71,6 @@ describe("findUnusableAuthTables, on a real database", () => {
     it("phrases every problem into one refusal that says how to create the tables", () => {
         const error = unusableAuthTablesError(["\"rebase\".\"a\": missing", "\"rebase\".\"b\": missing"]);
         expect(error.message).toContain("  - \"rebase\".\"a\": missing\n  - \"rebase\".\"b\": missing");
-        expect(error.message).toContain("REBASE_PROVISION_ONLY=true");
+        expect(error.message).toContain("CORABASE_PROVISION_ONLY=true");
     });
 });

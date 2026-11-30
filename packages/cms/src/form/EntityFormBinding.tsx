@@ -1,13 +1,13 @@
 
-import type { PluginFormActionProps, AdminCollection } from "@rebasepro/cms-types";
+import type { PluginFormActionProps, AdminCollection } from "@corabase/cms-types";
 import { hasEntityId } from "../util/identity";
 import React, { useCallback, useMemo, useState } from "react";
-import { EntityStatus } from "@rebasepro/types";
-import { AnalyticsEvent, Entity, EntityValues } from "@rebasepro/cms-types";
+import { EntityStatus } from "@corabase/types";
+import { AnalyticsEvent, Entity, EntityValues } from "@corabase/cms-types";
 import type { EntityFormProps, OnSavedParams } from "../types/components/EntityFormProps";
 import type { EntityFormActionsProps } from "../types/components/EntityFormActionsProps";
 
-import { getLocalChangesBackup } from "@rebasepro/app";
+import { getLocalChangesBackup } from "@corabase/app";
 
 import {
     saveEntityWithCallbacks,
@@ -17,22 +17,22 @@ import {
     useSnackbarController,
     useTranslation,
     useSlot
-} from "@rebasepro/app";
-import { FormexController } from "@rebasepro/forms";
-import { useAnalyticsController } from "@rebasepro/app";
+} from "@corabase/app";
+import { FormexController } from "@corabase/forms";
+import { useAnalyticsController } from "@corabase/app";
 
 import {
     getEntityFromCache,
     removeEntityFromCache,
     removeEntityFromMemoryCache,
     saveEntityToCache
-} from "@rebasepro/app";
+} from "@corabase/app";
 
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useSidePanel } from "../hooks/useSidePanel";
 import { useAdminContext } from "../hooks/useAdminContext";
 import { EntityForm } from "./EntityForm";
-import { entityOfRow, idOfRow, rowOfEntity } from "@rebasepro/app";
+import { entityOfRow, idOfRow, rowOfEntity } from "@corabase/app";
 import {
     getInitialEntityValues,
     getParentLinkValues,

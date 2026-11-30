@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type Relation, EntityRelation } from "@rebasepro/cms-types";
+import { type Relation, EntityRelation } from "@corabase/cms-types";
 
 /**
  * The picker shows the record its value holds, however the value got there.
@@ -33,7 +33,7 @@ jest.mock("../../src/components/EntityPreviewBinding", () => ({
     EntityPreviewContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>
 }));
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useData: () => ({
         table: () => ({
             find: async () => ({ data: [], meta: { hasMore: false } })

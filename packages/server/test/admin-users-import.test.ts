@@ -2,14 +2,14 @@
  * `POST /admin/users/import`: accounts from another system, keeping their ids.
  *
  * Moving an app from Supabase meant inserting into `rebase.users` by SQL, so
- * the uuids every `owner_id` pointed at survived; `rebase users create` could
+ * the uuids every `owner_id` pointed at survived; `corabase users create` could
  * not keep an id and emailed each account a set-password invitation, the
  * wrong mail for a magic-link app. The import keeps the id, sets no password,
  * sends nothing, and never updates an account it finds already there.
  */
 import { describe, it, expect, beforeAll } from "@jest/globals";
 import { Hono } from "hono";
-import { MAX_USERS_PER_IMPORT, importedUserIdProblem, type ImportUsersResult } from "@rebasepro/types";
+import { MAX_USERS_PER_IMPORT, importedUserIdProblem, type ImportUsersResult } from "@corabase/types";
 import type { EmailSendOptions, EmailService } from "../src/email";
 import { createAdminUsersRoute } from "../src/auth/admin-users-route";
 import { errorHandler } from "../src/api/errors";

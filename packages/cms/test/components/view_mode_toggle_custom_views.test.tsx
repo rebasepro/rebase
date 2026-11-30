@@ -13,7 +13,7 @@ class ResizeObserverStub {
 }
 Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: (k: string) => k }),
     // Mirrors the real helper: a name resolves to an element, nothing resolves
     // to undefined — which is the switch the custom entries render on.

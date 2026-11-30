@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import type { SearchMatch } from "@rebasepro/types";
+import type { SearchMatch } from "@corabase/types";
 
 /**
  * Showing a searcher *why* a row is in their results.

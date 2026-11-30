@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { generatePostgresPoliciesDdl } from "../src/schema/generate-postgres-ddl-logic";
 import { getEffectiveSecurityRules, getInjectedSecurityRules } from "./helpers/legacy-policies";
 import { compileSet } from "./helpers/plan-tables";

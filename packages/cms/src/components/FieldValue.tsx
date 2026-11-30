@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from "react";
-import { rowToViewModel, resolveCollectionRelations } from "@rebasepro/cms-types";
-import { toWireKey } from "@rebasepro/utils";
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
+import { rowToViewModel, resolveCollectionRelations } from "@corabase/cms-types";
+import { toWireKey } from "@corabase/utils";
+import type { AdminCollection, Property } from "@corabase/cms-types";
 
 import type { PreviewSize } from "../types/components/PropertyPreviewProps";
 import { PropertyPreview } from "../preview/PropertyPreview";

@@ -2,10 +2,10 @@ import { Hono, type Context } from "hono";
 import { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { resolveListLimitParam } from "../api/rest/query-parser";
-import { DataDriver, scopeGrants, type EntityHistoryEntry, type TableDescriptor } from "@rebasepro/types";
+import { DataDriver, scopeGrants, type EntityHistoryEntry, type TableDescriptor } from "@corabase/types";
 import { httpMethodToOperation } from "../auth/api-keys/http-operation";
 import { refuseSimulatedWrite } from "../auth/simulation-read-only";
-import { type FieldViewer, restrictedKeys } from "@rebasepro/common";
+import { type FieldViewer, restrictedKeys } from "@corabase/common";
 import { requestViewer } from "../api/rest/field-access-query";
 import { assertNoClosedFields } from "../api/rest/write-validation";
 import type { RestTables, ServedTable } from "../api/rest/served-table";
@@ -298,7 +298,7 @@ export interface HistoryService {
     pruneExpired?(options?: { signal?: AbortSignal }): Promise<number>;
     /**
      * Every entry's stored values, of every row, a page at a time — what
-     * `rebase storage orphans` reads, since a revert restores them. A service
+     * `corabase storage orphans` reads, since a revert restores them. A service
      * without it makes that scan refuse to delete anything.
      */
     scanStoredValues?(pageSize?: number): AsyncIterable<unknown[]>;

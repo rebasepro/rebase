@@ -163,7 +163,7 @@ type JoinPascal<T extends string[]> = T extends [infer Head extends string, ...i
 type SafeAccessor<S extends string> = S extends `${string}${AccessorSeparator}${string}`
     ? Uncapitalize<JoinPascal<AccessorWords<S>>>
     : Uncapitalize<S>;
-/** The names `client.data` never serves as a table (`toTableAccessor` in `@rebasepro/common`). */
+/** The names `client.data` never serves as a table (`toTableAccessor` in `@corabase/common`). */
 type ReservedAccessor = "table" | "then" | "toJSON" | "$$typeof";
 
 /**
@@ -305,7 +305,7 @@ type TableEntryOf<T> = T extends SchemaTableLike ? {
  * The typed `Database` of a schema module, with no codegen run:
  * `DatabaseOf<typeof import("./backend/schema")>`.
  *
- * The same shape `rebase generate-sdk` emits — per table, under its accessor
+ * The same shape `corabase generate-sdk` emits — per table, under its accessor
  * (`orderItems` for `order_items`): `Row`, `Insert`, `Update`, `Relations` and
  * `Slug` — as far as the type system can know it. Every export of the module
  * that is a `defineTable` / `defineAuthTable` / `defineView` result is a
@@ -330,7 +330,7 @@ type TableEntryOf<T> = T extends SchemaTableLike ? {
  * Register it once instead of a generated `Database`:
  *
  * ```ts
- * declare module "@rebasepro/types" {
+ * declare module "@corabase/types" {
  *     interface Register { tables: typeof import("./backend/schema") }
  * }
  * ```

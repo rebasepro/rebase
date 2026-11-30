@@ -3,8 +3,8 @@
  *
  * Imports every `backend/schema` module and every server package under a
  * loader hook that throws if the module graph touches a UI package. This is
- * what keeps BaaS mode honest: a stray `import { x } from "@rebasepro/cms"` in a
- * table file drags the whole React tree into the Node process — `rebase db
+ * what keeps BaaS mode honest: a stray `import { x } from "@corabase/cms"` in a
+ * table file drags the whole React tree into the Node process — `corabase db
  * generate`, `db push` and boot all load those files — and nothing else in CI
  * would notice.
  *
@@ -46,9 +46,9 @@ register(pathToFileURL(path.join(here, "forbid-ui-hook.mjs")));
  * Every `backend/schema` directory this repository ships.
  *
  * The template and its presets are here because they are the ones that reach
- * users: `rebase init` copies the template's `backend/schema/` and then one
+ * users: `corabase init` copies the template's `backend/schema/` and then one
  * preset's over it, so a UI import in a scaffolded table file breaks the first
- * `rebase dev` of every new project rather than a build in this repo. The demo
+ * `corabase dev` of every new project rather than a build in this repo. The demo
  * app is checked for the same reason it always was — it is the shape the docs
  * point at. `examples/*` are globbed so an example that grows a backend is
  * covered the day it does.
@@ -99,7 +99,7 @@ const SERVER_PACKAGES = [
  *
  * Every module, `index.ts` included — the index is what the backend loads, and
  * a UI import there is as fatal as one in a table file. The one exception is a
- * preset's `index.ts`: `rebase init` lays a preset over the template's
+ * preset's `index.ts`: `corabase init` lays a preset over the template's
  * `backend/schema/`, and the preset's index names `./users`, which exists only
  * once it has. Its table files are imported on their own.
  */
@@ -173,9 +173,9 @@ console.log("Checking the backend modules beside the schema are UI-free...");
 }
 
 // The reference app ships to the runtime image with nothing vendored: its
-// `@rebasepro/*` dependencies are `workspace:*`, which the bundle's
+// `@corabase/*` dependencies are `workspace:*`, which the bundle's
 // `deps.declared` filters out, so whatever its schema graph imports must be a
-// package the image itself supplies. `@rebasepro/cms-types` is not one — the
+// package the image itself supplies. `@corabase/cms-types` is not one — the
 // image stitches the runtime packages and nothing from the panel — and an
 // import from it loaded fine in every test here and failed the self-host
 // acceptance boot with "Cannot find package". A scaffold is different: it pins
@@ -194,14 +194,14 @@ console.log("Checking the reference app imports only what the runtime image ship
     });
     for (const file of walk(appSchema)) {
         const text = fs.readFileSync(file, "utf8");
-        for (const m of text.matchAll(/^\s*import\s+(?!type\s)[^;]*?from\s+["'](@rebasepro\/[a-z-]+)(?:\/[^"']*)?["']/gm)) {
+        for (const m of text.matchAll(/^\s*import\s+(?!type\s)[^;]*?from\s+["'](@corabase\/[a-z-]+)(?:\/[^"']*)?["']/gm)) {
             if (provided.has(m[1])) continue;
             const label = path.relative(repoRoot, file);
             failures.push({
                 label,
                 message: `imports ${m[1]}, which the runtime image does not ship (RUNTIME_PROVIDED in packages/cli/src/bundle.ts) — ` +
                     "the reference app is deployed without vendoring, so this boots here and fails the self-host acceptance boot with \"Cannot find package\". " +
-                    "Use a runtime-provided package (the builders from @rebasepro/server/schema, a type from @rebasepro/types)."
+                    "Use a runtime-provided package (the builders from @corabase/server/schema, a type from @corabase/types)."
             });
             console.log(`  ERR  ${label}`);
         }
@@ -223,7 +223,7 @@ for (const pkg of SERVER_PACKAGES) {
 // devDependencies accidentally bundled by Vite).
 const serverDistDir = path.join(repoRoot, "packages", "server", "dist");
 if (fs.existsSync(serverDistDir)) {
-    const FORBIDDEN_DIST_RE = /\bfrom\s+["'](react|react-dom|@rebasepro\/cms|@rebasepro\/ui|@rebasepro\/app)(?:\/[^"']*)?["']|createElement\s*\(\s*["']div["']\s*,\s*\{[^}]*className:\s*["'][^"']*bg-surface-/;
+    const FORBIDDEN_DIST_RE = /\bfrom\s+["'](react|react-dom|@corabase\/cms|@corabase\/ui|@corabase\/app)(?:\/[^"']*)?["']|createElement\s*\(\s*["']div["']\s*,\s*\{[^}]*className:\s*["'][^"']*bg-surface-/;
     for (const entry of fs.readdirSync(serverDistDir, { withFileTypes: true })) {
         if (!entry.isFile() || !entry.name.endsWith(".js")) continue;
         const full = path.join(serverDistDir, entry.name);

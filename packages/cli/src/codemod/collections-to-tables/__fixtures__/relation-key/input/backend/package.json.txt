@@ -3,6 +3,6 @@
     "type": "module",
     "dependencies": {
         "relkey-config": "*",
-        "@rebasepro/server": "workspace:*"
+        "@corabase/server": "workspace:*"
     }
 }

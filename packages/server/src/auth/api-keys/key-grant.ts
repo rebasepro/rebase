@@ -21,7 +21,7 @@ import {
     validateScopes,
     type AccessModel,
     type ScopeTargetKind
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { ApiError } from "../../api/errors";
 
 /**

@@ -1,5 +1,5 @@
 ---
-sourceHash: 40cf17487ecdb510
+sourceHash: 6b07c99a3d7571d3
 title: A tabela de usuários
 sidebar_label: Tabela de usuários
 description: "O defineAuthTable declara a tabela na qual a autenticação armazena os usuários: as colunas de que a autenticação precisa, uma política de auto-leitura, colunas de privilégio exclusivas para admin e o modelo de acesso — roles, escopos da aplicação, chaves pessoais e os hooks do ciclo de vida do usuário."
@@ -19,7 +19,7 @@ description: "O defineAuthTable declara a tabela na qual a autenticação armaze
 
 ```ts
 // backend/schema/users.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -84,7 +84,7 @@ de usuários, com outro slug, para gerenciar os usuários como uma coleção.
 
 Para adicionar colunas, papéis ou hooks, declare-a: parta do
 `backend/schema/users.ts` do scaffold ou execute
-`rebase schema introspect --users` em um banco de dados que já tenha
+`corabase schema introspect --users` em um banco de dados que já tenha
 `rebase.users`. Ambos correspondem à tabela que a autenticação cria (uma chave
 `text` e todas as colunas de autenticação), então `db push` não altera nada
 nela, e uma migração de `db generate` a cria com `IF NOT EXISTS`. Depois,
@@ -116,7 +116,7 @@ aborda o que cada escopo concede e como chaves e tokens o restringem.
 
 ```ts
 import { randomBytes } from "node:crypto";
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const members = defineAuthTable("members", {
     columns: {

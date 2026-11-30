@@ -1,5 +1,5 @@
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@rebasepro/types";
+import { RebaseClientError } from "@corabase/types";
 
 /**
  * Client interface for invoking custom backend functions.
@@ -40,8 +40,8 @@ export interface FunctionsClient {
     ): Promise<T>;
 }
 
-export type { FunctionInvokeOptions } from "@rebasepro/types";
-import type { FunctionInvokeOptions } from "@rebasepro/types";
+export type { FunctionInvokeOptions } from "@corabase/types";
+import type { FunctionInvokeOptions } from "@corabase/types";
 
 /**
  * Create a `FunctionsClient` backed by the given transport.
@@ -75,7 +75,7 @@ export function createFunctionsClient(transport: Transport): FunctionsClient {
             // wrong in the worst way: `invoke("storage-provision/<id>")` became
             // `POST /api/functions/storage-provision%2F<id>`, which matches no
             // route, so a route that exists answered a bare 404. That shipped,
-            // and `rebase cloud storage create` read as an unimplemented feature
+            // and `corabase cloud storage create` read as an unimplemented feature
             // — including to the person who had implemented it. The sub-path
             // belongs in `options.path`.
             if (name.includes("/")) {

@@ -2,7 +2,7 @@
  * @jest-environment ./test/helpers/los-angeles-tz-environment.cjs
  */
 import React from "react";
-import type { DateProperty } from "@rebasepro/cms-types";
+import type { DateProperty } from "@corabase/cms-types";
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 
@@ -27,7 +27,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
  * proves the pin took.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: undefined }),
         useAuthController: () => ({ user: { uid: "u1" } })
@@ -36,7 +36,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

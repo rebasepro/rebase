@@ -1,5 +1,5 @@
 /**
- * `rebase dev`'s start-up order: what waits for what, and what no longer does.
+ * `corabase dev`'s start-up order: what waits for what, and what no longer does.
  *
  * The database used to start only after both generators had finished, and the
  * resource-graph derivation in front of it evaluated every collection again —
@@ -259,9 +259,9 @@ describe("overlapDevStartup", () => {
     });
 });
 
-describe("rebase dev's start-up", () => {
+describe("corabase dev's start-up", () => {
     it("asks for the database while the schema is still being generated", async () => {
-        const run = devCommand(["node", "rebase", "dev", "--backend-only", "--port", "45123"]);
+        const run = devCommand(["node", "corabase", "dev", "--backend-only", "--port", "45123"]);
 
         await vi.waitFor(() => expect(runDriverSchemaCommand).toHaveBeenCalled());
         await vi.waitFor(() => expect(prepareDatabaseEnv).toHaveBeenCalledTimes(1));
@@ -276,7 +276,7 @@ describe("rebase dev's start-up", () => {
     });
 
     it("records the database it runs on, for the other commands to follow", async () => {
-        // `rebase dev --docker` was not remembered, so `rebase db url` beside it
+        // `corabase dev --docker` was not remembered, so `corabase db url` beside it
         // started and printed a managed PGlite instead of the container.
         const record = path.join(scratch, ".rebase", "dev-database.json");
         const startOn = async (database: PreparedDatabase, port: string): Promise<void> => {
@@ -284,7 +284,7 @@ describe("rebase dev's start-up", () => {
             generation = deferred<void>();
             runDriverSchemaCommand.mockImplementation(() => generation.promise);
             spawned.length = 0;
-            const run = devCommand(["node", "rebase", "dev", "--backend-only", "--port", port]);
+            const run = devCommand(["node", "corabase", "dev", "--backend-only", "--port", port]);
             generation.resolve();
             await vi.waitFor(() => expect(spawned.some(s => s.file === BACKEND_FILE)).toBe(true));
             for (const child of spawned) child.end();
@@ -309,7 +309,7 @@ describe("rebase dev's start-up", () => {
         }, "45126");
         expect(fs.existsSync(record)).toBe(false);
         expect(logged.mock.calls.map(call => call.map(String).join(" ")).join("\n"))
-            .toContain("The last `rebase dev` ran on Postgres in Docker");
+            .toContain("The last `corabase dev` ran on Postgres in Docker");
     });
 
     it("starts and pushes to no container when a DATABASE_URL outranks --docker", async () => {
@@ -330,7 +330,7 @@ describe("rebase dev's start-up", () => {
         vi.stubEnv("DATABASE_URL", "postgresql://u:pw@staging.example.com:5432/app");
         preflightUrls.length = 0;
         try {
-            const run = devCommand(["node", "rebase", "dev", "--backend-only", "--docker", "--port", "45127"]);
+            const run = devCommand(["node", "corabase", "dev", "--backend-only", "--docker", "--port", "45127"]);
             generation.resolve();
             await vi.waitFor(() => expect(spawned.some(s => s.file === BACKEND_FILE)).toBe(true));
             for (const child of spawned) child.end();
@@ -344,7 +344,7 @@ describe("rebase dev's start-up", () => {
     });
 
     /**
-     * `rebase dev --database-url <dead>` printed the backend's banner, "Verify
+     * `corabase dev --database-url <dead>` printed the backend's banner, "Verify
      * DATABASE_URL in your .env file" — the reader had typed a flag — and kept
      * running with the backend dead.
      */
@@ -353,7 +353,7 @@ describe("rebase dev's start-up", () => {
             throw new Error(`process.exit(${code})`);
         });
         preflightUrls.length = 0;
-        await expect(devCommand(["node", "rebase", "dev", "--backend-only", "--port", "45131",
+        await expect(devCommand(["node", "corabase", "dev", "--backend-only", "--port", "45131",
             "--database-url", "postgres://u@127.0.0.1:5999/app"])).rejects.toThrow("process.exit(1)");
 
         const errors = vi.mocked(console.error).mock.calls.map(call => call.map(String).join(" ")).join("\n");
@@ -371,7 +371,7 @@ describe("rebase dev's start-up", () => {
         // container; a flag that outranks `.env` is not that database.
         busyPorts.add(5998);
         preflightDisabled.length = 0;
-        const run = devCommand(["node", "rebase", "dev", "--backend-only", "--port", "45132",
+        const run = devCommand(["node", "corabase", "dev", "--backend-only", "--port", "45132",
             "--database-url", "postgres://u@127.0.0.1:5998/app"]);
         generation.resolve();
         await vi.waitFor(() => expect(spawned.some(s => s.file === BACKEND_FILE)).toBe(true));
@@ -396,7 +396,7 @@ describe("rebase dev's start-up", () => {
         delete process.env.DATABASE_URL;
         preflightUrls.length = 0;
         try {
-            const run = devCommand(["node", "rebase", "dev", "--backend-only", "--docker", "--port", "45128"]);
+            const run = devCommand(["node", "corabase", "dev", "--backend-only", "--docker", "--port", "45128"]);
             generation.resolve();
             await vi.waitFor(() => expect(spawned.some(s => s.file === BACKEND_FILE)).toBe(true));
             for (const child of spawned) child.end();
@@ -418,7 +418,7 @@ describe("rebase dev's start-up", () => {
             spawned.length = 0;
             const logged = vi.mocked(console.log);
             logged.mockClear();
-            const run = devCommand(["node", "rebase", "dev", "--backend-only", "--port", port]);
+            const run = devCommand(["node", "corabase", "dev", "--backend-only", "--port", port]);
             await vi.waitFor(() => expect(spawned.some(s => s.file === BACKEND_FILE)).toBe(true));
             for (const child of spawned) child.end();
             await run;
@@ -432,7 +432,7 @@ describe("rebase dev's start-up", () => {
     });
 
     it("starts no database under --no-db, and still generates", async () => {
-        const run = devCommand(["node", "rebase", "dev", "--backend-only", "--no-db", "--port", "45124"]);
+        const run = devCommand(["node", "corabase", "dev", "--backend-only", "--no-db", "--port", "45124"]);
         await vi.waitFor(() => expect(runDriverSchemaCommand).toHaveBeenCalled());
 
         generation.resolve();
@@ -489,7 +489,7 @@ describe("the admin panel and the backend", () => {
 
     /** Boxed: an async function returning the run itself would wait for it to end. */
     async function startUntilBackendSpawned(argv: string[]): Promise<{ run: Promise<void> }> {
-        const run = devCommand(["node", "rebase", "dev", ...argv]);
+        const run = devCommand(["node", "corabase", "dev", ...argv]);
         await vi.waitFor(() => expect(runDriverSchemaCommand).toHaveBeenCalled());
         generation.resolve();
         await vi.waitFor(() => expect(spawned.some(isBackend)).toBe(true));
@@ -565,7 +565,7 @@ describe("the admin panel and the backend", () => {
 });
 
 /**
- * `generated/sdk/README.md` names the backend's address, and `rebase dev`
+ * `generated/sdk/README.md` names the backend's address, and `corabase dev`
  * regenerates the SDK at boot — before the backend has bound, so before it
  * writes `.rebase/state.json`, which is all `generate-sdk` read. Every start
  * left the README saying `localhost:3001`, a port this project's dev server is
@@ -574,11 +574,11 @@ describe("the admin panel and the backend", () => {
 describe("the SDK's example address", () => {
     const isSdk = (s: Spawned) => s.args.includes("generate-sdk");
     const isBackend = (s: Spawned) => s.file === BACKEND_FILE;
-    const sdkUrls = () => spawned.filter(isSdk).map(s => s.options.env?.REBASE_DEV_BACKEND_URL);
+    const sdkUrls = () => spawned.filter(isSdk).map(s => s.options.env?.CORABASE_DEV_BACKEND_URL);
 
     /** Boxed: an async function returning the run itself would wait for it to end. */
     async function start(argv: string[]): Promise<{ run: Promise<void> }> {
-        const run = devCommand(["node", "rebase", "dev", "--backend-only", ...argv]);
+        const run = devCommand(["node", "corabase", "dev", "--backend-only", ...argv]);
         await vi.waitFor(() => expect(runDriverSchemaCommand).toHaveBeenCalled());
         generation.resolve();
         await vi.waitFor(() => expect(spawned.some(isBackend)).toBe(true));
@@ -621,7 +621,7 @@ describe("the SDK's example address", () => {
 });
 
 /**
- * A headless `rebase dev`, then a `backend/schema` written in another
+ * A headless `corabase dev`, then a `backend/schema` written in another
  * terminal: dev watched the schema directory only when it existed at start,
  * so the new tables changed nothing until a manual restart.
  */
@@ -643,7 +643,7 @@ describe("a schema that appears while dev runs", () => {
     it("regenerates, restarts the backend, and watches them", async () => {
         // Nothing to generate at start, and the regeneration later finishes.
         generation.resolve();
-        const run = devCommand(["node", "rebase", "dev", "--backend-only", "--port", "45170"]);
+        const run = devCommand(["node", "corabase", "dev", "--backend-only", "--port", "45170"]);
         await vi.waitFor(() => expect(spawned.some(s => s.file === BACKEND_FILE)).toBe(true));
         const schemaDir = path.join(scratch, "backend", "schema");
         const backend = watched.find(w => w.dir === path.join(scratch, "backend") && !w.recursive);
@@ -662,7 +662,7 @@ describe("a schema that appears while dev runs", () => {
         backend?.listener("rename", "schema");
 
         await vi.waitFor(() => expect(watched.some(w => w.dir === schemaDir && w.recursive)).toBe(true));
-        await vi.waitFor(() => expect(runDriverSchemaCommand).toHaveBeenCalledWith(["node", "rebase", "schema", "generate"], { quiet: true }), { timeout: 3_000 });
+        await vi.waitFor(() => expect(runDriverSchemaCommand).toHaveBeenCalledWith(["node", "corabase", "schema", "generate"], { quiet: true }), { timeout: 3_000 });
         await vi.waitFor(() => expect(spawned.filter(s => s.args.includes("generate-sdk")).length).toBe(sdkBefore + 1), { timeout: 3_000 });
         if (trigger) {
             await vi.waitFor(() => expect(fs.readFileSync(trigger, "utf8")).not.toBe(before), { timeout: 3_000 });
@@ -675,10 +675,10 @@ describe("a schema that appears while dev runs", () => {
 
 describe("a refusal dev raises itself", () => {
     it("is marked, so no --debug hint follows it", async () => {
-        vi.stubEnv("REBASE_FRONTEND_PORT", "five");
+        vi.stubEnv("CORABASE_FRONTEND_PORT", "five");
         try {
-            await expect(devCommand(["node", "rebase", "dev", "--port", "45180"]))
-                .rejects.toMatchObject({ isRefusal: true, message: expect.stringContaining("REBASE_FRONTEND_PORT") });
+            await expect(devCommand(["node", "corabase", "dev", "--port", "45180"]))
+                .rejects.toMatchObject({ isRefusal: true, message: expect.stringContaining("CORABASE_FRONTEND_PORT") });
         } finally {
             vi.unstubAllEnvs();
         }
@@ -686,7 +686,7 @@ describe("a refusal dev raises itself", () => {
 });
 
 /**
- * A boot that lost its database part-way — a `rebase db branch create
+ * A boot that lost its database part-way — a `corabase db branch create
  * --force` closed it, or the server restarted — is booted again, rather than
  * left for "the watcher restarts it on the next change" (see `BootRetry`).
  */
@@ -696,7 +696,7 @@ describe("a boot that lost its database", () => {
 
     async function start(): Promise<{ run: Promise<void>; say: (line: string) => void }> {
         generation.resolve();
-        const run = devCommand(["node", "rebase", "dev", "--backend-only", "--port", "45190"]);
+        const run = devCommand(["node", "corabase", "dev", "--backend-only", "--port", "45190"]);
         await vi.waitFor(() => expect(spawned.some(isBackend)).toBe(true));
         return { run, say: line => spawned.find(isBackend)?.stdout.write(`${line}\n`) };
     }

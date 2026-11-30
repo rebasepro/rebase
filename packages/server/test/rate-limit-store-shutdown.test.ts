@@ -1,7 +1,7 @@
 /**
  * `backend.shutdown()` stops the shared rate-limit store's sweep timer.
  *
- * `REBASE_RATE_LIMIT_STORE=sql` makes the backend create a store whose timer
+ * `CORABASE_RATE_LIMIT_STORE=sql` makes the backend create a store whose timer
  * deletes expired buckets every few minutes. Shutdown left it running: unref'd,
  * so the process could exit, but an embedder that closed the pool once
  * `shutdown()` resolved had its next tick run against a closed pool. A store the
@@ -9,7 +9,7 @@
  */
 import { createServer } from "http";
 import { Hono } from "hono";
-import type { BackendBootstrapper } from "@rebasepro/types";
+import type { BackendBootstrapper } from "@corabase/types";
 import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver } from "./helpers/server-b-fakes";
@@ -35,10 +35,10 @@ function bootstrapper(): BackendBootstrapper {
     });
 }
 
-const saved = process.env.REBASE_RATE_LIMIT_STORE;
+const saved = process.env.CORABASE_RATE_LIMIT_STORE;
 afterEach(() => {
-    if (saved === undefined) delete process.env.REBASE_RATE_LIMIT_STORE;
-    else process.env.REBASE_RATE_LIMIT_STORE = saved;
+    if (saved === undefined) delete process.env.CORABASE_RATE_LIMIT_STORE;
+    else process.env.CORABASE_RATE_LIMIT_STORE = saved;
     dispose.mockClear();
 });
 
@@ -53,7 +53,7 @@ async function boot(over: Partial<RebaseBackendConfig> = {}) {
 }
 
 it("disposes the SQL rate-limit store it created on backend.shutdown()", async () => {
-    process.env.REBASE_RATE_LIMIT_STORE = "sql";
+    process.env.CORABASE_RATE_LIMIT_STORE = "sql";
     const backend = await boot();
     expect(dispose).not.toHaveBeenCalled();
     await backend.shutdown(1_000);

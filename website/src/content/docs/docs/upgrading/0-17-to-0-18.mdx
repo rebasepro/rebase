@@ -87,7 +87,7 @@ failed at the database.
 
 Boot refuses the old key by name rather than ignoring it. Code that asked a
 relation whether it was required asks
-`import { isRelationRequired, relationDeclaringProperty } from "@rebasepro/common"`
+`import { isRelationRequired, relationDeclaringProperty } from "@corabase/common"`
 instead.
 
 ## 24. A required `belongsTo` deletes with `RESTRICT`, not `CASCADE`
@@ -99,7 +99,7 @@ comments, and whatever hung off those. The default is `RESTRICT` now: the delete
 fails and names the constraint. Optional relations are unchanged (`SET NULL`), and
 a `manyToMany` junction is unchanged (`CASCADE` — the row it deletes is the link).
 
-**This one is a DDL change.** The next `rebase db push` plans a `DROP CONSTRAINT` /
+**This one is a DDL change.** The next `corabase db push` plans a `DROP CONSTRAINT` /
 `ADD CONSTRAINT` for every required relation that never named an `onDelete`, and
 after it those parent deletes start failing where they used to cascade.
 
@@ -110,11 +110,11 @@ after it those parent deletes start failing where they used to cascade.
 + relation: { kind: "belongsTo", onDelete: "cascade", target: () => authors }
 ```
 
-Then read the plan before applying it — `rebase db push` prints the statements.
+Then read the plan before applying it — `corabase db push` prints the statements.
 
 ## 25. The Node floor is `>=22.22.0`
 
-Every published package declared `>=20` at 0.17.3 — `@rebasepro/cli` declared no
+Every published package declared `>=20` at 0.17.3 — `@corabase/cli` declared no
 `engines` at all — and every one of them declares `>=22.22.0` on `main`. The
 single source is the repository's `.nvmrc`.
 
@@ -133,18 +133,18 @@ object as a runtime alias. It is deleted at boot: `rebase.data` is `undefined`.
 `rebase.dataAsAdmin` where you mean the admin plane and `context.data` where you
 mean the caller's. Typed code has been getting the error since the type changed;
 what breaks now is untyped code, and a scaffold's `ai-instructions.md` that
-still tells an assistant to reach for `rebase.data.<slug>` — `rebase init`
+still tells an assistant to reach for `rebase.data.<slug>` — `corabase init`
 rewrites that file, so regenerate it or edit the rule by hand. Browser code is
 untouched: `rebase.data` on the typed SDK is the user-scoped plane and stays.
 
-## 27. `@rebasepro/cli` publishes three exports
+## 27. `@corabase/cli` publishes three exports
 
 `src/index.ts` re-exported sixteen modules and put 95 names on npm. It exports
 `entry`, `manifest` and `bundle` now.
 
-**What to change:** nothing, unless you `import` from `@rebasepro/cli` — which
+**What to change:** nothing, unless you `import` from `@corabase/cli` — which
 is unlikely, since nothing in this repository or the control plane did. If you
-do, the CLI is a binary: shell out to `rebase <command>` rather than calling its
+do, the CLI is a binary: shell out to `corabase <command>` rather than calling its
 command functions, whose signatures were never a contract.
 
 ## 28. Peer ranges are carets
@@ -152,22 +152,22 @@ command functions, whose signatures were never a contract.
 `ui`, `forms`, `firebase`, `plugin-insights` and `cms-types` declared
 `react >=19.0.0`, a range whose lower half cannot satisfy `app` and `cms` at
 19.2.7 — so an installer that picked 19.0.0 produced a tree that resolved
-cleanly and broke at render. All five say `^19.2.7`. `@rebasepro/app`'s
+cleanly and broke at render. All five say `^19.2.7`. `@corabase/app`'s
 `typescript` peer moves from `>=5.0.0` to `^6.0.0`.
 
 **What to change:** be on React 19.2.7 or later, and on TypeScript 6 if you use
-`@rebasepro/app`'s Vite plugin. If your install previously resolved React 19.0.x
+`@corabase/app`'s Vite plugin. If your install previously resolved React 19.0.x
 you will now get a peer warning until you raise it; that warning is the tree you
 were already running, said out loud.
 
-## 29. `rebase cloud webhooks create` takes `--endpoint`
+## 29. `corabase cloud webhooks create` takes `--endpoint`
 
 `--url` names the control plane for every command in this family, so the second
 `--url` this one declared for the customer's endpoint could never win: the
 documented example sent the webhook URL to the client as the host to
 authenticate against.
 
-**What to change:** `rebase cloud webhooks create --endpoint https://…` in any
+**What to change:** `corabase cloud webhooks create --endpoint https://…` in any
 script that creates one. The old spelling could not have worked, so there is no
 behaviour to preserve — only lines to correct.
 
@@ -178,7 +178,7 @@ wire, and emits strictly, because a caller handing one to the serializer built
 the condition by hand. `serializeFilter({ a: ["gt", 5] })` throws rather than
 round-tripping `gte`.
 
-**What to change:** only if you call `@rebasepro/common`'s serializers directly.
+**What to change:** only if you call `@corabase/common`'s serializers directly.
 Use the operator names the types declare (`>`, `>=`, `<`, `<=`, …) rather
 than REST short codes (`gt`, `gte`, …). Query builders and the SDK were already spelling them
 this way; what changes is that the wrong spelling now says so.

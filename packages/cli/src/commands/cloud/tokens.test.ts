@@ -1,8 +1,8 @@
 /**
- * `REBASE_TOKEN` and `rebase cloud tokens`, against a stand-in control plane.
+ * `CORABASE_TOKEN` and `corabase cloud tokens`, against a stand-in control plane.
  *
  * What these hold:
- *  - with `REBASE_TOKEN` set, the token is the only credential sent, and the
+ *  - with `CORABASE_TOKEN` set, the token is the only credential sent, and the
  *    login on this machine is neither read nor written;
  *  - a 401 under a token says the token was refused and how to get another —
  *    or, when the token is fine and the endpoint takes only a session, says
@@ -68,7 +68,7 @@ function mintedKey(request: Sent): Response {
 }
 
 function line(...words: string[]): string[] {
-    return ["node", "rebase", "cloud", ...words, "--url", CP];
+    return ["node", "corabase", "cloud", ...words, "--url", CP];
 }
 
 /** The one JSON value the command printed on stdout. Narration on stderr is not it. */
@@ -85,10 +85,10 @@ function refusal(): { code: string; message: string; hint?: string } {
 
 beforeEach(() => {
     home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-tokens-home-")));
-    savedEnv = { HOME: process.env.HOME, REBASE_TOKEN: process.env.REBASE_TOKEN, REBASE_JSON: process.env.REBASE_JSON };
+    savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
-    delete process.env.REBASE_TOKEN;
-    process.env.REBASE_JSON = "1";
+    delete process.env.CORABASE_TOKEN;
+    process.env.CORABASE_JSON = "1";
 
     sent = [];
     said = [];
@@ -122,10 +122,10 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-describe("REBASE_TOKEN", () => {
+describe("CORABASE_TOKEN", () => {
     it("is the bearer of every request, in place of the stored login", async () => {
         signIn();
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
         const before = fs.readFileSync(path.join(home, ".rebase", "credentials.json"), "utf8");
         respond = request => request.path === "/api/data/projects"
             ? json(200, { data: [{ id: "proj_1", subdomain: "shop" }] })
@@ -144,22 +144,22 @@ describe("REBASE_TOKEN", () => {
     });
 
     it("answers a refused token with a new token, not a login", async () => {
-        process.env.REBASE_TOKEN = "rk_live_revoked";
+        process.env.CORABASE_TOKEN = "rk_live_revoked";
         respond = () => json(401, { error: { code: "UNAUTHORIZED", message: "Invalid API key" } });
 
         await expect(cloudCommand("logs", line("logs", "--project", "shop"))).rejects.toThrow(Exited);
 
         const error = refusal();
         expect(error.code).toBe("token_rejected");
-        expect(error.message).toContain("REBASE_TOKEN was rejected");
-        expect(error.hint).toContain("rebase cloud tokens create");
+        expect(error.message).toContain("CORABASE_TOKEN was rejected");
+        expect(error.hint).toContain("corabase cloud tokens create");
         expect(`${error.message} ${error.hint}`).not.toContain("cloud login");
         // The refused request, then the one probe that tells the two causes apart.
         expect(sent.map(request => request.path)).toEqual(["/api/data/projects", "/api/auth/scopes"]);
     });
 
     it("tells a good token on a session-only endpoint from a refused one", async () => {
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
         respond = request => request.path === "/api/auth/scopes"
             ? json(200, { scopes: [], held: ["data:read:projects"] })
             : json(401, { error: { code: "UNAUTHORIZED", message: "Session required" } });
@@ -170,7 +170,7 @@ describe("REBASE_TOKEN", () => {
     });
 
     it("makes whoami report what the token may do, not a session", async () => {
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
         const held = scopesForCapabilities("proj_1", ["deploy"]);
         respond = request => request.path === "/api/auth/scopes"
             ? json(200, { scopes: [], held })
@@ -185,7 +185,7 @@ describe("REBASE_TOKEN", () => {
     });
 
     it("makes whoami report the organization capabilities a token holds", async () => {
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
         const held = [...ALWAYS_SCOPES, ...scopesForOrgCapabilities("org_1", ["billing", "audit"])];
         respond = request => request.path === "/api/auth/scopes"
             ? json(200, { scopes: [], held })
@@ -212,7 +212,7 @@ describe("a deprecated answer", () => {
     beforeEach(() => resetTokenScopesForTest());
 
     it("is said once on stderr, with the docs link, and never in the JSON on stdout", async () => {
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
         setContextOrg(CP, "org_1");
         respond = request => request.path === "/api/functions/stripe-billing/invoices/org_1"
             ? deprecated({ invoices: [], hasMore: false })
@@ -243,7 +243,7 @@ describe("a deprecated answer", () => {
     });
 });
 
-describe("rebase cloud tokens create", () => {
+describe("corabase cloud tokens create", () => {
     it("mints from the session, with the capability map's scopes", async () => {
         signIn();
         respond = request => {
@@ -272,7 +272,7 @@ describe("rebase cloud tokens create", () => {
             scopes: scopesForCapabilities("proj_1", ["deploy", "logs"])
         });
         const value = printedJson() as { token: string; env: string; capabilities: string[] };
-        expect(value).toMatchObject({ token: "rk_live_secret", env: "REBASE_TOKEN", capabilities: ["deploy", "logs"] });
+        expect(value).toMatchObject({ token: "rk_live_secret", env: "CORABASE_TOKEN", capabilities: ["deploy", "logs"] });
     });
 
     it("adds organization capabilities on the project's organization", async () => {
@@ -329,7 +329,7 @@ describe("rebase cloud tokens create", () => {
     });
 
     it("prints the secret once, as the line to export", async () => {
-        process.env.REBASE_JSON = "0";
+        process.env.CORABASE_JSON = "0";
         signIn();
         respond = request => request.path === "/api/auth/keys"
             ? json(201, { key: { id: "key_1", name: "n", kind: "personal", key_prefix: "rk_live_abcd", scopes: [], roles: [], owner_uid: "user_1", rate_limit: null, created_by: "user_1", created_at: "2026-10-01T00:00:00.000Z", updated_at: "2026-10-01T00:00:00.000Z", last_used_at: null, expires_at: null, revoked_at: null, key: "rk_live_secret" } })
@@ -339,12 +339,12 @@ describe("rebase cloud tokens create", () => {
 
         // eslint-disable-next-line no-control-regex
         const text = said.join("\n").replace(/\x1b\[[0-9;]*m/g, "");
-        expect(text).toContain("export REBASE_TOKEN=rk_live_secret");
+        expect(text).toContain("export CORABASE_TOKEN=rk_live_secret");
         expect(text.split("rk_live_secret").length - 1).toBe(1);
     });
 
     it("refuses to run on a token alone, before any request", async () => {
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
 
         await expect(cloudCommand("tokens", line("tokens", "create", "--project", "shop", "--can", "deploy")))
             .rejects.toThrow(Exited);
@@ -353,9 +353,9 @@ describe("rebase cloud tokens create", () => {
         expect(sent).toEqual([]);
     });
 
-    it("uses the session even when REBASE_TOKEN is set", async () => {
+    it("uses the session even when CORABASE_TOKEN is set", async () => {
         signIn();
-        process.env.REBASE_TOKEN = "rk_live_token";
+        process.env.CORABASE_TOKEN = "rk_live_token";
         respond = () => json(200, { keys: [] });
 
         await cloudCommand("tokens", line("tokens", "list"));

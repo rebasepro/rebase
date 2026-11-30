@@ -4,7 +4,7 @@ Proves that a **BaaS-only** Corabase project typechecks with React absent.
 
 This is the test whose absence let the type surface rot. The runtime guard
 (`pnpm check:headless`) proved the backend never *executes* React, and it passed
-the whole time — every React import in `@rebasepro/types` is erased at build. But
+the whole time — every React import in `@corabase/types` is erased at build. But
 13 shipped `.d.ts` files began with `import React from "react"` while
 `@types/react` was declared only as a devDependency, so a real BaaS install had
 nothing to resolve them against.
@@ -17,7 +17,7 @@ member, `__rebase_react_is_not_installed__`. `tsconfig.json` maps `react`,
 
 Any core type that *uses* a React type — `React.ReactNode`,
 `React.ComponentType`, `import { ReactNode } from "react"` — becomes a type
-error, naming the offending file. Because the program resolves `@rebasepro/*` to
+error, naming the offending file. Because the program resolves `@corabase/*` to
 **source**, the check needs no prior build and cannot be fooled by stale `dist`.
 
 `jsx` is deliberately left unset: a `.tsx` file containing real JSX anywhere in
@@ -35,9 +35,9 @@ cannot see through a type alias, and the fixture cannot see an unused import.
 - `src/server.ts` — a BaaS backend: `initializeRebaseBackend` + Postgres adapter.
 - `src/table.ts` — a `backend/schema` table (`defineTable`) with columns,
   validation, a relation, every RLS rule flavour and hooks, typed against
-  `@rebasepro/types`. This is the proof that the *schema* half of a project is
+  `@corabase/types`. This is the proof that the *schema* half of a project is
   fully typed with no React.
-- `src/sdk.ts` — `@rebasepro/client` usage, including typed accessors.
+- `src/sdk.ts` — `@corabase/client` usage, including typed accessors.
 - `src/typed-sdk/` — a typed client against a generated `Database`.
   `database.types.ts` is the codegen's output for the `defineTable`s in
   `schema.ts` (kept in step

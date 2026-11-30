@@ -3,11 +3,11 @@
  */
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { readyTables } from "./helpers/tableDescriptors";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { SqlScriptResult } from "@rebasepro/types";
+import type { SqlScriptResult } from "@corabase/types";
 
 /**
  * Typing in the SQL or JS console must not draw the result again.
@@ -42,8 +42,8 @@ function sameProps(a: object, b: object): boolean {
     return true;
 }
 
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     type Grid = {
         data?: Record<string, unknown>[];
         columns: { key: string; width: number }[];
@@ -115,7 +115,7 @@ const posts = { data: ROWS.map((row, index) => ({ id: index + 1, ...row })), met
 const dataLayer = { table: () => ({ find: async () => posts }) };
 const appClient = { admin: { listUsersPaginated: async () => ({ users: [], total: 0, limit: 50, offset: 0 }) }, data: dataLayer };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useTranslation: () => translation,
     useRebaseContext: () => rebaseContext,
@@ -134,7 +134,7 @@ jest.mock("@rebasepro/app", () => ({
     UserSelectPopover: () => null
 }));
 
-jest.mock("@rebasepro/client", () => ({
+jest.mock("@corabase/client", () => ({
     createRebaseClient: () => ({ data: dataLayer, setAuthTokenGetter: () => undefined, close: () => undefined }),
     createMemoryStorage: () => ({ getItem: () => null, setItem: () => undefined, removeItem: () => undefined })
 }));

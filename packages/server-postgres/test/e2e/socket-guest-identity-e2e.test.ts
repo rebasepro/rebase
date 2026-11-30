@@ -24,8 +24,8 @@ import { pgTable, varchar } from "drizzle-orm/pg-core";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
-import type { AuthAdapter } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { AuthAdapter } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 // From the file itself: the public entry point exports `configureJwt` only.
 import { configureJwt, generateAccessToken } from "../../../server/src/auth/jwt";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
@@ -34,7 +34,7 @@ import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js"
 import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
-import { ensureAppRole, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { ensureAppRole, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 
 const briefingsTable = pgTable("briefings", {
     id: varchar("id").primaryKey(),
@@ -194,8 +194,8 @@ describe("a guest is a guest over the Postgres socket (E2E)", () => {
         realtime.setDataDriver(driver);
 
         await ensureAppRole(async (text) => (await pool.query(text)).rows as Record<string, unknown>[], ["public", "auth"]);
-        driver.rlsUserRole = REBASE_USER_ROLE;
-        realtime.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
+        realtime.rlsUserRole = CORABASE_USER_ROLE;
 
         jwtServer = createServer();
         createPostgresWebSocket(jwtServer, realtime, driver, { requireAuth: false });

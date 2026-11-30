@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { activeStorageVariantRecords } from "../../../backend/schema/active_storage_variant_records";
 
 export const activeStorageVariantRecordsCms = customizeTable<typeof activeStorageVariantRecords>("active_storage_variant_records", {

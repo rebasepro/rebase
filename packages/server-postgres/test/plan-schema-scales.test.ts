@@ -9,7 +9,7 @@
  * time. Counted here rather than timed, so the test cannot flake: how many
  * times the planner asks a relation for its target.
  */
-import type { LegacyCollectionConfig, LegacyPostgresProperties } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresProperties } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { planCollections } from "./helpers/plan-tables";
 

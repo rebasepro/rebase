@@ -46,7 +46,7 @@ import type { PasswordValidationResult } from "./password";
 import { ApiError } from "../api/errors";
 import type { AuthRepository, UserData, CreateUserData } from "./interfaces";
 import type { EmailService, EmailConfig } from "../email";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 
 /**
  * Authentication method identifier for lifecycle hooks.

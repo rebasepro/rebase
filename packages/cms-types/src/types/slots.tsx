@@ -4,7 +4,7 @@ import type { CollectionActionsProps, SelectionController, TableController } fro
 import type { PluginFormActionProps, PluginGenericProps, PluginHomePageActionsProps, PluginHomePageAdditionalCardsProps } from "./plugins";
 import type { Property } from "./properties";
 import type { RebaseContext } from "../rebase_context";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Registry mapping slot names to their component prop types.

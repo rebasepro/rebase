@@ -51,7 +51,7 @@
  *
  * ## What a merge does
  *
- * See `BranchMergeOptions` in `@rebasepro/types`. In short: the branch's
+ * See `BranchMergeOptions` in `@corabase/types`. In short: the branch's
  * inserts, updates and deletes, in one statement on the target, all or none;
  * the target's own changes kept; nothing at all when either side moved since
  * the reviewed diff. Schema and policies are never merged.
@@ -72,9 +72,9 @@ import {
     type BranchTableDataDiff,
     type DatabaseAdmin,
     type SQLAdmin
-} from "@rebasepro/types";
-import { isRebaseInternalTable } from "@rebasepro/common";
-import { ApiError } from "@rebasepro/server";
+} from "@corabase/types";
+import { isRebaseInternalTable } from "@corabase/common";
+import { ApiError } from "@corabase/server";
 
 /** Rows shown per table when the caller does not say. */
 export const DEFAULT_BRANCH_DIFF_SAMPLE_LIMIT = 100;
@@ -1047,7 +1047,7 @@ async function computeDiff(admin: DatabaseAdmin | undefined, branchName: string,
         entry.samples = (await firstRows(sql, database, facts, sampleLimit)).map(({ key: rowKey, row }) =>
             after ? { change, key: rowKey, after: redacted(row) } : { change, key: rowKey, before: redacted(row) });
         entry.blocked = after
-            ? { code: "TABLE_ADDED", message: "The table is new on the branch. Create it on the target with your migrations (rebase db push), then merge its rows." }
+            ? { code: "TABLE_ADDED", message: "The table is new on the branch. Create it on the target with your migrations (corabase db push), then merge its rows." }
             : { code: "TABLE_DROPPED", message: "The branch dropped the table. A merge never drops one; drop it with your migrations." };
         data.push(entry);
     }
@@ -1159,7 +1159,7 @@ async function computeDiff(admin: DatabaseAdmin | undefined, branchName: string,
             entry.blocked = {
                 code: "COLUMNS_DIFFER",
                 message: "The table's columns differ between the branch and the target, so its rows are compared on the columns they " +
-                    "share and cannot be merged. Add the missing columns to the target with your migrations (rebase db push) and merge " +
+                    "share and cannot be merged. Add the missing columns to the target with your migrations (corabase db push) and merge " +
                     "again. A migration that rewrites the table — a column type change does — makes every row read as written since " +
                     "and blocks the table for good: merge before such a change, or make the branch again after it."
             };

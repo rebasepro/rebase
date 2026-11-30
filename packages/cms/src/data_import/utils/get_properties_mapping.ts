@@ -1,9 +1,9 @@
 // import {
 //     type,
 //     getPropertyInPath
-// } from "@rebasepro/app";
-import { Properties, Property } from "@rebasepro/cms-types";
-// import { typeMapping } from "@rebasepro/types";
+// } from "@corabase/app";
+import { Properties, Property } from "@corabase/cms-types";
+// import { typeMapping } from "@corabase/types";
 //
 // export function getPropertiesMapping(originProperties: Properties,
 //                                      newProperties: Properties,

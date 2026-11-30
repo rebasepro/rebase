@@ -1,6 +1,6 @@
-import * as K from "@rebasepro/common";
+import * as K from "@corabase/common";
 
-export type Preset = import("@rebasepro/types").FilterPreset;
+export type Preset = import("@corabase/types").FilterPreset;
 
 export function sourceFor(path: string) {
     return K.resolveStorageSource(path) ?? K.normalizeEmail(path);

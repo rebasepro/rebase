@@ -1,8 +1,8 @@
 import React, { useContext } from "react";
 import { render } from "@testing-library/react";
-import type { DataDriver } from "@rebasepro/types";
-import type { CollectionConfig, RebaseData } from "@rebasepro/cms-types";
-import { CollectionResolverRegistrationContext, Rebase, useData } from "@rebasepro/app";
+import type { DataDriver } from "@corabase/types";
+import type { CollectionConfig, RebaseData } from "@corabase/cms-types";
+import { CollectionResolverRegistrationContext, Rebase, useData } from "@corabase/app";
 import { fakeAuthController, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 /**

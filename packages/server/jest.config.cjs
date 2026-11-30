@@ -16,22 +16,22 @@ module.exports = {
     ],
     // This helps Jest resolve monorepo packages
     moduleNameMapper: {
-        "^@rebasepro/client$": "<rootDir>/../client/src/index.ts",
-        // `@rebasepro/common/migrate` (the legacy model and the lift) is a subpath the bare-name pattern does not reach.
-        "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-        "^@rebasepro/common$": "<rootDir>/../common/src/index.ts",
-        "^@rebasepro/types$": "<rootDir>/../types/src/index.ts",
-        "^@rebasepro/utils$": "<rootDir>/../utils/src/index.ts",
+        "^@corabase/client$": "<rootDir>/../client/src/index.ts",
+        // `@corabase/common/migrate` (the legacy model and the lift) is a subpath the bare-name pattern does not reach.
+        "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+        "^@corabase/common$": "<rootDir>/../common/src/index.ts",
+        "^@corabase/types$": "<rootDir>/../types/src/index.ts",
+        "^@corabase/utils$": "<rootDir>/../utils/src/index.ts",
         // The Database view's security advisor runs rls-check's checks.
-        "^@rebasepro/rls-check$": "<rootDir>/../rls-check/src/index.ts",
+        "^@corabase/rls-check$": "<rootDir>/../rls-check/src/index.ts",
         // Schema fixtures written as a project writes them import this
         // subpath; mapped so they never run against a stale `dist`.
-        "^@rebasepro/server/schema$": "<rootDir>/src/schema/index.ts",
+        "^@corabase/server/schema$": "<rootDir>/src/schema/index.ts",
         // Only the shipped templates import this, and only for `defineCollection`
         // — see test/stubs/cms-types.ts. The server itself may not depend on it.
-        "^@rebasepro/cms-types$": "<rootDir>/test/stubs/cms-types.ts",
+        "^@corabase/cms-types$": "<rootDir>/test/stubs/cms-types.ts",
         // Its module inlines a built HTML file — see test/stubs/mcp-apps.ts.
-        "^@rebasepro/mcp-apps$": "<rootDir>/test/stubs/mcp-apps.ts",
+        "^@corabase/mcp-apps$": "<rootDir>/test/stubs/mcp-apps.ts",
         "^(\\.{1,2}/.*)\\.js$": "$1"
     },
     // Many suites here boot a whole backend per test — middlewares, boot-time

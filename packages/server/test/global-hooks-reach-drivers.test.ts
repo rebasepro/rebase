@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import { col, defineTable, type DatabaseAdapter, type TableDescriptor, type TableHooks, type TableRegistryInterface } from "@rebasepro/types";
+import { col, defineTable, type DatabaseAdapter, type TableDescriptor, type TableHooks, type TableRegistryInterface } from "@corabase/types";
 import { jest } from "@jest/globals";
-import { createCallContext } from "@rebasepro/common";
+import { createCallContext } from "@corabase/common";
 
 import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";

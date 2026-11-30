@@ -9,17 +9,17 @@
  * convenience, not the only lock.
  *
  * To use it: put `userPreferences` in `backend/schema/user_preferences.ts`
- * (importing `defineTable` and `col` from `@rebasepro/server/schema`) and
+ * (importing `defineTable` and `col` from `@corabase/server/schema`) and
  * export it from `backend/schema/index.ts`; put `userPreferencesCms` in
  * `frontend/src/cms/` and add it to `<RebaseCMS tableCustomizations={[…]}>`;
  * add `myPreferencesView` to `<RebaseCMS views={[…]}>`.
  */
 import React from "react";
-import { col, defineTable } from "@rebasepro/types";
-import type { AppView } from "@rebasepro/cms";
-import { useAuthController } from "@rebasepro/app";
-import { customizeTable, RecordForm } from "@rebasepro/cms";
-import { Container, Typography } from "@rebasepro/ui";
+import { col, defineTable } from "@corabase/types";
+import type { AppView } from "@corabase/cms";
+import { useAuthController } from "@corabase/app";
+import { customizeTable, RecordForm } from "@corabase/cms";
+import { Container, Typography } from "@corabase/ui";
 
 /** The table — backend/schema/user_preferences.ts. A row is its user's alone. */
 export const userPreferences = defineTable("user_preferences", {

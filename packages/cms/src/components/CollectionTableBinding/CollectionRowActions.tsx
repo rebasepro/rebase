@@ -1,8 +1,8 @@
 
-import type { EntityAction, EntityActionClickProps, AdminCollection } from "@rebasepro/cms-types";
+import type { EntityAction, EntityActionClickProps, AdminCollection } from "@corabase/cms-types";
 import React, { MouseEvent, useCallback } from "react";
 
-import { CollectionSize, EntitySelectionController, Entity } from "@rebasepro/cms-types";
+import { CollectionSize, EntitySelectionController, Entity } from "@corabase/cms-types";
 import {
     Badge,
     Checkbox,
@@ -14,15 +14,15 @@ import {
     Separator,
     Skeleton,
     Tooltip
-} from "@rebasepro/ui";
-import { useTranslation, useSlot } from "@rebasepro/app";
-import { getIcon } from "@rebasepro/app";
-import { getEntityFromCache } from "@rebasepro/app";
-import { getLocalChangesBackup } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation, useSlot } from "@corabase/app";
+import { getIcon } from "@corabase/app";
+import { getEntityFromCache } from "@corabase/app";
+import { getLocalChangesBackup } from "@corabase/app";
 import { useAdminContext } from "../../hooks/useAdminContext";
 import { entityActionName, placeEntityActions, resolveEntityActionState } from "../../util/entity_actions";
 import { ActionMenuLabel } from "../common/ActionMenuLabel";
-import { rowOfEntity, selectionControllerOf } from "@rebasepro/app";
+import { rowOfEntity, selectionControllerOf } from "@corabase/app";
 
 /**
  *

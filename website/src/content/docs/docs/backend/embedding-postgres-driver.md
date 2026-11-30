@@ -1,15 +1,15 @@
 ---
 title: Embedding the Postgres Driver
 sidebar_label: Embedding the Postgres Driver
-description: Open @rebasepro/server-postgres's data driver and realtime socket inside Express, Fastify or plain Node, without the Corabase server — read replicas, Drizzle and draining included.
+description: Open @corabase/server-postgres's data driver and realtime socket inside Express, Fastify or plain Node, without the Corabase server — read replicas, Drizzle and draining included.
 ---
 
-One step below a [custom server](/docs/backend/custom-server/), `@rebasepro/server-postgres` works without the Corabase server at all. It depends on Drizzle and Node's `http.Server`, so you can open the data driver and the realtime socket inside Express, Fastify or plain Node. At this level you assemble the backend yourself: there are no auth routes, no storage and no admin API unless you build them.
+One step below a [custom server](/docs/backend/custom-server/), `@corabase/server-postgres` works without the Corabase server at all. It depends on Drizzle and Node's `http.Server`, so you can open the data driver and the realtime socket inside Express, Fastify or plain Node. At this level you assemble the backend yourself: there are no auth routes, no storage and no admin API unless you build them.
 
 ## Installation
 
 ```bash
-npm install @rebasepro/server-postgres @rebasepro/types express pg drizzle-orm
+npm install @corabase/server-postgres @corabase/types express pg drizzle-orm
 ```
 
 ## Opening the driver and the socket
@@ -26,7 +26,7 @@ import {
     createPostgresWebSocket,
     openPostgresDriver,
     postgresDriverConfigFromEnv
-} from "@rebasepro/server-postgres";
+} from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 async function startServer() {
@@ -114,10 +114,10 @@ async function startServer() {
 startServer();
 ```
 
-`./tables` is a module of yours that compiles your `defineTable`s with `compileSchema` from `@rebasepro/common`: each table's descriptor with its hooks, which is what the driver builds its runtime model from ([Scripts](/docs/backend/scripts/#openrebase) takes the same list):
+`./tables` is a module of yours that compiles your `defineTable`s with `compileSchema` from `@corabase/common`: each table's descriptor with its hooks, which is what the driver builds its runtime model from ([Scripts](/docs/backend/scripts/#openrebase) takes the same list):
 
 ```typescript
-import { compileSchema } from "@rebasepro/common";
+import { compileSchema } from "@corabase/common";
 import { products, orders } from "./schema";
 
 export const tables = compileSchema([products, orders]);
@@ -125,7 +125,7 @@ export const tables = compileSchema([products, orders]);
 
 `openPostgresDriver` is what `createPostgresAdapter` runs when the Corabase server boots, after `postgresDriverConfigFromEnv` has read the environment into the config. Its second argument says what to open: the `tables`, whether opening may run its own DDL (`provision`, default `true`), and what part this process takes in realtime (`realtime: false` for none).
 
-It creates no application table, so against a database without one `POST /api/products` answers `500` "Table not found for 'products' (table: products)". Create the tables first. `rebase db push` does it from a Corabase project whose `backend/schema` declares them. In this server, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` before `openPostgresDriver` adds the tables and columns the database lacks, as the Corabase server's boot does, and changes nothing that exists.
+It creates no application table, so against a database without one `POST /api/products` answers `500` "Table not found for 'products' (table: products)". Create the tables first. `corabase db push` does it from a Corabase project whose `backend/schema` declares them. In this server, `await createPostgresAdapter(pgConfig).ensureTableSchema?.(tables)` before `openPostgresDriver` adds the tables and columns the database lacks, as the Corabase server's boot does, and changes nothing that exists.
 
 ## Read Replica Connections
 Set `readConnectionString` on the driver config, or the `DATABASE_READ_URL` environment variable, which the server's boot and `postgresDriverConfigFromEnv` read into it, and the driver opens a second connection pool against your read replica, under `internals.readDb`. Reads go to the replica; writes stay on the primary.

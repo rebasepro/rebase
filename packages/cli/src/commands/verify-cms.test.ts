@@ -1,9 +1,9 @@
 /**
- * `rebase verify`, step "CMS customizations": `frontend/src/cms` held to the
+ * `corabase verify`, step "CMS customizations": `frontend/src/cms` held to the
  * tables it customizes, read without running the modules.
  *
  * The customization files are written as a project writes them — importing
- * `@rebasepro/cms`, React components and the table's type — which a temporary
+ * `@corabase/cms`, React components and the table's type — which a temporary
  * directory cannot resolve. That is the point: the step must answer without
  * importing any of it.
  */
@@ -11,8 +11,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { col, defineTable, rel, type AnyTableDef } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, rel, type AnyTableDef } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 import { runVerify, type VerifyReport } from "./verify";
 import { checkCmsCustomizations, type CmsFinding } from "./verify-cms";
@@ -66,7 +66,7 @@ function cms(file: string, source: string): void {
 /** A customization module as a project writes it. */
 function customization(slug: string, body: string, name = "postsCms"): string {
     return [
-        "import { customizeTable } from \"@rebasepro/cms\";",
+        "import { customizeTable } from \"@corabase/cms\";",
         "import type { posts } from \"../../../backend/schema/posts\";",
         "import { MarkdownField } from \"../components/MarkdownField\";",
         "",
@@ -89,7 +89,7 @@ async function check(tables: readonly AnyTableDef[] = [authors, posts]): Promise
     return (await checkCmsCustomizations(root, compileTables(tables))).findings;
 }
 
-describe("rebase verify: CMS customizations", () => {
+describe("corabase verify: CMS customizations", () => {
     it("skips a headless project (no frontend/src/cms) without a finding", async () => {
         const report = await verify();
         expect(report.findings).toEqual([]);
@@ -173,7 +173,7 @@ describe("rebase verify: CMS customizations", () => {
 
     it("does not judge a field whose options it cannot read", async () => {
         cms("posts.tsx", [
-            "import { customizeTable } from \"@rebasepro/cms\";",
+            "import { customizeTable } from \"@corabase/cms\";",
             "import { hiddenField } from \"./lib/fields\";",
             "export const postsCms = customizeTable(\"posts\", {",
             "    fields: { slug: hiddenField, title: { ...hiddenField } }",
@@ -219,14 +219,14 @@ describe("rebase verify: CMS customizations", () => {
 
     it("follows an aliased import, a namespace import and same-file consts", async () => {
         cms("a.tsx", [
-            "import { customizeTable as customize } from \"@rebasepro/cms\";",
+            "import { customizeTable as customize } from \"@corabase/cms\";",
             "const SLUG = \"posts\";",
             "const FIELDS = { titel: {} };",
             "export const a = customize(SLUG, { fields: FIELDS });",
             ""
         ].join("\n"));
         cms("b.tsx", [
-            "import * as cms from \"@rebasepro/cms\";",
+            "import * as cms from \"@corabase/cms\";",
             "export const b = cms.customizeTable(\"autors\", {});",
             ""
         ].join("\n"));
@@ -239,7 +239,7 @@ describe("rebase verify: CMS customizations", () => {
 
     it("says what it could not read, as a warning", async () => {
         cms("posts.tsx", [
-            "import { customizeTable } from \"@rebasepro/cms\";",
+            "import { customizeTable } from \"@corabase/cms\";",
             "import { slugOf, shared } from \"./lib/shared\";",
             "export const a = customizeTable(slugOf(\"posts\"), {});",
             "export const b = customizeTable(\"authors\", { ...shared });",
@@ -254,7 +254,7 @@ describe("rebase verify: CMS customizations", () => {
         expect(found[1].message).toContain("`...shared`");
     });
 
-    it("leaves a file that does not import customizeTable from @rebasepro/cms alone", async () => {
+    it("leaves a file that does not import customizeTable from @corabase/cms alone", async () => {
         cms("other.tsx", "function customizeTable(a: string, b: object) { return [a, b]; }\nexport const x = customizeTable(\"nope\", {});\n");
         const found = await check();
         expect(found).toEqual([]);
@@ -262,7 +262,7 @@ describe("rebase verify: CMS customizations", () => {
 
     describe("ui-config.json", () => {
         const app = (mount: string, alias = "RebaseCMS") => [
-            `import { ${alias === "RebaseCMS" ? "RebaseCMS" : `RebaseCMS as ${alias}`} } from "@rebasepro/cms";`,
+            `import { ${alias === "RebaseCMS" ? "RebaseCMS" : `RebaseCMS as ${alias}`} } from "@corabase/cms";`,
             "import { tableCustomizations } from \"./cms\";",
             "export function App() {",
             `    return ${mount};`,
@@ -305,9 +305,9 @@ describe("rebase verify: CMS customizations", () => {
         });
     });
 
-    it("reads the CMS of a static app rebase.json declares", async () => {
-        fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify({
-            rebase: "^1",
+    it("reads the CMS of a static app corabase.json declares", async () => {
+        fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({
+            corabase: "^1",
             apps: {
                 backend: { type: "backend", runtime: "managed" },
                 admin: { type: "static", root: "admin", output: "admin/dist" }
@@ -331,17 +331,17 @@ describe("cms-backend-guard-missing", () => {
         viteConfig("import react from \"@vitejs/plugin-react\";\nexport default {\n    plugins: [react()]\n};");
         const found = await check();
         expect(found.map(f => [f.check, f.severity, f.file, f.line])).toEqual([["cms-backend-guard-missing", "error", path.join("frontend", "vite.config.ts"), 3]]);
-        expect(found[0].fix).toContain("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\"");
+        expect(found[0].fix).toContain("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\"");
     });
 
     it("is quiet for a guarded config, and for one that imports a local module that may add it", async () => {
-        viteConfig("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };");
+        viteConfig("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };");
         expect(await check()).toEqual([]);
         viteConfig("import { shared } from \"./vite.shared\";\nexport default shared();");
         expect(await check()).toEqual([]);
     });
 
-    it("reaches `rebase verify`'s findings when the project has no src/cms", async () => {
+    it("reaches `corabase verify`'s findings when the project has no src/cms", async () => {
         viteConfig("export default { plugins: [] };");
         const report = await runVerify({ projectRoot: root, schemaDir: path.join(root, "backend", "schema"), backendDir: null, live: false, moduleAliases: ALIASES });
         expect(report.findings.filter(f => f.step === "cms").map(f => f.check)).toEqual(["cms-backend-guard-missing"]);

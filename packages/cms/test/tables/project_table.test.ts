@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import type { TableDescriptor } from "@rebasepro/types";
-import { getPrimaryKeys } from "@rebasepro/cms-types";
+import type { TableDescriptor } from "@corabase/types";
+import { getPrimaryKeys } from "@corabase/cms-types";
 import { collectionFromTable, collectionsFromTables } from "../../src/tables";
 import { column, posts, table, tags, users, uuidId } from "./fixtures";
 

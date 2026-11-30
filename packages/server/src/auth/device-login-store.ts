@@ -19,9 +19,9 @@
  *
  * @module
  */
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
+import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap";
 import { sha256Hex } from "../utils/portable-crypto";

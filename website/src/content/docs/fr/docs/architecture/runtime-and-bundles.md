@@ -1,5 +1,5 @@
 ---
-sourceHash: c7041e851067e9d3
+sourceHash: 36e17d8331ca956b
 title: Runtime et bundles
 sidebar_label: Runtime & Bundles
 description: Comment un projet Corabase se divise en un bundle de projet et un runtime versionné, et pourquoi cette séparation est ce qui rend possibles les mises à niveau, les applications multi-dépôts et l'hébergement infogéré.
@@ -11,7 +11,7 @@ Un déploiement Corabase est composé de deux éléments, et non d'un seul :
 
 - **Le bundle** — votre projet. Les tables compilées, hooks, fonctions et tâches
   cron, accompagnés d'un manifeste généré décrivant leurs besoins.
-- **Le runtime** — le moteur. `@rebasepro/server`, distribué sous la forme de
+- **Le runtime** — le moteur. `@corabase/server`, distribué sous la forme de
   l'image de conteneur publiée `rebasepro/server`.
 
 Ils sont construits, versionnés et livrés séparément. C'est de cette unique décision
@@ -25,7 +25,7 @@ sans avoir à recompiler quoi que ce soit de ce que vous avez écrit.
   ───────────────                 ──────────────              ─────────────────
   backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
-  rebase.json                     dist-bundle/manifest.json
+  corabase.json                     dist-bundle/manifest.json
 ```
 
 Le runtime que vous auto-hébergez est le même que celui exécuté par Corabase Cloud.
@@ -35,7 +35,7 @@ inaccessible à une personne exécutant `docker compose up`.
 ## Construire un bundle
 
 ```bash
-rebase build
+corabase build
 ```
 
 Cela régénère le schéma de base de données à partir de vos tables, vérifie les types
@@ -91,11 +91,11 @@ ou non de `entry.tables`.
 ## Exécuter un bundle
 
 ```bash
-rebase start                       # locally
+corabase start                       # locally
 docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
 ```
 
-`rebase start` charge le bundle in-process, de sorte que les signaux et les
+`corabase start` charge le bundle in-process, de sorte que les signaux et les
 traces de la pile d'exécution (stack traces) vous parviennent directement. En
 local, il lie vos dépendances déjà installées au bundle pour éviter une seconde
 installation ; un déploiement installe quant à lui le propre `package.json`
@@ -114,7 +114,7 @@ est refusé** par un runtime 0.31. Ces bundles contiennent `config/collections` 
 objets `defineCollection` — et un runtime qui ne lit que `backend/schema` n'a rien pour
 les lire ; en démarrer un introspecterait la base de données au lieu de servir les tables
 déclarées. Le refus indique la solution : exécutez
-[`rebase migrate collections-to-tables`](/docs/cli/schema/#rebase-migrate) sur le
+[`corabase migrate collections-to-tables`](/docs/cli/schema/#corabase-migrate) sur le
 code source du projet, puis recompilez le bundle.
 
 **`runtime.contract`** est l'interface entre un bundle et le moteur ; 0.31
@@ -133,14 +133,14 @@ image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched
 
 ## Le développement utilise le même chemin
 
-`rebase dev` démarre le même runtime sur votre code source TypeScript au lieu d'un
+`corabase dev` démarre le même runtime sur votre code source TypeScript au lieu d'un
 bundle compilé. Le rechargement à chaud fonctionne toujours, et le développement
 reflète fidèlement la production car tous deux empruntent un unique chemin de démarrage
 au lieu de deux implémentations qui dérivent.
 
 Un projet qui a besoin d'un comportement que le runtime standard ne fournit pas
 peut toujours écrire son propre `backend/src/index.ts` et importer le serveur sous
-forme de bibliothèque. `rebase dev` le détecte et l'exécute. Consultez
+forme de bibliothèque. `corabase dev` le détecte et l'exécute. Consultez
 [Serveur personnalisé](/docs/backend/custom-server/) — vous perdez le runtime standard,
 pas l'ensemble de l'API.
 
@@ -155,10 +155,10 @@ sur ce point que toutes les cibles de déploiement s'accordent.
 | `JWT_SECRET` | Secret de signature, d'au moins 32 caractères. Obligatoire en production. |
 | `CORS_ORIGINS` | Origines séparées par des virgules autorisées à appeler l'API. Obligatoire en production. |
 | `PORT` | Port d'écoute. Par défaut `3001` en local, `8080` dans l'image. |
-| `REBASE_SERVICE_KEY` | Clé de serveur à serveur accordant un accès administrateur. |
-| `REBASE_METRICS` | `true` pour exposer les métriques Prometheus sur `/metrics`. |
-| `REBASE_MIGRATE_ON_BOOT` | `ensure` — la valeur par défaut partout, y compris en production — exécute la passe de provisionnement additif ; `none` ne modifie pas le schéma. Toute autre valeur refuse de démarrer, et l'image du runtime refuse également `push`. |
-| `REBASE_SERVE_STATIC` | Sert les ressources statiques du bundle depuis ce processus. Activé par défaut. |
+| `CORABASE_SERVICE_KEY` | Clé de serveur à serveur accordant un accès administrateur. |
+| `CORABASE_METRICS` | `true` pour exposer les métriques Prometheus sur `/metrics`. |
+| `CORABASE_MIGRATE_ON_BOOT` | `ensure` — la valeur par défaut partout, y compris en production — exécute la passe de provisionnement additif ; `none` ne modifie pas le schéma. Toute autre valeur refuse de démarrer, et l'image du runtime refuse également `push`. |
+| `CORABASE_SERVE_STATIC` | Sert les ressources statiques du bundle depuis ce processus. Activé par défaut. |
 
 Plusieurs bases de données et plusieurs buckets sont configurés en suffixant la variable
 par la clé de source — consultez [Bases de données et buckets multiples](/docs/backend/multiple-sources/).
@@ -172,4 +172,4 @@ par la clé de source — consultez [Bases de données et buckets multiples](/do
 | `GET /api/meta/schema-version` | La version actuelle du schéma. Sans authentification — il s'agit d'une estampille de version, pas d'un schéma. |
 | `GET /api/schema/tables` | Les tables, telles que chaque appelant peut les voir — ce à partir de quoi le panneau d'administration effectue le rendu. Consultez [Endpoints](/docs/backend/endpoints/#schema). |
 | `GET /api/meta/contract` | La version du schéma, le runtime, et chaque table telle qu'un administrateur la voit. Nécessite `schema:read`. |
-| `GET /metrics` | Métriques Prometheus, lorsque `REBASE_METRICS=true`. |
+| `GET /metrics` | Métriques Prometheus, lorsque `CORABASE_METRICS=true`. |

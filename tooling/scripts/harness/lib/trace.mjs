@@ -23,7 +23,7 @@ export function tracePath(primaryRoot, sessionId) {
     // The eval runner pins the destination, because it spawns the agent as a subprocess
     // and never learns the session id that agent picks for itself. Without this the run
     // could only be graded on its diff, and the behavioural graders would have no input.
-    if (process.env.REBASE_HARNESS_TRACE) return process.env.REBASE_HARNESS_TRACE;
+    if (process.env.CORABASE_HARNESS_TRACE) return process.env.CORABASE_HARNESS_TRACE;
 
     const safe = String(sessionId || "unknown").replace(/[^\w.-]/g, "_");
     return path.join(traceDir(primaryRoot), `${safe}.jsonl`);

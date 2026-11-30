@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge, IconButton, Avatar, MailIcon } from "@rebasepro/ui";
+import { Badge, IconButton, Avatar, MailIcon } from "@corabase/ui";
 
 export const Colors = () => (
     <div className="flex items-center gap-6 p-4">

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals
  * The channel surface, and specifically the two protocol details it exists to
  * hide: the roster is not pushed on join, and presence expires after 30s.
  */
-import type { ChannelMessage } from "@rebasepro/types";
+import type { ChannelMessage } from "@corabase/types";
 import {
     RebaseRealtimeChannel,
     type BroadcastEvent,

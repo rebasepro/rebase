@@ -21,7 +21,7 @@
  *
  * — and the failure landed inside a catch-all that logged a warning and carried
  * on, leaving a database with auth tables, no helper functions, and policies
- * calling functions that did not exist. Under `rebase db migrate` the same
+ * calling functions that did not exist. Under `corabase db migrate` the same
  * statements aborted the migration instead.
  *
  * `rebase.uid()` collides with nobody. A Supabase database keeps its `auth`
@@ -46,7 +46,7 @@
  */
 
 /** The schema Corabase owns. The only schema Corabase creates. */
-export const REBASE_SCHEMA = "rebase";
+export const CORABASE_SCHEMA = "rebase";
 
 /**
  * The principal of the current request, as text, or NULL in the server context.
@@ -55,7 +55,7 @@ export const REBASE_SCHEMA = "rebase";
  * {@link ANONYMOUS_USER_ID} — which is what makes `IS NULL` a reliable test for
  * the trusted server plane and `IS NOT NULL` a tautology.
  */
-export const RLS_UID_SQL = `${REBASE_SCHEMA}.uid()`;
+export const RLS_UID_SQL = `${CORABASE_SCHEMA}.uid()`;
 /**
  * Is the caller one of this database's request roles? What a permissive
  * policy is ANDed with under `rls.policyTarget: "requestRole"`, so another
@@ -64,10 +64,10 @@ export const RLS_UID_SQL = `${REBASE_SCHEMA}.uid()`;
  * roles with its owner's rights, `current_user` would be the owner — and the
  * sub-select makes it one evaluation per statement, not one per row.
  */
-export const RLS_IS_REQUEST_ROLE_SQL = `(SELECT ${REBASE_SCHEMA}.is_request_role(current_user::text))`;
+export const RLS_IS_REQUEST_ROLE_SQL = `(SELECT ${CORABASE_SCHEMA}.is_request_role(current_user::text))`;
 
 /** The request's roles as a comma-separated string, for `string_to_array`. */
-export const RLS_ROLES_SQL = `${REBASE_SCHEMA}.roles()`;
+export const RLS_ROLES_SQL = `${CORABASE_SCHEMA}.roles()`;
 
 /**
  * The Postgres role that policies granting only the server context or admins
@@ -88,13 +88,13 @@ export const RLS_ROLES_SQL = `${REBASE_SCHEMA}.roles()`;
  * inherits it for the server context. One fixed name, so the policy text is the
  * same in every deployment and every generated migration. FROZEN.
  */
-export const REBASE_ADMIN_ROLE = "rebase_admin";
+export const CORABASE_ADMIN_ROLE = "rebase_admin";
 
 /**
  * The role the admin request roles ({@link adminRequestRoleFor}) inherit and
  * nothing else does, so an admin-only grant can apply to admin REQUESTS alone.
  *
- * {@link REBASE_ADMIN_ROLE} cannot do that job: the connection inherits it for
+ * {@link CORABASE_ADMIN_ROLE} cannot do that job: the connection inherits it for
  * the server context, and so would any process on it that does not switch
  * roles. Its policies therefore keep their test (`rebase.uid() IS NULL` or the
  * `admin` role) — and any policy expression that is not a constant is a
@@ -110,14 +110,14 @@ export const REBASE_ADMIN_ROLE = "rebase_admin";
  * PostgreSQL 16, whose per-grant INHERIT keeps the connection (which holds
  * those roles `WITH INHERIT FALSE`) out. A boot that finds the connection with
  * its privileges revokes every membership, and the companions admit nobody.
- * One fixed name, as {@link REBASE_ADMIN_ROLE}. FROZEN.
+ * One fixed name, as {@link CORABASE_ADMIN_ROLE}. FROZEN.
  */
-export const REBASE_ADMIN_REQUEST_ROLE = "rebase_admin_request";
+export const CORABASE_ADMIN_REQUEST_ROLE = "rebase_admin_request";
 
 /**
  * The role an admin request runs as, for a signed-in request role: it inherits
  * that role (its grants and every policy written for it) and
- * {@link REBASE_ADMIN_ROLE}. One per request role rather than the shared
+ * {@link CORABASE_ADMIN_ROLE}. One per request role rather than the shared
  * `rebase_admin` itself, because roles belong to the cluster: a project with a
  * request role of its own (`rls.requestRole`) would otherwise share its admin
  * access with every other project on the cluster. FROZEN derivation.
@@ -146,10 +146,10 @@ export function holdsAdminRole(roles: readonly string[]): boolean {
  * uid, so before this reached the database the two kinds of caller were one
  * principal inside every policy.
  */
-export const RLS_IS_ANONYMOUS_SQL = `${REBASE_SCHEMA}.is_anonymous()`;
+export const RLS_IS_ANONYMOUS_SQL = `${CORABASE_SCHEMA}.is_anonymous()`;
 
 /** The request's JWT claims as `jsonb`, or `{}`. */
-export const RLS_JWT_SQL = `${REBASE_SCHEMA}.jwt()`;
+export const RLS_JWT_SQL = `${CORABASE_SCHEMA}.jwt()`;
 
 /**
  * The pre-1.0 spellings, for recognising policies and hand-written SQL that
@@ -176,7 +176,7 @@ export const LEGACY_RLS_JWT_SQL = `${LEGACY_RLS_SCHEMA}.jwt()`;
 export function rewriteLegacyRlsFunctions(sql: string): string {
     return sql.replace(
         /\bauth\.(uid|jwt|roles)\s*\(\s*\)/gi,
-        (_match, fn: string) => `${REBASE_SCHEMA}.${fn.toLowerCase()}()`
+        (_match, fn: string) => `${CORABASE_SCHEMA}.${fn.toLowerCase()}()`
     );
 }
 

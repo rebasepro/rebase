@@ -55,7 +55,7 @@ import { requestClientAddress, type AuthLimiters, type NamedRateLimiterOptions }
 import { logger } from "../utils/logger";
 import { redactRefreshToken } from "./cookie-utils";
 import { apiKeysOf, confirmAddressOwnership } from "./address-ownership";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 
 /** How long a code is good for. */
 export const OTP_TTL_MS = 10 * 60 * 1000;
@@ -109,7 +109,7 @@ export const OTP_TOKEN_PREFIX = "otp:";
  * different things.
  *
  * Like every limiter here, this counts in the store the deployment configured:
- * per replica by default, shared with `REBASE_RATE_LIMIT_STORE=sql`. On several
+ * per replica by default, shared with `CORABASE_RATE_LIMIT_STORE=sql`. On several
  * replicas with the default, the effective budget is five attempts per replica.
  */
 const OTP_VERIFICATION_LIMIT: NamedRateLimiterOptions = {

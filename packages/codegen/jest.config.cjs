@@ -13,8 +13,8 @@ module.exports = {
         "**/src/**/*.test.ts"
     ],
     moduleNameMapper: {
-        // `@rebasepro/common/migrate` (the legacy model and the lift) is a subpath the bare-name pattern does not reach.
-        "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-        "^@rebasepro/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
+        // `@corabase/common/migrate` (the legacy model and the lift) is a subpath the bare-name pattern does not reach.
+        "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+        "^@corabase/([a-z0-9-]+)$": "<rootDir>/../$1/src/index.ts"
     }
 };

@@ -1,8 +1,8 @@
 import type { PropertyPreviewProps } from "../../types/components/PropertyPreviewProps";
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { StringProperty } from "@corabase/cms-types";
 import React from "react";
 import { EmptyValue } from "./EmptyValue";
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 import { getUserLabel, useResolvedUser } from "../../hooks/useResolvedUsers";
 
 /**

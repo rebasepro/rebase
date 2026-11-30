@@ -1,6 +1,6 @@
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import type { FieldProps } from "../../types/fields";
-import type { VectorProperty } from "@rebasepro/cms-types";
+import type { VectorProperty } from "@corabase/cms-types";
 import React, { useState, useEffect, useCallback } from "react";
 import {
     Button,
@@ -13,7 +13,7 @@ import {
     PencilIcon,
     TextField,
     Trash2Icon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { getIconForProperty } from "../../util/property_utils";

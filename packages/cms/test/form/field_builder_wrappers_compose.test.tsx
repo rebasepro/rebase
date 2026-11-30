@@ -14,13 +14,13 @@
 import React from "react";
 import { describe, expect, test, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
-import type { FieldProps, PluginFieldBuilderParams, RebasePlugin, Property } from "@rebasepro/cms-types";
+import type { FieldProps, PluginFieldBuilderParams, RebasePlugin, Property } from "@corabase/cms-types";
 
 const TheField = () => <input data-testid="the-field"/>;
 
 const mockCustomization: { plugins: RebasePlugin[] } = { plugins: [] };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useSlot: () => [],
     useRebaseContext: () => ({}),
     useAuthController: () => ({ user: undefined }),
@@ -35,7 +35,7 @@ const mockFormex = {
     values: {}, errors: {}, touched: {}, submitCount: 0, isSubmitting: false,
     setFieldTouched: () => undefined, setFieldValue: () => undefined
 };
-jest.mock("@rebasepro/forms", () => ({
+jest.mock("@corabase/forms", () => ({
     useFormexSelector: (selector: (formex: unknown) => unknown) => selector(mockFormex),
     useFormexGetter: () => () => mockFormex,
     getIn: () => undefined

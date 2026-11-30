@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
-import type { OnCellValueChangeParams } from "@rebasepro/app";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
+import type { OnCellValueChangeParams } from "@corabase/app";
 import type { PropertyFieldBindingProps } from "../../src/types/fields";
 
 /**
@@ -28,7 +28,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     Object.defineProperty(globalThis, "ResizeObserver", { value: NoopResizeObserver, configurable: true });
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
         useAuthController: () => ({ user: null }),
@@ -39,13 +39,13 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 // The field shows the error the form holds at its own key, which is where the
 // real binding reads it from.
 jest.mock("../../src/form", () => {
-    const { getIn } = jest.requireActual<typeof import("@rebasepro/forms")>("@rebasepro/forms");
+    const { getIn } = jest.requireActual<typeof import("@corabase/forms")>("@corabase/forms");
     return {
         PropertyFieldBinding: ({ propertyKey, context }: PropertyFieldBindingProps<Record<string, unknown>>) =>
             <output aria-label={"field error"}>{String(getIn(context.formex.errors, propertyKey) ?? "")}</output>,

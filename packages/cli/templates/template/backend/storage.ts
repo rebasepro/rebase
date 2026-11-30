@@ -1,4 +1,4 @@
-import type { StorageAuthorize } from "@rebasepro/types";
+import type { StorageAuthorize } from "@corabase/types";
 
 /**
  * Who may do what to files in storage.
@@ -61,7 +61,7 @@ import type { StorageAuthorize } from "@rebasepro/types";
  * or `storageInsecureAllowAnyAuthenticated: true` for a single-tenant app where
  * every signed-in user is trusted with every file. Both are set on
  * `initializeRebaseBackend`, which this project does not call: the published
- * runtime boots it. `rebase eject` writes that entry point if you want one.
+ * runtime boots it. `corabase eject` writes that entry point if you want one.
  */
 export const storageAuthorize: StorageAuthorize = ({ key, user, operation }) => {
     // The `public/` prefix is the framework's convention for world-readable

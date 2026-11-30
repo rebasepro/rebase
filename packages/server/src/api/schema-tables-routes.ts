@@ -3,7 +3,7 @@ import {
     SCHEMA_VERSION_HEADER,
     computeSchemaVersion,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "./types";
 import { ApiError } from "./errors";
 import { callerScopes } from "../auth/access";

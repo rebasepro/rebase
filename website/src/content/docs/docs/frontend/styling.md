@@ -16,10 +16,10 @@ The alternative is inventing a second design language inside the same app. That 
 
 ## The rule
 
-**Import components from `@rebasepro/ui`. Reach for a raw `<div>` and a class only for layout.**
+**Import components from `@corabase/ui`. Reach for a raw `<div>` and a class only for layout.**
 
 ```tsx
-import { Alert, Button, Card, Chip, Typography } from "@rebasepro/ui";
+import { Alert, Button, Card, Chip, Typography } from "@corabase/ui";
 
 export function DashboardView() {
     return (
@@ -69,19 +69,19 @@ Product UI does not go below `text-xs`, with one exception: the `micro` variant,
 
 ## Setup
 
-Custom UI needs the theme's CSS and Tailwind pointed at the packages, or the utility classes used *inside* `@rebasepro/ui` never get generated:
+Custom UI needs the theme's CSS and Tailwind pointed at the packages, or the utility classes used *inside* `@corabase/ui` never get generated:
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 /* Without this, Tailwind never scans the kit's own classes. */
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`rebase init` writes this for you. If your custom view renders unstyled, this is the first thing to check.
+`corabase init` writes this for you. If your custom view renders unstyled, this is the first thing to check.
 
 ## Checklist
 

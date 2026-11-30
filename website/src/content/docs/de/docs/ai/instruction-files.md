@@ -1,5 +1,5 @@
 ---
-sourceHash: 4d693a4fcad37de9
+sourceHash: 9309e8792e9b33b3
 title: KI-Anweisungsdateien
 sidebar_label: KI-Anweisungsdateien
 description: Jedes gerüstete Corabase-Projekt enthält ai-instructions.md sowie Pointer-Dateien für Claude, Cursor, Windsurf, Copilot und AGENTS.md, die die fünf Regeln enthalten, gegen die Assistenten am häufigsten verstoßen – eine Single Source of Truth, viele Dateinamen.
@@ -11,7 +11,7 @@ Copilot liest `.github/copilot-instructions.md`, und die herstellerübergreifend
 ist `AGENTS.md`. Dieselben Anweisungen in fünf Dateien zu pflegen, führt unweigerlich dazu, dass vier davon
 veralten.
 
-`rebase init` schreibt alle fünf – als **Pointer auf eine einzige Datei, die Sie tatsächlich
+`corabase init` schreibt alle fünf – als **Pointer auf eine einzige Datei, die Sie tatsächlich
 bearbeiten**:
 
 ```text
@@ -30,16 +30,16 @@ Jede Pointer-Datei nennt die eigentliche Datei, gibt an, wo sich die Skills befi
 ```markdown title="CLAUDE.md"
 # Corabase AI Rules
 Please refer to and follow the instructions defined in [ai-instructions.md](./ai-instructions.md).
-The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `rebase skills install --agent claude --mcp`.
+The Corabase skills for this assistant live in `.claude/skills/`. If they are not there yet, install them, with the Corabase MCP server: `corabase skills install --agent claude --mcp`.
 
 ## Before you write any code
 
 These hold before you have opened ai-instructions.md, and in every session:
 
-- **A table is a file in `backend/schema/`.** Declare it with `defineTable` from `@rebasepro/server/schema` — columns, relations and a required `rls` — export it from `backend/schema/index.ts`, and `pnpm dev` creates it. How it looks in the admin panel is a separate, optional file: `frontend/src/cms/<table>.tsx` with `customizeTable`, which imports the table as a type only. Never `CREATE TABLE`, `ALTER TABLE` or `CREATE INDEX` in code, and never SQL as the database owner against an application table: `rebase.sql()` skips row-level security, validation and hooks, so keep it for server work that needs every row and for reading a column marked `.private()`. When the SDK cannot express a query, run it as the caller with `getSql(c)` — the same row-level security as the SDK, read-only unless `{ write: true }`, every value in `params`. A table that already exists gets its file from `pnpm schema:introspect`. With no `backend/schema/` (a headless project) the database is the schema instead: ai-instructions.md says how to serve a table.
+- **A table is a file in `backend/schema/`.** Declare it with `defineTable` from `@corabase/server/schema` — columns, relations and a required `rls` — export it from `backend/schema/index.ts`, and `pnpm dev` creates it. How it looks in the admin panel is a separate, optional file: `frontend/src/cms/<table>.tsx` with `customizeTable`, which imports the table as a type only. Never `CREATE TABLE`, `ALTER TABLE` or `CREATE INDEX` in code, and never SQL as the database owner against an application table: `rebase.sql()` skips row-level security, validation and hooks, so keep it for server work that needs every row and for reading a column marked `.private()`. When the SDK cannot express a query, run it as the caller with `getSql(c)` — the same row-level security as the SDK, read-only unless `{ write: true }`, every value in `params`. A table that already exists gets its file from `pnpm schema:introspect`. With no `backend/schema/` (a headless project) the database is the schema instead: ai-instructions.md says how to serve a table.
 - **Data goes through the SDK:** `rebase.dataAsAdmin.<table>` in functions and crons, `getDriver(c)` to act as the caller.
-- **A route in `backend/functions/` is public until you guard it** with `requireAuth` or `requireAdmin` from `@rebasepro/server/functions`.
-- **Never deploy, never edit generated files** (`backend/src/schema.generated.ts`, `rebase.resources.json`). In `.env`, change only a local setting the task needs (`AUTH_MAGIC_LINK`, `FRONTEND_URL`, `REBASE_FUNCTIONS_TIMEOUT_MS` and the like), one line at a time, and say which; never rewrite, print or rotate its secrets (`DATABASE_URL`, `JWT_SECRET`, `REBASE_SERVICE_KEY`).
+- **A route in `backend/functions/` is public until you guard it** with `requireAuth` or `requireAdmin` from `@corabase/server/functions`.
+- **Never deploy, never edit generated files** (`backend/src/schema.generated.ts`, `rebase.resources.json`). In `.env`, change only a local setting the task needs (`AUTH_MAGIC_LINK`, `FRONTEND_URL`, `CORABASE_FUNCTIONS_TIMEOUT_MS` and the like), one line at a time, and say which; never rewrite, print or rotate its secrets (`DATABASE_URL`, `JWT_SECRET`, `CORABASE_SERVICE_KEY`).
 - **An admin, back-office or internal tool is built in the Corabase admin, never as a new app.** A dashboard, a review queue, a staff screen or a settings page is a custom view, the home page, a record tab or an action in `frontend/` (ai-instructions.md, "Admin UI", says how). A separate app is only for what the project's own users see. The admin derived from the tables is a draft: before calling an admin done, give every table it shows a `customizeTable` pass (a title, its columns, ids and raw JSON hidden, labels; ai-instructions.md, "Admin UI", has the checklist).
 - **When Corabase cannot do what the task needs, tell the human** what is missing instead of working around it.
 ```
@@ -47,31 +47,31 @@ These hold before you have opened ai-instructions.md, and in every session:
 Die anderen unterscheiden sich nur im Skills-Verzeichnis des Agents und dessen `--agent`-Wert –
 `--agent cursor`, `--agent windsurf`, `--agent codex`, `--agent copilot` – sowie im
 relativen Pfad, der in `.github/copilot-instructions.md` `../ai-instructions.md` und in `AGENTS.md`
-`ai-instructions.md` lautet. Die dritte Zeile ist bedingt, da `rebase init --agent` die Skills
+`ai-instructions.md` lautet. Die dritte Zeile ist bedingt, da `corabase init --agent` die Skills
 möglicherweise bereits installiert hat, bevor der Assistent sie überhaupt liest.
 
-Dies geschieht bei jedem `rebase init`, für jedes Preset einschließlich `--headless`.
+Dies geschieht bei jedem `corabase init`, für jedes Preset einschließlich `--headless`.
 Es gibt kein Flag und keine Eingabeaufforderung.
 
-`rebase init` schreibt außerdem `.mcp.json`, was Claude Code, Cursor und
+`corabase init` schreibt außerdem `.mcp.json`, was Claude Code, Cursor und
 jeden anderen MCP-Client auf den [Corabase MCP-Server](/docs/ai/mcp) verweist – die projekteigene
-Kopie, eine devDependency, die mit der CLI fixiert ist (`npx --no rebase-mcp` in einem npm-Projekt):
+Kopie, eine devDependency, die mit der CLI fixiert ist (`npx --no corabase-mcp` in einem npm-Projekt):
 
 ```json title=".mcp.json"
 {
     "mcpServers": {
-        "rebase": {
+        "corabase": {
             "command": "pnpm",
-            "args": ["exec", "rebase-mcp"],
+            "args": ["exec", "corabase-mcp"],
             "env": {
-                "REBASE_PROJECT_DIR": "."
+                "CORABASE_PROJECT_DIR": "."
             }
         }
     }
 }
 ```
 
-`REBASE_PROJECT_DIR` ist `"."`, kein absoluter Pfad: Der Client startet den Server
+`CORABASE_PROJECT_DIR` ist `"."`, kein absoluter Pfad: Der Client startet den Server
 im Projekt-Root, und ein absoluter Pfad ist die eine Zeile dieser Datei, die
 nicht comittet werden kann. Sie existiert dort, weil `~/.rebase/projects.json`
 rechnerweit gilt – ein Projekt, das kein eigenes Verzeichnis angibt, greift auf das zurück,
@@ -104,7 +104,7 @@ Repositorys zu übernehmen, die überhaupt keine Corabase-Projekte sind.
 ## Womit `ai-instructions.md` beginnt
 
 Die generierte Datei ist bewusst kurz gehalten – sie verweist für Details auf
-[`rebase skills install`](/docs/ai/skills) und nennt dann die Regeln, die
+[`corabase skills install`](/docs/ai/skills) und nennt dann die Regeln, die
 Assistenten so oft falsch machen, dass es sich lohnt, sie zu Beginn jeder
 Sitzung zu wiederholen:
 
@@ -125,7 +125,7 @@ Sitzung zu wiederholen:
    Drizzle-Aufrufe umgehen Validierung, Hooks und RLS.
 4. **Sichern Sie jede benutzerdefinierte Route ab.** Routen in `backend/functions/` werden
    *ohne* Authentifizierung eingebunden. Verwenden Sie `requireAuth` / `requireAdmin` aus
-   `@rebasepro/server/functions` im Middleware-Slot der jeweiligen Route – das Auslesen von
+   `@corabase/server/functions` im Middleware-Slot der jeweiligen Route – das Auslesen von
    `c.get("user")` ist keine Absicherung, und `app.use()` nach der Route ist es ebenso wenig.
 
 Dieser letzte Punkt ist besonders wichtig. Er macht den Unterschied zwischen einer Middleware, die
@@ -143,7 +143,7 @@ Arbeitsspeicher und Status auf Modulebene, Timeouts, ausgehende Ports, Konfigura
 Speicher für generierte Dateien. Es verlinkt auf
 [Managed backend runtime](/docs/deployment/managed-runtime/), damit ein Assistent
 ein Backend-Feature anhand realer Limits plant, anstatt zu raten. **Admin UI**
-enthält die Regeln für `@rebasepro/ui` sowie die Checkliste für den `customizeTable`-Durchlauf,
+enthält die Regeln für `@corabase/ui` sowie die Checkliste für den `customizeTable`-Durchlauf,
 den jede Tabelle benötigt, bevor ein Admin-Bereich als fertig gilt: ein Titel, die aufgelisteten Spalten, ausgeblendete
 IDs, Fremdschlüssel und Roh-JSON, Labels, eine Zusammenfassung für JSON-Spalten und ein Blick auf das
 laufende Admin-Panel. Diese Regeln gelten für Ansichten innerhalb des Admin-Panels, nicht für eine
@@ -153,11 +153,11 @@ laufende Admin-Panel. Diese Regeln gelten für Ansichten innerhalb des Admin-Pan
 
 `ai-instructions.md` ist Ihre Datei. Nichts generiert sie neu oder überschreibt sie – anders als
 [installierte Skills](/docs/ai/skills), die bei jedem
-`rebase skills install` ersetzt werden. Projektspezifische Konventionen gehören hierher.
+`corabase skills install` ersetzt werden. Projektspezifische Konventionen gehören hierher.
 
 Eine Ausnahme gilt für Dateien, die noch niemand berührt hat: Bei einem Headless-Projekt besagt die
 `ai-instructions.md`, dass die Datenbank das Schema ist und dass es kein
-`backend/schema/` gibt, und `rebase schema introspect` schreibt genau dieses
+`backend/schema/` gibt, und `corabase schema introspect` schreibt genau dieses
 Verzeichnis. Wenn die Datei noch Byte für Byte dem entspricht, was das Gerüst generiert hat,
 ersetzt die Introspektion sie durch die Backend-only-Schema-in-Code-Regeln; sobald Sie sie
 bearbeitet haben, bleibt sie unverändert, und der Befehl gibt an, welche ihrer Regeln nicht mehr zutreffen.

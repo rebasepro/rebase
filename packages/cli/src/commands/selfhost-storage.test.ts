@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { resolveStorageSources } from "@rebasepro/server";
-import { DEFAULT_STORAGE_SOURCE_KEY, type StorageSourceDefinition } from "@rebasepro/types";
+import { resolveStorageSources } from "@corabase/server";
+import { DEFAULT_STORAGE_SOURCE_KEY, type StorageSourceDefinition } from "@corabase/types";
 
 /**
  * Every local bucket a self-hosted container writes lands on a volume it can
  * write to.
  *
- * Asked of the compose files `rebase init` and `rebase eject` write, through
+ * Asked of the compose files `corabase init` and `corabase eject` write, through
  * the resolver boot runs, with a named bucket declared. Both pointed the
  * default source at a volume with `STORAGE_PATH` while `bucket("media")`
  * resolved beside the code's own base path, on the container's filesystem,
@@ -109,7 +109,7 @@ const cases = [
             path.posix.join(mounts.find(mount => mount.source === "./dist-bundle")!.target, "uploads")
     },
     {
-        name: "the docker-compose.custom.yml `rebase eject` writes",
+        name: "the docker-compose.custom.yml `corabase eject` writes",
         compose: path.join(CLI_ROOT, "templates", "eject", "docker-compose.custom.yml"),
         service: "backend",
         dockerfile: path.join(CLI_ROOT, "templates", "eject", "Dockerfile"),

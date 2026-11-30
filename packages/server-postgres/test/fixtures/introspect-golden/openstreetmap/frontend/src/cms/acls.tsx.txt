@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { acls } from "../../../backend/schema/acls";
 
 export const aclsCms = customizeTable<typeof acls>("acls", {

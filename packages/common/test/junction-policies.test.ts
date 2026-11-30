@@ -11,8 +11,8 @@ import { policyTableResolver } from "../src/util/policy/policy-table";
 import { securityRuleToConditions } from "../src/util/policy/securityRuleToConditions";
 import { compileTables } from "../src/schema/compile-tables";
 import { collectionsToTableDefs, type LegacyPostgresCollectionConfig } from "../src/migrate";
-import { getPolicyNamesForRules } from "@rebasepro/utils";
-import { SecurityRule, TableDescriptor, policy } from "@rebasepro/types";
+import { getPolicyNamesForRules } from "@corabase/utils";
+import { SecurityRule, TableDescriptor, policy } from "@corabase/types";
 
 /** Build a minimal postgres collection with an m2m relation through a junction. */
 function makeCollections(options?: {

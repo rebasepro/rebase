@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
-import type { PostgresPolicy, SecurityRule } from "@rebasepro/types";
-import { getPolicyNamesForRule } from "@rebasepro/utils";
+import { col, defineTable } from "@corabase/types";
+import type { PostgresPolicy, SecurityRule } from "@corabase/types";
+import { getPolicyNamesForRule } from "@corabase/utils";
 import { declaredPoliciesOf, listPolicies } from "../src/components/RLSEditor/policyListing";
 import { EDITOR, servedTables } from "./helpers/servedTables";
 

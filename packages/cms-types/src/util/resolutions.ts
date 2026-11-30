@@ -1,6 +1,6 @@
 import {
     getDataSourceCapabilities
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     AuthState
 } from "../types/auth_state";
@@ -29,8 +29,8 @@ import { enumToObjectEntries } from "./enums";
 import { getSubcollections, getEntityChildViews, resolveRelationProperty } from "./child_views";
 import { isPropertyBuilder } from "./entities";
 import { DEFAULT_ONE_OF_TYPE } from "./one_of";
-import { isDefaultFieldConfigId } from "@rebasepro/utils";
-import { getIn, mergeDeep } from "@rebasepro/utils";
+import { isDefaultFieldConfigId } from "@corabase/utils";
+import { getIn, mergeDeep } from "@corabase/utils";
 
 type PropertyConfig = { property: unknown; [key: string]: unknown };
 

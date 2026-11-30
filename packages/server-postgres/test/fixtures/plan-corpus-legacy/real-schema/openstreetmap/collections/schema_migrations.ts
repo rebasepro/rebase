@@ -1,7 +1,7 @@
 // @ts-nocheck — a frozen legacy input of the plan-golden corpus: see plan-corpus-legacy/legacy-model.ts.
 import { defineCollection } from "../../../legacy-model";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "version" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 
 const schemaMigrationsCollection = defineCollection({

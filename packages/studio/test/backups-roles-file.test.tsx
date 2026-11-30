@@ -18,7 +18,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 const list = jest.fn<() => Promise<unknown>>();
 const download = jest.fn<(key: string) => Promise<void>>();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }
@@ -59,7 +59,7 @@ describe("Backups panel and the roles sidecar", () => {
 
     it("downloads the sidecar's own key", async () => {
         // Saved under the key's own name, `rebase-app-…globals.sql` beside its
-        // dump: the name `rebase db restore` looks for. The SDK's `download()`
+        // dump: the name `corabase db restore` looks for. The SDK's `download()`
         // names the file (client/test/backups.test.ts).
         list.mockResolvedValue({ backups: [PAIRED], destinationKind: "local", configured: true });
         render(<BackupsView/>);

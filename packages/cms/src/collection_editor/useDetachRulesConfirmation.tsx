@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
-import { ConfirmationDialog, useTranslation } from "@rebasepro/app";
+import { ConfirmationDialog, useTranslation } from "@corabase/app";
 
 import { SchemaChangeCancelled } from "./liveSchemaClient";
 

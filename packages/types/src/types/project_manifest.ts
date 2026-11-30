@@ -1,9 +1,9 @@
 /**
- * The project manifest (`rebase.json`) and the build artifacts derived from it.
+ * The project manifest (`corabase.json`) and the build artifacts derived from it.
  *
  * Three separate documents live in this file, and keeping them distinct matters:
  *
- * 1. {@link RebaseProjectManifest} — `rebase.json`. **Authored** by the developer,
+ * 1. {@link RebaseProjectManifest} — `corabase.json`. **Authored** by the developer,
  *    committed to the repository. Declares topology only: which runtime major the
  *    project targets, and which apps *this repository* contributes to the project.
  *    Tables, security rules, hooks and functions stay in TypeScript under
@@ -46,8 +46,8 @@ export type RebaseAppType = "backend" | "static";
 /**
  * The backend app: the project's API surface.
  *
- * Paths are relative to the directory holding `rebase.json`. The defaults match
- * the layout `rebase init` scaffolds, so a stock project may declare simply
+ * Paths are relative to the directory holding `corabase.json`. The defaults match
+ * the layout `corabase init` scaffolds, so a stock project may declare simply
  * `{ "type": "backend", "runtime": "managed" }`.
  */
 export interface RebaseBackendAppConfig {
@@ -99,9 +99,9 @@ export interface RebaseBackendAppConfig {
     schema?: string;
     /**
      * Type server-side data from the generated `Database`. When `true`, every
-     * `rebase generate-sdk` — `rebase dev`'s included, and the first one on a
+     * `corabase generate-sdk` — `corabase dev`'s included, and the first one on a
      * fresh clone — writes the types and the `Register` declaration to
-     * `backend/generated/`. `rebase generate-sdk --register` sets it.
+     * `backend/generated/`. `corabase generate-sdk --register` sets it.
      * Default `false`.
      */
     registerDatabase?: boolean;
@@ -113,18 +113,18 @@ export interface RebaseBackendAppConfig {
     dockerfile?: string;
     /**
      * `runtime: "custom"` only. Directory handed to `docker build` as the build
-     * context, relative to the directory holding `rebase.json`. Default `.`.
+     * context, relative to the directory holding `corabase.json`. Default `.`.
      *
      * The one path in this file allowed to point **above** the project. Every
      * other one names something Corabase reads, and those must be inside the
      * project or a bundle cannot carry them; this names something Corabase never
      * opens. In a workspace repository it normally has to be the workspace root
      * (`".."`), because the lockfile and sibling packages a Dockerfile copies do
-     * not live beside `rebase.json`.
+     * not live beside `corabase.json`.
      *
-     * {@link RebaseBackendAppConfig.dockerfile} stays relative to `rebase.json`
+     * {@link RebaseBackendAppConfig.dockerfile} stays relative to `corabase.json`
      * whatever this is — it names a file in this repository, and moving the
-     * context should not rewrite it. `rebase build` re-expresses it against the
+     * context should not rewrite it. `corabase build` re-expresses it against the
      * context when it prints the command, because `docker build -f` resolves
      * against the working directory rather than the context.
      */
@@ -154,7 +154,7 @@ export interface RebaseStaticAppConfig {
      * **This is a build-time input, not only a serving concern.** An app mounted
      * at `/admin` must be *built* for `/admin` (Vite's `base`), or `index.html`
      * loads and every asset 404s: a blank page with no server error. `rebase
-     * build` passes it as `REBASE_APP_BASE` and asserts the emitted HTML honours
+     * build` passes it as `CORABASE_APP_BASE` and asserts the emitted HTML honours
      * it. Changing this value requires rebuilding the app.
      *
      * **Or a full URL, to give the app a hostname of its own:**
@@ -163,7 +163,7 @@ export interface RebaseStaticAppConfig {
      * without one keeps answering on all the others. The URL form is split by
      * {@link parseAppAddress}: the hostname travels as the bundle's
      * {@link RebaseBundleStatic.host}, and the path part is what the rules above
-     * (and `REBASE_APP_BASE`) apply to. HTTPS only, with no port, query or
+     * (and `CORABASE_APP_BASE`) apply to. HTTPS only, with no port, query or
      * fragment — a hostname is served over TLS by the platform, not chosen per
      * request.
      *
@@ -192,13 +192,13 @@ export interface RebaseStaticAppConfig {
      *
      * Declaring it is the only way that fact travels. It is carried into the
      * bundle manifest, recorded on the project's app row at deploy, and is what
-     * lets the console (and `rebase apps list`) offer a link straight to it.
+     * lets the console (and `corabase apps list`) offer a link straight to it.
      *
      * Must be `path` itself or something beneath it, since the app serving that
      * URL is the one that has to answer for it. Absent means this app does not
      * mount the CMS — the common case for a marketing site or a product app.
      *
-     * @example "/" — the whole app is the CMS, as `rebase init` scaffolds it
+     * @example "/" — the whole app is the CMS, as `corabase init` scaffolds it
      * @example "/admin" — the CMS is one route of a larger app
      */
     cms?: string;
@@ -226,7 +226,7 @@ export interface RebaseStaticAppConfig {
      *
      * Served by the process that serves the project's functions, which is the
      * backend this app is folded into. A static app deployed on its own has
-     * no functions to call, so `rebase cloud deploy` refuses one with routes.
+     * no functions to call, so `corabase cloud deploy` refuses one with routes.
      */
     routes?: RebaseStaticRoute[];
     /**
@@ -357,7 +357,7 @@ export type RebaseAppConfig = RebaseBackendAppConfig | RebaseStaticAppConfig;
  * caller expected JSON, from a project that looks deployed and healthy.
  *
  * Declared here rather than in either enforcer because both must agree. The CLI
- * checks it so a developer finds out while editing `rebase.json`; the control
+ * checks it so a developer finds out while editing `corabase.json`; the control
  * plane checks it again at deploy intake, because the front door's correctness
  * cannot rest on a check that ran in somebody else's CLI — and a repository can
  * be deployed by a CLI older than this rule.
@@ -403,7 +403,7 @@ export type AppAddressResult =
  * is `{ host: "admin.example.com", path: "/cms" }`.
  *
  * Shared because three parties must read the same value the same way: the CLI
- * while `rebase.json` is edited, the control plane at deploy intake (a bundle can
+ * while `corabase.json` is edited, the control plane at deploy intake (a bundle can
  * come from any CLI, or none), and the runtime choosing which app answers.
  */
 export function parseAppAddress(value: string): AppAddressResult {
@@ -496,7 +496,7 @@ export type StaticRouteResult =
  * part of its address).
  *
  * Shared for the reason {@link parseAppAddress} is: the CLI checks a route
- * while `rebase.json` is edited, and the runtime checks it again when it loads
+ * while `corabase.json` is edited, and the runtime checks it again when it loads
  * a bundle, which any program could have written. The rules:
  *
  * - `path` is absolute, with no `..`, empty segment or trailing slash, and
@@ -741,7 +741,7 @@ function compileStaticRedirect(
  * when none does. Each must have passed {@link validateStaticRedirect}.
  *
  * Shared so every server of a static app answers the same request the same
- * way: `rebase dev`, `rebase start` and `rebase-server` through `serveSPA`,
+ * way: `corabase dev`, `corabase start` and `rebase-server` through `serveSPA`,
  * and any other host that serves a built app.
  */
 export function compileStaticRedirects(
@@ -766,7 +766,7 @@ export type StaticRedirectResult =
  * hostname, when its `path` names one, and the path part).
  *
  * Shared for the reason {@link validateStaticRoute} is: the CLI checks a
- * redirect while `rebase.json` is edited, and the runtime checks it again
+ * redirect while `corabase.json` is edited, and the runtime checks it again
  * when it loads a bundle. The rules:
  *
  * - `from` is an absolute path with no empty segment, no trailing slash and
@@ -1006,7 +1006,7 @@ export function parseFrameAncestor(value: unknown): FrameAncestorResult {
 }
 
 /**
- * One declared storage source, as authored in `rebase.json`.
+ * One declared storage source, as authored in `corabase.json`.
  *
  * The key comes from the enclosing record, so this is
  * {@link StorageSourceDefinition} minus its `key` — the same document the
@@ -1027,7 +1027,7 @@ export interface RebaseStorageSourceConfig {
 }
 
 /**
- * `rebase.json` — the authored project manifest.
+ * `corabase.json` — the authored project manifest.
  */
 export interface RebaseProjectManifest {
     /** JSON Schema URL, for editor completion. Ignored by the tooling. */
@@ -1039,14 +1039,21 @@ export interface RebaseProjectManifest {
      * The platform upgrades patches and minors underneath a project without
      * asking; it never crosses a major. See {@link RUNTIME_CONTRACT_VERSION}.
      *
-     * Named `rebase` rather than `runtime` so that `runtime` means exactly one
+     * Named `corabase` rather than `runtime` so that `runtime` means exactly one
      * thing — {@link RebaseBackendAppConfig.runtime}, who owns the process. It
-     * reads like `engines` in a `package.json`, which is what it is.
+     * reads like `engines` in a `package.json`, which is what it is. A manifest
+     * written before the rename to Corabase (2026-11-30) says `rebase`, which
+     * is still read.
      */
-    rebase: string;
+    corabase: string;
+    /**
+     * @deprecated The same range under its name before the rename to Corabase
+     * (2026-11-30). Read when `corabase` is absent; written as `corabase`.
+     */
+    rebase?: string;
     /**
      * Apps this repository contributes, keyed by app name. The key is the app's
-     * identity within the project: it is what `rebase deploy <app>` names, what
+     * identity within the project: it is what `corabase deploy <app>` names, what
      * client credentials are issued against, and what a second repository must
      * not collide with.
      */
@@ -1060,7 +1067,7 @@ export interface RebaseProjectManifest {
      * between them, is the shape this whole model replaced.
      *
      * `bucket("media", { engine: "s3" })` in the project's config declares one
-     * now, and `rebase resources --write` generates `rebase.resources.json`,
+     * now, and `corabase resources --write` generates `rebase.resources.json`,
      * which is what a host reads before a build. A `storage` block left in this
      * file is refused by the validator, by name, with the replacement in the
      * message — not ignored, because a key that still parses and does nothing
@@ -1078,7 +1085,7 @@ export interface RebaseProjectManifest {
      * quietly. This file is committed, so a `true` here would be one developer
      * answering a privacy question for every colleague who later clones the
      * repo — consent by proxy, which is the exact thing opt-in exists to
-     * prevent. Individuals answer at `rebase init`, or with `rebase telemetry enable` / `disable`.
+     * prevent. Individuals answer at `corabase init`, or with `corabase telemetry enable` / `disable`.
      */
     telemetry?: boolean;
 }
@@ -1086,7 +1093,7 @@ export interface RebaseProjectManifest {
 /**
  * The per-checkout project link.
  *
- * Deliberately separate from `rebase.json`: the manifest is committed and shared,
+ * Deliberately separate from `corabase.json`: the manifest is committed and shared,
  * while the link is per-developer. Keeping them in one file would mean either
  * committing someone's project id or gitignoring the topology.
  */
@@ -1156,11 +1163,11 @@ export const BUNDLE_FORMAT_VERSION = 3;
  * every refusal of that layout ends with.
  *
  * Shared because two parties refuse it and must say the same thing: the CLI,
- * for a `rebase.json` that still names `config` or `usersCollection`, and the
+ * for a `corabase.json` that still names `config` or `usersCollection`, and the
  * runtime, for a format-2 / contract-1 bundle built from `config/collections`.
  */
 export const LEGACY_LAYOUT_REMEDY =
-    "run `rebase migrate collections-to-tables` (in the Corabase repository: " +
+    "run `corabase migrate collections-to-tables` (in the Corabase repository: " +
     "tooling/scripts/migrate-collections-to-tables.mts), which rewrites config/collections as " +
     "backend/schema (and the admin presentation as frontend/src/cms), carries the collection " +
     "callbacks into the tables as hooks, moves resources.ts and storage.ts to backend/, and proves " +
@@ -1169,7 +1176,7 @@ export const LEGACY_LAYOUT_REMEDY =
 /**
  * The runtime contract major.
  *
- * Distinct from the `@rebasepro/server` package version: the package may release
+ * Distinct from the `@corabase/server` package version: the package may release
  * any number of minors and patches while this stays put. It changes only when
  * the bundle/runtime contract breaks compatibility, and a project's
  * `manifest.runtime` range is matched against *this*.
@@ -1252,7 +1259,7 @@ export interface RebaseBundleEntrypoints {
      * The project's `backend/sql` — the functions, triggers and CHECKs a table
      * declaration cannot say — copied as is (drafts, `_`-prefixed, left out).
      * The runtime applies it at boot, after auth and before the policies, as
-     * `rebase db push` does: each new or changed file once, in name order,
+     * `corabase db push` does: each new or changed file once, in name order,
      * recorded by hash in `rebase.sql_files`.
      *
      * Optional and additive within format 3: absent when the project has no
@@ -1293,7 +1300,7 @@ export interface RebaseBundleStatic {
     /** Serve `index.html` for unmatched paths under `path`. */
     spa: boolean;
     /**
-     * The app's name in `rebase.json`.
+     * The app's name in `corabase.json`.
      *
      * `dir` is `static/<name>` and has been since folding was written, so this
      * is recoverable by string surgery — which is precisely why it is stated
@@ -1370,7 +1377,7 @@ export interface RebaseBundleFunction {
     /**
      * The filename without its extension — which is also the URL segment it
      * mounts at (`/api/functions/<name>`), the API-key permission that grants
-     * it, and the name `REBASE_FUNCTIONS_ONLY` selects by. One identity, used
+     * it, and the name `CORABASE_FUNCTIONS_ONLY` selects by. One identity, used
      * everywhere.
      */
     name: string;
@@ -1395,9 +1402,9 @@ export interface RebaseBundleManifest {
     /** @see BUNDLE_FORMAT_VERSION */
     bundleFormat: number;
     runtime: {
-        /** The `runtime` range copied from `rebase.json`. */
+        /** The `runtime` range copied from `corabase.json`. */
         range: string;
-        /** Exact `@rebasepro/server` version this bundle was built against. */
+        /** Exact `@corabase/server` version this bundle was built against. */
         builtAgainst: string;
         /** Runtime contract major this bundle requires. */
         contract: number;
@@ -1412,7 +1419,7 @@ export interface RebaseBundleManifest {
      * change a client's contract, so editing it must not invalidate every SDK.
      */
     schemaVersion: string;
-    /** Which app in `rebase.json` this bundle was built from. */
+    /** Which app in `corabase.json` this bundle was built from. */
     app: string;
     /**
      * What the runtime does with this bundle.
@@ -1439,7 +1446,7 @@ export interface RebaseBundleManifest {
      *
      * - **What it is called.** That name is the function's identity everywhere —
      *   the URL segment it mounts at, the `functions/<name>` API-key
-     *   permission, the value `REBASE_FUNCTIONS_ONLY` selects by. A host that
+     *   permission, the value `CORABASE_FUNCTIONS_ONLY` selects by. A host that
      *   wants to give one slow function its own replica count currently has to
      *   boot the bundle to discover what is in it.
      * - **Whether it needs Node.** Purely descriptive: a function that opens a
@@ -1553,7 +1560,7 @@ export interface RebaseBundleManifest {
         };
     };
     build: {
-        /** `@rebasepro/cli` version that produced this bundle. */
+        /** `@corabase/cli` version that produced this bundle. */
         cli: string;
         /** Node major the bundle was compiled on. */
         node: string;
@@ -1563,7 +1570,7 @@ export interface RebaseBundleManifest {
     /**
      * Set only on the platform's stock bundle: what a new Corabase Cloud project
      * runs before anybody deploys code to it — an introspected backend (no
-     * `entry.tables`) and the admin panel. `version` is the `@rebasepro`
+     * `entry.tables`) and the admin panel. `version` is the `@corabase`
      * release it was built from.
      *
      * Written by `tooling/scripts/build-stock-bundle.mts` and by nothing a
@@ -1581,13 +1588,13 @@ export interface RebaseProjectContract {
     /** Matches {@link RebaseBundleManifest.schemaVersion}. */
     schemaVersion: string;
     runtime: {
-        /** `@rebasepro/server` version currently running. */
+        /** `@corabase/server` version currently running. */
         version: string;
         contract: number;
     };
     /**
      * Every table, as `GET /api/schema/tables` serves an administrator: the
-     * input to remote SDK generation (`rebase generate-sdk --from`). Hooks are
+     * input to remote SDK generation (`corabase generate-sdk --from`). Hooks are
      * presence flags; private columns are absent.
      */
     tables: TableDescriptor[];

@@ -1,6 +1,6 @@
-import { compileSchema } from "@rebasepro/common";
-import { collectionsToTableDefs, type LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import type { CompiledTable } from "@rebasepro/types";
+import { compileSchema } from "@corabase/common";
+import { collectionsToTableDefs, type LegacyCollectionConfig } from "@corabase/common/migrate";
+import type { CompiledTable } from "@corabase/types";
 
 /**
  * Legacy fixture collections lifted (`collectionsToTableDefs`) and compiled:

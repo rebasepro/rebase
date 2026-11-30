@@ -1,5 +1,5 @@
-import { col, defineTable, type AnyTableDef } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, type AnyTableDef } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { tablesStoredBy } from "../src/boot/provision";
 
 /**

@@ -1,5 +1,5 @@
-import { User } from "@rebasepro/types";
-import { Chip, Tooltip } from "@rebasepro/ui";
+import { User } from "@corabase/types";
+import { Chip, Tooltip } from "@corabase/ui";
 
 export function UserChip({ user }: { user: User }) {
     return (

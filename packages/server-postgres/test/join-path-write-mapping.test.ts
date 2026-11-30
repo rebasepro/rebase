@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { JoinStep } from "@rebasepro/types";
+import type { JoinStep } from "@corabase/types";
 import { RelationWriteService } from "../src/services/RelationWriteService";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { recordingDb } from "./helpers/spg-b-recording-db";

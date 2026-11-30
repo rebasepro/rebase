@@ -4,7 +4,7 @@ import * as os from "os";
 import * as path from "path";
 
 import { initializeStorage, assertStorageAccessControlConfigured, localStorageForced } from "../src/init/storage";
-import { DEFAULT_RESOURCE_KEY, type ResourceDeclaration } from "@rebasepro/types";
+import { DEFAULT_RESOURCE_KEY, type ResourceDeclaration } from "@corabase/types";
 import { resourceResolver } from "../src/boot/resource-resolvers";
 import { loadEnv } from "../src/env";
 
@@ -34,7 +34,7 @@ const FORCE_SPELLINGS: [value: string | undefined, forced: boolean][] = [
     [" TRUE ", true]
 ];
 
-/** The default bucket, as `rebase status` sees a project that declared none. */
+/** The default bucket, as `corabase status` sees a project that declared none. */
 const DEFAULT_BUCKET: ResourceDeclaration = {
     kind: "bucket",
     key: DEFAULT_RESOURCE_KEY,
@@ -57,7 +57,7 @@ describe("FORCE_LOCAL_STORAGE", () => {
         else process.env.FORCE_LOCAL_STORAGE = originalForce;
     });
 
-    it.each(FORCE_SPELLINGS)("=%p forces local storage in production: %p — and rebase status agrees", async (value, forced) => {
+    it.each(FORCE_SPELLINGS)("=%p forces local storage in production: %p — and corabase status agrees", async (value, forced) => {
         if (value === undefined) delete process.env.FORCE_LOCAL_STORAGE;
         else process.env.FORCE_LOCAL_STORAGE = value;
 
@@ -65,7 +65,7 @@ describe("FORCE_LOCAL_STORAGE", () => {
         const { storageController } = await initializeStorage({ type: "local", basePath: tempDir }, true);
         expect(storageController?.getType()).toBe(forced ? "local" : undefined);
 
-        // `rebase status`: does it promise the same thing? Two readers of one
+        // `corabase status`: does it promise the same thing? Two readers of one
         // decision, held to one row, so neither can be fixed without the other.
         const verdict = resourceResolver("bucket")!.resolve(
             DEFAULT_BUCKET,

@@ -14,14 +14,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
  */
 
 const snackbar = { open: jest.fn() };
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     apiBaseOf: () => "https://api.test/api",
     useAuthController: () => ({ getAuthToken: async () => "admin-token" }),
     useRebaseClient: () => ({}),
     useSnackbarController: () => snackbar,
     useTranslation: () => ({ t: (key: string) => key }),
     resolveDefaultSelectedView: () => undefined,
-    // The shared admin user request, as `@rebasepro/app` makes it: the route
+    // The shared admin user request, as `@corabase/app` makes it: the route
     // under `/admin/users/`, the caller's token, the server's message on a refusal.
     useAdminUserRequest: () => async (path: string, init?: { method: string; body?: unknown }) => {
         const response = await fetch(`https://api.test/api/admin/users/${path}`, {

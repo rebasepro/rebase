@@ -51,9 +51,9 @@
  * and so every auth limiter that counts here — password sign-in, the email
  * code, the MFA budget, the platform door's one-use mark — limited nothing.
  */
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
-import { revokeInternalTableSql, firstSqlRow } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
+import { revokeInternalTableSql, firstSqlRow } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, provisioningExec } from "../boot/ddl-bootstrap.js";
 import { MemoryRateLimitStore, type RateLimitDecision, type RateLimitStore } from "./rate-limit-store.js";

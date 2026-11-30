@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, renderHook, screen, waitFor } from "@testing-library/react";
-import { EntityRelation } from "@rebasepro/cms-types";
-import type { AdminCollection, RebaseContext, Entity } from "@rebasepro/cms-types";
+import { EntityRelation } from "@corabase/cms-types";
+import type { AdminCollection, RebaseContext, Entity } from "@corabase/cms-types";
 
 /**
  * Code in a collection config is handed the row as the server sends it, never
@@ -13,7 +13,7 @@ import type { AdminCollection, RebaseContext, Entity } from "@rebasepro/cms-type
  * both read a date as ISO text and a belongsTo as its foreign-key column.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({ marker: "context" }),
         useAuthController: () => ({ user: { uid: "u1" } })
@@ -22,7 +22,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

@@ -1,7 +1,7 @@
-import { DEFAULT_STORAGE_SOURCE_KEY, StorageSource, StorageSourceRegistry } from "@rebasepro/types";
+import { DEFAULT_STORAGE_SOURCE_KEY, StorageSource, StorageSourceRegistry } from "@corabase/types";
 import { EntityValues } from "../types/entities";
 import { ArrayProperty, StorageConfig, StringProperty, UploadedFileContext } from "../types/properties";
-import { randomString } from "@rebasepro/utils";
+import { randomString } from "@corabase/utils";
 import { withDeprecatedAlias } from "./deprecation";
 
 /**

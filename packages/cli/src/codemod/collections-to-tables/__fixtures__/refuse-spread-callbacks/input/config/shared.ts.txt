@@ -1,4 +1,4 @@
-import type { CollectionCallbacks } from "@rebasepro/types";
+import type { CollectionCallbacks } from "@corabase/types";
 
 export const auditing: { callbacks: CollectionCallbacks } = {
     callbacks: { afterSave: () => undefined }

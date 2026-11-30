@@ -1,4 +1,4 @@
-import type { DataDriver, SDKTableClient } from "@rebasepro/types";
+import type { DataDriver, SDKTableClient } from "@corabase/types";
 import { buildSdkData } from "../../src/data/sdk-data";
 
 const notUsed = async (): Promise<never> => {

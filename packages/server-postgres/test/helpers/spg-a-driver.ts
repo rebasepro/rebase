@@ -4,8 +4,8 @@
  * outward calls are spied instead of sent.
  */
 import type { PgTable } from "drizzle-orm/pg-core";
-import type { DataDriver, SQLAdmin, User } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, SQLAdmin, User } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./tables";
 import { RealtimeService } from "../../src/services/realtimeService";

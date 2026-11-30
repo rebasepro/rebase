@@ -1,5 +1,5 @@
 /**
- * `rebase upgrade`, end to end, with the registry and the installer stood in.
+ * `corabase upgrade`, end to end, with the registry and the installer stood in.
  *
  * The control plane runs this command when it rebuilds a project on a newer
  * release and reads its `--json`, so the document's shape is a contract, and
@@ -63,13 +63,13 @@ function read(relative: string): string {
 /** A small managed project, pinned to 0.19.1, with a pnpm lockfile. */
 function project(): void {
     write(".git/HEAD", "ref: refs/heads/main\n");
-    write("rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }, null, 4));
+    write("corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }, null, 4));
     write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
-    write("package.json", JSON.stringify({ devDependencies: { "@rebasepro/cli": "0.19.1" } }, null, 2) + "\n");
+    write("package.json", JSON.stringify({ devDependencies: { "@corabase/cli": "0.19.1" } }, null, 2) + "\n");
     write("backend/package.json", JSON.stringify({
-        dependencies: { "@rebasepro/server": "^0.19.1", "@rebasepro/types": "workspace:*" }
+        dependencies: { "@corabase/server": "^0.19.1", "@corabase/types": "workspace:*" }
     }, null, 2) + "\n");
-    write("pnpm-workspace.yaml", "packages:\n  - backend\noverrides:\n  \"@rebasepro/client\": \"link:../client\"\n");
+    write("pnpm-workspace.yaml", "packages:\n  - backend\noverrides:\n  \"@corabase/client\": \"link:../client\"\n");
     process.chdir(root);
 }
 
@@ -90,7 +90,7 @@ function io(overrides: Partial<UpgradeIo> = {}): FakeIo {
 
 /** Run the command with `line` as the whole of `process.argv`, the way `cli.ts` does. */
 async function run(line: string[], fake: UpgradeIo): Promise<number> {
-    const full = ["node", "rebase", "upgrade", ...line];
+    const full = ["node", "corabase", "upgrade", ...line];
     process.argv = full;
     try {
         await upgradeCommand(full, fake);
@@ -101,7 +101,7 @@ async function run(line: string[], fake: UpgradeIo): Promise<number> {
     }
 }
 
-describe("rebase upgrade --json", () => {
+describe("corabase upgrade --json", () => {
     it("prints one document with every change, relative to the project root", async () => {
         project();
         const fake = io();
@@ -112,23 +112,23 @@ describe("rebase upgrade --json", () => {
         expect(Object.keys(doc)).toEqual(["target", "changed", "skipped", "overrides", "unreadable", "installed", "dryRun", "wouldRefuse", "skills"]);
         expect(doc).toMatchObject({ target: "0.21.0", installed: false, dryRun: false, wouldRefuse: null });
         expect(doc.changed).toEqual([
-            { file: "backend/package.json", name: "@rebasepro/server", field: "dependencies", from: "^0.19.1", to: "^0.21.0" },
-            { file: "package.json", name: "@rebasepro/cli", field: "devDependencies", from: "0.19.1", to: "0.21.0" }
+            { file: "backend/package.json", name: "@corabase/server", field: "dependencies", from: "^0.19.1", to: "^0.21.0" },
+            { file: "package.json", name: "@corabase/cli", field: "devDependencies", from: "0.19.1", to: "0.21.0" }
         ]);
         expect(doc.skipped).toEqual([{
             file: "backend/package.json",
-            name: "@rebasepro/types",
+            name: "@corabase/types",
             field: "dependencies",
             spec: "workspace:*",
             reason: expect.any(String)
         }]);
         expect(doc.overrides).toEqual([
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/client", spec: "link:../client", action: "kept-local" }
+            { file: "pnpm-workspace.yaml", name: "@corabase/client", spec: "link:../client", action: "kept-local" }
         ]);
 
         // Written, and not installed, and nobody asked the registry about an
         // exact version.
-        expect(read("backend/package.json")).toContain("\"@rebasepro/server\": \"^0.21.0\"");
+        expect(read("backend/package.json")).toContain("\"@corabase/server\": \"^0.21.0\"");
         expect(fake.install).not.toHaveBeenCalled();
         expect(fake.npmView).not.toHaveBeenCalled();
     });
@@ -189,7 +189,7 @@ describe("rebase upgrade --json", () => {
 
         expect(await run(["--to", "canary", "--no-install", "--json"], fake)).toBe(0);
 
-        expect(fake.npmView).toHaveBeenCalledWith("@rebasepro/cli@canary", root);
+        expect(fake.npmView).toHaveBeenCalledWith("@corabase/cli@canary", root);
         expect(JSON.parse(stdout.join("\n")).target).toBe("0.21.1-canary.g8c5a265");
         expect(read("package.json")).toContain("0.21.1-canary.g8c5a265");
     });
@@ -198,7 +198,7 @@ describe("rebase upgrade --json", () => {
         project();
         const fake = io();
         await run(["--no-install", "--json"], fake);
-        expect(fake.npmView).toHaveBeenCalledWith("@rebasepro/cli@latest", root);
+        expect(fake.npmView).toHaveBeenCalledWith("@corabase/cli@latest", root);
     });
 
     it("refuses with the envelope when the tag does not resolve, and writes nothing", async () => {
@@ -228,7 +228,7 @@ describe("rebase upgrade --json", () => {
     it("names the command that undoes it when the install fails", async () => {
         // A typo in `--to` (0.99.0 for 0.29.0) rewrites every pin and then
         // fails to install. The remedy used to be "revert the edits with git",
-        // in a project `rebase init --yes` never made a repository — while
+        // in a project `corabase init --yes` never made a repository — while
         // the real undo, moving the pins back, is a command this one knows.
         project();
         const fake = io({ install: vi.fn(async () => { throw new Error("ERR_PNPM_NO_MATCHING_VERSION"); }) });
@@ -236,7 +236,7 @@ describe("rebase upgrade --json", () => {
         expect(await run(["--to", "0.99.0", "--json"], fake)).toBe(1);
 
         const doc = JSON.parse(stdout.join("\n"));
-        expect(doc.error.hint).toContain("rebase upgrade --to 0.19.1");
+        expect(doc.error.hint).toContain("corabase upgrade --to 0.19.1");
     });
 
     it("does not install when nothing changed", async () => {
@@ -252,7 +252,7 @@ describe("rebase upgrade --json", () => {
     });
 });
 
-describe("rebase upgrade, for a person", () => {
+describe("corabase upgrade, for a person", () => {
     it("groups the changes by file and names the next step", async () => {
         project();
         const fake = io();
@@ -262,10 +262,10 @@ describe("rebase upgrade, for a person", () => {
         // eslint-disable-next-line no-control-regex
         const text = stdout.join("\n").replace(/\x1b\[[0-9;]*m/g, "");
         expect(text).toContain("backend/package.json");
-        expect(text).toMatch(/@rebasepro\/server\s+\^0\.19\.1 → \^0\.21\.0/);
+        expect(text).toMatch(/@corabase\/server\s+\^0\.19\.1 → \^0\.21\.0/);
         expect(text).toContain("local override — wins over every pin, the upgrade will not reach these packages");
         expect(text).toContain("--drop-local-overrides");
-        expect(text).toContain("rebase build");
+        expect(text).toContain("corabase build");
         expect(fake.install).toHaveBeenCalledWith(["pnpm", ["install"]], root, false);
     });
 
@@ -277,9 +277,9 @@ describe("rebase upgrade, for a person", () => {
 
         // eslint-disable-next-line no-control-regex
         const text = stdout.join("\n").replace(/\x1b\[[0-9;]*m/g, "");
-        expect(text).toContain("Run `rebase migrate collections-to-tables`, then `rebase build`, then `rebase cloud deploy`.");
+        expect(text).toContain("Run `corabase migrate collections-to-tables`, then `corabase build`, then `corabase cloud deploy`.");
         expect(text).toContain("tables are still in config/collections");
-        expect(text).not.toContain("Run `rebase build`, then");
+        expect(text).not.toContain("Run `corabase build`, then");
     });
 
     it("says nothing about config/collections on a project that has backend/schema, or for a target before 0.31", async () => {
@@ -309,9 +309,9 @@ describe("rebase upgrade, for a person", () => {
         // Every pin left alone is not "already there": the pins below still
         // say `latest`, and the project is on whatever that resolved to.
         write(".git/HEAD", "ref: refs/heads/main\n");
-        write("rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
+        write("corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
         write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
-        write("backend/package.json", JSON.stringify({ dependencies: { "@rebasepro/server": "latest", "@rebasepro/client": "latest" } }));
+        write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": "latest", "@corabase/client": "latest" } }));
         process.chdir(root);
 
         for (const line of [["--to", "0.22.0", "--no-install"], ["--to", "0.22.0", "--dry-run"]]) {
@@ -327,14 +327,14 @@ describe("rebase upgrade, for a person", () => {
     it("rejects an unknown flag before touching anything", async () => {
         project();
         const before = read("package.json");
-        await expect(upgradeCommand(["node", "rebase", "upgrade", "--frobnicate"], io())).rejects.toThrow(/has no option --frobnicate/);
+        await expect(upgradeCommand(["node", "corabase", "upgrade", "--frobnicate"], io())).rejects.toThrow(/has no option --frobnicate/);
         expect(read("package.json")).toBe(before);
     });
 
     it("answers --help without needing a project", async () => {
         process.chdir(root);
         const fake = io();
-        await upgradeCommand(["node", "rebase", "upgrade", "--help"], fake);
+        await upgradeCommand(["node", "corabase", "upgrade", "--help"], fake);
         const text = stdout.join("\n");
         for (const flag of ["--to", "--allow-downgrade", "--drop-local-overrides", "--no-install", "--dry-run", "--json"]) {
             expect(text).toContain(flag);
@@ -346,10 +346,10 @@ describe("rebase upgrade, for a person", () => {
 /** A project scaffolded by a canary CLI: every pin on one canary build. */
 function canaryProject(version = "0.24.1-canary.gcb918fc"): void {
     write(".git/HEAD", "ref: refs/heads/main\n");
-    write("rebase.json", JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }, null, 4));
+    write("corabase.json", JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }, null, 4));
     write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
-    write("package.json", JSON.stringify({ devDependencies: { "@rebasepro/cli": version } }, null, 2) + "\n");
-    write("backend/package.json", JSON.stringify({ dependencies: { "@rebasepro/server": version } }, null, 2) + "\n");
+    write("package.json", JSON.stringify({ devDependencies: { "@corabase/cli": version } }, null, 2) + "\n");
+    write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": version } }, null, 2) + "\n");
     process.chdir(root);
 }
 
@@ -363,12 +363,12 @@ function registry(tags: Record<string, string>): Mock<UpgradeIo["npmView"]> {
 }
 
 /**
- * `rebase upgrade` with no flags, on a project a canary CLI scaffolded, moved
+ * `corabase upgrade` with no flags, on a project a canary CLI scaffolded, moved
  * all sixteen pins to `latest` — 0.24.0, older than the 0.24.1 canary the
  * project was on — labelled the lines `(older)`, and installed. A command
  * called upgrade went backwards without stopping.
  */
-describe("rebase upgrade on a prerelease", () => {
+describe("corabase upgrade on a prerelease", () => {
     it("stays on the project's channel by default", async () => {
         canaryProject();
         const fake = io({ npmView: registry({ latest: "0.24.0", canary: "0.24.1-canary.g8c5a265" }) });
@@ -402,7 +402,7 @@ describe("rebase upgrade on a prerelease", () => {
         expect(doc.error.code).toBe("downgrade_refused");
         expect(doc.error.message).toContain("0.24.0");
         expect(doc.error.message).toContain("0.24.1-canary.gcb918fc");
-        expect(doc.error.hint).toContain("rebase upgrade --to canary");
+        expect(doc.error.hint).toContain("corabase upgrade --to canary");
         expect(doc.error.hint).toContain("--allow-downgrade");
         expect(read("package.json")).toBe(before);
         expect(fake.install).not.toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe("rebase upgrade on a prerelease", () => {
         const last = lines[lines.length - 1].trim();
         expect(last).not.toContain("Run it without --dry-run to apply");
         expect(last).toContain("Dry run — nothing was written");
-        expect(last).toContain("rebase upgrade --to canary");
+        expect(last).toContain("corabase upgrade --to canary");
         expect(last).toContain("--allow-downgrade");
     });
 
@@ -517,7 +517,7 @@ describe("rebase upgrade on a prerelease", () => {
  * after an upgrade the daemon the older CLI started kept serving with the old
  * proxy, and nothing said so.
  */
-describe("rebase upgrade with the development database running", () => {
+describe("corabase upgrade with the development database running", () => {
     const servers: net.Server[] = [];
 
     afterEach(async () => {
@@ -550,7 +550,7 @@ describe("rebase upgrade with the development database running", () => {
         const text = stdout.join("\n");
         expect(text).toContain("development database is still running");
         expect(text).toContain("Corabase CLI 0.19.1");
-        expect(text).toContain("rebase db stop");
+        expect(text).toContain("corabase db stop");
     });
 
     it("says it of a daemon from before daemons were stamped", async () => {
@@ -569,7 +569,7 @@ describe("rebase upgrade with the development database running", () => {
         expect(await run(["--to", "0.21.0", "--no-install", "--json"], io())).toBe(0);
 
         expect(JSON.parse(stdout.join("\n"))).toMatchObject({ target: "0.21.0" });
-        expect(stderr.join("\n")).toContain("rebase db stop");
+        expect(stderr.join("\n")).toContain("corabase db stop");
     });
 
     it("says nothing when no daemon is running, or when it is already on the target", async () => {
@@ -578,7 +578,7 @@ describe("rebase upgrade with the development database running", () => {
         expect(stdout.join("\n")).not.toContain("development database");
 
         await daemonRunning("0.21.0");
-        write("package.json", JSON.stringify({ devDependencies: { "@rebasepro/cli": "0.19.1" } }, null, 2) + "\n");
+        write("package.json", JSON.stringify({ devDependencies: { "@corabase/cli": "0.19.1" } }, null, 2) + "\n");
         stdout.length = 0;
         expect(await run(["--to", "0.21.0", "--no-install"], io())).toBe(0);
         expect(stdout.join("\n")).not.toContain("development database");
@@ -587,7 +587,7 @@ describe("rebase upgrade with the development database running", () => {
 
 describe("npmFailure", () => {
     it("prints npm's reason, not the command line that failed", () => {
-        const err = Object.assign(new Error("Command failed with exit code 1: npm view '@rebasepro/cli@nope' version"), {
+        const err = Object.assign(new Error("Command failed with exit code 1: npm view '@corabase/cli@nope' version"), {
             stderr: "npm error code E404\nnpm error 404 No match found for version nope\nnpm error 404\nnpm error A complete log of this run can be found in: /x.log\n"
         });
         expect(npmFailure(err)).toBe("404 No match found for version nope");
@@ -598,17 +598,17 @@ describe("npmFailure", () => {
     });
 });
 
-describe("rebase upgrade refreshes the project's agent skills", () => {
-    /** Skills installed for one agent directory, as `rebase skills install` leaves them. */
+describe("corabase upgrade refreshes the project's agent skills", () => {
+    /** Skills installed for one agent directory, as `corabase skills install` leaves them. */
     function skillsFor(targetDir: string): void {
         write(`${targetDir}/.rebase-skills.json`, JSON.stringify({ version: 1, files: {} }) + "\n");
     }
 
-    /** The project's own `@rebasepro/cli`, as an install leaves it in node_modules. */
+    /** The project's own `@corabase/cli`, as an install leaves it in node_modules. */
     function projectCli(version = "0.21.0"): string {
-        write("node_modules/@rebasepro/cli/package.json", JSON.stringify({ name: "@rebasepro/cli", version, bin: { rebase: "bin/rebase.js" } }));
-        write("node_modules/@rebasepro/cli/bin/rebase.js", "");
-        return path.join(root, "node_modules/@rebasepro/cli/bin/rebase.js");
+        write("node_modules/@corabase/cli/package.json", JSON.stringify({ name: "@corabase/cli", version, bin: { rebase: "bin/rebase.js" } }));
+        write("node_modules/@corabase/cli/bin/rebase.js", "");
+        return path.join(root, "node_modules/@corabase/cli/bin/rebase.js");
     }
 
     it("runs the newly installed CLI's `skills install` for every assistant with skills, and reports it", async () => {
@@ -651,8 +651,8 @@ describe("rebase upgrade refreshes the project's agent skills", () => {
 
     it("refreshes a project already on the release too", async () => {
         project();
-        write("package.json", JSON.stringify({ devDependencies: { "@rebasepro/cli": "0.21.0" } }, null, 2) + "\n");
-        write("backend/package.json", JSON.stringify({ dependencies: { "@rebasepro/server": "^0.21.0" } }, null, 2) + "\n");
+        write("package.json", JSON.stringify({ devDependencies: { "@corabase/cli": "0.21.0" } }, null, 2) + "\n");
+        write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": "^0.21.0" } }, null, 2) + "\n");
         skillsFor(".claude/skills");
         projectCli();
         const fake = io();
@@ -672,7 +672,7 @@ describe("rebase upgrade refreshes the project's agent skills", () => {
         expect(await run(["--to", "0.21.0", "--no-install"], fake)).toBe(0);
 
         expect(fake.runProjectCli).not.toHaveBeenCalled();
-        expect(stdout.join("\n")).toContain("after installing, run `rebase skills install`");
+        expect(stdout.join("\n")).toContain("after installing, run `corabase skills install`");
     });
 
     it("touches nothing on a dry run", async () => {
@@ -707,6 +707,6 @@ describe("rebase upgrade refreshes the project's agent skills", () => {
         expect(await run(["--to", "0.21.0"], fake)).toBe(0);
 
         expect(read("package.json")).toContain("0.21.0");
-        expect(stdout.join("\n")).toContain("were not refreshed. Run `rebase skills install`");
+        expect(stdout.join("\n")).toContain("were not refreshed. Run `corabase skills install`");
     });
 });

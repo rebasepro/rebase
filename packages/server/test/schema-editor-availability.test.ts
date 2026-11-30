@@ -3,15 +3,15 @@ import { Hono } from "hono";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { BackendBootstrapper, SchemaChangePlan } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, SchemaChangePlan } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver, idleServer } from "./helpers/server-b-fakes";
 import { generateAccessToken } from "../src/auth/jwt";
 import { tablesFrom } from "./helpers/tables";
-import { compileTables } from "@rebasepro/common";
+import { compileTables } from "@corabase/common";
 import { writeSchemaFixture } from "./helpers/schema-source-fixture";
 
 /**

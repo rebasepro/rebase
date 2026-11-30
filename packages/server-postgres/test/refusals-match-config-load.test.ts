@@ -23,9 +23,9 @@
  * (`collectionsToTableDefs`, which refuses what it cannot express) and the
  * compiler the loader runs.
  */
-import { compileTables, isSchemaDefinitionError, type SchemaDefinitionProblem } from "@rebasepro/common";
-import { collectionsToTableDefs, isLegacyPostgresCollection } from "@rebasepro/common/migrate";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { compileTables, isSchemaDefinitionError, type SchemaDefinitionProblem } from "@corabase/common";
+import { collectionsToTableDefs, isLegacyPostgresCollection } from "@corabase/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { refused } from "./fixtures/property-matrix-collections";
 import { everything } from "./fixtures/property-matrix-collections";

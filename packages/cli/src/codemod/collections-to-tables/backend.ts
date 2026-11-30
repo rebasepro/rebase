@@ -17,9 +17,9 @@ import {
     tableIdentifier,
     type PrintTarget,
     type TableSources
-} from "@rebasepro/common";
-import type { LegacyProperty, LiftResult } from "@rebasepro/common/migrate";
-import { isViewDef, type AnyTableDef, type AnyViewDef, type DefaultRls } from "@rebasepro/types";
+} from "@corabase/common";
+import type { LegacyProperty, LiftResult } from "@corabase/common/migrate";
+import { isViewDef, type AnyTableDef, type AnyViewDef, type DefaultRls } from "@corabase/types";
 
 import type { Member, PathSegment } from "./ast";
 import { collectReferences, leadingComments, memberOf, nodeAtPath, nodeText, postDeclarationAssignments, resolveObject } from "./ast";
@@ -373,7 +373,7 @@ function planTableModule(plan: PlanContext, entry: CollectionEntry, def: AnyTabl
     for (const local of legacyTypes.unreplaceable) {
         plan.manualSteps.push({
             title: `Replace the collection-model type ${local} in ${name.table}`,
-            detail: `Carried code uses \`${local}\` with type arguments, which a table-model alias cannot stand for. Use the table-model type (\`TableHooks\`, \`TableBeforeSaveProps\`, … from \`@rebasepro/server/schema\`) instead.`,
+            detail: `Carried code uses \`${local}\` with type arguments, which a table-model alias cannot stand for. Use the table-model type (\`TableHooks\`, \`TableBeforeSaveProps\`, … from \`@corabase/server/schema\`) instead.`,
             file: relativeToRoot(plan, name.file)
         });
     }

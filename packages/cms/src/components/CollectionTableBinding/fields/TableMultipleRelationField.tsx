@@ -5,10 +5,10 @@ import { deepEqual as equal } from "fast-equals";
 
 
 import { RelationPreview } from "../../../preview";
-import { FilterValues } from "@rebasepro/types";
-import { AdminCollection, getRelationFrom, getCollectionDataPath, Relation, normalizeToEntityRelation, EntityRelation, Entity } from "@rebasepro/cms-types";
-import { } from "@rebasepro/app";
-import { ErrorView } from "@rebasepro/app";
+import { FilterValues } from "@corabase/types";
+import { AdminCollection, getRelationFrom, getCollectionDataPath, Relation, normalizeToEntityRelation, EntityRelation, Entity } from "@corabase/cms-types";
+import { } from "@corabase/app";
+import { ErrorView } from "@corabase/app";
 import { CompactEntityCellField } from "./CompactEntityCellField";
 
 type TableMultipleRelationFieldProps = {

@@ -1,5 +1,5 @@
 /**
- * `rebase mcp connect`: what it hands each client, and where it gets the URL.
+ * `corabase mcp connect`: what it hands each client, and where it gets the URL.
  *
  * The steps are pure (`connectStep`), so these read what would run without
  * running it. The command end to end, against a real server, is covered by
@@ -13,7 +13,7 @@ import os from "os";
 import path from "path";
 import { spawn } from "child_process";
 
-import { defaultMcpServerName as defaultServerName } from "@rebasepro/common";
+import { defaultMcpServerName as defaultServerName } from "@corabase/common";
 import {
     connectStep,
     cursorInstallLink,
@@ -155,7 +155,7 @@ describe("linkOpener", () => {
 const CLI = path.resolve(__dirname, "../../bin/rebase.js");
 const builtCli = fs.existsSync(CLI) && fs.existsSync(path.resolve(__dirname, "../../dist"));
 
-describe.skipIf(!builtCli)("rebase mcp url / connect --print discovers the URL from the server", () => {
+describe.skipIf(!builtCli)("corabase mcp url / connect --print discovers the URL from the server", () => {
     let server: http.Server;
     let origin: string;
     let answer: (req: http.IncomingMessage, res: http.ServerResponse) => void;
@@ -174,7 +174,7 @@ describe.skipIf(!builtCli)("rebase mcp url / connect --print discovers the URL f
     // Async, not spawnSync: the server under test runs on this event loop.
     const run = (...args: string[]) => new Promise<{ status: number | null; stdout: string }>(resolve => {
         const child = spawn(process.execPath, [CLI, "mcp", ...args, "--url", origin, "--json"], {
-            env: { ...process.env, REBASE_TELEMETRY: "0", DO_NOT_TRACK: "1" },
+            env: { ...process.env, CORABASE_TELEMETRY: "0", DO_NOT_TRACK: "1" },
             cwd: os.tmpdir()
         });
         let stdout = "";
@@ -184,7 +184,7 @@ describe.skipIf(!builtCli)("rebase mcp url / connect --print discovers the URL f
 
     it("hands over the resource the server publishes, not one it assembled", async () => {
         // The published URL differs from the address asked: a proxy, a
-        // REBASE_PUBLIC_URL, a dev port that moved. That one is the token audience.
+        // CORABASE_PUBLIC_URL, a dev port that moved. That one is the token audience.
         answer = (req, res) => {
             if (req.url === MCP_METADATA_PATH) {
                 res.writeHead(200, { "content-type": "application/json" });
@@ -211,7 +211,7 @@ describe.skipIf(!builtCli)("rebase mcp url / connect --print discovers the URL f
         expect(out.status).toBe(1);
         const body: unknown = JSON.parse(out.stdout);
         expect(body).toMatchObject({ error: { code: "mcp_off" } });
-        expect(out.stdout).toMatch(/REBASE_MCP_ENABLED/);
+        expect(out.stdout).toMatch(/CORABASE_MCP_ENABLED/);
     });
 
     it("refuses a web page where the document should be: the admin panel, not the backend", async () => {

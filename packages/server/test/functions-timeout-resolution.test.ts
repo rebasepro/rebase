@@ -4,7 +4,7 @@
  * `0` means "no ceiling" on this setting, deliberately — for a deployment whose
  * proxy already imposes one. That makes an accidental zero expensive, and
  * `Number("")` is 0: a compose file with
- * `REBASE_FUNCTIONS_TIMEOUT_MS=${SOMETHING}` and no `SOMETHING`, or a `.env`
+ * `CORABASE_FUNCTIONS_TIMEOUT_MS=${SOMETHING}` and no `SOMETHING`, or a `.env`
  * line with the name and no value, produced an empty string that read as an
  * explicit "disable this".
  *
@@ -19,7 +19,7 @@ import {
 } from "../src/functions/request-timeout";
 
 describe("resolveFunctionsTimeoutMs", () => {
-    const KEY = "REBASE_FUNCTIONS_TIMEOUT_MS";
+    const KEY = "CORABASE_FUNCTIONS_TIMEOUT_MS";
     let saved: string | undefined;
 
     beforeEach(() => { saved = process.env[KEY]; delete process.env[KEY]; });

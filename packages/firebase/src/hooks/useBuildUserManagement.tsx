@@ -1,15 +1,15 @@
 import React, { useCallback, useEffect } from "react";
 import { deepEqual as equal } from "fast-equals";
 
-import { removeUndefined } from "@rebasepro/utils";
+import { removeUndefined } from "@corabase/utils";
 import {
     DataDriver,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     AuthController,
     Entity
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { FirebaseAccessGate } from "./useFirebaseAccessGate";
 
 export interface Role {

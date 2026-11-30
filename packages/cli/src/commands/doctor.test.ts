@@ -1,10 +1,10 @@
 /**
- * `rebase doctor`'s connection-string check.
+ * `corabase doctor`'s connection-string check.
  *
  * The plugin's drift check connects through node-postgres, which parses these
  * URLs happily — so it cannot see this defect. Without this check a project
  * scaffolded before 2026-08-18 gets a clean bill of health while
- * `rebase db backup` has never once worked on it.
+ * `corabase db backup` has never once worked on it.
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import fs from "fs";
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe("findLibpqUrlProblems", () => {
-    it("finds the URL rebase init used to generate", () => {
+    it("finds the URL corabase init used to generate", () => {
         fs.writeFileSync(path.join(root, ".env"), `DATABASE_URL=${BROKEN}\n`);
         const findings = findLibpqUrlProblems(root);
         expect(findings).toHaveLength(1);
@@ -95,23 +95,23 @@ describe("findLibpqUrlProblems", () => {
 
 describe("hasDeclaredTables", () => {
     const manifest = {
-        $schema: "https://corabase.dev/schemas/rebase.json",
-        rebase: "^1",
+        $schema: "https://corabase.dev/schemas/corabase.json",
+        corabase: "^1",
         apps: { backend: { type: "backend", runtime: "managed" } }
     };
 
     it("is false for a headless project, which is why doctor stops before the driver", () => {
         // The driver's doctor opens by loading the tables and exits 1 on none,
-        // so `rebase doctor` failed on the documented headless path while every
+        // so `corabase doctor` failed on the documented headless path while every
         // check above it had just passed. All three of its phases compare
         // *against* declared tables; there is nothing here for them to do.
-        fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify(manifest));
+        fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify(manifest));
         fs.mkdirSync(path.join(root, "backend", "schema"), { recursive: true });
         expect(hasDeclaredTables(root)).toBe(false);
     });
 
     it("is true when the schema directory has an index", () => {
-        fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify(manifest));
+        fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify(manifest));
         fs.mkdirSync(path.join(root, "backend", "schema"), { recursive: true });
         fs.writeFileSync(path.join(root, "backend", "schema", "index.ts"), "export {};\n");
         expect(hasDeclaredTables(root)).toBe(true);

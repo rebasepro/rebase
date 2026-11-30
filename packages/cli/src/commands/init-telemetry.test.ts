@@ -9,7 +9,7 @@ import inquirer from "inquirer";
  *
  * `telemetry/*.test.ts` proves `recordEvent` refuses without consent. That is
  * the guarantee, but it is a guarantee about a function — it says nothing about
- * whether `rebase init` calls the prompt before the sender, or whether a `--yes`
+ * whether `corabase init` calls the prompt before the sender, or whether a `--yes`
  * run reaches either.
  *
  * So this drives the real `createRebaseApp` into a temporary directory with the
@@ -38,7 +38,7 @@ beforeEach(() => {
     process.chdir(workdir);
 
     delete process.env.DO_NOT_TRACK;
-    delete process.env.REBASE_TELEMETRY_DISABLED;
+    delete process.env.CORABASE_TELEMETRY_DISABLED;
     delete process.env.CI;
 
     // The docblock above promises nothing is spawned. It was not true: version
@@ -46,10 +46,10 @@ beforeEach(() => {
     // cannot intercept, so every run of this file hit the live registry. That
     // made a telemetry test assert on what npm happens to be serving — it went
     // red the moment two packages were renamed, naming a release gap that has
-    // nothing to do with telemetry. REBASE_E2E short-circuits the lookup to the
+    // nothing to do with telemetry. CORABASE_E2E short-circuits the lookup to the
     // CLI's own version, which is what the rest of this file already assumes.
-    previousE2E = process.env.REBASE_E2E;
-    process.env.REBASE_E2E = "true";
+    previousE2E = process.env.CORABASE_E2E;
+    process.env.CORABASE_E2E = "true";
 
     fetchMock = vi.fn().mockResolvedValue({ ok: true,
 status: 204 });
@@ -65,8 +65,8 @@ afterEach(() => {
     vi.restoreAllMocks();
     if (previousHome === undefined) delete process.env.HOME;
     else process.env.HOME = previousHome;
-    if (previousE2E === undefined) delete process.env.REBASE_E2E;
-    else process.env.REBASE_E2E = previousE2E;
+    if (previousE2E === undefined) delete process.env.CORABASE_E2E;
+    else process.env.CORABASE_E2E = previousE2E;
     fs.rmSync(home, { recursive: true,
 force: true });
     fs.rmSync(workdir, { recursive: true,
@@ -76,11 +76,11 @@ force: true });
 /** A fully non-interactive scaffold: no install, no git, no cloud link. */
 async function runInit(name = "my-app") {
     const { createRebaseApp } = await import("./init");
-    await createRebaseApp(["node", "rebase", "init", name, "--yes", "--template", "blank"]);
+    await createRebaseApp(["node", "corabase", "init", name, "--yes", "--template", "blank"]);
     return path.join(workdir, name);
 }
 
-describe("rebase init — telemetry wiring", () => {
+describe("corabase init — telemetry wiring", () => {
 
     it("sends nothing on a --yes run, and asks nothing", async () => {
         // The CI-safety property claimed in the commit message. `--yes` is what

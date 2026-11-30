@@ -14,9 +14,9 @@ import path from "node:path";
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { AdminCollection, EntitySelection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, EntitySelection, Entity } from "@corabase/cms-types";
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useData: () => ({ table: () => ({}) }),
         useSnackbarController: () => ({ open: () => undefined, close: () => undefined })
@@ -25,13 +25,13 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks", () => ({ useAdminContext: () => ({}) }));
 jest.mock("../../src/components/EntityViewBinding", () => ({ EntityViewBinding: () => null }));
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { DeleteEntityDialog } from "../../src/components/DeleteEntityDialog";
 
 const SOURCE = path.resolve(__dirname, "../../src/components/DeleteEntityDialog.tsx");

@@ -1,12 +1,12 @@
 import React from "react";
-import { BookOpenIcon, Button, Card, iconSize, TableIcon, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { BookOpenIcon, Button, Card, iconSize, TableIcon, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 /** The docs page that explains `defineTable`. */
 export const DEFINE_TABLES_DOCS_URL = "https://corabase.dev/docs/schema";
 
 const EXAMPLE_TABLE = `// backend/schema/notes.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const notes = defineTable("notes", {
     columns: {

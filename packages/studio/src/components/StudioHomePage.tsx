@@ -1,9 +1,9 @@
-import type { AppView, HomePageSection, PluginGenericProps } from "@rebasepro/app";
+import type { AppView, HomePageSection, PluginGenericProps } from "@corabase/app";
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRightIcon, Card, cls, Container, ExpandablePanel, SearchBar, StatusDot, Typography } from "@rebasepro/ui";
-import { IconForView, useApiConfig, useNavigationGroupLabel, useRebaseContext, useRebaseRegistry, useRestoreScroll, useSlot, useTranslation } from "@rebasepro/app";
+import { ArrowRightIcon, Card, cls, Container, ExpandablePanel, SearchBar, StatusDot, Typography } from "@corabase/ui";
+import { IconForView, useApiConfig, useNavigationGroupLabel, useRebaseContext, useRebaseRegistry, useRestoreScroll, useSlot, useTranslation } from "@corabase/app";
 import { useNavigate } from "react-router";
-import { useStudioBreadcrumbs, SchemaDriftBanner } from "@rebasepro/app";
+import { useStudioBreadcrumbs, SchemaDriftBanner } from "@corabase/app";
 import { isRecord, useAdminFetch } from "../utils/adminFetch";
 
 interface LiveSchemaStats {
@@ -476,18 +476,18 @@ export function StudioHomePage({
                         </Typography>
                     </div>
 
-                    {/* `rebase dev` writes the typed SDK to generated/sdk on every
+                    {/* `corabase dev` writes the typed SDK to generated/sdk on every
                         schema change, so a scaffold never needs to run the
                         generator by hand; `generate-sdk` is for outside dev. */}
                     <Typography variant="body2" color="secondary" className="mb-4 max-w-2xl">
                         {t("studio_home_quick_start_dev")}{" "}
                         <code className="bg-surface-raised text-text-primary dark:text-text-primary-dark font-mono text-xs px-1.5 py-0.5 rounded-md">
-                            rebase dev
+                            corabase dev
                         </code>
                         {". "}
                         {t("studio_home_quick_start_outside_dev")}{" "}
                         <code className="bg-surface-raised text-text-primary dark:text-text-primary-dark font-mono text-xs px-1.5 py-0.5 rounded-md">
-                            rebase generate-sdk
+                            corabase generate-sdk
                         </code>
                         {"."}
                     </Typography>
@@ -575,7 +575,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             <span className={tx}>{" } "}</span>
             <span className={kw}>from</span>
             <span className={tx}> </span>
-            <span className={str}>&apos;@rebasepro/client&apos;</span>
+            <span className={str}>&apos;@corabase/client&apos;</span>
             <span className={op}>;</span>
             {"\n"}
 
@@ -594,7 +594,7 @@ function SyntaxHighlightedSnippet({ baseUrl }: { baseUrl: string }) {
             {"\n\n"}
 
             <span className={kw}>const</span>
-            <span className={tx}> rebase </span>
+            <span className={tx}> corabase </span>
             <span className={op}>= </span>
             <span className={fn}>createRebaseClient</span>
             <span className={op}>{"<"}</span>

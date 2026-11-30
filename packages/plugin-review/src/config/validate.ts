@@ -1,4 +1,4 @@
-import { isTextColumnType, type ColumnDescriptor, type TableDescriptor } from "@rebasepro/types";
+import { isTextColumnType, type ColumnDescriptor, type TableDescriptor } from "@corabase/types";
 import { STAGED_CHANGE_OPERATIONS, type CollectionReview, type ReviewConfig } from "./types";
 
 /** One thing wrong with a review configuration. @group Review */

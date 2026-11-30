@@ -1,5 +1,5 @@
 import React from "react";
-import type { CollectionConfig } from "@rebasepro/cms-types";
+import type { CollectionConfig } from "@corabase/cms-types";
 
 /**
  * Look up a collection's config by slug.

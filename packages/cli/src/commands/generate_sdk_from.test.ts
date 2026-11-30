@@ -3,14 +3,14 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import { generateSdkCommand } from "./generate_sdk";
-import { col, defineTable, rel, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, rel, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 /**
  * The `--from` path had no tests at all: the sibling suite mocks
- * `@rebasepro/codegen` wholesale, so it covers the loader and nothing beyond it.
+ * `@corabase/codegen` wholesale, so it covers the loader and nothing beyond it.
  * What was uncovered included `mayUseAmbientKey` — the guard that decides
- * whether `REBASE_SERVICE_KEY`, a full admin bypass, is attached to the URL the
+ * whether `CORABASE_SERVICE_KEY`, a full admin bypass, is attached to the URL the
  * caller passed.
  *
  * Nothing is mocked here except `fetch`, so these also exercise the real
@@ -44,11 +44,11 @@ describe("generate-sdk --from", () => {
     let tmpDir: string;
     let fetchMock: Mock<typeof fetch>;
     let exitSpy: MockInstance<typeof process.exit>;
-    const savedKey = process.env.REBASE_SERVICE_KEY;
+    const savedKey = process.env.CORABASE_SERVICE_KEY;
 
     /** A directory `findProjectRoot` will stop at, optionally linked to a project. */
     function project(apiUrl?: string): string {
-        fs.writeFileSync(path.join(tmpDir, "rebase.json"), JSON.stringify({ name: "t" }));
+        fs.writeFileSync(path.join(tmpDir, "corabase.json"), JSON.stringify({ name: "t" }));
         if (apiUrl) {
             fs.mkdirSync(path.join(tmpDir, ".rebase"), { recursive: true });
             fs.writeFileSync(path.join(tmpDir, ".rebase", "cloud.json"), JSON.stringify({ apiUrl }));
@@ -78,7 +78,7 @@ describe("generate-sdk --from", () => {
         exitSpy = vi.spyOn(process, "exit").mockImplementation((code) => {
             throw new Error(`process.exit(${code})`);
         });
-        delete process.env.REBASE_SERVICE_KEY;
+        delete process.env.CORABASE_SERVICE_KEY;
     });
 
     afterEach(() => {
@@ -86,13 +86,13 @@ describe("generate-sdk --from", () => {
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
         exitSpy.mockRestore();
-        if (savedKey === undefined) delete process.env.REBASE_SERVICE_KEY;
-        else process.env.REBASE_SERVICE_KEY = savedKey;
+        if (savedKey === undefined) delete process.env.CORABASE_SERVICE_KEY;
+        else process.env.CORABASE_SERVICE_KEY = savedKey;
     });
 
     describe("the ambient service key", () => {
         it("is sent to the linked project", async () => {
-            process.env.REBASE_SERVICE_KEY = "svc-secret";
+            process.env.CORABASE_SERVICE_KEY = "svc-secret";
             project("https://api.acme.com");
 
             await run("https://api.acme.com");
@@ -104,7 +104,7 @@ describe("generate-sdk --from", () => {
             // The key is a full admin bypass. Attaching it to whatever URL was
             // passed would hand a project's most powerful credential to a host
             // nobody vetted.
-            process.env.REBASE_SERVICE_KEY = "svc-secret";
+            process.env.CORABASE_SERVICE_KEY = "svc-secret";
             project("https://api.acme.com");
 
             await run("https://evil.example.com");
@@ -115,7 +115,7 @@ describe("generate-sdk --from", () => {
         it("is withheld when the scheme is downgraded", async () => {
             // Same host, cleartext. Comparing hosts rather than origins would
             // have sent the key over http.
-            process.env.REBASE_SERVICE_KEY = "svc-secret";
+            process.env.CORABASE_SERVICE_KEY = "svc-secret";
             project("https://api.acme.com");
 
             await run("http://api.acme.com");
@@ -124,7 +124,7 @@ describe("generate-sdk --from", () => {
         });
 
         it("is withheld when this checkout is not linked at all", async () => {
-            process.env.REBASE_SERVICE_KEY = "svc-secret";
+            process.env.CORABASE_SERVICE_KEY = "svc-secret";
             project();
 
             await run("https://api.acme.com");
@@ -133,7 +133,7 @@ describe("generate-sdk --from", () => {
         });
 
         it("is overridden by an explicit --token, which is a decision the caller made", async () => {
-            process.env.REBASE_SERVICE_KEY = "svc-secret";
+            process.env.CORABASE_SERVICE_KEY = "svc-secret";
             project();
 
             await run("https://anywhere.example.com", { token: "explicit" });
@@ -188,33 +188,33 @@ describe("generate-sdk --from", () => {
         /**
          * A refusal names its real cause. With the key in `.env`, the tester's
          * dev server answered 401 and the CLI said "Pass --token, or set
-         * REBASE_SERVICE_KEY" — about a key that was set, and not sent.
+         * CORABASE_SERVICE_KEY" — about a key that was set, and not sent.
          */
         describe("the hint on a refusal", () => {
             const refuse = () => fetchMock.mockResolvedValue(jsonResponse({}, 401));
             const said = () => vi.mocked(console.log).mock.calls.map(call => call.map(String).join(" ")).join("\n");
 
-            it("says REBASE_SERVICE_KEY in .env is not sent, rather than to set it", async () => {
+            it("says CORABASE_SERVICE_KEY in .env is not sent, rather than to set it", async () => {
                 project();
-                fs.writeFileSync(path.join(tmpDir, ".env"), "REBASE_SERVICE_KEY=svc-in-dotenv\n");
+                fs.writeFileSync(path.join(tmpDir, ".env"), "CORABASE_SERVICE_KEY=svc-in-dotenv\n");
                 refuse();
 
                 await expect(run("http://localhost:3732")).rejects.toThrow("process.exit(1)");
 
-                expect(said()).toContain("REBASE_SERVICE_KEY in .env is not sent");
-                expect(said()).not.toContain("set REBASE_SERVICE_KEY");
+                expect(said()).toContain("CORABASE_SERVICE_KEY in .env is not sent");
+                expect(said()).not.toContain("set CORABASE_SERVICE_KEY");
                 expect(said()).not.toContain("svc-in-dotenv");
             });
 
             it("says the shell's key is only sent to the linked project", async () => {
-                process.env.REBASE_SERVICE_KEY = "svc-secret";
+                process.env.CORABASE_SERVICE_KEY = "svc-secret";
                 project("https://api.acme.com");
                 refuse();
 
                 await expect(run("https://other.example.com")).rejects.toThrow("process.exit(1)");
 
-                expect(said()).toMatch(/REBASE_SERVICE_KEY is set, but it is only sent to this checkout's linked project/);
-                expect(said()).not.toContain("set REBASE_SERVICE_KEY");
+                expect(said()).toMatch(/CORABASE_SERVICE_KEY is set, but it is only sent to this checkout's linked project/);
+                expect(said()).not.toContain("set CORABASE_SERVICE_KEY");
             });
 
             it("says the token it sent was refused", async () => {
@@ -227,13 +227,13 @@ describe("generate-sdk --from", () => {
             });
 
             it("says the linked project refused the key it was sent", async () => {
-                process.env.REBASE_SERVICE_KEY = "svc-secret";
+                process.env.CORABASE_SERVICE_KEY = "svc-secret";
                 project("https://api.acme.com");
                 refuse();
 
                 await expect(run("link")).rejects.toThrow("process.exit(1)");
 
-                expect(said()).toContain("REBASE_SERVICE_KEY was sent and refused");
+                expect(said()).toContain("CORABASE_SERVICE_KEY was sent and refused");
             });
 
             it("asks for --token when there is no key anywhere", async () => {

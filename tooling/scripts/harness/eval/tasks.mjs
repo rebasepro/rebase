@@ -36,7 +36,7 @@ const CUSTOMIZATION_RECIPES = { subject: "feat(cms): tested customization recipe
 
 /** What every customization prompt adds: the one constraint the grader depends on. */
 const CUSTOMIZATION_HINT =
-    " Import only from package entry points (@rebasepro/app, @rebasepro/cms, @rebasepro/cms-types, @rebasepro/types, @rebasepro/ui) and react.";
+    " Import only from package entry points (@corabase/app, @corabase/cms, @corabase/cms-types, @corabase/types, @corabase/ui) and react.";
 
 /**
  * The seed set.
@@ -59,7 +59,7 @@ export const TASKS = [
         id: "dev-port-retry",
         commit: "3c896876d",
         prompt:
-            "Users report that `rebase dev` prints a backend URL on a port that something else is already serving. " +
+            "Users report that `corabase dev` prints a backend URL on a port that something else is already serving. " +
             "It happens only when the first port it tries is already taken. The announced port is wrong — requests to it " +
             "reach a different process. Find the root cause in the dev server's port selection and fix it.",
         verify: {
@@ -75,7 +75,7 @@ export const TASKS = [
         id: "template-image-import",
         commit: "ff9ccd6df",
         prompt:
-            "A user scaffolded a project with `rebase init`, added a custom Field component that imports a PNG, and the " +
+            "A user scaffolded a project with `corabase init`, added a custom Field component that imports a PNG, and the " +
             "config build now fails. Reproduce the failure in the template's config typecheck and fix it so a custom " +
             "component importing an image asset compiles.",
         verify: { cmd: "node", args: ["tooling/scripts/check-templates.mjs"] },

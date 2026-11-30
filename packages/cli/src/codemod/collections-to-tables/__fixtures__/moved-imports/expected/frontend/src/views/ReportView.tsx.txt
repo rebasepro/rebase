@@ -3,8 +3,8 @@ import {
     type CustomizableTable,
     getDefaultValuesFor,
     evaluateCondition as evalCond
-} from "@rebasepro/cms-types";
-import { buildCompositeId } from "@rebasepro/common";
+} from "@corabase/cms-types";
+import { buildCompositeId } from "@corabase/common";
 
 export function ReportView({ table }: { table: CustomizableTable }) {
     const defaults = getDefaultValuesFor({});

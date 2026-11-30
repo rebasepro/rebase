@@ -1,5 +1,5 @@
 ---
-sourceHash: 68889fa478e78c27
+sourceHash: 8b2c831696c64cf7
 title: Columnas
 sidebar_label: Columnas
 description: "Cada constructor col.* y modificador: el tipo de Postgres que crea cada uno, el tipo que un cliente lee y escribe, y lo que la API impone: nulabilidad, valores por defecto, stamps, validaci贸n, conjuntos cerrados de valores, acceso y almacenamiento."
@@ -10,7 +10,7 @@ tipo de Postgres; los modificadores definen todo lo dem谩s: si la columna puede 
 nula, su valor por defecto, su validaci贸n, y qui茅n puede leerla y escribirla.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -132,7 +132,7 @@ Un valor por defecto puede ser cualquiera entre `.default()`, `` .default(sql`鈥
 valor por defecto puede omitirse en una operaci贸n de creaci贸n:
 
 ```ts
-import { defineTable, col, sql } from "@rebasepro/server/schema";
+import { defineTable, col, sql } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -192,7 +192,7 @@ tipo: la columna sigue siendo `text` (o `varchar`, `char`, `uuid`), y el
 descriptor que sirve el servidor incluye `semantic: "user"`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -246,7 +246,7 @@ Una `RegExp` se almacena como su origen (source) y flags, y un l铆mite de `Date`
 cadena ISO, por lo que las reglas servidas en el wire son las mismas reglas que el servidor comprueba.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const signups = defineTable("signups", {
     columns: {
@@ -284,7 +284,7 @@ Todas ellas tipan la columna como la uni贸n de sus valores: `status` a continuac
 es `1 | 2 | 3 | 4 | 5`.
 
 ```ts
-import { defineTable, col, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, pgEnum } from "@corabase/server/schema";
 
 const reviewStatus = pgEnum("review_status", ["draft", "published"]);
 
@@ -367,7 +367,7 @@ referenciado mientras una fila conserve su ruta. `.multiple()` hace que la colum
 varias rutas (`TEXT[]`).
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {

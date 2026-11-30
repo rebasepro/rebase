@@ -1,6 +1,6 @@
 import { and, sql, SQL } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import { ApiError } from "@rebasepro/server";
+import { ApiError } from "@corabase/server";
 import { DrizzleClient } from "../interfaces";
 
 /**

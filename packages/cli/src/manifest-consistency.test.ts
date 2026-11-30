@@ -1,5 +1,5 @@
 /**
- * Every `rebase.json` in this repository must agree with the files beside it.
+ * Every `corabase.json` in this repository must agree with the files beside it.
  *
  * These are not unit tests — nothing here calls a function. They assert that two
  * *artifacts* do not contradict each other, which is the shape almost every bug
@@ -11,24 +11,24 @@
  *
  *  - The scaffolded template declared `runtime: "managed"` while shipping a
  *    `backend/Dockerfile` whose `CMD` ran an entrypoint that had been moved
- *    behind `rebase eject`. `docker compose up` on a fresh project built an
+ *    behind `corabase eject`. `docker compose up` on a fresh project built an
  *    image around a file that no longer existed.
  *  - `app/`, the reference project, was labelled `managed` while owning a
  *    177-line entrypoint and a Dockerfile that `cloudbuild.yaml` builds and
- *    Cloud Run runs. Once `rebase cloud deploy` started honouring the declared
+ *    Cloud Run runs. Once `corabase cloud deploy` started honouring the declared
  *    runtime, that would have switched the demo from its image to a bundle.
  */
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { describe, expect, it } from "vitest";
-import { RESERVED_BACKEND_PREFIXES, STATIC_REDIRECT_STATUSES } from "@rebasepro/types";
+import { RESERVED_BACKEND_PREFIXES, STATIC_REDIRECT_STATUSES } from "@corabase/types";
 import { buildableApps, validateManifest } from "./manifest";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
 
-/** Every committed `rebase.json`, by the directory that owns it. */
+/** Every committed `corabase.json`, by the directory that owns it. */
 const MANIFESTS = [
     { name: "app (reference project)",
 dir: path.join(repoRoot, "app") },
@@ -46,7 +46,7 @@ interface Backend {
 }
 
 function backendOf(dir: string): Backend | undefined {
-    const file = path.join(dir, "rebase.json");
+    const file = path.join(dir, "corabase.json");
     if (!fs.existsSync(file)) return undefined;
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
     return Object.values(manifest.apps ?? {}).find(
@@ -56,7 +56,7 @@ function backendOf(dir: string): Backend | undefined {
 
 /** The parsed file, so a test can look at more than the backend app. */
 function manifestOf(dir: string): Record<string, unknown> | undefined {
-    const file = path.join(dir, "rebase.json");
+    const file = path.join(dir, "corabase.json");
     if (!fs.existsSync(file)) return undefined;
     return JSON.parse(fs.readFileSync(file, "utf8"));
 }
@@ -69,7 +69,7 @@ describe.each(MANIFESTS)("$name", ({ dir }) => {
     // manifests and compared them to their neighbours, but nothing ever put one
     // through the validator the CLI uses. So a manifest could ship declaring a
     // path the router reserves, or a field validation rejects, and the first
-    // person to find out would be a developer running `rebase build` on a
+    // person to find out would be a developer running `corabase build` on a
     // freshly scaffolded project.
     it("passes the validator the CLI runs on it", () => {
         const raw = manifestOf(dir);
@@ -97,8 +97,8 @@ describe.each(MANIFESTS)("$name", ({ dir }) => {
 
     // The failure this prevents has no error message: an app built with Vite's
     // default `base: "/"` and served under a prefix loads index.html and 404s
-    // every asset. `rebase build` asserts the emitted HTML honours
-    // REBASE_APP_BASE, but only for someone who runs it — a shipped config that
+    // every asset. `corabase build` asserts the emitted HTML honours
+    // CORABASE_APP_BASE, but only for someone who runs it — a shipped config that
     // ignores the variable is a blank page waiting for the first project that
     // moves its app off the root.
     it("builds every static app for the path it is served at", () => {
@@ -118,7 +118,7 @@ describe.each(MANIFESTS)("$name", ({ dir }) => {
             const code = fs.readFileSync(config, "utf8")
                 .replace(/\/\*[\s\S]*?\*\//g, "")
                 .replace(/\/\/.*$/gm, "");
-            if (!code.includes("REBASE_APP_BASE")) {
+            if (!code.includes("CORABASE_APP_BASE")) {
                 ignored.push(`apps.${name} → ${path.relative(repoRoot, config)}`);
             }
         }
@@ -270,7 +270,7 @@ describe("the scaffolded project references only files it contains", () => {
         expect(missing).toEqual([]);
     });
 
-    it("mounts a bundle directory that `rebase build` actually produces", () => {
+    it("mounts a bundle directory that `corabase build` actually produces", () => {
         // The managed compose mounts ./dist-bundle at /bundle. If DEFAULT_BUNDLE_DIR
         // ever changes, the mount silently becomes an empty directory and the
         // runtime boots with no bundle — which reads as a corrupt image.
@@ -285,12 +285,12 @@ describe("the scaffolded project references only files it contains", () => {
 /**
  * The published JSON Schema and the TypeScript type describe the same file.
  *
- * `rebase.json` has two contracts and they are maintained by hand in two places:
- * `RebaseProjectManifest` in `@rebasepro/types`, which decides what compiles,
- * and `website/public/schemas/rebase.json`, which decides what a developer's
+ * `corabase.json` has two contracts and they are maintained by hand in two places:
+ * `RebaseProjectManifest` in `@corabase/types`, which decides what compiles,
+ * and `website/public/schemas/corabase.json`, which decides what a developer's
  * editor accepts. Nothing connected them, and they drifted — the schema declared
  * `additionalProperties: false` while omitting `telemetry`, the repository-wide
- * usage-sharing opt-out. That key is implemented, surfaced in `rebase telemetry`
+ * usage-sharing opt-out. That key is implemented, surfaced in `corabase telemetry`
  * output, and unit-tested; a project that used it got
  * `Property telemetry is not allowed` in VS Code. Neither artifact was wrong on
  * its own, which is exactly why no other test caught it.
@@ -300,8 +300,8 @@ describe("the scaffolded project references only files it contains", () => {
  * translation rules that themselves drift. A key appearing on one side and not
  * the other is the failure that actually happened.
  */
-describe("rebase.json — the schema and the type agree", () => {
-    const schemaPath = path.join(repoRoot, "website/public/schemas/rebase.json");
+describe("corabase.json — the schema and the type agree", () => {
+    const schemaPath = path.join(repoRoot, "website/public/schemas/corabase.json");
     const typePath = path.join(repoRoot, "packages/types/src/types/project_manifest.ts");
 
     /**
@@ -337,7 +337,7 @@ describe("rebase.json — the schema and the type agree", () => {
     /**
      * The app definitions, which is where the keys people actually write live.
      *
-     * Only the top level was compared here, and every field of a `rebase.json`
+     * Only the top level was compared here, and every field of a `corabase.json`
      * that is not `rebase`, `apps` or `telemetry` sits one level down — so the
      * parity claim covered three keys and left the other sixteen unguarded. A
      * field added to `RebaseStaticAppConfig` and to the CLI validator but not to
@@ -432,8 +432,8 @@ describe("rebase.json — the schema and the type agree", () => {
  * `context` is deliberately not on this list: it is the one field allowed to
  * escape, and it has its own `$def`. That exception is covered above.
  */
-describe("rebase.json — the path rules agree", () => {
-    const schemaPath = path.join(repoRoot, "website/public/schemas/rebase.json");
+describe("corabase.json — the path rules agree", () => {
+    const schemaPath = path.join(repoRoot, "website/public/schemas/corabase.json");
 
     /** Paths the editor and the CLI must judge identically. */
     const SAMPLES = ["backend/schema", "./backend/schema", "backend/functions", "..foo", "..", "../", "../..", "a/b/../c"];
@@ -446,7 +446,7 @@ describe("rebase.json — the path rules agree", () => {
 
     function cliAccepts(value: string): boolean {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { backend: { type: "backend", runtime: "managed", tables: value } }
         });
         return !issues.some(issue => issue.path === "apps.backend.tables");
@@ -462,7 +462,7 @@ schema: cliAccepts(value) });
 /**
  * The reserved-path rule is enforced in three places and must be the same rule.
  *
- * `RESERVED_BACKEND_PREFIXES` in `@rebasepro/types` is what the CLI validates
+ * `RESERVED_BACKEND_PREFIXES` in `@corabase/types` is what the CLI validates
  * against and what the router orders its mounts by. The published JSON Schema is
  * what a developer's editor checks — a separate artifact, maintained by hand,
  * and the one that decides whether `"path": "/api"` shows up as a red squiggle
@@ -471,8 +471,8 @@ schema: cliAccepts(value) });
  * Neither is wrong on its own when they drift, which is the whole reason this
  * file exists.
  */
-describe("rebase.json — the reserved paths agree", () => {
-    const schemaPath = path.join(repoRoot, "website/public/schemas/rebase.json");
+describe("corabase.json — the reserved paths agree", () => {
+    const schemaPath = path.join(repoRoot, "website/public/schemas/corabase.json");
 
     function schemaReservedPattern(): string {
         const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
@@ -523,11 +523,11 @@ rejected: false });
  * triples the ways they can disagree: the scheme, the hostname rules
  * `parseAppAddress` applies, and the path rules applied to the part after the
  * hostname. A disagreement either way is a bug somebody meets: an editor
- * blessing a value `rebase build` refuses, or a red squiggle on a manifest the
+ * blessing a value `corabase build` refuses, or a red squiggle on a manifest the
  * CLI deploys.
  */
-describe("rebase.json — the static path rules agree", () => {
-    const schemaPath = path.join(repoRoot, "website/public/schemas/rebase.json");
+describe("corabase.json — the static path rules agree", () => {
+    const schemaPath = path.join(repoRoot, "website/public/schemas/corabase.json");
 
     const SAMPLES = [
         // Paths.
@@ -559,7 +559,7 @@ describe("rebase.json — the static path rules agree", () => {
 
     function cliAccepts(value: string): boolean {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static", root: "web", output: "web/dist", path: value } }
         });
         return !issues.some(issue => issue.path === "apps.web.path");
@@ -592,8 +592,8 @@ schema: cliAccepts(value) });
  * outside its app's path, or a wildcard over all of it, which the schema cannot
  * see, so neither appears here.
  */
-describe("rebase.json — the route and frame-ancestor rules agree", () => {
-    const schemaPath = path.join(repoRoot, "website/public/schemas/rebase.json");
+describe("corabase.json — the route and frame-ancestor rules agree", () => {
+    const schemaPath = path.join(repoRoot, "website/public/schemas/corabase.json");
     const staticProps = () => JSON.parse(fs.readFileSync(schemaPath, "utf8")).$defs.staticApp.properties;
 
     const ROUTE_PATHS = [
@@ -609,7 +609,7 @@ describe("rebase.json — the route and frame-ancestor rules agree", () => {
 
     function cliAcceptsRoutePath(value: string): boolean {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static", root: "web", output: "web/dist", routes: [{ path: value, function: "fn" }] } }
         });
         return !issues.some(issue => issue.path.startsWith("apps.web.routes"));
@@ -635,7 +635,7 @@ describe("rebase.json — the route and frame-ancestor rules agree", () => {
 
     function cliAcceptsOrigin(value: string): boolean {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static", root: "web", output: "web/dist", frameAncestors: [value] } }
         });
         return !issues.some(issue => issue.path.startsWith("apps.web.frameAncestors"));
@@ -657,13 +657,13 @@ describe("rebase.json — the route and frame-ancestor rules agree", () => {
  * see — a parameter named twice, one `to` names and `from` does not declare, a
  * `from` outside its app, a loop — so none of those appears here.
  */
-describe("rebase.json — the redirect rules agree", () => {
-    const schemaPath = path.join(repoRoot, "website/public/schemas/rebase.json");
+describe("corabase.json — the redirect rules agree", () => {
+    const schemaPath = path.join(repoRoot, "website/public/schemas/corabase.json");
     const redirectProps = () => JSON.parse(fs.readFileSync(schemaPath, "utf8")).$defs.staticApp.properties.redirects.items.properties;
 
     function cliAccepts(redirect: Record<string, unknown>, field: string): boolean {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static", root: "web", output: "web", redirects: [redirect] } }
         });
         return !issues.some(issue => issue.path === `apps.web.redirects[0].${field}`);

@@ -1,9 +1,9 @@
 /**
- * `rebase schema introspect` reads the project's database, the one every other
+ * `corabase schema introspect` reads the project's database, the one every other
  * database command resolves.
  *
  * It passed the driver `.env` and nothing else, so on the managed database or
- * after `rebase dev --docker` — the scaffold leaves `DATABASE_URL` commented out
+ * after `corabase dev --docker` — the scaffold leaves `DATABASE_URL` commented out
  * on purpose — it answered `✗ DATABASE_URL is not set. Make sure your .env file
  * is configured.`, contradicting the scaffold. And `--docker` and
  * `--database-url` passed the unknown-flag guard and were ignored, so they read
@@ -36,7 +36,7 @@ vi.mock("../utils/project", async (importOriginal) => {
         ...actual,
         requireProjectRoot: () => project.root,
         requireBackendDir: () => path.join(project.root, "backend"),
-        getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+        getActiveBackendPlugin: () => "@corabase/server-postgres",
         resolvePluginCliScript: () => path.join(project.root, "backend", "driver-cli.ts")
     };
 });
@@ -49,7 +49,7 @@ const originalEnv = { ...process.env };
 beforeEach(() => {
     project.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-introspect-db-")));
     fs.mkdirSync(path.join(project.root, "backend"));
-    fs.writeFileSync(path.join(project.root, "rebase.json"), "{}");
+    fs.writeFileSync(path.join(project.root, "corabase.json"), "{}");
     fs.writeFileSync(path.join(project.root, "docker-compose.yml"), [
         "services:",
         "  db:",
@@ -80,13 +80,13 @@ afterEach(() => {
 const argv = (...line: string[]) => ["/usr/bin/node", "/usr/local/bin/rebase", ...line];
 
 describe("schema introspect", () => {
-    it("reads the Postgres in Docker the last `rebase dev --docker` ran on", async () => {
+    it("reads the Postgres in Docker the last `corabase dev --docker` ran on", async () => {
         recordLastDevDatabase(project.root, "docker");
 
         await schemaCommand("introspect", argv("schema", "introspect", "-o", "config/introspected"));
 
         expect(spawned.env?.DATABASE_URL).toContain("@127.0.0.1:5433/rebase");
-        expect(spawned.env?.REBASE_DEV_DATABASE_KIND).toBe("docker");
+        expect(spawned.env?.CORABASE_DEV_DATABASE_KIND).toBe("docker");
         expect(ensureDocker.calls).toBe(1);
     });
 
@@ -102,7 +102,7 @@ describe("schema introspect", () => {
         await schemaCommand("introspect", argv("schema", "introspect", "--database-url", "postgresql://u:pw@db.local:5432/legacy"));
 
         expect(spawned.env?.DATABASE_URL).toBe("postgresql://u:pw@db.local:5432/legacy");
-        expect(spawned.env?.REBASE_DEV_DATABASE_KIND).toBe("external");
+        expect(spawned.env?.CORABASE_DEV_DATABASE_KIND).toBe("external");
     });
 
     it("leaves the commands that never connect alone", async () => {
@@ -123,7 +123,7 @@ describe("schema introspect", () => {
  *
  * `--data-inference` and `--no-data-inference` decide whether rows are read at
  * all — the one choice a script has to make, since without a terminal the
- * prompt is skipped — and neither `rebase schema --help` nor `rebase schema
+ * prompt is skipped — and neither `corabase schema --help` nor `rebase schema
  * introspect --help` named them. The flags come from the driver's own spec, so
  * the next one added there fails here until a help page says it.
  */
@@ -153,8 +153,8 @@ describe("schema introspect --help", () => {
         const page = await helpOf("schema", "introspect", "--help");
         const index = await helpOf("schema", "--help");
         for (const flag of flags) {
-            expect(page, `rebase schema introspect --help does not mention ${flag}`).toContain(flag);
-            expect(index, `rebase schema --help does not mention ${flag}`).toContain(flag);
+            expect(page, `corabase schema introspect --help does not mention ${flag}`).toContain(flag);
+            expect(index, `corabase schema --help does not mention ${flag}`).toContain(flag);
         }
     });
 });

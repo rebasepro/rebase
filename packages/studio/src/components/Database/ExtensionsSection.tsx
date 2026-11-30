@@ -14,8 +14,8 @@ import {
     Tooltip,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asBoolean, asNullableString, isRecord } from "../../utils/adminFetch";
 import { EmptyState, LoadingRow, SectionHeader, SectionLoadFailure, statementsOf, useConfirmSql } from "./shared";
 import { matches, useCatalogList } from "./useCatalogList";

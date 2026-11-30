@@ -1,5 +1,5 @@
 ---
-sourceHash: db41989b813b4ed5
+sourceHash: 0d835f5191ea7699
 title: Temps réel & WebSocket
 sidebar_label: Temps réel
 description: Synchronisation des données en temps réel, canaux de diffusion et suivi de présence via WebSocket.
@@ -281,8 +281,8 @@ Pour un flux d'opérations — édition collaborative ou tout cas où une interr
 La rétention est activable sur option et se configure ici, côté serveur :
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 
 await initializeRebaseBackend({
     app,

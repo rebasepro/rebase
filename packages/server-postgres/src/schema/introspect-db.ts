@@ -6,8 +6,8 @@ import pg from "pg";
 import arg from "arg";
 import * as dotenv from "dotenv";
 
-import { printIndexModule, tableIdentifier } from "@rebasepro/common";
-import { parseEnvBoolean } from "@rebasepro/types";
+import { printIndexModule, tableIdentifier } from "@corabase/common";
+import { parseEnvBoolean } from "@corabase/types";
 
 import {
     buildTablesMap,
@@ -166,7 +166,7 @@ async function main() {
             runDataInference = args["--data-inference"];
         } else if (!process.stdin.isTTY) {
             // No terminal to answer the question below (scaffolding scripts, CI,
-            // `rebase init --introspect`) — asking would hang forever.
+            // `corabase init --introspect`) — asking would hang forever.
             out(chalk.gray("Skipping data inference (non-interactive run; pass --data-inference to enable)."));
         } else {
             runDataInference = await promptConfirm(chalk.yellow("? Do you want to sample rows to suggest validation and how the panel edits each column? (y/N) "));
@@ -283,9 +283,9 @@ async function main() {
         // pushes. Each line is also at the top of its file.
         if (notes.length > 0) {
             outWarn("");
-            outWarn(chalk.yellow(`⚠ ${notes.length} note(s) on what \`rebase db push\` would not reproduce exactly:`));
+            outWarn(chalk.yellow(`⚠ ${notes.length} note(s) on what \`corabase db push\` would not reproduce exactly:`));
             for (const note of [...notes].sort()) outWarn(chalk.gray(`  - ${note}`));
-            outWarn(chalk.gray("  Read these before the first push. Run `rebase db push --dry-run` to see the plan."));
+            outWarn(chalk.gray("  Read these before the first push. Run `corabase db push --dry-run` to see the plan."));
         }
 
         // And the tables whose access the push changes whatever their files
@@ -297,7 +297,7 @@ async function main() {
             outWarn("");
             outWarn(chalk.yellow(`⚠ ${headline}`));
             for (const line of rest) outWarn(chalk.gray(`  ${line}`));
-            outWarn(chalk.gray("  `rebase db push --dry-run` lists every policy it would create."));
+            outWarn(chalk.gray("  `corabase db push --dry-run` lists every policy it would create."));
         }
 
         // backend/schema/index.ts: its exports are the tables the backend
@@ -353,7 +353,7 @@ async function main() {
                 fs.mkdirSync(path.dirname(sqlPath), { recursive: true });
                 if (!fs.existsSync(sqlPath) || force) {
                     fs.writeFileSync(sqlPath, renderLeftBehindSql(pgSchema, withSql), "utf-8");
-                    outWarn(chalk.gray(`  The SQL for ${withSql.length} of them is in ${sqlPath}, a draft \`rebase db push\` does not apply.`));
+                    outWarn(chalk.gray(`  The SQL for ${withSql.length} of them is in ${sqlPath}, a draft \`corabase db push\` does not apply.`));
                     outWarn(chalk.gray("  Review it, make it safe to run again (DROP TRIGGER IF EXISTS before CREATE TRIGGER), and rename it"));
                     outWarn(chalk.gray("  without the leading `_`: every push then applies it, again whenever it changes."));
                 } else {
@@ -389,11 +389,11 @@ async function main() {
         }
         // The database just read is usually the one being left: a migration's
         // source. DATABASE_URL still names it, so the next `db push` would
-        // write the generated tables back into it. Not inside `rebase init
+        // write the generated tables back into it. Not inside `corabase init
         // --introspect`, where the database is the one the new project runs on.
-        if (generatedFiles.length > 0 && parseEnvBoolean(process.env.REBASE_INIT_SCAFFOLD) !== true && projectEnvNames(envFileUsed, databaseUrl)) {
+        if (generatedFiles.length > 0 && parseEnvBoolean(process.env.CORABASE_INIT_SCAFFOLD) !== true && projectEnvNames(envFileUsed, databaseUrl)) {
             out(chalk.yellow(`⚠ DATABASE_URL still points at the database this read (${hostPart}).`));
-            out(chalk.gray("  If it is the source of a migration, point DATABASE_URL at the new database before `rebase db push`;"));
+            out(chalk.gray("  If it is the source of a migration, point DATABASE_URL at the new database before `corabase db push`;"));
             out(chalk.gray("  pushing now writes the generated tables back into the one just introspected."));
         }
         out("");

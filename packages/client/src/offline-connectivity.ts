@@ -1,5 +1,5 @@
 import { RebaseApiError } from "./transport";
-import { unref } from "@rebasepro/utils";
+import { unref } from "@corabase/utils";
 
 /**
  * A retry timer's handle: whatever `setTimeout` returns here, or a plain number

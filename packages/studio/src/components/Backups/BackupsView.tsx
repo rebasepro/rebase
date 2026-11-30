@@ -13,9 +13,9 @@ import {
     RefreshCwIcon,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useRebaseClient, useSnackbarController, useTranslation } from "@rebasepro/app";
-import type { BackupInfo, BackupScheduleStatus, RebaseClient } from "@rebasepro/types";
+} from "@corabase/ui";
+import { useRebaseClient, useSnackbarController, useTranslation } from "@corabase/app";
+import type { BackupInfo, BackupScheduleStatus, RebaseClient } from "@corabase/types";
 
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 import { LoadFailureView } from "../load-failure-view";
@@ -203,7 +203,7 @@ export function BackupsView() {
         try {
             // The browser is sent to a 60-second link and streams the file to
             // disk under its own name — the `.globals.sql` beside its dump is
-            // the name `rebase db restore` looks for. Fetched into a Blob here,
+            // the name `corabase db restore` looks for. Fetched into a Blob here,
             // the whole database sat in the tab's memory.
             await c.backups.download(key);
         } catch (e: unknown) {

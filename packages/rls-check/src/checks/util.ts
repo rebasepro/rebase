@@ -361,7 +361,7 @@ export function callerIdCall(snapshot: DbSnapshot): string {
  * strongest single signal that the policy was compiled from a table's `rls`
  * rather than written by hand.
  */
-const REBASE_HELPER_CALL = /\brebase\.(uid|roles|jwt|is_anonymous)\s*\(/i;
+const CORABASE_HELPER_CALL = /\brebase\.(uid|roles|jwt|is_anonymous)\s*\(/i;
 
 /**
  * `<table>_<operation>_<7 hex>` — the name Corabase derives for a rule that does
@@ -397,8 +397,8 @@ function hasGeneratedPolicyName(policy: DbPolicy): boolean {
  */
 export function isRebaseManagedPolicy(snapshot: DbSnapshot, policy: DbPolicy): boolean {
     if (snapshot.platform !== "rebase") return false;
-    if (REBASE_HELPER_CALL.test(policy.using ?? "")) return true;
-    if (REBASE_HELPER_CALL.test(policy.withCheck ?? "")) return true;
+    if (CORABASE_HELPER_CALL.test(policy.using ?? "")) return true;
+    if (CORABASE_HELPER_CALL.test(policy.withCheck ?? "")) return true;
     return hasGeneratedPolicyName(policy);
 }
 
@@ -426,7 +426,7 @@ export function managedPolicyFix(policy: DbPolicy, intent: string): string {
         `  3. a table that says \`rls: "inherit"\` takes \`defaultRls\` from\n` +
         `     backend/schema/index.ts — a stock scaffold's unfiltered read rule lives\n` +
         `     there, not on the table;\n` +
-        `  4. redeploy (boot re-applies the policies), or run \`rebase db push\`.\n` +
+        `  4. redeploy (boot re-applies the policies), or run \`corabase db push\`.\n` +
         `${RLS_DOCS}`
     );
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { KpiReadout, KpiTile, type KpiProps } from "@rebasepro/ui";
+import { KpiReadout, KpiTile, type KpiProps } from "@corabase/ui";
 import type { InsightDefinition } from "../types";
 import type { SourceResult } from "../engine/InsightsEngine";
 import { numberFormatOptions } from "../format";
@@ -39,7 +39,7 @@ function figureOf(
  *
  * `compact` is the inline readout on a home-page card; the default is a tile.
  *
- * @deprecated Use `KpiTile` or `KpiReadout` from `@rebasepro/ui` instead.
+ * @deprecated Use `KpiTile` or `KpiReadout` from `@corabase/ui` instead.
  */
 export function InsightsScorecardView({
     definition,

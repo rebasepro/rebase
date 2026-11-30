@@ -1,5 +1,5 @@
 ---
-sourceHash: 72e7a6c714154369
+sourceHash: 42baba9a2697a13f
 title: Sottoscrizioni Realtime
 sidebar_label: Realtime
 description: Sottoscrivi le modifiche ai dati in tempo reale con l'SDK tipizzato di Corabase utilizzando listener realtime basati su WebSocket.
@@ -256,7 +256,7 @@ Il client WebSocket gestisce l'autenticazione automaticamente:
 Tutto ciò che si trova nell'elenco dopo il logout è stato introdotto nella versione 0.24.
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },

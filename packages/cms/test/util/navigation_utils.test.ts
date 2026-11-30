@@ -14,7 +14,7 @@ import {
     navigateToEntity
 } from "../../src/util/navigation_utils";
 
-import type { SidePanelController, UrlController, CollectionConfig } from "@rebasepro/cms-types";
+import type { SidePanelController, UrlController, CollectionConfig } from "@corabase/cms-types";
 import { fakeSidePanelController, fakeUrlController } from "../helpers/fakes";
 
 // ---------------------------------------------------------------------------

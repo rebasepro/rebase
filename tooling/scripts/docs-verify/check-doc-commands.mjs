@@ -8,12 +8,12 @@
  * and had never been pointed anywhere else. Everything this file catches lived
  * in that gap, unnoticed for as long as the files have existed:
  *
- *   - `rebase db studio` documented as a working command in two skills, when
+ *   - `corabase db studio` documented as a working command in two skills, when
  *     the driver's allowlist has never contained `studio` and it exits 1;
- *   - `rebase dev --port -p`, where the short flag is `-P` and `arg` is
+ *   - `corabase dev --port -p`, where the short flag is `-P` and `arg` is
  *     permissive, so `-p 3005` is silently ignored and the port is wrong;
- *   - `npm install -g rebase` / `npx rebase …` in the Kiro onboarding — the
- *     CLI's *binary* is `rebase`, its package is `@rebasepro/cli`, and the
+ *   - `npm install -g rebase` / `npx corabase …` in the Kiro onboarding — the
+ *     CLI's *binary* is `rebase`, its package is `@corabase/cli`, and the
  *     unscoped name belongs to an unrelated third party. A doc that says this
  *     tells the reader to install and execute a stranger's code;
  *   - `pnpm run dev:backend` as the first command in an example's README, for a
@@ -34,7 +34,7 @@ import { AGENT_INSTRUCTION_GLOBS, PACKAGE_README_GLOBS } from "./extract.mjs";
  * `node_modules` here, and a `**` glob would walk into it.
  *
  * The repo's own agent instructions are in the list for the same reason the
- * skills are: `rebase db studio` was documented as a working command in the
+ * skills are: `corabase db studio` was documented as a working command in the
  * schema-migration workflow, and `db studio` has never been in the driver's
  * allowlist.
  */
@@ -45,9 +45,9 @@ const DOC_GLOBS = [
     // The published documentation, every locale.
     //
     // This was the last surface the command check did not reach, and it held
-    // the same two bugs the check was written for: `rebase db studio` had a
+    // the same two bugs the check was written for: `corabase db studio` had a
     // section of its own in the CLI reference *and* in the schema page, and
-    // `rebase auth create-user` was the first line of the auth example — six
+    // `corabase auth create-user` was the first line of the auth example — six
     // locales each, because the translations are generated from English and
     // inherit whatever it says. Fenced blocks and inline code spans are what
     // `invocations()` already reads, so pointing it here needed no new parser,
@@ -55,9 +55,9 @@ const DOC_GLOBS = [
     "website/src/content/docs/**/*.md",
     "website/src/content/docs/**/*.mdx",
     // Every package README, because npm renders them and nothing else checked
-    // them. `@rebasepro/mcp` told its readers to run `npx rebase-mcp` in two
+    // them. `@corabase/mcp` told its readers to run `npx rebase-mcp` in two
     // places: `rebase-mcp` is this package's *binary*, the package is
-    // `@rebasepro/mcp`, and the unscoped name on npm belongs to somebody else.
+    // `@corabase/mcp`, and the unscoped name on npm belongs to somebody else.
     // Check 4 below already knew how to catch that — it had simply never been
     // pointed at the files.
     ...PACKAGE_README_GLOBS,
@@ -115,8 +115,8 @@ function lineAt(text, index) {
  * follows it (up to the next blank line).
  *
  * A doc that warns *against* a command has to spell the command out — the best
- * thing `rebase-deployment` does is say there is no bare `rebase deploy`, and
- * the tables here now say there is no `rebase db studio`. Without an opt-out
+ * thing `rebase-deployment` does is say there is no bare `corabase deploy`, and
+ * the tables here now say there is no `corabase db studio`. Without an opt-out
  * this check would punish exactly the sentences that fix the problem. The
  * marker is the spelling `extract.mjs` already uses, so there is one convention
  * rather than two.
@@ -136,12 +136,12 @@ function ignoredLines(lines) {
 }
 
 /**
- * Every place a `rebase …` command is *shown to a reader* in markdown, with the
+ * Every place a `corabase …` (or legacy `rebase …`) command is *shown to a reader* in markdown, with the
  * rest of the invocation so its flags can be checked too.
  *
  * Two shapes, because markdown has two: a line inside a fence (optionally with
  * a `$` prompt), and an inline code span. Prose is deliberately not scanned —
- * "rebase dev" mid-sentence is as likely to be a description as a command.
+ * "corabase dev" mid-sentence is as likely to be a description as a command.
  */
 function* invocations(text) {
     const parse = (raw, index) => {
@@ -150,7 +150,7 @@ function* invocations(text) {
             .replace(/^(?:npx|bunx)\s+/, "")
             .replace(/^pnpm\s+dlx\s+/, "")
             .replace(/^(?:pnpm|npm|yarn)\s+(?:run\s+)?/, "");
-        const m = /^rebase\s+([a-z][a-z0-9-]*)((?:\s+\S+)*)\s*$/.exec(cleaned);
+        const m = /^(?:corabase|rebase)\s+([a-z][a-z0-9-]*)((?:\s+\S+)*)\s*$/.exec(cleaned);
         if (!m) return null;
         const rest = m[2] ?? "";
         const subMatch = /^\s+([a-z][a-z0-9-]*)/.exec(rest);
@@ -180,7 +180,7 @@ function* invocations(text) {
         offset += line.length + 1;
     }
 
-    // The `npx rebase …` / `pnpm rebase …` shapes the marketing check already
+    // The `npx corabase …` / `pnpm corabase …` shapes the marketing check already
     // knows about, for anything the two passes above did not reach.
     for (const re of CLI_INVOCATIONS) {
         for (const m of text.matchAll(new RegExp(re.source, re.flags))) {
@@ -194,8 +194,8 @@ function* invocations(text) {
  * one's.
  *
  * The tail is cut at the first shell operator, because everything past it
- * belongs to a different program. `rebase cloud status --json | jq -r '.x'`
- * contributed `-r` to `rebase cloud`'s flags and was reported as a flag the
+ * belongs to a different program. `corabase cloud status --json | jq -r '.x'`
+ * contributed `-r` to `corabase cloud`'s flags and was reported as a flag the
  * CLI does not accept — a finding against a line that works, which is worse
  * than no finding: it sends a reader to "fix" correct documentation, and the
  * fix is to make the example worse.
@@ -230,9 +230,9 @@ function* tableFlags(text) {
             // and it is wrong often enough to be useless: the German
             // translation of "Compute, and what it costs" opens with the word
             // "Resources", which is a command, and the dial table under it is
-            // not `rebase resources`'s options. The command table below fills
+            // not `corabase resources`'s options. The command table below fills
             // the gap with a signal that cannot be a coincidence.
-            const quoted = /`(?:rebase\s+)?([a-z][a-z0-9-]*)(?:\s+[a-z][a-z0-9-]*)?`/.exec(line);
+            const quoted = /`(?:(?:corabase|rebase)\s+)?([a-z][a-z0-9-]*)(?:\s+[a-z][a-z0-9-]*)?`/.exec(line);
             command = quoted?.[1] ?? null;
             defaultColumn = -1;
             continue;
@@ -243,7 +243,7 @@ function* tableFlags(text) {
             // sits, and reading the previous one's index into this one is how a
             // "Description" cell gets compared against a default.
             if (line.trim() !== "") continue;
-            // A `| \`rebase db push\` | … |` command table immediately above an
+            // A `| \`corabase db push\` | … |` command table immediately above an
             // options table names the command that table is about, and names it
             // more precisely than the heading does. Only when its rows agree:
             // a section listing two families cannot say which one the options
@@ -255,7 +255,7 @@ function* tableFlags(text) {
         }
 
         const cells = line.split("|").slice(1, -1);
-        const invocation = /^\s*`rebase\s+([a-z][a-z0-9-]*)/.exec(cells[0] ?? "");
+        const invocation = /^\s*`(?:corabase|rebase)\s+([a-z][a-z0-9-]*)/.exec(cells[0] ?? "");
         if (invocation) named.add(invocation[1]);
 
         const header = cells.findIndex(c => /^\s*Default\s*$/i.test(c));
@@ -278,7 +278,7 @@ function* tableFlags(text) {
  *
  * A documented flag that *exists* was already checked; a documented flag whose
  * stated default is wrong is the same claim one level down, and it is the one
- * that survives a rename. `rebase auth reset-password --help` has said
+ * that survives a rename. `corabase auth reset-password --help` has said
  * "(default: one is generated and printed)" since the CLI stopped shipping a
  * fixed password, while the skills' CLI reference went on printing
  * `NewPassword123!` in the Default column — a value an agent will type.
@@ -446,8 +446,8 @@ function checkRunScripts(root, rel, text, findings, home = path.dirname(rel)) {
  * Environment variables a scaffolded project actually has.
  *
  * The template's `.env.example`, plus every variable the scaffold's own files
- * read — `scripts/example.ts` reads `REBASE_URL`, `docker-compose.yml`
- * interpolates `${REBASE_VERSION}`, the frontend reads `import.meta.env.VITE_*`.
+ * read — `scripts/example.ts` reads `CORABASE_URL`, `docker-compose.yml`
+ * interpolates `${CORABASE_VERSION}`, the frontend reads `import.meta.env.VITE_*`.
  * A page telling a reader to paste `$SOMETHING` that is in none of these is
  * telling them to paste an empty string.
  *
@@ -462,7 +462,7 @@ function loadScaffoldEnvKeys(root) {
     ]) {
         const file = path.join(root, rel);
         if (!existsSync(file)) continue;
-        // Commented-out keys count: `rebase init` writes some of them commented
+        // Commented-out keys count: `corabase init` writes some of them commented
         // and the reader uncomments them.
         for (const m of readFileSync(file, "utf8").matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm)) keys.add(m[1]);
     }
@@ -538,7 +538,7 @@ export function checkDocCommands(root) {
 
     for (const rel of new Set(DOC_GLOBS.flatMap(g => globSync(g, { cwd: root })))) {
         if (rel.split(path.sep).some(part => part === "node_modules" || part === "dist")) continue;
-        // A changelog is a record of what *was* true. `rebase link` and `rebase
+        // A changelog is a record of what *was* true. `corabase link` and `rebase
         // db pull` both shipped and were both later removed; the entries
         // announcing them are correct history, and rewriting them to match
         // today's CLI would be the actual error. It is also generated from the
@@ -562,13 +562,13 @@ export function checkDocCommands(root) {
             const subs = cli.sub.get(command);
 
             if (!cli.top.has(command)) {
-                report(line, `\`rebase ${command}\` is not a CLI command — it exits 1 with "Unknown command"`);
+                report(line, `\`corabase ${command}\` is not a CLI command — it exits 1 with "Unknown command"`);
                 continue;
             }
             if (subs && subcommand && !subs.has(subcommand)) {
                 report(
                     line,
-                    `\`rebase ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
+                    `\`corabase ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
                         `it exits 1. Known: ${[...subs].sort().join(", ")}`
                 );
                 continue;
@@ -580,7 +580,7 @@ export function checkDocCommands(root) {
                 if (UNIVERSAL_FLAGS.has(flag) || accepted.has(flag)) continue;
                 report(
                     line,
-                    `\`rebase ${command}\` does not accept \`${flag}\` — \`arg\` runs permissive here, ` +
+                    `\`corabase ${command}\` does not accept \`${flag}\` — \`arg\` runs permissive here, ` +
                         `so it is silently ignored rather than rejected. Accepted: ${[...accepted].sort().join(", ")}`
                 );
             }
@@ -593,7 +593,7 @@ export function checkDocCommands(root) {
             if (!UNIVERSAL_FLAGS.has(flag) && !accepted.has(flag)) {
                 report(
                     lineAt(text, index),
-                    `\`rebase ${command}\` does not accept \`${flag}\` — documented in an options table. ` +
+                    `\`corabase ${command}\` does not accept \`${flag}\` — documented in an options table. ` +
                         `Accepted: ${[...accepted].sort().join(", ")}`
                 );
                 continue;
@@ -605,7 +605,7 @@ export function checkDocCommands(root) {
             if (sameDefault(documentedDefault, stated)) continue;
             report(
                 lineAt(text, index),
-                `\`rebase ${command} ${flag}\` is documented with the default ` +
+                `\`corabase ${command} ${flag}\` is documented with the default ` +
                     `\`${documentedDefault}\`; \`--help\` says "(default: ${stated})".`
             );
         }
@@ -613,7 +613,7 @@ export function checkDocCommands(root) {
         // 4. A binary name is not a package name.
         //
         // Unless the runner cannot reach the registry: `npx --no rebase-mcp`
-        // (or `--no-install`) runs the project's own `@rebasepro/mcp` or fails,
+        // (or `--no-install`) runs the project's own `@corabase/mcp` or fails,
         // and `pnpm exec rebase-mcp` is not an install shape at all.
         const INSTALLS = /(npm\s+(?:install|i|add)|pnpm\s+(?:add|install|dlx)|yarn\s+(?:global\s+)?add|npx|bunx)\s+((?:-{1,2}[\w-]+\s+)*)([@\w][\w@/.-]*)/g;
         for (const m of text.matchAll(INSTALLS)) {
@@ -632,7 +632,7 @@ export function checkDocCommands(root) {
         //
         // `getting-started/headless.md` had `curl "$API_URL/api/data/posts"` and
         // `baseUrl: process.env.API_URL!` in a snippet titled with the name of a
-        // file the scaffold already ships — under `REBASE_URL`. Pasted as
+        // file the scaffold already ships — under `CORABASE_URL`. Pasted as
         // written, the URL is `undefined` and the page's own "use it" section is
         // the first thing that does not work.
         //

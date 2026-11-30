@@ -1,5 +1,5 @@
 ---
-sourceHash: 075588346c8158d5
+sourceHash: 67702547ad8f976d
 title: Importazione ed esportazione dati
 sidebar_label: Importazione ed esportazione dati
 description: Importa dati da file CSV, JSON ed Excel nelle tue collezioni ed esporta i dati delle collezioni in formato CSV o JSON con campi calcolati opzionali.
@@ -111,7 +111,7 @@ La proprietà `additionalFields` aggiunge colonne non presenti nella tabella; ci
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {

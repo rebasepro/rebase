@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from "react";
-import type { FieldProps } from "@rebasepro/cms";
-import type { ArrayProperty } from "@rebasepro/cms-types";
-import { Typography, cls, defaultBorderMixin, fieldBackgroundMixin } from "@rebasepro/ui";
+import type { FieldProps } from "@corabase/cms";
+import type { ArrayProperty } from "@corabase/cms-types";
+import { Typography, cls, defaultBorderMixin, fieldBackgroundMixin } from "@corabase/ui";
 
 import bodyFrontImg from "./assets/body_front.png";
 import bodyBackImg from "./assets/body_back.png";

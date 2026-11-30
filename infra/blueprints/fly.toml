@@ -6,10 +6,10 @@
 #   fly postgres create             # or attach an existing cluster
 #   fly postgres attach <cluster>   # sets DATABASE_URL for you
 #   fly secrets set JWT_SECRET=$(openssl rand -hex 32) \
-#                  REBASE_SERVICE_KEY=$(openssl rand -hex 32)
+#                  CORABASE_SERVICE_KEY=$(openssl rand -hex 32)
 #   fly secrets set CORS_ORIGINS=https://<app>.fly.dev FRONTEND_URL=https://<app>.fly.dev
-#   fly secrets set REBASE_ADMIN_EMAIL=you@example.com \
-#                  REBASE_ADMIN_PASSWORD=$(openssl rand -hex 12)
+#   fly secrets set CORABASE_ADMIN_EMAIL=you@example.com \
+#                  CORABASE_ADMIN_PASSWORD=$(openssl rand -hex 12)
 #   fly deploy
 #
 # Secrets are set from the command line rather than declared here on purpose:

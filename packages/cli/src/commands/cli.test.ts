@@ -96,43 +96,43 @@ afterEach(() => {
 
 describe("CLI routing", () => {
     it("routes 'init' to createRebaseApp", async () => {
-        const args = ["node", "rebase", "init", "my-app"];
+        const args = ["node", "corabase", "init", "my-app"];
         await entry(args);
         expect(createRebaseApp).toHaveBeenCalledWith(args);
     });
 
     it("routes 'dev' to devCommand", async () => {
-        const args = ["node", "rebase", "dev"];
+        const args = ["node", "corabase", "dev"];
         await entry(args);
         expect(devCommand).toHaveBeenCalledWith(args);
     });
 
     it("routes 'schema generate' to schemaCommand", async () => {
-        const args = ["node", "rebase", "schema", "generate"];
+        const args = ["node", "corabase", "schema", "generate"];
         await entry(args);
         expect(schemaCommand).toHaveBeenCalledWith("generate", args);
     });
 
     it("routes 'db push' to dbCommand", async () => {
-        const args = ["node", "rebase", "db", "push"];
+        const args = ["node", "corabase", "db", "push"];
         await entry(args);
         expect(dbCommand).toHaveBeenCalledWith("push", args);
     });
 
     it("routes 'auth reset-password' to authCommand", async () => {
-        const args = ["node", "rebase", "auth", "reset-password"];
+        const args = ["node", "corabase", "auth", "reset-password"];
         await entry(args);
         expect(authCommand).toHaveBeenCalledWith("reset-password", args);
     });
 
     it("routes 'cloud login' to cloudCommand", async () => {
-        const args = ["node", "rebase", "cloud", "login"];
+        const args = ["node", "corabase", "cloud", "login"];
         await entry(args);
         expect(cloudCommand).toHaveBeenCalledWith("login", args);
     });
 
     it("passes --help through to cloud", async () => {
-        const args = ["node", "rebase", "cloud", "--help"];
+        const args = ["node", "corabase", "cloud", "--help"];
         await entry(args);
         expect(cloudCommand).toHaveBeenCalledWith("--help", args);
     });
@@ -141,20 +141,20 @@ describe("CLI routing", () => {
      * `permissive: true` is required here — every command parses its own flags,
      * so this parser has to pass through what it does not recognise. But `arg`
      * does not skip an undeclared flag, it appends it to `_` beside the
-     * positionals. `rebase cloud --json storage create` therefore gave
+     * positionals. `corabase cloud --json storage create` therefore gave
      * `_ = ["cloud", "--json", "storage", "create"]` and the subcommand read as
      * "--json", which `cloudCommand` then took for the resource group.
      *
      * The subcommand is now the second *word*, ignoring flags.
      */
     it("names the subcommand past a flag written before it", async () => {
-        const args = ["node", "rebase", "cloud", "--json", "storage", "create"];
+        const args = ["node", "corabase", "cloud", "--json", "storage", "create"];
         await entry(args);
         expect(cloudCommand).toHaveBeenCalledWith("storage", args);
     });
 
     it("names the command past a flag written before it", async () => {
-        const args = ["node", "rebase", "--json", "db", "push"];
+        const args = ["node", "corabase", "--json", "db", "push"];
         await entry(args);
         expect(dbCommand).toHaveBeenCalledWith("push", args);
     });
@@ -172,7 +172,7 @@ describe("CLI routing", () => {
      * possible.
      */
     it("hands cloud the whole argv, since only cloud can parse cloud's flags", async () => {
-        const args = ["node", "rebase", "cloud", "--project", "acme", "storage", "create"];
+        const args = ["node", "corabase", "cloud", "--project", "acme", "storage", "create"];
         await entry(args);
         // The group, now that the coarse pass reads the vocabulary — it used to
         // be "acme", the project's slug. Cloud resolves its own group from the
@@ -181,36 +181,36 @@ describe("CLI routing", () => {
     });
 
     it("routes 'build' to buildCommand", async () => {
-        await entry(["node", "rebase", "build"]);
+        await entry(["node", "corabase", "build"]);
         expect(buildCommand).toHaveBeenCalled();
     });
 
     it("routes 'start' to startCommand", async () => {
-        await entry(["node", "rebase", "start"]);
+        await entry(["node", "corabase", "start"]);
         expect(startCommand).toHaveBeenCalled();
     });
 
     it("passes --help through to namespaced commands", async () => {
-        const args = ["node", "rebase", "schema", "--help"];
+        const args = ["node", "corabase", "schema", "--help"];
         await entry(args);
         expect(schemaCommand).toHaveBeenCalledWith("--help", args);
     });
 
     it("prints help when no command is given", async () => {
-        await entry(["node", "rebase"]);
+        await entry(["node", "corabase"]);
         const output = consoleLogSpy.mock.calls.map((c) => c[0]).join("\n");
-        expect(output).toContain("rebase");
+        expect(output).toContain("corabase");
         expect(output).toContain("Commands");
     });
 
     it("prints help when --help is given with no command", async () => {
-        await entry(["node", "rebase", "--help"]);
+        await entry(["node", "corabase", "--help"]);
         const output = consoleLogSpy.mock.calls.map((c) => c[0]).join("\n");
         expect(output).toContain("Commands");
     });
 
     it("shows an error for unknown commands and exits non-zero", async () => {
-        await expect(entry(["node", "rebase", "foobar"])).rejects.toBeInstanceOf(ExitCalled);
+        await expect(entry(["node", "corabase", "foobar"])).rejects.toBeInstanceOf(ExitCalled);
 
         // The message goes to stderr, and the exit code must not read as success
         // to a shell or CI script.
@@ -220,13 +220,13 @@ describe("CLI routing", () => {
 
         // And nothing else. Dumping the whole help after the error pushed the
         // one line that says what happened off the top of a CI log; the error
-        // now names `rebase --help` instead of reprinting it.
+        // now names `corabase --help` instead of reprinting it.
         const output = consoleLogSpy.mock.calls.map((c) => c[0]).join("\n");
         expect(output).not.toContain("Commands");
     });
 
     it("corrects the near miss instead of listing everything", async () => {
-        await expect(entry(["node", "rebase", "statsu"])).rejects.toBeInstanceOf(ExitCalled);
+        await expect(entry(["node", "corabase", "statsu"])).rejects.toBeInstanceOf(ExitCalled);
 
         const errOutput = consoleErrorSpy.mock.calls.map((c) => c[0]).join("\n");
         expect(errOutput).toContain("did you mean");
@@ -243,7 +243,7 @@ describe("generate-sdk resolves its defaults from the project root", () => {
      * because they resolve the root first.
      */
     it("defaults both paths to the project root, not the cwd", async () => {
-        await entry(["node", "rebase", "generate-sdk"]);
+        await entry(["node", "corabase", "generate-sdk"]);
 
         expect(generateSdkCommand).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -254,7 +254,7 @@ describe("generate-sdk resolves its defaults from the project root", () => {
     });
 
     it("leaves an explicitly passed path alone — that one means the cwd", async () => {
-        await entry(["node", "rebase", "generate-sdk", "--schema-dir", "./elsewhere", "--output", "./out"]);
+        await entry(["node", "corabase", "generate-sdk", "--schema-dir", "./elsewhere", "--output", "./out"]);
 
         expect(generateSdkCommand).toHaveBeenCalledWith(
             expect.objectContaining({ schemaDir: "./elsewhere",
@@ -263,7 +263,7 @@ output: "./out" })
     });
 
     it("does not demand a project root just to print its help", async () => {
-        await entry(["node", "rebase", "generate-sdk", "--help"]);
+        await entry(["node", "corabase", "generate-sdk", "--help"]);
 
         expect(generateSdkCommand).toHaveBeenCalledWith(
             expect.objectContaining({ help: true })
@@ -279,7 +279,7 @@ output: "./out" })
      * nowhere for the mistake to surface.
      */
     it("rejects a misspelled flag instead of writing to the default path", async () => {
-        await expect(entry(["node", "rebase", "generate-sdk", "--ouput", "./sdk"]))
+        await expect(entry(["node", "corabase", "generate-sdk", "--ouput", "./sdk"]))
             .rejects.toThrow(/has no option --ouput — did you mean --output\?/);
         expect(generateSdkCommand).not.toHaveBeenCalled();
     });
@@ -287,11 +287,11 @@ output: "./out" })
     /**
      * The line was parsed from a fixed `args.slice(3)`, so anything before the
      * command word shifted it — and `--debug` is what the CLI prints after
-     * *every* failure as the thing to re-run with. `rebase --debug generate-sdk
+     * *every* failure as the thing to re-run with. `corabase --debug generate-sdk
      * -o ./sdk` therefore dropped `-o` and wrote to the project default.
      */
     it("reads its flags wherever they appear on the line", async () => {
-        await entry(["node", "rebase", "--debug", "generate-sdk", "-o", "./sdk"]);
+        await entry(["node", "corabase", "--debug", "generate-sdk", "-o", "./sdk"]);
 
         expect(generateSdkCommand).toHaveBeenCalledWith(
             expect.objectContaining({ output: "./sdk" })
@@ -299,7 +299,7 @@ output: "./out" })
     });
 
     it("refuses a bare word it has no meaning for", async () => {
-        await expect(entry(["node", "rebase", "generate-sdk", "./sdk"]))
+        await expect(entry(["node", "corabase", "generate-sdk", "./sdk"]))
             .rejects.toThrow(/takes 0 arguments/);
     });
 });

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
@@ -52,7 +52,7 @@ jest.mock("../../src/components/CollectionTableBinding", () => ({
     CollectionRowActions: () => null
 }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const analytics = { onAnalyticsEvent: () => undefined };
     const data = { table: () => ({}) };
     const tableController = {};

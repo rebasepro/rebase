@@ -43,12 +43,12 @@ const CAPABILITIES: { label: string; layer: Layer }[] = [
 ];
 
 const DEPS: { name: string; layer: Layer }[] = [
-    { name: "@rebasepro/server", layer: "backend" },
-    { name: "@rebasepro/server-postgres", layer: "backend" },
-    { name: "@rebasepro/client", layer: "backend" },
-    { name: "@rebasepro/cms", layer: "cms" },
-    { name: "@rebasepro/app", layer: "cms" },
-    { name: "@rebasepro/studio", layer: "studio" }
+    { name: "@corabase/server", layer: "backend" },
+    { name: "@corabase/server-postgres", layer: "backend" },
+    { name: "@corabase/client", layer: "backend" },
+    { name: "@corabase/cms", layer: "cms" },
+    { name: "@corabase/app", layer: "cms" },
+    { name: "@corabase/studio", layer: "studio" }
 ];
 
 export function AdoptionStackDemo({ backend, admin, studio, labels }: AdoptionStackDemoProps) {

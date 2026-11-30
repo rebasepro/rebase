@@ -6,7 +6,7 @@
  *
  * PostgREST short-codes (`eq`, `gt`, `cs`, …) exist **only** at the
  * HTTP wire boundary, handled by `serializeFilter` / `deserializeFilter`
- * in `@rebasepro/common`.
+ * in `@corabase/common`.
  *
  * ┌──────────────────────┬───────────────┬──────────────────────────────┐
  * │ Canonical            │ REST short    │ Meaning                      │
@@ -61,7 +61,7 @@ export type NullsPlacement = "first" | "last";
  * Used in `FindParams.orderBy`, `collection.sort`, and `FilterPreset.sort`.
  * The colon-string form (`"field:direction"`, or `"field:direction:nulls"`)
  * exists only at the HTTP wire boundary, handled by `serializeOrderBy` /
- * `deserializeOrderBy` in `@rebasepro/common`.
+ * `deserializeOrderBy` in `@corabase/common`.
  *
  * The third slot is optional so every `[field, direction]` written before it
  * existed is still exactly this type, and every `const [field, direction] =`
@@ -81,7 +81,7 @@ export type OrderByTuple<Key extends string = string> = [Key, "asc" | "desc", Nu
  *
  * The two forms are told apart by whether the first element is itself an
  * array, so a single tuple never needs wrapping and every existing caller
- * keeps working unchanged. `normalizeOrderBy` in `@rebasepro/common` collapses
+ * keeps working unchanged. `normalizeOrderBy` in `@corabase/common` collapses
  * both to the list form, which is what every layer below the call site speaks.
  *
  * Ties on the last key are broken by the row id, so a multi-key sort is a
@@ -104,7 +104,7 @@ export type SortKey<Key extends string = string> = Key | RelationAggregateSort;
  * `[sortKey, direction]` — the authoring form of {@link OrderByTuple}, which
  * additionally accepts a {@link RelationAggregateSort} object.
  *
- * The object never reaches a driver: `normalizeOrderBy` in `@rebasepro/common`
+ * The object never reaches a driver: `normalizeOrderBy` in `@corabase/common`
  * encodes it to its string spelling on the way down, and everything below that
  * point speaks plain `OrderByTuple`. See {@link RelationAggregateSort} for why
  * the wire form is a string.
@@ -300,7 +300,7 @@ export type FilterValues<Key extends string> =
  *
  * So the guarantee moves rather than disappears: an unresolvable path is a 400
  * from the driver, not a silently dropped condition. See
- * `UnknownFilterFieldsMode` in `@rebasepro/server-postgres` — dropping a filter
+ * `UnknownFilterFieldsMode` in `@corabase/server-postgres` — dropping a filter
  * key *widens* the read to every row, which is why that resolution fails
  * closed. A typo'd relation path is refused at runtime with the target
  * collection's real column list in the message.
@@ -370,7 +370,7 @@ export function parseCaseFoldedFieldPath(key: string): { fn: "lower" | "upper"; 
 /**
  * Relaxed filter type that also accepts pre-serialized PostgREST strings.
  * **Internal only** — used at the wire-format boundary
- * (`serializeFilter` / `deserializeFilter` in `@rebasepro/common`).
+ * (`serializeFilter` / `deserializeFilter` in `@corabase/common`).
  *
  * Application code, UI components, and SDK consumers should use
  * {@link FilterValues} instead.
@@ -383,7 +383,7 @@ export type WireFilterValues<Key extends string> =
 /**
  * PostgREST short-code operators. Wire format only — these never appear
  * in application code. Used by `serializeFilter`/`deserializeFilter`
- * in `@rebasepro/common`.
+ * in `@corabase/common`.
  */
 export type RestFilterOp =
     | "eq" | "neq"
@@ -453,7 +453,7 @@ export const NULL_OPS: ReadonlySet<WhereFilterOp> = new Set<WhereFilterOp>([
  * On the wire that list is always parenthesised — `in.(draft,review)` — which
  * is what lets the REST codec tell `?status=in.(a,b)` (the operator) from
  * `?status=in.progress` (a value that happens to start with an operator's
- * name). See `deserializeSingle` in `@rebasepro/common`.
+ * name). See `deserializeSingle` in `@corabase/common`.
  *
  * @group Models
  */

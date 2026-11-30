@@ -1,14 +1,14 @@
 
-import type { ArrayProperty, Property, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, Property, StringProperty } from "@corabase/cms-types";
 import Compressor from "compressorjs";
 import { deepEqual as equal } from "fast-equals";
 
-import { resourceKeyOf, StorageSource, StorageSourceRegistry, UploadFileProps } from "@rebasepro/types";
+import { resourceKeyOf, StorageSource, StorageSourceRegistry, UploadFileProps } from "@corabase/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { resolveStorageFilenameString, resolveStoragePathString, resolveStorageSource, StorageConfig, EntityValues } from "@rebasepro/cms-types";
+import { resolveStorageFilenameString, resolveStoragePathString, resolveStorageSource, StorageConfig, EntityValues } from "@corabase/cms-types";
 import { useAuthController } from "../hooks";
 import { useStorageSources } from "../contexts/StorageSourcesContext";
-import { randomString } from "@rebasepro/utils";
+import { randomString } from "@corabase/utils";
 
 export type StorageFieldSize = "smallest" | "small" | "medium" | "large" | number;
 

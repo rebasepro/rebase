@@ -10,8 +10,8 @@
  * door is driven here to prove it reaches the refusal.
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { ApiError } from "@rebasepro/server";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { ApiError } from "@corabase/server";
 
 import { AuthenticatedPostgresBackendDriver, PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { FetchService } from "../src/services/FetchService";

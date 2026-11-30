@@ -137,17 +137,17 @@ test("a write that leaves the English page alone leaves every stamp alone", (t) 
     assert.deepEqual(d.stale(), []);
 });
 
-test("the /cli page's quoted `rebase init` pin line moves with the release", (t) => {
-    // A mock terminal, not a docs page: the line is what `rebase init` prints,
+test("the /cli page's quoted `corabase init` pin line moves with the release", (t) => {
+    // A mock terminal, not a docs page: the line is what `corabase init` prints,
     // and the version in it is the one a new project gets.
     const d = tree(t, { pin: "0.21.0" });
     const rel = "website/src/components/pages/CliContent.astro";
     mkdirSync(path.dirname(path.join(d.root, rel)), { recursive: true });
-    writeFileSync(path.join(d.root, rel), "  Pinning 11 @rebasepro package(s) to 0.20.0...\n");
+    writeFileSync(path.join(d.root, rel), "  Pinning 11 @corabase package(s) to 0.20.0...\n");
 
     writeVersionPins(d.root, "0.21.0");
 
-    assert.equal(d.read(rel), "  Pinning 11 @rebasepro package(s) to 0.21.0...\n");
+    assert.equal(d.read(rel), "  Pinning 11 @corabase package(s) to 0.21.0...\n");
 });
 
 test("a git tag of the Corabase repository moves with the release, in every form a reader copies", (t) => {

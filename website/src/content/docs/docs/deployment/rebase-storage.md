@@ -25,8 +25,8 @@ Both URL styles work, so a client can use either.
 Create a bucket in the console, or with the CLI:
 
 ```bash
-rebase cloud storage create my-bucket
-rebase cloud storage delete my-bucket
+corabase cloud storage create my-bucket
+corabase cloud storage delete my-bucket
 ```
 
 Bucket names are global across Corabase Storage: 3 to 63 characters, lowercase
@@ -41,9 +41,9 @@ Corabase issues the access keys. Each key is either **read-only** or
 **read-write**, and covers either one bucket or every bucket of the project.
 
 ```bash
-rebase cloud storage keys create
-rebase cloud storage keys rotate
-rebase cloud storage keys revoke
+corabase cloud storage keys create
+corabase cloud storage keys rotate
+corabase cloud storage keys revoke
 ```
 
 The console does the same. The secret is shown once, when the key is created or
@@ -101,7 +101,7 @@ Everything else answers `NotImplemented`. That includes:
 
 ### CORS
 
-Set a bucket's CORS rules in the console or with `rebase cloud storage cors`.
+Set a bucket's CORS rules in the console or with `corabase cloud storage cors`.
 Corabase Storage answers preflight requests from those rules, so a browser can
 `GET` or `PUT` against a presigned URL from your site.
 
@@ -158,11 +158,11 @@ not add any. For sensitive data, encrypt it on the client before you upload it.
 
 ## Importing an existing bucket
 
-`rebase cloud storage import` copies a bucket from any S3-compatible service
+`corabase cloud storage import` copies a bucket from any S3-compatible service
 into Corabase Storage:
 
 ```bash
-rebase cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
+corabase cloud storage import --from s3://old-bucket --endpoint https://s3.example.com --to my-bucket
 ```
 
 It copies every object, verifies the copy, and never modifies the source.
@@ -177,21 +177,21 @@ bucket in between with `--from-import <id>`, which reads the source of that
 earlier import again:
 
 ```bash
-rebase cloud storage import --from-app-storage --to my-bucket --switch-app
-rebase cloud deploy
-rebase cloud storage import --from-import <importId> --to my-bucket
+corabase cloud storage import --from-app-storage --to my-bucket --switch-app
+corabase cloud deploy
+corabase cloud storage import --from-import <importId> --to my-bucket
 ```
 
 Objects already copied with the same size are skipped, so a second import only
 copies what is new.
 
 For Google Cloud Storage, use its S3 interoperability endpoint
-(`https://storage.googleapis.com`) with an HMAC key. `rebase cloud storage
+(`https://storage.googleapis.com`) with an HMAC key. `corabase cloud storage
 import --help` shows how to pass the source's credentials.
 
 ## Connecting a client
 
-The examples below use a key created with `rebase cloud storage keys create`.
+The examples below use a key created with `corabase cloud storage keys create`.
 
 ### aws-cli
 

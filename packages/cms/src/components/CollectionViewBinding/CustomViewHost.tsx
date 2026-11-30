@@ -7,8 +7,8 @@ import type {
     EntityTableController,
     ViewMode,
     Entity
-} from "@rebasepro/cms-types";
-import { entityOfRow, idOfRow, selectionControllerOf, tableControllerOf } from "@rebasepro/app";
+} from "@corabase/cms-types";
+import { entityOfRow, idOfRow, selectionControllerOf, tableControllerOf } from "@corabase/app";
 
 const NO_IDS: string[] = [];
 

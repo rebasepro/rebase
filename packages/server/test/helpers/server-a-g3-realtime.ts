@@ -1,4 +1,4 @@
-import type { RealtimeProvider } from "@rebasepro/types";
+import type { RealtimeProvider } from "@corabase/types";
 
 /**
  * A realtime provider with nobody listening: every method a no-op.

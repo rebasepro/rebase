@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
-import type { BreadcrumbEntry, BreadcrumbsController } from "@rebasepro/cms-types";
+import type { BreadcrumbEntry, BreadcrumbsController } from "@corabase/cms-types";
 
 const DEFAULT_BREADCRUMBS_CONTROLLER: BreadcrumbsController = {
     breadcrumbs: [],

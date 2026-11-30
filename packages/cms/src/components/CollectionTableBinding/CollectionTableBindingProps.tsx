@@ -1,9 +1,9 @@
-import type { AdditionalFieldDelegate, Properties, Property } from "@rebasepro/cms-types";
+import type { AdditionalFieldDelegate, Properties, Property } from "@corabase/cms-types";
 import React from "react";
-import { FilterValues, User } from "@rebasepro/types";
-import { CollectionSize, EntityTableController, EntitySelectionController, Entity } from "@rebasepro/cms-types";
-import { OnCellValueChange, OnColumnResizeParams, UniqueFieldValidator } from "@rebasepro/app";
-import { VirtualTableColumn } from "@rebasepro/ui";
+import { FilterValues, User } from "@corabase/types";
+import { CollectionSize, EntityTableController, EntitySelectionController, Entity } from "@corabase/cms-types";
+import { OnCellValueChange, OnColumnResizeParams, UniqueFieldValidator } from "@corabase/app";
+import { VirtualTableColumn } from "@corabase/ui";
 
 /**
  * @group Collection components

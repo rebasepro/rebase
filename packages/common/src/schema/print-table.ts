@@ -10,8 +10,8 @@ import type {
     RlsPosture,
     TableDescriptor,
     TableIndex
-} from "@rebasepro/types";
-import { isColumnBuilder, isTableDef, isViewDef, resourceKeyOf } from "@rebasepro/types";
+} from "@corabase/types";
+import { isColumnBuilder, isTableDef, isViewDef, resourceKeyOf } from "@corabase/types";
 
 import { getTableVarName } from "../util/relations";
 import {
@@ -55,7 +55,7 @@ export type { PrintColumnOptions, SchemaBuilderName } from "./print-column";
  */
 
 /** The import specifier the builders come from unless the caller names another. */
-export const DEFAULT_SCHEMA_SPECIFIER = "@rebasepro/server/schema";
+export const DEFAULT_SCHEMA_SPECIFIER = "@corabase/server/schema";
 
 /**
  * The table-level key order of a printed `defineTable` / `defineAuthTable`.
@@ -801,7 +801,7 @@ export function printImportLines(imports: PrintedImports): string[] {
  * One table as a whole module — what `backend/schema/<table>.ts` holds:
  *
  * ```ts
- * import { defineTable, col, rel } from "@rebasepro/server/schema";
+ * import { defineTable, col, rel } from "@corabase/server/schema";
  * import { users } from "./users";
  *
  * export const posts = defineTable("posts", { … });

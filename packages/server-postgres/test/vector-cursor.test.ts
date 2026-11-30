@@ -12,8 +12,8 @@
  */
 import { describe, it, expect } from "@jest/globals";
 import { pgTable, serial, text, vector } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { ApiError } from "@rebasepro/server";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { ApiError } from "@corabase/server";
 
 import { FetchService } from "../src/services/FetchService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

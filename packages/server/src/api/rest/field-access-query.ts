@@ -1,5 +1,5 @@
-import type { IncludeSpec, TableDescriptor } from "@rebasepro/types";
-import { type FilterCondition, type LogicalCondition, parseCaseFoldedFieldPath, parseRelationAggregateSort } from "@rebasepro/types";
+import type { IncludeSpec, TableDescriptor } from "@corabase/types";
+import { type FilterCondition, type LogicalCondition, parseCaseFoldedFieldPath, parseRelationAggregateSort } from "@corabase/types";
 import {
     apiHiddenKeys,
     type FieldViewer,
@@ -20,7 +20,7 @@ import {
     vectorColumnKeys,
     UNSERVED_TABLE,
     type RelatedTables
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { ApiError } from "../errors";
 
 /**
@@ -53,7 +53,7 @@ type TableLookup = RelatedTables;
  * "`email` is not readable on `authors`" would confirm the one thing those hide,
  * so a filter, sort, projection, include, aggregate or vector search naming one
  * is answered as one naming a field that does not exist — built by the functions the driver answers a
- * typo with (`@rebasepro/common`'s `unknown-field`), so the two answers are the
+ * typo with (`@corabase/common`'s `unknown-field`), so the two answers are the
  * same bytes. See {@link assertNoHiddenNames}.
  *
  * @module

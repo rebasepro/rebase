@@ -24,7 +24,7 @@ import { getPasswordResetTemplate, resolveEmailBranding } from "../email/templat
 import { resolveEmailLinkBase } from "../email/link-base";
 import type { EmailService, EmailConfig } from "../email";
 import type { HonoEnv } from "../api/types";
-import type { CompiledAuthHooks } from "@rebasepro/types";
+import type { CompiledAuthHooks } from "@corabase/types";
 import { logger } from "../utils/logger";
 
 export interface ResetPasswordRouteConfig {

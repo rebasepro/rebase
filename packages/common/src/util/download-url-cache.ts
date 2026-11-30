@@ -1,4 +1,4 @@
-import type { DownloadConfig, DownloadMetadata } from "@rebasepro/types";
+import type { DownloadConfig, DownloadMetadata } from "@corabase/types";
 
 /**
  * What a storage source resolved for one path, and how long it may be reused.

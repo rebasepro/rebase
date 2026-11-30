@@ -44,7 +44,7 @@ const DATABASE = `
 const SCHEMA_FILES: Record<string, string> = {
     "index.ts": "export { customers } from \"./customers\";\n",
     "customers.ts": [
-        "import { defineTable, col } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col } from \"@corabase/server/schema\";",
         "",
         "export const customers = defineTable(\"customers\", {",
         "    columns: {",

@@ -11,7 +11,7 @@ import type { HonoEnv } from "../src/api/types";
 import { errorHandler, type ErrorResponse } from "../src/api/errors";
 import { createAuthRoutes, AuthModuleConfig } from "../src/auth/routes";
 import type { MfaFactor, RefreshTokenInfo } from "../src/auth/interfaces";
-import type { EmailService } from "@rebasepro/types";
+import type { EmailService } from "@corabase/types";
 import { mockAuthRepository, type MockAuthRepository } from "./helpers/server-a-fakes";
 import { withoutMethods, type OptionalAuthMethod } from "./helpers/server-a-g2-auth";
 import { configureJwt, generateAccessToken, hashRefreshToken } from "../src/auth/jwt";

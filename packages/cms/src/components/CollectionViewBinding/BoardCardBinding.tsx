@@ -1,15 +1,15 @@
 
 import React, { memo, useCallback, useMemo } from "react";
-import { Entity } from "@rebasepro/cms-types";
-import { Checkbox, Chip, cls, defaultBorderMixin } from "@rebasepro/ui";
+import { Entity } from "@corabase/cms-types";
+import { Checkbox, Chip, cls, defaultBorderMixin } from "@corabase/ui";
 import { StorageMarkdown } from "../../preview/components/StorageMarkdown";
 import { PropertyPreview } from "../../preview";
-import { useAuthController, useCustomizationController, useTranslation } from "@rebasepro/app";
-import { IconForView } from "@rebasepro/app";
-import { BoardItemViewProps } from "@rebasepro/ui";
+import { useAuthController, useCustomizationController, useTranslation } from "@corabase/app";
+import { IconForView } from "@corabase/app";
+import { BoardItemViewProps } from "@corabase/ui";
 import { useCollectionSlotKeys, useEntitySlots, useImagePlace } from "./usePreviewSlots";
 import { SlotValue, TagChips } from "./SlotValue";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export type BoardCardBindingProps<M extends Record<string, unknown> = Record<string, unknown>> = BoardItemViewProps<Entity<M>> & {
     collection: AdminCollection<M>;

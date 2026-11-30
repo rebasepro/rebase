@@ -3,8 +3,8 @@
  * `onSubmit` that resolves with `{ row, id }`. These fixtures hold records as
  * the admin does; these turn one into what the form takes.
  */
-import type { Entity } from "@rebasepro/cms-types";
-import { rowOfEntity } from "@rebasepro/app";
+import type { Entity } from "@corabase/cms-types";
+import { rowOfEntity } from "@corabase/app";
 
 /** The row of a record, as the form's `row` prop takes it — the form finds the record again from it. */
 export function rowOf(entity: Entity<Record<string, unknown>>): Record<string, unknown>;

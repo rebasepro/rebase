@@ -5,7 +5,7 @@ import usersCollection from "./users";
 import oauthAccessGrantsCollection from "./oauth_access_grants";
 import oauthAccessTokensCollection from "./oauth_access_tokens";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "owner_type" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "name" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "uid" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.

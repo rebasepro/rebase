@@ -6,7 +6,7 @@ import type { HonoEnv } from "../api/types";
 import { logger } from "../utils/logger.js";
 import { nativeDynamicImport, type ModuleImporter } from "../utils/dynamic-import.js";
 import { describeLoadFailure, SYNTAX_ERROR_ADVICE } from "../utils/load-failure.js";
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 import { isHonoLike } from "./hono-like";
 
 /**
@@ -97,7 +97,7 @@ export function functionList(functions: FunctionsRecord): LoadedFunction[] {
 
 /**
  * Extensions the bundler compiles (or a developer might reasonably write) that
- * this loader cannot import. `rebase build` globs `functions/**\/*.ts`, so the
+ * this loader cannot import. `corabase build` globs `functions/**\/*.ts`, so the
  * build's idea of "a function file" is strictly wider than the runtime's — the
  * worst direction for a mismatch to go. Anything listed here is reported as a
  * problem instead of vanishing; non-code files (`.md`, `.json`, `.txt`) stay
@@ -166,7 +166,7 @@ export async function readFunctionsDirectory(
     // `withFileTypes` so a directory entry is a *reported* skip rather than a
     // filter miss. `readdirSync(dir)` returned bare names, and a subdirectory
     // simply failed the `.ts`/`.js` test — so `functions/admin/users.ts` was
-    // compiled by `rebase build`, shipped in the bundle, and then dropped at
+    // compiled by `corabase build`, shipped in the bundle, and then dropped at
     // boot without a single log line.
     const entries = fs.readdirSync(directory, { withFileTypes: true });
     for (const entry of entries) {
@@ -252,7 +252,7 @@ export async function readFunctionsDirectory(
                     `  export type: ${exportType}${exported?.constructor?.name ? ` (${exported.constructor.name})` : ""}\n` +
                     `  prototype methods: ${keys}\n` +
                     "  Hint: ensure the function exports a Hono app created with the same hono version as the server.\n" +
-                    "  Author with `defineFunction(...)` from @rebasepro/server/functions for a typed, checked contract.\n" +
+                    "  Author with `defineFunction(...)` from @corabase/server/functions for a typed, checked contract.\n" +
                     "  The loader checks for .fetch() and .routes — any Hono-compatible app will work."
                 );
                 problems.push(`${file} (not a Hono app or factory)`);
@@ -295,7 +295,7 @@ export async function readFunctionsDirectory(
         if (problems.some(p => p.includes("(not a Hono app or factory)"))) {
             advice.push(
                 "  A default export the loader did not recognise is usually two copies of hono. " +
-                "Author with `defineFunction(...)` from @rebasepro/server/functions, which uses the " +
+                "Author with `defineFunction(...)` from @corabase/server/functions, which uses the " +
                 "server's own copy."
             );
         }

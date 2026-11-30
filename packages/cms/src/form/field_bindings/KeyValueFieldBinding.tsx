@@ -1,5 +1,5 @@
 import type { FieldProps } from "../../types/fields";
-import type { MapProperty } from "@rebasepro/cms-types";
+import type { MapProperty } from "@corabase/cms-types";
 import React, { useEffect, useState } from "react";
 
 import { ArrayContainer } from "../../components/ArrayContainer";
@@ -21,11 +21,11 @@ import {
     PlusIcon,
     TextField,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { getIconForProperty } from "../../util/property_utils";
-import { useCustomizationController, useTranslation } from "@rebasepro/app";
-import { getIn } from "@rebasepro/forms";
-import { getDefaultValueFortype, DataType, GeoPoint } from "@rebasepro/cms-types";
+import { useCustomizationController, useTranslation } from "@corabase/app";
+import { getIn } from "@corabase/forms";
+import { getDefaultValueFortype, DataType, GeoPoint } from "@corabase/cms-types";
 
 type MapEditViewRowState = [number, {
     key: string,

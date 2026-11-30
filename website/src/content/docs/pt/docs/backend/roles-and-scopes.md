@@ -1,5 +1,5 @@
 ---
-sourceHash: 9ea449365d522286
+sourceHash: 2d7f7c072cde01bb
 title: Papéis e escopos
 sidebar_label: Papéis e escopos
 description: "O que um chamador pode fazer: o plano de dados que cada pessoa detém, o plano de administração concedido por papéis, os escopos que um aplicativo declara para si mesmo e como cada credencial os carrega."
@@ -84,7 +84,7 @@ Os papéis são declarados na [tabela de usuários](/docs/schema/auth-table/), s
 de segurança em nível de linha podem corresponder, além de uma lista de escopos do plano de administração e da aplicação.
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -170,7 +170,7 @@ definiu continua sendo um nome que a row-level security pode reconhecer.
 Uma aplicação pode nomear suas próprias operações como escopos, sob `auth.scopes`:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -203,7 +203,7 @@ uma chave possa ser restrita a essa ação específica. Um papel também pode li
 Verifique um escopo em uma [função personalizada](/docs/backend/custom-functions/) com `requireScope`:
 
 ```typescript
-import { defineFunction, requireAuth, requireScope, getUserId } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, getUserId } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post(
@@ -282,7 +282,7 @@ tabela de usuários, chaves de serviço).
 | [Chave de serviço](/docs/backend/api-keys/#service-keys) `rk_live_…` | `api-key:<id>`, com os papéis de RLS `service` mais seus próprios `roles` | exatamente os seus escopos |
 | [Chave pessoal](/docs/backend/api-keys/#personal-keys) `rk_live_…` | seu proprietário, com os papéis do proprietário conforme estão a cada requisição | seus escopos, reduzidos ao que o proprietário detém no momento |
 | [Token MCP](/docs/ai/remote-mcp/) | a pessoa que o conectou | `data:read`, `data:write`, `data:delete` conforme concedidos, opcionalmente por tabela |
-| `REBASE_SERVICE_KEY` | `service`, com o papel `admin` | tudo |
+| `CORABASE_SERVICE_KEY` | `service`, com o papel `admin` | tudo |
 
 Uma chave ou um token nunca ignora a segurança em nível de linha. Seus escopos são um limite
 máximo, e as políticas do banco de dados para a identidade sob a qual atua são outro.

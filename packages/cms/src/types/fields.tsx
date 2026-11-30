@@ -1,7 +1,7 @@
-import { InferPropertyType } from "@rebasepro/cms-types";
+import { InferPropertyType } from "@corabase/cms-types";
 
-import { Property } from "@rebasepro/cms-types";
-import type { FormContext } from "@rebasepro/cms-types";
+import { Property } from "@corabase/cms-types";
+import type { FormContext } from "@corabase/cms-types";
 
 // One declaration, in the types package, which the entity views and actions
 // read too.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 63e96cae804d4f99
+sourceHash: 3afa1865b9fc4c6e
 title: Système de plugins
 sidebar_label: Plugins
 description: Étendez Corabase avec des plugins — injectez des composants d'interface utilisateur, modifiez des collections, ajoutez des actions dans la barre d'outils et créez des générateurs de champs personnalisés.
@@ -58,7 +58,7 @@ Chacun de ces éléments est facultatif, à l'exception de `key`. La liste compl
 `lifecycle.onCollectionChange` est obsolète. Rien ne l'a jamais appelé. Un plugin qui le définit compile toujours, et `<Rebase>` émet un avertissement une fois par plugin. Pour suivre les lignes d'une collection, abonnez-vous depuis `onMount` et désabonnez-vous dans `onUnmount` :
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 
 let stopListening: (() => void) | undefined;
 
@@ -81,9 +81,9 @@ const openOrdersPlugin: RebasePlugin = {
 Les plugins se placent sur `<Rebase>`, aux côtés du client. Tout ce qui se trouve en dessous — la navigation, les vues de collection, les formulaires — les lit à partir de là :
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 export function App() {
     const authController = useRebaseAuthController({ client });
@@ -129,7 +129,7 @@ const navigationStateController = useBuildNavigationStateController({
 Voici un plugin minimal qui ajoute une action dans la barre d'outils à chaque collection :
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
+import type { RebasePlugin } from "@corabase/cms-types";
 
 function useMyPlugin(): RebasePlugin {
     return {
@@ -157,8 +157,8 @@ function useMyPlugin(): RebasePlugin {
 Les wrappers issus de plusieurs plugins se composent selon l'ordre du tableau `plugins`. La fonction `wrap` de chaque plugin reçoit, via `params.Field`, le champ tel que les plugins précédents l'ont laissé, de sorte que le wrapper du premier plugin est le plus interne et celui du dernier est le plus externe. Un plugin dont le `wrap` renvoie `null`, ou dont la garde `enabled` renvoie `false` pour le champ, le transmet sans modification. Un wrapper qui effectue le rendu de `Field` conserve donc tous les wrappers qui le précèdent :
 
 ```tsx
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { Typography } from "@rebasepro/ui";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { Typography } from "@corabase/ui";
 
 const descriptionPlugin: RebasePlugin = {
     key: "description_below",
@@ -187,12 +187,12 @@ const descriptionPlugin: RebasePlugin = {
 Autocomplétion des champs optimisée par l'IA :
 
 ```typescript
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 const enhancementPlugin = useDataEnhancementPlugin();
 ```
 
-Il ajoute une action Autofill à chaque formulaire, ainsi qu'une commande slash **Autocomplete** à chaque champ markdown, qui poursuit le texte à partir du curseur. Les deux n'apparaissent que là où le plugin est activé : le service s'annonce comme disponible et `getConfigForPath` (si vous en fournissez un) autorise la collection. Un champ dont la propriété `customProps.editorProps.aiController` spécifie son propre contrôleur utilise celui-ci. Un autre plugin peut fournir un contrôleur aux champs markdown de la même manière, avec `EditorAIControllerProvider` de `@rebasepro/cms` dans un provider à portée formulaire (`scope: "form"`).
+Il ajoute une action Autofill à chaque formulaire, ainsi qu'une commande slash **Autocomplete** à chaque champ markdown, qui poursuit le texte à partir du curseur. Les deux n'apparaissent que là où le plugin est activé : le service s'annonce comme disponible et `getConfigForPath` (si vous en fournissez un) autorise la collection. Un champ dont la propriété `customProps.editorProps.aiController` spécifie son propre contrôleur utilise celui-ci. Un autre plugin peut fournir un contrôleur aux champs markdown de la même manière, avec `EditorAIControllerProvider` de `@corabase/cms` dans un provider à portée formulaire (`scope: "form"`).
 
 ![Amélioration des données](/img/data_enhancement.png)
 
@@ -207,7 +207,7 @@ const enhancementPlugin = useDataEnhancementPlugin({
 });
 ```
 
-Le format réseau (wire format) constitue l'intégralité du contrat — consultez `api.ts` dans `@rebasepro/plugin-ai`, avec une implémentation de référence dans `functions/ai.ts` du plan de contrôle. Le plugin n'affiche rien tant que l'hôte vers lequel il pointe ne s'annonce pas disponible sur `GET /status`, de sorte qu'une URL incorrecte se traduit par un bouton absent plutôt que par une requête en échec.
+Le format réseau (wire format) constitue l'intégralité du contrat — consultez `api.ts` dans `@corabase/plugin-ai`, avec une implémentation de référence dans `functions/ai.ts` du plan de contrôle. Le plugin n'affiche rien tant que l'hôte vers lequel il pointe ne s'annonce pas disponible sur `GET /status`, de sorte qu'une URL incorrecte se traduit par un bouton absent plutôt que par une requête en échec.
 
 Tous les autres plugins intégrés sont locaux au navigateur et n'envoient rien nulle part.
 :::
@@ -243,10 +243,10 @@ La collection qu'un plugin reçoit correspond à la vue résolue d'une table par
 
 ```tsx
 import { useEffect, useMemo, useState } from "react";
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { CircularProgressCenter } from "@rebasepro/ui";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { CircularProgressCenter } from "@corabase/ui";
 
 export function App() {
     const authController = useRebaseAuthController({ client });

@@ -1,7 +1,7 @@
-import { FilterXIcon, iconSize, IconButton, Tooltip } from "@rebasepro/ui";
-import type { FilterValues } from "@rebasepro/types";
-import { EntityTableController } from "@rebasepro/cms-types";
-import { useTranslation } from "@rebasepro/app";
+import { FilterXIcon, iconSize, IconButton, Tooltip } from "@corabase/ui";
+import type { FilterValues } from "@corabase/types";
+import { EntityTableController } from "@corabase/cms-types";
+import { useTranslation } from "@corabase/app";
 
 export function ClearFilterSortButton({
     tableController,

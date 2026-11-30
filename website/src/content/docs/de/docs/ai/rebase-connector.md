@@ -1,5 +1,5 @@
 ---
-sourceHash: ac69ac2fc8ec14ff
+sourceHash: 972ae30a19192357
 title: Claude mit Corabase verbinden
 sidebar_label: Corabase-Connector
 description: Ein MCP-Connector für alle Ihre Corabase-Projekte, auf Corabase Cloud oder selbst gehostet – fügen Sie ihn einmal in Claude hinzu, melden Sie sich mit Ihrem Corabase-Konto an und lesen, deployen und ändern Sie Ihre Projekte mit denselben Zugriffsrechten, die Sie in der Konsole haben, wobei jede Änderung zuerst bestätigt wird.
@@ -35,7 +35,7 @@ Ihre Corabase-Cloud-Projekte sind bereits vorhanden. Das ist die gesamte Einrich
 Führen Sie dies einmal für jeden Server aus, den Sie selbst hosten:
 
 ```bash
-rebase cloud connect https://admin.example.com
+corabase cloud connect https://admin.example.com
 ```
 
 Dadurch wird die Instanz zu Ihrem Corabase-Konto hinzugefügt und es werden zwei Variablen ausgegeben.
@@ -44,8 +44,8 @@ und meldet dann, dass er verbunden ist. Innerhalb des Projektordners wird angebo
 in `.env` zu schreiben.
 
 ```bash
-REBASE_PLATFORM_TOKEN_KEY=…
-REBASE_PLATFORM_TOKEN_AUDIENCE=linked:…
+CORABASE_PLATFORM_TOKEN_KEY=…
+CORABASE_PLATFORM_TOKEN_AUDIENCE=linked:…
 ```
 
 Von da an listet Claude die Instanz neben Ihren Cloud-Projekten auf, und Sie können sie auf dieselbe
@@ -63,11 +63,11 @@ Deployments, Umgebungsvariablen und Logs verbleiben auf Ihrem eigenen Server.
 - **Aufrufe laufen über Corabase Cloud.** Claude kommuniziert mit dem Connector und der Connector
   mit Ihrem Server. Ein Server, den Sie nie verbinden, behält seinen eigenen
   [Remote-MCP-Endpunkt](/docs/ai/remote-mcp/) ohne Zwischeninstanz.
-- **Um eine Instanz zu trennen**, führen Sie `rebase cloud connect --remove https://admin.example.com`
+- **Um eine Instanz zu trennen**, führen Sie `corabase cloud connect --remove https://admin.example.com`
   aus oder entfernen Sie die beiden Variablen vom Server.
 
 Das Hinzufügen einer Instanz erfordert die Rolle des Eigentümers (Owner) oder Administrators der
-Organisation, genau wie der Zugriff auf die Daten eines Projekts. `rebase cloud connect --list`
+Organisation, genau wie der Zugriff auf die Daten eines Projekts. `corabase cloud connect --list`
 zeigt die von Ihnen hinzugefügten Instanzen an.
 
 ## Was Claude damit tun kann
@@ -98,13 +98,13 @@ Die anderen vier ändern den Produktivbetrieb, und jedes davon fragt vorher nach
 | `env` | Setzt oder entfernt Umgebungsvariablen; Änderungen werden beim nächsten Deploy wirksam |
 | `cron` | Führt einen Cron-Job sofort aus oder schaltet einen ein bzw. aus |
 
-Das Deployen von Code von Ihrem lokalen Rechner verbleibt bei der CLI (`rebase cloud deploy`) und
+Das Deployen von Code von Ihrem lokalen Rechner verbleibt bei der CLI (`corabase cloud deploy`) und
 dem [lokalen MCP-Server](/docs/ai/mcp/), der auch die lokale Entwicklung, Schemagenerierung und
 Datenbank-Branches abdeckt.
 
 ## Skills
 
-Der Connector stellt außerdem die 24 [Corabase-Agent-Skills](/docs/ai/skills/) bereit – dieselben, die `rebase skills install` in ein Projekt kopiert. Claude lädt einen Skill, wenn die Aufgabe es erfordert: wie man eine Tabelle definiert, einen Hook schreibt, Authentifizierung einrichtet, deployt. Es muss nichts installiert werden. Claude Code listet sie als `<connector>:rebase-tables` usw. unter dem Namen auf, den Sie dem Connector gegeben haben. Skills über MCP erfordern einen Client mit der Protokollversion 2026-07-28 oder neuer und befinden sich in Claude Code in der Public Beta.
+Der Connector stellt außerdem die 24 [Corabase-Agent-Skills](/docs/ai/skills/) bereit – dieselben, die `corabase skills install` in ein Projekt kopiert. Claude lädt einen Skill, wenn die Aufgabe es erfordert: wie man eine Tabelle definiert, einen Hook schreibt, Authentifizierung einrichtet, deployt. Es muss nichts installiert werden. Claude Code listet sie als `<connector>:rebase-tables` usw. unter dem Namen auf, den Sie dem Connector gegeben haben. Skills über MCP erfordern einen Client mit der Protokollversion 2026-07-28 oder neuer und befinden sich in Claude Code in der Public Beta.
 
 ## Jede Änderung wird bestätigt
 

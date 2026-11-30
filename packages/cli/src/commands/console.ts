@@ -1,12 +1,12 @@
 /**
- * CLI command: rebase console
+ * CLI command: corabase console
  *
  * A Node REPL with the project open — `rebase` (what `openRebase` from
- * `@rebasepro/server-postgres` returns: `dataAsAdmin`, `sql`, `withAuth`) and
+ * `@corabase/server-postgres` returns: `dataAsAdmin`, `sql`, `withAuth`) and
  * `tables` in scope — or, with `--eval`, one piece of code run and its
  * result printed as JSON.
  *
- * Resolved like `rebase db push`: the same project and `.env`, the same
+ * Resolved like `corabase db push`: the same project and `.env`, the same
  * database (the managed one started if that is what the project uses), the
  * same `backend/schema` loader — the driver's, spawned in `backend/`. Opening
  * the database changes nothing in it.
@@ -52,10 +52,10 @@ function flagLabel(flag: string): string {
 
 export function printConsoleHelp(): void {
     console.log(`
-${chalk.bold("rebase console")} — Explore the project's data from a REPL
+${chalk.bold("corabase console")} — Explore the project's data from a REPL
 
 ${chalk.green.bold("Usage")}
-  rebase console [options]
+  corabase console [options]
 
 ${chalk.green.bold("Options")}
 ${Object.keys(CONSOLE_FLAG_HELP)
@@ -70,10 +70,10 @@ Top-level await works. Opening the database changes nothing in it: no table,
 role or trigger is created. withAuth runs as the user under row-level security.
 
 ${chalk.green.bold("Examples")}
-  rebase console
-  rebase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
-  rebase console -e "(await rebase.withAuth({ uid: 'u1', roles: ['user'] })).data.posts.find()"
-  rebase console -e "rebase.sql('select count(*) from posts')"
+  corabase console
+  corabase console -e "rebase.dataAsAdmin.posts.find({ limit: 5 })"
+  corabase console -e "(await rebase.withAuth({ uid: 'u1', roles: ['user'] })).data.posts.find()"
+  corabase console -e "rebase.sql('select count(*) from posts')"
 `);
 }
 

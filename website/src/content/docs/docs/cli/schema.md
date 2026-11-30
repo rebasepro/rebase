@@ -20,11 +20,11 @@ This page covers every CLI command involved in that pipeline.
 
 A table change reaches PostgreSQL three ways:
 
-- **Boot, on its own.** The backend applies the additive part at every start (`REBASE_MIGRATE_ON_BOOT=ensure`, the default): missing tables, columns, enum types and row-level security policies. Under `rebase dev` an added table or column needs nothing else. Boot never drops, renames or narrows.
-- **`rebase db push`, in development.** It syncs the schema straight to the database, drops and renames included, behind its [destructive-change gate](#rebase-db-push). Use it on a database you do not migrate.
-- **`rebase db generate` + `rebase db migrate`, in production.** Each change is a reviewed SQL file in version control, applied in order.
+- **Boot, on its own.** The backend applies the additive part at every start (`CORABASE_MIGRATE_ON_BOOT=ensure`, the default): missing tables, columns, enum types and row-level security policies. Under `corabase dev` an added table or column needs nothing else. Boot never drops, renames or narrows.
+- **`corabase db push`, in development.** It syncs the schema straight to the database, drops and renames included, behind its [destructive-change gate](#corabase-db-push). Use it on a database you do not migrate.
+- **`corabase db generate` + `corabase db migrate`, in production.** Each change is a reviewed SQL file in version control, applied in order.
 
-Moving a database boot or `db push` has already set up onto migrations takes one baseline, because it already holds the tables the first migration creates. `rebase db migrate` reads that before it runs anything, stops, and prints the `rebase db migrate --baseline <version>` to run with the version filled in; see [Baselining a database Corabase has already booted](#baselining-a-database-corabase-has-already-booted). The other way round, `db push` on a database that records migrations says so in one line: the next migration that makes the same change stops on `already exists`.
+Moving a database boot or `db push` has already set up onto migrations takes one baseline, because it already holds the tables the first migration creates. `corabase db migrate` reads that before it runs anything, stops, and prints the `corabase db migrate --baseline <version>` to run with the version filled in; see [Baselining a database Corabase has already booted](#baselining-a-database-corabase-has-already-booted). The other way round, `db push` on a database that records migrations says so in one line: the next migration that makes the same change stops on `already exists`.
 
 ## The Pipeline
 
@@ -40,9 +40,9 @@ schema file from them.
 
 Every command that reads the schema takes `--schema-dir <dir>` for a project
 that keeps its tables somewhere else; the default is `backend/schema`, or the
-`tables` key of the backend app in `rebase.json`. `--collections` / `-c`, the
+`tables` key of the backend app in `corabase.json`. `--collections` / `-c`, the
 pre-0.31 flag, is refused with a message naming the codemod
-([`rebase migrate collections-to-tables`](#rebase-migrate)), and so is a
+([`corabase migrate collections-to-tables`](#corabase-migrate)), and so is a
 project that still has `config/collections`.
 
 ### 2. Drizzle Schema → Migrations
@@ -55,12 +55,12 @@ The `db migrate` command applies pending migrations to your PostgreSQL database.
 
 ## Commands
 
-### `rebase schema generate`
+### `corabase schema generate`
 
 Generate a Drizzle ORM schema file from your tables:
 
 ```bash
-rebase schema generate
+corabase schema generate
 ```
 
 **What it does:**
@@ -78,16 +78,16 @@ rebase schema generate
 **Watch mode** is useful during development — edit a table file and the schema regenerates instantly:
 
 ```bash
-rebase schema generate --watch
+corabase schema generate --watch
 ```
 
-### `rebase schema stale`
+### `corabase schema stale`
 
 Check whether the generated schema still matches the tables:
 
 ```bash
-rebase schema stale          # report, and exit 1 if anything is stale
-rebase schema stale --fix    # regenerate the file instead
+corabase schema stale          # report, and exit 1 if anything is stale
+corabase schema stale --fix    # regenerate the file instead
 ```
 
 **What it does:**
@@ -95,17 +95,17 @@ rebase schema stale --fix    # regenerate the file instead
 - Names each difference — a missing table, a retyped column, a dropped enum label, or foreign keys named the way an earlier release derived them — and exits non-zero
 - With `--fix`, regenerates the file instead of reporting
 
-`rebase dev` keeps the file current by itself, so this is the check for a build
-or a CI step. It takes `--schema-dir` and `--output` as `rebase schema generate`
+`corabase dev` keeps the file current by itself, so this is the check for a build
+or a CI step. It takes `--schema-dir` and `--output` as `corabase schema generate`
 does.
 
-### `rebase schema reconcile`
+### `corabase schema reconcile`
 
 Relax and drop what boot will not, after you have read the plan:
 
 ```bash
-rebase schema reconcile                         # relax NOT NULL on columns made nullable or removed
-rebase schema reconcile --drop voice_cache.wav  # and drop a column no table declares
+corabase schema reconcile                         # relax NOT NULL on columns made nullable or removed
+corabase schema reconcile --drop voice_cache.wav  # and drop a column no table declares
 ```
 
 **What it does:**
@@ -114,18 +114,18 @@ rebase schema reconcile --drop voice_cache.wav  # and drop a column no table dec
 - Lists every column no table declares. One that is `NOT NULL` with no default blocks every insert, so it is relaxed too, and its data stays. It drops only the columns you name with `--drop <table>.<column>`, and shows how many rows hold a value in each.
 - Applies once you type `yes`. The server runs the plan only on the digest of the one you read, so if the database or the tables changed in between, it refuses and you review again. `--yes` skips the prompt.
 
-Boot only ever adds, so after you remove a column from its `defineTable` its column stays in the database, with its data. A `NOT NULL` column with no default then makes every insert fail, and boot's log names this command for it: without `--drop` to keep the data, with it to remove the column. Deploy the table change first, because reconcile plans against what the backend runs. It needs `REBASE_SERVICE_KEY` in `.env`. Locally, `rebase db push` covers the same through its destructive-change gate.
+Boot only ever adds, so after you remove a column from its `defineTable` its column stays in the database, with its data. A `NOT NULL` column with no default then makes every insert fail, and boot's log names this command for it: without `--drop` to keep the data, with it to remove the column. Deploy the table change first, because reconcile plans against what the backend runs. It needs `CORABASE_SERVICE_KEY` in `.env`. Locally, `corabase db push` covers the same through its destructive-change gate.
 
-### `rebase schema introspect`
+### `corabase schema introspect`
 
 Write `defineTable` files from an existing PostgreSQL database:
 
 ```bash
-rebase schema introspect
+corabase schema introspect
 ```
 
 **What it does:**
-- Connects to this project's database, the one `rebase db url` prints (the managed one is started if that is it); `--database-url` names another, and `--docker` uses the compose one
+- Connects to this project's database, the one `corabase db url` prints (the managed one is started if that is it); `--database-url` names another, and `--docker` uses the compose one
 - Reads every table, column, type, foreign key and policy, and writes
   `backend/schema/<table>.ts` — one `defineTable` per table — and the
   `backend/schema/index.ts` that exports them (merged into an index that is
@@ -152,14 +152,14 @@ rebase schema introspect
 - Turns a CHECK it can read (`total >= 0`) into the column's `.validate()`, and leaves the constraint itself in the database, where the push after it keeps it. Every CHECK is also listed under "Not carried over" with its SQL: a push into a *new* database creates the validation, not the constraint
 - Declares each plain index (columns only, btree, gin or brin, no predicate) in the table's `indexes`. An index on a foreign-key column alone is left to the relation, which creates one
 - With `--from supabase`, translates Supabase's conventions for a database you are leaving: a column default of `auth.uid()` becomes `.onCreateUser()` (the server writes the caller's id), a column holding a Supabase user id (that default, or a foreign key to `auth.users`) becomes `col.text().userId()`, as `rebase.users.id` and `rebase.uid()` are text, and a policy `TO authenticated` / `TO anon` loses the role (a Corabase database has neither) and requires a signed-in / signed-out caller instead; a policy only for `service_role` is dropped. Each change is noted at the top of the table's file. Without the flag these are left as they are (Corabase running on the same database beside Supabase still needs them), and the run says when it saw them
-- Ends with what it did **not** carry over: functions, triggers, extensions, CHECKs, indexes `indexes` cannot spell, foreign keys over several columns or into another schema. The SQL that recreates each one Postgres can print is written to `backend/sql/_introspected-left-behind.sql`, a draft: review it, make it safe to run again, and rename it without the leading `_`, and `rebase db push` and every deploy apply it whenever it changed
+- Ends with what it did **not** carry over: functions, triggers, extensions, CHECKs, indexes `indexes` cannot spell, foreign keys over several columns or into another schema. The SQL that recreates each one Postgres can print is written to `backend/sql/_introspected-left-behind.sql`, a draft: review it, make it safe to run again, and rename it without the leading `_`, and `corabase db push` and every deploy apply it whenever it changed
 - Reminds you that `DATABASE_URL` still names the database it read: in a migration that is the source, and a `db push` now would write into it
 - In a headless project, replaces the scaffold's `ai-instructions.md` ("the database is the schema") with the backend-only schema-in-code rules while the file is exactly as the scaffold wrote it; an edited one is left alone, and the command says which of its rules no longer hold
 - Puts what it could not state exactly in a comment at the top of the table's file and on the terminal — a closed set of strings on a text column, a generated column whose expression it did not read, a custom type — with what a push would do to it
 - With `--data-inference`, samples up to 100 rows per table and writes what it
   found that is presentation — titles, icons, boards, sorts, field options — to
   `frontend/src/cms/<table>.tsx` as a `customizeTable`, when the project's
-  frontend depends on `@rebasepro/cms`. A headless project gets none
+  frontend depends on `@corabase/cms`. A headless project gets none
 - Against a database that is not running, prints the same banner `db push`
   does, once, and creates nothing. It prints the output directory as an
   absolute path
@@ -184,12 +184,12 @@ run says so. A backend that runs with no `backend/schema` at all serves the
 database directly instead — see [Backend only](/docs/getting-started/headless/).
 Leaving Supabase? See [Migrating from Supabase](/docs/recipes/migrate-from-supabase/).
 
-### `rebase db push`
+### `corabase db push`
 
 Push schema changes directly to the database without migration files:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 **What it does:**
@@ -243,7 +243,7 @@ rebase db push
   neither do policies `db migrate` applied. Only one it could not compare (its
   table's lock not granted within two seconds, say) is listed apart. The push
   itself prints one line counting the changes
-- Says so when a `rebase dev` is running on the same database: it applies new tables and columns as you save, so "No changes" can mean it already applied them
+- Says so when a `corabase dev` is running on the same database: it applies new tables and columns as you save, so "No changes" can mean it already applied them
 - Shows each
   statement Atlas applies once. Atlas connects without SSL to a database on this
   machine (`localhost`, `127.x`, `::1`) whose URL names no `sslmode`, as the app
@@ -297,21 +297,21 @@ That used to matter a great deal: Postgres ORs `PERMISSIVE` policies together, s
 
 `db push` now reconciles this: it drops generated policies that no longer match any rule, and reports — without dropping — any custom-named policy your tables don't describe, since those are indistinguishable from SQL someone wrote deliberately.
 
-To audit a database that was pushed before this landed, run `rebase doctor --policies`. It works as a CI gate: it exits non-zero on drift, and also when it could not run the check at all — no `DATABASE_URL`, a `--schema-dir` path that does not resolve, a `pg_policies` read the CI role is not granted. A gate that could not look has not passed.
+To audit a database that was pushed before this landed, run `corabase doctor --policies`. It works as a CI gate: it exits non-zero on drift, and also when it could not run the check at all — no `DATABASE_URL`, a `--schema-dir` path that does not resolve, a `pg_policies` read the CI role is not granted. A gate that could not look has not passed.
 
-`doctor` and `db push` tell the two kinds of orphan apart. A policy with a generated name was superseded, and the next push drops it. Any other name was written by hand or by another tool and is still in force: describe it in its table's `rls` to keep it (Studio's RLS view imports it), or drop it with `rebase db push --prune-policies` if it is stale.
+`doctor` and `db push` tell the two kinds of orphan apart. A policy with a generated name was superseded, and the next push drops it. Any other name was written by hand or by another tool and is still in force: describe it in its table's `rls` to keep it (Studio's RLS view imports it), or drop it with `corabase db push --prune-policies` if it is stale.
 :::
 
 :::caution
 `db push` modifies the database directly. Use it only in development. For production, use `db generate` + `db migrate` to create reviewable migration files.
 :::
 
-### `rebase db generate`
+### `corabase db generate`
 
 Generate SQL migration files from schema changes:
 
 ```bash
-rebase db generate
+corabase db generate
 ```
 
 **What it does:**
@@ -325,7 +325,7 @@ rebase db generate
   change, or the drop of a CHECK or EXCLUDE constraint the database holds. It
   still writes the file and exits 0, so it warns and does not refuse.
 - Ends on what to
-  do next: `rebase db migrate`, and for a project's first migration, the
+  do next: `corabase db migrate`, and for a project's first migration, the
   `--baseline <version>` a database boot has already set up needs instead. A
   later migration gets no baseline line, since a destructive one baselined would
   skip its `DROP`, and a run that writes no migration says only that.
@@ -337,18 +337,18 @@ migration by hand, and that no table can declare, comes back as
 `ALTER TABLE … DROP CONSTRAINT …` in the next migration it writes, folded into
 the same statement as the real change. The report above names that drop when
 the database already holds the constraint; it does not take it out of the
-file. Delete the clause before `rebase db migrate`, or let
-`rebase db migrate --refuse-destructive` stop on it. `db push` reads the
+file. Delete the clause before `corabase db migrate`, or let
+`corabase db migrate --refuse-destructive` stop on it. `db push` reads the
 database and keeps the constraint.
 
 The generated migrations are plain SQL files — you can inspect and modify them before applying.
 
-### `rebase db migrate`
+### `corabase db migrate`
 
 Run all pending migrations:
 
 ```bash
-rebase db migrate
+corabase db migrate
 ```
 
 **What it does:**
@@ -372,53 +372,53 @@ before that statement. Without the flag, `db migrate` behaves as before and
 applies every pending file:
 
 ```bash
-rebase db migrate --refuse-destructive
+corabase db migrate --refuse-destructive
 ```
 
 A migration that rebuilds a search column drops it first, so this flag refuses
-that migration too. Read the list it prints, then run `rebase db migrate`
+that migration too. Read the list it prints, then run `corabase db migrate`
 without the flag to apply it.
 
 #### Baselining a database Corabase has already booted
 
-Every Corabase boot ensures the schema, and `rebase db push` applies it directly. So a database that has ever run either one already has the tables and types the first migration would create. On such a database with no migration history, `rebase db migrate` runs nothing: it names the tables already there and the command to run, with the newest migration's version filled in. It does not record the baseline itself.
+Every Corabase boot ensures the schema, and `corabase db push` applies it directly. So a database that has ever run either one already has the tables and types the first migration would create. On such a database with no migration history, `corabase db migrate` runs nothing: it names the tables already there and the command to run, with the newest migration's version filled in. It does not record the baseline itself.
 
-Nothing is wrong with the migration — the database was provisioned another way. Record where it already is, once; the same command runs the migrations after it, and every later `rebase db migrate` is an ordinary one:
+Nothing is wrong with the migration — the database was provisioned another way. Record where it already is, once; the same command runs the migrations after it, and every later `corabase db migrate` is an ordinary one:
 
 ```bash
-rebase db migrate --baseline 20260906101530
+corabase db migrate --baseline 20260906101530
 ```
 
 The version is the numeric prefix of the migration file that describes what is in the database *now*. That migration and everything before it are recorded as applied; everything after it runs. Boot never drops or renames, so if one of those migrations does, baseline at the version before it. On a database nothing has ever booted against, no baseline is needed — migrate straight away.
 
-The same happens later in the ordinary loop: edit a table while `rebase dev` runs, and boot adds the column before `rebase db generate` writes the migration that adds it, so `rebase db migrate` stops on `column … already exists (42701)`. Baseline that migration the same way. `--baseline` works on a database that already records migrations: it marks everything up to the version as applied with `atlas migrate set`, and says so, or says there is nothing to record when the history already reaches it. A version no file in `drizzle/migrations` has is refused before anything runs, naming the versions there are.
+The same happens later in the ordinary loop: edit a table while `corabase dev` runs, and boot adds the column before `corabase db generate` writes the migration that adds it, so `corabase db migrate` stops on `column … already exists (42701)`. Baseline that migration the same way. `--baseline` works on a database that already records migrations: it marks everything up to the version as applied with `atlas migrate set`, and says so, or says there is nothing to record when the history already reaches it. A version no file in `drizzle/migrations` has is refused before anything runs, naming the versions there are.
 
-### `rebase db branch`
+### `corabase db branch`
 
 Database branching for parallel development:
 
 ```bash
-rebase db branch create feature_auth
-rebase db branch switch feature_auth
-rebase db branch list
-rebase db branch switch --off
+corabase db branch create feature_auth
+corabase db branch switch feature_auth
+corabase db branch list
+corabase db branch switch --off
 
-rebase db branch info feature_auth
-rebase db branch delete feature_auth
+corabase db branch info feature_auth
+corabase db branch delete feature_auth
 ```
 
-`rebase db branch switch` (and `switch --off`) and `rebase db branch prune`
+`corabase db branch switch` (and `switch --off`) and `corabase db branch prune`
 are new. `create`, `list`, `info` and `delete` shipped in 0.17.
 
 Each branch is a full copy of the database made with `CREATE DATABASE ... TEMPLATE`,
 so it needs a real PostgreSQL server and it costs the same disk as its source.
 
-### `rebase doctor`
+### `corabase doctor`
 
 Detect three-way drift between your tables, the generated Drizzle schema, and the live PostgreSQL database:
 
 ```bash
-rebase doctor
+corabase doctor
 ```
 
 **What it checks:**
@@ -428,20 +428,20 @@ rebase doctor
 
 Run `doctor` whenever something feels out of sync. It pinpoints exactly where the mismatch is.
 
-The database comparison includes the one boot makes before it warns that `schema.generated.ts` and the database disagree, run through the same code. So every difference boot warns about is in the report too, in the same words: a column that is NOT NULL on one side and nullable on the other, and a column the database still has that the file does not (boot never drops one, so a renamed property leaves its old column behind). Each is a warning, and the fix names `rebase db push`.
+The database comparison includes the one boot makes before it warns that `schema.generated.ts` and the database disagree, run through the same code. So every difference boot warns about is in the report too, in the same words: a column that is NOT NULL on one side and nullable on the other, and a column the database still has that the file does not (boot never drops one, so a renamed property leaves its old column behind). Each is a warning, and the fix names `corabase db push`.
 
-The database comparison reads the project's database, resolved the way `rebase db url` resolves it — on a fresh scaffold the managed one, which `doctor` starts. When none can be resolved, that phase is reported as **skipped** rather than passing, and the run never closes with "All schemas are in sync" — a check that did not happen is not a clean bill of health.
+The database comparison reads the project's database, resolved the way `corabase db url` resolves it — on a fresh scaffold the managed one, which `doctor` starts. When none can be resolved, that phase is reported as **skipped** rather than passing, and the run never closes with "All schemas are in sync" — a check that did not happen is not a clean bill of health.
 
 It also names every table with no [`search` block](/docs/backend/search) whose table holds more than about 10,000 rows. A search there — the admin's search box, `.search()`, `?searchString=` — is `ILIKE '%term%'` over the text columns, which no index can serve, so each one reads the whole table, and its count reads it again (about a third of a second at 100,000 rows, growing with the table). The row count is Postgres's own estimate, so the check scans nothing. It is a hint: it does not change the exit code, and nothing is indexed for you.
 
 It names an **orphaned junction**: a `public` table shaped like a many-to-many junction that no table declares. The shape is two columns that together form the primary key, each a foreign key to a declared table. Renaming or removing a `manyToMany` leaves its old junction behind, because push and boot only create tables, and every link row is still in it. The note is information only, so it does not change the exit code. Its fix is the `DROP TABLE` statement, which `doctor` shows and never runs.
 
-### `rebase generate-sdk`
+### `corabase generate-sdk`
 
 Generate a typed SDK from your tables:
 
 ```bash
-rebase generate-sdk
+corabase generate-sdk
 ```
 
 **What it does:**
@@ -449,24 +449,24 @@ rebase generate-sdk
 - Generates TypeScript types for every table in `generated/sdk/`
 - Produces a `database.types.ts` file for use with `createRebaseClient<Database>()`: the `Database` type, `TableName` (the union of every slug), and `tablesDictionary` / `TablesDictionary`, the map from accessor to slug
 
-`rebase dev` runs this for you on start and on every save under
+`corabase dev` runs this for you on start and on every save under
 `backend/schema/`. Run it yourself in CI, in a repository that has no
-tables of its own (see `--from` below), or anywhere `rebase dev` is not running.
+tables of its own (see `--from` below), or anywhere `corabase dev` is not running.
 
 **Options:**
 
 | Flag | Description |
 |------|-------------|
-| `--schema-dir` | The schema directory (default: `backend/schema`, or the `tables` key in `rebase.json`); relative paths are resolved from where you run the command |
+| `--schema-dir` | The schema directory (default: `backend/schema`, or the `tables` key in `corabase.json`); relative paths are resolved from where you run the command |
 | `-o`, `--output` | Output directory for the SDK (default: `generated/sdk/`) |
 | `--from <link\|url>` | Read the schema from a running project instead of local source. `link` uses this checkout's linked project. |
-| `--token` | Bearer token for the contract endpoint (default: `$REBASE_SERVICE_KEY` from the shell; `.env` is not read) |
-| `--register` | Also type server-side data: write the types and a `Register` declaration to `backend/generated/`, and remember it in `rebase.json` — see [Typed server-side data](/docs/backend/typed-server-data/) |
+| `--token` | Bearer token for the contract endpoint (default: `$CORABASE_SERVICE_KEY` from the shell; `.env` is not read) |
+| `--register` | Also type server-side data: write the types and a `Register` declaration to `backend/generated/`, and remember it in `corabase.json` — see [Typed server-side data](/docs/backend/typed-server-data/) |
 
 `--from` is what lets a repository that contains no tables — a separate
 frontend, a second web app, a mobile app — generate a typed client from the
 project it talks to: it reads the `tables` of the running backend's
-`/api/meta/contract`. `REBASE_SERVICE_KEY` is only sent to the project this
+`/api/meta/contract`. `CORABASE_SERVICE_KEY` is only sent to the project this
 checkout is linked to; pass `--token` explicitly for any other host. The key in
 `.env` belongs to your local backend and is never sent.
 A refusal says
@@ -476,7 +476,7 @@ withheld from a host that is not linked, a key only in `.env`, or no key at all.
 **Usage after generation:**
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import { tablesDictionary, type Database } from "./generated/sdk/database.types";
 
 const client = createRebaseClient<Database>({
@@ -496,25 +496,25 @@ itself is untouched. The table *accessor* is turned into a property name the
 same way (`my-notes` → `client.data.myNotes`), which is what `tablesDictionary`
 maps back to the slug.
 
-### `rebase migrate`
+### `corabase migrate`
 
-`rebase migrate collections-to-tables [dir]` moves `config/collections` to
+`corabase migrate collections-to-tables [dir]` moves `config/collections` to
 `backend/schema` (one `defineTable` per collection, every column explicit at
 its original position, in the Drizzle spelling, and `index.ts` with
 `defaultRls`) and `frontend/src/cms` (a `customizeTable` per customized
 collection, `defineFirestoreCollection` files, `ui-config.json`), writes
 `backend/resources.ts`, `backend/storage.ts` and `backend/generated/register.ts`,
 adds `rebaseBackendGuard()` to a scaffold's `vite.config.ts`, then runs
-`rebase migrate sdk-calls`, which rewrites `.collection(` to `.table(`, the
+`corabase migrate sdk-calls`, which rewrites `.collection(` to `.table(`, the
 other SDK renames and the rule sources `existsIn` / `membership` in your code,
 and moves the imports of names 0.31 moved to another package
 ([the list](/docs/upgrading/0-30-to-0-31-imports/)), adding the package to the
-importer's dependencies ("Dependencies added": run `pnpm install`). Bump every `@rebasepro` package to 0.31 before running it.
+importer's dependencies ("Dependencies added": run `pnpm install`). Bump every `@corabase` package to 0.31 before running it.
 Every run reads the result back: the generated SQL — DDL, policies, search,
 vector, triggers, views, the Drizzle schema — must be byte-identical, or every
 file is put back. What it cannot carry is refused with its file and line, and
 what it leaves to you is printed as numbered manual steps, ending with
-`rebase skills install` when the project holds agent skills. Your own modules in
+`corabase skills install` when the project holds agent skills. Your own modules in
 `config/` stay; the run prints the `git rm` line for what it replaced. It also
 follows Firestore collections a function builds, path aliases, a panel mounted
 outside `App.tsx` and every unguarded static app ([the full list](/docs/upgrading/0-30-to-0-31/#108-tables-in-backendschema-replace-configcollections--run-the-codemod-first)).
@@ -536,9 +536,9 @@ it did. The last section of the output, **"Review before deploying: these rules
 change meaning"**, lists every rule whose policy now grants something different
 — a bare `access: "authenticated"` granted nothing and admits every signed-in
 caller now ([the four shapes](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning)).
-Then check against your database: `rebase db push --dry-run` should print "No
+Then check against your database: `corabase db push --dry-run` should print "No
 changes: the database already matches these tables.", and
-`rebase doctor --policies` no drift.
+`corabase doctor --policies` no drift.
 
 ## Development Workflow
 
@@ -547,10 +547,10 @@ The fast-iteration workflow for development:
 ```bash
 # 1. Edit a table in backend/schema/
 # 2. Generate the Drizzle schema
-rebase schema generate
+corabase schema generate
 
 # 3. Push directly to dev database
-rebase db push
+corabase db push
 ```
 
 ## Production Workflow
@@ -560,10 +560,10 @@ The safe, reviewable workflow for production:
 ```bash
 # 1. Edit a table in backend/schema/
 # 2. Generate the Drizzle schema
-rebase schema generate
+corabase schema generate
 
 # 3. Generate SQL migration files
-rebase db generate
+corabase db generate
 
 # 4. Review the generated SQL in backend/drizzle/migrations/
 # 5. Commit the migration to version control
@@ -572,21 +572,21 @@ git add backend/drizzle/migrations/
 # 6. Apply in production
 #    A database Corabase has already booted needs a baseline the first time —
 #    see "Baselining a database Corabase has already booted" above.
-rebase db migrate
+corabase db migrate
 ```
 
 ## Troubleshooting
 
 | Symptom | Solution |
 |---------|----------|
-| `Could not detect an active database plugin` | Install `@rebasepro/server-postgres` in `backend/package.json` |
-| Schema file not updating | Check the `--schema-dir` path (or the `tables` key in `rebase.json`) points to the right directory |
-| Migration shows unexpected changes | Run `rebase doctor` to identify drift |
+| `Could not detect an active database plugin` | Install `@corabase/server-postgres` in `backend/package.json` |
+| Schema file not updating | Check the `--schema-dir` path (or the `tables` key in `corabase.json`) points to the right directory |
+| Migration shows unexpected changes | Run `corabase doctor` to identify drift |
 | `db push` fails on production | Use `db generate` + `db migrate` instead |
-| A migration must not drop data in CI or production | `rebase db migrate --refuse-destructive` exits 1 and applies nothing when a pending statement destroys data |
-| `db migrate` stops with "already has the tables your migrations create", or fails with `already exists (42710)` | Boot or `db push` already provisioned the schema — record it with the `rebase db migrate --baseline <version>` it prints |
-| `db migrate` fails with `column … already exists (42701)` | `rebase dev` added the column at boot — baseline that migration the same way |
-| `db push` on the managed database fails with `Error: EOF` | Atlas lost a connection the running `rebase dev` holds. Run it again; if it keeps failing, stop `rebase dev` first |
+| A migration must not drop data in CI or production | `corabase db migrate --refuse-destructive` exits 1 and applies nothing when a pending statement destroys data |
+| `db migrate` stops with "already has the tables your migrations create", or fails with `already exists (42710)` | Boot or `db push` already provisioned the schema — record it with the `corabase db migrate --baseline <version>` it prints |
+| `db migrate` fails with `column … already exists (42701)` | `corabase dev` added the column at boot — baseline that migration the same way |
+| `db push` on the managed database fails with `Error: EOF` | Atlas lost a connection the running `corabase dev` holds. Run it again; if it keeps failing, stop `corabase dev` first |
 
 ## Next Steps
 

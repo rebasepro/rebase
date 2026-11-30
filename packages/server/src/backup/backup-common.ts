@@ -4,12 +4,12 @@
  * These live in server (which owns {@link StorageController}) so the
  * admin API can list backups without depending on the Postgres driver —
  * `server` must not import from `server-postgres`. The `pg_dump`-side
- * copies of the tiny pure parsers live in `@rebasepro/server-postgres`;
+ * copies of the tiny pure parsers live in `@corabase/server-postgres`;
  * keep the two in sync if the naming scheme ever changes.
  */
 import fs from "fs";
 import path from "path";
-import type { BackupInfo, BackupDestinationKind } from "@rebasepro/types";
+import type { BackupInfo, BackupDestinationKind } from "@corabase/types";
 import type { StorageController } from "../storage";
 import { logger } from "../utils/logger";
 
@@ -51,7 +51,7 @@ export function parseBackupTimestamp(fileName: string): Date | null {
  * a pair. This listing used to know only the `.dump`, so a backup downloaded
  * from Studio arrived without its roles.
  *
- * The suffix mirrors `globalsFileForDump` in `@rebasepro/server-postgres`.
+ * The suffix mirrors `globalsFileForDump` in `@corabase/server-postgres`.
  */
 const DUMP_SUFFIX = ".dump";
 const GLOBALS_SUFFIX = ".globals.sql";
@@ -77,7 +77,7 @@ const MAX_LIST_PAGES = 100;
  * S3 and GCS answer a listing a page at a time, in ascending key order, and a
  * backup's key is `rebase-<db>-<UTC timestamp>`. Reading one page therefore
  * returned the OLDEST thousand objects: with retention unset and an hourly
- * schedule, the newest backup the panel and `rebase db backups list` showed
+ * schedule, the newest backup the panel and `corabase db backups list` showed
  * stopped advancing after about three weeks, which reads as "backups stopped".
  */
 export async function listAllObjectKeys(

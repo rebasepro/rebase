@@ -8,11 +8,11 @@
  * serves exactly those exports. The one list three readers share, so none
  * can drift from the others:
  *
- * - the view's module registry (`@rebasepro/cms/mcp-view`), which hands an
+ * - the view's module registry (`@corabase/cms/mcp-view`), which hands an
  *   app these exports and no others;
  * - the server's compiler for show_app, which refuses any other import
  *   before the app opens, naming it;
- * - show_app's guide (`SHOW_APP_CODE_GUIDE` in `@rebasepro/server`), which a
+ * - show_app's guide (`SHOW_APP_CODE_GUIDE` in `@corabase/server`), which a
  *   test holds to this list.
  */
 export const MCP_APP_MODULES = {
@@ -20,9 +20,9 @@ export const MCP_APP_MODULES = {
     // What JSX compiles to; never written by hand.
     "react/jsx-runtime": "*",
     // The UI kit whole: layout, inputs, dialogs, icons, SplitView, the KPI tiles and charts.
-    "@rebasepro/ui": "*",
+    "@corabase/ui": "*",
     // The project's rows, flat, as the person: read, counted, aggregated, written.
-    "@rebasepro/app": [
+    "@corabase/app": [
         "useRows",
         "useRow",
         "useRowCount",
@@ -30,7 +30,7 @@ export const MCP_APP_MODULES = {
         "useRowWrites"
     ],
     // The admin panel's own blocks and atoms, with the project's custom views, fields and actions.
-    "@rebasepro/cms": [
+    "@corabase/cms": [
         "CollectionPanel",
         "CollectionToolbar",
         "CollectionSearchBar",

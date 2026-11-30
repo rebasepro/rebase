@@ -4,7 +4,7 @@
  *
  * The data tools reach a project registered by `rebase_project_use_cloud`
  * through the Studio proxy on its control plane, with the token
- * `rebase cloud access-token` mints in the project's directory. One cached
+ * `corabase cloud access-token` mints in the project's directory. One cached
  * token served every project: after `rebase_project_use_cloud` in a directory
  * whose CLI targets one control plane, switching to a project registered on
  * another sent the first control plane's session token to the second.
@@ -41,7 +41,7 @@ vi.mock("node:os", async (importOriginal) => {
     return { ...actual, homedir: () => paths.home };
 });
 
-/** What each directory's CLI answers `rebase cloud access-token` with. */
+/** What each directory's CLI answers `corabase cloud access-token` with. */
 function accessTokenFor(cwd: string): { host: string; accessToken: string } {
     return cwd === paths.dirA
         ? { host: paths.hostA, accessToken: "token-for-a" }
@@ -64,7 +64,7 @@ vi.mock("node:child_process", () => ({
 }));
 
 const created = vi.hoisted(() => [] as Array<{ baseUrl: string; token?: string }>);
-vi.mock("@rebasepro/client", () => ({
+vi.mock("@corabase/client", () => ({
     createRebaseClient: (opts: { baseUrl: string; token?: string }) => {
         created.push({ baseUrl: opts.baseUrl, token: opts.token });
         return { data: { table: () => ({ find: async () => ({ data: [] }) }) } };

@@ -7,8 +7,8 @@
  * next boot (`ensureTablePolicies`). The audit trail is the feature, and
  * it recorded the opposite of what happened.
  */
-import type { SecurityRule } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { SecurityRule } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { classifyEditedTables as classifyCompiledTables, commitMessage, generateSchemaCommit as generateCompiledCommit } from "../src/schema/generate-schema-commit";
 import { compiledFromLegacy } from "./helpers/edited-tables";
 

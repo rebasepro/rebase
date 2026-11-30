@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 import { renderHook, waitFor } from "@testing-library/react";
-import { resolveClientListLimit } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { resolveClientListLimit } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * `pagination: false` loads every row, as the docs promise — and said nothing

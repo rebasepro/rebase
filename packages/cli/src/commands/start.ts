@@ -1,11 +1,11 @@
 /**
- * CLI command: rebase start
+ * CLI command: corabase start
  *
  * Runs a built bundle through the Corabase runtime — the same path the official
  * container image takes, so what you test locally is what a deployment runs.
  *
  * When there is no bundle (an ejected backend, or a project that has not adopted
- * `rebase.json`) this falls back to the backend workspace's own `start` script,
+ * `corabase.json`) this falls back to the backend workspace's own `start` script,
  * which is what such a project has always used.
  */
 import fs from "fs";
@@ -17,33 +17,33 @@ import { invokedRebaseCommand } from "../utils/invoked-command";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { detectPackageManager, getPMCommands, type PMCommands } from "../utils/package-manager";
 import { DEFAULT_BUNDLE_DIR } from "../bundle";
-import type { RebaseBundleStatic } from "@rebasepro/types";
+import type { RebaseBundleStatic } from "@corabase/types";
 import type { DevDatabase } from "../dev-db/resolve";
 import type { DaemonState } from "../dev-db/state";
 import { MANAGED_POOL_MAX } from "../dev-db/constraints";
 
 /**
- * The help's line that runs `start` on the database `rebase dev` uses, spelled
+ * The help's line that runs `start` on the database `corabase dev` uses, spelled
  * as the reader can type it.
  *
  * In a project, the project's package manager: a scaffold has `rebase` in
  * `node_modules/.bin`, not on PATH, so a bare `rebase` is "command not found" —
- * `pnpm exec rebase …`, as `missingDatabaseUrl` and the CLI's other hints say
+ * `pnpm exec corabase …`, as `missingDatabaseUrl` and the CLI's other hints say
  * it. Outside one, the way this CLI was started (`invokedRebaseCommand`).
  */
 export function startHelpRunLine(projectRoot: string | null = findProjectRoot()): string {
     const rebase = (args: string[]): string => (projectRoot
-        ? getPMCommands(detectPackageManager(projectRoot)).exec("rebase", args)
+        ? getPMCommands(detectPackageManager(projectRoot)).exec("corabase", args)
         : [...invokedRebaseCommand(), ...args]).join(" ");
     return `DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`;
 }
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase start")} — run a built bundle
+${chalk.bold("corabase start")} — run a built bundle
 
 ${chalk.bold("Usage")}
-  rebase start [options]
+  corabase start [options]
 
 ${chalk.bold("Options")}
   --bundle <dir>     Bundle directory (default: ${DEFAULT_BUNDLE_DIR})
@@ -58,9 +58,9 @@ register becomes the admin. For a production server, run it with
 NODE_ENV=production; it says so at start when it is not one.
 
 It needs a DATABASE_URL, and starts no database of its own. To run it on the
-database ${chalk.cyan("rebase dev")} uses: ${chalk.cyan(startHelpRunLine())}
+database ${chalk.cyan("corabase dev")} uses: ${chalk.cyan(startHelpRunLine())}
 
-Build first with ${chalk.cyan("rebase build")}.
+Build first with ${chalk.cyan("corabase build")}.
 `.trim());
 }
 
@@ -81,7 +81,7 @@ export function startNodeEnv(projectRoot: string): StartNodeEnv {
 }
 
 /**
- * The banner for a `rebase start` that is not a production server, or `null`.
+ * The banner for a `corabase start` that is not a production server, or `null`.
  *
  * Not forced to production: the scaffold's `.env` points at a loopback
  * database, which a production boot refuses, so forcing it would break the
@@ -96,7 +96,7 @@ export function nonProductionWarning(nodeEnv: StartNodeEnv): string[] | null {
     return [
         chalk.yellow.bold(`⚠ ${what} — this is not a production server.`),
         chalk.yellow("  Development behaviour is on: the first account to register becomes the admin"),
-        chalk.yellow("  (REBASE_ADMIN_EMAIL is ignored), and with no SMTP configured, sign-in and"),
+        chalk.yellow("  (CORABASE_ADMIN_EMAIL is ignored), and with no SMTP configured, sign-in and"),
         chalk.yellow("  password-reset links are printed to this log instead of sent."),
         chalk.gray("  For a production server, run it with NODE_ENV=production (in the shell or .env).")
     ];
@@ -131,14 +131,14 @@ export function hostRoutedNotice(staticApps: readonly RebaseBundleStatic[], port
  * The runtime requires one, and its refusal — `DATABASE_URL: is required`, and
  * a link to the self-hosting docs — is right for a deployment and says nothing
  * to the reader most likely to see it: someone running the scaffold's own
- * `.env`, which leaves DATABASE_URL commented out because `rebase dev` brings a
+ * `.env`, which leaves DATABASE_URL commented out because `corabase dev` brings a
  * database of its own. That database is one command away, so this names it.
  *
- * `kind` is what `rebase dev` runs this project on, so the line can say which
- * database `rebase db url` will print. A blank value is unset, as the runtime
+ * `kind` is what `corabase dev` runs this project on, so the line can say which
+ * database `corabase db url` will print. A blank value is unset, as the runtime
  * reads it. `pm` spells the command: a scaffold has `rebase` in
- * `node_modules/.bin`, not on PATH, so it is `pnpm exec rebase …` or
- * `npx rebase …`, as in the CLI's other hints.
+ * `node_modules/.bin`, not on PATH, so it is `pnpm exec corabase …` or
+ * `npx corabase …`, as in the CLI's other hints.
  */
 export function missingDatabaseUrl(
     env: Record<string, string | undefined>,
@@ -147,17 +147,17 @@ export function missingDatabaseUrl(
 ): string[] | null {
     if (env.DATABASE_URL?.trim()) return null;
 
-    const rebase = (args: string[]): string => pm.exec("rebase", args).join(" ");
+    const rebase = (args: string[]): string => pm.exec("corabase", args).join(" ");
 
     const which = kind === "docker"
-        ? "the Docker database `rebase dev --docker` uses"
+        ? "the Docker database `corabase dev --docker` uses"
         : kind === "managed"
-            ? "the managed development database (PGlite) `rebase dev` uses"
+            ? "the managed development database (PGlite) `corabase dev` uses"
             : "this project's development database";
     return [
         chalk.red("✗ DATABASE_URL is not set, so the runtime has no database to start against."),
-        chalk.gray("  `rebase start` runs the bundle the way a deployment does, against the database you name;"),
-        chalk.gray("  `rebase dev` is the command that brings one of its own."),
+        chalk.gray("  `corabase start` runs the bundle the way a deployment does, against the database you name;"),
+        chalk.gray("  `corabase dev` is the command that brings one of its own."),
         "",
         `  To run it on ${which}:`,
         `    ${chalk.cyan(`DATABASE_URL="$(${rebase(["db", "url"])})" ${rebase(["start"])}`)}`,
@@ -171,14 +171,14 @@ export function missingDatabaseUrl(
  * What the runtime needs when DATABASE_URL is this project's managed
  * development database, or nothing.
  *
- * The connection ceiling `rebase dev` sets for it (`MANAGED_POOL_MAX`). PGlite
+ * The connection ceiling `corabase dev` sets for it (`MANAGED_POOL_MAX`). PGlite
  * is one session behind a socket server that accepts only a few connections,
- * and a running `rebase dev` holds some. With an ordinary pool, the boot's
+ * and a running `corabase dev` holds some. With an ordinary pool, the boot's
  * concurrent probes opened more than were left, the ones over were refused,
  * and a probe that could not connect read as a table that was not there:
  * `❌ rebase.cron_claims is unavailable`, beside tables that existed.
  *
- * Recognised by the running daemon's ports, which is what `rebase db url`
+ * Recognised by the running daemon's ports, which is what `corabase db url`
  * prints from. A ceiling set by hand is kept.
  */
 export function managedDatabaseRuntimeEnv(
@@ -186,7 +186,7 @@ export function managedDatabaseRuntimeEnv(
     daemon: DaemonState | null,
     env: Record<string, string | undefined>
 ): Record<string, string> {
-    if (!databaseUrl || !daemon || env.REBASE_DB_POOL_MAX !== undefined) return {};
+    if (!databaseUrl || !daemon || env.CORABASE_DB_POOL_MAX !== undefined) return {};
     let url: URL;
     try {
         url = new URL(databaseUrl);
@@ -196,7 +196,7 @@ export function managedDatabaseRuntimeEnv(
     if (!["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)) return {};
     const ports = [daemon.port, ...Object.values(daemon.databases ?? {}).map(database => database.port)];
     if (!ports.includes(Number(url.port))) return {};
-    return { REBASE_DB_POOL_MAX: String(MANAGED_POOL_MAX) };
+    return { CORABASE_DB_POOL_MAX: String(MANAGED_POOL_MAX) };
 }
 
 function readBundleStatic(bundleDir: string): RebaseBundleStatic[] {
@@ -235,7 +235,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
     const detectedRoot = findProjectRoot();
     const zeroCodeFlag = Boolean(args["--zero-code"]);
 
-    // True zero-code BaaS mode: no `rebase.json`, no `backend/`, no bundle.
+    // True zero-code BaaS mode: no `corabase.json`, no `backend/`, no bundle.
     // Boots straight against `DATABASE_URL` with live PostgreSQL introspection.
     if (zeroCodeFlag || (!detectedRoot && !args["--bundle"] && !args["--workspace"])) {
         const cwd = process.cwd();
@@ -247,12 +247,12 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
         printNonProductionWarning(cwd);
         if (!process.env.DATABASE_URL?.trim()) {
             console.error(chalk.red("✗ DATABASE_URL is not set, so the zero-code BaaS runtime has no database to start against."));
-            console.error(chalk.gray("  Set DATABASE_URL in the environment or .env, or run `rebase dev` to start a local managed PostgreSQL."));
+            console.error(chalk.gray("  Set DATABASE_URL in the environment or .env, or run `corabase dev` to start a local managed PostgreSQL."));
             process.exit(1);
         }
         console.log(`${chalk.bold("Corabase")} — starting in zero-code BaaS mode (no project bundle)\n`);
         try {
-            const { runFromBundle } = await import("@rebasepro/server");
+            const { runFromBundle } = await import("@corabase/server");
             await runFromBundle({ zeroCode: true });
         } catch (err) {
             console.error(chalk.red("\n✗ Failed to start the runtime."));
@@ -313,20 +313,20 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
     // See `managedDatabaseRuntimeEnv`.
     const { findRunningDaemon } = await import("../dev-db/daemon");
     const managedEnv = managedDatabaseRuntimeEnv(process.env.DATABASE_URL, await findRunningDaemon(projectRoot), process.env);
-    if (managedEnv.REBASE_DB_POOL_MAX) {
+    if (managedEnv.CORABASE_DB_POOL_MAX) {
         Object.assign(process.env, managedEnv);
         console.log(chalk.dim(
             "DATABASE_URL is this project's managed development database: the runtime uses one connection,\n" +
-            "as `rebase dev` does, so requests are served one at a time.\n"
+            "as `corabase dev` does, so requests are served one at a time.\n"
         ));
     }
 
-    process.env.REBASE_BUNDLE = bundleDir;
+    process.env.CORABASE_BUNDLE = bundleDir;
 
     for (const line of hostRoutedNotice(readBundleStatic(bundleDir), process.env.PORT)) console.log(line);
 
     try {
-        const { runFromBundle } = await import("@rebasepro/server");
+        const { runFromBundle } = await import("@corabase/server");
         await runFromBundle({ bundleDir });
     } catch (err) {
         console.error(chalk.red("\n✗ Failed to start the runtime."));
@@ -349,7 +349,7 @@ export async function startCommand(rawArgs: string[] = []): Promise<void> {
  * so this links what is already there instead.
  *
  * Only ever created when absent, and only under the bundle directory, so a real
- * install always wins and nothing here is ever uploaded (`rebase build` cleans
+ * install always wins and nothing here is ever uploaded (`corabase build` cleans
  * the directory and never writes this).
  */
 function ensureBundleDependencies(projectRoot: string, bundleDir: string): void {

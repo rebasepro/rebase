@@ -1,5 +1,5 @@
 ---
-sourceHash: 70d509f25f21ee2b
+sourceHash: 107bbd3b04f4f44d
 title: Architektur-Übersicht
 sidebar_label: Architektur
 description: Erfahren Sie, wie Backend, Frontend, typisiertes SDK und Datenbank von Corabase zusammenwirken, um ein vollständiges Backend-as-a-Service zu bilden.
@@ -13,14 +13,14 @@ Corabase ist eine Full-Stack-Plattform mit vier Schichten:
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Frontend Layer                           │
 │  Corabase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
-│  @rebasepro/app  •  @rebasepro/ui  •  @rebasepro/studio       │
+│  @corabase/app  •  @corabase/ui  •  @corabase/studio       │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ HTTP + WebSocket
                             ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Backend Layer                            │
 │  Hono HTTP Server  •  REST API  •  Auth  •  Storage  •  WS     │
-│  @rebasepro/server                                         │
+│  @corabase/server                                         │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ Drizzle ORM
                             ▼
@@ -37,7 +37,7 @@ Corabase ist eine Full-Stack-Plattform mit vier Schichten:
 Das Backend wird über ein einheitliches Datenbank-Adapter-Muster initialisiert. Die datenbankspezifische Logik ist in ein eigenes Paket ausgelagert, und der Adapter übernimmt das Connection-Pooling, die Schema-Auflösung sowie das Routing von Echtzeit-Events automatisch.
 
 ```typescript
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 
 database: createPostgresAdapter({
     connectionString: process.env.DATABASE_URL!
@@ -82,21 +82,21 @@ Bei **Multi-Instanz-Deployments** (z. B. Cloud Run mit mehreren Replikaten) häl
 
 | Paket | Rolle | Verwendet von |
 |-------|-------|---------------|
-| `@rebasepro/types` | Die Tabellen-Builder (`defineTable`, `col`, `rel`), die Deskriptoren und die Schnittstellen, die alle Pakete gemeinsam nutzen | Überall |
-| `@rebasepro/server` | Backend-Server-Initialisierung, REST-API, Auth, Storage, WebSocket; re-exportiert die Builder aus `@rebasepro/server/schema`, einem Einstiegspunkt, der keinen Server-Code lädt | Backend |
-| `@rebasepro/server-postgres` | Der Postgres-Treiber: Schema-Planung, Migrationen, RLS-Policies, Realtime | Backend |
-| `@rebasepro/codegen` | Generierung des typisierten SDKs aus den Tabellen-Deskriptoren | Dev-Tools |
-| `@rebasepro/client` | Typisiertes SDK – HTTP-Transport, WebSocket, Auth | Frontend |
-| `@rebasepro/app` | React-Framework – Scaffold, Controller, Formulare, Routen, Hooks, Login-Ansichten, Auth-Controller-Hooks | Frontend |
-| `@rebasepro/ui` | Eigenständige UI-Komponentenbibliothek (Tailwind v4 + Radix) | Frontend |
-| `@rebasepro/studio` | Schema-Visualisierer und -Editor, SQL-Konsole, JS-Konsole, RLS-Editor, Storage-Browser | Frontend |
-| `@rebasepro/cli` | CLI für Schema-Generierung, DB-Migrationen, SDK-Generierung | Dev-Tools |
-| `@rebasepro/forms` | Leichtgewichtiges React-Formular-Zustandsmanagement | Frontend |
-| `@rebasepro/plugin-ai` | KI-gestütztes Plugin zur automatischen Feldvervollständigung | Frontend |
-| `@rebasepro/cms` | Das Admin-Panel: Eine Ansicht pro Tabelle basierend auf den Deskriptoren, `customizeTable`, Formulare und Routing, CSV/JSON/Excel-Import und -Export | Frontend |
-| `@rebasepro/cms-types` | Typen und Hilfsfunktionen des Panels: `customizeTable`-Optionen, Feld-Optionen, Entity-Aktionen sowie das Collection- und Property-View-Modell, das das Panel darstellt (`CollectionConfig`, `StringProperty`, `CollectionCallbacks`, …) | Frontend |
-| `@rebasepro/firebase` | Firestore als Quelle, die das Panel direkt liest: `defineFirestoreCollection` | Frontend |
-| `@rebasepro/inference` | Felder aus Beispielzeilen ableiten (der „Aus Datei erstellen“-Import des Admins) | Frontend |
+| `@corabase/types` | Die Tabellen-Builder (`defineTable`, `col`, `rel`), die Deskriptoren und die Schnittstellen, die alle Pakete gemeinsam nutzen | Überall |
+| `@corabase/server` | Backend-Server-Initialisierung, REST-API, Auth, Storage, WebSocket; re-exportiert die Builder aus `@corabase/server/schema`, einem Einstiegspunkt, der keinen Server-Code lädt | Backend |
+| `@corabase/server-postgres` | Der Postgres-Treiber: Schema-Planung, Migrationen, RLS-Policies, Realtime | Backend |
+| `@corabase/codegen` | Generierung des typisierten SDKs aus den Tabellen-Deskriptoren | Dev-Tools |
+| `@corabase/client` | Typisiertes SDK – HTTP-Transport, WebSocket, Auth | Frontend |
+| `@corabase/app` | React-Framework – Scaffold, Controller, Formulare, Routen, Hooks, Login-Ansichten, Auth-Controller-Hooks | Frontend |
+| `@corabase/ui` | Eigenständige UI-Komponentenbibliothek (Tailwind v4 + Radix) | Frontend |
+| `@corabase/studio` | Schema-Visualisierer und -Editor, SQL-Konsole, JS-Konsole, RLS-Editor, Storage-Browser | Frontend |
+| `@corabase/cli` | CLI für Schema-Generierung, DB-Migrationen, SDK-Generierung | Dev-Tools |
+| `@corabase/forms` | Leichtgewichtiges React-Formular-Zustandsmanagement | Frontend |
+| `@corabase/plugin-ai` | KI-gestütztes Plugin zur automatischen Feldvervollständigung | Frontend |
+| `@corabase/cms` | Das Admin-Panel: Eine Ansicht pro Tabelle basierend auf den Deskriptoren, `customizeTable`, Formulare und Routing, CSV/JSON/Excel-Import und -Export | Frontend |
+| `@corabase/cms-types` | Typen und Hilfsfunktionen des Panels: `customizeTable`-Optionen, Feld-Optionen, Entity-Aktionen sowie das Collection- und Property-View-Modell, das das Panel darstellt (`CollectionConfig`, `StringProperty`, `CollectionCallbacks`, …) | Frontend |
+| `@corabase/firebase` | Firestore als Quelle, die das Panel direkt liest: `defineFirestoreCollection` | Frontend |
+| `@corabase/inference` | Felder aus Beispielzeilen ableiten (der „Aus Datei erstellen“-Import des Admins) | Frontend |
 
 ## Datenfluss
 

@@ -2,9 +2,9 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { ComponentOverrideMap } from "@rebasepro/cms-types";
+import type { ComponentOverrideMap } from "@corabase/cms-types";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RebaseAuthGate } from "@rebasepro/cms";
+import { RebaseAuthGate } from "@corabase/cms";
 import { authControllerFor, InRebase, userWith } from "./recipe_harness";
 import { BrandedLoginView } from "../../recipes/custom-login";
 

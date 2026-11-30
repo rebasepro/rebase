@@ -7,8 +7,8 @@
  * Nothing here may need a cast or a type argument: this is what an existing
  * project's functions, crons and callbacks already look like.
  */
-import { defineCron, defineFunction, rebase } from "@rebasepro/server";
-import type { TableHooks, RebaseSdkData, RegisteredDatabase } from "@rebasepro/types";
+import { defineCron, defineFunction, rebase } from "@corabase/server";
+import type { TableHooks, RebaseSdkData, RegisteredDatabase } from "@corabase/types";
 
 import type { Database } from "./typed-sdk/database.types";
 

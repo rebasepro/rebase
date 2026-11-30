@@ -2,7 +2,7 @@
  * The codemod on the real projects of this repository, read-only.
  *
  * Each project is copied to a temporary directory and migrated there — the
- * demo app (`app/`), every `rebase init` preset as `applyPreset` lays it out,
+ * demo app (`app/`), every `corabase init` preset as `applyPreset` lays it out,
  * the cloud control plane (`saas/`, a private repository checked out beside
  * this one, skipped when absent). The projects themselves are on the table
  * model now, so each copy gets its frozen 0.30 `config/` (the plan-golden
@@ -29,9 +29,9 @@ function workspaceAliases(): Record<string, string> {
     const aliases: Record<string, string> = {};
     for (const name of fs.readdirSync(path.join(REPO, "packages"))) {
         const source = path.join(REPO, "packages", name, "src", "index.ts");
-        if (fs.existsSync(source)) aliases[`@rebasepro/${name}`] = source;
+        if (fs.existsSync(source)) aliases[`@corabase/${name}`] = source;
     }
-    aliases["@rebasepro/server/schema"] = path.join(REPO, "packages", "server", "src", "schema", "index.ts");
+    aliases["@corabase/server/schema"] = path.join(REPO, "packages", "server", "src", "schema", "index.ts");
     return aliases;
 }
 const ALIASES = workspaceAliases();

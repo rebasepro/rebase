@@ -22,10 +22,10 @@ reached no client. The last is the default storage source, which declaring a
 named bucket no longer moves.
 
 :::tip[After upgrading, restart the managed database]
-The managed development database outlives `rebase dev`, so one that 0.24 started
+The managed development database outlives `corabase dev`, so one that 0.24 started
 keeps 0.24's connection proxy, and with it a bug 0.25 fixes: beside a running
-`rebase dev`, a failed statement could leave the next query on that connection
-answering no rows. Run `rebase db stop` once after the upgrade; the next command
+`corabase dev`, a failed statement could leave the next query on that connection
+answering no rows. Run `corabase db stop` once after the upgrade; the next command
 starts it again with 0.25.
 :::
 
@@ -51,7 +51,7 @@ these if your app relies on the old behaviour:
   `<STORAGE_PATH>__<key>`, not beside the runtime's own base path. If you set
   `STORAGE_PATH` and a named local bucket already holds files, boot names the
   old directory, and `STORAGE_PATH__<KEY>` keeps serving it. A compose file from
-  `rebase init` or `rebase eject` mounts its volume at `/uploads`. That volume
+  `corabase init` or `corabase eject` mounts its volume at `/uploads`. That volume
   holds only the default bucket, and the image's user cannot write to it. Mount
   it at `/storage` with `STORAGE_PATH: /storage/uploads`, as the new compose
   files do.
@@ -59,10 +59,10 @@ these if your app relies on the old behaviour:
   `503 SERVICE_UNAVAILABLE`,** such as an S3 bucket that is down or a host a
   function `fetch()`es. It was a `500` whose code was the socket error
   (`ECONNREFUSED`), or `INTERNAL_ERROR`.
-- **`rebase db push` keeps the CHECK and EXCLUDE constraints on a collection's
-  table,** where the first push after `rebase schema introspect` dropped them.
+- **`corabase db push` keeps the CHECK and EXCLUDE constraints on a collection's
+  table,** where the first push after `corabase schema introspect` dropped them.
   The destructive check now counts the drop of one too, so
-  `rebase db migrate --refuse-destructive` stops on a migration that drops one.
+  `corabase db migrate --refuse-destructive` stops on a migration that drops one.
   Drop a constraint you no longer want by hand.
 
 These names still work, warn once at runtime, and have a replacement:
@@ -117,7 +117,7 @@ JSON. The other tools keep their `structuredContent`.
 that read the listing from `structuredContent` parses the text block instead;
 its content is the same. See [The remote endpoint](/docs/ai/mcp/#the-remote-endpoint).
 
-## 70. `@rebasepro/app` no longer exports `es`
+## 70. `@corabase/app` no longer exports `es`
 
 The package's entry re-exported the Spanish translation table, `es`, which put
 the Spanish strings into every bundle built from it. Translations other than
@@ -129,7 +129,7 @@ strings, pass overrides to `<Rebase translations={…}>`; to pin the language,
 pass `locale`.
 
 ```bash
-grep -rnE "import \{[^}]*\bes\b[^}]*\} from \"@rebasepro/app\"" --exclude-dir=node_modules .
+grep -rnE "import \{[^}]*\bes\b[^}]*\} from \"@corabase/app\"" --exclude-dir=node_modules .
 ```
 
 ## 71. A plain `OPTIONS` to a route with no handler is a 404
@@ -282,14 +282,14 @@ one, existed: admins could not insert or update.
 anything that refers to those policies by name, such as a migration or a script
 that drops them. The old names never existed in the database.
 
-**What to change:** nothing for the database. The next boot or `rebase db push`
+**What to change:** nothing for the database. The next boot or `corabase db push`
 drops the truncated policy and creates one policy per operation. Update any
 script that names the old policies.
 
 ## 80. Sessions last 30 days of inactivity by default
 
 The refresh token's default lifetime is now 30 days on every entry point. A
-server started with the `rebase-server` runtime (or `rebase start`) used 400
+server started with the `rebase-server` runtime (or `corabase start`) used 400
 days whenever `JWT_REFRESH_EXPIRES_IN` was unset; a hand-written
 `initializeRebaseBackend` already used 30.
 
@@ -358,7 +358,7 @@ Collections that declare a `beforeSave` are not checked at the boundary (the
 hook may fill the value), as before. Server code writing in-process
 (`rebase.dataAsAdmin`) is not affected.
 
-## 83. `QueryBuilder` and `createBackups` are no longer exported from `@rebasepro/client`
+## 83. `QueryBuilder` and `createBackups` are no longer exported from `@corabase/client`
 
 Both were the engines behind client calls.
 
@@ -370,7 +370,7 @@ Both were the engines behind client calls.
 
 `client.ws` is unchanged.
 
-## 84. `useBackendStorageSource` is removed from `@rebasepro/app`
+## 84. `useBackendStorageSource` is removed from `@corabase/app`
 
 ```ts
 // before

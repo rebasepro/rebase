@@ -1,5 +1,5 @@
-import type { IncludeSpec, LogicalCondition, TableDescriptor } from "@rebasepro/types";
-import { parseCaseFoldedFieldPath, parseRelationAggregateSort, scopeGrants } from "@rebasepro/types";
+import type { IncludeSpec, LogicalCondition, TableDescriptor } from "@corabase/types";
+import { parseCaseFoldedFieldPath, parseRelationAggregateSort, scopeGrants } from "@corabase/types";
 import {
     includableRelations,
     IncludeSpecError,
@@ -9,7 +9,7 @@ import {
     type RelatedTables,
     relationOf,
     UNSERVED_TABLE
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { ApiError } from "../errors";
 
 /**
@@ -43,7 +43,7 @@ import { ApiError } from "../errors";
  *   ordinary foreign-key write by a key scoped to this table alone.
  *
  * One definition for both request boundaries: the REST routes and the
- * realtime socket (`@rebasepro/server-postgres`) call the same functions.
+ * realtime socket (`@corabase/server-postgres`) call the same functions.
  * Only ever refuses a narrowed credential; a person's own session holds the
  * whole data plane and RLS decides its rows.
  *

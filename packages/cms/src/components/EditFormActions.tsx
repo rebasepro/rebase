@@ -1,26 +1,26 @@
 
 
 import type { FormContext } from "../types/fields";
-import type { EntityAction, EntityActionClickProps, SidePanelController, AdminCollection } from "@rebasepro/cms-types";
+import type { EntityAction, EntityActionClickProps, SidePanelController, AdminCollection } from "@corabase/cms-types";
 import React, { useMemo } from "react";
-import { RebaseContext, Entity } from "@rebasepro/cms-types";
+import { RebaseContext, Entity } from "@corabase/cms-types";
 import type { EntityFormActionsProps } from "../types/components/EntityFormActionsProps";
 import { copyEntityAction, deleteEntityAction, unlinkEntityAction } from "./common/default_entity_actions";
 import { entityActionName, mergeEntityActions, resolveEntityActionState } from "../util/entity_actions";
 import { resolveEntityAction } from "../util/resolutions";
-import { rowOfEntity } from "@rebasepro/app";
-import { Button, CircularProgress, cls, defaultBorderMixin, DialogActions, IconButton, LoadingButton, Tooltip, Typography } from "@rebasepro/ui";
-import { AlertCircleIcon, iconSize } from "@rebasepro/ui";
+import { rowOfEntity } from "@corabase/app";
+import { Button, CircularProgress, cls, defaultBorderMixin, DialogActions, IconButton, LoadingButton, Tooltip, Typography } from "@corabase/ui";
+import { AlertCircleIcon, iconSize } from "@corabase/ui";
 import {
     useCustomizationController,
     useSnackbarController,
     useTranslation
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { SideDialogController, useSideDialogContext } from "./SideDialogs";
-import { FormexController } from "@rebasepro/forms";
-import { ErrorTooltip } from "@rebasepro/app";
-import { usePermissions } from "@rebasepro/app";
-import { getIcon } from "@rebasepro/app";
+import { FormexController } from "@corabase/forms";
+import { ErrorTooltip } from "@corabase/app";
+import { usePermissions } from "@corabase/app";
+import { getIcon } from "@corabase/app";
 import { useAdminContext } from "../hooks/useAdminContext";
 import { useChildViewSource } from "../hooks/useChildViewSource";
 

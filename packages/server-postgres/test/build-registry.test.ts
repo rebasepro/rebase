@@ -1,5 +1,5 @@
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { pgTable, serial, text, integer } from "drizzle-orm/pg-core";
 import { buildTableRegistry } from "../src/model/build-registry";
 
@@ -31,8 +31,8 @@ describe("buildTableRegistry", () => {
 
     beforeEach(() => {
         jest.restoreAllMocks();
-        jest.spyOn(require("@rebasepro/server").logger, "warn").mockImplementation(() => undefined);
-        jest.spyOn(require("@rebasepro/server").logger, "info").mockImplementation(() => undefined);
+        jest.spyOn(require("@corabase/server").logger, "warn").mockImplementation(() => undefined);
+        jest.spyOn(require("@corabase/server").logger, "info").mockImplementation(() => undefined);
     });
 
     it("registers each table's runtime table over its catalogue table", () => {

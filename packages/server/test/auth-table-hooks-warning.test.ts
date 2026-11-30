@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
-import type { TableHooks } from "@rebasepro/types";
+import type { TableHooks } from "@corabase/types";
 import { warnOnAuthTableDataHooks } from "../src/auth/auth-table-hooks-warning";
 import { logger } from "../src/utils/logger";
 

@@ -8,8 +8,8 @@ import {
     TextField,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { AuthControllerContext, useSnackbarController } from "@rebasepro/app";
+} from "@corabase/ui";
+import { AuthControllerContext, useSnackbarController } from "@corabase/app";
 import type { ReviewConfig, StagedChange, StagedChangeOperation, StagedTableReview, StateFieldReview } from "../config/types";
 import { useReviewApi, type ReviewApi, type ReviewRow } from "../hooks/useReviewApi";
 import { useReviewTranslation, type ReviewTranslationKey } from "../i18n";

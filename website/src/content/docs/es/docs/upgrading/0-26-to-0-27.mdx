@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d31bda68937de77
+sourceHash: 276f0dc726669ed7
 slug: es/docs/upgrading/0-26-to-0-27
 title: Actualización de 0.26 a 0.27
 sidebar_label: 0.26 → 0.27
@@ -30,7 +30,7 @@ Si la intención era que coincidiera con cualquiera de los dos días, déjelo co
 
 ```typescript
 // backend/crons/first-monday.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * 1",
@@ -61,11 +61,11 @@ Un trabajo rechazado no se registra y no se ejecuta, mientras que el resto del b
 
 ## 100. Un despliegue gestionado o vista previa falla cuando un archivo de función o de cron no se carga
 
-Un archivo de función o cron que arrojaba un error o no se analizaba sintácticamente durante la importación solía omitirse, de modo que el despliegue reportaba `✓ Live` y superaba sus pruebas de verificación mientras todas las rutas de ese archivo respondían con un error 404. Los pods en Corabase Cloud ahora se ejecutan con `REBASE_REQUIRE_FILES_LOADED`, en un runtime compatible, de modo que la nueva versión nunca pasa al estado preparado (ready), la versión anterior continúa prestando servicio y el despliegue se detiene señalando el archivo y el motivo.
+Un archivo de función o cron que arrojaba un error o no se analizaba sintácticamente durante la importación solía omitirse, de modo que el despliegue reportaba `✓ Live` y superaba sus pruebas de verificación mientras todas las rutas de ese archivo respondían con un error 404. Los pods en Corabase Cloud ahora se ejecutan con `CORABASE_REQUIRE_FILES_LOADED`, en un runtime compatible, de modo que la nueva versión nunca pasa al estado preparado (ready), la versión anterior continúa prestando servicio y el despliegue se detiene señalando el archivo y el motivo.
 
 Un proyecto que haya estado funcionando con un archivo en ese estado se encontrará con este comportamiento en su próximo despliegue. Los rollouts de flota y los rollbacks no están sujetos a esto. Un archivo que se importa limpiamente y no exporta ninguna función o trabajo, como un helper, se sigue omitiendo.
 
-**Qué cambiar:** realice el despliegue y luego corrija o elimine el archivo que este indique. Fuera de Corabase Cloud nada cambia a menos que configure manualmente `REBASE_REQUIRE_FILES_LOADED=true`. Consulte [Environment & Configuration](/docs/getting-started/configuration/).
+**Qué cambiar:** realice el despliegue y luego corrija o elimine el archivo que este indique. Fuera de Corabase Cloud nada cambia a menos que configure manualmente `CORABASE_REQUIRE_FILES_LOADED=true`. Consulte [Environment & Configuration](/docs/getting-started/configuration/).
 
 ## 101. El cliente de navegador usa autenticación por cookies por defecto
 

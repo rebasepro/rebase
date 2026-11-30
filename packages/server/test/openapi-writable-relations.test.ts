@@ -10,7 +10,7 @@
  */
 import { buildTableInputSchema } from "../src/api/openapi-generator";
 import { descriptorOf, tablesFromCollections } from "./helpers/tables";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 const profiles: LegacyCollectionConfig = { slug: "profiles", name: "Profiles", table: "profiles", properties: { id: { name: "ID", type: "number", isId: "increment" } } };
 const tags: LegacyCollectionConfig = { slug: "tags", name: "Tags", table: "tags", properties: { id: { name: "ID", type: "string", isId: "uuid" } } };

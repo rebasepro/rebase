@@ -1,7 +1,7 @@
 /**
  * `.br` and `.gz` beside a static build's content-hashed assets, written when
  * the build is folded into a bundle. A Vite build with `rebasePrecompress()`
- * (`@rebasepro/app/vitePlugin`) has written them already, by the same rule
+ * (`@corabase/app/vitePlugin`) has written them already, by the same rule
  * (`isPrecompressibleAsset`), and an existing sibling is never rewritten.
  *
  * The runtime serves a sibling when the browser accepts its encoding
@@ -26,7 +26,7 @@
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
-import { isPrecompressibleAsset, PRECOMPRESS_MIN_BYTES } from "@rebasepro/types";
+import { isPrecompressibleAsset, PRECOMPRESS_MIN_BYTES } from "@corabase/types";
 
 export interface PrecompressOutcome {
     /** Files that got at least one sibling. */

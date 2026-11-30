@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals
 import { CronScheduler, validateCronExpression, findMostRecentSlot, parseCronExpression } from "./cron-scheduler";
 import { createCronStore } from "./cron-store";
 import type { CronJobPersistedState, CronJobRunSummary, CronRunLease, CronStore } from "./cron-store";
-import type { CronJobDefinition, CronJobLogEntry } from "@rebasepro/types";
+import type { CronJobDefinition, CronJobLogEntry } from "@corabase/types";
 import type { LoadedCronJob } from "./cron-loader";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { logger } from "../utils/logger";
@@ -426,7 +426,7 @@ schedule: "30 2 * * 1" })]);
             const log = await scheduler.triggerJob("leaky");
 
             expect(log!.success).toBe(false);
-            expect(log!.error).toBe("Failed query: [redacted — set REBASE_LOG_RAW_QUERIES=true in development to see it]");
+            expect(log!.error).toBe("Failed query: [redacted — set CORABASE_LOG_RAW_QUERIES=true in development to see it]");
             expect(scheduler.getJob("leaky")!.lastError).not.toContain("alice@acme.com");
             expect(scheduler.getJob("leaky")!.lastError).not.toContain("$2b$12$");
         });
@@ -435,7 +435,7 @@ schedule: "30 2 * * 1" })]);
             // Asserted on what reaches stdout, not on a spy over `logger.info`:
             // the redaction happens inside the logger, so a spy would only
             // ever show its input. Production mode, because the JSON envelope
-            // is what `rebase cloud debug logs` reads off the pod.
+            // is what `corabase cloud debug logs` reads off the pod.
             const originalEnv = {
                 NODE_ENV: process.env.NODE_ENV,
                 LOG_LEVEL: process.env.LOG_LEVEL
@@ -594,7 +594,7 @@ schedule: "30 2 * * 1" })]);
         });
 
         it("clears the complaint when the job is re-registered with a valid schedule", () => {
-            // `rebase dev` re-registers on every reload. A fixed schedule must
+            // `corabase dev` re-registers on every reload. A fixed schedule must
             // stop being reported, or the panel accuses you of a bug you fixed.
             scheduler.registerJobs([makeJob("nightly-report", { schedule: "0 0 3 * * *" })]);
             scheduler.registerJobs([makeJob("nightly-report", { schedule: "0 3 * * *" })]);

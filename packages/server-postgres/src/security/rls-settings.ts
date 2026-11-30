@@ -1,5 +1,5 @@
-import { adminRequestRoleFor, ANONYMOUS_USER_IDS, declaredDatabaseRls, REBASE_ADMIN_ROLE } from "@rebasepro/types";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import { adminRequestRoleFor, ANONYMOUS_USER_IDS, declaredDatabaseRls, CORABASE_ADMIN_ROLE } from "@corabase/types";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 import type { AuthContext } from "./rls-enforcement";
 
 /**
@@ -31,7 +31,7 @@ export interface PostgresRlsConfig {
      *   name it can return in {@link requestRoles}; a name outside that list
      *   fails the request.
      *
-     * Env: `REBASE_RLS_REQUEST_ROLE` (a name).
+     * Env: `CORABASE_RLS_REQUEST_ROLE` (a name).
      */
     requestRole?: string | RequestRoleMap | ((auth: AuthContext) => string);
     /**
@@ -45,7 +45,7 @@ export interface PostgresRlsConfig {
      * to the operator — roles managed in Terraform, a DBA who creates every role
      * by hand — and only checks them, failing the boot with the SQL to run.
      *
-     * Env: `REBASE_RLS_PROVISION_ROLE`.
+     * Env: `CORABASE_RLS_PROVISION_ROLE`.
      */
     provisionRole?: ProvisionRoleMode;
     /**
@@ -60,7 +60,7 @@ export interface PostgresRlsConfig {
      * - `"none"`: nothing. Grants are yours; a table you have not granted is
      *   refused, never widened.
      *
-     * Env: `REBASE_RLS_GRANTS`.
+     * Env: `CORABASE_RLS_GRANTS`.
      */
     grants?: GrantsMode;
     /**
@@ -70,7 +70,7 @@ export interface PostgresRlsConfig {
      * nothing from Corabase's policies. Restrictive policies always apply to
      * everyone: they can only take access away.
      *
-     * Env: `REBASE_RLS_POLICY_TARGET`.
+     * Env: `CORABASE_RLS_POLICY_TARGET`.
      */
     policyTarget?: PolicyTargetMode;
     /**
@@ -87,7 +87,7 @@ export interface PostgresRlsConfig {
      *   Corabase did before. For a database where `rebase_admin` cannot be
      *   created, or a connection that is subject to RLS and cannot be granted it.
      *
-     * Env: `REBASE_RLS_ADMIN_POLICIES`.
+     * Env: `CORABASE_RLS_ADMIN_POLICIES`.
      */
     adminPolicies?: AdminPoliciesMode;
     /**
@@ -114,7 +114,7 @@ export interface PostgresRlsConfig {
      *   `auth.uid()` / `auth.jwt()` see the caller.
      * - A function returning `[name, value]` pairs, for any other convention.
      *
-     * Env: `REBASE_RLS_IDENTITY` (a named form).
+     * Env: `CORABASE_RLS_IDENTITY` (a named form).
      */
     identity?: IdentityMode | ((auth: AuthContext, role: string) => readonly (readonly [string, string])[]);
     /**
@@ -123,7 +123,7 @@ export interface PostgresRlsConfig {
      * `"warn"` (default), `"refuse"` to fail the boot, `"ignore"` for a role
      * shared on purpose.
      *
-     * Env: `REBASE_RLS_SHARED_ROLE`.
+     * Env: `CORABASE_RLS_SHARED_ROLE`.
      */
     sharedRole?: SharedRoleMode;
 }
@@ -247,22 +247,22 @@ export function rlsConfigFromEnv(
     read: (name: string) => string | undefined
 ): PostgresRlsConfig | undefined {
     const fromEnv: PostgresRlsConfig = {};
-    const requestRole = read("REBASE_RLS_REQUEST_ROLE");
+    const requestRole = read("CORABASE_RLS_REQUEST_ROLE");
     if (requestRole) fromEnv.requestRole = requestRole;
-    const provisionRole = read("REBASE_RLS_PROVISION_ROLE");
-    if (provisionRole) fromEnv.provisionRole = oneOf(provisionRole, ["auto", "never"] as const, "REBASE_RLS_PROVISION_ROLE");
-    const grants = read("REBASE_RLS_GRANTS");
-    if (grants) fromEnv.grants = oneOf(grants, ["schema", "managed", "none"] as const, "REBASE_RLS_GRANTS");
-    const policyTarget = read("REBASE_RLS_POLICY_TARGET");
-    if (policyTarget) fromEnv.policyTarget = oneOf(policyTarget, ["public", "requestRole"] as const, "REBASE_RLS_POLICY_TARGET");
-    const adminPolicies = read("REBASE_RLS_ADMIN_POLICIES");
-    if (adminPolicies) fromEnv.adminPolicies = oneOf(adminPolicies, ["adminRole", "public"] as const, "REBASE_RLS_ADMIN_POLICIES");
-    const identity = read("REBASE_RLS_IDENTITY");
-    if (identity) fromEnv.identity = oneOf(identity, ["rebase", "supabase"] as const, "REBASE_RLS_IDENTITY");
-    const defaultPolicies = read("REBASE_RLS_DEFAULT_POLICIES");
-    if (defaultPolicies) fromEnv.defaultPolicies = oneOf(defaultPolicies.toLowerCase(), ["true", "false"] as const, "REBASE_RLS_DEFAULT_POLICIES") === "true";
-    const sharedRole = read("REBASE_RLS_SHARED_ROLE");
-    if (sharedRole) fromEnv.sharedRole = oneOf(sharedRole, ["warn", "refuse", "ignore"] as const, "REBASE_RLS_SHARED_ROLE");
+    const provisionRole = read("CORABASE_RLS_PROVISION_ROLE");
+    if (provisionRole) fromEnv.provisionRole = oneOf(provisionRole, ["auto", "never"] as const, "CORABASE_RLS_PROVISION_ROLE");
+    const grants = read("CORABASE_RLS_GRANTS");
+    if (grants) fromEnv.grants = oneOf(grants, ["schema", "managed", "none"] as const, "CORABASE_RLS_GRANTS");
+    const policyTarget = read("CORABASE_RLS_POLICY_TARGET");
+    if (policyTarget) fromEnv.policyTarget = oneOf(policyTarget, ["public", "requestRole"] as const, "CORABASE_RLS_POLICY_TARGET");
+    const adminPolicies = read("CORABASE_RLS_ADMIN_POLICIES");
+    if (adminPolicies) fromEnv.adminPolicies = oneOf(adminPolicies, ["adminRole", "public"] as const, "CORABASE_RLS_ADMIN_POLICIES");
+    const identity = read("CORABASE_RLS_IDENTITY");
+    if (identity) fromEnv.identity = oneOf(identity, ["rebase", "supabase"] as const, "CORABASE_RLS_IDENTITY");
+    const defaultPolicies = read("CORABASE_RLS_DEFAULT_POLICIES");
+    if (defaultPolicies) fromEnv.defaultPolicies = oneOf(defaultPolicies.toLowerCase(), ["true", "false"] as const, "CORABASE_RLS_DEFAULT_POLICIES") === "true";
+    const sharedRole = read("CORABASE_RLS_SHARED_ROLE");
+    if (sharedRole) fromEnv.sharedRole = oneOf(sharedRole, ["warn", "refuse", "ignore"] as const, "CORABASE_RLS_SHARED_ROLE");
     if (Object.keys(fromEnv).length === 0) return config;
     const merged = { ...config, ...fromEnv };
     // Checked now, so a mistyped variable fails the boot here.
@@ -285,17 +285,17 @@ export function resolveRlsSettings(config: PostgresRlsConfig | undefined): RlsSe
     /** The request roles an admin request can arrive as. */
     let adminFrom: string[];
     if (requestRole === undefined) {
-        roles = [REBASE_USER_ROLE];
-        roleFor = () => REBASE_USER_ROLE;
+        roles = [CORABASE_USER_ROLE];
+        roleFor = () => CORABASE_USER_ROLE;
         inheritTo = roles;
         adminFrom = roles;
     } else if (typeof requestRole === "string") {
-        const name = checkRoleName(requestRole, "rls.requestRole (REBASE_RLS_REQUEST_ROLE)");
+        const name = checkRoleName(requestRole, "rls.requestRole (CORABASE_RLS_REQUEST_ROLE)");
         roles = [name];
         roleFor = () => name;
         inheritTo = roles;
         adminFrom = roles;
-        if (name !== REBASE_USER_ROLE) nonDefaults.push(`requestRole=${name}`);
+        if (name !== CORABASE_USER_ROLE) nonDefaults.push(`requestRole=${name}`);
     } else if (typeof requestRole === "function") {
         const declared = (config?.requestRoles ?? []).map(r => checkRoleName(r, "rls.requestRoles"));
         if (declared.length === 0) {
@@ -353,10 +353,10 @@ export function resolveRlsSettings(config: PostgresRlsConfig | undefined): RlsSe
                 adminRequestRoleFor(role),
                 `rls.adminPolicies "adminRole": the admin role for "${role}" (use a request role of at most 57 bytes, or adminPolicies "public")`
             );
-            if (roles.includes(admin) || admin === REBASE_ADMIN_ROLE) {
+            if (roles.includes(admin) || admin === CORABASE_ADMIN_ROLE) {
                 throw new Error(
                     `rls.adminPolicies "adminRole": admin requests for "${role}" would run as "${admin}", which is ` +
-                    `${admin === REBASE_ADMIN_ROLE ? "the role the admin policies are written TO" : "also a request role"}. Rename the request role.`
+                    `${admin === CORABASE_ADMIN_ROLE ? "the role the admin policies are written TO" : "also a request role"}. Rename the request role.`
                 );
             }
             adminRoles.set(role, admin);
@@ -441,7 +441,7 @@ export function cliRlsSettings(
     const read = (name: string): string | undefined => env[name]?.trim() || undefined;
     const declared = declaredDatabaseRls();
     const settings = resolveRlsSettings(rlsConfigFromEnv(declared, read));
-    if (read("REBASE_RLS_REQUEST_ROLE") || declared.requestRole !== undefined || !recordedRoles?.length) return settings;
+    if (read("CORABASE_RLS_REQUEST_ROLE") || declared.requestRole !== undefined || !recordedRoles?.length) return settings;
     const roles = recordedRoles.map((r) => checkRoleName(r, "rebase.schema_meta request_roles"));
     // Which recorded role is an anonymous one is not recorded, so each gets
     // its admin counterpart: a superset of what the boot provisions.

@@ -8,8 +8,8 @@
  * and only rows whose `user_id` is `rebase.uid()`, so SQL run as a caller
  * (`getSql`) sees that caller's browsers and nobody else's.
  */
-import type { PushSubscriptionInfo, PushTarget } from "@rebasepro/types";
-import { LOAD_REQUEST_ROLES_PLPGSQL } from "@rebasepro/common";
+import type { PushSubscriptionInfo, PushTarget } from "@corabase/types";
+import { LOAD_REQUEST_ROLES_PLPGSQL } from "@corabase/common";
 
 export const PUSH_SUBSCRIPTIONS_TABLE = "rebase.push_subscriptions";
 

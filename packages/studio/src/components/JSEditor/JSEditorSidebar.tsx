@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import { tableAccessExpression, type TableInfo } from "./table_access";
 import {
     cls,
@@ -13,7 +13,7 @@ import {
     Tooltip,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export interface JSSnippet {
     id: string;

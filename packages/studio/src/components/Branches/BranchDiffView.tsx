@@ -26,10 +26,10 @@ import {
     TableRow,
     Tabs,
     Typography
-} from "@rebasepro/ui";
-import type { ChipColorKey } from "@rebasepro/ui";
-import { useApiBase, useApiConfig, useSnackbarController, useTranslation } from "@rebasepro/app";
-import type { BranchDiff, BranchInfo, BranchMergeResult, BranchReferencingRows, BranchRowChange, BranchSchemaChange, BranchTableDataDiff } from "@rebasepro/types";
+} from "@corabase/ui";
+import type { ChipColorKey } from "@corabase/ui";
+import { useApiBase, useApiConfig, useSnackbarController, useTranslation } from "@corabase/app";
+import type { BranchDiff, BranchInfo, BranchMergeResult, BranchReferencingRows, BranchRowChange, BranchSchemaChange, BranchTableDataDiff } from "@corabase/types";
 
 import { classifyLoadFailure, type LoadFailure } from "../load-failure";
 import { LoadFailureView } from "../load-failure-view";

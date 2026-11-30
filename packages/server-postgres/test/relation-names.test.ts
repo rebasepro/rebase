@@ -9,8 +9,8 @@
  * relation" or, worse, silently loads nothing.
  */
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, rel, type TableDescriptor } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel, type TableDescriptor } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { servedKeyOf, tableRelationName } from "../src/schema/relation-names";
 

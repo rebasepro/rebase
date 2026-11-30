@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Every `@rebasepro/<pkg>/<subpath>` this repo writes down is a path that
+ * Every `@corabase/<pkg>/<subpath>` this repo writes down is a path that
  * package actually exports.
  *
  * Two places recommended one that did not exist. `packages/studio/src/index.ts`
  * and its README both said "use deep imports:
- * `@rebasepro/studio/components/SQLEditor/SQLEditor`", and that package's
+ * `@corabase/studio/components/SQLEditor/SQLEditor`", and that package's
  * `exports` map has exactly `.` and `./package.json` — so following the advice
  * fails at resolution with ERR_PACKAGE_PATH_NOT_EXPORTED, with nothing the
  * reader can configure to fix it. `packages/cms/src/index.ts` said "import it
@@ -41,7 +41,7 @@ const dim = (s) => `\x1b[2m${s}\x1b[0m`;
 function exportMaps() {
     const maps = new Map();
     for (const member of workspacePackages(ROOT)) {
-        if (!member.name.startsWith("@rebasepro/")) continue;
+        if (!member.name.startsWith("@corabase/")) continue;
         const manifest = path.join(ROOT, member.dir, "package.json");
         if (!fs.existsSync(manifest)) continue;
         const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
@@ -90,15 +90,15 @@ const findings = [];
  * flagging them would bury the one line that is.
  */
 const REFERENCE =
-    /(?:from|import|require)\s*\(?\s*["'](@rebasepro\/([a-z0-9-]+)((?:\/[A-Za-z0-9_.-]+)+))["']/g;
+    /(?:from|import|require)\s*\(?\s*["'](@corabase\/([a-z0-9-]+)((?:\/[A-Za-z0-9_.-]+)+))["']/g;
 
 /**
- * Every directory in this repository that writes `@rebasepro/<pkg>/<subpath>`.
+ * Every directory in this repository that writes `@corabase/<pkg>/<subpath>`.
  *
  * It scanned three, and four more contained such specifiers. The riskiest is
  * `tooling/rebase-agent-skills`, whose files are COPIED INTO USER PROJECTS —
- * `@rebasepro/cms/editor`, `@rebasepro/server/functions`,
- * `@rebasepro/ui/index.css` — so an unexported subpath there is shipped advice,
+ * `@corabase/cms/editor`, `@corabase/server/functions`,
+ * `@corabase/ui/index.css` — so an unexported subpath there is shipped advice,
  * followed on a machine this repository never sees. `app/` is the dogfood
  * project and `examples/` are what a reader copies from.
  */
@@ -133,7 +133,7 @@ const targets = [
     for (const file of targets) {
         const text = fs.readFileSync(file, "utf8");
         for (const m of text.matchAll(REFERENCE)) {
-            const name = `@rebasepro/${m[2]}`;
+            const name = `@corabase/${m[2]}`;
             const subpath = `.${m[3]}`;
             const exported = maps.get(name);
             // Unknown package, or one that declares no `exports` map.
@@ -146,7 +146,7 @@ const targets = [
 }
 
 if (findings.length === 0) {
-    console.log(green(`✓ subpath imports: every @rebasepro/*/… reference resolves against its package's exports.`));
+    console.log(green(`✓ subpath imports: every @corabase/*/… reference resolves against its package's exports.`));
     process.exit(0);
 }
 

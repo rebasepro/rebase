@@ -36,11 +36,11 @@ const translatePath = useTranslatedPath(lang);
 // those APIs moves. `style` rather than `h-[560px]` because show_app builds
 // Tailwind's standard utilities only, and this file is meant to paste there.
 const ORDER_DESK = `import { useState } from "react";
-import { useAggregate, useRowWrites } from "@rebasepro/app";
-import { CollectionPanel, RecordForm } from "@rebasepro/cms";
+import { useAggregate, useRowWrites } from "@corabase/app";
+import { CollectionPanel, RecordForm } from "@corabase/cms";
 import {
   BarChart, Button, ChartCard, KpiGrid, KpiTile, SplitView, TimeSeriesChart,
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export function OrderDesk() {
   const [openId, setOpenId] = useState<string>();
@@ -112,8 +112,8 @@ export function OrderDesk() {
 
 const COLUMNS = [
     { tag: "whatsnew.claude.tag", title: "whatsnew.claude.title", desc: "whatsnew.claude.desc", handle: "show_table · show_record · show_app" },
-    { tag: "whatsnew.parts.tag", title: "whatsnew.parts.title", desc: "whatsnew.parts.desc", handle: "@rebasepro/cms · @rebasepro/ui" },
-    { tag: "whatsnew.rows.tag", title: "whatsnew.rows.title", desc: "whatsnew.rows.desc", handle: "@rebasepro/app" },
+    { tag: "whatsnew.parts.tag", title: "whatsnew.parts.title", desc: "whatsnew.parts.desc", handle: "@corabase/cms · @corabase/ui" },
+    { tag: "whatsnew.rows.tag", title: "whatsnew.rows.title", desc: "whatsnew.rows.desc", handle: "@corabase/app" },
 ] as const;
 ---
 <section class="chapter drafted relative ground-raised py-chapter">

@@ -1,8 +1,8 @@
 import React from "react";
 import { render } from "@testing-library/react";
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import { fakeClient, fakeStorageSource } from "./helpers/fakes";
 
 /**

@@ -1,4 +1,4 @@
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 // From config/collections/events.ts:
 /** A wrapper around the whole properties object: read-only once created, decided by a form rule it adds. */

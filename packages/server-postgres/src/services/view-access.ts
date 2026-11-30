@@ -10,8 +10,8 @@
  * `beforeQueryConditions`) — and not of the server's own work, which reads
  * with no viewer at all.
  */
-import type { TableDescriptor } from "@rebasepro/types";
-import { ApiError } from "@rebasepro/server";
+import type { TableDescriptor } from "@corabase/types";
+import { ApiError } from "@corabase/server";
 import { currentFieldViewer } from "./field-viewer";
 import { DEFAULT_VIEW_ROLES } from "../schema/plan/view-names";
 

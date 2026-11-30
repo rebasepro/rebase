@@ -7,7 +7,7 @@
  * A Corabase Cloud project runs under `NODE_ENV=production`, where the first
  * account to register is not promoted (`registration-policy.ts`), so a fresh
  * project's admin panel is a login form nobody holds credentials for. The way
- * in was `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` set before the first
+ * in was `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` set before the first
  * deploy, which nobody knew to do — and the person who owns the project is
  * already signed in, to the platform's console.
  *
@@ -59,9 +59,9 @@
  */
 import { Hono } from "hono";
 import { z } from "zod";
-import { normalizeEmail } from "@rebasepro/common";
-import { ADMIN_ROLE } from "@rebasepro/types";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import { normalizeEmail } from "@corabase/common";
+import { ADMIN_ROLE } from "@corabase/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError } from "../api/errors";
 import { logger } from "../utils/logger";

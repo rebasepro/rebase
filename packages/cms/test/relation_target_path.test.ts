@@ -1,6 +1,6 @@
-import { getRelationTargetPath } from "@rebasepro/cms";
-import { normalizeToEntityRelation } from "@rebasepro/cms-types";
-import type { PostgresCollectionConfig, RelationProperty } from "@rebasepro/cms-types";
+import { getRelationTargetPath } from "@corabase/cms";
+import { normalizeToEntityRelation } from "@corabase/cms-types";
+import type { PostgresCollectionConfig, RelationProperty } from "@corabase/cms-types";
 
 const companies: PostgresCollectionConfig = {
     name: "Companies",

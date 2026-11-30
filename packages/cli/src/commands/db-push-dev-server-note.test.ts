@@ -1,8 +1,8 @@
 /**
- * `rebase db push` beside a running `rebase dev` on the same database says
+ * `corabase db push` beside a running `corabase dev` on the same database says
  * that the dev server applies schema edits as files are saved.
  *
- * From a migration report: a `db push --dry-run` run beside `rebase dev` said
+ * From a migration report: a `db push --dry-run` run beside `corabase dev` said
  * "No changes" for columns that were not there a minute earlier. Correct —
  * dev had applied them on save — but it read as a planner bug until the dev
  * server was found.
@@ -23,7 +23,7 @@ vi.mock("../utils/project", async importOriginal => ({
     findEnvFile: () => path.join(ROOT, ".env"),
     readEnvFile: () => ({ DATABASE_URL }),
     resolveTsx: () => "/bin/true",
-    getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+    getActiveBackendPlugin: () => "@corabase/server-postgres",
     resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
 }));
 
@@ -36,7 +36,7 @@ vi.mock("../dev-db/prepare", () => ({
         description: "the configured database"
     })),
     managedNotices: () => [],
-    DEV_DATABASE_KIND_ENV: "REBASE_DEV_DATABASE_KIND",
+    DEV_DATABASE_KIND_ENV: "CORABASE_DEV_DATABASE_KIND",
     devDatabaseKind: () => "external" as const,
     resolveProjectDatabase: () => ({ kind: "external" as const, url: DATABASE_URL, source: "env-file" as const }),
     resolveActiveBranch: () => null,
@@ -73,9 +73,9 @@ afterEach(() => {
 
 afterAll(() => fs.rmSync(ROOT, { recursive: true, force: true }));
 
-const note = () => printed.find(line => line.includes("`rebase dev` is running on this database"));
+const note = () => printed.find(line => line.includes("`corabase dev` is running on this database"));
 
-describe("db push beside a running `rebase dev`", () => {
+describe("db push beside a running `corabase dev`", () => {
     it("says the dev server on this database applies schema edits as you save", async () => {
         writeDevRun("localhost:5432/shop");
 
@@ -85,7 +85,7 @@ describe("db push beside a running `rebase dev`", () => {
         expect(note()).toContain("applies new tables and columns as you save, so a change it has already applied is not listed here");
     });
 
-    it("says nothing about a `rebase dev` on another database", async () => {
+    it("says nothing about a `corabase dev` on another database", async () => {
         writeDevRun("localhost:5432/staging");
 
         await dbCommand("push", argv("db", "push", "--dry-run"));
@@ -93,7 +93,7 @@ describe("db push beside a running `rebase dev`", () => {
         expect(note()).toBeUndefined();
     });
 
-    it("says nothing on `rebase dev`'s own start-up push, which is quiet", async () => {
+    it("says nothing on `corabase dev`'s own start-up push, which is quiet", async () => {
         writeDevRun("localhost:5432/shop");
 
         await runDriverDbCommand(argv("db", "push"), { quiet: true });

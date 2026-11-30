@@ -14,7 +14,7 @@ Corabase includes a built-in email system that powers password reset, email veri
 Email is configured via the `email` property inside `auth` in `initializeRebaseBackend()`:
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 const backend = await initializeRebaseBackend({
     server, app,
@@ -141,7 +141,7 @@ smtp: { host: "smtp.mailgun.org", port: 587, auth: { user: "postmaster@your-doma
 A common pattern is to use `loadEnv` with extended variables:
 
 ```typescript
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 import { z } from "zod";
 
 export const env = loadEnv({
@@ -221,7 +221,7 @@ users someone else's mark. On the managed runtime, set `EMAIL_LOGO_URL` instead.
 
 ### Template Functions
 
-Each built-in template is a standalone function exported from `@rebasepro/server` (also `getMagicLinkTemplate`, `getEmailOtpTemplate`, `getEmailChangeTemplate`, `getEmailChangeNoticeTemplate`). Each takes an optional `logoUrl` as its last argument:
+Each built-in template is a standalone function exported from `@corabase/server` (also `getMagicLinkTemplate`, `getEmailOtpTemplate`, `getEmailChangeTemplate`, `getEmailChangeNoticeTemplate`). Each takes an optional `logoUrl` as its last argument:
 
 ```typescript
 import {
@@ -229,7 +229,7 @@ import {
     getEmailVerificationTemplate,
     getUserInvitationTemplate,
     getWelcomeEmailTemplate,
-} from "@rebasepro/server";
+} from "@corabase/server";
 ```
 
 #### getPasswordResetTemplate
@@ -292,10 +292,10 @@ All templates greet the user by `displayName` if available, otherwise by the ema
 
 Override any built-in template by providing a function in `emailConfig.templates` (keys: `passwordReset`, `emailVerification`, `userInvitation`, `welcomeEmail`, `magicLink`, `emailOtp`, `emailChange`, `emailChangeNotice`).
 
-> **IMPORTANT FOR AGENTS:** `user.displayName` is user input, exactly as the account was registered — markup and all. Build template HTML with the `html` tagged template from `@rebasepro/server`, which escapes every interpolation, never with a plain template literal.
+> **IMPORTANT FOR AGENTS:** `user.displayName` is user input, exactly as the account was registered — markup and all. Build template HTML with the `html` tagged template from `@corabase/server`, which escapes every interpolation, never with a plain template literal.
 
 ```typescript
-import { html } from "@rebasepro/server";
+import { html } from "@corabase/server";
 
 auth: {
     email: {
@@ -440,7 +440,7 @@ auth: {
 The email service is attached to the `rebase` server-side singleton as `rebase.email` — always, configured or not (see [Checking Email Configuration](#checking-email-configuration)). This allows sending emails programmatically from custom functions, cron jobs, and collection callbacks.
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 // Check if email can send
 if (rebase.email.isConfigured()) {
@@ -457,7 +457,7 @@ if (rebase.email.isConfigured()) {
 
 ```typescript
 // functions/send-report.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/", requireAuth, async (c) => {
@@ -484,7 +484,7 @@ export default defineFunction((app, { rebase }) => {
 
 ```typescript
 // crons/weekly-digest.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     name: "weekly-digest",
@@ -514,7 +514,7 @@ export default defineCron({
 ### Checking Email Configuration
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 // `rebase.email` is ALWAYS present server-side — `RebaseServerClient` declares
 // it non-optional, and when SMTP is not configured a stand-in is wired whose
@@ -631,11 +631,11 @@ When using a custom `sendEmail` function instead of SMTP, `verifyConnection()` s
 
 ```typescript
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server";
+import type { HonoEnv } from "@corabase/server";
 import { getRequestListener } from "@hono/node-server";
 import { createServer } from "http";
-import { initializeRebaseBackend, loadEnv } from "@rebasepro/server";
-import { createPostgresAdapter, createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend, loadEnv } from "@corabase/server";
+import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import { z } from "zod";
 
 // 1. Load and validate environment
@@ -669,7 +669,7 @@ await initializeRebaseBackend({
     database: postgresAdapter,
     auth: {
         jwtSecret: env.JWT_SECRET,
-        serviceKey: env.REBASE_SERVICE_KEY,
+        serviceKey: env.CORABASE_SERVICE_KEY,
         allowRegistration: env.ALLOW_REGISTRATION,
         email: {
             from: env.SMTP_FROM,

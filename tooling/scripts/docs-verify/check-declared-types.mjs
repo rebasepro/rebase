@@ -20,7 +20,7 @@
  * `plugins` field on `RebaseCMSConfig`.
  *
  * The check: every top-level `interface X` or `type X = { … }` in a fenced block
- * whose `X` is a type a `@rebasepro/*` package exports is compared, member by
+ * whose `X` is a type a `@corabase/*` package exports is compared, member by
  * member, with the real declaration (resolved through the same program as the
  * name check, so barrels and re-exports work). Two findings:
  *

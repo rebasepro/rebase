@@ -14,22 +14,22 @@ const translatePath = useTranslatedPath(lang);
 // The daily loop, in the order you actually run it.
 const loop = [
     {
-        cmd: "rebase init",
+        cmd: "corabase init",
         title: "Scaffold, or adopt what exists",
-        desc: "Creates the backend and the admin panel and wires them together. Already have a database? rebase schema introspect writes the table files from it instead.",
+        desc: "Creates the backend and the admin panel and wires them together. Already have a database? corabase schema introspect writes the table files from it instead.",
     },
     {
-        cmd: "rebase db push",
+        cmd: "corabase db push",
         title: "Move the schema",
         desc: "Diffs your tables against the database and applies the change. db generate + db migrate when you want the SQL in version control.",
     },
     {
-        cmd: "rebase generate-sdk",
+        cmd: "corabase generate-sdk",
         title: "Regenerate the types",
         desc: "Writes a typed client from your tables — or from a running backend with --from <url>, in a repo that has no schema of its own.",
     },
     {
-        cmd: "rebase dev",
+        cmd: "corabase dev",
         title: "Run it, with no database to install",
         desc: "Backend and panel together with hot reload. No DATABASE_URL? A managed Postgres starts with them — nothing to install, no Docker, no compose file to maintain.",
     },
@@ -80,7 +80,7 @@ app.<span class="text-amber-400">post</span>(<span class="text-green-400">"/"</s
 <span class="text-tone-500">// → POST /api/functions/checkout</span>`;
 
 const resourcesCode = `<span class="text-tone-500">// backend/resources.ts</span>
-<span class="text-blue-400">import</span> { database, bucket, topic } <span class="text-blue-400">from</span> <span class="text-green-400">"@rebasepro/types"</span>;
+<span class="text-blue-400">import</span> { database, bucket, topic } <span class="text-blue-400">from</span> <span class="text-green-400">"@corabase/types"</span>;
 
 <span class="text-blue-400">export const</span> analytics = <span class="text-amber-400">database</span>(<span class="text-green-400">"analytics"</span>, { engine: <span class="text-green-400">"postgres"</span> });
 <span class="text-blue-400">export const</span> media     = <span class="text-amber-400">bucket</span>(<span class="text-green-400">"media"</span>, { engine: <span class="text-green-400">"s3"</span>, transport: <span class="text-green-400">"direct"</span> });
@@ -379,7 +379,7 @@ import ChapterRule from "../ChapterRule.astro";
                                 <span class="text-primary-light mr-3">~</span>
                                 <span class="text-tone-max">{t("devpage.28")}</span>
                             </div>
-                            <button data-track-copy="dev-skills" data-command="rebase skills install"
+                            <button data-track-copy="dev-skills" data-command="corabase skills install"
                                     class="copy-btn shrink-0 text-tone-500 hover:text-tone-max transition-colors"
                                     aria-label="Copy command" title="Copy to clipboard">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"

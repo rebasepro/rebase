@@ -1,6 +1,6 @@
 import { getDevDatabaseUrl, getTableExcludes, getTableIncludesFromTables } from "../src/cli-helpers";
 import { tablesFromCollections } from "./helpers/tables";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import * as fs from "fs";
 import * as path from "path";
 import { execSync } from "child_process";

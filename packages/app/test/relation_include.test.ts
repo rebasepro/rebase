@@ -11,7 +11,7 @@
  * surface renders and whose rows every read embedded for every parent.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { getRelationIncludeParams } from "../src/util/previews";
 
 const users: AdminCollection = { slug: "users", name: "Users", table: "users", properties: { name: { type: "string" } } };

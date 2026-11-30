@@ -1,11 +1,11 @@
-import type { NavigationEntry } from "@rebasepro/cms-types";
+import type { NavigationEntry } from "@corabase/cms-types";
 import React, { useContext } from "react";
-import { ChevronDownIcon, cls, iconSize, Typography } from "@rebasepro/ui";
+import { ChevronDownIcon, cls, iconSize, Typography } from "@corabase/ui";
 
-import { IconForView, getIcon } from "@rebasepro/app";
+import { IconForView, getIcon } from "@corabase/app";
 import { DrawerNavigationItem, DrawerNavigationItemProps } from "./DrawerNavigationItem";
 import { DrawerExpansionContext } from "./drawer_expansion";
-import { useComponentOverride, useNavigationGroupLabel } from "@rebasepro/app";
+import { useComponentOverride, useNavigationGroupLabel } from "@corabase/app";
 import { NAVIGATION_DEFAULT_GROUP_NAME } from "../hooks/navigation/utils";
 
 export interface DrawerNavigationGroupProps {

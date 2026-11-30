@@ -1,7 +1,7 @@
 /**
- * Which of the two things `rebase db backup …` means.
+ * Which of the two things `corabase db backup …` means.
  *
- * The cloud family spells the listing `rebase cloud db backup list`. Locally
+ * The cloud family spells the listing `corabase cloud db backup list`. Locally
  * the same words *created a backup*: `backup` dispatched straight to
  * `backupCommand`, which parsed permissively and dropped "list" into the
  * positionals it never reads. One CLI, two spellings, and the wrong guess wrote

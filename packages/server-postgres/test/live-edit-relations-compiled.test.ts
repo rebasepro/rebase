@@ -10,8 +10,8 @@
  * edited definitions as boot compiles its own — and this plans the three
  * kinds of edit the Studio makes over a schema holding all three relations.
  */
-import { col, defineTable, rel, type AnyTableDef } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel, type AnyTableDef } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { generateSchemaCommit } from "../src/schema/generate-schema-commit";
 
 function schema(options: { notes?: boolean; budget?: boolean; tagsPublic?: boolean } = {}): AnyTableDef[] {

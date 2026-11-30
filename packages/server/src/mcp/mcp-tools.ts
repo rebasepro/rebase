@@ -27,9 +27,9 @@
  * second lock, not the main one: a `data:write` token still cannot write a row
  * the user could not write themselves.
  */
-import type { AuthAdapter, CallerCredential, DataDriver, OrderBySpec, TableDescriptor, UiTablePreferences } from "@rebasepro/types";
-import { ALL_WHERE_FILTER_OPS, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, mergeUiTablePreferences, scopeGrants, scopeGrantsAny } from "@rebasepro/types";
-import { type FieldViewer, OrderBySpecError, canWriteColumn, canWriteRelation, columnByKey, isSoftDeleteRestore, relationOf, serializeOrderBy } from "@rebasepro/common";
+import type { AuthAdapter, CallerCredential, DataDriver, OrderBySpec, TableDescriptor, UiTablePreferences } from "@corabase/types";
+import { ALL_WHERE_FILTER_OPS, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, mergeUiTablePreferences, scopeGrants, scopeGrantsAny } from "@corabase/types";
+import { type FieldViewer, OrderBySpecError, canWriteColumn, canWriteRelation, columnByKey, isSoftDeleteRestore, relationOf, serializeOrderBy } from "@corabase/common";
 import { scopeDataDriver } from "../auth/rls-scope.js";
 import { ApiError } from "../api/errors.js";
 import { assertWriteRequestValid } from "../api/rest/write-validation.js";
@@ -669,7 +669,7 @@ async function readPage(
 
 /**
  * The `ui://` resource show_table, show_record and show_app open: the admin
- * panel's views, built by `@rebasepro/mcp-apps` (or from the project's own
+ * panel's views, built by `@corabase/mcp-apps` (or from the project's own
  * frontend, by `rebaseMcpViewPlugin`).
  *
  * The base address. `/mcp` lists and advertises the view at this address

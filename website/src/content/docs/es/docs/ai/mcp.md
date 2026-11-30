@@ -1,11 +1,11 @@
 ---
-sourceHash: 45287aaccd50b0cc
+sourceHash: 9174b691906ab89a
 title: Servidor MCP
 sidebar_label: Servidor MCP
 description: Conecta Claude Code, Cursor, Gemini CLI o cualquier cliente MCP a un proyecto de Corabase — las 53 herramientas que expone, la credencial con la que se autentica y la compuerta de loopback que se interpone entre un agente y producción.
 ---
 
-`@rebasepro/mcp` es un servidor de [Model Context Protocol](https://modelcontextprotocol.io)
+`@corabase/mcp` es un servidor de [Model Context Protocol](https://modelcontextprotocol.io)
 que proporciona a un asistente de IA herramientas reales sobre un proyecto de Corabase: leer y
 escribir filas, administrar usuarios, ejecutar migraciones, invocar funciones y controlar el servidor
 de desarrollo.
@@ -29,28 +29,28 @@ dentro de un proyecto.
 
 ## Conectar un cliente
 
-El servidor se ejecuta desde tu proyecto: `@rebasepro/mcp` es una devDependency que todo
-scaffold de `rebase init` fija con la CLI, y cada bloque a continuación —toda la
-integración— inicia esa copia (`pnpm exec rebase-mcp`, o `npx --no rebase-mcp`
+El servidor se ejecuta desde tu proyecto: `@corabase/mcp` es una devDependency que todo
+scaffold de `corabase init` fija con la CLI, y cada bloque a continuación —toda la
+integración— inicia esa copia (`pnpm exec corabase-mcp`, o `npx --no corabase-mcp`
 en un proyecto npm), nunca una más reciente de npm. Un proyecto más antiguo la añade una vez,
-con `rebase skills install --mcp` o `pnpm add -D @rebasepro/mcp`.
+con `corabase skills install --mcp` o `pnpm add -D @corabase/mcp`.
 
-`rebase init` escribe el bloque para cada agente que elijas cuando
-[configura tus agentes de codificación de IA](/docs/ai/skills#set-up-by-rebase-init), manteniendo
-cualquier otro servidor que ya esté en el archivo. `rebase init --agent cursor,codex` hace
+`corabase init` escribe el bloque para cada agente que elijas cuando
+[configura tus agentes de codificación de IA](/docs/ai/skills#set-up-by-corabase-init), manteniendo
+cualquier otro servidor que ya esté en el archivo. `corabase init --agent cursor,codex` hace
 lo mismo sin preguntar.
 
-**Claude Code** — `.mcp.json` en la raíz de tu proyecto. `rebase init` escribe este
+**Claude Code** — `.mcp.json` en la raíz de tu proyecto. `corabase init` escribe este
 archivo por ti:
 
 ```json title=".mcp.json"
 {
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "."
+        "CORABASE_PROJECT_DIR": "."
       }
     }
   }
@@ -63,11 +63,11 @@ archivo por ti:
 ```json title=".cursor/mcp.json"
 {
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "${workspaceFolder}"
+        "CORABASE_PROJECT_DIR": "${workspaceFolder}"
       }
     }
   }
@@ -79,11 +79,11 @@ archivo por ti:
 ```json title=".gemini/settings.json"
 {
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "."
+        "CORABASE_PROJECT_DIR": "."
       }
     }
   }
@@ -94,12 +94,12 @@ archivo por ti:
 Codex lee la configuración de un proyecto solo una vez que hayas confiado en él:
 
 ```toml title=".codex/config.toml"
-[mcp_servers.rebase]
+[mcp_servers.corabase]
 command = "pnpm"
-args = ["exec", "rebase-mcp"]
+args = ["exec", "corabase-mcp"]
 
-[mcp_servers.rebase.env]
-REBASE_PROJECT_DIR = "."
+[mcp_servers.corabase.env]
+CORABASE_PROJECT_DIR = "."
 ```
 
 **Kiro** — `.kiro/settings/mcp.json`:
@@ -107,11 +107,11 @@ REBASE_PROJECT_DIR = "."
 ```json title=".kiro/settings/mcp.json"
 {
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "."
+        "CORABASE_PROJECT_DIR": "."
       }
     }
   }
@@ -124,12 +124,12 @@ un transporte explícito:
 ```json title=".vscode/mcp.json"
 {
   "servers": {
-    "rebase": {
+    "corabase": {
       "type": "stdio",
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "${workspaceFolder}"
+        "CORABASE_PROJECT_DIR": "${workspaceFolder}"
       }
     }
   }
@@ -138,19 +138,19 @@ un transporte explícito:
 
 **Windsurf** lee los servidores MCP solo desde su configuración a nivel de usuario, por lo que no hay
 ningún archivo de proyecto que escribir. Añade el servidor en sus ajustes de MCP como `"command": "pnpm"`,
-`"args": ["--dir", "/absolute/path/to/your/project", "exec", "rebase-mcp"]`, con esa ruta como `REBASE_PROJECT_DIR`.
+`"args": ["--dir", "/absolute/path/to/your/project", "exec", "corabase-mcp"]`, con esa ruta como `CORABASE_PROJECT_DIR`.
 
 Cualquier cliente MCP que pueda generar un servidor stdio funcionará; la estructura es la misma.
 
 ### Sobre qué directorio actúa
 
-`REBASE_PROJECT_DIR` es el directorio que contiene `rebase.json`. Existe **un** orden de
+`CORABASE_PROJECT_DIR` es el directorio que contiene `corabase.json`. Existe **un** orden de
 precedencia, y es el mismo en todos los clientes:
 
-1. **El bloque de entorno** — `REBASE_PROJECT_DIR`, `REBASE_BASE_URL`,
-   `REBASE_API_TOKEN`. Si alguno de ellos está establecido, el proyecto `default` se reconstruye
+1. **El bloque de entorno** — `CORABASE_PROJECT_DIR`, `CORABASE_BASE_URL`,
+   `CORABASE_API_TOKEN`. Si alguno de ellos está establecido, el proyecto `default` se reconstruye
    a partir de ellos en cada inicio.
-2. **El directorio de trabajo del servidor**, cuando contiene un `rebase.json`. Un proyecto
+2. **El directorio de trabajo del servidor**, cuando contiene un `corabase.json`. Un proyecto
    en el que te encuentres tiene prioridad sobre cualquier cosa recordada en `~/.rebase/projects.json`.
 3. **El `default` persistido** en `~/.rebase/projects.json`, cuando ninguno de los dos
    primeros especifica nada.
@@ -173,17 +173,17 @@ identidad por herramienta ni modo de solo lectura; cada herramienta utiliza el m
 
 Cuál es esa credencial, en orden de prioridad:
 
-1. `REBASE_API_TOKEN` del entorno. `REBASE_TOKEN` no se lee aquí:
+1. `CORABASE_API_TOKEN` del entorno. `CORABASE_TOKEN` no se lee aquí:
    es el token del plano de control de la CLI y nunca se envía a la aplicación (el
    servidor lo advierte una vez en stderr cuando es el único configurado). Las herramientas de cloud
    aún lo pasan a la CLI que generan, la cual lo envía al plano de control.
-2. `REBASE_SERVICE_KEY` leída del archivo `.env` del proyecto
-3. La clave de servicio autodescubierta desde `.rebase/state.json` mientras `rebase dev`
+2. `CORABASE_SERVICE_KEY` leída del archivo `.env` del proyecto
+3. La clave de servicio autodescubierta desde `.rebase/state.json` mientras `corabase dev`
    se está ejecutando
 
 2 y 3 son la clave del backend de desarrollo de esta máquina, utilizada únicamente cuando el destino está en
-loopback. Cuando `REBASE_BASE_URL` apunta a otro lugar —`rebase cloud init --claim`
-escribe la dirección del proyecto cloud y ningún `REBASE_API_TOKEN` hasta que un despliegue
+loopback. Cuando `CORABASE_BASE_URL` apunta a otro lugar —`corabase cloud init --claim`
+escribe la dirección del proyecto cloud y ningún `CORABASE_API_TOKEN` hasta que un despliegue
 tenga éxito—, el servidor no envía ningún token y lo indica una vez en stderr.
 
 Un token que registres para un proyecto **prevalece sobre el autodescubrimiento**. El descubrimiento solo
@@ -215,7 +215,7 @@ políticas de administración inyectadas **no** nombran —por lo que RLS no le 
 tus propias políticas indique lo contrario, y sus alcances la restringen aún más:
 
 ```bash
-rebase api-keys create -n "claude-code" \
+corabase api-keys create -n "claude-code" \
   --scopes data:read:articles \
   --expires-in 30
 ```
@@ -226,12 +226,12 @@ descubrir una clave de servicio:
 ```json title=".mcp.json"
 {
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "/absolute/path/to/your/project",
-        "REBASE_API_TOKEN": "rk_live_..."
+        "CORABASE_PROJECT_DIR": "/absolute/path/to/your/project",
+        "CORABASE_API_TOKEN": "rk_live_..."
       }
     }
   }
@@ -271,7 +271,7 @@ rol `admin`. Una tabla puede optar por no aplicar esa línea base y asumir la
 responsabilidad total de su propio RLS:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const medicalRecords = defineTable("medical_records", {
     columns: {
@@ -294,7 +294,7 @@ filas y las escrituras son rechazadas por Postgres. Este es el único control qu
 la credencial predeterminada del servidor MCP en lugar de darla por sentado.
 
 Recuerda que este es un cambio real de RLS, no documental: surte efecto
-solo una vez que `rebase schema generate` y una migración hayan aplicado las políticas. Consulta
+solo una vez que `corabase schema generate` y una migración hayan aplicado las políticas. Consulta
 [Seguridad a nivel de fila (RLS)](/docs/collections/security-rules).
 
 ## La compuerta de loopback
@@ -338,7 +338,7 @@ Un rechazo tiene este aspecto:
 
 ```text
 Error: Refusing to run "delete_row": project "default" points at
-https://api.example.com/, which is not local. Set REBASE_MCP_ALLOW_REMOTE_WRITES=true
+https://api.example.com/, which is not local. Set CORABASE_MCP_ALLOW_REMOTE_WRITES=true
 to allow destructive tools against remote environments.
 ```
 
@@ -350,14 +350,14 @@ la exclusión voluntaria:
 
 ```text
 Error: Refusing to run "rebase_db_push": project "default" sets no DATABASE_URL, so the
-CLI would use the managed development database (PGlite, started by `rebase dev`). You
+CLI would use the managed development database (PGlite, started by `corabase dev`). You
 most likely do not need this tool: the dev server applies the tables in backend/schema to
 that database at boot, additively. After changing a table, restart it with
 rebase_dev_stop and rebase_dev_start. …
 ```
 
 Desde una terminal,
-`rebase db push` y `rebase db migrate` sí se ejecutan en esa base de datos; solo se rechazan
+`corabase db push` y `corabase db migrate` sí se ejecutan en esa base de datos; solo se rechazan
 las herramientas de MCP.
 
 Solo loopback cuenta como local: `localhost`, `*.localhost`, `127.0.0.0/8`, `::1`
@@ -366,7 +366,7 @@ Los rangos privados como `10.x` y `192.168.x` **no** lo hacen —es tan probable
 un clúster de staging compartido como un ordenador portátil, y tratarlos como locales permitiría
 exactamente el accidente que la compuerta existe para evitar.
 
-Establece `REBASE_MCP_ALLOW_REMOTE_WRITES=true` para deshabilitar esta protección. Configurarlo globalmente en los
+Establece `CORABASE_MCP_ALLOW_REMOTE_WRITES=true` para deshabilitar esta protección. Configurarlo globalmente en los
 ajustes de tu cliente MCP elimina la compuerta para cada proyecto al que el servidor pueda acceder, no
 solo para el que tenías en mente.
 
@@ -404,14 +404,14 @@ como el contenido que le permitas leer.
 
 Las configuraciones de los proyectos se almacenan en `~/.rebase/projects.json`, y el servidor
 puede albergar varias a la vez —útil cuando trabajas en entornos locales y remotos.
-Mientras `rebase dev` se está ejecutando, el servidor lee el puerto activo y la clave de servicio
+Mientras `corabase dev` se está ejecutando, el servidor lee el puerto activo y la clave de servicio
 desde `.rebase/state.json` en el directorio del proyecto, que es lo que hace que el caso local no requiera configuración.
 
 :::note[El registro es la última palabra, no la primera]
 El orden de precedencia es el mencionado anteriormente: el bloque de entorno, luego el directorio de trabajo
-cuando contiene un `rebase.json`, y después el `default` persistido.
+cuando contiene un `corabase.json`, y después el `default` persistido.
 
-`REBASE_PROJECT_DIR`, `REBASE_BASE_URL` y `REBASE_API_TOKEN` reconstruyen el
+`CORABASE_PROJECT_DIR`, `CORABASE_BASE_URL` y `CORABASE_API_TOKEN` reconstruyen el
 proyecto `default` **en cada inicio**, no solo en el primero. La reconstrucción es
 de la entrada completa: un token registrado para el `projectDir` anterior se descarta en lugar de
 trasladarse a un directorio para el cual nunca fue emitido. Un `default` derivado de esa manera
@@ -448,20 +448,20 @@ trátalo en consecuencia.
 
 Ocho herramientas llevan una aplicación desde este directorio hasta un backend en producción en
 [Corabase Cloud](/docs/deployment/cloud/) y la mantienen en funcionamiento. Cada una de ellas ejecuta
-`rebase cloud <command> --json` en el directorio del proyecto activo: el mismo
+`corabase cloud <command> --json` en el directorio del proyecto activo: el mismo
 comando que ejecutaría una persona, por lo que no hay una segunda implementación que pueda diferir.
 
 | Herramienta | Ejecuta | Modifica el proyecto |
 |---|---|---|
-| `rebase_cloud_provision` | `rebase cloud init --claim` | Crea uno, sin cuenta |
-| `rebase_cloud_status` | `rebase cloud status` | No |
-| `rebase_cloud_deploy` | `rebase cloud deploy` | Sí |
-| `rebase_cloud_logs` | `rebase cloud logs [--runtime]` | No |
-| `rebase_cloud_env_list` | `rebase cloud env list` | No |
-| `rebase_cloud_env_set` | `rebase cloud env set KEY --stdin` | Sí, a partir del siguiente despliegue |
-| `rebase_cloud_deployments_list` | `rebase cloud deployments list` | No |
-| `rebase_cloud_rollback` | `rebase cloud rollback --yes` | Sí |
-| `rebase_cloud_projects_list` | `rebase cloud projects list --all-orgs` | No |
+| `rebase_cloud_provision` | `corabase cloud init --claim` | Crea uno, sin cuenta |
+| `rebase_cloud_status` | `corabase cloud status` | No |
+| `rebase_cloud_deploy` | `corabase cloud deploy` | Sí |
+| `rebase_cloud_logs` | `corabase cloud logs [--runtime]` | No |
+| `rebase_cloud_env_list` | `corabase cloud env list` | No |
+| `rebase_cloud_env_set` | `corabase cloud env set KEY --stdin` | Sí, a partir del siguiente despliegue |
+| `rebase_cloud_deployments_list` | `corabase cloud deployments list` | No |
+| `rebase_cloud_rollback` | `corabase cloud rollback --yes` | Sí |
+| `rebase_cloud_projects_list` | `corabase cloud projects list --all-orgs` | No |
 
 El flujo habitual de un agente es: `rebase_cloud_provision`, luego proporcionar al usuario la
 URL de reclamación; `rebase_cloud_status` para ver el proyecto (mientras no esté reclamado,
@@ -475,19 +475,19 @@ comprobado contra el enlace del directorio de la sesión, o dicho enlace, o
 el proyecto activo. Una llamada que especifique un proyecto al cual el directorio de la sesión no esté
 vinculado se rechaza antes de que se ejecute nada.
 
-**Bajo qué autoridad.** Lo que sea que la CLI resuelva en ese directorio: `REBASE_TOKEN`
-cuando esté configurado, luego el token que `rebase cloud init --claim` almacenó para un
-proyecto no reclamado, y después la sesión de `rebase cloud login`. En el directorio de ese
-proyecto no reclamado, un `REBASE_TOKEN` que no posea alcance sobre el proyecto se deja a un lado
+**Bajo qué autoridad.** Lo que sea que la CLI resuelva en ese directorio: `CORABASE_TOKEN`
+cuando esté configurado, luego el token que `corabase cloud init --claim` almacenó para un
+proyecto no reclamado, y después la sesión de `corabase cloud login`. En el directorio de ese
+proyecto no reclamado, un `CORABASE_TOKEN` que no posea alcance sobre el proyecto se deja a un lado
 en favor del propio token del proyecto. El plano de control
 comprueba cada llamada al igual que comprueba las de la CLI, por lo que con un token creado mediante
-`rebase cloud tokens create --can logs` un asistente puede leer registros, y el
+`corabase cloud tokens create --can logs` un asistente puede leer registros, y el
 plano de control rechazará sus despliegues, variables y rollbacks. La falta de credenciales, o una credencial rechazada, viene devuelta como un error que indica lo que
-el usuario debe hacer (`rebase cloud login` o reclamar el proyecto).
+el usuario debe hacer (`corabase cloud login` o reclamar el proyecto).
 
 **Por qué la compuerta de loopback no aplica.** La compuerta verifica el `baseUrl` de la aplicación y
 la `DATABASE_URL` de la CLI; estas herramientas no usan ninguno de los dos. Tras `rebase_cloud_provision`,
-`REBASE_BASE_URL` apunta al nuevo proyecto cloud, por lo que aplicar la compuerta sobre él rechazaría
+`CORABASE_BASE_URL` apunta al nuevo proyecto cloud, por lo que aplicar la compuerta sobre él rechazaría
 el propio despliegue que el flujo necesita. El aprovisionamiento en sí solo crea: no altera
 ninguna aplicación ni base de datos existente, y la CLI aún así lo rechaza en un directorio que
 ya está vinculado. Un despliegue, una variable y un rollback modifican cada uno
@@ -497,7 +497,7 @@ producción, `rebase_cloud_env_set` en producción, `rebase_cloud_rollback` y
 `rebase_cloud_provision` responden qué harían y no hacen nada hasta que una llamada
 repita los mismos argumentos con `confirm: true`, el cual el asistente envía solo
 después de que el usuario lo autorice. Un despliegue de vista previa y una variable de vista previa no necesitan ninguno. Para evitar que un asistente modifique un
-proyecto cloud, configura `REBASE_TOKEN` en el entorno del servidor con un token que no tenga las
+proyecto cloud, configura `CORABASE_TOKEN` en el entorno del servidor con un token que no tenga las
 capacidades `deploy` y `env`.
 
 **Leer cualquiera de tus proyectos.** Las herramientas anteriores actúan sobre el proyecto vinculado.
@@ -506,12 +506,12 @@ cuenta que ha iniciado sesión, esté vinculado aquí o no—, `rebase_cloud_pro
 y `rebase_project_use_cloud` (con un id, slug o nombre) apunta las herramientas de datos y
 de administración hacia él: `query_table`, `get_row`, `list_users`, `list_roles`,
 `cron_list_jobs`, `storage_list_objects`. Esas llamadas pasan a través del proxy de Studio de la consola,
-portando la credencial propia de la CLI (`rebase cloud access-token`, leída
+portando la credencial propia de la CLI (`corabase cloud access-token`, leída
 por llamada y nunca almacenada); el plano de control comprueba el acceso de la persona y
 adjunta la clave de servicio del proyecto por su parte, de modo que ninguna clave llega a la máquina.
 Un proyecto con Studio desactivado es rechazado, y el interruptor así lo indica. Es un
 destino remoto como cualquier otro, por lo que las herramientas que modifican datos permanecen rechazadas allí
-a menos que se configure `REBASE_MCP_ALLOW_REMOTE_WRITES`; `rebase_project_switch` regresa
+a menos que se configure `CORABASE_MCP_ALLOW_REMOTE_WRITES`; `rebase_project_switch` regresa
 al anterior.
 
 Cada herramienta es una instantánea:
@@ -561,14 +561,14 @@ contexto del proyecto sin gastar una llamada a herramienta:
 | `rebase://schema` | El esquema de Drizzle generado (`schema.generated.ts`) |
 
 Los archivos de tabla son los módulos del directorio de esquema, aparte de su `index.ts`: la
-clave `tables` de la aplicación de backend en `rebase.json`, por defecto `backend/schema`,
+clave `tables` de la aplicación de backend en `corabase.json`, por defecto `backend/schema`,
 bajo el directorio del proyecto activo o su `app/`.
 
 `rebase://schema` se lista **únicamente si** el esquema generado existe.
 `findBackendDir` busca `backend/` y luego `app/backend/` bajo el directorio del
 proyecto activo, y lee `src/schema.generated.ts` de dondequiera que lo encuentre —
 de modo que tanto la estructura inicial generada como la de este monorrepo funcionan, y un proyecto estructurado de
-una tercera forma, o uno que aún no haya ejecutado `rebase schema generate`, simplemente no
+una tercera forma, o uno que aún no haya ejecutado `corabase schema generate`, simplemente no
 verá ofrecido el recurso.
 
 ## Skills
@@ -576,7 +576,7 @@ verá ofrecido el recurso.
 El servidor también ofrece los 24 [agent skills de Corabase](/docs/ai/skills/) a través
 de la extensión de skills de MCP. Un cliente en la revisión de protocolo 2026-07-28 o posterior
 cargará uno cuando lo necesite. En Claude Code son `/rebase:rebase-tables` y
-similares. Sin `@rebasepro/agent-skills`, el servidor se inicia sin ellos y
+similares. Sin `@corabase/agent-skills`, el servidor se inicia sin ellos y
 lo notifica en stderr.
 
 ## El endpoint remoto
@@ -588,7 +588,7 @@ a nivel de fila. Eso tiene su propia página:
 
 ## Configuración recomendada
 
-- Apunta el servidor a un proyecto **local** y deja `REBASE_MCP_ALLOW_REMOTE_WRITES`
+- Apunta el servidor a un proyecto **local** y deja `CORABASE_MCP_ALLOW_REMOTE_WRITES`
   sin configurar. La compuerta es el elemento más valioso de todo el paquete.
 - Para cualquier cosa remota, registra una **clave API `rk_` con alcance limitado** en lugar de permitir que
   el autodescubrimiento entregue una clave de servicio.

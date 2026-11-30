@@ -40,7 +40,7 @@ const databaseAdmin = {
 /** The catalogue `t` reads from: English, unless a test swaps in another. */
 let translate = (key: string): string => en[key as keyof typeof en] ?? key;
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useTranslation: () => ({
         t: (key: string) => translate(key),
@@ -59,8 +59,8 @@ jest.mock("@rebasepro/app", () => ({
     )
 }));
 
-jest.mock("@rebasepro/types", () => ({
-    ...jest.requireActual<Record<string, unknown>>("@rebasepro/types"),
+jest.mock("@corabase/types", () => ({
+    ...jest.requireActual<Record<string, unknown>>("@corabase/types"),
     isBranchAdmin: () => true
 }));
 
@@ -68,7 +68,7 @@ import { BackupsView } from "../src/components/Backups/BackupsView";
 import { CronJobsView } from "../src/components/CronJobs/CronJobsView";
 import { ApiKeysView } from "../src/components/ApiKeys/ApiKeysView";
 import { BranchesView } from "../src/components/Branches/BranchesView";
-import type { ApiKeyMasked, CronJobStatus } from "@rebasepro/types";
+import type { ApiKeyMasked, CronJobStatus } from "@corabase/types";
 
 const refused = () => Object.assign(new Error("Not authorized"), { status: 403 });
 

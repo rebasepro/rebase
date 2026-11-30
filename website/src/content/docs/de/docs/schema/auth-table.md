@@ -1,5 +1,5 @@
 ---
-sourceHash: 40cf17487ecdb510
+sourceHash: 6b07c99a3d7571d3
 title: Die Benutzertabelle
 sidebar_label: Benutzertabelle
 description: "defineAuthTable deklariert die Tabelle, in der die Authentifizierung Benutzer speichert: die Spalten, die Auth benötigt, eine Self-Read-Policy, Admin-exklusive Berechtigungsspalten und das Zugriffsmodell – Rollen, App-Scopes, persönliche Schlüssel und die Benutzer-Lifecycle-Hooks."
@@ -13,7 +13,7 @@ description: "defineAuthTable deklariert die Tabelle, in der die Authentifizieru
 
 ```ts
 // backend/schema/users.ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -68,7 +68,7 @@ als Collection zu verwalten.
 
 Um Spalten, Rollen oder Hooks hinzuzufügen, deklarieren Sie sie: Beginnen Sie
 mit `backend/schema/users.ts` aus dem Scaffold oder führen Sie
-`rebase schema introspect --users` gegen eine Datenbank aus, die bereits
+`corabase schema introspect --users` gegen eine Datenbank aus, die bereits
 `rebase.users` hat. Beide entsprechen der Tabelle, die Auth anlegt (ein
 `text`-Schlüssel und jede Auth-Spalte), daher ändert `db push` nichts daran, und
 eine Migration aus `db generate` legt sie mit `IF NOT EXISTS` an. Fügen Sie dann
@@ -98,7 +98,7 @@ Admin anzuzeigen, deklarieren Sie die Tabelle, in der sie liegen, mit
 
 ```ts
 import { randomBytes } from "node:crypto";
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const members = defineAuthTable("members", {
     columns: {

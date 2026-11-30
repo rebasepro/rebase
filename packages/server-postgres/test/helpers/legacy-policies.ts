@@ -3,13 +3,13 @@
  * their tables as 0.30 collection literals.
  *
  * The kernel compiles rules against compiled tables only; the collection
- * view of them moved to `@rebasepro/cms-types` with the CMS view model. A
+ * view of them moved to `@corabase/cms-types` with the CMS view model. A
  * fixture goes the way a migrated project goes: lifted
  * (`collectionsToTableDefs`), compiled (`compileTables`), and compiled to
  * policies from its descriptor (`policyTableFromDescriptor` through
  * `policyTableResolver`) — the path `db push` takes.
  */
-import { collectionsToTableDefs, type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { collectionsToTableDefs, type LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     compilePolicyExpression,
     compileTableRulePolicies,
@@ -22,8 +22,8 @@ import {
     type PolicyTable,
     type ResolvePolicyTable,
     type RulePolicySwitches
-} from "@rebasepro/common";
-import type { PolicyExpression, SecurityRule } from "@rebasepro/types";
+} from "@corabase/common";
+import type { PolicyExpression, SecurityRule } from "@corabase/types";
 
 /** The other collections a rule may name (`existsIn` targets, relation targets). */
 export interface LegacyPolicyOptions {

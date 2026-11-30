@@ -8,7 +8,7 @@ same source and must change with it.
 
 ## References
 
-Reference material behind decisions in `@rebasepro/ui`. These are inputs, not
+Reference material behind decisions in `@corabase/ui`. These are inputs, not
 authority: the tokens in `packages/ui/src/theme.css` and `packages/ui/DESIGN.md`
 are what the product follows.
 

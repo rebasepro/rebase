@@ -6,8 +6,8 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import { out, outWarn, outError } from "./cli-output";
 import { resolveTsxLoader } from "./tsx-loader";
-import { formatRelativeTime } from "@rebasepro/utils";
-import type { BranchDiff, BranchMergeResult, DatabaseAdmin } from "@rebasepro/types";
+import { formatRelativeTime } from "@corabase/utils";
+import type { BranchDiff, BranchMergeResult, DatabaseAdmin } from "@corabase/types";
 import {
     diagnoseMissingBin,
     detectProjectPackageManager,
@@ -58,7 +58,7 @@ import {
 } from "./cli-errors";
 import { forAtlas, redactConnectionPasswords } from "./utils/connection-string";
 import { ADMIN_POLICY_ROLE_SQL, dropLegacyAuthSchema, RLS_BOOTSTRAP_SQL, REQUEST_ROLE_FUNCTION_SQL } from "./schema/rls-bootstrap-sql";
-import { declaredRlsPolicyShape, REBASE_ADMIN_ROLE } from "@rebasepro/types";
+import { declaredRlsPolicyShape, CORABASE_ADMIN_ROLE } from "@corabase/types";
 
 import { describeDestructiveFindings, detectDestructiveStatements, decidePushSafety, destructiveOptInFlag, extractPlanStatements, warnIfYesApprovedDestructive, type DestructiveStatement, type ExistingColumnType } from "./schema/destructive-sql";
 import type { LegacyRename } from "./schema/push-legacy-renames";
@@ -133,7 +133,7 @@ const __cliDirname = path.dirname(fileURLToPath(import.meta.url));
  * commands broke for every npm consumer at once: the file was simply absent,
  * and the parent CLI reported the absence as "Dependencies are not installed"
  * at projects that had installed perfectly. 0.18.0 shipped that way — a
- * scaffolded project's first `rebase dev` could not regenerate its schema and
+ * scaffolded project's first `corabase dev` could not regenerate its schema and
  * every `GET /api/data/*` answered `Table not found for collection 'posts'`.
  *
  * The build emits each of them beside this file, so a published copy carries
@@ -176,7 +176,7 @@ function childScriptError(what: string, reason: "script" | "tsx"): string {
         return `✗ Could not find the tsx binary, which ${what} needs to read your table files (backend/schema). `
             + "Install your project's dependencies and try again.";
     }
-    return `✗ The driver's ${what} is missing. This copy of @rebasepro/server-postgres is `
+    return `✗ The driver's ${what} is missing. This copy of @corabase/server-postgres is `
         + "incomplete — reinstall it, or run its build if you are working in the monorepo.";
 }
 
@@ -327,7 +327,7 @@ function migrationsDirArg(): string {
     return migrationsDirUrl(migrationsDir());
 }
 
-/** What a printed `rebase db …` command needs to reach this database again: `""`, or ` --database analytics`. */
+/** What a printed `corabase db …` command needs to reach this database again: `""`, or ` --database analytics`. */
 function targetSuffix(): string {
     return scopedDatabaseTarget()?.commandSuffix ?? "";
 }
@@ -353,7 +353,7 @@ function latestMigrationVersion(): string | null {
 }
 
 /**
- * Stop `rebase db migrate` before Atlas runs when boot or `db push` has already
+ * Stop `corabase db migrate` before Atlas runs when boot or `db push` has already
  * set the database up and it records no migration — see
  * `schema/migrate-path-guard.ts`. A database that cannot be read here is left
  * to Atlas, whose failure has a banner of its own.
@@ -381,7 +381,7 @@ async function refuseProvisionedWithoutHistory(databaseUrl: string): Promise<voi
     throw new CommandStopped("The database was provisioned without migrations.");
 }
 
-/** `rebase db push`'s one line on a database that records migrations. Never fatal. */
+/** `corabase db push`'s one line on a database that records migrations. Never fatal. */
 async function noteMigratedDatabase(databaseUrl: string): Promise<void> {
     let note: string | null;
     try {
@@ -448,7 +448,7 @@ async function stripCarvedOutFromNewestMigration(schemaDir: string): Promise<boo
         }
         outError(chalk.gray(
             "    Left as Atlas wrote it. Delete those statements by hand before running\n" +
-            "    `rebase db migrate` — and please report them: rewriting this is meant to\n" +
+            "    `corabase db migrate` — and please report them: rewriting this is meant to\n" +
             "    be automatic."
         ));
         process.exit(1);
@@ -473,7 +473,7 @@ async function stripCarvedOutFromNewestMigration(schemaDir: string): Promise<boo
 
 /**
  * The newest migration's declared indexes as `CREATE INDEX IF NOT EXISTS`, so
- * `rebase db migrate` can adopt an identical existing index under the declared
+ * `corabase db migrate` can adopt an identical existing index under the declared
  * name before applying it (`adoptIdenticalIndexes`) and the statement then
  * finds it there. Re-hashes the directory when it rewrote anything.
  */
@@ -543,13 +543,13 @@ async function reportDestructiveMigration(migrationSql: string, migrationFile: s
     outWarn("");
     for (const line of destructiveLines(destructive)) outWarn(line);
     outWarn("");
-    outWarn(chalk.yellow("  Review it before `rebase db migrate`. `rebase db migrate --refuse-destructive` will not apply it."));
-    outWarn(chalk.yellow("  Back up first: rebase db backup"));
+    outWarn(chalk.yellow("  Review it before `corabase db migrate`. `corabase db migrate --refuse-destructive` will not apply it."));
+    outWarn(chalk.yellow("  Back up first: corabase db backup"));
     outWarn("");
 }
 
 /**
- * The flags `rebase db` reads for the subcommands it parses itself. Hoisted
+ * The flags `corabase db` reads for the subcommands it parses itself. Hoisted
  * and named `…FLAGS` so the documentation verifier, which reads specs out of
  * this source, sees them.
  */
@@ -573,7 +573,7 @@ async function dbCommand(subcommand: string, rawArgs: string[]): Promise<void> {
         process.exit(1);
     }
 
-    // A second line of defence, and not a redundant one. `rebase db` answers
+    // A second line of defence, and not a redundant one. `corabase db` answers
     // `--help` before it ever spawns this file, but this file is also its own
     // CLI — the driver is spawned directly by `resolvePluginCliScript`, and is
     // executable on its own — so a `--help` reaching here means nobody upstream
@@ -581,8 +581,8 @@ async function dbCommand(subcommand: string, rawArgs: string[]): Promise<void> {
     // `restore` all took `--help` as an ordinary flag and did the work.
     if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
         out("");
-        out(chalk.bold(`  rebase db ${subcommand}`));
-        out(chalk.gray("  Run `rebase db --help` for the full page — this is the driver's own entry point."));
+        out(chalk.bold(`  corabase db ${subcommand}`));
+        out(chalk.gray("  Run `corabase db --help` for the full page — this is the driver's own entry point."));
         out("");
         return;
     }
@@ -606,7 +606,7 @@ async function dbCommand(subcommand: string, rawArgs: string[]): Promise<void> {
 
     if (subcommand === "backup" || subcommand === "restore" || subcommand === "backups") {
         const { backupCommand, restoreCommand, backupsCommand } = await import("./backup/backup-cli");
-        // `rebase cloud db backup list` is how the cloud family spells this, and
+        // `corabase cloud db backup list` is how the cloud family spells this, and
         // locally the same words *created a backup*: "list" was a positional
         // `backupCommand` ignored. One CLI, two spellings, and the wrong guess
         // wrote a dump instead of reading one. Both spellings list now.
@@ -683,7 +683,7 @@ async function databaseTargetsOf(argsList: DbLine, schemaDir: string): Promise<D
         const names = unbound.map(target => target.urlSource).join(", ");
         outError(chalk.red(`  ✗ ${names} ${unbound.length === 1 ? "is" : "are"} not set, so there is no database to connect to. Nothing was run.`));
         outError(chalk.gray("    Set it in .env (or the environment), or pass --database-url <url> with --database <key>."));
-        outError(chalk.gray("    Under `rebase dev`'s managed database, `rebase db …` binds every declared database itself."));
+        outError(chalk.gray("    Under `corabase dev`'s managed database, `corabase db …` binds every declared database itself."));
         throw new CommandStopped(`${names} not set.`);
     }
     return targets;
@@ -851,8 +851,8 @@ async function dbSchemaCommand(
                     "    would serve the new tables with no row filtering."
                 ));
                 outError(chalk.gray(finished.removed
-                    ? `    ${newestSql} was removed. Fix the cause and run \`rebase db generate\` again.`
-                    : `    ${newestSql} could not be removed — delete it by hand before \`rebase db migrate\`.`));
+                    ? `    ${newestSql} was removed. Fix the cause and run \`corabase db generate\` again.`
+                    : `    ${newestSql} could not be removed — delete it by hand before \`corabase db migrate\`.`));
                 if (finished.rehashError) {
                     outError(chalk.gray(
                         `    Re-hashing failed too (${finished.rehashError}); run \`atlas migrate hash\` or generate again.`
@@ -870,7 +870,7 @@ async function dbSchemaCommand(
             // wherever this project is deployed.
             out(chalk.gray(
                 "  ℹ No migration written — nothing in this change is visible to Atlas.\n" +
-                "    Search, vector, trigger and RLS DDL are applied by `rebase db push`, and at\n" +
+                "    Search, vector, trigger and RLS DDL are applied by `corabase db push`, and at\n" +
                 "    boot by the schema ensure. For a migration-only deployment, add\n" +
                 `    ${GENERATED_SQL_DIR}/search.sql, vector.sql, triggers.sql and\n` +
                 "    policies.sql to a migration by hand."
@@ -1097,7 +1097,7 @@ async function dbSchemaCommand(
                     outWarn(chalk.yellow(`  ⚠️  ${destructive.length} of those need confirming: ${describeDestructiveFindings(destructive)}.`));
                     for (const line of destructiveLines(destructive)) outWarn(line);
                     outWarn("");
-                    outWarn(chalk.yellow("  Applying them needs `rebase db push --allow-destructive`. Back up first: rebase db backup"));
+                    outWarn(chalk.yellow("  Applying them needs `corabase db push --allow-destructive`. Back up first: corabase db backup"));
                     outWarn(chalk.gray("  (`--yes` still approves them in this release, with a deprecation warning; from the next it will not.)"));
                     outWarn("");
                 }
@@ -1142,7 +1142,7 @@ async function dbSchemaCommand(
 
                 if (decision === "refuse") {
                     outError(chalk.red("  ✗ Aborting: destructive changes require confirmation."));
-                    outError(chalk.gray("    Re-run interactively, or pass --allow-destructive to proceed. Back up first: rebase db backup"));
+                    outError(chalk.gray("    Re-run interactively, or pass --allow-destructive to proceed. Back up first: corabase db backup"));
                     throw new CommandStopped("Destructive changes need confirmation.");
                 }
                 if (decision === "confirm") {
@@ -1275,8 +1275,8 @@ async function dbSchemaCommand(
                     outError("");
                     for (const line of destructiveLines(destructive)) outError(line);
                     outError("");
-                    outError(chalk.gray("    Nothing was applied. Run `rebase db migrate` without --refuse-destructive to apply them."));
-                    outError(chalk.gray("    Back up first: rebase db backup"));
+                    outError(chalk.gray("    Nothing was applied. Run `corabase db migrate` without --refuse-destructive to apply them."));
+                    outError(chalk.gray("    Back up first: corabase db backup"));
                     process.exit(1);
                 }
                 out(chalk.gray(`  --refuse-destructive: ${extractPlanStatements(plan).length} pending statement(s), none destructive.`));
@@ -1315,7 +1315,7 @@ async function dbSchemaCommand(
         }
 
         out("");
-        out(chalk.green(`  ✓ rebase db ${subcommand}${target.commandSuffix} completed successfully.`));
+        out(chalk.green(`  ✓ corabase db ${subcommand}${target.commandSuffix} completed successfully.`));
         out("");
     }
 }
@@ -1408,7 +1408,7 @@ async function renameLegacyForeignKeys(databaseUrl: string, schemaDir: string, d
         : `  Renaming ${renames.length} relation column(s) that carry the name Corabase derived before 0.13 (data, indexes and`));
     out(chalk.gray(dryRun
         ? "  keeping their data (the plan below still shows them as a drop and an add, because nothing ran):"
-        : "  constraints are kept — the same rename `rebase dev` runs):"));
+        : "  constraints are kept — the same rename `corabase dev` runs):"));
     for (const rename of renames) {
         out(chalk.gray(`       ${rename.table}: "${rename.legacy}" → "${rename.expected}"`));
     }
@@ -1547,7 +1547,7 @@ async function ensureAuthSchemaAndFunctions(databaseUrl: string): Promise<void> 
  * to arrive with the policies, the last step of the push; a refusal from the
  * vector, search or trigger step in between left the new table readable and
  * writable by every caller, with no policy, until a later push or boot fixed
- * it — and a deployment with `REBASE_MIGRATE_ON_BOOT=none` never did. Locked
+ * it — and a deployment with `CORABASE_MIGRATE_ON_BOOT=none` never did. Locked
  * first, a failure later leaves a table that denies, not one that is open.
  *
  * Fatal when a table cannot be locked, and before the steps that follow: the
@@ -1579,7 +1579,7 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
         ));
         outError(chalk.gray(
             "    A table this push created may be readable and writable by every authenticated request\n" +
-            "    until it is. Re-run `rebase db push` — it locks every declared table before anything else."
+            "    until it is. Re-run `corabase db push` — it locks every declared table before anything else."
         ));
         process.exit(1);
     }
@@ -1593,7 +1593,7 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
             : `        ${userRole} still holds its privileges: every authenticated request can read and write every row.`));
     }
     outError(chalk.gray("    Nothing after the schema apply ran. Fix the cause — the connection role must own these\n" +
-        "    tables, or be able to ALTER them — and run `rebase db push` again, or as their owner:"));
+        "    tables, or be able to ALTER them — and run `corabase db push` again, or as their owner:"));
     for (const u of unsecured) {
         const [schema, ...table] = u.table.split(".");
         outError(chalk.bold(`      ALTER TABLE "${schema}"."${table.join(".")}" ENABLE ROW LEVEL SECURITY;`));
@@ -1606,7 +1606,7 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
  * policies reference, before `applyPolicies` runs. Mirrors what the server does
  * at boot (`PostgresBootstrapper.initializeAuth` → `ensureAuthTablesExist`).
  *
- * Without this, `rebase db push` against a database that has never booted the
+ * Without this, `corabase db push` against a database that has never booted the
  * server fails while applying policies with `relation "rebase.users" does not
  * exist` — the documented first-run does `db push` *before* the first `dev`.
  * `ensureAuthTablesExist` is idempotent (CREATE TABLE IF NOT EXISTS), so it is
@@ -1619,7 +1619,7 @@ async function lockManagedTables(databaseUrl: string, schemaDir: string): Promis
  * database a push provisioned read as unstamped to every process, and one a
  * pre-0.31 runtime stamped kept its `v1:` version, which every boot reports
  * as a mismatch — the restamp the server's message tells the operator to do
- * with `rebase db push`. Never fatal: the stamp is a diagnostic.
+ * with `corabase db push`. Never fatal: the stamp is a diagnostic.
  */
 async function stampSchemaVersion(databaseUrl: string, schemaDir: string): Promise<void> {
     try {
@@ -1712,7 +1712,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
                 // Nothing recorded reads as the default role, as at boot.
                 const differs = recorded
                     ? recorded.join(",") !== settings.roles.join(",")
-                    : settings.roles.join(",") !== rls.REBASE_USER_ROLE;
+                    : settings.roles.join(",") !== rls.CORABASE_USER_ROLE;
                 if (differs) await rls.recordRequestRoles(runSql, settings.roles);
                 for (const role of settings.roles) {
                     await rls.ensureAppRole(runSql, schemas, { role, provisionRole: settings.provisionRole, grants: settings.grants, declaredTables });
@@ -1728,7 +1728,7 @@ async function ensureRlsUserRole(databaseUrl: string, schemaDir: string): Promis
         // An `AppRoleSetupError` already ends with the SQL that fixes it.
         const setup = err instanceof rls.AppRoleSetupError;
         outError(chalk.red(
-            `\n  ✗ The schema change was applied, but the "${settings?.defaultRole ?? rls.REBASE_USER_ROLE}" role could not be ` +
+            `\n  ✗ The schema change was applied, but the "${settings?.defaultRole ?? rls.CORABASE_USER_ROLE}" role could not be ` +
             `provisioned: ${setup ? err.message.slice(0, -err.instructions.length).trimEnd() : err instanceof Error ? err.message : String(err)}`
         ));
         outError(chalk.gray(setup ? err.instructions : rls.appRoleSetupInstructions(connectionRole, schemas, settings?.defaultRole, settings?.grants)));
@@ -1775,13 +1775,13 @@ async function applyPolicies(databaseUrl: string, schemaDir: string, pruned: rea
         // boot decides: written there while admin requests still run as the
         // request role, they refuse every admin caller. Otherwise the ones the
         // compiler put there go `TO public`, as they were before.
-        const adminRoleAvailable = policiesContent.includes(`"${REBASE_ADMIN_ROLE}"`)
+        const adminRoleAvailable = policiesContent.includes(`"${CORABASE_ADMIN_ROLE}"`)
             ? await readAdminPoliciesLive(databaseUrl)
             : true;
         if (!adminRoleAvailable) {
             out(chalk.gray(
                 `  The server-or-admin policies are written TO public: the admin request roles are not set up for this ` +
-                `database (\`rebase doctor --database\` says what is missing). A server boot that sets them up moves them TO ${REBASE_ADMIN_ROLE}.`
+                `database (\`corabase doctor --database\` says what is missing). A server boot that sets them up moves them TO ${CORABASE_ADMIN_ROLE}.`
             ));
             // Its own preamble would refuse the whole file where the role cannot be made.
             policiesContent = (await policiesToPublic(schemaDir, policiesContent)).split(`${ADMIN_POLICY_ROLE_SQL};`).join("");
@@ -1845,7 +1845,7 @@ async function dropStaleCompanions(databaseUrl: string, schemaDir: string, admin
         for (const p of dropped) out(chalk.gray(`  ✓ Dropped stale admin-request policy "${p.name}" on ${p.schema}.${p.table}`));
     } catch (err) {
         outError(chalk.red(`  ✗ Could not drop stale admin-request policies: ${err instanceof Error ? err.message : String(err)}`));
-        outError(chalk.gray("    A rule changed since they were written, and they still admit every admin to every row. Run `rebase db push`, or boot the server with provisioning on."));
+        outError(chalk.gray("    A rule changed since they were written, and they still admit every admin to every row. Run `corabase db push`, or boot the server with provisioning on."));
         process.exit(1);
     }
 }
@@ -1869,12 +1869,12 @@ async function moveAdminPoliciesToPublic(databaseUrl: string, schemaDir: string)
         if (moved > 0) {
             out(chalk.gray(
                 `  The server-or-admin policies are written TO public: the admin request roles are not set up for this ` +
-                `database (\`rebase doctor --database\` says what is missing). A server boot that sets them up moves them TO ${REBASE_ADMIN_ROLE}.`
+                `database (\`corabase doctor --database\` says what is missing). A server boot that sets them up moves them TO ${CORABASE_ADMIN_ROLE}.`
             ));
         }
     } catch (err) {
         outError(chalk.red(`  ✗ Could not write the server-or-admin policies TO public: ${err instanceof Error ? err.message : String(err)}`));
-        outError(chalk.gray(`    They are TO ${REBASE_ADMIN_ROLE}, which admin requests cannot use here, so admins read no rows. Run \`rebase db push\` or boot the server with provisioning on.`));
+        outError(chalk.gray(`    They are TO ${CORABASE_ADMIN_ROLE}, which admin requests cannot use here, so admins read no rows. Run \`corabase db push\` or boot the server with provisioning on.`));
         process.exit(1);
     }
 }
@@ -2058,11 +2058,11 @@ async function branchCommand(rawArgs: string[]): Promise<void> {
         outError("");
         outError(chalk.red(`  ✗ Unexpected argument${extras.length > 1 ? "s" : ""}: ${redactConnectionPasswords(extras.join(" "))}`));
         outError("");
-        outError(chalk.gray(`  ${chalk.bold("rebase db branch")} takes one name. A branch name may contain letters,`));
+        outError(chalk.gray(`  ${chalk.bold("corabase db branch")} takes one name. A branch name may contain letters,`));
         outError(chalk.gray("  digits, underscores and hyphens — no spaces."));
         const named = branchNameIn(rawArgs.slice(2));
         if (named) {
-            outError(chalk.gray(`  Did you mean: ${chalk.cyan(redactConnectionPasswords(`rebase db branch ${branchAction} ${[named, ...extras].join("-")}`))}`));
+            outError(chalk.gray(`  Did you mean: ${chalk.cyan(redactConnectionPasswords(`corabase db branch ${branchAction} ${[named, ...extras].join("-")}`))}`));
         }
         outError("");
         process.exit(1);
@@ -2142,7 +2142,7 @@ max: 3 });
                 const name = branchNameIn(rawArgs.slice(2));
                 if (!name) {
                     outError(chalk.red("✗ Branch name is required."));
-                    out(chalk.gray("  Usage: rebase db branch create <name> [--from <source>]"));
+                    out(chalk.gray("  Usage: corabase db branch create <name> [--from <source>]"));
                     process.exit(1);
                 }
                 const source = createSource(rawArgs);
@@ -2165,7 +2165,7 @@ max: 3 });
                 const branches = await branchService.hasBranchRegistry() ? await branchService.listBranches() : [];
                 out("");
                 if (branches.length === 0) {
-                    out(chalk.gray("  No branches found. Create one with: rebase db branch create <name>"));
+                    out(chalk.gray("  No branches found. Create one with: corabase db branch create <name>"));
                 } else {
                     out(chalk.bold(`  🌿 ${branches.length} branch(es):`));
                     out("");
@@ -2189,7 +2189,7 @@ max: 3 });
                 const name = branchNameIn(rawArgs.slice(2));
                 if (!name) {
                     outError(chalk.red("✗ Branch name is required."));
-                    out(chalk.gray("  Usage: rebase db branch delete <name>"));
+                    out(chalk.gray("  Usage: corabase db branch delete <name>"));
                     process.exit(1);
                 }
                 const deleteFlags = arg(BRANCH_FLAGS, { argv: rawArgs.slice(3), permissive: true });
@@ -2218,7 +2218,7 @@ max: 3 });
                 const name = branchNameIn(rawArgs.slice(2));
                 if (!name) {
                     outError(chalk.red("✗ Branch name is required."));
-                    out(chalk.gray("  Usage: rebase db branch info <name>"));
+                    out(chalk.gray("  Usage: corabase db branch info <name>"));
                     process.exit(1);
                 }
                 const info = await branchService.hasBranchRegistry() ? await branchService.getBranchInfo(name) : undefined;
@@ -2229,7 +2229,7 @@ max: 3 });
                     // called this?" — and disagreed about how to say no: delete
                     // failed, info printed `✗ Branch "x" not found.` and exited
                     // 0. Anything reading the status saw success, so
-                    // `rebase db branch info "$b" && deploy_against "$b"` ran
+                    // `corabase db branch info "$b" && deploy_against "$b"` ran
                     // the deploy against a branch that does not exist.
                     outError(chalk.red(`  ✗ Branch "${name}" not found.`));
                     out("");
@@ -2251,7 +2251,7 @@ max: 3 });
                 const name = branchNameIn(rawArgs.slice(2));
                 if (!name || name.startsWith("-")) {
                     outError(chalk.red("✗ Branch name is required."));
-                    out(chalk.gray("  Usage: rebase db branch diff <name> [--json] [--sample-limit <n>]"));
+                    out(chalk.gray("  Usage: corabase db branch diff <name> [--json] [--sample-limit <n>]"));
                     process.exit(1);
                 }
                 const parsed = arg(BRANCH_FLAGS, { argv: rawArgs.slice(3), permissive: true });
@@ -2285,7 +2285,7 @@ max: 3 });
                 const name = branchNameIn(rawArgs.slice(2));
                 if (!name || name.startsWith("-")) {
                     outError(chalk.red("✗ Branch name is required."));
-                    out(chalk.gray("  Usage: rebase db branch merge <name> [--on-conflict abort|branch|target] [--skip-blocked] [--yes]"));
+                    out(chalk.gray("  Usage: corabase db branch merge <name> [--on-conflict abort|branch|target] [--skip-blocked] [--yes]"));
                     process.exit(1);
                 }
                 const parsed = arg(BRANCH_FLAGS, { argv: rawArgs.slice(3), permissive: true });
@@ -2371,7 +2371,7 @@ max: 3 });
                 const keptActive = (): void => {
                     if (!plan.active) return;
                     out(`  ${chalk.gray("○")} ${chalk.bold(plan.active.name)} ${chalk.gray("— this checkout is switched to it, so it is kept")}`);
-                    out(chalk.gray(`    To prune it, leave it first: ${chalk.cyan("rebase db branch switch --off")}`));
+                    out(chalk.gray(`    To prune it, leave it first: ${chalk.cyan("corabase db branch switch --off")}`));
                 };
 
                 out("");
@@ -2468,10 +2468,10 @@ max: 3 });
 
 function printBranchHelp() {
     out(`
-${chalk.bold("rebase db branch")} — Database branching commands
+${chalk.bold("corabase db branch")} — Database branching commands
 
 ${chalk.green.bold("Usage")}
-  rebase db branch ${chalk.blue("<command>")} [options]
+  corabase db branch ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("create")} <name> [--from <source>]   Create a new branch
@@ -2493,7 +2493,7 @@ ${chalk.green.bold("Options")}
   ${chalk.blue.bold("--force")}                           Disconnect other sessions first.
                                     Postgres refuses to copy or drop a database
                                     anything else is connected to — usually your
-                                    own \`rebase dev\`.
+                                    own \`corabase dev\`.
   ${chalk.blue.bold("--json")}                            diff: print the whole diff as JSON, with up
                                     to --sample-limit rows a table (default 100).
   ${chalk.blue.bold("--include-dev-diff")}                Also prune the Atlas scratch databases
@@ -2508,20 +2508,20 @@ ${chalk.green.bold("Options")}
 
 ${chalk.green.bold("Examples")}
   ${chalk.gray("# Create a branch and work on it")}
-  rebase db branch create feature_auth
-  rebase db branch switch feature_auth
+  corabase db branch create feature_auth
+  corabase db branch switch feature_auth
 
   ${chalk.gray("# Create a branch from a specific source")}
-  rebase db branch create staging --from production
+  corabase db branch create staging --from production
 
   ${chalk.gray("# Remove branches older than two weeks, and anything orphaned")}
-  rebase db branch prune --older-than 2w
+  corabase db branch prune --older-than 2w
 
   ${chalk.gray("# List all branches")}
-  rebase db branch list
+  corabase db branch list
 
   ${chalk.gray("# Delete a branch")}
-  rebase db branch delete feature_auth
+  corabase db branch delete feature_auth
 `);
 }
 
@@ -2543,10 +2543,10 @@ function timeAgo(date: Date): string {
 
 /**
  * Whether DATABASE_URL is the managed development database (PGlite), as the
- * CLI resolved it and says in `REBASE_DEV_DATABASE_KIND`.
+ * CLI resolved it and says in `CORABASE_DEV_DATABASE_KIND`.
  */
 function managedDatabase(): boolean {
-    return process.env.REBASE_DEV_DATABASE_KIND === "managed";
+    return process.env.CORABASE_DEV_DATABASE_KIND === "managed";
 }
 
 /**
@@ -2694,7 +2694,7 @@ async function runAtlas(
     const devDatabaseUrl = devDatabase.url;
     // Only for the calls that plan against it: `migrate apply`, `hash` and
     // `status` never read `--dev-url`, so `db migrate` makes no scratch copy.
-    // A database `REBASE_ATLAS_DEV_URL` names is someone else's: not made here.
+    // A database `CORABASE_ATLAS_DEV_URL` names is someone else's: not made here.
     if (takesDevUrl(domain, args) && !devDatabase.named) await scratchDatabase.ensure(databaseUrl, devDatabaseUrl);
 
     // Atlas speaks libpq, which rejects the `sslmode=no-verify` that
@@ -2709,7 +2709,7 @@ async function runAtlas(
     // Gathered only for the invocations that accept the flag — which is
     // `schema apply` and nothing else. `atlas migrate diff` and `migrate apply`
     // both reject `--exclude` outright with `unknown flag`, and passing it there
-    // took `rebase db generate` and `rebase db migrate` down for every project
+    // took `corabase db generate` and `corabase db migrate` down for every project
     // declaring a `search` block; the diff keeps the same objects out of the
     // migration afterwards instead, with `stripCarvedOutStatements`. See
     // `acceptsExcludeFlag`.
@@ -2789,7 +2789,7 @@ async function runAtlas(
 
     // On the managed database a connection is the scarce thing. PGlite is one
     // session behind a socket server that accepts only a few, a running
-    // `rebase dev` holds some of them, and `schema apply` and `migrate apply`
+    // `corabase dev` holds some of them, and `schema apply` and `migrate apply`
     // open two each. The one over the limit is closed unanswered, and Atlas
     // says only `Error: EOF`. So the connection this process keeps between
     // steps is let go while Atlas runs; the next step opens another, which
@@ -2897,7 +2897,7 @@ async function generatePostgresDdlCommand(
         const retired = prepareGeneratedSqlDir(process.cwd(), { retire });
         if (retired.length > 0 && !retire) {
             out(chalk.gray(
-                `  The next \`rebase db push\` or \`rebase db generate\` removes the old copies an earlier ` +
+                `  The next \`corabase db push\` or \`corabase db generate\` removes the old copies an earlier ` +
                 `release committed:\n    ${retired.join(", ")}`
             ));
         } else if (retired.length > 0) {
@@ -2963,7 +2963,7 @@ async function generatePostgresDdlCommand(
  * did would explain. Relation validation refuses to boot on it, permanently,
  * because the rename has already been applied and will not run again.
  *
- * `rebase dev` calls this with `--fix` before starting the backend, so the
+ * `corabase dev` calls this with `--fix` before starting the backend, so the
  * upgrade behaves the way the release note says it does: the column moves and the
  * project keeps working. Without `--fix` it reports and exits non-zero, which is
  * what a build or a CI step wants.
@@ -3019,9 +3019,9 @@ async function schemaStaleCommand(rawArgs: string[]): Promise<void> {
             unreadable = err instanceof Error ? err.message : String(err);
             // Imported here, not at the top: the server is a 1.2 MB bundle plus
             // hono, drizzle and zod, and every driver command — `db push`, the
-            // two runs in each `rebase dev` start — paid ~0.4 s under tsx to
+            // two runs in each `corabase dev` start — paid ~0.4 s under tsx to
             // load it before parsing its argv, for this one debug line.
-            const { logger } = await import("@rebasepro/server");
+            const { logger } = await import("@corabase/server");
             logger.debug(`schema stale: skipped (${unreadable})`);
         }
     }
@@ -3062,7 +3062,7 @@ async function schemaCommand(
     if (subcommand && (rawArgs.includes("--help") || rawArgs.includes("-h"))) {
         out("");
         out(chalk.bold(`  rebase schema ${subcommand}`));
-        out(chalk.gray("  Run `rebase schema --help` for the full page — this is the driver's own entry point."));
+        out(chalk.gray("  Run `corabase schema --help` for the full page — this is the driver's own entry point."));
         out("");
         return;
     }
@@ -3110,7 +3110,7 @@ async function schemaCommand(
         }
 
         // Here we just invoke the local generate-drizzle-schema.ts since we are inside the postgresql-backend
-        // If installed in node_modules, __cliDirname is node_modules/@rebasepro/server-postgres/dist or src.
+        // If installed in node_modules, __cliDirname is node_modules/@corabase/server-postgres/dist or src.
         const generator = resolveChildScript("generate-drizzle-schema");
         if (!generator.ok) {
             outError(chalk.red(childScriptError("schema generator", generator.reason)));

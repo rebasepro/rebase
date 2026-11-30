@@ -1,5 +1,5 @@
 /**
- * `rebase apps list`, one app per line.
+ * `corabase apps list`, one app per line.
  *
  * The line is where a developer checks where each app will be served, so it
  * has to print the address the platform will route — for an app declared at a
@@ -44,15 +44,15 @@ describe("describeApp", () => {
 });
 
 /**
- * `rebase apps config <app>` prints a VITE_API_URL that is right for the app.
+ * `corabase apps config <app>` prints a VITE_API_URL that is right for the app.
  *
  * On a stock scaffold it printed `VITE_API_URL=http://localhost:3401` for the
- * admin, read from a `.rebase/state.json` a `rebase dev` long since stopped
- * had left behind — for an app `rebase build` folds into the backend bundle and
+ * admin, read from a `.rebase/state.json` a `corabase dev` long since stopped
+ * had left behind — for an app `corabase build` folds into the backend bundle and
  * serves on the API's own origin, where the right value is empty, and the
  * value the scaffold's `.env` warns "will follow the bundle into production".
  */
-describe("rebase apps config", () => {
+describe("corabase apps config", () => {
     let root: string;
     let cwd: string;
     let out: string[];
@@ -71,13 +71,13 @@ describe("rebase apps config", () => {
     });
 
     const manifest = (apps: Record<string, unknown>) =>
-        fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify({ rebase: "^1", apps }));
+        fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1", apps }));
     const devState = (pid: number) => {
         fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
         fs.writeFileSync(path.join(root, ".rebase", "state.json"), JSON.stringify({ port: 3401, baseUrl: "http://localhost:3401", pid }));
     };
     const json = async (app: string) => {
-        await appsCommand("config", ["node", "rebase", "apps", "config", app, "--json"]);
+        await appsCommand("config", ["node", "corabase", "apps", "config", app, "--json"]);
         return JSON.parse(out.join("\n"));
     };
 
@@ -97,7 +97,7 @@ describe("rebase apps config", () => {
             backend: { type: "backend", runtime: "managed" },
             admin: { type: "static", root: "frontend", path: "/", build: "true", output: "frontend/dist" }
         });
-        await appsCommand("config", ["node", "rebase", "apps", "config", "admin"]);
+        await appsCommand("config", ["node", "corabase", "apps", "config", "admin"]);
         const text = plain(out.join("\n"));
         expect(text).toMatch(/^VITE_API_URL=$/m);
         expect(text).toMatch(/same origin/i);
@@ -112,7 +112,7 @@ describe("rebase apps config", () => {
 
     it("prints this project's dev port, not a fixed 3001, for an unlinked checkout", async () => {
         manifest({ backend: { type: "backend", runtime: "custom", dockerfile: "Dockerfile" }, web: { type: "static", root: "web", path: "/", output: "web/dist" } });
-        await appsCommand("config", ["node", "rebase", "apps", "config", "web"]);
+        await appsCommand("config", ["node", "corabase", "apps", "config", "web"]);
         const text = plain(out.join("\n"));
         expect(text).toContain(`VITE_API_URL=http://localhost:${getProjectPort(root)}`);
         if (getProjectPort(root) !== 3001) expect(text).not.toContain("localhost:3001");
@@ -126,17 +126,17 @@ describe("rebase apps config", () => {
     it("says the checkout is not linked whether or not dev is running, and which address it printed instead", async () => {
         manifest({ backend: { type: "backend", runtime: "custom", dockerfile: "Dockerfile" } });
 
-        await appsCommand("config", ["node", "rebase", "apps", "config", "backend"]);
+        await appsCommand("config", ["node", "corabase", "apps", "config", "backend"]);
         const stopped = plain(out.join("\n"));
         expect(stopped).toContain("not linked to a project yet");
 
         out.length = 0;
         devState(process.pid);
-        await appsCommand("config", ["node", "rebase", "apps", "config", "backend"]);
+        await appsCommand("config", ["node", "corabase", "apps", "config", "backend"]);
         const running = plain(out.join("\n"));
         expect(running).toContain("not linked to a project yet");
         expect(running).toContain("VITE_API_URL=http://localhost:3401");
-        expect(running).toContain("rebase dev");
+        expect(running).toContain("corabase dev");
     });
 
     it("uses the address of the dev server that is running", async () => {

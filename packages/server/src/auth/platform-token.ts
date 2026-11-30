@@ -14,7 +14,7 @@
  * So the control plane signs a token instead. It checks the caller's project
  * membership, then signs `{ aud: <project>, sub: <who>, scope: "cron:read" }`
  * with a key only it holds, valid for minutes. This server verifies it against
- * the public half — `REBASE_PLATFORM_TOKEN_KEY` — which the platform sets at
+ * the public half — `CORABASE_PLATFORM_TOKEN_KEY` — which the platform sets at
  * deploy. Nothing secret lives in the tenant: the env holds a public key, and
  * leaking it lets nobody mint anything.
  *
@@ -29,7 +29,7 @@
  *   is a static secret by another name.
  * - **Reach another project.** One platform key signs for every tenant, so the
  *   audience is what binds a token to this one: `aud` must equal
- *   `REBASE_PLATFORM_TOKEN_AUDIENCE`.
+ *   `CORABASE_PLATFORM_TOKEN_AUDIENCE`.
  * - **Act as a person of this app.** The caller is `platform:<sub>`: row-level
  *   security sees nobody it knows by that uid, and every surface that checks a
  *   scope other than the granted ones refuses it. On the admin surfaces it
@@ -48,7 +48,7 @@
  * @module
  */
 import type { MiddlewareHandler } from "hono";
-import type { AdminScope } from "@rebasepro/types";
+import type { AdminScope } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { extractBearerToken } from "./bearer-token";
@@ -93,7 +93,7 @@ export const PLATFORM_MCP_SCOPES: readonly string[] = ["data:read", "data:write"
  * email, carry a `jti`, live at most {@link PLATFORM_SIGNIN_MAX_LIFETIME_SECONDS},
  * and is spent by its first use. The control plane mints it only for an owner
  * or admin of the organization that owns the project — someone who could
- * already set `REBASE_ADMIN_EMAIL` and redeploy, which is the reach this
+ * already set `CORABASE_ADMIN_EMAIL` and redeploy, which is the reach this
  * grants, without the password nobody knew to choose. Never on an admin
  * surface or the MCP endpoint: neither lists it.
  */
@@ -120,14 +120,14 @@ export const PLATFORM_TOKEN_MAX_LIFETIME_SECONDS = 600;
 const CLOCK_SKEW_SECONDS = 60;
 
 /** The environment variables a platform sets to turn platform tokens on. */
-export const PLATFORM_TOKEN_KEY_ENV = "REBASE_PLATFORM_TOKEN_KEY";
-export const PLATFORM_TOKEN_AUDIENCE_ENV = "REBASE_PLATFORM_TOKEN_AUDIENCE";
+export const PLATFORM_TOKEN_KEY_ENV = "CORABASE_PLATFORM_TOKEN_KEY";
+export const PLATFORM_TOKEN_AUDIENCE_ENV = "CORABASE_PLATFORM_TOKEN_AUDIENCE";
 /**
  * Where the admin panel's "Continue with Corabase Cloud" goes: the project's page
  * in the platform's console, which mints a sign-in token and comes back. Set by
  * the platform with the other two; optional.
  */
-export const PLATFORM_SIGNIN_URL_ENV = "REBASE_PLATFORM_SIGNIN_URL";
+export const PLATFORM_SIGNIN_URL_ENV = "CORABASE_PLATFORM_SIGNIN_URL";
 
 /** What this server verifies platform tokens against. */
 export interface PlatformTokenConfig {

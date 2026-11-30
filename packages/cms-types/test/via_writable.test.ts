@@ -1,4 +1,4 @@
-import type { JoinStep } from "@rebasepro/types";
+import type { JoinStep } from "@corabase/types";
 import type { CollectionConfig } from "../src/types/collections";
 import type { RelationProperty } from "../src/types/properties";
 import { resolveCollectionRelations } from "../src/util/collection_relations";

@@ -12,7 +12,7 @@
  * time, so every failure ends exactly as it always did.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresProperties } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresProperties } from "@corabase/common/migrate";
 import { ensureTables, type Queryable } from "../src/schema/ensure-tables";
 import { compileSet } from "./helpers/plan-tables";
 

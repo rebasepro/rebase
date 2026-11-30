@@ -74,7 +74,7 @@ plays. You come back for the last line, which is always to camera.
 | close | Corabase is open source. Point it at your Postgres, and your types come with it. |
 
 **Proof.** The collection is an excerpt of the CLI template's `posts.ts`. The
-generator lines are `rebase generate-sdk`'s own. `rebase dev` regenerates the
+generator lines are `corabase generate-sdk`'s own. `corabase dev` regenerates the
 types on save. The error is what `tsc` printed against a generated `Database`
 (tests/e2e/baas-typecheck): *TS2551: Property 'post' does not exist on type
 'TypedDataLayer<Database>'. Did you mean 'posts'?* Server code is typed through
@@ -113,11 +113,11 @@ request".
 | skills | Twenty-three skills teach it how Corabase works, so the code it writes fits your project. |
 | close | Corabase is open source. Your agents get the same API and the same rules as everyone else. |
 
-**Proof.** `.mcp.json` as `rebase init` writes it; 44 local tools in
-packages/mcp; `rebase api-keys create --scopes data:read:articles`; the 403
+**Proof.** `.mcp.json` as `corabase init` writes it; 44 local tools in
+packages/mcp; `corabase api-keys create --scopes data:read:articles`; the 403
 `SCOPE_MISSING` body; *Refusing to run "delete_document": … which is not
-local.* unless `REBASE_MCP_ALLOW_REMOTE_WRITES=true`; 23 skills in
-`@rebasepro/agent-skills`.
+local.* unless `CORABASE_MCP_ALLOW_REMOTE_WRITES=true`; 23 skills in
+`@corabase/agent-skills`.
 
 ## 04 · You hold the keys — `own`
 
@@ -128,13 +128,13 @@ local.* unless `REBASE_MCP_ALLOW_REMOTE_WRITES=true`; 23 skills in
 | data | Your data lives in plain Postgres tables, in a database you choose: your own server, Neon, Supabase, RDS or Cloud SQL. |
 | run | You can deploy it anywhere a container runs, with guides for AWS, Google Cloud, Azure, Fly, Railway and Hetzner. |
 | backup | Backups are standard Postgres dumps: one command takes them, and another restores them. |
-| eject | And rebase eject writes the entry point, the Dockerfile and the compose file into your repo. |
+| eject | And corabase eject writes the entry point, the Dockerfile and the compose file into your repo. |
 | close | No vendor sits between you and your data. Corabase is open source, and the backend is yours. |
 
-**Proof.** MIT licence. The deploy guides in docs/deploy. `rebase build` and
-`docker compose up -d`. `rebase db backup` shells out to `pg_dump`; its line
+**Proof.** MIT licence. The deploy guides in docs/deploy. `corabase build` and
+`docker compose up -d`. `corabase db backup` shells out to `pg_dump`; its line
 *✓ Backup written to …* and the file name format `rebase-<db>-<stamp>.dump`
-are backup-cli.ts's and pg-tools.ts's. `rebase eject` prints the five files
+are backup-cli.ts's and pg-tools.ts's. `corabase eject` prints the five files
 on screen (commands/eject.ts).
 
 ## 05 · One definition, every surface — `one-definition`
@@ -150,7 +150,7 @@ on screen (commands/eject.ts).
 
 The repeated "once" in the hook and the close is deliberate.
 
-**Proof.** `pgEnum("orders_status", …)` from `rebase schema generate`; the
+**Proof.** `pgEnum("orders_status", …)` from `corabase schema generate`; the
 route `/api/data/orders`, operationId `listOrders`, and enum values in the
 spec (openapi-generator.ts); `status?: "pending" | "shipped"` from
 generate-sdk. The policy `FOR SELECT … USING (true)` comes from the rule
@@ -207,9 +207,9 @@ payload.
 | views | It gives you tables, cards, kanban boards, and views you write yourself in React. |
 | close | Corabase is open source. Add the panel, or skip it. Your API doesn't change either way. |
 
-**Proof.** `rebase init --headless` and the choice it prints (*Backend only —
+**Proof.** `corabase init --headless` and the choice it prints (*Backend only —
 headless API over your database. No collections, no UI*); the headless
-`rebase.json`; the panel's `<Rebase>` tree; the panel reads through
+`corabase.json`; the panel's `<Rebase>` tree; the panel reads through
 `client.data` over `/api/data`. The panel also has admin routes, so "only the
 public API" is not claimed. The table, cards and kanban tiles are captures of
 the demo. `admin.customViews` is the real option, with `key`, `name` and
@@ -231,7 +231,7 @@ the demo. `admin.customViews` is the real option, with `key`, `name` and
 and the scheduler logs *⏰ Loaded cron job: … in the process's local time)*.
 `queue<T>()` is declared in `config/resources.ts`; its jobs are Postgres rows,
 and the worker logs *failed on attempt 1/3; retrying*. Storage is a
-property's `storage` block. `REBASE_ROLE` splits api, functions and worker
+property's `storage` block. `CORABASE_ROLE` splits api, functions and worker
 processes.
 
 ## 10 · Bring the database you have — `existing`
@@ -250,7 +250,7 @@ processes.
 'public'...*, *Found 6 tables.*, the role summary, *✓ Introspected 6 tables —
 generated 5 collection(s).* It runs SELECTs only. The relation excerpt is the
 shape the introspector writes, `kind: "belongsTo"` with a `localKey`. Not
-claimed: that the database is never written. `rebase db push` later adds
+claimed: that the database is never written. `corabase db push` later adds
 the rebase schema and policies, so the script says only that introspection
 reads.
 

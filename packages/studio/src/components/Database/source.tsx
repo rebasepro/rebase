@@ -1,5 +1,5 @@
 import React, { useCallback, useContext } from "react";
-import { DEFAULT_DATA_SOURCE_KEY } from "@rebasepro/types";
+import { DEFAULT_DATA_SOURCE_KEY } from "@corabase/types";
 
 /** The key the default database answers to; an absent `?source=` means it. */
 export const DEFAULT_SOURCE = DEFAULT_DATA_SOURCE_KEY;

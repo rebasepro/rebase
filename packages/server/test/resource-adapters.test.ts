@@ -17,7 +17,7 @@ import {
     database,
     resetDeclaredResources,
     topic
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 beforeEach(() => resetDeclaredResources());
 
@@ -65,7 +65,7 @@ describe("translating", () => {
 describe("the clean break", () => {
     it("refuses dataSources, naming the replacement", () => {
         expect(() => assertNoReplacedResourceConfig({ dataSources: [] }))
-            .toThrow(/`dataSources` is no longer read.*database\("<key>"\).*rebase resources --write/s);
+            .toThrow(/`dataSources` is no longer read.*database\("<key>"\).*corabase resources --write/s);
     });
 
     it("refuses storageSources, naming the replacement", () => {
@@ -75,7 +75,7 @@ describe("the clean break", () => {
 
     it("says why it refuses rather than ignoring", () => {
         // The old storage path accepted a `storageSources` export, merged it
-        // with rebase.json and discarded whichever engine lost. Leaving the key
+        // with corabase.json and discarded whichever engine lost. Leaving the key
         // readable but inert would reproduce that with better intentions.
         expect(() => assertNoReplacedResourceConfig({ storageSources: [] }))
             .toThrow(/accepted and then does nothing is the failure this replaced/);

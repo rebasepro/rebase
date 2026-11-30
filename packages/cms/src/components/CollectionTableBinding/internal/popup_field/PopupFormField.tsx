@@ -3,22 +3,22 @@ import { hasEntityId } from "../../../../util/identity";
 import type { FormContext, PropertyFieldBindingProps } from "../../../../types/fields";
 import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
-import { Button, DialogActions, IconButton, Portal, Typography, XIcon } from "@rebasepro/ui";
+import { Button, DialogActions, IconButton, Portal, Typography, XIcon } from "@corabase/ui";
 
-import { Entity, EntityValues } from "@rebasepro/cms-types";
-import { PluginProviderStack, useTranslation } from "@rebasepro/app";
-import { Formex, FormexController, getIn, useCreateFormex } from "@rebasepro/forms";
+import { Entity, EntityValues } from "@corabase/cms-types";
+import { PluginProviderStack, useTranslation } from "@corabase/app";
+import { Formex, FormexController, getIn, useCreateFormex } from "@corabase/forms";
 import { useDraggable } from "./useDraggable";
 import { applyValueTransforms, CustomFieldValidator, getEntitySchema } from "../../../../form/validation";
 import { cellValidationProperties } from "../../../../form/resolve_cell_property";
 import { useWindowSize } from "./useWindowSize";
 import { getPropertyInPath } from "../../../../util/property_utils";
 import { PropertyFieldBinding, zodToFormErrors } from "../../../../form";
-import { useAuthController, useCustomizationController, useData, useRebaseContext } from "@rebasepro/app";
-import type { OnCellValueChangeParams } from "@rebasepro/app";
-import { isDisabled, isReadOnly } from "@rebasepro/app";
-import type { AdminCollection, Properties, Property } from "@rebasepro/cms-types";
-import { rowOfEntity } from "@rebasepro/app";
+import { useAuthController, useCustomizationController, useData, useRebaseContext } from "@corabase/app";
+import type { OnCellValueChangeParams } from "@corabase/app";
+import { isDisabled, isReadOnly } from "@corabase/app";
+import type { AdminCollection, Properties, Property } from "@corabase/cms-types";
+import { rowOfEntity } from "@corabase/app";
 
 interface PopupFormFieldProps<M extends Record<string, unknown>> {
     customFieldValidator?: CustomFieldValidator;

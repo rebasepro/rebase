@@ -1,5 +1,5 @@
 ---
-sourceHash: 6319f76bf1a110cd
+sourceHash: dd04b4d4a0d4e9eb
 title: Champs
 sidebar_label: Champs
 description: "Le champ que le CMS affiche pour chaque type de colonne — texte, markdown, e-mail, URL, sélection, sélection multiple, nombre, interrupteur, date, téléversement de fichier, JSON, géopoint, vecteur, binaire — et les options customizeTable qui modifient chacun d'eux."
@@ -16,7 +16,7 @@ Cette table est utilisée dans les exemples ci-dessous :
 
 ```ts
 // backend/schema/products.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -46,7 +46,7 @@ personnalisation en modifie certains :
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {

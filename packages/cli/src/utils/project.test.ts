@@ -60,7 +60,7 @@ describe("findProjectRoot", () => {
     });
 
     /*
-     * `rebase.json` is the primary marker — the only one `rebase init` writes,
+     * `corabase.json` is the primary marker — the only one `corabase init` writes,
      * and the one that makes a **frontend-only** repository discoverable at all:
      * such a repo has no `backend/`, no `config/`, and no "backend" workspace,
      * so it matches none of the heuristics below it.
@@ -70,22 +70,22 @@ describe("findProjectRoot", () => {
      * that has only a manifest would have failed with "Could not find a Corabase
      * project root".
      */
-    it("finds root by a rebase.json alone, with no package.json beside it", () => {
+    it("finds root by a corabase.json alone, with no package.json beside it", () => {
         const projectDir = createDir("frontend-only");
-        writeJSON(path.join(projectDir, "rebase.json"), { app: "shop" });
+        writeJSON(path.join(projectDir, "corabase.json"), { app: "shop" });
 
         expect(findProjectRoot(projectDir)).toBe(projectDir);
     });
 
-    it("finds a rebase.json root from a nested subdirectory", () => {
+    it("finds a corabase.json root from a nested subdirectory", () => {
         const projectDir = createDir("frontend-only-nested");
-        writeJSON(path.join(projectDir, "rebase.json"), { app: "shop" });
+        writeJSON(path.join(projectDir, "corabase.json"), { app: "shop" });
         const deep = createDir("frontend-only-nested", "src", "views");
 
         expect(findProjectRoot(deep)).toBe(projectDir);
     });
 
-    it("prefers the nearest rebase.json over an outer workspace root", () => {
+    it("prefers the nearest corabase.json over an outer workspace root", () => {
         // An app nested inside a monorepo owns itself: the manifest beside it
         // is the project, not the workspace root several levels up.
         const outer = createDir("monorepo");
@@ -94,7 +94,7 @@ workspaces: ["backend"] });
         createDir("monorepo", "backend");
 
         const inner = createDir("monorepo", "apps", "shop");
-        writeJSON(path.join(inner, "rebase.json"), { app: "shop" });
+        writeJSON(path.join(inner, "corabase.json"), { app: "shop" });
 
         expect(findProjectRoot(inner)).toBe(inner);
     });
@@ -247,18 +247,18 @@ describe("findEnvFile", () => {
 // =============================================================================
 
 describe("getActiveBackendPlugin", () => {
-    it("detects @rebasepro/server-postgres from dependencies", () => {
+    it("detects @corabase/server-postgres from dependencies", () => {
         const backendDir = createDir("plugin-app", "backend");
         writeJSON(path.join(backendDir, "package.json"), {
             name: "my-backend",
             dependencies: {
-                "@rebasepro/server": "workspace:*",
-                "@rebasepro/server-postgres": "workspace:*",
+                "@corabase/server": "workspace:*",
+                "@corabase/server-postgres": "workspace:*",
                 "hono": "^4.0.0"
             }
         });
 
-        expect(getActiveBackendPlugin(backendDir)).toBe("@rebasepro/server-postgres");
+        expect(getActiveBackendPlugin(backendDir)).toBe("@corabase/server-postgres");
     });
 
     it("detects plugin from devDependencies", () => {
@@ -266,22 +266,22 @@ describe("getActiveBackendPlugin", () => {
         writeJSON(path.join(backendDir, "package.json"), {
             name: "my-backend",
             dependencies: {
-                "@rebasepro/server": "workspace:*"
+                "@corabase/server": "workspace:*"
             },
             devDependencies: {
-                "@rebasepro/server-postgres": "^1.0.0"
+                "@corabase/server-postgres": "^1.0.0"
             }
         });
 
-        expect(getActiveBackendPlugin(backendDir)).toBe("@rebasepro/server-postgres");
+        expect(getActiveBackendPlugin(backendDir)).toBe("@corabase/server-postgres");
     });
 
-    it("ignores @rebasepro/server (not a driver)", () => {
+    it("ignores @corabase/server (not a driver)", () => {
         const backendDir = createDir("core-only", "backend");
         writeJSON(path.join(backendDir, "package.json"), {
             name: "my-backend",
             dependencies: {
-                "@rebasepro/server": "workspace:*",
+                "@corabase/server": "workspace:*",
                 "hono": "^4.0.0"
             }
         });
@@ -308,8 +308,8 @@ describe("getActiveBackendPlugin", () => {
  * `indexOf("=")` loop in `api-keys`, a single-key regex in `auth`, and its own
  * splitting in `cloud env`. `dotenv` is a declared dependency of this package,
  * so three of those existed for no reason and diverged from the one that is
- * correct — with the result that the same project worked under `rebase start`
- * and failed under `rebase api-keys list`.
+ * correct — with the result that the same project worked under `corabase start`
+ * and failed under `corabase api-keys list`.
  */
 describe("readEnvFile", () => {
     function writeEnv(contents: string): string {
@@ -319,20 +319,20 @@ describe("readEnvFile", () => {
     }
 
     it("reads a plain assignment", () => {
-        expect(readEnvFile(writeEnv("REBASE_SERVICE_KEY=sk_abc\n")).REBASE_SERVICE_KEY).toBe("sk_abc");
+        expect(readEnvFile(writeEnv("CORABASE_SERVICE_KEY=sk_abc\n")).CORABASE_SERVICE_KEY).toBe("sk_abc");
     });
 
     it("reads a line written with `export`", () => {
         // Common in a file meant to be `source`d as well as loaded. The
-        // hand-rolled parser keyed this as `export REBASE_SERVICE_KEY`, so the
+        // hand-rolled parser keyed this as `export CORABASE_SERVICE_KEY`, so the
         // command reported the key as not configured while it was right there.
-        expect(readEnvFile(writeEnv("export REBASE_SERVICE_KEY=sk_abc\n")).REBASE_SERVICE_KEY).toBe("sk_abc");
+        expect(readEnvFile(writeEnv("export CORABASE_SERVICE_KEY=sk_abc\n")).CORABASE_SERVICE_KEY).toBe("sk_abc");
     });
 
     it("drops a trailing comment instead of putting it in the value", () => {
         // Worse than being unset: the comment travelled into an Authorization
         // header, and the request came back 401 with nothing pointing here.
-        expect(readEnvFile(writeEnv("REBASE_SERVICE_KEY=sk_abc # prod key\n")).REBASE_SERVICE_KEY).toBe("sk_abc");
+        expect(readEnvFile(writeEnv("CORABASE_SERVICE_KEY=sk_abc # prod key\n")).CORABASE_SERVICE_KEY).toBe("sk_abc");
     });
 
     it("keeps a value that legitimately contains a hash inside quotes", () => {
@@ -352,7 +352,7 @@ describe("readEnvFile", () => {
 describe("dependenciesNotInstalled", () => {
     /**
      * Six commands each had their own wording for one state, and none named the
-     * remedy: "Could not find CLI entry point for @rebasepro/server-postgres",
+     * remedy: "Could not find CLI entry point for @corabase/server-postgres",
      * "Could not find tsx binary", "Could not find tsx binary for backend". All
      * three mean the same thing on a fresh clone — the one thing a checkout
      * does not carry is `node_modules/` — and all three read as Corabase being
@@ -385,12 +385,12 @@ describe("dependenciesNotInstalled", () => {
  */
 describe("wantsJsonOutput", () => {
     it.each([
-        [["node", "rebase", "status", "--json"], true],
-        [["node", "rebase", "status", "--json=true"], true],
-        [["node", "rebase", "status", "--json=1"], true],
-        [["node", "rebase", "status", "--json=false"], false],
-        [["node", "rebase", "status", "--json=0"], false],
-        [["node", "rebase", "status"], false]
+        [["node", "corabase", "status", "--json"], true],
+        [["node", "corabase", "status", "--json=true"], true],
+        [["node", "corabase", "status", "--json=1"], true],
+        [["node", "corabase", "status", "--json=false"], false],
+        [["node", "corabase", "status", "--json=0"], false],
+        [["node", "corabase", "status"], false]
     ])("reads %j as %s", (argv, json) => {
         expect(wantsJsonOutput(argv)).toBe(json);
     });

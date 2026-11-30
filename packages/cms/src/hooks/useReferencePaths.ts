@@ -1,8 +1,8 @@
 import { useCallback } from "react";
-import type { EntityReference, Entity } from "@rebasepro/cms-types";
-import { useCollectionScope } from "@rebasepro/app";
-import { resolveDataSource } from "@rebasepro/common";
-import { getReferenceFrom } from "@rebasepro/cms-types";
+import type { EntityReference, Entity } from "@corabase/cms-types";
+import { useCollectionScope } from "@corabase/app";
+import { resolveDataSource } from "@corabase/common";
+import { getReferenceFrom } from "@corabase/cms-types";
 import { useCollectionRegistryController } from "./navigation/contexts/CollectionRegistryContext";
 
 /**

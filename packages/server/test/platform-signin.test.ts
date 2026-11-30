@@ -141,7 +141,7 @@ describe("POST /auth/platform-signin", () => {
         expect((await again.json() as { error: { code: string } }).error.code).toBe("INVALID_PLATFORM_TOKEN");
     });
 
-    // `REBASE_RATE_LIMIT_STORE=sql` before a provisioning run made the table,
+    // `CORABASE_RATE_LIMIT_STORE=sql` before a provisioning run made the table,
     // or with a role that cannot: the spent mark used to be recorded nowhere,
     // and the same token signed in again and again.
     it("refuses the same token twice when the shared store has no table to remember it in", async () => {

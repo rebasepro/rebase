@@ -7,7 +7,7 @@ import type { FilterFormFieldProps } from "./VirtualTableHeader";
  * One sort key: the column, which way it runs, and where nulls go.
  *
  * Structurally the data layer's `OrderByTuple`, deliberately restated rather
- * than imported: this package carries no dependency on `@rebasepro/types`, and
+ * than imported: this package carries no dependency on `@corabase/types`, and
  * a design-system table should not acquire one to name a two-word union. The
  * third element is optional, so every existing `[key, direction]` destructure
  * still reads what it always read — but a caller passing the data layer's own
@@ -299,8 +299,8 @@ export type OnVirtualTableColumnResizeParams = {
 /**
  * The filter operators this table can express.
  *
- * A deliberate copy of `WhereFilterOp` in `@rebasepro/types`, not an import:
- * `@rebasepro/ui` has no dependency on the core types and is meant to stay
+ * A deliberate copy of `WhereFilterOp` in `@corabase/types`, not an import:
+ * `@corabase/ui` has no dependency on the core types and is meant to stay
  * usable on its own. The cost is that two published packages export the same
  * name, so the two must be kept identical by hand —
  * `packages/types/test/filter-operators-duplication.test.ts` fails if they

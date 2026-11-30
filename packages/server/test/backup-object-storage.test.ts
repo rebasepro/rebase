@@ -14,7 +14,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 import { createBackupRoutes } from "../src/backup/backup-routes";
 import { parseBackupDestination } from "../src/backup/backup-common";
 import { backupStorageFromEnv, type ObjectBackupDestination } from "../src/backup/backup-storage";

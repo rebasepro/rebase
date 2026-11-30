@@ -126,7 +126,7 @@ export const AGENT_INSTRUCTION_GLOBS = [
 ];
 
 /**
- * The package READMEs — the page npm renders for every `@rebasepro/*` package,
+ * The package READMEs — the page npm renders for every `@corabase/*` package,
  * shipped with every release whatever the package's `files` says.
  *
  * Past two single-package checks (`mcp`'s tool tables, `rls-check`'s count and

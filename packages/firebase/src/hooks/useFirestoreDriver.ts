@@ -1,6 +1,6 @@
-import { DataDriver, FilterValues, LogicalCondition, OrderByTuple, WhereFilterOp } from "@rebasepro/types";
-import { normalizeDriverOrderBy, toFilterTuples } from "@rebasepro/common";
-import { FilterCombination, type CmsDeleteProps, type CmsFetchCollectionProps, type CmsFetchOneProps, type CmsListenCollectionProps, type CmsListenOneProps, type CmsSaveProps, CollectionConfig, EntityReference, GeoPoint } from "@rebasepro/cms-types";
+import { DataDriver, FilterValues, LogicalCondition, OrderByTuple, WhereFilterOp } from "@corabase/types";
+import { normalizeDriverOrderBy, toFilterTuples } from "@corabase/common";
+import { FilterCombination, type CmsDeleteProps, type CmsFetchCollectionProps, type CmsFetchOneProps, type CmsListenCollectionProps, type CmsListenOneProps, type CmsSaveProps, CollectionConfig, EntityReference, GeoPoint } from "@corabase/cms-types";
 import { User } from "firebase/auth";
 import {
     and as andClause,

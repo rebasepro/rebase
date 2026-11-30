@@ -1,7 +1,7 @@
 /**
  * Development secrets that survive a restart.
  *
- * `loadEnv` generates `JWT_SECRET` and `REBASE_SERVICE_KEY` when they are unset
+ * `loadEnv` generates `JWT_SECRET` and `CORABASE_SERVICE_KEY` when they are unset
  * outside production, so a developer can start without setting anything up. It
  * generated them **freshly on every boot**, which meant every restart of the dev
  * server silently invalidated the previous run's tokens: you were logged out of
@@ -9,7 +9,7 @@
  * stopped working.
  *
  * The CLI already worked around it for scaffolded projects by writing a stable
- * `JWT_SECRET` into `.env` at `rebase init` — the comment there says exactly
+ * `JWT_SECRET` into `.env` at `corabase init` — the comment there says exactly
  * why. That leaves anyone who did not scaffold, and anyone running from a
  * container with no `.env`, with the logout-on-restart behaviour.
  *
@@ -95,9 +95,9 @@ export function shouldCacheDevSecrets(
     return env.NODE_ENV !== "production";
 }
 
-/** `REBASE_DEV_SECRETS_FILE`, or the conventional name in the working directory. */
+/** `CORABASE_DEV_SECRETS_FILE`, or the conventional name in the working directory. */
 export function resolveDevSecretsFile(env: NodeJS.ProcessEnv = process.env): string {
-    const override = env.REBASE_DEV_SECRETS_FILE?.trim();
+    const override = env.CORABASE_DEV_SECRETS_FILE?.trim();
     if (override) return path.resolve(override);
     return path.join(process.cwd(), DEV_SECRETS_FILENAME);
 }

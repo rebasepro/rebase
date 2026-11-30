@@ -15,7 +15,7 @@
 import { RealtimeService } from "../src/services/realtimeService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { WebSocket } from "ws";
 import { recordingDb } from "./helpers/spg-c-db";
 import { fakeRealtimeSocket, type FakeRealtimeSocket } from "./helpers/spg-c-socket";
@@ -278,7 +278,7 @@ describe("RealtimeService — the channel gate", () => {
 
     describe("the memory bus on a multi-pod deployment", () => {
         it("warns once, and only once another instance has been seen", () => {
-            const warn = jest.spyOn(require("@rebasepro/server").logger, "warn").mockImplementation(() => {});
+            const warn = jest.spyOn(require("@corabase/server").logger, "warn").mockImplementation(() => {});
             const matching = () => warn.mock.calls.filter((call) => String(call[0]).includes("realtime.bus"));
 
             createClient(service, "c1");

@@ -12,7 +12,7 @@ import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable, text, uuid, customType, jsonb } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { LegacyPostgresCollectionConfig, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyPostgresCollectionConfig, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry.js";
 import { FixtureTableRegistry } from "../helpers/tables";

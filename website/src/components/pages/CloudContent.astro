@@ -53,7 +53,7 @@ import {
 } from "lucide-react";
 
 const translatePath = useTranslatedPath(lang);
-const CLOUD_DEPLOY_COMMAND = "rebase cloud deploy";
+const CLOUD_DEPLOY_COMMAND = "corabase cloud deploy";
 
 const facts = REGION_FACTS[CLOUD_FLAGS.region];
 const prices = regionPrices();
@@ -116,9 +116,9 @@ const BILL_POINTS = [
 ] as const;
 
 const START_COMMANDS = [
-    "rebase cloud login",
-    "rebase cloud billing setup",
-    "rebase cloud projects create --link",
+    "corabase cloud login",
+    "corabase cloud billing setup",
+    "corabase cloud projects create --link",
 ];
 ---
 
@@ -203,7 +203,7 @@ const START_COMMANDS = [
                             <span>{t(title)}</span>
                         </h3>
                         <p class="cloud-prose mt-2.5 text-sm leading-relaxed text-page-copy" set:html={t(desc)} />
-                        <p class="mt-4 font-mono text-2xs text-tone-400">rebase cloud {handle}</p>
+                        <p class="mt-4 font-mono text-2xs text-tone-400">corabase cloud {handle}</p>
                     </li>
                 ))}
             </ul>
@@ -235,7 +235,7 @@ const START_COMMANDS = [
                         class="cloud-prose mb-6 text-base leading-relaxed text-page-copy"
                         set:html={fill(t("cloud.page.size.desc"), { app: size(defaults.app), db: size(defaults.database) })}
                     />
-                    <p class="cmd-chip"><span class="select-none text-tone-500">$ </span>rebase cloud compute set --memory 1Gi --db-memory 2Gi</p>
+                    <p class="cmd-chip"><span class="select-none text-tone-500">$ </span>corabase cloud compute set --memory 1Gi --db-memory 2Gi</p>
                 </div>
 
                 <figure class="lg:col-span-7 min-w-0 frame overflow-hidden">
@@ -353,7 +353,7 @@ const START_COMMANDS = [
                     <h2 class="mb-5 text-3xl sm:text-4xl text-tone-max text-balance">{t("cloud.page.ha.title")}</h2>
                     <p class="mb-4 text-base leading-relaxed text-page-copy">{t("cloud.page.ha.desc")}</p>
                     <p class="mb-6 text-base leading-relaxed text-page-copy">{t("cloud.page.ha.cost")}</p>
-                    <p class="cmd-chip"><span class="select-none text-tone-500">$ </span>rebase cloud compute set --db-instances 2</p>
+                    <p class="cmd-chip"><span class="select-none text-tone-500">$ </span>corabase cloud compute set --db-instances 2</p>
                 </div>
 
                 <div class="lg:col-span-7 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4">

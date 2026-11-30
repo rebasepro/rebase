@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b74a8342e32e244
+sourceHash: 6d49f568fa3740ee
 title: Endpoints de autenticação e tokens
 sidebar_label: Endpoints de autenticação
 description: As rotas de autenticação montadas pelo backend do Corabase, seus formatos de resposta, autenticação multifator, o contexto de banco de dados visto por uma política, JWKS e chaves de serviço.
@@ -68,7 +68,7 @@ ele próprio. Veja [Funções e escopos](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/users/:uid` | Ler um usuário |
 | `PUT` | `/api/admin/users/:uid` | Atualizar um usuário. `{ disabled: true }` desativa a conta sem excluí-la: todo login e atualização são recusados (`ACCOUNT_DISABLED`), suas sessões são encerradas e todos os tokens que ela possui são recusados; `false` a reativa |
 | `DELETE` | `/api/admin/users/:uid` | Excluir um usuário. Suas sessões são encerradas e todos os tokens de acesso que ele possui são recusados a partir dessa requisição |
-| `POST` | `/api/admin/users/:uid/reset-password` | Redefinir a senha de um usuário sem a senha atual. O comando `rebase auth reset-password` o chama e grava diretamente no banco de dados apenas quando o backend não puder ser alcançado; de qualquer forma, as sessões da conta são encerradas |
+| `POST` | `/api/admin/users/:uid/reset-password` | Redefinir a senha de um usuário sem a senha atual. O comando `corabase auth reset-password` o chama e grava diretamente no banco de dados apenas quando o backend não puder ser alcançado; de qualquer forma, as sessões da conta são encerradas |
 | `DELETE` | `/api/admin/users/:uid/mfa` | Remover os segundos fatores e códigos de recuperação de um usuário e encerrar suas sessões — para alguém que perdeu ambos |
 | `GET` | `/api/admin/roles` | `admin` e as funções que a tabela de usuários declara, com seus respectivos escopos |
 | `POST` | `/api/admin/bootstrap` | Permitir que o usuário registrado mais antigo reivindique a função de administrador enquanto nenhuma existir. Recusado em produção — veja [Inicialização do primeiro usuário](/docs/backend/authentication/#first-user-bootstrap) |
@@ -147,7 +147,7 @@ A resposta é `200` com um resultado por conta, em ordem:
 }
 ```
 
-`rebase users import <file>` envia um arquivo CSV ou JSON dessa forma, 100 contas
+`corabase users import <file>` envia um arquivo CSV ou JSON dessa forma, 100 contas
 por vez, e `client.admin.importUsers(users, { dryRun })` é a chamada do SDK.
 
 ### Política de senhas
@@ -168,7 +168,7 @@ outra pessoa ele não dispensa nada, e a recusa informa isso. Isso nunca é arma
 do painel de administração o envia para cada linha que contenha um campo `password`. O login
 nunca verifica a política, portanto uma senha mais antiga continua funcionando. Para definir suas próprias regras, passe
 `auth.hooks.validatePasswordStrength` a partir de um backend [ejetado](/docs/backend/authentication/#configuration).
-O primeiro administrador inicializado a partir de `REBASE_ADMIN_PASSWORD` segue uma
+O primeiro administrador inicializado a partir de `CORABASE_ADMIN_PASSWORD` segue uma
 regra diferente: pelo menos 12 caracteres, e nada mais.
 
 ### Formato de resposta
@@ -470,7 +470,7 @@ Para comunicação entre servidores (ex.: cron jobs, serviços externos), config
 
 ```typescript
 auth: {
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     // ...
 }
 ```
@@ -479,7 +479,7 @@ Os clientes se autenticam com o cabeçalho `Authorization: Bearer <service-key>`
 
 ### Chave interna por inicialização (Per-Boot)
 
-Se `REBASE_SERVICE_KEY` não for fornecido na sua configuração, o Corabase gera automaticamente uma **chave interna por inicialização** aleatória. 
+Se `CORABASE_SERVICE_KEY` não for fornecido na sua configuração, o Corabase gera automaticamente uma **chave interna por inicialização** aleatória. 
 
 Essa chave nunca é registrada em logs e nunca sai do processo. Ela é usada pelo singleton `rebase` para autenticar nas APIs do próprio plano de controle do servidor (autenticação, armazenamento, etc.). Isso garante que tarefas administrativas (como enviar um e-mail de boas-vindas ou gerar um URL de armazenamento) sempre funcionem imediatamente no desenvolvimento e em produção sem exigir o gerenciamento manual de chaves.
 

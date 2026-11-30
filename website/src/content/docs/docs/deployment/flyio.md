@@ -6,7 +6,7 @@ sidebar_label: Fly.io
 
 Fly.io runs Docker containers close to your users on a global anycast network, and is highly configurable about where data lives — a good fit for a Corabase deployment with a strict European focus. Fly has data centers in **Amsterdam (ams)**, **Frankfurt (fra)**, **Madrid (mad)** and **Paris (cdg)**.
 
-Nothing on this page is Fly-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
+Nothing on this page is Fly-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs under Docker Compose on a laptop, on Corabase Cloud, under the [Helm chart](/docs/deployment/kubernetes) and here.
 
 ## 1. Initialize the Fly app
 
@@ -28,10 +28,10 @@ If your tables declare a `col.vector()` column, enable the extension once agains
 
 ## 2. Build the bundle and point fly.toml at the runtime image
 
-There is **no application image to build from your source**. `rebase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend:
+There is **no application image to build from your source**. `corabase build` produces a `dist-bundle` directory with your compiled tables, functions, crons and — if your project declares a static app — your built frontend:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Commit a three-line `Dockerfile` at the project root:
@@ -74,11 +74,11 @@ Upgrading Corabase later is a change to that `FROM` line. Your bundle is untouch
 ```bash
 fly secrets set \
   JWT_SECRET=your_super_long_randomly_generated_secure_string \
-  REBASE_SERVICE_KEY=another_super_long_randomly_generated_secure_string \
+  CORABASE_SERVICE_KEY=another_super_long_randomly_generated_secure_string \
   CORS_ORIGINS=https://my-rebase-app.fly.dev \
   FRONTEND_URL=https://my-rebase-app.fly.dev \
-  REBASE_ADMIN_EMAIL=you@example.com \
-  REBASE_ADMIN_PASSWORD=$(openssl rand -hex 12) \
+  CORABASE_ADMIN_EMAIL=you@example.com \
+  CORABASE_ADMIN_PASSWORD=$(openssl rand -hex 12) \
   -a my-rebase-app
 ```
 
@@ -94,19 +94,19 @@ Then `fly open`.
 
 ## 5. The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty database comes up serving your tables.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema — it creates missing tables, columns and enum types and applies their row-level security — so the first start against an empty database comes up serving your tables.
 
 What `ensure` never does is change something that already exists: it does not alter a column type, drop anything, or edit an existing enum's labels, because a machine restarting must not reshape a schema as a side effect of a deploy.
 
 One thing therefore still needs the CLI, run from a checkout or a CI job:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Any change that is not purely additive — a renamed column, a narrowed type, a removed field.
 
-For a private Fly Postgres, open a tunnel with `fly proxy 5432 -a <your-db-app>` and point `DATABASE_URL` at `localhost:5432`. The runtime image ships without the CLI, so this never runs inside the machine and a `release_command` cannot call it either. For versioned migrations, commit migration files with `rebase db generate` and run `rebase db migrate` as a release step instead.
+For a private Fly Postgres, open a tunnel with `fly proxy 5432 -a <your-db-app>` and point `DATABASE_URL` at `localhost:5432`. The runtime image ships without the CLI, so this never runs inside the machine and a `release_command` cannot call it either. For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
 
 ## File storage
 

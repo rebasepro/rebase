@@ -6,8 +6,8 @@ import { NodePgDatabase } from "drizzle-orm/node-postgres";
  * `transaction` are used, so any schema the connection was opened with will do.
  */
 export type HistoryDb = NodePgDatabase<Record<string, unknown>>;
-import { logger } from "@rebasepro/server";
-import { grantExecuteToRequestRolesSql, revokeInternalTableSql, sqlRows } from "@rebasepro/common";
+import { logger } from "@corabase/server";
+import { grantExecuteToRequestRolesSql, revokeInternalTableSql, sqlRows } from "@corabase/common";
 import type { DeferredIndexBuild } from "../schema/plan/diff-plan";
 import { BOOT_LOCK_RETRY_BUDGET_MS, isLockTimeout, resolveBootLockOptions, sleep, type BootLockOptions } from "../schema/boot-ddl";
 

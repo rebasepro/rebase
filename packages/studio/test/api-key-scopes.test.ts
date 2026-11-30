@@ -1,7 +1,7 @@
 /**
  * The API-key panel reads scopes back to a person and builds the scope list a
  * new key is minted with. Both have to say what the server enforces — the
- * vocabulary is `@rebasepro/types`' `scopes.ts`, and these pin the shaping the
+ * vocabulary is `@corabase/types`' `scopes.ts`, and these pin the shaping the
  * panel adds on top of it:
  *
  * 1. A qualified scope is the same grant narrowed, not a different one:
@@ -18,8 +18,8 @@ import {
     DEFAULT_STORAGE_SOURCE_KEY,
     summarizeScopes,
     type ScopeSummary
-} from "@rebasepro/types";
-import type { RebaseTranslations } from "@rebasepro/app";
+} from "@corabase/types";
+import type { RebaseTranslations } from "@corabase/app";
 import { de } from "../../app/src/locales/de";
 import { en } from "../../app/src/locales/en";
 import { es } from "../../app/src/locales/es";

@@ -11,10 +11,10 @@
  */
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import type { AuthAdapter, AuthenticatedUser } from "@rebasepro/types";
+import type { AuthAdapter, AuthenticatedUser } from "@corabase/types";
 import { createAdminAppsMcpRoutes, SAVED_APP_HEADER, savedAppScopes } from "../src/mcp/admin-apps-mcp";
 import { COLLECTIONS, stubDriver, tablesOf } from "./helpers/mcp-harness";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 function adapter(users: Record<string, { uid: string; roles: string[]; isAnonymous?: boolean }>): AuthAdapter {
     return {

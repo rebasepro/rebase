@@ -1,4 +1,4 @@
-import type { RebaseServerClient } from "@rebasepro/types";
+import type { RebaseServerClient } from "@corabase/types";
 import { createRebaseBackend, type RebaseBackend } from "../src/backend/create-backend";
 import { fakeBootstrapper } from "./helpers/server-b-fakes";
 import { tablesFrom } from "./helpers/tables";
@@ -9,9 +9,9 @@ import { tablesFrom } from "./helpers/tables";
  * This is not a hypothetical. Under the managed runtime it is the NORMAL
  * layout: the image ships the framework at `/app/node_modules`, and a project's
  * bundle installs its own dependencies into `/bundle/node_modules` — where
- * `@rebasepro/server` lands as a transitive dependency of `@rebasepro/cms`
- * and `@rebasepro/server-postgres`. Every custom function imports
- * `defineFunction` from `@rebasepro/server`, so functions hold the bundle's
+ * `@corabase/server` lands as a transitive dependency of `@corabase/cms`
+ * and `@corabase/server-postgres`. Every custom function imports
+ * `defineFunction` from `@corabase/server`, so functions hold the bundle's
  * copy while `initializeRebaseBackend()` initializes the image's.
  *
  * With the instance in a module-local variable, that meant `rebase.data`,
@@ -24,7 +24,7 @@ import { tablesFrom } from "./helpers/tables";
  * instances, which is exactly the production condition.
  */
 
-const SLOT = Symbol.for("@rebasepro/server:singleton-instance");
+const SLOT = Symbol.for("@corabase/server:singleton-instance");
 
 type SingletonModule = typeof import("../src/singleton");
 

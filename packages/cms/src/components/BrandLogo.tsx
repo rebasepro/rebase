@@ -1,5 +1,5 @@
 import React from "react";
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 
 /**
  * The project's logo, in the variant that suits the active theme.

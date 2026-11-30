@@ -2,7 +2,7 @@
  * This test suite must not appear in our own telemetry.
  *
  * Several tests spawn the real `bin/rebase.js`: `bin-output.test.ts` runs
- * `rebase status extra` five times to prove a redirected stderr carries no
+ * `corabase status extra` five times to prove a redirected stderr carries no
  * ANSI escapes, and the e2e suite scaffolds and runs whole projects. A spawned
  * CLI inherits the environment, reads the developer's own
  * `~/.rebase/telemetry.json`, and posts to the production collector — so on a
@@ -11,7 +11,7 @@
  * project ids. `suppressionReason` refuses `CI`, which covers the build
  * runners and not the laptops, which is where this suite mostly runs.
  *
- * The fix is `REBASE_TELEMETRY_DISABLED` in every runner config. This file is
+ * The fix is `CORABASE_TELEMETRY_DISABLED` in every runner config. This file is
  * what keeps it there: the configs are enumerated from disk rather than
  * listed, so a *new* runner config is caught the day it is added rather than
  * the day someone notices the data is wrong.
@@ -43,13 +43,13 @@ describe("no runner lets a spawned CLI phone home", () => {
 
     it.each(runnerConfigs())("%s suppresses telemetry for every test and child", async name => {
         const config = await import(path.join(packageRoot, name));
-        expect(config.default?.test?.env?.REBASE_TELEMETRY_DISABLED).toBe("1");
+        expect(config.default?.test?.env?.CORABASE_TELEMETRY_DISABLED).toBe("1");
     });
 
     it("reaches this process, and therefore everything it spawns", () => {
         // The configs above are a declaration; this is the effect. A child
         // process gets `process.env`, so if the variable is here it is there.
-        expect(process.env.REBASE_TELEMETRY_DISABLED).toBe("1");
+        expect(process.env.CORABASE_TELEMETRY_DISABLED).toBe("1");
     });
 
     it("is what the spawned CLI itself reports", async () => {
@@ -73,6 +73,6 @@ describe("no runner lets a spawned CLI phone home", () => {
         // business to fail for it; the three checks above still hold there.
         if (!output.includes("Status:")) return;
 
-        expect(output).toContain("REBASE_TELEMETRY_DISABLED");
+        expect(output).toContain("CORABASE_TELEMETRY_DISABLED");
     });
 });

@@ -37,15 +37,15 @@ const NC = "[0m";
 /**
  * Keys that are genuinely not this page's job.
  *
- * `REBASE_ROLE` and the function-selection variables split one deployment into
+ * `CORABASE_ROLE` and the function-selection variables split one deployment into
  * several processes, which has its own page; naming them here as well would put
  * the same table in two places and let them disagree.
  */
 const ELSEWHERE = new Map([
-    ["REBASE_ROLE", "docs/deployment/split-processes"],
-    ["REBASE_FUNCTIONS_ONLY", "docs/deployment/split-processes"],
-    ["REBASE_FUNCTIONS_EXCLUDE", "docs/deployment/split-processes"],
-    ["REBASE_FUNCTIONS_UPSTREAM", "docs/deployment/split-processes"]
+    ["CORABASE_ROLE", "docs/deployment/split-processes"],
+    ["CORABASE_FUNCTIONS_ONLY", "docs/deployment/split-processes"],
+    ["CORABASE_FUNCTIONS_EXCLUDE", "docs/deployment/split-processes"],
+    ["CORABASE_FUNCTIONS_UPSTREAM", "docs/deployment/split-processes"]
 ]);
 
 /**

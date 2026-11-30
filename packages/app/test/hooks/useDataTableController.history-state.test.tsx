@@ -5,7 +5,7 @@ import React from "react";
 import { act, render } from "@testing-library/react";
 import { createBrowserRouter, Outlet, useLocation, useNavigate } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * The table mirrors its filters, sort and search into the address bar with

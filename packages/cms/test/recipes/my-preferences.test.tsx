@@ -3,9 +3,9 @@
  */
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { User } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { CollectionsProvider } from "@rebasepro/cms";
+import type { User } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { CollectionsProvider } from "@corabase/cms";
 import { db, InRebase, userWith } from "./recipe_harness";
 import { MyPreferencesPage, userPreferences, userPreferencesCms } from "../../recipes/my-preferences";
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import {
     Alert,
     Card,
@@ -10,7 +10,7 @@ import {
     Typography,
     cls,
     iconSize
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { CollectionPanel } from "../components/CollectionPanel";
 import { RecordForm } from "../components/RecordForm";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";

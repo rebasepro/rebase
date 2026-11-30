@@ -31,7 +31,7 @@
  * value that merely contains `;` or `set_config` is not refused, and
  * a call hidden in a comment-split name is not missed.
  */
-import { ApiError } from "@rebasepro/server";
+import { ApiError } from "@corabase/server";
 
 const ALLOWED_LEADS = new Set(["select", "with", "values", "table", "insert", "update", "delete", "merge"]);
 
@@ -47,7 +47,7 @@ const NAMES_PG_SETTINGS = /(?:^|[^\w$])"?pg_settings"?(?:[^\w$]|$)/i;
  * own transaction, and a statement calling one forges an entry or starts a job.
  */
 const CALLER_REBASE_FUNCTIONS = new Set(["uid", "roles", "jwt", "is_anonymous"]);
-const REBASE_FUNCTION_CALL = /(?:^|[^\w$])"?rebase"?\s*\.\s*"?([A-Za-z_][\w$]*)"?\s*\(/gi;
+const CORABASE_FUNCTION_CALL = /(?:^|[^\w$])"?rebase"?\s*\.\s*"?([A-Za-z_][\w$]*)"?\s*\(/gi;
 /**
  * Functions that execute a string argument as a query in the same transaction:
  * `SELECT query_to_xml('select set_config(''app.uid'', …)', …)` reads, after
@@ -141,7 +141,7 @@ export function assertCallerSql(text: string): void {
     if (/u&"/i.test(code)) refuse("The query spells an identifier with Unicode escapes (U&\"…\").");
     if (SETS_A_SETTING.test(code)) refuse("The query calls set_config.");
     if (NAMES_PG_SETTINGS.test(code)) refuse("The query names pg_settings.");
-    for (const call of code.matchAll(REBASE_FUNCTION_CALL)) {
+    for (const call of code.matchAll(CORABASE_FUNCTION_CALL)) {
         if (!CALLER_REBASE_FUNCTIONS.has(call[1].toLowerCase())) refuse(`The query calls rebase.${call[1]}, which is the server's.`);
     }
     const dynamic = RUNS_A_STRING_AS_SQL.exec(code);

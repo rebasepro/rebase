@@ -247,7 +247,7 @@ export const EndCard: React.FC = () => {
                             }}
                         >
                             <span style={{ color: tone.muted, marginRight: 18 }}>$</span>
-                            pnpm dlx @rebasepro/cli init
+                            pnpm dlx @corabase/cli init
                         </div>
                         <div
                             style={{

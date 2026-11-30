@@ -14,8 +14,8 @@ import {
     logger,
     overridableSecurityHeaders,
     serveSPA
-} from "@rebasepro/server";
-import { createPostgresAdapter, createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+} from "@corabase/server";
+import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import { enums, relations, tables } from "./schema.generated.js";
 import { env } from "./env.js";
 import * as schema from "../schema/index.js";
@@ -111,7 +111,7 @@ relations },
             // the demo app, a browser client, held no session across a reload.
             // CORS above sends `credentials: true`.
             cookieAuth: { sameSite: "Lax" },
-            serviceKey: env.REBASE_SERVICE_KEY,
+            serviceKey: env.CORABASE_SERVICE_KEY,
             email: env.SMTP_HOST
                 ? {
                     from: env.SMTP_FROM || `${env.APP_NAME} <noreply@corabase.dev>`,
@@ -175,7 +175,7 @@ pass: env.SMTP_PASS! }
     if (!isProduction) {
         // Dev mode: retry the next port if the current one is in use
         const projectRoot = path.resolve(__dirname, "../..");
-        const actualPort = await listenWithPortRetry(server, env.PORT, { portFileDir: projectRoot, serviceKey: env.REBASE_SERVICE_KEY });
+        const actualPort = await listenWithPortRetry(server, env.PORT, { portFileDir: projectRoot, serviceKey: env.CORABASE_SERVICE_KEY });
 
         // Clean up port file on exit (covers all exit paths including graceful shutdown)
         process.on("exit", () => cleanupDevPortFile(projectRoot));

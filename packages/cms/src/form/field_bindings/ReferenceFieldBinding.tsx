@@ -3,19 +3,19 @@ import { useEntitySelectionDialog } from "../../hooks/useSelectionDialog";
 import type { FieldProps } from "../../types/fields";
 import React, { useCallback, useMemo } from "react";
 
-import { EntityReference, Entity } from "@rebasepro/cms-types";
-import { ErrorView } from "@rebasepro/app";
+import { EntityReference, Entity } from "@corabase/cms-types";
+import { ErrorView } from "@corabase/app";
 import { ReadOnlyFieldBinding } from "./ReadOnlyFieldBinding";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { EntityPreviewContainer } from "../../components/EntityPreviewBinding";
 import { ReferencePreview } from "../../preview";
-import { IconForView, useTranslation } from "@rebasepro/app";
+import { IconForView, useTranslation } from "@corabase/app";
 import { getIconForProperty } from "../../util/property_utils";
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useReferencePaths } from "../../hooks/useReferencePaths";
-import type { AdminCollection, Property, ReferenceProperty } from "@rebasepro/cms-types";
+import type { AdminCollection, Property, ReferenceProperty } from "@corabase/cms-types";
 
 /**
  * Field that opens a reference selection dialog.

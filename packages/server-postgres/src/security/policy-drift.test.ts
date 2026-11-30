@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { checkPolicyDrift, parseExpectedPolicies, formatPolicyDrift, hasDrift, dropOrphanedPolicies, isGeneratedPolicyName, type PolicyRef, type Queryable } from "./policy-drift";
 import { generatePostgresPoliciesDdl } from "../schema/generate-postgres-ddl-logic";
@@ -165,7 +165,7 @@ describe("checkPolicyDrift", () => {
 
         expect(drift.missing.length).toBeGreaterThan(0);
         expect(formatPolicyDrift(drift)).toContain("Missing");
-        expect(formatPolicyDrift(drift)).toContain("rebase db push");
+        expect(formatPolicyDrift(drift)).toContain("corabase db push");
     });
 
     it("flags a stale policy left by an earlier push as orphaned", async () => {

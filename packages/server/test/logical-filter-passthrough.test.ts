@@ -1,8 +1,8 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { serializeLogicalCondition } from "@rebasepro/common";
-import type { DataDriver, FilterCondition, WhereFilterOp } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { serializeLogicalCondition } from "@corabase/common";
+import type { DataDriver, FilterCondition, WhereFilterOp } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import type { HonoEnv } from "../src/api/types";
@@ -107,7 +107,7 @@ describe("logical filter groups reach the driver", () => {
 /**
  * The server parses exactly what the SDK emits.
  *
- * `serializeLogicalCondition` (in `@rebasepro/common`, used by
+ * `serializeLogicalCondition` (in `@corabase/common`, used by
  * `packages/client/src/transport.ts`) and `parseLogicalGroup` here are the two
  * halves of one wire format, and only this test holds them against each other.
  * The leaf encoder used to have two copies; the copy the SDK used wrote

@@ -1,4 +1,4 @@
-# The remaining import cycles in `@rebasepro/cms`
+# The remaining import cycles in `@corabase/cms`
 
 Every other workspace package is now free of import cycles. `packages/cms` is
 not, and the three clusters that remain are not import mistakes — they are the

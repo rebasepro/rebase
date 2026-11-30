@@ -9,7 +9,7 @@
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import type {
     AdminCollection,
     AnySlotContribution,
@@ -18,9 +18,9 @@ import type {
     CollectionCustomViewParams,
     CollectionToolbarProps,
     SelectionController
-} from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
-import { CollectionPanel, useSelectionController } from "@rebasepro/cms";
+} from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
+import { CollectionPanel, useSelectionController } from "@corabase/cms";
 import { CustomViewHost } from "../../src/components/CollectionViewBinding/CustomViewHost";
 import { fakeStorageSource } from "../helpers/fakes";
 

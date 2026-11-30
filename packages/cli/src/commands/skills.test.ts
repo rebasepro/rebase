@@ -1,5 +1,5 @@
 /**
- * `rebase skills install` — what actually reaches the target project.
+ * `corabase skills install` — what actually reaches the target project.
  *
  * The regression this pins is quiet by construction: the installer used to read
  * exactly `<skill>/SKILL.md` and nothing else, so every `references/` file the
@@ -305,7 +305,7 @@ describe("renderSkillIndex", () => {
 /**
  * Detection guesses, and a wrong guess installs 21 files and reports success.
  *
- * `.github/` was Copilot's `detectDir`, and `rebase init` writes
+ * `.github/` was Copilot's `detectDir`, and `corabase init` writes
  * `.github/copilot-instructions.md` into every scaffold — so bare `rebase
  * skills install` resolved to `[copilot]` in every project, and a Claude Code
  * user got a green tick and nothing in `.claude/skills`. The rule is that a
@@ -314,7 +314,7 @@ describe("renderSkillIndex", () => {
 describe("detectAgents against a fresh scaffold", () => {
     const TEMPLATE = path.resolve(HERE, "../../templates/template");
 
-    it("finds nothing in the scaffold rebase init writes", () => {
+    it("finds nothing in the scaffold corabase init writes", () => {
         expect(fs.existsSync(TEMPLATE)).toBe(true);
         expect(detectAgents(TEMPLATE)).toEqual([]);
     });
@@ -351,12 +351,12 @@ describe("the bundle in this repository", () => {
  *
  * Every test above this point reads the bundle through the filesystem, which in
  * this repository is the source directory itself. That is not what a user
- * installs. `@rebasepro/agent-skills` publishes `files: ["skills/"]`, so
+ * installs. `@corabase/agent-skills` publishes `files: ["skills/"]`, so
  * anything a skill grows *outside* that directory — and any edit to `files`
  * itself — is dropped at pack time while every assertion above stays green.
  *
  * This is a bug class the repository has already paid for once, in
- * `@rebasepro/client-postgres`: `files` did not list `src`, the package
+ * `@corabase/client-postgres`: `files` did not list `src`, the package
  * published without the file its own `bin` pointed at, and nothing failed until
  * a stranger installed it. The installer reads `SKILL.md` and every asset
  * beside it, so those are exactly the files the tarball has to contain.
@@ -403,7 +403,7 @@ describe("the published tarball", () => {
  *
  * `exports` said `"./skills": "./skills/"` — a trailing-slash directory export.
  * Node deprecated that form (DEP0166) and never let it reach a file: resolving
- * `@rebasepro/agent-skills/skills/rebase-basics/SKILL.md` threw
+ * `@corabase/agent-skills/skills/rebase-basics/SKILL.md` threw
  * `ERR_PACKAGE_PATH_NOT_EXPORTED`, so the one thing the subpath existed to do
  * was the one thing it could not do. The CLI installer never noticed, because
  * it resolves `package.json` and joins `skills` onto the directory — which is
@@ -424,12 +424,12 @@ describe("the package export map", () => {
     it("resolves a real SKILL.md through the package specifier", async () => {
         const skills = loadSkills(BUNDLE_SKILLS);
         const name = skills[0].name;
-        const resolved = import.meta.resolve(`@rebasepro/agent-skills/skills/${name}/SKILL.md`);
+        const resolved = import.meta.resolve(`@corabase/agent-skills/skills/${name}/SKILL.md`);
         expect(fs.existsSync(fileURLToPath(resolved))).toBe(true);
     });
 
     it("still resolves the package.json the installer locates the bundle by", () => {
-        const resolved = import.meta.resolve("@rebasepro/agent-skills/package.json");
+        const resolved = import.meta.resolve("@corabase/agent-skills/package.json");
         expect(fs.existsSync(fileURLToPath(resolved))).toBe(true);
     });
 });

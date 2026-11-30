@@ -10,14 +10,14 @@ import type {
     WhereFilterOp,
     WhereFor,
     WhereValueFor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { Entity, EntityValues } from "./entities";
 
 /**
  * The admin's accessor: every table read and written as `Entity` view models
  * (`{ id, path, values }`). `buildRebaseData` builds it over a driver's rows,
  * `wrapAsEntityData` over the SDK client; the SDK itself (`SDKTableClient`,
- * `RebaseSdkData` in `@rebasepro/types`) serves plain rows.
+ * `RebaseSdkData` in `@corabase/types`) serves plain rows.
  *
  * @module
  */

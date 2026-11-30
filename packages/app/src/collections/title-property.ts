@@ -1,7 +1,7 @@
-import { joinConditions } from "@rebasepro/types";
-import { generateForeignKeyName } from "@rebasepro/utils";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { getPrimaryKeys, isPropertyBuilder, isRelationalCollectionConfig, type Property, type Relation } from "@rebasepro/cms-types";
+import { joinConditions } from "@corabase/types";
+import { generateForeignKeyName } from "@corabase/utils";
+import type { AdminCollection } from "@corabase/cms-types";
+import { getPrimaryKeys, isPropertyBuilder, isRelationalCollectionConfig, type Property, type Relation } from "@corabase/cms-types";
 import { getPropertyInPath } from "./property-path";
 import { getDisplayPropertyKey, hasDeclaredDisplay } from "./entity-display";
 import { isStorageProperty } from "./summary-property";

@@ -1,5 +1,5 @@
 ---
-sourceHash: dc366d3a64025ba2
+sourceHash: da8961fd309e7602
 title: Admin anpassen
 sidebar_label: Admin anpassen
 description: So passen Sie den Corabase-Admin an – Bausteine, Hooks und Orte, mit getesteten Rezepten für Singletons, benutzerspezifische Einstellungen, Massenaktionen, Kalenderansichten, Dashboards und eigene Login-Bildschirme.
@@ -15,7 +15,7 @@ Wenn ein Baustein nicht das tut, was Sie benötigen, kopieren Sie dessen Quellco
 
 ## Rezepte
 
-Funktionsfähige, getestete Beispiele werden direkt mit `@rebasepro/cms` ausgeliefert, sodass die Beispiele in `node_modules/@rebasepro/cms/recipes` immer genau zu Ihrer installierten Version passen. Sie importieren ausschließlich öffentliche Pakete: Kopieren Sie einfach eines unverändert in Ihr Projekt.
+Funktionsfähige, getestete Beispiele werden direkt mit `@corabase/cms` ausgeliefert, sodass die Beispiele in `node_modules/@corabase/cms/recipes` immer genau zu Ihrer installierten Version passen. Sie importieren ausschließlich öffentliche Pakete: Kopieren Sie einfach eines unverändert in Ihr Projekt.
 
 | Rezept | Was es zeigt |
 |---|---|
@@ -33,8 +33,8 @@ Die `README.md` daneben dient als vollständige Referenz für Bausteine, Hooks u
 Ein Singleton ist keine spezielle Art von Tabelle. Es ist eine ganz normale Tabelle, deren Seite immer dieselbe Zeile öffnet. Wird `RecordForm` eine ID übergeben, bearbeitet es diesen Datensatz und erstellt ihn beim ersten Mal unter dieser ID, sodass kein Seeding erforderlich ist.
 
 ```ts
-// backend/schema/site_settings.ts: `rebase db push` creates the table.
-import { defineTable, col } from "@rebasepro/server/schema";
+// backend/schema/site_settings.ts: `corabase db push` creates the table.
+import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
     columns: {
@@ -49,9 +49,9 @@ export const siteSettings = defineTable("site_settings", {
 ```tsx
 // frontend/src/cms/site_settings.tsx
 import React from "react";
-import { customizeTable, RecordForm } from "@rebasepro/cms";
-import type { AppView } from "@rebasepro/cms-types";
-import { Container, Typography } from "@rebasepro/ui";
+import { customizeTable, RecordForm } from "@corabase/cms";
+import type { AppView } from "@corabase/cms-types";
+import { Container, Typography } from "@corabase/ui";
 import type { siteSettings } from "../../../backend/schema/site_settings";
 
 // Reachable only through the page below, not from the drawer.
@@ -107,18 +107,18 @@ Um nur einige der Felder anzuzeigen, übergeben Sie `fields={["siteName"]}`. Um 
 
 | Hook | Paket | Bietet Ihnen |
 |---|---|---|
-| `useRows` / `useRow` | `@rebasepro/app` | Eine Live-Liste von Zeilen / eine einzelne Live-Zeile, so wie der Server sie sendet. |
-| `useRowWrites` | `@rebasepro/app` | `create / update / remove`, über den Server, sodass Tabellen-Hooks und Row-Level Security greifen. |
-| `useRebaseContext` | `@rebasepro/app` | `context.data.orders.find / findById / create / update / delete`, für Code außerhalb des React-States; dieselben Zeilen und Schreiboperationen, die dieselben Hooks ausführen. |
-| `useAuthController` | `@rebasepro/app` | Der angemeldete `user` (uid, Rollen), An- und Abmeldung. |
-| `useSnackbarController` | `@rebasepro/app` | `open({ type, message })` für einen Toast. |
-| `useSidePanel` | `@rebasepro/cms` | Beliebige Datensätze im Seitenpanel öffnen. |
-| `useUrlController` | `@rebasepro/cms` | Admin-URLs und Navigation. |
-| `resolveSelection` | `@rebasepro/cms` | Eine Tabellenauswahl – angehakte Zeilen oder „alle passenden“ – als Zeilen und deren IDs: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
+| `useRows` / `useRow` | `@corabase/app` | Eine Live-Liste von Zeilen / eine einzelne Live-Zeile, so wie der Server sie sendet. |
+| `useRowWrites` | `@corabase/app` | `create / update / remove`, über den Server, sodass Tabellen-Hooks und Row-Level Security greifen. |
+| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, für Code außerhalb des React-States; dieselben Zeilen und Schreiboperationen, die dieselben Hooks ausführen. |
+| `useAuthController` | `@corabase/app` | Der angemeldete `user` (uid, Rollen), An- und Abmeldung. |
+| `useSnackbarController` | `@corabase/app` | `open({ type, message })` für einen Toast. |
+| `useSidePanel` | `@corabase/cms` | Beliebige Datensätze im Seitenpanel öffnen. |
+| `useUrlController` | `@corabase/cms` | Admin-URLs und Navigation. |
+| `resolveSelection` | `@corabase/cms` | Eine Tabellenauswahl – angehakte Zeilen oder „alle passenden“ – als Zeilen und deren IDs: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
 
 ## Kopieren einer integrierten Komponente
 
-Wenn eine integrierte Komponente dem nahekommt, was Sie möchten, kopieren Sie deren Quellcode aus dem Repository `@rebasepro/cms` (oder `@rebasepro/app`) in Ihr Projekt, passen Sie die relativen Importe auf die Pakete an, ändern Sie sie und registrieren Sie sie unter ihrem Namen in `<Rebase components>`. Alles, was eine Komponente importiert, ist ein öffentlicher Export, sodass die Kopie kompiliert – für jede Komponente außer dreien, und diese drei sind bewusst so gewählt:
+Wenn eine integrierte Komponente dem nahekommt, was Sie möchten, kopieren Sie deren Quellcode aus dem Repository `@corabase/cms` (oder `@corabase/app`) in Ihr Projekt, passen Sie die relativen Importe auf die Pakete an, ändern Sie sie und registrieren Sie sie unter ihrem Namen in `<Rebase components>`. Alles, was eine Komponente importiert, ist ein öffentlicher Export, sodass die Kopie kompiliert – für jede Komponente außer dreien, und diese drei sind bewusst so gewählt:
 
 - **`Collection.View`** ist die Komposition aller Ansichtsmodi – Liste, Tabelle, Karten, Board, Split – mit Inline-Bearbeitung, dem Popup-Feld-Editor, dem Löschdialog und dem URL-Status des Ansichtsmodus. Was sie importiert, sind die Interna dieser Modi. Ersetzen Sie stattdessen einen Teil davon (`Collection.Table`, `Collection.Card`, `Collection.Actions`, `Collection.EmptyState`, die sich alle kopieren lassen), fügen Sie einen eigenen [Ansichtsmodus](/docs/frontend/view-modes) hinzu oder umschließen Sie sie mit `wrap: true`.
 - **`DetailView`** ist die Komposition der Datensatzansicht: Identitätsleiste, Tabs, Inspector und die Schaltflächen der geteilten Liste rund um Tab-IDs, die URL-Werte sind. Passen Sie einen Datensatz mit [Entity Views](/docs/frontend/entity-views), [Entity Actions](/docs/frontend/entity-actions), den `form.*`-[Slots](/docs/frontend/slots) oder den Overrides `Entity.Form` und `EditView.FormActions` an, die sich kopieren lassen.

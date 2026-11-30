@@ -16,7 +16,7 @@ export type ElementOf<T> = T extends readonly (infer E)[] ? E : T;
  *
  * A to-many relation is emitted as `Array<TargetRow>`, but the filter compilers
  * compare a relation by **id** — `buildRelationFilterPredicate` in
- * `@rebasepro/server-postgres` unwraps a relation value down to its id — so
+ * `@corabase/server-postgres` unwraps a relation value down to its id — so
  * `where("tags", "array-contains", tagId)` is the call that works, and the
  * element type alone would refuse it.
  */
@@ -40,7 +40,7 @@ export type WhereElementOf<T> = ElementOf<T> | IdOf<ElementOf<T>>;
  * whole array bound as the single element and matches nothing: the correct
  * query rejected, the accepted query silently wrong.
  *
- * The branches mirror `buildSingleFilterCondition` in `@rebasepro/server-postgres`:
+ * The branches mirror `buildSingleFilterCondition` in `@corabase/server-postgres`:
  *
  * - `array-contains` → one element of the column (or a related row's id).
  * - `in` / `not-in` / `array-contains-any` / `array-contains-all` /
@@ -105,7 +105,7 @@ export type WhereFor<M extends Record<string, unknown>> =
  * `not` negates the **conjunction** of its `conditions`: `not(a)` is `NOT a`,
  * and `not(a, b)` is `NOT (a AND b)`. One rule, stated here and applied
  * identically by the wire codec (`or(...)`/`and(...)`/`not(...)` in
- * `@rebasepro/common`), the REST `?not=` parameter and every driver compiler,
+ * `@corabase/common`), the REST `?not=` parameter and every driver compiler,
  * so a negation means the same thing whichever end writes it.
  *
  * Negation is not expressible by inverting the operators inside the group: SQL
@@ -1797,7 +1797,7 @@ export interface SDKTableClient<
     /**
      * The low-level realtime subscription: raw server pushes, nothing else.
      *
-     * **Prefer `observe()`** on a client from `@rebasepro/client`, which wraps
+     * **Prefer `observe()`** on a client from `@corabase/client`, which wraps
      * this one and is what a UI actually wants — it emits from the local
      * database first when offline is enabled, re-emits on local writes and
      * rollbacks, and de-duplicates emissions so a refresh that changes nothing
@@ -1936,7 +1936,7 @@ export interface SDKTableClient<
  * Every accessor returns flat rows (the table's columns) via
  * {@link SDKTableClient} — access fields directly (`row.title`), never
  * `row.values.title`. (The admin panel's `Entity` view model is built from
- * these rows in `@rebasepro/cms-types`.)
+ * these rows in `@corabase/cms-types`.)
  *
  * @example
  * // Frontend SDK

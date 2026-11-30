@@ -1,5 +1,5 @@
 import React from "react";
-import { FileUpload, Typography, Chip, UploadCloudIcon, FileTextIcon, XIcon, IconButton, cls, defaultBorderMixin } from "@rebasepro/ui";
+import { FileUpload, Typography, Chip, UploadCloudIcon, FileTextIcon, XIcon, IconButton, cls, defaultBorderMixin } from "@corabase/ui";
 
 // FileUpload's .d.ts has no `children` prop (the source's PropsWithChildren
 // wrapper didn't survive extraction) — stick to `title`/`uploadDescription`,

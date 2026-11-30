@@ -1,4 +1,4 @@
-import { resourceEnvSuffix } from "@rebasepro/types";
+import { resourceEnvSuffix } from "@corabase/types";
 
 /**
  * The variable that binds a declared object-store source's bucket on a

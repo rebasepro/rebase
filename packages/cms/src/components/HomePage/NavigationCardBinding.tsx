@@ -1,14 +1,14 @@
 
-import type { NavigationEntry, AdminCollection } from "@rebasepro/cms-types";
+import type { NavigationEntry, AdminCollection } from "@corabase/cms-types";
 import { useNavigate } from "react-router";
 ;
-import { IconButton, StarIcon, Tooltip } from "@rebasepro/ui";
+import { IconButton, StarIcon, Tooltip } from "@corabase/ui";
 import { NavigationCard } from "./NavigationCard";
 import { SmallNavigationCard } from "./SmallNavigationCard";
 import React from "react";
-import { useRebaseContext, useSlot, useTranslation } from "@rebasepro/app";
-import { IconForView } from "@rebasepro/app";
-import { useUserConfigurationPersistence } from "@rebasepro/app";
+import { useRebaseContext, useSlot, useTranslation } from "@corabase/app";
+import { IconForView } from "@corabase/app";
+import { useUserConfigurationPersistence } from "@corabase/app";
 
 /**
  * This is the component used in the home page to render a card for each

@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from "@jest/globals";
-import { RebaseApiError, RebaseClientError, isUnsupported } from "@rebasepro/types";
+import { RebaseApiError, RebaseClientError, isUnsupported } from "@corabase/types";
 import { createTransport } from "./transport";
 import { createFunctionsClient } from "./functions";
 import { isNetworkError } from "./offline-connectivity";

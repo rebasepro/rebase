@@ -11,7 +11,7 @@ import { setIn, getIn } from "../src/utils";
  * a `polluted` property. `constructor.prototype.x` reached it a second way, and
  * `__proto__.0` did the same to arrays.
  *
- * `setIn` is exported from `@rebasepro/forms`, and inside the admin it is the
+ * `setIn` is exported from `@corabase/forms`, and inside the admin it is the
  * function that writes a form field, keyed by a *path*. Paths are property keys
  * — which for a map property, or for a column mapped out of an imported CSV,
  * are data rather than code.

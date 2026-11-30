@@ -1,5 +1,5 @@
 ---
-sourceHash: 34a059c1227cd134
+sourceHash: 78aa47d214698a15
 slug: de/docs/upgrading/0-25-to-0-26
 title: Upgrade von 0.25 auf 0.26
 sidebar_label: 0.25 → 0.26
@@ -72,17 +72,17 @@ von vorn. Die Tokens von S3 und GCS bleiben unverändert.
 
 ## 90. Ein Functions-Upstream muss eine http(s)-URL mit dem Service-Key sein
 
-Ein `REBASE_FUNCTIONS_UPSTREAM`, das nicht mit `http://` oder `https://` beginnt, oder eines,
-das ohne `REBASE_SERVICE_KEY` gesetzt ist, stoppt nun den Start mit einer Meldung, die die
+Ein `CORABASE_FUNCTIONS_UPSTREAM`, das nicht mit `http://` oder `https://` beginnt, oder eines,
+das ohne `CORABASE_SERVICE_KEY` gesetzt ist, stoppt nun den Start mit einer Meldung, die die
 Variable benennt. Zuvor gelang der Start, jeder weitergeleitete Aufruf schlug mit 502 fehl,
 und ohne den Schlüssel antwortete jedes In-Process-`rebase.functions.invoke` mit 401.
 
 **Was zu ändern ist:** Geben Sie in einem geteilten Deployment dem `api`-Prozess die vollständige
-URL des Functions-Prozesses und denselben `REBASE_SERVICE_KEY`, den dieser Prozess hat:
+URL des Functions-Prozesses und denselben `CORABASE_SERVICE_KEY`, den dieser Prozess hat:
 
 ```bash
-REBASE_FUNCTIONS_UPSTREAM=http://functions:8080
-REBASE_SERVICE_KEY=<the functions process's key>
+CORABASE_FUNCTIONS_UPSTREAM=http://functions:8080
+CORABASE_SERVICE_KEY=<the functions process's key>
 ```
 
 Ein Prozess, der Functions selbst bereitstellt, setzt keinen Upstream. Siehe
@@ -108,22 +108,22 @@ Ein Benutzer, der sein Passwort nie verifiziert hat, verliert es bei seiner erst
 Siehe
 [Kontoverknüpfung über Anmeldemethoden hinweg](/docs/backend/authentication/#account-linking-across-sign-in-methods).
 
-## 92. Der MCP-Server übernimmt `REBASE_TOKEN` nicht mehr als Schlüssel der App
+## 92. Der MCP-Server übernimmt `CORABASE_TOKEN` nicht mehr als Schlüssel der App
 
-`@rebasepro/mcp` akzeptierte `REBASE_TOKEN` als API-Schlüssel der App, wenn `REBASE_API_TOKEN`
-nicht gesetzt war. `REBASE_TOKEN` ist das Control-Plane-Token der CLI, mit dem sich deployen
+`@corabase/mcp` akzeptierte `CORABASE_TOKEN` als API-Schlüssel der App, wenn `CORABASE_API_TOKEN`
+nicht gesetzt war. `CORABASE_TOKEN` ist das Control-Plane-Token der CLI, mit dem sich deployen
 und Secrets lesen lassen, und gelangte so zu jedem Backend, das der MCP-Server aufrief. Es wird
-nicht mehr an die App gesendet. Ist nur `REBASE_TOKEN` gesetzt, meldet der Server dies einmalig
+nicht mehr an die App gesendet. Ist nur `CORABASE_TOKEN` gesetzt, meldet der Server dies einmalig
 auf stderr und hört auf, sich bei der App zu authentifizieren.
 
-**Was zu ändern ist:** Setzen Sie in der Umgebung des MCP-Servers `REBASE_API_TOKEN` auf einen
-API-Schlüssel der App und behalten Sie `REBASE_TOKEN` für die CLI:
+**Was zu ändern ist:** Setzen Sie in der Umgebung des MCP-Servers `CORABASE_API_TOKEN` auf einen
+API-Schlüssel der App und behalten Sie `CORABASE_TOKEN` für die CLI:
 
 ```bash
-rebase api-keys create -n mcp --scopes data:read,data:write
+corabase api-keys create -n mcp --scopes data:read,data:write
 ```
 
-`rebase cloud init --claim` schreibt `REBASE_API_TOKEN` selbst. Siehe
+`corabase cloud init --claim` schreibt `CORABASE_API_TOKEN` selbst. Siehe
 [Stattdessen eine eng gefasste Berechtigung vergeben](/docs/ai/mcp/#giving-it-a-narrow-credential-instead).
 
 ## 93. Generierte Typen lassen den Schlüssel eines `excludeFromApi`-belongsTo weg
@@ -134,22 +134,22 @@ Ein `excludeFromApi`-`belongsTo` legt seinen Fremdschlüssel nicht mehr in das g
 bietet eine `excludeFromApi`-Relation nicht mehr an, die der Server mit `UNKNOWN_RELATION`
 beantwortet.
 
-**Was zu ändern ist:** Führen Sie `rebase generate-sdk` aus und bauen Sie das Projekt. Der
+**Was zu ändern ist:** Führen Sie `corabase generate-sdk` aus und bauen Sie das Projekt. Der
 Compiler findet jede Stelle, die den Schlüssel gelesen oder geschrieben hat; diese Lesevorgänge
 ergaben `undefined`, und diese Schreibvorgänge wurden abgelehnt. Lesen oder setzen Sie die
 Spalte auf dem Server, über `context.data` in einem Callback oder über `rebase.dataAsAdmin`.
 Siehe [Typisierte SDK-Generierung](/docs/sdk/#typed-sdk-generation).
 
-## 94. `rebase cloud webhooks` ist stillgelegt
+## 94. `corabase cloud webhooks` ist stillgelegt
 
-`rebase cloud webhooks` hat nie etwas zugestellt. Jede Aktion beendet sich nun mit Exit-Code 1
+`corabase cloud webhooks` hat nie etwas zugestellt. Jede Aktion beendet sich nun mit Exit-Code 1
 und dem Code `command_retired`.
 
 **Was zu ändern ist:** Entfernen Sie den Befehl aus Skripten. Für Benachrichtigungen zum
-Projekt verwenden Sie `rebase cloud notifications`. Für Zeilenänderungen registrieren Sie einen
+Projekt verwenden Sie `corabase cloud notifications`. Für Zeilenänderungen registrieren Sie einen
 `WebhookDispatcher` im eigenen Code der App.
 
-## 95. `rebase cloud compute set --scale-to-zero true` wird abgelehnt
+## 95. `corabase cloud compute set --scale-to-zero true` wird abgelehnt
 
 Der Regler hat nie etwas bewirkt: Jedes Backend lief als dauerhaft laufende Instanz, was auch
 immer er sagte. `true` wird nun mit einer Meldung abgelehnt, die `--replicas` und
@@ -161,8 +161,8 @@ immer er sagte. `true` wird nun mit einer Meldung abgelehnt, die `--replicas` un
 
 ## 96. Cloud-Tokens, die vor 0.26 erstellt wurden, müssen eventuell neu erstellt werden
 
-Ein Token, das vor diesem Release mit `rebase cloud tokens create --can deploy`, `--can env`
-oder `--can logs` erstellt wurde, deckt keine Previews ab (`rebase cloud deploy --preview`).
+Ein Token, das vor diesem Release mit `corabase cloud tokens create --can deploy`, `--can env`
+oder `--can logs` erstellt wurde, deckt keine Previews ab (`corabase cloud deploy --preview`).
 Das Lesen des Audit-Logs mit einem Token erfordert nun `--can audit`. Ein Token aus der Zeit,
 bevor es `billing` gab, behält den Zugriff auf die Abrechnung für ein Release, und die CLI gibt
 den Deprecation-Hinweis der Control Plane einmalig aus.
@@ -171,8 +171,8 @@ den Deprecation-Hinweis der Control Plane einmalig aus.
 tauschen Sie es in der CI aus und widerrufen Sie das alte:
 
 ```bash
-rebase cloud tokens create --can deploy,env,logs
-rebase cloud tokens list
+corabase cloud tokens create --can deploy,env,logs
+corabase cloud tokens list
 ```
 
 Siehe [Organisationen](/docs/cli/cloud/#organizations).

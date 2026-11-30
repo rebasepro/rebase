@@ -4,9 +4,9 @@ import { CREATE_PROJECT_FLAGS } from "./projects";
 import { parseCloudArgs } from "./context";
 
 /**
- * `rebase cloud link` listed only the existing projects, the first one
+ * `corabase cloud link` listed only the existing projects, the first one
  * selected. On a fresh scaffold one Enter linked it to a live project, and the
- * next `rebase cloud deploy` would have shipped the scaffold there.
+ * next `corabase cloud deploy` would have shipped the scaffold there.
  */
 describe("the cloud link picker", () => {
     const live: ProjectRow[] = [
@@ -26,7 +26,7 @@ describe("the cloud link picker", () => {
     });
 
     it("hands `projects create` a line it parses, linking the new project", () => {
-        const argv = createFromLinkArgs(["node", "rebase", "cloud", "link"], undefined);
+        const argv = createFromLinkArgs(["node", "corabase", "cloud", "link"], undefined);
         const { flags } = parseCloudArgs({
             spec: CREATE_PROJECT_FLAGS,
             rawArgs: argv,
@@ -38,7 +38,7 @@ describe("the cloud link picker", () => {
     });
 
     it("keeps the control plane the link was run against", () => {
-        const argv = createFromLinkArgs(["node", "rebase", "cloud", "link", "--url", "https://cp.example.com"], "https://cp.example.com");
+        const argv = createFromLinkArgs(["node", "corabase", "cloud", "link", "--url", "https://cp.example.com"], "https://cp.example.com");
         const { flags } = parseCloudArgs({
             spec: CREATE_PROJECT_FLAGS,
             rawArgs: argv,

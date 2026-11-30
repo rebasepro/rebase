@@ -8,10 +8,10 @@ import { runtimeSecureHeaders } from "../src/boot/security-headers";
  *
  * It tells a browser to refuse plain HTTP on every subdomain of the host that
  * sent it, for six months — including subdomains this process has never heard
- * of. It is opt-in now, through REBASE_HSTS_INCLUDE_SUBDOMAINS, validated at
+ * of. It is opt-in now, through CORABASE_HSTS_INCLUDE_SUBDOMAINS, validated at
  * boot like every other switch.
  */
-describe("REBASE_HSTS_INCLUDE_SUBDOMAINS", () => {
+describe("CORABASE_HSTS_INCLUDE_SUBDOMAINS", () => {
     const originalEnv = { ...process.env };
     afterEach(() => {
         process.env = { ...originalEnv };
@@ -36,14 +36,14 @@ describe("REBASE_HSTS_INCLUDE_SUBDOMAINS", () => {
         process.env = {
             DATABASE_URL: "postgresql://db.example.com:5432/app",
             JWT_SECRET: "a-secret-that-is-long-enough-for-the-check-1234",
-            ...(value === undefined ? {} : { REBASE_HSTS_INCLUDE_SUBDOMAINS: value })
+            ...(value === undefined ? {} : { CORABASE_HSTS_INCLUDE_SUBDOMAINS: value })
         };
         return loadBootEnv();
     }
 
     it("is read and validated at boot", () => {
-        expect(bootEnvWith(undefined).REBASE_HSTS_INCLUDE_SUBDOMAINS).toBe(false);
-        expect(bootEnvWith("true").REBASE_HSTS_INCLUDE_SUBDOMAINS).toBe(true);
-        expect(() => bootEnvWith("yes please")).toThrow(/REBASE_HSTS_INCLUDE_SUBDOMAINS/);
+        expect(bootEnvWith(undefined).CORABASE_HSTS_INCLUDE_SUBDOMAINS).toBe(false);
+        expect(bootEnvWith("true").CORABASE_HSTS_INCLUDE_SUBDOMAINS).toBe(true);
+        expect(() => bootEnvWith("yes please")).toThrow(/CORABASE_HSTS_INCLUDE_SUBDOMAINS/);
     });
 });

@@ -1,5 +1,5 @@
 /**
- * `rebase cloud previews`, run through the real dispatcher with `fetch` stood in
+ * `corabase cloud previews`, run through the real dispatcher with `fetch` stood in
  * for the control plane.
  *
  * What these hold: the list and the delete reach the `previews` function for
@@ -82,10 +82,10 @@ beforeEach(() => {
     home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-previews-home-")));
     cwd = process.cwd();
     process.chdir(home);
-    savedEnv = { HOME: process.env.HOME, REBASE_TOKEN: process.env.REBASE_TOKEN, REBASE_JSON: process.env.REBASE_JSON };
+    savedEnv = { HOME: process.env.HOME, CORABASE_TOKEN: process.env.CORABASE_TOKEN, CORABASE_JSON: process.env.CORABASE_JSON };
     process.env.HOME = home;
-    process.env.REBASE_TOKEN = "rk_live_token";
-    delete process.env.REBASE_JSON;
+    process.env.CORABASE_TOKEN = "rk_live_token";
+    delete process.env.CORABASE_JSON;
 
     sent = [];
     stdout = [];
@@ -115,9 +115,9 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `rebase cloud previews …` and return the one JSON value it printed. */
+/** Run `corabase cloud previews …` and return the one JSON value it printed. */
 async function run(...words: string[]): Promise<Record<string, unknown>> {
-    await cloudCommand("previews", ["node", "rebase", "cloud", "previews", ...words, "--project", "songbuzz", "--url", CP, "--json"]);
+    await cloudCommand("previews", ["node", "corabase", "cloud", "previews", ...words, "--project", "songbuzz", "--url", CP, "--json"]);
     return JSON.parse(stdout.join(""));
 }
 
@@ -128,7 +128,7 @@ async function refused(...words: string[]): Promise<{ code: string; message: str
 
 const toPreviews = () => sent.filter(request => request.path.startsWith("/api/functions/previews"));
 
-describe("rebase cloud previews list", () => {
+describe("corabase cloud previews list", () => {
     it("reads the project's previews from the previews function", async () => {
         const out = await run("list");
 
@@ -148,7 +148,7 @@ describe("rebase cloud previews list", () => {
         stdout = [];
         setJsonModeForTest(false);
         try {
-            await previewsCommand("list", ["node", "rebase", "cloud", "previews", "list", "--project", "songbuzz", "--url", CP]);
+            await previewsCommand("list", ["node", "corabase", "cloud", "previews", "list", "--project", "songbuzz", "--url", CP]);
         } finally {
             setJsonModeForTest(true);
         }
@@ -161,7 +161,7 @@ describe("rebase cloud previews list", () => {
     it("is the default action, and answers to the singular", async () => {
         expect((await run()).previews).toHaveLength(2);
         stdout = [];
-        await cloudCommand("preview", ["node", "rebase", "cloud", "preview", "--project", "songbuzz", "--url", CP, "--json"]);
+        await cloudCommand("preview", ["node", "corabase", "cloud", "preview", "--project", "songbuzz", "--url", CP, "--json"]);
         expect((JSON.parse(stdout.join("")) as { previews: unknown[] }).previews).toHaveLength(2);
     });
 
@@ -174,7 +174,7 @@ describe("rebase cloud previews list", () => {
     });
 });
 
-describe("rebase cloud previews delete", () => {
+describe("corabase cloud previews delete", () => {
     it("deletes the named preview with --yes", async () => {
         const out = await run("delete", "New-Quiz", "--yes");
 

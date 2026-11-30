@@ -1,7 +1,7 @@
-import type { ReadQuery } from "@rebasepro/types";
-import type { CollectionCallbacks, CollectionConfig } from "@rebasepro/cms-types";
-import { createCallContext } from "@rebasepro/common";
-import { composeCallbacks } from "@rebasepro/cms-types";
+import type { ReadQuery } from "@corabase/types";
+import type { CollectionCallbacks, CollectionConfig } from "@corabase/cms-types";
+import { createCallContext } from "@corabase/common";
+import { composeCallbacks } from "@corabase/cms-types";
 
 /**
  * `composeCallbacks` combines sets the way the backend combines its global,

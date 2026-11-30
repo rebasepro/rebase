@@ -1,5 +1,5 @@
 ---
-sourceHash: 46490929c471ff31
+sourceHash: 6baf5c4ddc0bbdc5
 title: Introducción
 sidebar_label: Introducción
 description: Corabase es el backend de código abierto para Postgres, con un panel de administración para tu equipo, creado con React y TypeScript. Define tu esquema en TypeScript y Corabase generará una interfaz CRUD completa, API REST, autenticación, almacenamiento y sincronización en tiempo real, todo impulsado por PostgreSQL.
@@ -61,7 +61,7 @@ Ninguno es un camino sin retorno: un proyecto headless puede incorporar un panel
 ## Inicio rápido
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 cd my-app
 ```
 
@@ -72,9 +72,9 @@ pnpm install
 pnpm run dev
 ```
 
-Eso es todo para la primera ejecución. No hay ninguna base de datos que instalar ni pasos para el esquema: sin ninguna variable `DATABASE_URL` definida, `rebase dev` inicia un PostgreSQL administrado (PGlite) en el directorio del proyecto, genera el esquema a partir de tus tablas y crea las tablas al arrancar.
+Eso es todo para la primera ejecución. No hay ninguna base de datos que instalar ni pasos para el esquema: sin ninguna variable `DATABASE_URL` definida, `corabase dev` inicia un PostgreSQL administrado (PGlite) en el directorio del proyecto, genera el esquema a partir de tus tablas y crea las tablas al arrancar.
 
-**Revisa las URLs en la salida.** `rebase dev` elige un puerto libre por proyecto en lugar de puertos fijos, por lo que diferirán entre proyectos y entre máquinas. La primera cuenta que registres se convertirá en el administrador en tu máquina. Por el contrario, un despliegue en producción define a su administrador mediante `REBASE_ADMIN_EMAIL` y `REBASE_ADMIN_PASSWORD` (consulta [Configuración](/docs/getting-started/configuration/)).
+**Revisa las URLs en la salida.** `corabase dev` elige un puerto libre por proyecto en lugar de puertos fijos, por lo que diferirán entre proyectos y entre máquinas. La primera cuenta que registres se convertirá en el administrador en tu máquina. Por el contrario, un despliegue en producción define a su administrador mediante `CORABASE_ADMIN_EMAIL` y `CORABASE_ADMIN_PASSWORD` (consulta [Configuración](/docs/getting-started/configuration/)).
 
 Para usar tu propio Postgres en su lugar, descomenta `DATABASE_URL` en `.env` y vuelve a ejecutar `pnpm run dev`.
 

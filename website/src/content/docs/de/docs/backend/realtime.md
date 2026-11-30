@@ -1,5 +1,5 @@
 ---
-sourceHash: db41989b813b4ed5
+sourceHash: 0d835f5191ea7699
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Echtzeit-Datensynchronisierung, Broadcast-Kanäle und Presence-Tracking über WebSocket.
@@ -377,8 +377,8 @@ eine Umgebungsvariable. Ejecten Sie, um sie zu konfigurieren.
 Retention ist opt-in und wird hier auf dem Server konfiguriert:
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 
 await initializeRebaseBackend({
     app,

@@ -14,8 +14,8 @@
  */
 
 import { Client as PgClient } from "pg";
-import { logger } from "@rebasepro/server";
-import { unref } from "@rebasepro/utils";
+import { logger } from "@corabase/server";
+import { unref } from "@corabase/utils";
 import { serverKeyOf, trackConnectionDemand } from "../connection-budget";
 
 export interface PgNotifyListenerOptions {

@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { BranchDiff, BranchInfo, BranchMergeResult } from "@rebasepro/types";
+import type { BranchDiff, BranchInfo, BranchMergeResult } from "@corabase/types";
 
 /**
  * The Branches pane's review of a branch: what it changed, side by side, and a
@@ -68,7 +68,7 @@ function interpolate(key: string, values?: Record<string, unknown>): string {
     return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values?.[name] ?? ""));
 }
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: interpolate, i18n: { language: "en" } }),
     useApiBase: () => "http://backend/api",
     useApiConfig: () => ({ getAuthToken: async () => "token-1" }),

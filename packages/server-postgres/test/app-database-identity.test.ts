@@ -15,7 +15,7 @@ import { quietRealtime } from "./helpers/spg-a-driver";
  * runs on the driver's own connection. It used to be read off the admin
  * connection string — `ADMIN_CONNECTION_STRING`, when set — which need not name
  * the database the app runs on: an admin URL on the server's `postgres`
- * database, or the main database while `rebase dev` runs on a branch. The
+ * database, or the main database while `corabase dev` runs on a branch. The
  * console then preselected "postgres" (or the main database's name) and ran
  * every statement under that label on the app's connection — the branch —
  * while choosing the app's real name opened a second pool to it.

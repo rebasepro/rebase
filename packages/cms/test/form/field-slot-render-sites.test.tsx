@@ -17,7 +17,7 @@
  * `undefined`, renders the same thing under every field on the form.
  */
 import React from "react";
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, Property } from "@corabase/cms-types";
 import { describe, expect, test, jest, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 
@@ -31,7 +31,7 @@ function fakeUseSlot(slot: string, props: Record<string, unknown>): React.ReactN
 /** The field the property resolves to, so the slots have something to flank. */
 const TheField = () => <input data-testid="the-field"/>;
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useSlot: fakeUseSlot,
     useRebaseContext: () => ({ marker: "context" }),
     useAuthController: () => ({ user: undefined }),
@@ -48,7 +48,7 @@ const mockFormex = {
     values: {}, errors: {}, touched: {}, submitCount: 0, isSubmitting: false,
     setFieldTouched: () => undefined, setFieldValue: () => undefined
 };
-jest.mock("@rebasepro/forms", () => ({
+jest.mock("@corabase/forms", () => ({
     useFormexSelector: (selector: (formex: unknown) => unknown) => selector(mockFormex),
     useFormexGetter: () => () => mockFormex,
     getIn: () => undefined

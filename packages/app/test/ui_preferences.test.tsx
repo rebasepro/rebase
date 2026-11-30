@@ -4,8 +4,8 @@
  * server keeps none.
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { UserConfigurationPersistence } from "@rebasepro/cms-types";
-import type { UiTablePreferences } from "@rebasepro/types";
+import type { UserConfigurationPersistence } from "@corabase/cms-types";
+import type { UiTablePreferences } from "@corabase/types";
 
 import { useUiPreferences } from "../src/hooks/useUiPreferences";
 import { jsonResponse } from "../../cms/test/helpers/http";

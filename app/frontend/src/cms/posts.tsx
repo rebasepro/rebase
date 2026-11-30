@@ -1,4 +1,4 @@
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { includedRows } from "./lib/display";
 

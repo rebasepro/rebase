@@ -1,5 +1,5 @@
 ---
-sourceHash: 07ff73af550670fb
+sourceHash: 11f9d4124025d349
 title: Autenticación
 sidebar_label: Autenticación
 description: Autenticación en el lado del cliente con el SDK de Corabase — inicio de sesión con correo/contraseña, proveedores OAuth, gestión de sesiones y escuchadores de estado de autenticación.
@@ -88,7 +88,7 @@ await client.auth.signInWithTwitter(code, redirectUri, codeVerifier);
 En un navegador, `signInWithApplePopup()` abre la ventana emergente de Apple, verifica `state` e inicia sesión con el código. Llámalo desde un controlador de clics. Llama a `preloadAppleSignIn()` al montar el componente, porque Safari bloquea una ventana emergente que espera a que se descargue un script:
 
 ```typescript
-import { preloadAppleSignIn } from "@rebasepro/client";
+import { preloadAppleSignIn } from "@corabase/client";
 
 void preloadAppleSignIn();                                          // on mount
 await client.auth.signInWithApplePopup({ clientId: "com.example.web" }); // on click
@@ -171,7 +171,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 | `NOT_ANONYMOUS` (400) | La sesión actual pertenece a una cuenta ordinaria |
 | `EMAIL_EXISTS` (409) | La dirección ya tiene una cuenta — inicia sesión en esa en su lugar |
 
-Un invitado que nunca regresa permanece como una fila. Un administrador los elimina con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` y `client.admin.deleteGuests({ lastSeenBefore })`, o en Corabase Cloud con [`rebase cloud guests`](/docs/cli/cloud/#guests). Estos métodos solo afectan a los invitados, y `deleteGuests` funciona en lotes: repítelo mientras `remaining` no sea 0, con `offset` configurado según cuántos se han omitido hasta el momento.
+Un invitado que nunca regresa permanece como una fila. Un administrador los elimina con `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` y `client.admin.deleteGuests({ lastSeenBefore })`, o en Corabase Cloud con [`corabase cloud guests`](/docs/cli/cloud/#guests). Estos métodos solo afectan a los invitados, y `deleteGuests` funciona en lotes: repítelo mientras `remaining` no sea 0, con `offset` configurado según cuántos se han omitido hasta el momento.
 
 ## Vincular un proveedor a una cuenta existente
 
@@ -322,7 +322,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` en `@rebasepro/app` ya hace esto, por lo que una aplicación construida sobre la plantilla generada lo obtiene de forma automática. Las solicitudes de datos no necesitan esperar: una realizada a mitad de la restauración se envía una vez que esta finaliza — como el usuario restaurado o de forma anónima —, por lo que un primer render nunca leerá un listado público en lugar del propio del usuario.
+`useRebaseAuthController` en `@corabase/app` ya hace esto, por lo que una aplicación construida sobre la plantilla generada lo obtiene de forma automática. Las solicitudes de datos no necesitan esperar: una realizada a mitad de la restauración se envía una vez que esta finaliza — como el usuario restaurado o de forma anónima —, por lo que un primer render nunca leerá un listado público en lugar del propio del usuario.
 
 Una restauración que renueva un token (un token almacenado expirado o el modo cookie) llega a `onAuthStateChange` como `TOKEN_REFRESHED`; un token almacenado que todavía es válido se adopta de forma silenciosa. Por lo tanto, un escuchador no puede indicarte si la restauración finalizó: un inicio que no emite nada es indistinguible de uno que aún está en curso. Espera a `isInitialized()` para responder a esa duda y usa el escuchador para cambios posteriores.
 
@@ -483,7 +483,7 @@ const config = await client.auth.getAuthConfig();
 De forma predeterminada, las sesiones se almacenan en `localStorage`. Puedes personalizar esto con la opción `auth`:
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@rebasepro/client";
+import { createRebaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
 const client = createRebaseClient({
@@ -508,7 +508,7 @@ en lugar de `client.auth`: [Tu propio proveedor de autenticación](/docs/sdk/you
 ## Estructura del objeto User
 
 ```typescript
-// Canonical type — import from @rebasepro/types
+// Canonical type — import from @corabase/types
 interface User {
     uid: string;
     email: string | null;

@@ -20,7 +20,7 @@
  */
 import path from "node:path";
 import type { Node, ObjectLiteralExpression, SourceFile } from "ts-morph";
-import type { AnyTableDef, AnyViewDef } from "@rebasepro/types";
+import type { AnyTableDef, AnyViewDef } from "@corabase/types";
 
 import type { AstContext } from "./ast";
 import { memberOf, postDeclarationAssignments, resolveArray, resolveObject, toPosix } from "./ast";

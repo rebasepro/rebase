@@ -142,7 +142,7 @@ const Deploy: React.FC = () => {
                     <TerminalBar title="zsh · ~/songbuzz" badge="PREVIEW DEPLOY" badgeColor={ACCENT} />
                     <div style={{ padding: tall ? "20px 22px" : "24px 28px" }}>
                         <Prompt
-                            command={tall ? "rebase cloud deploy \\\n  --preview-name new-quiz" : "rebase cloud deploy --preview-name new-quiz"}
+                            command={tall ? "corabase cloud deploy \\\n  --preview-name new-quiz" : "corabase cloud deploy --preview-name new-quiz"}
                             at={2}
                             size={tall ? 22 : 26}
                             rate={0.34}
@@ -318,7 +318,7 @@ const Isolated: React.FC = () => {
                             {[
                                 { k: "APP POD", v: "live traffic" },
                                 { k: "PROD CNPG DB", v: "customer rows" },
-                                { k: "SERVICE KEY", v: "REBASE_SERVICE_KEY" },
+                                { k: "SERVICE KEY", v: "CORABASE_SERVICE_KEY" },
                             ].map((item) => (
                                 <div
                                     key={item.k}
@@ -470,7 +470,7 @@ const H_WHY = "Three hazards, blocked cold.";
 
 const HAZARDS = [
     {
-        name: "REBASE_MIGRATE_ON_BOOT",
+        name: "CORABASE_MIGRATE_ON_BOOT",
         tag: "schema",
         prodStatus: "Tables untouched",
     },
@@ -867,7 +867,7 @@ export const SAFE_PREVIEWS: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "dawn",
-    endCommand: "rebase cloud deploy --preview",
+    endCommand: "corabase cloud deploy --preview",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

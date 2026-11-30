@@ -1,6 +1,6 @@
 
 import React, { useMemo } from "react";
-import { CollectionCustomView, CollectionSize, ViewMode } from "@rebasepro/cms-types";
+import { CollectionCustomView, CollectionSize, ViewMode } from "@corabase/cms-types";
 import {
     Button,
     ColumnsIcon,
@@ -14,8 +14,8 @@ import {
     TableIcon,
     ToggleButtonGroup,
     ToggleButtonOption
-} from "@rebasepro/ui";
-import { getIcon, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { getIcon, useTranslation } from "@corabase/app";
 import { useToolbarLabels } from "../CollectionTableBinding/internal/CollectionTableToolbar";
 
 export type KanbanPropertyOption = {

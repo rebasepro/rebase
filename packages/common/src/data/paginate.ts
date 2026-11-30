@@ -5,7 +5,7 @@ import {
     FindResult,
     IterateParams,
     RebaseClientError
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { normalizeOrderBy } from "./sort-dialect";
 
 /**

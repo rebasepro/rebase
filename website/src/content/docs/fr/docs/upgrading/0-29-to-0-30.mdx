@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d30799ccf0bd06d
+sourceHash: 7e53c0040930d36e
 slug: fr/docs/upgrading/0-29-to-0-30
 title: Mise à niveau de 0.29 à 0.30
 sidebar_label: 0.29 → 0.30
@@ -14,15 +14,15 @@ Voici les entrées `### Breaking` introduites par la version 0.30 pour une appli
 
 ## 107. Un backend démarré via la bibliothèque conserve le refresh token dans un cookie
 
-**Qui est concerné :** un backend que vous démarrez vous-même avec `initializeRebaseBackend` qui ne définit pas `auth.cookieAuth`, ainsi que tout appelant lisant le refresh token depuis le corps de la réponse sans envoyer `x-rebase-auth-flow: json` : un client mobile développé manuellement, un script `curl`, ou un `@rebasepro/client` antérieur à la version 0.29 en mode json. Un backend exécuté par le runtime Corabase (`rebase dev`, un bundle, Corabase Cloud) et le modèle éjecté (ejected template) l'avaient déjà activé, rien ne change donc pour eux.
+**Qui est concerné :** un backend que vous démarrez vous-même avec `initializeRebaseBackend` qui ne définit pas `auth.cookieAuth`, ainsi que tout appelant lisant le refresh token depuis le corps de la réponse sans envoyer `x-rebase-auth-flow: json` : un client mobile développé manuellement, un script `curl`, ou un `@corabase/client` antérieur à la version 0.29 en mode json. Un backend exécuté par le runtime Corabase (`corabase dev`, un bundle, Corabase Cloud) et le modèle éjecté (ejected template) l'avaient déjà activé, rien ne change donc pour eux.
 
-**Ce qui a changé :** `cookieAuth` est activé par défaut à moins que vous ne le configuriez. La connexion (sign-in) et le rafraîchissement (refresh) renvoient `tokens.refreshToken: ""` dans le corps et définissent le jeton sous forme de cookie `HttpOnly`, `Secure`, `SameSite=Lax` (`__rb_refresh`). Auparavant, le jeton était renvoyé dans le corps de la réponse. C'est ce qu'attend un `@rebasepro/client` pour navigateur depuis la version 0.28, raison pour laquelle son application affichait l'écran de connexion à chaque rechargement face à un tel backend.
+**Ce qui a changé :** `cookieAuth` est activé par défaut à moins que vous ne le configuriez. La connexion (sign-in) et le rafraîchissement (refresh) renvoient `tokens.refreshToken: ""` dans le corps et définissent le jeton sous forme de cookie `HttpOnly`, `Secure`, `SameSite=Lax` (`__rb_refresh`). Auparavant, le jeton était renvoyé dans le corps de la réponse. C'est ce qu'attend un `@corabase/client` pour navigateur depuis la version 0.28, raison pour laquelle son application affichait l'écran de connexion à chaque rechargement face à un tel backend.
 
 **Le symptôme constaté :** un client qui lit le corps de la réponse reçoit un refresh token vide, ce qui empêche le renouvellement de sa session et y met fin à l'expiration de l'access token, environ une heure après la connexion.
 
 **Que faire**, selon votre situation :
 
-- Envoyez `x-rebase-auth-flow: json` lors des requêtes d'authentification du client. Le backend répond à cette requête dans le corps, comme auparavant, sans jamais lire ni définir de cookie pour celle-ci. `@rebasepro/client` 0.29 et ultérieur fait cela en mode json (voir [où réside le refresh token](/docs/sdk/authentication/)).
+- Envoyez `x-rebase-auth-flow: json` lors des requêtes d'authentification du client. Le backend répond à cette requête dans le corps, comme auparavant, sans jamais lire ni définir de cookie pour celle-ci. `@corabase/client` 0.29 et ultérieur fait cela en mode json (voir [où réside le refresh token](/docs/sdk/authentication/)).
 - Conservez l'ancien comportement pour tous les clients :
 
   ```typescript no-verify

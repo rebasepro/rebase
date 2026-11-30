@@ -14,7 +14,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
-import { useCreateFormex } from "@rebasepro/forms";
+import { useCreateFormex } from "@corabase/forms";
 
 type Tag = { name: string };
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { MultiSelect, MultiSelectItem } from "@rebasepro/ui";
+import { MultiSelect, MultiSelectItem } from "@corabase/ui";
 
 // MultiSelectItem renders inside a MultiSelect's content surface — the parent
 // composition is the only true render.

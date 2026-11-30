@@ -23,7 +23,7 @@ import {
     strEnumRec,
     numEnumRec
 } from "./fixtures/property-matrix-collections";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { compileSet, PLAN_REFUSAL_ALLOWED_MESSAGES } from "./helpers/plan-tables";
 
 const emptyDb = (): ExistingSchema => ({ tables: new Map(), enums: new Set(), constraints: new Set() });

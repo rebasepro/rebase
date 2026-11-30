@@ -7,7 +7,7 @@
  * mode this whole module exists to prevent, so the constants are checked
  * against the source rather than against themselves.
  *
- * The precedent is `REBASE_REALTIME_BUS`, which appeared in exactly one warning
+ * The precedent is `CORABASE_REALTIME_BUS`, which appeared in exactly one warning
  * message and was read by nothing: a variable nobody consumes looks configured
  * and is not, and no test that only compares constants to constants can see it.
  */
@@ -51,7 +51,7 @@ describe("pod contract", () => {
         });
 
         it("registers /health", () => {
-            // Built from `REBASE_BASE_PATH` rather than written literally, so
+            // Built from `CORABASE_BASE_PATH` rather than written literally, so
             // the assertion is on the literal the list is seeded with.
             expect(BOOT).toContain(`"${RUNTIME_HEALTH_PATH}"`);
         });

@@ -8,7 +8,7 @@ description: What Corabase ships for AI coding assistants and autonomous agents 
 In Claude, open **Settings → Connectors → Add custom connector**, enter
 `https://app.corabase.dev/mcp`, and sign in with your Corabase account. Your Corabase
 Cloud projects are there at once; add each self-hosted server once with
-`rebase cloud connect https://your-app.com`. One connector reaches all of them.
+`corabase cloud connect https://your-app.com`. One connector reaches all of them.
 
 Beyond that, Corabase ships five separate things for AI assistants, and they solve
 different problems. It is worth knowing which one you are reaching for:
@@ -17,8 +17,8 @@ different problems. It is worth knowing which one you are reaching for:
 |---|---|---|
 | [**Corabase connector**](/docs/ai/rebase-connector) | One hosted MCP connector at `app.corabase.dev/mcp` for every project you run, on Corabase Cloud or self-hosted: data, schema, cron, and on Cloud deploys, env and logs | Claude on the web, desktop and mobile, as you |
 | [**MCP server**](/docs/ai/mcp) | A stdio Model Context Protocol server with 53 tools over your schema, data, users, storage, cron, dev server and Corabase Cloud project | An assistant, at runtime |
-| [**Agent skills**](/docs/ai/skills) | 24 Markdown skill files written into your repo by `rebase skills install` | An assistant, as reference material |
-| [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus per-assistant pointer files, written by `rebase init` | An assistant, as always-on rules |
+| [**Agent skills**](/docs/ai/skills) | 24 Markdown skill files written into your repo by `corabase skills install` | An assistant, as reference material |
+| [**Instruction files**](/docs/ai/instruction-files) | `ai-instructions.md` plus per-assistant pointer files, written by `corabase init` | An assistant, as always-on rules |
 | [**API keys**](/docs/backend/api-keys) | Machine credentials holding [scopes](/docs/backend/roles-and-scopes), per table and per operation | Anything calling the HTTP API |
 
 The first four are about giving an assistant *knowledge* and *tools*. The
@@ -58,7 +58,7 @@ past; the second gate is only as good as the policies you wrote.
 
 :::caution[The MCP server does not default to a scoped key]
 The two-gate model above describes what an API key does. It is **not** what
-`@rebasepro/mcp` uses unless you configure it to. Left alone, the MCP server
+`@corabase/mcp` uses unless you configure it to. Left alone, the MCP server
 authenticates with your dev server's **service key** — an unscoped admin
 credential that satisfies the default admin policies on every table. See
 [What the MCP server can reach](/docs/ai/mcp#what-the-server-can-reach)
@@ -81,7 +81,7 @@ Three things to know before designing around it. **Corabase stores and searches
 embeddings; it does not compute them** — there is no embedding provider, model
 setting or API key anywhere in Corabase, so producing the vectors is your job.
 **pgvector is a prerequisite, and installing it is opt-in.**
-`database({ extensions: ["vector"] })` in `backend/resources.ts` lets `rebase db
+`database({ extensions: ["vector"] })` in `backend/resources.ts` lets `corabase db
 push` and the boot schema-ensure run `CREATE EXTENSION IF NOT EXISTS vector` for
 you; without it they create the column and leave the extension to you. Either
 way the server needs an image carrying the library and a role allowed to install
@@ -101,5 +101,5 @@ mechanism and the two do not interact.
 
 - [Corabase connector](/docs/ai/rebase-connector) — Claude, connected to every project you run
 - [MCP Server](/docs/ai/mcp) — connect Claude Code, Cursor or any MCP client
-- [Agent Skills](/docs/ai/skills) — `rebase skills install` and the 24 skills
+- [Agent Skills](/docs/ai/skills) — `corabase skills install` and the 24 skills
 - [AI Instruction Files](/docs/ai/instruction-files) — the scaffolded rules pattern

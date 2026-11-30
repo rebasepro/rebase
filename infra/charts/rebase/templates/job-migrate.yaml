@@ -12,7 +12,7 @@ to remember on three of them, and forgetting it is a crash loop whose reason is
 in a log nobody is watching.
 
 So the chart takes the decision away: this Job provisions, and every unit —
-including the api — boots with REBASE_MIGRATE_ON_BOOT=none. Exactly one owner,
+including the api — boots with CORABASE_MIGRATE_ON_BOOT=none. Exactly one owner,
 and it is not serving traffic while it works.
 
 ## Why a hook and not just a Job
@@ -63,12 +63,12 @@ spec:
           {{/* `all`, because this run provisions for every unit at once: the
                collection schema, and the tables each surface owns (MCP's OAuth
                tables among them) — a role that mounts less creates less. It
-               never answers a request: REBASE_PROVISION_ONLY exits before a
+               never answers a request: CORABASE_PROVISION_ONLY exits before a
                socket is bound, whatever the role.
 
                It used to be `worker`, and the runtime refused it on every
                install: a role that is not the schema's owner may not also set
-               REBASE_MIGRATE_ON_BOOT, and `worker` is not the owner — so even
+               CORABASE_MIGRATE_ON_BOOT, and `worker` is not the owner — so even
                admitted, it would have provisioned no collection tables. Cron
                and the job workers are switched off below, so this process runs
                none of the project's background work while it is up.
@@ -77,19 +77,19 @@ spec:
                and fails if it is refused or does not own the schema. */}}
           env:
             {{- include "rebase.commonEnv" (dict "root" . "unit" dict) | nindent 12 }}
-            - name: REBASE_ROLE
+            - name: CORABASE_ROLE
               value: "all"
-            - name: REBASE_MIGRATE_ON_BOOT
+            - name: CORABASE_MIGRATE_ON_BOOT
               value: {{ .Values.migrationJob.mode | quote }}
-            - name: REBASE_CRON_SCHEDULER
+            - name: CORABASE_CRON_SCHEDULER
               value: "false"
-            - name: REBASE_JOB_WORKERS
+            - name: CORABASE_JOB_WORKERS
               value: "false"
             {{/* Provision and stop. Without it this becomes a pod that
                  successfully migrated and then sat there holding an open pool —
                  which to a Job is a migration that never finished, and to a
                  `helm upgrade` waiting on this hook is an upgrade that hangs. */}}
-            - name: REBASE_PROVISION_ONLY
+            - name: CORABASE_PROVISION_ONLY
               value: "true"
           volumeMounts:
             {{- include "rebase.bundleVolumeMounts" . | nindent 12 }}

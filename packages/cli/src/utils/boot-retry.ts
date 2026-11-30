@@ -1,11 +1,11 @@
 /**
  * A backend boot that lost its database part-way, which booting again fixes.
  *
- * `rebase db branch create --force` closes the database it copies: it ends
+ * `corabase db branch create --force` closes the database it copies: it ends
  * every connection to it and refuses new ones until the copy is done. A
  * backend booting at that moment failed with `Failed to start the Corabase
  * runtime … terminating connection due to administrator command (57P01)`, and
- * `rebase dev` then said "Fix the error above; the watcher restarts it on the
+ * `corabase dev` then said "Fix the error above; the watcher restarts it on the
  * next change", about an error nobody could fix and that the next boot would
  * not have. The same holds for a database that is restarting.
  *
@@ -14,7 +14,7 @@
  * before, and none once the backend has failed for a reason of its own.
  */
 
-/** The sentence that starts a boot failure, as `reportBootFailure` in `@rebasepro/server` writes it. */
+/** The sentence that starts a boot failure, as `reportBootFailure` in `@corabase/server` writes it. */
 const BOOT_FAILED = /Failed to start the (?:Corabase|Rebase) runtime/;
 
 /**

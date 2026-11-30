@@ -1,6 +1,6 @@
 import { secureHeaders } from "hono/secure-headers";
 import type { MiddlewareHandler } from "hono";
-import { parseFrameAncestor } from "@rebasepro/types";
+import { parseFrameAncestor } from "@corabase/types";
 
 /**
  * How long a browser keeps to HTTPS for this host once told to: 180 days, the

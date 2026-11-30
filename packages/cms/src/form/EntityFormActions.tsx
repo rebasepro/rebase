@@ -1,12 +1,12 @@
 
 import type { FormContext } from "../types/fields";
-import type { EntityAction, AdminCollection } from "@rebasepro/cms-types";
+import type { EntityAction, AdminCollection } from "@corabase/cms-types";
 import React from "react";
-import { Entity } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
 import type { EntityFormActionsProps } from "../types/components/EntityFormActionsProps";
-import { getIcon, useTranslation } from "@rebasepro/app";
+import { getIcon, useTranslation } from "@corabase/app";
 import { entityActionName } from "../util/entity_actions";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 import {
     AlertCircleIcon,
     Button,
@@ -15,8 +15,8 @@ import {
     LoadingButton,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { FormexController } from "@rebasepro/forms";
+} from "@corabase/ui";
+import { FormexController } from "@corabase/forms";
 
 /**
  * The form's own action bar.

@@ -3,8 +3,8 @@
  */
 import React from "react";
 import { renderHook } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import type { FilterValues } from "@rebasepro/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import type { FilterValues } from "@corabase/types";
 
 /**
  * A collection's default `sort` used to survive mount and then vanish.

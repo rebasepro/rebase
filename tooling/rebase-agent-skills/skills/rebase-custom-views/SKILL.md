@@ -1,6 +1,6 @@
 ---
 name: rebase-custom-views
-description: Build a custom back-office screen inside the Corabase admin instead of a separate app — dashboards, review queues, dispatch boards, record summaries, custom field editors. Covers `rebase generate view`, top-level screens (AppView), record tabs (`entityViews` in `customizeTable`), field widgets (`fields.<key>.Field` / `Preview`), and the design tokens that make a view look native. Use it whenever a screen is not a plain table, form or board. For KPIs and charts, read `rebase-dashboards`.
+description: Build a custom back-office screen inside the Corabase admin instead of a separate app — dashboards, review queues, dispatch boards, record summaries, custom field editors. Covers `corabase generate view`, top-level screens (AppView), record tabs (`entityViews` in `customizeTable`), field widgets (`fields.<key>.Field` / `Preview`), and the design tokens that make a view look native. Use it whenever a screen is not a plain table, form or board. For KPIs and charts, read `rebase-dashboards`.
 ---
 
 # Custom views in the Corabase admin
@@ -27,8 +27,8 @@ in the `rebase-customize-admin` skill.
 ## Scaffold first
 
 ```bash
-rebase generate view orders-board
-rebase generate view audit-trail --collection orders
+corabase generate view orders-board
+corabase generate view audit-trail --collection orders
 ```
 
 The first writes `frontend/src/views/OrdersBoardView.tsx`, lists it in
@@ -41,8 +41,8 @@ the table has no customization yet. `--name`
 sets the label, `--icon` a Lucide icon for the sidebar, `--dry-run` lists the
 changes without making them, `--force` replaces an existing view file.
 
-The frontend is wherever `rebase.json` mounts the CMS (the static app with a
-`cms` key), which is `frontend/` in a project from `rebase init`. A headless
+The frontend is wherever `corabase.json` mounts the CMS (the static app with a
+`cms` key), which is `frontend/` in a project from `corabase init`. A headless
 project has no admin and the command refuses.
 
 Open the generated file and replace the body. It already imports the kit and
@@ -55,9 +55,9 @@ the admin's router, so links and `useUrlController().navigate(…)` work.
 
 ```tsx
 // frontend/src/views/ReviewQueueView.tsx
-import { useAuthController, useRows, useRowWrites, useSnackbarController } from "@rebasepro/app";
-import { useSidePanel } from "@rebasepro/cms";
-import { Button, Card, Chip, CircularProgressCenter, Container, Typography } from "@rebasepro/ui";
+import { useAuthController, useRows, useRowWrites, useSnackbarController } from "@corabase/app";
+import { useSidePanel } from "@corabase/cms";
+import { Button, Card, Chip, CircularProgressCenter, Container, Typography } from "@corabase/ui";
 
 type Post = { id: number; title: string; status: string };
 
@@ -105,7 +105,7 @@ Register it in the screens list:
 
 ```tsx
 // frontend/src/views/index.ts
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 import { ReviewQueueView } from "./ReviewQueueView";
 
 export const views: AppView[] = [
@@ -130,7 +130,7 @@ it is then only built when someone opens the screen.
 `App.tsx` hands the list to the admin once:
 
 ```tsx
-import { RebaseCMS } from "@rebasepro/cms";
+import { RebaseCMS } from "@corabase/cms";
 import { ordersCms } from "./cms/orders";
 import uiConfig from "./cms/ui-config.json";
 import { views } from "./views";
@@ -146,7 +146,7 @@ throws on a string path or a lazy `() => import(…)`.)
 
 ```tsx
 // frontend/src/cms/orders.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { orders } from "../../../backend/schema/orders";
 import { AuditTrailView } from "../views/AuditTrailView";
 
@@ -184,8 +184,8 @@ The component receives `EntityCustomViewParams`:
 
 ```tsx
 // frontend/src/views/AuditTrailView.tsx
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
-import { Button, Card, Chip, Typography } from "@rebasepro/ui";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
+import { Button, Card, Chip, Typography } from "@corabase/ui";
 
 export function AuditTrailView({ collection, row, id, modifiedValues, formContext }: EntityCustomViewParams) {
     if (!row) {
@@ -237,7 +237,7 @@ relation.)
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import RatingField from "../fields/RatingField";
 import RatingPreview from "../fields/RatingPreview";
@@ -259,9 +259,9 @@ as the server sends it, …).
 
 ```tsx
 // frontend/src/fields/RatingField.tsx
-import type { FieldProps } from "@rebasepro/cms";
-import type { NumberProperty } from "@rebasepro/cms-types";
-import { Button, Typography } from "@rebasepro/ui";
+import type { FieldProps } from "@corabase/cms";
+import type { NumberProperty } from "@corabase/cms-types";
+import { Button, Typography } from "@corabase/ui";
 
 const MAX = 5;
 
@@ -286,8 +286,8 @@ export default function RatingField({ value, setValue, property, disabled }: Fie
 
 ```tsx
 // frontend/src/fields/RatingPreview.tsx
-import type { FieldPreviewProps } from "@rebasepro/cms-types";
-import { Typography } from "@rebasepro/ui";
+import type { FieldPreviewProps } from "@corabase/cms-types";
+import { Typography } from "@corabase/ui";
 
 export default function RatingPreview({ value }: FieldPreviewProps) {
     const rating = typeof value === "number" ? value : 0;
@@ -299,7 +299,7 @@ export default function RatingPreview({ value }: FieldPreviewProps) {
 
 - **`useRows(table, { where, orderBy, limit, searchString })`**,
   **`useRow(table, id)`**, **`useRowCount`**, **`useAggregate`** and
-  **`useRowWrites()`** (`create`, `update`, `remove`) (`@rebasepro/app`): live
+  **`useRowWrites()`** (`create`, `update`, `remove`) (`@corabase/app`): live
   rows, refreshed after every write. Saves go through the server: hooks and
   row-level security apply. Outside React state (an action's `onClick`, a callback),
   `useRebaseContext().data.table("orders")` has `find`, `findById`,
@@ -318,7 +318,7 @@ export default function RatingPreview({ value }: FieldPreviewProps) {
   `String(row.id)`, which a table keyed by another column does not have.
 - **`useAuthController()`**: `user` (`uid`, `displayName`, `email`, roles),
   sign-in and sign-out. **`useSnackbarController()`**: `open({ type, message })`.
-- **`useSidePanel()`** (`@rebasepro/cms`): `open({ path, id })` opens a
+- **`useSidePanel()`** (`@corabase/cms`): `open({ path, id })` opens a
   record in the side panel, with its form and its tabs. **`useUrlController()`**:
   `buildUrlCollectionPath(slug)` and `navigate(url)`.
 - An aggregate over many rows belongs in a custom function on the server (see
@@ -326,14 +326,14 @@ export default function RatingPreview({ value }: FieldPreviewProps) {
 
 ## Looking native
 
-The admin is monochrome and drawn from `@rebasepro/ui`. A view that follows
+The admin is monochrome and drawn from `@corabase/ui`. A view that follows
 these rules is indistinguishable from a built-in screen:
 
 - **Kit components, not raw HTML.** `Typography` for every piece of text (never
   a bare `<h1>`/`<p>`/`<span>`), `Button`, `Card`, `Chip`, `Table` /
   `TableHeader` / `TableBody` / `TableRow` / `TableCell`, `Tabs` + `Tab`,
   `Sheet` (a panel from the side), `Dialog`, `TextField`, `Select`. Icons are
-  Lucide names with an `Icon` suffix from `@rebasepro/ui` (`PlusIcon`).
+  Lucide names with an `Icon` suffix from `@corabase/ui` (`PlusIcon`).
 - **Surfaces by role.** The screen already sits on `bg-surface-sheet`; do not
   paint it again. A card, row or menu is `bg-surface-card` (`Card` applies it);
   a neutral tile or chip `bg-surface-raised`; an inset region `bg-surface-field`;
@@ -350,7 +350,7 @@ these rules is indistinguishable from a built-in screen:
   (`colorScheme`), never decoration.
 
 ```tsx
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 
 export function StatTile({ label, value }: { label: string; value: number }) {
     return (
@@ -369,7 +369,7 @@ export function StatTile({ label, value }: { label: string; value: number }) {
 
 - The frontend typechecks (`tsc` in the frontend workspace) — every example
   above compiles as written.
-- `rebase dev`, then open `/<slug>` for a screen, or a record of the
+- `corabase dev`, then open `/<slug>` for a screen, or a record of the
   table for a tab, signed in as a user with and without the role.
 - A view that only reads is safe; one that writes relies on the table's
   `rls`, so check it covers the write (`rebase-security`).

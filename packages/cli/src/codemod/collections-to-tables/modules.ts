@@ -80,7 +80,7 @@ export function writeSpecifier(fromFile: string, target: string, style: Specifie
  *
  * A project whose backend is built with a plain `tsc` (NodeNext) and run on
  * Node needs `"js"`: Node's ESM loader resolves no relative import without
- * its extension. `rebase build` and tsx resolve either spelling.
+ * its extension. `corabase build` and tsx resolve either spelling.
  */
 export type GeneratedSpecifierStyle = "js" | "extensionless";
 
@@ -306,7 +306,7 @@ export class Relocator {
         if (aliases.length === 0) return;
         const imports = sf.getImportDeclarations();
         const at = imports.length > 0 ? imports[imports.length - 1].getEnd() : 0;
-        edits.push({ start: at, end: at, text: `${imports.length > 0 ? "\n" : ""}import type { ${[...types].sort().join(", ")} } from "@rebasepro/server/schema";\n\n${aliases.join("\n")}${imports.length > 0 ? "" : "\n"}` });
+        edits.push({ start: at, end: at, text: `${imports.length > 0 ? "\n" : ""}import type { ${[...types].sort().join(", ")} } from "@corabase/server/schema";\n\n${aliases.join("\n")}${imports.length > 0 ? "" : "\n"}` });
     }
 
     /**
@@ -343,11 +343,11 @@ export class Relocator {
 }
 
 /** Packages a backend helper imported collection-model types from. */
-const LEGACY_TYPE_PACKAGES = new Set(["@rebasepro/common", "@rebasepro/types", "@rebasepro/server", "@rebasepro/cms-types"]);
+const LEGACY_TYPE_PACKAGES = new Set(["@corabase/common", "@corabase/types", "@corabase/server", "@corabase/cms-types"]);
 
 /**
  * Collection-model types a backend helper used, and what each is in the table
- * model (from `@rebasepro/server/schema`, which a backend depends on). A
+ * model (from `@corabase/server/schema`, which a backend depends on). A
  * helper keeps its own name for the type — `type EntityCallbackContext =
  * TableHookProps["context"];` — so its body is untouched.
  */
@@ -369,7 +369,7 @@ export const LEGACY_TYPE_REPLACEMENTS: Readonly<Record<string, { type: string; e
 export interface LegacyTypeReplacement {
     /** The uses still imported as they were. */
     kept: ImportUse[];
-    /** `import type { … } from "@rebasepro/server/schema";`, when any type was replaced. */
+    /** `import type { … } from "@corabase/server/schema";`, when any type was replaced. */
     imports: string[];
     /** `type <local> = <replacement>;`, one per replaced binding. */
     aliases: string[];
@@ -402,7 +402,7 @@ export function replaceLegacyTypes(uses: readonly ImportUse[], text: string): Le
         types.add(replacement.type);
         aliases.push(`type ${use.local} = ${replacement.expression};`);
     }
-    const imports = types.size > 0 ? [`import type { ${[...types].sort().join(", ")} } from "@rebasepro/server/schema";`] : [];
+    const imports = types.size > 0 ? [`import type { ${[...types].sort().join(", ")} } from "@corabase/server/schema";`] : [];
     return { kept, imports, aliases, unreplaceable };
 }
 

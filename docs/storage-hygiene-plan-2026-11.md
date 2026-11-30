@@ -3,7 +3,7 @@
 Status (2026-11-07): §1's scheduled sweep is built and released in 0.28.0
 (`bucket(…, { orphanSweep })`, a cron job per bucket). `deleteWithRow` is not:
 see §1. §3's gauge is on saas main and in the control plane images since
-2026-11-04 (GCS only), recording without billing until `REBASE_BILL_STORAGE` is
+2026-11-04 (GCS only), recording without billing until `CORABASE_BILL_STORAGE` is
 on. §2 is not built, and the recommendation is not to: see its last part.
 
 It came out of SongBuzz moving its voice
@@ -16,7 +16,7 @@ calls are Francesco's to make, not a side effect of a fix.
 
 **Today.** A `storage` property holds an object key. Deleting the row deletes
 the row, and the object stays in the bucket for good. The only cleanup is
-manual. `rebase storage orphans` (CLI → `GET /api/admin/storage/orphans`)
+manual. `corabase storage orphans` (CLI → `GET /api/admin/storage/orphans`)
 scans every collection's storage properties, lists the stored objects no row
 names, and `--delete` removes them after a prompt. Files newer than
 `--older-than` hours (24 by default) are left out.
@@ -45,7 +45,7 @@ for those who ask for it:
   the sweep only adds the grace period.
 - *(Built.)* A scheduled orphan sweep, opted into per bucket
   (`bucket("voice", { orphanSweep: { olderThanHours: 168 } })`), running the
-  same scan as `rebase storage orphans --delete --older-than`. It is grace-period based, so an
+  same scan as `corabase storage orphans --delete --older-than`. It is grace-period based, so an
   upload whose row hasn't been written yet is never swept. Sources with
   unscannable collections (the scan already reports `unscanned`) refuse to
   sweep rather than guess.
@@ -61,7 +61,7 @@ exists.
 **Proposal.** Declare it with the bucket, where topology already lives:
 
 ```jsonc
-// rebase.json
+// corabase.json
 "storage": [{ "key": "voice", "lifecycle": [{ "prefix": "tmp/", "expireAfterDays": 7 }] }]
 ```
 
@@ -73,7 +73,7 @@ exists.
 - **Garage, BYOS, local**: no native rule to rely on, so the runtime runs the
   same rules as a daily cron over `listObjects`. That's slower and costs list
   operations, but it is the same declaration everywhere.
-- `rebase status` / the console show the effective rules per source, and which
+- `corabase status` / the console show the effective rules per source, and which
   side enforces them.
 
 **Recommendation (2026-11-07): don't add it yet.** Every case SongBuzz has is
@@ -89,7 +89,7 @@ covered without a rule that deletes files by age alone:
 
 What is left is expiry sooner than a day, or of files rows still name on
 purpose. If that is ever wanted, it is control-plane work, not a CLI flag on
-`rebase cloud storage create`: the tenant's HMAC service account holds only
+`corabase cloud storage create`: the tenant's HMAC service account holds only
 `roles/storage.objectAdmin` on its bucket, so it cannot set bucket lifecycle
 over the S3 interop API; the control plane would read the declaration from
 the deployed resources, write the rules through the JSON API with

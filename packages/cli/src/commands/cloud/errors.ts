@@ -13,8 +13,8 @@
  * `slice(0, 200)`. A `403` naming a `system:serviceaccount:` is a statement
  * about the PLATFORM's own credentials: some role the control plane runs as is
  * missing a grant. Nothing in the user's project can change that — not the
- * collections, not `rebase.json`, not the deploy flags — and the error, printed
- * raw in the middle of `rebase cloud deploy`, reads exactly like a project
+ * collections, not `corabase.json`, not the deploy flags — and the error, printed
+ * raw in the middle of `corabase cloud deploy`, reads exactly like a project
  * fault. Someone acting on that reading deletes working code looking for the
  * cause. (That is not hypothetical: three cron jobs were removed from a project
  * to test whether they caused a `cronjobs.batch` 403. They did not.)
@@ -22,7 +22,7 @@
  * So this classifies before it summarises, and says whose problem it is.
  */
 
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
 import { switchOn } from "../../utils/args";
 
@@ -208,11 +208,11 @@ function truncate(text: string): string {
  * thing to add, so the raw payload hangs off the flag people are told to reach
  * for rather than off one invented here.
  *
- * The one reader of `REBASE_DEBUG` in the commands, spelled as the bin spells
+ * The one reader of `CORABASE_DEBUG` in the commands, spelled as the bin spells
  * it. It used to be `=== "1"` here while the quote fallbacks in `resources.ts`
  * tested the raw string for truthiness, so `=true` hid the body and `=0`
  * printed the fallback.
  */
 export function wantsRawError(argv: readonly string[] = process.argv): boolean {
-    return switchOn(argv, "--debug") || parseEnvBoolean(process.env.REBASE_DEBUG) === true;
+    return switchOn(argv, "--debug") || parseEnvBoolean(process.env.CORABASE_DEBUG) === true;
 }

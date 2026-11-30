@@ -16,7 +16,7 @@ import { render, screen } from "@testing-library/react";
 
 const mockLayout = { hasDrawer: true, largeLayout: true };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useSlot: () => [],
     useRebaseContext: () => ({}),
     useAuthController: () => ({ user: { uid: "u1", displayName: "Ada" }, signOut: async () => undefined }),

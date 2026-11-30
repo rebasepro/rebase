@@ -8,8 +8,8 @@
  * `server-postgres/test/e2e/duplicate-record-e2e.test.ts`; this pins what the
  * form itself opens with.
  */
-import type { AdminCollection, AuthController } from "@rebasepro/cms-types";
-import { type CollectionConfig, EntityRelation } from "@rebasepro/cms-types";
+import type { AdminCollection, AuthController } from "@corabase/cms-types";
+import { type CollectionConfig, EntityRelation } from "@corabase/cms-types";
 import { getInitialEntityValues } from "../../src/form/form_utils";
 
 const target = (slug: string) => (): CollectionConfig => ({ slug, table: slug, name: slug, properties: { id: { type: "string", isId: true } } });

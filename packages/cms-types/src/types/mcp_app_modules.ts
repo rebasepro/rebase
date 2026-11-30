@@ -1,4 +1,4 @@
-import type { MCP_APP_MODULES, McpAppModule } from "@rebasepro/types";
+import type { MCP_APP_MODULES, McpAppModule } from "@corabase/types";
 
 /** The names a module with a served list hands out. */
 export type McpAppModuleExport<M extends McpAppModule> =

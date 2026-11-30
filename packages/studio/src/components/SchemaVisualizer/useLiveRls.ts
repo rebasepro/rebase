@@ -26,7 +26,7 @@
  * unprotected.
  */
 import { useEffect, useState } from "react";
-import { useRebaseContext } from "@rebasepro/app";
+import { useRebaseContext } from "@corabase/app";
 
 /** `schema.table` for every table with RLS enabled, or `null` if unknown. */
 export type LiveRlsTables = Set<string> | null;

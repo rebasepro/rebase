@@ -36,7 +36,7 @@ const translation = {
     i18n: { language: "en" }
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useNavigationGroupLabel: () => (group: string) => group,
     useStudioSchemaEditing: () => ({ available: true, updateCollection: jest.fn() }),

@@ -129,7 +129,7 @@ test in this repo asserts. So the instruction rots — or is wrong from the star
 and the failure mode is the worst kind: the user follows the advice, the state
 does not change, and they conclude the product is broken rather than the message.
 
-`rebase db push` said:
+`corabase db push` said:
 
 > ✗ Could not find atlas binary.
 > Install it with: `pnpm add -D @ariga/atlas`
@@ -197,7 +197,7 @@ working, and it will make the positive one look like the bug.
 ## 7. A test and the code agreeing on a fiction
 
 `MongoConditionBuilder` picked searchable columns with
-`prop?.dataType === "string"`. No property in `@rebasepro/types` has ever had a
+`prop?.dataType === "string"`. No property in `@corabase/types` has ever had a
 `dataType` field — a real collection carries `type` — so the loop matched
 nothing for every collection a user could declare, and every search fell
 through to `$text`, which needs a text index and throws without one.
@@ -223,7 +223,7 @@ a bundle by looking for `rebase-bundle.json`. Nothing has ever written that file
 producer of `rebase-bundle.json` anywhere in the repository was the fixture in
 `fetch-bundle.test.ts`, which wrote the marker it then asserted on.
 
-So `REBASE_BUNDLE_URL` rejected every real bundle from the day it shipped, with
+So `CORABASE_BUNDLE_URL` rejected every real bundle from the day it shipped, with
 a message blaming the bundle. It took down the Cloud Run substrate and the Helm
 chart's `bundle.mode: url` — both listed as "open" or "unreached" in later
 audits, for reasons that were really this — and Kubernetes grew a whole init
@@ -340,7 +340,7 @@ and `=off` did the same. `app/.env.example` shipped the trap commented out,
 `# FORCE_LOCAL_STORAGE=false`. The boot schema parsed the same variable correctly
 (`optionalBoolString`); the reader that decided never asked it.
 
-It had a twin. The `bucket` resolver behind `rebase status` read
+It had a twin. The `bucket` resolver behind `corabase status` read
 `!env.FORCE_LOCAL_STORAGE` from an `EnvBag` — also the raw string, not the parsed
 value — so status and the guard agreed with each other and both were wrong.
 
@@ -348,7 +348,7 @@ This is also §2: seven readers spelled "is this true" seven ways (`=== "true"`,
 `=== "1"`, `!== "false"`, `!== "0"`, `1|true|yes`, `1|true|yes|on`, bare
 truthiness), no two agreeing on `0`, `yes` or `TRUE`.
 
-**Fix shape:** `parseEnvBoolean` in `@rebasepro/types` — `true|1|yes|on` is
+**Fix shape:** `parseEnvBoolean` in `@corabase/types` — `true|1|yes|on` is
 true, `false|0|no|off` is false, anything else is `undefined` so the caller's
 default decides. Default-off flags read `=== true`, default-on flags `!== false`.
 The boot schemas stay strict (`true|false|""`, anything else refuses the boot)
@@ -371,17 +371,17 @@ flag, ask what `=false` and `=0` do.
 | checked | result |
 |---|---|
 | `FORCE_LOCAL_STORAGE` — `init/storage.ts`, `boot/resource-resolvers.ts` | **fixed** — both read raw; one reader now |
-| `REBASE_MCP_OPEN_REGISTRATION` — `init.ts` | **fixed** — `!== "false"`: `=0` left OAuth client registration open |
+| `CORABASE_MCP_OPEN_REGISTRATION` — `init.ts` | **fixed** — `!== "false"`: `=0` left OAuth client registration open |
 | `S3_FORCE_PATH_STYLE` — `backup-cli.ts`, `boot/sources.ts` | **fixed** — `=== "true"` turned unset (backup) and `=1` (a suffixed source) into an explicit `false` that overrode the endpoint-derived default, so MinIO was addressed host-style |
-| `REBASE_DEBUG` — `bin/rebase.js`, `cloud/errors.ts`, `cloud/resources.ts` | **fixed** — `=== "1"` beside bare truthiness: `=true` hid the stack, `=0` printed the fallback |
-| `DISABLE_DB_ROLE_SWITCHING`, `REBASE_EXIT_ON_UNHANDLED_REJECTION`, `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`, `REBASE_METRICS` (static path), `REBASE_CRON_ALWAYS_ON`, `REBASE_JSON`, `REBASE_DEV_NO_DB`, `REBASE_AUTO_GENERATE`, `REBASE_GENERATE`, `REBASE_E2E`, `REBASE_DEV_PORT_EXPLICIT`, `VERCEL`, `REBASE_STRICT_COLLECTION_CONFIG` | **routed** — spelling only; each failed closed |
-| `DO_NOT_TRACK`, `REBASE_TELEMETRY_DISABLED`, `CI` — `telemetry/index.ts` | **routed**, presence kept — set to anything but a spelled no refuses; `CI=0` read as a runner |
+| `CORABASE_DEBUG` — `bin/rebase.js`, `cloud/errors.ts`, `cloud/resources.ts` | **fixed** — `=== "1"` beside bare truthiness: `=true` hid the stack, `=0` printed the fallback |
+| `DISABLE_DB_ROLE_SWITCHING`, `CORABASE_EXIT_ON_UNHANDLED_REJECTION`, `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`, `CORABASE_METRICS` (static path), `CORABASE_CRON_ALWAYS_ON`, `CORABASE_JSON`, `CORABASE_DEV_NO_DB`, `CORABASE_AUTO_GENERATE`, `CORABASE_GENERATE`, `CORABASE_E2E`, `CORABASE_DEV_PORT_EXPLICIT`, `VERCEL`, `CORABASE_STRICT_COLLECTION_CONFIG` | **routed** — spelling only; each failed closed |
+| `DO_NOT_TRACK`, `CORABASE_TELEMETRY_DISABLED`, `CI` — `telemetry/index.ts` | **routed**, presence kept — set to anything but a spelled no refuses; `CI=0` read as a runner |
 | the two zod boot schemas | clean — strict, refuse any other value before serving; deliberately not widened |
 | `NO_COLOR`, `FORCE_COLOR` (`bin/rebase.js`, `rls-check`) | left — external conventions (presence by spec; colour levels 0–3) |
-| `REBASE_LOG_RAW_QUERIES` — `utils/logger.ts` | left, exempted in the gate — inlined into the portable functions entry, where importing `@rebasepro/types` would inline its kind registry; `=== "true"` fails closed |
-| `REBASE_MCP_ALLOW_REMOTE_WRITES` — `packages/mcp` | left — no dependency on `@rebasepro/types`, and a new edge is a lockfile change; `/^(1\|true\|yes)$/i` fails closed, lacks only `on` |
+| `CORABASE_LOG_RAW_QUERIES` — `utils/logger.ts` | left, exempted in the gate — inlined into the portable functions entry, where importing `@corabase/types` would inline its kind registry; `=== "true"` fails closed |
+| `CORABASE_MCP_ALLOW_REMOTE_WRITES` — `packages/mcp` | left — no dependency on `@corabase/types`, and a new edge is a lockfile change; `/^(1\|true\|yes)$/i` fails closed, lacks only `on` |
 | `CORPUS_SKIP_SKEW` — `verify-bundle-corpus.mts` | left — `=0` would skip the skew pass, but CI never sets it and the skip is printed; `ci-static.mjs`'s `Boolean(process.env.CI)` errs strict |
-| string-valued reads tested for truthiness (`CORS_ORIGINS`, `MFA_ENCRYPTION_KEY`, `PORT`, `REBASE_BUNDLE`, …) | clean — values, not flags |
+| string-valued reads tested for truthiness (`CORS_ORIGINS`, `MFA_ENCRYPTION_KEY`, `PORT`, `CORABASE_BUNDLE`, …) | clean — values, not flags |
 
 ---
 
@@ -475,7 +475,7 @@ compares it to reality, so it drifts silently and forever.
 
 A cloud project's `provider`/`region` are the case. They are a *request*: the
 deploy target comes from the project's cluster record or the resolver's ambient
-rung, never from these columns. `rebase cloud projects create` defaulted them to
+rung, never from these columns. `corabase cloud projects create` defaulted them to
 `hetzner`/`nbg1`, and the only writer of the truth — `stampActualTarget` — was
 called from the two build paths but not from the managed-bundle path. So projects
 that only ever deployed bundles sat in the console reading "Hetzner · Nbg1" while
@@ -916,7 +916,7 @@ is that any `obj[key] = value` where `key` came from outside the program is this
 class, whether or not the surrounding code looks like parsing.
 
 **What made it exploitable is worth studying, because it looks like the
-opposite.** Two copies of this function exist. The one in `@rebasepro/utils`
+opposite.** Two copies of this function exist. The one in `@corabase/utils`
 survives the write by accident: its `clone` always spreads into a fresh object,
 so `clone(Object.prototype)` is a copy and the write lands there. The form
 engine's `clone` carries an extra branch — *preserve class instances, don't
@@ -1104,11 +1104,11 @@ it: that is what `dataSource` routing is *for*. Every stage of the SQL toolchain
 read that directory as "the tables". So a Firestore collection declared next to
 the Postgres ones got a `pgTable` in the generated schema, a `CREATE TABLE` and
 RLS policies at boot, and an entry in the `db push` include list — while the app
-went on reading its documents from Firestore, and `rebase doctor` reported the
+went on reading its documents from Firestore, and `corabase doctor` reported the
 untouched store as drift.
 
-The symptom that surfaced it was the mildest one: `rebase dev` printing "your
-schema may be out of sync, run `rebase schema generate` / `rebase db push`" every
+The symptom that surfaced it was the mildest one: `corabase dev` printing "your
+schema may be out of sync, run `corabase schema generate` / `corabase db push`" every
 time a `collections/firestore/exercises.ts` was saved. Advice that is wrong on
 every edit is worse than none — the same box is the only warning for the Postgres
 collection next to it, where it is real.
@@ -1336,7 +1336,7 @@ document-capture listener — registered when it opened, before the dropdown —
 ran ahead of the dropdown's and closed itself as well. The rule now is one
 property of the event rather than a list of markup: **a handler that acts on a
 key calls `preventDefault()`; a global handler checks `isKeyHandled(event)`
-(from `@rebasepro/ui`) first and does nothing if it is true, and listens in the
+(from `@corabase/ui`) first and does nothing if it is true, and listens in the
 bubble phase.** Every Radix layer already claims the Escape it consumes that
 way, from `document` in the capture phase, so it has run before any bubble
 listener whatever the mount order. Shortcuts other than Escape follow focus: a
@@ -1624,10 +1624,10 @@ touched, which turned out to be all of them.
 | every `count()` call site against the query it is reported beside | **BUG** ×3 — the count inside `buildRebaseData.find()` passed only `filter`, so a narrowed page carried an unnarrowed total and `hasMore` offered a page that was not there; `usePostgresClientDriver.count` re-listed seven names and dropped `logical`; the REST generator's *nested* `/count` dropped it while its two siblings kept it. |
 | every route that returns rows, against `?fields=` | **BUG** — applied on two of four. Both subcollection reads parsed the parameter and returned every column, on endpoints whose OpenAPI lists it first. Invisible because the only coverage called `projectResponseFields` directly, which proves the function narrows a row and nothing about whether a request reaches it (class 3). |
 | `buildRoutedRebaseData` | clean — it delegates whole accessors and never re-lists a parameter. |
-| `rebase auth reset-password` | **BUG** — looked the user up with `?search=`, an `ILIKE '%…%'` over email **or display name**, took row `[0]`, reset it, and printed the email it had been *given*. `bob@example.com` also matches `robert.bob@example.com`; a display name is user-controlled and unconstrained. `ORDER BY array_length(roles) DESC` puts the most privileged match first, and `limit=1` made the exact match unreachable rather than merely outranked. The command's own direct-DB fallback matched exactly (class 2). |
+| `corabase auth reset-password` | **BUG** — looked the user up with `?search=`, an `ILIKE '%…%'` over email **or display name**, took row `[0]`, reset it, and printed the email it had been *given*. `bob@example.com` also matches `robert.bob@example.com`; a display name is user-controlled and unconstrained. `ORDER BY array_length(roles) DESC` puts the most privileged match first, and `limit=1` made the exact match unreachable rather than merely outranked. The command's own direct-DB fallback matched exactly (class 2). |
 | the same command's exit code | **BUG** — the fallback ran `process.exit(0)` unconditionally, so resetting a nonexistent address reported success to any script reading `$?`. |
 | every `.env` reader in the CLI | **BUG** (class 2) — four: `dotenv` in `start`, a hand-rolled `indexOf("=")` loop in `api-keys`, a one-key regex in `auth`, its own splitting in `cloud env`. `dotenv` is a declared dependency. `export KEY=…` read as unset; `KEY=… # comment` carried the comment into an `Authorization` header and came back 401. |
-| CLI telemetry event names | **BUG** — `rebase db <anything>` was recorded as `cli.db_push` and `rebase schema <anything>` as `cli.schema_generate`, so anything counting pushes counted `db restore`. |
+| CLI telemetry event names | **BUG** — `corabase db <anything>` was recorded as `cli.db_push` and `corabase schema <anything>` as `cli.schema_generate`, so anything counting pushes counted `db restore`. |
 | the admin's row count while searching | **BUG** — `EntitiesCount` was given `filter` and `sortBy` but not `searchString`, though the term sits in the same scope and is passed to the toolbar beside it. Its module-level in-flight cache was keyed the same way, so it would also have answered one search with another's total. |
 | `useBoardDataController` | **BUG** (class 20) — accepted a search term, re-subscribed every column when it changed, and passed it to none of its three queries. |
 | `collection.error` | **BUG** (class 20) — a declared, documented plugin slot, computed and rendered nowhere. |
@@ -1664,9 +1664,9 @@ resolved by reading five lines.
 | every query parameter the OpenAPI advertises, against the routes | **BUG** (class 21 + 17) — `limit` declared `default: 20, maximum: 100` against a server that defaults to 50 and clamps at 1000, so a generated client refuses a request the server accepts. The subcollection listing documented four parameters and honours nine. `?or=`/`?and=` are applied on both routes and documented on neither. The two parameter lists were hand-written in two places; there is one now. |
 | every flag the CLI's help text names, against what it parses | clean — `--create-db` and `--target-db` live in `backup-cli.ts`, and the rest of the apparent misses are flags inside suggested shell commands (`npm run build --workspace`, `tsx watch --include`, `tar --exclude-from`) or a comment about a flag that was removed. |
 | `plugin-insights`, the one shipped plugin | clean — it registers for `home.children.start`, `collection.insights` and `home.card.insight`, all of which render. Notably it does *not* use `dashboard.widget`, which would be its natural home and is one of the seven dead ones. |
-| `setIn`/`getIn` in `@rebasepro/forms` | **BUG** (class 22) — prototype pollution through `__proto__`, `constructor.prototype` and array indices, all three confirmed against the shipped code. Refused now, both directions. |
-| `setIn`/`getIn` in `@rebasepro/utils` — the second copy | **BUG**, read side. The write is contained only because this copy's `clone` differs; `getIn` still handed back `Object.prototype`. Closed both ways so the two agree. |
-| `assertRelationsResolve`'s boot error | **BUG** (class 5) — announced "cannot resolve against the database schema" while reading `schema.generated.ts`, and its remedy named a column the 0.12→0.13 rename had removed. Following it turns a recoverable upgrade into a broken config. Names the file now and leads with `rebase schema generate`. |
+| `setIn`/`getIn` in `@corabase/forms` | **BUG** (class 22) — prototype pollution through `__proto__`, `constructor.prototype` and array indices, all three confirmed against the shipped code. Refused now, both directions. |
+| `setIn`/`getIn` in `@corabase/utils` — the second copy | **BUG**, read side. The write is contained only because this copy's `clone` differs; `getIn` still handed back `Object.prototype`. Closed both ways so the two agree. |
+| `assertRelationsResolve`'s boot error | **BUG** (class 5) — announced "cannot resolve against the database schema" while reading `schema.generated.ts`, and its remedy named a column the 0.12→0.13 rename had removed. Following it turns a recoverable upgrade into a broken config. Names the file now and leads with `corabase schema generate`. |
 | `generateTypedefs` and an unresolvable relation | **BUG** — caught with `/* ignore */`, emitting a `Database` type with no relation fields and none of their foreign-key columns, so the user's own code stops typechecking against columns that exist. Warns now. |
 | the cron view's three reads | **BUG** — all three discarded their errors, so a failed read looked like a project with no cron jobs. The view's *initial* load already used the snackbar; only the refreshes did not. |
 | `emit` in the SDK's auth | **BUG** — an error thrown by the caller's own `onAuthStateChange` handler was swallowed, so a broken handler looked like an event that never fired. The socket in the same package already reported these. |
@@ -1804,7 +1804,7 @@ application of 2 — and a red main that nobody had noticed.
 
 | checked | result |
 |---|---|
-| every relative-time formatter (7) | **BUG** (class 2) — five assumed their input was in the past. A date next month read "Just now"; one two hours out read "-1d ago". Unified on `formatRelativeTime` in `@rebasepro/utils`. |
+| every relative-time formatter (7) | **BUG** (class 2) — five assumed their input was in the past. A date next month read "Just now"; one two hours out read "-1d ago". Unified on `formatRelativeTime` in `@corabase/utils`. |
 | every `JSON.parse` of persisted UI state | **BUG** (class 31) — the SQL editor parsed its tabs and column widths in `useState` initializers, so one unreadable entry bricked the view on every reload. `readStoredJson`/`writeStoredJson` now cover all four failure modes. |
 | `?orderBy=` shape vs `?where=` shape | **BUG** (classes 2, 31) — the sort *field* has been schema-checked for a while; the parameter's *shape* was not, so `?orderBy={"field":"name"}` answered 200 with unsorted rows. Now a 400, matching the published OpenAPI parameter. |
 | `resolveStartPort`, both sources | **BUG** (class 31) — the port file was range-checked and tested; `PORT` was not. `PORT=oops` started the dev server on `NaN`. |
@@ -1956,10 +1956,10 @@ ours), `client.orders.retrieve(...)` / `.list(...)` (the methods are `findById`
 and `find`, under `client.data`), `.where("status", "eq", ...)` (the operator is
 `"=="`), `channel.on("message", ...)` — *the exact call the identifier check was
 written to catch*, sitting on the page most likely to be copied from —
-`FindResponse` where the SDK returns `FindResult`, `@rebasepro/sdk_generator`
+`FindResponse` where the SDK returns `FindResult`, `@corabase/sdk_generator`
 (no such package), and `client.admin.getSession()` / `.getConfig()` offered as
 clickable buttons in a live playground demo. Plus three dead commands: `rebase
-ext add`, `rebase auth bootstrap`, and `rebase db push --database-url` (the
+ext add`, `corabase auth bootstrap`, and `corabase db push --database-url` (the
 driver reads `DATABASE_URL`; the flag exists only on `init`).
 
 The same pass over the skills found the sibling shape — agent-facing docs, also
@@ -1970,17 +1970,17 @@ names the hazard exactly: *"A silent rewrite that works forever is not a
 migration, it is a second supported spelling nobody wrote down, and the next
 person to read those rules will copy the old one."* An agent skill is the
 strongest possible version of "the next person" — it copies the old one forever,
-into every project. Four skill files also taught `rebase login` / `rebase deploy`,
-which exit 1: every cloud command lives under `rebase cloud`.
+into every project. Four skill files also taught `corabase login` / `corabase deploy`,
+which exit 1: every cloud command lives under `corabase cloud`.
 
 ### Last sweep — 2026-08-08, docs, skills and the marketing site
 
 | checked | result |
 |---|---|
 | `pnpm verify:docs` baseline | clean before and after — 930 snippets, 2405 fences, all four stages. The findings below are all from surfaces it did not scan. |
-| every `@rebasepro/*` import on the marketing site, against the real export surface | **BUG** ×8 (class 34) — see above. Now stage 3 of the verifier, mutation-tested against all six shapes. |
-| every `rebase <cmd>` shown on the marketing site and in the skills, against the CLI's dispatch table | **BUG** ×3 + ×4 — `ext add`, `auth bootstrap`, `db push --database-url`; and `login`/`deploy` in four skill files. The check derives the tree from `cli.ts` + the driver, so a renamed subcommand fails on the commit that renames it. |
-| the MCP tool list on `/ai`, against the exported names in `@rebasepro/mcp` | clean — 40/40, exactly in sync. The page carries a comment asking to keep them together, and someone did. |
+| every `@corabase/*` import on the marketing site, against the real export surface | **BUG** ×8 (class 34) — see above. Now stage 3 of the verifier, mutation-tested against all six shapes. |
+| every `corabase <cmd>` shown on the marketing site and in the skills, against the CLI's dispatch table | **BUG** ×3 + ×4 — `ext add`, `auth bootstrap`, `db push --database-url`; and `login`/`deploy` in four skill files. The check derives the tree from `cli.ts` + the driver, so a renamed subcommand fails on the commit that renames it. |
+| the MCP tool list on `/ai`, against the exported names in `@corabase/mcp` | clean — 40/40, exactly in sync. The page carries a comment asking to keep them together, and someone did. |
 | generated SQL shown on `/backend`, against what the policy compiler emits | **BUG** — `auth.uid()` / `auth.roles()` presented as the output of `schema generate → db push`, which emits `rebase.*`. |
 | the RLS helpers taught by all 21 skills | **BUG** ×3 (class 34) — `rebase-auth`, `rebase-security`, `rebase-collections`. |
 | removed types (`RebaseUser`, `RebaseTokens`, `AuthApiError`, …) across docs and skills | **BUG** ×1 — `RebaseUser` in `rebase-auth`, *declared locally* rather than imported, which is why the identifier check could not see it. Blind spot worth naming on its own: a doc that redeclares a type instead of importing it is unverifiable by construction. |
@@ -2015,11 +2015,11 @@ property keys **are** the column names, so this is not a hypothetical schema.
 Written inside a literal, any value containing the quote character closes it
 early and continues as code. Enum values went into the Drizzle schema between
 *single* quotes, so `O'Brien` broke the file — not an attack, a surname. And in
-the SDK generator the values are not even local: `rebase generate-sdk --from <url>`
+the SDK generator the values are not even local: `corabase generate-sdk --from <url>`
 takes every slug, column and enum value from a remote contract, so a slug of
 `posts", OWNED: (globalThis as any).process?.env, x: "` produced a file that
 compiled **cleanly** and carried an attacker-authored module-level initializer
-into the developer's bundle. `rebase init` has the same shape against a database
+into the developer's bundle. `corabase init` has the same shape against a database
 somebody else made.
 
 The tell in all three was the same, and it is a good one to look for: a `quote()`
@@ -2084,7 +2084,7 @@ themselves:
 
 - `"createdAt"` folds to `createdat`, `CREATE POLICY` errors, and the collection
   keeps RLS on with no policy — deny-all. `columnName` is used verbatim and
-  `rebase schema introspect` writes it from the live database, so this is simply
+  `corabase schema introspect` writes it from the live database, so this is simply
   what a camelCase table adopted from an existing project does.
 - `order`, `default`, `end` are syntax errors mid-clause.
 - `user`, `current_user`, `session_user`, `current_date` are **valid bare
@@ -2210,7 +2210,7 @@ a promise the runtime does not make, or an invitation the runtime never issued.
 property key *and* its `columnName` from every row the API serves, for every
 caller. Both generators that render a collection into an artefact ignored it. The
 OpenAPI generator's three loops — read schema, input schema, filter parameters —
-skipped `relation` and nothing else, so every project scaffolded by `rebase init`
+skipped `relation` and nothing else, so every project scaffolded by `corabase init`
 published its `users` collection's `passwordHash` and `emailVerificationToken` by
 name, as readable, as writable, and as **filterable**: a real `in: "query"`
 parameter carrying *"Filter by `passwordHash`. Supports PostgREST operators."*
@@ -2557,7 +2557,7 @@ its own driver — the arrangement that produced the divergence. The rule is on
 `DataDriver.delete` now, and the assertions are a kit in
 `packages/server/test/contract/delete-contract.ts` that both suites run: Postgres
 in its container e2e, Mongo on `mongodb-memory-server`. They cannot share a
-runner — `@rebasepro/server` depends on neither driver — so what is shared is
+runner — `@corabase/server` depends on neither driver — so what is shared is
 the rule, not the harness.
 
 **Watch for, too:** the third implementation. `packages/firebase`'s Firestore
@@ -2578,7 +2578,7 @@ read to return.
 
 | checked | result |
 |---|---|
-| `transport.request` in `@rebasepro/client` | **BUG.** A body that failed `JSON.parse` left `body = {}` and, on a success status, returned it. `find()` answered `{}` instead of an array with nothing thrown. Point the base URL at the frontend's own host and the SPA fallback answers 200 with `index.html` — so the misconfiguration the 404 branch explains at length arrives, in its commonest form, as an empty success. Now `INVALID_JSON_RESPONSE`, quoting the first 120 characters. The post-refresh retry was a second copy of the same block and had it too |
+| `transport.request` in `@corabase/client` | **BUG.** A body that failed `JSON.parse` left `body = {}` and, on a success status, returned it. `find()` answered `{}` instead of an array with nothing thrown. Point the base URL at the frontend's own host and the SPA fallback answers 200 with `index.html` — so the misconfiguration the 404 branch explains at length arrives, in its commonest form, as an empty success. Now `INVALID_JSON_RESPONSE`, quoting the first 120 characters. The post-refresh retry was a second copy of the same block and had it too |
 | `useJsonCollectionsConfigController` | **BUG ×3.** `updateCollection`, `saveProperty` and `deleteProperty` persisted from inside `setCollections(prev => …)`, fire-and-forget behind a `console.error`, while the same hook's `saveCollection`, `deleteCollection` and `updatePropertiesOrder` awaited. The editor reported schema changes the store had refused — and a `setState` updater with a side effect in it runs twice under `StrictMode`, so each save also wrote twice in development |
 | `CollectionViewBinding`'s count fetch | clean — a failed count reports `undefined`, which is "unknown", not a wrong number |
 | success toasts across admin/studio | clean — every one sampled sits after the `await` it reports on |
@@ -2774,7 +2774,7 @@ error occurred". The veto still held. But the admin panel writes through the
 socket, so it reported the refusal as a server failure. Each door's list had
 been written by hand, and the socket's list stopped at the class that existed
 when it was written. The fix follows this class's rule: one exported predicate,
-`declaredErrorAnswer` in `@rebasepro/server`, which every door that turns an
+`declaredErrorAnswer` in `@corabase/server`, which every door that turns an
 error into an answer now calls.
 
 **Sweep (2026-09-14)**, checking every place an error becomes a response:
@@ -2905,7 +2905,7 @@ Swept by listing what each create door decides on its own:
 | which hook runs | clean — both call `prepareAdminUserValues` |
 | what is persisted | **OPEN** — the REST route saves every value the prepare step returns. `POST /admin/users` saves five of them (`email`, `passwordHash`, `displayName`, `photoUrl`, `metadata`), so the `emailVerified: true` the built-in prepare step sets is dropped and both repositories store `false`. Accepting the invitation does not verify the account, and `decideOAuthAutoLink` refuses to link an OAuth sign-in to an unverified account that has a password. The same user created through the REST route is verified. |
 | `beforeUserCreate` | **OPEN** — fires on `POST /admin/users`, registration and `UserManagementAdapter.createUser`, not on the collection REST route. That route writes through `driver.save`, so it runs collection callbacks instead: validation that has to hold on every create has to be written twice. Every other data door into the auth collection now creates users the way that route does (2026-09-27): `POST /users/bulk`, a `_batch` create, the Postgres socket's `SAVE` and MCP's `create_document` all go through `createUserThroughAuthCollection` (the adapter's `prepareUserCreation`, then `completeUserCreation`). Before, they wrote the row as any table's: no password, no invitation, the email as typed, no `onCreateUser`. So `beforeUserCreate` is now missing from one shared step instead of five separate doors. An upsert on the auth collection (`?on_conflict=`, bulk, `_batch`, socket), which took neither the create rules nor the update rules, is refused with a 400 `INVALID_CONFLICT_TARGET` on every door since 2026-10-11 (`assertNoUserUpsert`). |
-| `client.admin.createUser`'s return type | **OPEN** (class 21) — `{ user: AdminUser }` in `@rebasepro/types`, `@rebasepro/client` and Studio's editor typings, so a TypeScript caller cannot read the route's `temporaryPassword`, `invitationSent` or `emailDeliveryFailed` without a cast. `resetPassword` declares all three. |
+| `client.admin.createUser`'s return type | **OPEN** (class 21) — `{ user: AdminUser }` in `@corabase/types`, `@corabase/client` and Studio's editor typings, so a TypeScript caller cannot read the route's `temporaryPassword`, `invitationSent` or `emailDeliveryFailed` without a cast. `resetPassword` declares all three. |
 
 ### The same door, one rung lower: the path itself — 2026-09-14
 
@@ -3522,7 +3522,7 @@ none of it had been true for releases.
 
 What makes this a class rather than a backlog is *why the verifier could not see
 it*: 96 fences carried `no-verify`, the snippet map had no entry for
-`@rebasepro/cms-types`, TS1005 was ignored, and `strictNullChecks` was off in the
+`@corabase/cms-types`, TS1005 was ignored, and `strictNullChecks` was off in the
 snippet program. Every one of those is a decision that made a red bar green, and
 together they meant `verify:docs` reported on a subset nobody had written down.
 
@@ -3570,9 +3570,9 @@ snippets; nothing checks a claim about *semantics*, so this one stays manual.
 The first-admin story was mid-transition and every artefact told a different
 half. The closed production bootstrap window was merged locally and unreleased;
 the launch checklist said the opposite; the self-hosting guide said "four values"
-while the compose file required `REBASE_ADMIN_*`; the Helm guide's headline
+while the compose file required `CORABASE_ADMIN_*`; the Helm guide's headline
 command is refused by the chart; and the scaffold's compose file had no
-`REBASE_ADMIN_*` at all, which locks a user out at the next runtime release.
+`CORABASE_ADMIN_*` at all, which locks a user out at the next runtime release.
 
 **Sweep:** when a security-shaped default is being changed, enumerate every place
 that states the old contract — docs, checklists, charts, scaffolds, the compose
@@ -3606,7 +3606,7 @@ written-down half of the same instinct.
 unreachable database printed `Failed query: [redacted]` and nothing else —
 provisioning runs before driver diagnosis, so the one message that names the host
 never reached the log. `PersistService.ts:541` threw a bare `Error` and lost the
-SQLSTATE. `doctor` printed a raw stack. `rebase dev` never noticed the backend
+SQLSTATE. `doctor` printed a raw stack. `corabase dev` never noticed the backend
 exiting at all.
 
 Node has carried `error.cause` since 16, and every layer in this repository wraps
@@ -3620,7 +3620,7 @@ different people months apart.
 
 ## 59. The site runs ahead of npm
 
-`rebase status`, `db branch switch`, `db branch prune`, `REBASE_ADMIN_*` and the
+`corabase status`, `db branch switch`, `db branch prune`, `CORABASE_ADMIN_*` and the
 zod-dedup fix were all documented on corabase.dev and none of them was in the
 published 0.17.3. The mechanism is structural, not careless: the website
 publishes weekly from `main`, and npm publishes when someone runs a release. Any
@@ -3650,7 +3650,7 @@ not run, that is the finding — not the code.
 
 ## 61. A dead entry that is only wrong the day it starts working
 
-`app/frontend/vite.config.ts` aliased `@rebasepro/ui/index.css` to
+`app/frontend/vite.config.ts` aliased `@corabase/ui/index.css` to
 `packages/ui/index.css`, a file that has never existed — the stylesheet is
 `src/index.css`, published as `dist/index.css`. The import resolved correctly
 anyway: Vite matches an alias against the prefix up to a `/` boundary and takes
@@ -3658,7 +3658,7 @@ the FIRST hit, so the spread above it had already rewritten the specifier. The
 entry was never consulted. Its comment said the opposite — "subpath exports are
 not covered by the package-name aliases above" — and the same false belief had
 put the missing path in `packages/ui/package.json`'s `files` and `sideEffects`
-too. `saas/frontend` aliased `@rebasepro/client-postgres`, a package deleted
+too. `saas/frontend` aliased `@corabase/client-postgres`, a package deleted
 from this repo.
 
 Four entries, no symptom. That is the shape: a dead entry costs nothing until
@@ -3874,7 +3874,7 @@ rename hint, naming no release, and the stray check off or counting the page
 
 ## 65. A shared vocabulary on a component that does not speak it
 
-`size="small"` is correct on almost everything in `@rebasepro/ui`: `Chip`,
+`size="small"` is correct on almost everything in `@corabase/ui`: `Chip`,
 `IconButton`, `CircularProgress`, `IconForView`, `GitHubIcon`. The lucide icons
 the same barrel re-exports look like the rest of the kit and do not share the
 vocabulary. A lucide icon writes `size` into the SVG's `width` and `height`, and
@@ -3892,7 +3892,7 @@ callers of the raw icons.
 `variant`), find the components where it has a different domain, and check every
 call site that passes one component's value to the other. Here that meant
 walking the TSX AST for JSX whose tag is imported from `lucide-react` or is a
-lucide re-export of `@rebasepro/ui`, with a string `size`. A text search misses
+lucide re-export of `@corabase/ui`, with a string `size`. A text search misses
 the attribute on its own line, and four of the five were on their own line.
 
 **Sweep (2026-09-16):**
@@ -3944,8 +3944,8 @@ the removers, because the list of removers is open.
 
 | checked | result |
 |---|---|
-| `@rebasepro/ui` `Dialog`, the record dialog | **BUG**, the reported one. Fixed by `useRestoreInterruptedFocus`. |
-| `@rebasepro/ui` `Sheet`, the side panel | **BUG**. Same trap, and popups portal into its content. Fixed by the same hook. |
+| `@corabase/ui` `Dialog`, the record dialog | **BUG**, the reported one. Fixed by `useRestoreInterruptedFocus`. |
+| `@corabase/ui` `Sheet`, the side panel | **BUG**. Same trap, and popups portal into its content. Fixed by the same hook. |
 | Direct `@radix-ui/react-dialog`, `react-alert-dialog` or `FocusScope` use outside the kit (`packages/*/src`, `saas/frontend/src`) | clean. None. |
 | CMS field bindings wrapping a control in a tooltip | **BUG** (the trigger). The tooltip is removed; the key is an inline `PropertyKeyHint`. |
 
@@ -4093,7 +4093,7 @@ hunter found clean, are summarised here; the commits carry the detail (`git log
 
 | slice | found | fixed | notable | left open |
 |---|---|---|---|---|
-| server auth | 18 | 18 | pre-account-takeover through an unverified email + auto-link (class 42 at the policy's other direction); MFA challenge accepting a revoked token; cookie mode leaking the refresh token on 4 doors; auth limiters ignoring `REBASE_RATE_LIMIT_STORE` (class 21) | Mongo `unlinkUserIdentity` (Mongo is out of scope for now) |
+| server auth | 18 | 18 | pre-account-takeover through an unverified email + auto-link (class 42 at the policy's other direction); MFA challenge accepting a revoked token; cookie mode leaking the refresh token on 4 doors; auth limiters ignoring `CORABASE_RATE_LIMIT_STORE` (class 21) | Mongo `unlinkUserIdentity` (Mongo is out of scope for now) |
 | server REST/MCP | 18 | 17 + 1 partial | nested routes resolving the parent by exact slug, so the kebab or table spelling switched every nested check off (class 2); ETag over two row shapes (class 69); MCP grants surviving revocation (class 67) | `$inc` crossing `validation.min/max` — needs a guard in the UPDATE, a design call |
 | server runtime | 13 | 12 | history revert writing fields the caller may not write (class 42); cron claim retention shorter than the catch-up window that depends on it (new shape: a retention horizon shorter than the lookback it serves); a hung job freezing the worker, the reaper and shutdown | cron enable/disable is per process (needs a persisted state design) |
 | storage/email | 10 | 9 | TUS door skipping the rendition prefix → stored XSS (class 42); writes naming any bucket on S3/GCS (class 42) | `mergeDeep` semantics (see class 68 — fixed at the driver instead) |
@@ -4172,7 +4172,7 @@ nightly audit routine's backlog, not to a list.
 | realtime + offline | 18 + 23 re-checked (0/9/9/2) | 13 + offline H1/H3/H4 | CDC NOTIFY carried whole rows (password hashes) to any database login; the client stopped reconnecting after ~60 s; 1000 identical subscribers cost 2002 pool acquisitions for one insert (now 4) | RTO-8, 11, 12, 15, 16; offline H2, M3 |
 | storage | 22 (0/3/13/6) | 12 | S3/GCS reported the read time as mtime — no 304, a new rendition object per GET; markdown images embedded a 300 s token | STORAGE-4 (anonymous read via a non-canonical path — middleware), 6, 10, 11, 13–15, 18–22 |
 | server logic | 14 (2/1/8/3) | 7 | queues and topics dead in every running backend (a module registry split across two copies); history recorded `afterRead`'s masked view, so a revert wrote the mask | -5 (DD), -9–14 |
-| CLI journey | 17 (1/7/9/0) | 11 | `init .` refused a fresh clone; every collection save restarted `rebase dev` twice | CLIJ-10–15 |
+| CLI journey | 17 (1/7/9/0) | 11 | `init .` refused a fresh clone; every collection save restarted `corabase dev` twice | CLIJ-10–15 |
 | CMS views | 13 (0/1/9/3) | 7 | table, list and card views stopped at row 1,000 | CMSV-2, 9–13 |
 | CMS forms | 27 (1/4/14/8) | 9 | duplicating a record moved the original's children to the copy; `conditions` were never evaluated | 6–9, 11, 13, 14, 17–27 |
 | UI kit | 24 (0/3/9/12) | 9 | dialogs never took focus; no visible focus ring on filled buttons and switches | UIKIT-8 rest, 10–24, kit strings |
@@ -4187,7 +4187,7 @@ change shape: three of the worst (the CDC payload, the module-registry split,
 the `db push` gate) had passing suites whose fixtures were written by hand —
 a stub driver, a single loaded module, a plan without Atlas's header — so the
 test agreed with the code and neither met the thing it stood in for. The new
-guards run the real thing: real Atlas output, two copies of `@rebasepro/types`,
+guards run the real thing: real Atlas output, two copies of `@corabase/types`,
 a LISTEN as a role with no grants, one contract suite over all three storage
 controllers, and the door-parity kit over six doors on real Postgres.
 
@@ -4200,12 +4200,12 @@ the dangerous half applied and the protection never reached. Nothing about it
 is silent (that is class 57): the command exits 1 and says why. What nobody
 asked is what the database looks like at the moment it stops.
 
-The instance: `rebase db push` ran Atlas — which commits a new table with RLS
+The instance: `corabase db push` ran Atlas — which commits a new table with RLS
 off, while `rebase_user` already holds DML on it through the schema's default
 privileges — then the vector, search and trigger DDL, then the policies, which
 were what switched RLS on. A refused search step left a new `secrets` table
 readable and writable by every authenticated request, with no policy, until a
-later push or boot; with `REBASE_MIGRATE_ON_BOOT=none`, for good (SCHEMA-11).
+later push or boot; with `CORABASE_MIGRATE_ON_BOOT=none`, for good (SCHEMA-11).
 The boot door had the same order, and a mirror image of it: a table the
 policies step could not lock was closed by revoking the user role — and the
 boot's final schema-wide `GRANT … ON ALL TABLES` then handed the privileges
@@ -4229,7 +4229,7 @@ schema-wide grant after a per-table revoke — and make it honour the exception.
 | `db push`'s role step after a table it could not lock | clean — the push exits before it. |
 | `db migrate` | clean for the order: `db generate` appends `policies.sql`, every `ENABLE` included, to the migration that creates the tables, and Atlas applies each file in one transaction. |
 | `db push`, between Atlas's COMMIT and the lock | **OPEN** — milliseconds in which only a killed process or a lost connection leaves a new table open. Closing it (suspend the default privilege around the apply, or run the plan in Corabase's own transaction) is a decision. |
-| processes that do not provision, `REBASE_MIGRATE_ON_BOOT=none`, every boot's `initializeDriver`, the role steps of `db migrate` and `db pull` | **OPEN** — each grants schema-wide without knowing which collection tables could not be locked, so a table the provisioning boot withdrew is granted again by them. A decision: have `ensureAppRole` withhold every declared table whose RLS is off — fail-closed for deployments serving RLS-off collection tables today. |
+| processes that do not provision, `CORABASE_MIGRATE_ON_BOOT=none`, every boot's `initializeDriver`, the role steps of `db migrate` and `db pull` | **OPEN** — each grants schema-wide without knowing which collection tables could not be locked, so a table the provisioning boot withdrew is granted again by them. A decision: have `ensureAppRole` withhold every declared table whose RLS is off — fail-closed for deployments serving RLS-off collection tables today. |
 | `db generate`, a failure while finishing the migration | **OPEN** (low) — reported as a warning; a failure before the policies are appended leaves a migration that creates tables without RLS. No deterministic trigger found. |
 
 ## 71. A word's role decided by a reader that does not hold the spec
@@ -4243,14 +4243,14 @@ command's own parse would have got it right. It never runs, because the
 dispatcher has already refused the line as an unknown command or sent it to the
 wrong handler.
 
-The instances: `rebase cloud deployments --limit 5` ran an action called "5",
-`rebase cloud debug --host staging.example.com` one called
-"staging.example.com", `rebase cloud projects --name shop create` one called
+The instances: `corabase cloud deployments --limit 5` ran an action called "5",
+`corabase cloud debug --host staging.example.com` one called
+"staging.example.com", `corabase cloud projects --name shop create` one called
 "shop" (and `--help` on that line printed the group's page, not `create`'s).
-At the top level, `rebase db --collections ./c push`, `rebase api-keys --name ci
-create` and `rebase skills --agent claude install` were each refused as an
+At the top level, `corabase db --collections ./c push`, `corabase api-keys --name ci
+create` and `corabase skills --agent claude install` were each refused as an
 unknown subcommand. Every one is a line its command's help offers.
-`rebase cloud cron` first shipped with its own re-parse to work around it, and
+`corabase cloud cron` first shipped with its own re-parse to work around it, and
 that is how the class was found.
 
 **Sweep:** for every place that names a command, group or action from the
@@ -4265,12 +4265,12 @@ the action, and with the action omitted on a group that has a default.
 
 | checked | result |
 |---|---|
-| `rebase cloud` group and action (`positionals()` in `commands/cloud/index.ts`) | **BUG**. It declares every value flag of the family now. The list is checked against every spec in the directory in both directions, and no flag may be a boolean in one command and take a value in another. `value-flags.test.ts`. |
-| `rebase <group> <subcommand>` (`cli.ts`) for `db`, `schema`, `auth`, `apps`, `skills`, `api-keys` | **BUG**. The subcommand is read against the group's vocabulary: a known word wins, a word straight after a flag may be its value, and when no word is known the first word is the subcommand, as before, so a typo is still refused by name. `subcommand-resolution.test.ts`. |
-| `rebase cloud cron`'s own action re-parse | removed — the dispatcher is right now. |
+| `corabase cloud` group and action (`positionals()` in `commands/cloud/index.ts`) | **BUG**. It declares every value flag of the family now. The list is checked against every spec in the directory in both directions, and no flag may be a boolean in one command and take a value in another. `value-flags.test.ts`. |
+| `corabase <group> <subcommand>` (`cli.ts`) for `db`, `schema`, `auth`, `apps`, `skills`, `api-keys` | **BUG**. The subcommand is read against the group's vocabulary: a known word wins, a word straight after a flag may be its value, and when no word is known the first word is the subcommand, as before, so a typo is still refused by name. `subcommand-resolution.test.ts`. |
+| `corabase cloud cron`'s own action re-parse | removed — the dispatcher is right now. |
 | each cloud handler's operands (`parseCloudArgs` with `commandWords`) | clean — a strict parse of the whole line consumes every declared flag with its value (`cloud-args.test.ts`). |
-| `rebase telemetry` | clean — resolves its own subcommand with `parseCommandArgs`. |
-| a value equal to a subcommand word (`rebase api-keys --name list create` reads `list`) | **OPEN** (low) — unchanged from before. Only the command's spec could tell, and at the top level that spec can live in the database driver's CLI. |
+| `corabase telemetry` | clean — resolves its own subcommand with `parseCommandArgs`. |
+| a value equal to a subcommand word (`corabase api-keys --name list create` reads `list`) | **OPEN** (low) — unchanged from before. Only the command's spec could tell, and at the top level that spec can live in the database driver's CLI. |
 | a value flag before the command itself (`rebase --x y db push`) | **OPEN** (low) — the root parse knows only the root flags. No command documents a flag before its own name. |
 
 ## 72. A name with two spellings, looked up by the one the fixtures happen to share

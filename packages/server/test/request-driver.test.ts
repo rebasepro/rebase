@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "@jest/globals";
 import { Hono, Context } from "hono";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { configureJwt } from "../src/auth/jwt";
 import { createAuthMiddleware } from "../src/auth/middleware";
 import { errorHandler } from "../src/api/errors";

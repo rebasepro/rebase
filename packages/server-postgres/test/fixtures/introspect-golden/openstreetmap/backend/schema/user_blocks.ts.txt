@@ -1,4 +1,4 @@
-import { defineTable, col, rel, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, rel, pgEnum } from "@corabase/server/schema";
 import { users } from "./users";
 
 const formatEnum = pgEnum("format_enum", ["html", "markdown", "text"]);

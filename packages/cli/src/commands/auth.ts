@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase auth <action>
+ * CLI command: corabase auth <action>
  *
  * Subcommands:
  *   reset-password — Reset a user's password (HTTP first, the database as a fallback)
@@ -20,7 +20,7 @@ import {
     resolveTsx,
     exitDependenciesNotInstalled
 } from "../utils/project";
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 import { unknownCommand } from "../utils/unknown-command";
 import { redactConnectionPasswords } from "../utils/redact";
 import type { PreparedDatabase } from "../dev-db/prepare";
@@ -96,7 +96,7 @@ export function selectUserForEmail(payload: unknown, email: string): ResolvedUse
 export async function authCommand(subcommand: string | undefined, rawArgs: string[]): Promise<void> {
     // `--help` is answered here and never reaches a handler. `cli.ts` only
     // rewrites the subcommand to `"--help"` when no subcommand was named, so
-    // `rebase auth reset-password --help` used to *run the reset*: `--help`
+    // `corabase auth reset-password --help` used to *run the reset*: `--help`
     // became the email, the backend was contacted, `.tmp-reset-password.ts` was
     // written into the user's `backend/`, and a database UPDATE ran for a user
     // named `--help`. A flag whose whole job is to print text cannot be allowed
@@ -146,7 +146,7 @@ export async function authCommand(subcommand: string | undefined, rawArgs: strin
 }
 
 /**
- * The flags `rebase auth reset-password` takes.
+ * The flags `corabase auth reset-password` takes.
  *
  * `-p` was advertised in this command's own help and never declared here, so
  * `arg` — running permissively — pushed it into the positionals and the value
@@ -167,7 +167,7 @@ export const RESET_PASSWORD_FLAGS = {
  * Both may still be absent — the caller reports a missing email — but neither
  * can be a flag. `parseCommandArgs` parses the whole line strictly, so an
  * undeclared flag is an error rather than a positional. That is what stops
- * `rebase auth reset-password bob@example.com --debug` from setting Bob's
+ * `corabase auth reset-password bob@example.com --debug` from setting Bob's
  * password to `--debug`, which is the flag the CLI itself prints after every
  * failure as the thing to re-run with.
  *
@@ -189,7 +189,7 @@ export function resolveResetPasswordArgs(rawArgs: string[]): {
     // `--password`, and it keeps working — with one warning per run naming the
     // spelling that will not change.
     if (rawArgs.slice(2).includes("-p")) {
-        process.stderr.write(chalk.yellow("  ⚠ -p is deprecated in `rebase auth reset-password`: use --password (elsewhere -p means --project).\n"));
+        process.stderr.write(chalk.yellow("  ⚠ -p is deprecated in `corabase auth reset-password`: use --password (elsewhere -p means --project).\n"));
     }
 
     // Both spellings are supported: `<email> [password]` and `--email/--password`.
@@ -246,21 +246,21 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
     if (!email) {
         console.error(chalk.red("✗ Email is required."));
         console.log("");
-        console.log(chalk.gray("  Usage: rebase auth reset-password <email> [new-password]"));
-        console.log(chalk.gray("         rebase auth reset-password --email user@example.com --password NewPass123!"));
+        console.log(chalk.gray("  Usage: corabase auth reset-password <email> [new-password]"));
+        console.log(chalk.gray("         corabase auth reset-password --email user@example.com --password NewPass123!"));
         process.exit(1);
     }
 
     const projectRoot = requireProjectRoot();
 
     // 1. Try API-first reset
-    // Was a single-key regex, which did not match `export REBASE_SERVICE_KEY=…`
+    // Was a single-key regex, which did not match `export CORABASE_SERVICE_KEY=…`
     // and kept a trailing `# comment` in the value. The command then fell
     // through to the direct-database path as though no key were configured.
     const envFile = findEnvFile(projectRoot);
-    const envServiceKey: string | undefined = readEnvFile(projectRoot).REBASE_SERVICE_KEY;
+    const envServiceKey: string | undefined = readEnvFile(projectRoot).CORABASE_SERVICE_KEY;
 
-    let serviceKey = process.env.REBASE_SERVICE_KEY || envServiceKey;
+    let serviceKey = process.env.CORABASE_SERVICE_KEY || envServiceKey;
 
     const statePath = path.join(projectRoot, ".rebase", "state.json");
     if (fs.existsSync(statePath)) {
@@ -274,10 +274,10 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
         }
     }
 
-    // Where the service key may go: a REBASE_BASE_URL the developer named, or
+    // Where the service key may go: a CORABASE_BASE_URL the developer named, or
     // this project's backend while the pid that recorded it is alive — see
     // `resolveBackendAddress`. `.rebase/state.json`'s address on its own, and
-    // `.rebase-dev-url`, outlive a killed `rebase dev`, and the port they name
+    // `.rebase-dev-url`, outlive a killed `corabase dev`, and the port they name
     // may be another server's by now. With neither, the reset goes to the
     // database directly.
     const address = resolveBackendAddress(readEnvFile(projectRoot), projectRoot);
@@ -403,12 +403,12 @@ async function resetPassword(rawArgs: string[]): Promise<void> {
         if (envFile) {
             env.DOTENV_CONFIG_PATH = envFile;
         }
-        env.REBASE_RESET_EMAIL = email;
-        env.REBASE_RESET_PASSWORD = newPassword;
-        env.REBASE_ENV_FILE_PATH = envFile || path.join(projectRoot, ".env");
+        env.CORABASE_RESET_EMAIL = email;
+        env.CORABASE_RESET_PASSWORD = newPassword;
+        env.CORABASE_ENV_FILE_PATH = envFile || path.join(projectRoot, ".env");
         Object.assign(env, prepared.env);
 
-        const scriptContent = resetPasswordScript(wasGenerated, parseEnvBoolean(process.env.REBASE_DEBUG) === true);
+        const scriptContent = resetPasswordScript(wasGenerated, parseEnvBoolean(process.env.CORABASE_DEBUG) === true);
 
         const tmpScriptPath = path.join(backendDir, ".tmp-reset-password.ts");
         fs.writeFileSync(tmpScriptPath, scriptContent, "utf-8");
@@ -490,7 +490,7 @@ async function databaseOpenFailure(url: string, source: DevDatabaseSource): Prom
 
 /**
  * The script the direct-database fallback runs under the project's own tsx, so
- * it resolves the project's `@rebasepro/server-postgres` and schema.
+ * it resolves the project's `@corabase/server-postgres` and schema.
  *
  * It ends the account's sessions in the transaction that sets the password,
  * as every door through the API does (`replaceUserPassword`): the refresh
@@ -507,19 +507,19 @@ async function databaseOpenFailure(url: string, source: DevDatabaseSource): Prom
  */
 export function resetPasswordScript(echoPassword: boolean, showStack = false): string {
     return `
-import { createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
-import { hashPassword } from "@rebasepro/server";
+import { createPostgresDatabaseConnection } from "@corabase/server-postgres";
+import { hashPassword } from "@corabase/server";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import * as dotenv from "dotenv";
 import path from "path";
 import fs from "fs";
 
-dotenv.config({ path: process.env.REBASE_ENV_FILE_PATH, quiet: true });
+dotenv.config({ path: process.env.CORABASE_ENV_FILE_PATH, quiet: true });
 
 // Lowercased, as every address is stored (\`normalizeEmail\`): matched as
 // typed, "Ops@Acme.test" found no row.
-const email = process.env.REBASE_RESET_EMAIL!.trim().toLowerCase();
-const newPassword = process.env.REBASE_RESET_PASSWORD!;
+const email = process.env.CORABASE_RESET_EMAIL!.trim().toLowerCase();
+const newPassword = process.env.CORABASE_RESET_PASSWORD!;
 
 const quote = (identifier: string) => '"' + identifier.replace(/"/g, '""') + '"';
 
@@ -539,7 +539,7 @@ async function resetPassword() {
     }
 
     if (!usersTable) {
-        const pgServer = await import("@rebasepro/server-postgres");
+        const pgServer = await import("@corabase/server-postgres");
         usersTable = pgServer.users;
     }
 
@@ -563,7 +563,7 @@ async function resetPassword() {
         const usersTable = await client.query("SELECT to_regclass($1) IS NOT NULL AS present", [users]);
         if (!usersTable.rows[0]?.present) {
             console.error("✗ " + users + " does not exist in this database, so it holds no account to reset.");
-            console.error("  Nothing was changed. \`rebase dev\` creates it the first time it boots against this database.");
+            console.error("  Nothing was changed. \`corabase dev\` creates it the first time it boots against this database.");
             process.exit(1);
         }
 
@@ -630,10 +630,10 @@ resetPassword().catch((error) => {
 
 function printAuthHelp() {
     console.log(`
-${chalk.bold("rebase auth")} — Authentication: a person's session on a running app, resets, the dev mailbox
+${chalk.bold("corabase auth")} — Authentication: a person's session on a running app, resets, the dev mailbox
 
 ${chalk.green.bold("Usage")}
-  rebase auth ${chalk.blue("<command>")} [options]
+  corabase auth ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("reset-password")}    Reset a user's password ${chalk.gray("(the running server, else the database directly)")}
@@ -661,7 +661,7 @@ ${chalk.green.bold("emails Options")}
   ${chalk.blue("--links")}            Print only the links, one per line
   ${chalk.blue("--clear")}            Empty the mailbox
 
-${chalk.green.bold("keys Options")}  ${chalk.gray("rebase auth keys [list|create|revoke <id>]")}
+${chalk.green.bold("keys Options")}  ${chalk.gray("corabase auth keys [list|create|revoke <id>]")}
   ${chalk.blue("--name <name>")}      The new key's name
   ${chalk.blue("--scopes <scopes>")}  What it may do, e.g. data:read:posts (never more than you hold)
   ${chalk.blue("--expires-in <days>")} When it stops working
@@ -669,7 +669,7 @@ ${chalk.green.bold("keys Options")}  ${chalk.gray("rebase auth keys [list|create
 ${chalk.green.bold("Target options")}  ${chalk.gray("(login, logout, whoami, emails, keys)")}
   ${chalk.blue("--project <slug>")}   A Corabase Cloud project (login goes to the app's own address)
   ${chalk.blue("--cloud")}            The Corabase Cloud project this directory is linked to
-  ${chalk.blue("--url <server>")}     A server at this address (else REBASE_BASE_URL, then \`rebase dev\`)
+  ${chalk.blue("--url <server>")}     A server at this address (else CORABASE_BASE_URL, then \`corabase dev\`)
   ${chalk.blue("--token <bearer>")}   Send this bearer instead (whoami, emails)
   ${chalk.blue("--session")}          Send the stored session (whoami and keys do by default)
   ${chalk.blue("--anon")}             Send no credential
@@ -677,11 +677,11 @@ ${chalk.green.bold("Target options")}  ${chalk.gray("(login, logout, whoami, ema
   ${chalk.blue("--yes")}              Skip confirmation prompts
 
 ${chalk.green.bold("Examples")}
-  rebase auth reset-password user@example.com
-  rebase auth reset-password --email user@example.com --password MyNewPass!
-  rebase auth login --email ada@example.com
-  rebase auth emails --latest --links
+  corabase auth reset-password user@example.com
+  corabase auth reset-password --email user@example.com --password MyNewPass!
+  corabase auth login --email ada@example.com
+  corabase auth emails --latest --links
 
-${chalk.gray("rebase users reset-password does the same reset on any target (--url, --project); this one also works with the server stopped.")}
+${chalk.gray("corabase users reset-password does the same reset on any target (--url, --project); this one also works with the server stopped.")}
 `);
 }

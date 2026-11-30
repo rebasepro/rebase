@@ -83,7 +83,7 @@ Roles are declared on the [users table](/docs/schema/auth-table/), under
 policies can match, plus a list of admin-plane and app scopes.
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -168,7 +168,7 @@ still a name row-level security can match.
 An app can name its own operations as scopes, under `auth.scopes`:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -201,7 +201,7 @@ a key can be narrowed to that one action. A role may list app scopes too.
 Check one in a [custom function](/docs/backend/custom-functions/) with `requireScope`:
 
 ```typescript
-import { defineFunction, requireAuth, requireScope, getUserId } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, getUserId } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post(
@@ -281,7 +281,7 @@ the users table, service keys).
 | [Service key](/docs/backend/api-keys/#service-keys) `rk_live_…` | `api-key:<id>`, with the RLS roles `service` plus its own `roles` | exactly its scopes |
 | [Personal key](/docs/backend/api-keys/#personal-keys) `rk_live_…` | its owner, with the owner's roles as they are at each request | its scopes, cut down to what the owner holds now |
 | [MCP token](/docs/ai/remote-mcp/) | the person who connected it | `data:read`, `data:write`, `data:delete` as granted, optionally per table |
-| `REBASE_SERVICE_KEY` | `service`, with the `admin` role | everything |
+| `CORABASE_SERVICE_KEY` | `service`, with the `admin` role | everything |
 
 A key or a token never bypasses row-level security. Its scopes are one ceiling,
 and the database's policies for the identity it acts as are another.

@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { useApiBase, useApiConfig, useAuthController } from "@rebasepro/app";
+import { useApiBase, useApiConfig, useAuthController } from "@corabase/app";
 
 export class AdminRequestError extends Error {
     readonly status: number;

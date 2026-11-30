@@ -16,10 +16,10 @@
  * or copy it and change `FIELD` / `VALUE` / the label.
  */
 import React, { useState } from "react";
-import type { CollectionActionsProps } from "@rebasepro/cms";
-import { useRowWrites, useSnackbarController } from "@rebasepro/app";
-import { resolveSelection } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import type { CollectionActionsProps } from "@corabase/cms";
+import { useRowWrites, useSnackbarController } from "@corabase/app";
+import { resolveSelection } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 const FIELD = "status";
 const VALUE = "archived";

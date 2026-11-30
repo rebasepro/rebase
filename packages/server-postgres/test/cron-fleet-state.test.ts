@@ -19,8 +19,8 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
-import type { CronJobDefinition, DataDriver } from "@rebasepro/types";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import type { CronJobDefinition, DataDriver } from "@corabase/types";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 import { createCronStore } from "../../server/src/cron/cron-store";
 import { CronScheduler } from "../../server/src/cron/cron-scheduler";
 import { createCronRoutes } from "../../server/src/cron/cron-routes";
@@ -295,9 +295,9 @@ describe("an aged database", () => {
         // with a history, and the schema-wide grant the driver hands the
         // end-user role — which a new table in `rebase` inherits.
         await db.exec(`
-            CREATE ROLE ${REBASE_USER_ROLE};
+            CREATE ROLE ${CORABASE_USER_ROLE};
             CREATE SCHEMA rebase;
-            ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${REBASE_USER_ROLE};
+            ALTER DEFAULT PRIVILEGES IN SCHEMA rebase GRANT ALL ON TABLES TO ${CORABASE_USER_ROLE};
             CREATE TABLE rebase.cron_logs (
                 id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
                 job_id TEXT NOT NULL,
@@ -339,7 +339,7 @@ describe("an aged database", () => {
         const { rows: privileges } = await db.query<{ can_write: boolean; can_read: boolean }>(
             `SELECT has_table_privilege($1, 'rebase.cron_job_state', 'UPDATE') AS can_write,
                     has_table_privilege($1, 'rebase.cron_job_state', 'SELECT') AS can_read`,
-            [REBASE_USER_ROLE]
+            [CORABASE_USER_ROLE]
         );
         expect(privileges[0]).toEqual({ can_write: false, can_read: false });
         // The failures index is gone: the failure count is a counter now.

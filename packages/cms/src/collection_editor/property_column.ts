@@ -28,7 +28,7 @@ import type {
     TableDescriptor,
     WireColumnDef,
     WireRelation
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     ArrayProperty,
     DateProperty,
@@ -40,7 +40,7 @@ import type {
     Relation,
     StorageConfig,
     StringProperty
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 // ── From what the server serves ─────────────────────────────────────────────
 

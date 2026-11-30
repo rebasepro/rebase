@@ -10,9 +10,9 @@
  * the small shared libraries first keeps them out of the heavy groups.
  *
  * The scaffold used to carry a copy of these rules, compared here rule by rule,
- * because the `@rebasepro/app` it pinned did not publish the function. It
+ * because the `@corabase/app` it pinned did not publish the function. It
  * imports it now (`check:templates` holds that the import resolves against the
- * version `rebase init` pins), so what is held here is that it still does:
+ * version `corabase init` pins), so what is held here is that it still does:
  * a copy creeping back is the drift this file was written against.
  */
 import fs from "node:fs";
@@ -37,7 +37,7 @@ describe("rebaseManualChunks", () => {
 
     it("is what the scaffold's vite config uses, not a copy of it", () => {
         const source = fs.readFileSync(TEMPLATE, "utf8");
-        expect(source).toMatch(/import\s*\{[^}]*\brebaseManualChunks\b[^}]*\}\s*from\s*"@rebasepro\/app\/vitePlugin"/);
+        expect(source).toMatch(/import\s*\{[^}]*\brebaseManualChunks\b[^}]*\}\s*from\s*"@corabase\/app\/vitePlugin"/);
         expect(source).toMatch(/manualChunks:\s*rebaseManualChunks\b/);
         expect(source).not.toMatch(/manualChunks\s*\(\s*id\s*\)\s*\{/);
     });

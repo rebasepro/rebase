@@ -16,7 +16,7 @@ global.ResizeObserver = class {
 /**
  * The metric blocks take their words and their number language from the kit's
  * labels, not from an i18n library: the kit cannot import the admin's. Without
- * a provider they speak English; `@rebasepro/app` mounts one in the admin
+ * a provider they speak English; `@corabase/app` mounts one in the admin
  * language.
  */
 const italian = {

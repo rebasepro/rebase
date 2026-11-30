@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * The lucide icons `@rebasepro/ui` re-exports, read from its barrel so the list
+ * The lucide icons `@corabase/ui` re-exports, read from its barrel so the list
  * cannot drift from what callers actually import.
  */
 function readLucideReexports() {
@@ -35,7 +35,7 @@ const lucideIconNumericSize = {
     meta: {
         type: "problem",
         messages: {
-            namedSize: "`{{icon}}` is a lucide icon, which writes `size` into the SVG's width and height: \"{{value}}\" is not a length, so the icon grows to fill its container. Pass `iconSize.{{value}}` from @rebasepro/ui."
+            namedSize: "`{{icon}}` is a lucide icon, which writes `size` into the SVG's width and height: \"{{value}}\" is not a length, so the icon grows to fill its container. Pass `iconSize.{{value}}` from @corabase/ui."
         },
         schema: []
     },
@@ -43,7 +43,7 @@ const lucideIconNumericSize = {
         const lucideReexports = readLucideReexports();
         const lucideLocals = new Set();
         const namedSizes = new Set(["smallest", "small", "medium", "large"]);
-        const isUiIconsBarrel = (source) => source === "@rebasepro/ui" || /(^|\/)icons(\/index)?$/.test(source);
+        const isUiIconsBarrel = (source) => source === "@corabase/ui" || /(^|\/)icons(\/index)?$/.test(source);
         const stringValue = (value) => {
             if (!value) return undefined;
             if (value.type === "Literal") return typeof value.value === "string" ? value.value : undefined;
@@ -88,7 +88,7 @@ const lucideIconNumericSize = {
  * layer that is not a dialog — Escape to dismiss a menu or a select list closed
  * the record underneath too. The rule (`.agent/workflows/ui-components.md`,
  * "Keyboard ownership"): a handler that acts calls `preventDefault()`, and a
- * global handler checks `isKeyHandled(event)` from @rebasepro/ui first. Radix
+ * global handler checks `isKeyHandled(event)` from @corabase/ui first. Radix
  * layers listen on `document` in the capture phase and claim the Escape they
  * consume, so a bubble listener that checks sees it, whatever mounted first.
  *
@@ -102,10 +102,10 @@ const globalKeyHandlerYields = {
     meta: {
         type: "problem",
         messages: {
-            noYield: "A global {{event}} listener on `{{target}}` acts without checking whether a layer above already handled the key. Return early on `isKeyHandled(event)` from @rebasepro/ui and listen in the bubble phase (see \"Keyboard ownership\" in .agent/workflows/ui-components.md).",
+            noYield: "A global {{event}} listener on `{{target}}` acts without checking whether a layer above already handled the key. Return early on `isKeyHandled(event)` from @corabase/ui and listen in the bubble phase (see \"Keyboard ownership\" in .agent/workflows/ui-components.md).",
             captureNoClaim: "A capture-phase {{event}} listener on `{{target}}` runs before every layer that opens later. Either listen in the bubble phase and return early on `isKeyHandled(event)`, or — if this is a layer of its own — call `event.preventDefault()` on the keys it acts on so the handlers underneath can yield.",
             unseen: "Cannot see this {{event}} listener's body. Pass an inline or local function so the yield rule (`isKeyHandled`) can be checked.",
-            domQuery: "Asking the DOM whether an overlay is open misses every layer that is not a dialog. Check `isKeyHandled(event)` from @rebasepro/ui instead (see \"Keyboard ownership\" in .agent/workflows/ui-components.md)."
+            domQuery: "Asking the DOM whether an overlay is open misses every layer that is not a dialog. Check `isKeyHandled(event)` from @corabase/ui instead (see \"Keyboard ownership\" in .agent/workflows/ui-components.md)."
         },
         schema: []
     },
@@ -189,10 +189,10 @@ export default [
             "test-cli-init-project/**",
             "test-cli-init-baas-project/**",
             "**/dist/**",
-            // The standalone Studio SPA (`pnpm --filter @rebasepro/studio build:standalone`),
+            // The standalone Studio SPA (`pnpm --filter @corabase/studio build:standalone`),
             // minified bundle output the runtime image serves at `/_studio`.
             "**/dist-standalone/**",
-            // `rebase build` output: the stock bundle's (check:stock-bundle) and
+            // `corabase build` output: the stock bundle's (check:stock-bundle) and
             // any app's. Minified, vendored code, and in .gitignore.
             "**/dist-bundle/**",
             "**/build/**",
@@ -251,7 +251,7 @@ export default [
             // JS — enough to read as a catastrophic regression on any machine
             // that has run it, while CI, which never has, stays green.
             // The codegen's output, checked in byte-for-byte so the typed-SDK
-            // probes beside it read what `rebase generate-sdk` writes — and kept
+            // probes beside it read what `corabase generate-sdk` writes — and kept
             // that way by packages/codegen/test/baas-typecheck-fixture.test.ts,
             // so it cannot be edited to satisfy a lint rule.
             "tests/e2e/baas-typecheck/src/typed-sdk/database.types.ts",

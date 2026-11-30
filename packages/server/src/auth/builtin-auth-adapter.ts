@@ -20,10 +20,10 @@ import type {
     AuthUserData,
     AuthCreateUserData,
     BootstrappedAuth
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import { Hono } from "hono";
-import { hasAdminRole } from "@rebasepro/types";
+import { hasAdminRole } from "@corabase/types";
 import { accessTokenRefusalError, judgeAccessToken, replaceUserPassword, type AccessTokenRefusal, type AccessTokenVerdict } from "./token-revocation";
 import { customClaimsOf, processJwtService, type JwtService } from "./jwt";
 import type { AccessTokenPayload } from "./jwt";
@@ -110,7 +110,7 @@ export interface BuiltinAuthAdapterConfig {
     /** Auth hooks for customizing password, credentials, lifecycle, etc. */
     authHooks?: AuthHooks;
     /** The auth table's `onCreateUser` / `onResetPassword` (`defineAuthTable`'s `auth`), compiled. */
-    authTableHooks?: import("@rebasepro/types").CompiledAuthHooks;
+    authTableHooks?: import("@corabase/types").CompiledAuthHooks;
     /** Enable magic link (passwordless email) login. Requires email service. */
     enableMagicLink?: boolean;
     enableEmailOtp?: boolean;
@@ -170,7 +170,7 @@ export function createBuiltinAuthAdapter(config: BuiltinAuthAdapterConfig): Auth
     // Said at boot, once: a deployment with magic-link sign-in switched on and
     // no email service is live and reachable, and nobody can sign in to it.
     // `GET /auth/config` carries the same fact as `unavailable`, which is what
-    // `rebase cloud status` reads.
+    // `corabase cloud status` reads.
     if ((enableMagicLink || enableEmailOtp) && !emailService?.isConfigured()) {
         logger.warn(
             `[Auth] ${[enableMagicLink && "AUTH_MAGIC_LINK", enableEmailOtp && "AUTH_EMAIL_OTP"].filter(Boolean).join(" and ")} ` +

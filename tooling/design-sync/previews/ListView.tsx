@@ -5,7 +5,7 @@ import {
     Chip,
     cls,
     type ChipHue
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 type ProjectStatus = "backlog" | "in_progress" | "in_review" | "done";
 type ProjectPriority = "low" | "medium" | "high" | "critical";

@@ -32,7 +32,7 @@ import { rebaseBackendGuard } from "../../src/backend_guard.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** What the backend hook file sets at module scope: in the bundle means the hook shipped. */
-export const MARKER = "REBASE_BACKEND_HOOK_MARKER_7d41";
+export const MARKER = "CORABASE_BACKEND_HOOK_MARKER_7d41";
 
 /** The reviewer's ten forms (security review S-2), then the ones the guard adds. */
 const FORMS = {
@@ -109,12 +109,12 @@ function write(root, files) {
     }
 }
 
-/** A project: rebase.json, backend/ (a package with a hook file), shared/, frontend/ (a package). */
+/** A project: corabase.json, backend/ (a package with a hook file), shared/, frontend/ (a package). */
 function project(base, name, form) {
     const root = path.join(base, name);
     const main = typeof form === "string" ? form : form.main;
     write(root, {
-        "rebase.json": JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend" }, admin: { type: "static", root: "frontend" } } }),
+        "corabase.json": JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend" }, admin: { type: "static", root: "frontend" } } }),
         "backend/package.json": JSON.stringify({ name: "rebase-app-backend", type: "module" }),
         "backend/schema/posts.ts": [
             "// A table with a server hook: what must never reach a browser.",
@@ -163,8 +163,8 @@ function mcpViewStubs(frontend) {
         "react/jsx-runtime.js": "export const jsx = (type, props) => ({ type, props }); export const jsxs = jsx; export const jsxDEV = jsx; export const Fragment = \"fragment\";\n",
         "react-dom/package.json": JSON.stringify({ name: "react-dom", type: "module", exports: { "./client": "./client.js" } }),
         "react-dom/client.js": "export function createRoot() { return { render() {} }; }\n",
-        "@rebasepro/cms/package.json": JSON.stringify({ name: "@rebasepro/cms", type: "module", exports: { "./mcp-view": "./mcp-view.js" } }),
-        "@rebasepro/cms/mcp-view.js": "export function startMcpView(options) { options.mountApp(); }\n",
+        "@corabase/cms/package.json": JSON.stringify({ name: "@corabase/cms", type: "module", exports: { "./mcp-view": "./mcp-view.js" } }),
+        "@corabase/cms/mcp-view.js": "export function startMcpView(options) { options.mountApp(); }\n",
         "tailwindcss/package.json": JSON.stringify({ name: "tailwindcss", exports: { "./utilities": { style: "./utilities.css", default: "./utilities.css" } } }),
         "tailwindcss/utilities.css": ".flex { display: flex; }\n"
     });

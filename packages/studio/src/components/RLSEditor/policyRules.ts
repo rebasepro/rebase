@@ -1,4 +1,4 @@
-import { isRedactedSecurityRule } from "@rebasepro/types";
+import { isRedactedSecurityRule } from "@corabase/types";
 import type {
     AuthenticatedSecurityRule,
     CheckedAccessSecurityRule,
@@ -16,9 +16,9 @@ import type {
     SecurityRuleAccess,
     SecurityRuleBase,
     StructuredSecurityRule
-} from "@rebasepro/types";
-import { policyToSecurityRule } from "@rebasepro/common";
-import { getPolicyOperations } from "@rebasepro/utils";
+} from "@corabase/types";
+import { policyToSecurityRule } from "@corabase/common";
+import { getPolicyOperations } from "@corabase/utils";
 import type { ListedPolicy } from "./policyListing";
 
 /**

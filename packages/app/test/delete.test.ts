@@ -1,5 +1,5 @@
 import { deleteEntityWithCallbacks } from "../src/hooks/data/delete";
-import type { AdminCollection, RebaseContext, CollectionCallbacks, Entity, RebaseData } from "@rebasepro/cms-types";
+import type { AdminCollection, RebaseContext, CollectionCallbacks, Entity, RebaseData } from "@corabase/cms-types";
 import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
 
 /**

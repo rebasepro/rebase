@@ -20,7 +20,7 @@ jest.mock("ws", () => ({
  * called. `websocket.test.ts` keeps `resolveRequireAuth` real for the same
  * reason, and says so.
  */
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     extractUserFromToken: () => ({ uid: "u-1", roles: [] }),
     safeCompare: (a: string, b: string) => a === b,
     logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn() },
@@ -56,13 +56,13 @@ jest.mock("@rebasepro/server", () => ({
     isAuthTable: require("../../server/src/api/rest/auth-table-writes").isAuthTable
 }));
 
-import type { AuthAdapter, SaveProps } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { AuthAdapter, SaveProps } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { createPostgresWebSocket, type SocketDataDriver } from "../src/websocket";
 import { fakeAuthAdapter, fakeDataDriver, fakeSocketRealtime } from "./helpers/spg-c-socket";
 import { registryOf } from "./helpers/spg-c-registry";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { buildTableRegistry } from "../src/model/build-registry";
 
 /**

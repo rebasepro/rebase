@@ -12,7 +12,7 @@
  * 23502. The write was not committed either, so the next apply on any
  * collection met it as somebody else's work — 409, forever.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { SchemaFacts } from "../src/schema/classify-change";
 import { classifyEditedTables as classifyCompiledTables, generateSchemaCommit as generateCompiledCommit } from "../src/schema/generate-schema-commit";
 import { compiledFromLegacy } from "./helpers/edited-tables";

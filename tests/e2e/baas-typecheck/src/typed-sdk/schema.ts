@@ -15,7 +15,7 @@
  * writes, nullable columns, a date, a vector, enums, a never-writable column,
  * an API-hidden one and a closed foreign key.
  */
-import { col, defineTable, rel } from "@rebasepro/types";
+import { col, defineTable, rel } from "@corabase/types";
 
 export const authors = defineTable("authors", {
     columns: {

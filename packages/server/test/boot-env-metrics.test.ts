@@ -182,7 +182,7 @@ describe("resolveCorsOrigin", () => {
 /**
  * This defaulted to a flat `false`, and the runtime is how every scaffolded
  * project boots — so `/api/docs` and `/api/swagger` 404'd for projects that
- * never asked, including the one `rebase init` tells the user to open. The
+ * never asked, including the one `corabase init` tells the user to open. The
  * distinction the tests below pin is that "unset" is not "off": it defers to the
  * server's own policy (the schema endpoint's audience) in every environment.
  */
@@ -201,8 +201,8 @@ describe("resolveEnableSwagger", () => {
     });
 
     it("honours an explicit value in either environment", () => {
-        expect(resolveEnableSwagger(env({ NODE_ENV: "production", REBASE_ENABLE_SWAGGER: true }))).toBe(true);
-        expect(resolveEnableSwagger(env({ NODE_ENV: "development", REBASE_ENABLE_SWAGGER: false }))).toBe(false);
+        expect(resolveEnableSwagger(env({ NODE_ENV: "production", CORABASE_ENABLE_SWAGGER: true }))).toBe(true);
+        expect(resolveEnableSwagger(env({ NODE_ENV: "development", CORABASE_ENABLE_SWAGGER: false }))).toBe(false);
     });
 });
 
@@ -356,7 +356,7 @@ describe("loadBootEnv", () => {
         // dev-secret file is written beside the test.
         process.env.NODE_ENV = "production";
         process.env.JWT_SECRET = "j".repeat(48);
-        process.env.REBASE_SERVICE_KEY = "s".repeat(48);
+        process.env.CORABASE_SERVICE_KEY = "s".repeat(48);
         process.env.CORS_ORIGINS = "https://app.example.com";
         delete process.env.DATABASE_URL;
 
@@ -374,33 +374,33 @@ describe("loadBootEnv", () => {
      * `z.coerce.number()` turns `""` and `"  "` into 0, which passes
      * `.int().nonnegative()` — and a body limit of 0 is no body limit: the
      * middleware applies one only when it is positive, so a compose file with
-     * `REBASE_MAX_BODY_SIZE=${MAX_BODY}` and nothing set removed the limit from
+     * `CORABASE_MAX_BODY_SIZE=${MAX_BODY}` and nothing set removed the limit from
      * every route under /api, the unauthenticated auth routes included.
      */
     describe("numeric variables", () => {
         beforeEach(() => {
             process.env.NODE_ENV = "production";
             process.env.JWT_SECRET = "j".repeat(48);
-            process.env.REBASE_SERVICE_KEY = "s".repeat(48);
+            process.env.CORABASE_SERVICE_KEY = "s".repeat(48);
             process.env.CORS_ORIGINS = "https://app.example.com";
             process.env.DATABASE_URL = "postgresql://db.example.com:5432/app";
         });
 
-        it("reads a blank REBASE_MAX_BODY_SIZE as unset, so the default limit applies", () => {
+        it("reads a blank CORABASE_MAX_BODY_SIZE as unset, so the default limit applies", () => {
             for (const blank of ["", "  "]) {
-                process.env.REBASE_MAX_BODY_SIZE = blank;
-                expect(loadBootEnv().REBASE_MAX_BODY_SIZE).toBeUndefined();
+                process.env.CORABASE_MAX_BODY_SIZE = blank;
+                expect(loadBootEnv().CORABASE_MAX_BODY_SIZE).toBeUndefined();
             }
         });
 
-        it("keeps an explicit REBASE_MAX_BODY_SIZE=0, the documented way to turn the limit off", () => {
-            process.env.REBASE_MAX_BODY_SIZE = "0";
-            expect(loadBootEnv().REBASE_MAX_BODY_SIZE).toBe(0);
+        it("keeps an explicit CORABASE_MAX_BODY_SIZE=0, the documented way to turn the limit off", () => {
+            process.env.CORABASE_MAX_BODY_SIZE = "0";
+            expect(loadBootEnv().CORABASE_MAX_BODY_SIZE).toBe(0);
         });
 
-        it("still refuses a REBASE_MAX_BODY_SIZE that is not a number of bytes", () => {
-            process.env.REBASE_MAX_BODY_SIZE = "10MB";
-            expect(() => loadBootEnv()).toThrow(/REBASE_MAX_BODY_SIZE must be a number of bytes/);
+        it("still refuses a CORABASE_MAX_BODY_SIZE that is not a number of bytes", () => {
+            process.env.CORABASE_MAX_BODY_SIZE = "10MB";
+            expect(() => loadBootEnv()).toThrow(/CORABASE_MAX_BODY_SIZE must be a number of bytes/);
         });
 
         it("reads a blank SMTP_PORT as unset, taking 587", () => {

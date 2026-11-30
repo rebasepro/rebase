@@ -1,5 +1,5 @@
 ---
-sourceHash: e793e044820ff8ab
+sourceHash: 6cf526e42a9edaa6
 title: Vektorsuche
 sidebar_label: Vektorsuche
 description: Nächste-Nachbarn-Suche über eine col.vector()-Spalte über die REST-API – die Abfrageparameter, Schwellenwerte, Embeddings, die zu lang für eine URL sind, und wie sich Filter auf einem HNSW-Index verhalten.
@@ -15,7 +15,7 @@ GET /api/data/products?vector_search=embedding&vector=[0.15,0.22,-0.05]&vector_d
 ## Deklarieren der Spalte
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {

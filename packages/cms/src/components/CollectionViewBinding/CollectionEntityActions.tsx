@@ -1,12 +1,12 @@
-import type { AdminCollection, EntityAction, EntityActionClickProps, EntitySelectionController } from "@rebasepro/cms-types";
-import { Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityAction, EntityActionClickProps, EntitySelectionController } from "@corabase/cms-types";
+import { Entity } from "@corabase/cms-types";
 import React, { useCallback, useContext } from "react";
-import { getIcon, useTranslation } from "@rebasepro/app";
-import { IconButton, Menu, MenuItem, MoreVerticalIcon, Separator, Tooltip } from "@rebasepro/ui";
+import { getIcon, useTranslation } from "@corabase/app";
+import { IconButton, Menu, MenuItem, MoreVerticalIcon, Separator, Tooltip } from "@corabase/ui";
 import { useAdminContext } from "../../hooks/useAdminContext";
 import { entityActionName, placeEntityActions, resolveEntityActionState } from "../../util/entity_actions";
 import { ActionMenuLabel } from "../common/ActionMenuLabel";
-import { rowOfEntity, selectionControllerOf } from "@rebasepro/app";
+import { rowOfEntity, selectionControllerOf } from "@corabase/app";
 import type { OpenEntityMode } from "../../util/view_mode";
 import { RowActionsSlot } from "./RowActions";
 

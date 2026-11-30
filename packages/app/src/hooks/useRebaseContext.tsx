@@ -1,5 +1,5 @@
-import { User } from "@rebasepro/types";
-import { AuthController, RebaseContext } from "@rebasepro/cms-types";
+import { User } from "@corabase/types";
+import { AuthController, RebaseContext } from "@corabase/cms-types";
 import { useAuthController } from "./useAuthController";
 import { useRebaseClient } from "./useRebaseClient";
 import { SdkDataLayerContext } from "./data/sdkData";

@@ -6,7 +6,7 @@ import {
     getEntityTitlePropertyKey,
     resolveTitleToString
 } from "../../src/util/previews";
-import type { AdminCollection, AuthController, PropertyConfig, CollectionConfig, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, AuthController, PropertyConfig, CollectionConfig, Property } from "@corabase/cms-types";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";
 
 const mockAuthController = fakeAuthController({ user: fakeUser("test") });

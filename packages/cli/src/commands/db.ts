@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase db <action>
+ * CLI command: corabase db <action>
  */
 import type arg from "arg";
 import chalk from "chalk";
@@ -40,7 +40,7 @@ import { declaredAdditionalKeys } from "../dev-db/declared-databases";
  * plain external database — the connection string is already somewhere the
  * child looks — so `db pull`'s `prepared.env.DATABASE_URL ?? process.env
  * .DATABASE_URL` was empty for the standard `.env` configuration and answered
- * `✗ No local database to pull into.` on a project whose `rebase db url` had
+ * `✗ No local database to pull into.` on a project whose `corabase db url` had
  * just printed one. Exporting the same URL in the shell made it work, which is
  * the shape of a bug nobody reports as one.
  *
@@ -76,7 +76,7 @@ const REMOTE_DESTINATION_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
  * The flags whose value is a local path, on every line the CLI relays.
  *
  * All three spellings of the destination, because the driver accepts all
- * three: `backup-cli.ts` maps `--output` and `-o` onto `--out`, and `rebase db
+ * three: `backup-cli.ts` maps `--output` and `-o` onto `--out`, and `corabase db
  * backup --help` advertises `--output` as an alias. Only `--out` and `-o` were
  * absolutised once, so the one spelling the help page names was the one that
  * landed in `backend/` — and the success line still echoed the path as typed.
@@ -91,11 +91,11 @@ export const LOCAL_PATH_FLAGS: readonly string[] = ["--out", "--output", "-o", "
  *
  * The plugin CLI is spawned with `cwd: backendDir` — it has to be, because that
  * is where the plugin and its dependencies resolve from. But the developer runs
- * `rebase db` from the project root, so a relative `--out ./backups` was being
+ * `corabase db` from the project root, so a relative `--out ./backups` was being
  * resolved against `backend/` and landed in `backend/backups`, while the
  * success line echoed the path as typed. The file was real and the reported
  * location was wrong, which is the worst way for a backup command to behave.
- * `rebase db --help` documents exactly this invocation.
+ * `corabase db --help` documents exactly this invocation.
  *
  * Absolutising here rather than inside the plugin keeps the fix where the cwd
  * is actually changed, and leaves the plugin usable on its own terms.
@@ -109,7 +109,7 @@ export function absolutizeLocalPathArgs(
     /**
      * Flags whose next token is a value, not a positional.
      *
-     * Mirrors the `arg` specs in `@rebasepro/server-postgres`'s backup CLI.
+     * Mirrors the `arg` specs in `@corabase/server-postgres`'s backup CLI.
      * Needed only to find the `db restore` dump argument: without it,
      * `restore --target-db app_restored ./x.dump` treats `app_restored` as the
      * positional — it is the first token not starting with `-` — and turns a
@@ -183,7 +183,7 @@ function readFlagValue(rawArgs: readonly string[], flag: string): string | null 
     return null;
 }
 
-/** `rebase db pull`'s flags. */
+/** `corabase db pull`'s flags. */
 const PULL_FLAGS = {
     "--from": String,
     "--schema": [String],
@@ -196,31 +196,31 @@ const PULL_FLAGS = {
     "--database-url": String
 } satisfies arg.Spec;
 
-/** `rebase db url`'s flags. */
+/** `corabase db url`'s flags. */
 const URL_FLAGS = { "--database-url": String, "--docker": Boolean } satisfies arg.Spec;
 
-/** `rebase db reset`'s flags. */
+/** `corabase db reset`'s flags. */
 const RESET_FLAGS = { "--yes": Boolean, "-y": "--yes" } satisfies arg.Spec;
 
-/** `rebase db stop` takes none. */
+/** `corabase db stop` takes none. */
 const STOP_FLAGS = {} satisfies arg.Spec;
 
-/** `rebase db pull`'s line, parsed strictly. */
+/** `corabase db pull`'s line, parsed strictly. */
 function parsePullFlags(rawArgs: readonly string[]): arg.Result<typeof PULL_FLAGS> {
     return parseCommandArgs({ spec: PULL_FLAGS, rawArgs: [...rawArgs], commandWords: 2, command: "db pull", maxPositionals: 0 }).flags;
 }
 
-/** `rebase db url`'s line, parsed strictly. */
+/** `corabase db url`'s line, parsed strictly. */
 function parseUrlFlags(rawArgs: readonly string[]): arg.Result<typeof URL_FLAGS> {
     return parseCommandArgs({ spec: URL_FLAGS, rawArgs: [...rawArgs], commandWords: 2, command: "db url", maxPositionals: 0 }).flags;
 }
 
-/** `rebase db reset`'s line, parsed strictly. */
+/** `corabase db reset`'s line, parsed strictly. */
 function parseResetFlags(rawArgs: readonly string[]): arg.Result<typeof RESET_FLAGS> {
     return parseCommandArgs({ spec: RESET_FLAGS, rawArgs: [...rawArgs], commandWords: 2, command: "db reset", maxPositionals: 0 }).flags;
 }
 
-/** `rebase db stop`'s line, parsed strictly. */
+/** `corabase db stop`'s line, parsed strictly. */
 function parseStopFlags(rawArgs: readonly string[]): arg.Result<typeof STOP_FLAGS> {
     return parseCommandArgs({ spec: STOP_FLAGS, rawArgs: [...rawArgs], commandWords: 2, command: "db stop", maxPositionals: 0 }).flags;
 }
@@ -248,12 +248,12 @@ const OWN_SUBCOMMAND_PARSERS: Readonly<Record<string, ((rawArgs: readonly string
  *
  * `dbCommand` below turns every failure into `process.exit(1)`, which is right
  * for a command the user invoked directly and wrong for a caller that has more
- * to do afterwards — `rebase dev` runs a schema push during start-up and must
+ * to do afterwards — `corabase dev` runs a schema push during start-up and must
  * survive it failing. Exiting is therefore the wrapper's job, not this
  * function's.
  *
  * The database is resolved *here* rather than in the wrapper, so the schema
- * push `rebase dev` performs during start-up reaches the managed database too.
+ * push `corabase dev` performs during start-up reaches the managed database too.
  */
 /**
  * The `db` subcommands that plan their work with Atlas.
@@ -270,15 +270,15 @@ const ATLAS_BACKED_SUBCOMMANDS = new Set(["push", "generate", "migrate"]);
  * A managed-database refusal, raised so the caller decides what it costs.
  *
  * These two guards used to `process.exit(1)` where they stood. That is right
- * for `rebase db push`, typed by a person, and catastrophic for the same code
- * reached from inside `rebase dev`: the dev server's first-boot schema push
+ * for `corabase db push`, typed by a person, and catastrophic for the same code
+ * reached from inside `corabase dev`: the dev server's first-boot schema push
  * runs in-process, so an exit there took the whole dev server down — with a
  * `try/catch` around it written expressly to prevent that, which could never
- * run. The first `rebase dev --docker` of every scaffold died this way.
+ * run. The first `corabase dev --docker` of every scaffold died this way.
  *
  * So the refusal is a value now. It carries the block it wants printed rather
  * than printing it, because who prints (and whether printing is even right) is
- * the caller's question: `dbCommand` prints it and exits 1, and `rebase dev`
+ * the caller's question: `dbCommand` prints it and exits 1, and `corabase dev`
  * keeps serving.
  */
 export class ManagedDatabaseRefusal extends Error {
@@ -299,18 +299,18 @@ export function printManagedDatabaseRefusal(refusal: ManagedDatabaseRefusal): vo
 
 /**
  * The variable the driver reads for Atlas's dev database
- * (`ATLAS_DEV_URL_ENV` in `@rebasepro/server-postgres`, which this CLI does not
+ * (`ATLAS_DEV_URL_ENV` in `@corabase/server-postgres`, which this CLI does not
  * depend on).
  */
-export const ATLAS_DEV_URL_ENV = "REBASE_ATLAS_DEV_URL";
+export const ATLAS_DEV_URL_ENV = "CORABASE_ATLAS_DEV_URL";
 
 /**
  * The variable that tells the driver where `rebase` was run
- * (`INVOCATION_CWD_ENV` in `@rebasepro/server-postgres`). The driver runs in
+ * (`INVOCATION_CWD_ENV` in `@corabase/server-postgres`). The driver runs in
  * `backend/`, so a path it resolves itself, such as `db backup`'s default
  * `./backups`, needs to know the directory the developer meant.
  */
-const INVOCATION_CWD_ENV = "REBASE_INVOCATION_CWD";
+const INVOCATION_CWD_ENV = "CORABASE_INVOCATION_CWD";
 
 /** Loaded only when a command needs one: PGlite is 25 MB of WASM. */
 const startAtlasDevDatabase = async (): Promise<AtlasDevDatabase> =>
@@ -331,11 +331,11 @@ const startAtlasDevDatabase = async (): Promise<AtlasDevDatabase> =>
  *
  * So a throwaway second PGlite is started for the command instead — in
  * memory, in this process, gone when the command ends — and handed to the
- * driver as `REBASE_ATLAS_DEV_URL`. Nothing else about the push changes: the
+ * driver as `CORABASE_ATLAS_DEV_URL`. Nothing else about the push changes: the
  * destructive gate is the driver's, and holds as it does everywhere.
  *
  * `undefined` when none is needed: another database kind (the driver makes its
- * own), a subcommand that is not Atlas's, or a `REBASE_ATLAS_DEV_URL` the
+ * own), a subcommand that is not Atlas's, or a `CORABASE_ATLAS_DEV_URL` the
  * developer set. When one cannot be started — PGlite is an optional
  * dependency — the old refusal stands, with the reason.
  */
@@ -353,7 +353,7 @@ export async function atlasDevDatabaseFor(
     try {
         return await start();
     } catch (err) {
-        const summary = `rebase db ${subcommand} could not start the database Atlas plans against.`;
+        const summary = `corabase db ${subcommand} could not start the database Atlas plans against.`;
         throw new ManagedDatabaseRefusal(summary, [
             "",
             chalk.red(`  ✗ ${summary}`),
@@ -362,7 +362,7 @@ export async function atlasDevDatabaseFor(
             chalk.gray("  Atlas plans every change against a second, empty database. On the managed"),
             chalk.gray("  database that is a throwaway PGlite, started for the command."),
             "",
-            chalk.gray(`  ${chalk.cyan("rebase dev")} still applies your tables at boot, additively. Otherwise,`),
+            chalk.gray(`  ${chalk.cyan("corabase dev")} still applies your tables at boot, additively. Otherwise,`),
             chalk.gray(`  set ${ATLAS_DEV_URL_ENV} to an empty Postgres database Atlas may fill and clear,`),
             chalk.gray("  or point the project at a real Postgres (uncomment DATABASE_URL in .env)."),
             ""
@@ -371,30 +371,30 @@ export async function atlasDevDatabaseFor(
 }
 
 /**
- * Stop `rebase db branch` before it reports a branch that is not one.
+ * Stop `corabase db branch` before it reports a branch that is not one.
  *
  * **PGlite serves exactly one database**, and this is the second thing that
  * follows from it. `CREATE DATABASE "rb_feature_x" TEMPLATE "postgres"` there
  * writes a `pg_database` catalog row and nothing else. Nothing errors, so the
  * whole feature reports success end to end:
  *
- *     $ rebase db branch create feature_x
+ *     $ corabase db branch create feature_x
  *       ✓ Branch "feature_x" created successfully.
- *     $ rebase db branch list
+ *     $ corabase db branch list
  *       ● feature_x (7.1 MB) — created just now
  *
  * `listBranches` joins `pg_database`, the catalog row is there, and
  * `pg_database_size` answers with the one database's size — so the listing
  * corroborates the lie. Then connecting to `rb_feature_x` reports
  * `current_database()` = `postgres`, and a table created "in the branch" is
- * visible in the parent immediately. Measured on a fresh `rebase init` scaffold.
+ * visible in the parent immediately. Measured on a fresh `corabase init` scaffold.
  *
  * **The branch is the parent.** Every write made in the belief that it is
  * sandboxed lands in the developer's real development database — which is the
  * exact failure branching exists to prevent, announced as a success.
  *
  * So this refuses the whole `branch` domain rather than `create` alone: `list`
- * on the managed database ends with "Create one with: rebase db branch create",
+ * on the managed database ends with "Create one with: corabase db branch create",
  * an invitation to do the broken thing, and `info` would confirm a size for a
  * database that was never made.
  *
@@ -408,7 +408,7 @@ export function refuseBranchOnManagedDatabase(rawArgs: string[], kind: string): 
     const [domain, subcommand] = commandWords(rawArgs, "db");
     if (domain !== "db" || subcommand !== "branch") return;
 
-    const summary = "rebase db branch does not work on the managed development database.";
+    const summary = "corabase db branch does not work on the managed development database.";
 
     throw new ManagedDatabaseRefusal(summary, [
         "",
@@ -419,7 +419,7 @@ export function refuseBranchOnManagedDatabase(rawArgs: string[], kind: string): 
         chalk.gray("  original, and every write you meant to sandbox would land in it."),
         "",
         chalk.gray("  Branching needs a real Postgres. Either:"),
-        chalk.gray(`  ${chalk.cyan("rebase dev --docker")}    starts one, and branches work against it`),
+        chalk.gray(`  ${chalk.cyan("corabase dev --docker")}    starts one, and branches work against it`),
         chalk.gray("  or uncomment DATABASE_URL in .env to point at your own."),
         ""
     ]);
@@ -429,17 +429,17 @@ export function refuseBranchOnManagedDatabase(rawArgs: string[], kind: string): 
  * The variable a driver child reads what named its database from: the
  * resolution's `source` (`flag`, `environment`, `env-file`, `branch`,
  * `docker`, `last-dev` or `managed`). Read as a literal by
- * `@rebasepro/server-postgres`'s `cli-errors.ts`.
+ * `@corabase/server-postgres`'s `cli-errors.ts`.
  */
-export const DATABASE_SOURCE_ENV = "REBASE_DATABASE_SOURCE";
+export const DATABASE_SOURCE_ENV = "CORABASE_DATABASE_SOURCE";
 
 /**
- * Refuse `rebase db restore` into the managed development database.
+ * Refuse `corabase db restore` into the managed development database.
  *
  * A backup carries its rows as COPY data, and the managed database's socket
- * server cannot take `COPY … FROM stdin`: `rebase db restore --clean` into it
+ * server cannot take `COPY … FROM stdin`: `corabase db restore --clean` into it
  * hung the daemon, and every command after it, until the daemon was killed.
- * `pg_restore` has no way to write the rows as INSERTs. `rebase db pull`
+ * `pg_restore` has no way to write the rows as INSERTs. `corabase db pull`
  * dumps them that way itself (see `dev-db/pull.ts`), so the route is to
  * restore into a real Postgres and pull the copy across.
  */
@@ -456,7 +456,7 @@ export function refuseRestoreOnManagedDatabase(rawArgs: string[], kind: string):
             break;
         }
     }
-    const summary = "rebase db restore does not work on the managed development database.";
+    const summary = "corabase db restore does not work on the managed development database.";
 
     throw new ManagedDatabaseRefusal(summary, [
         "",
@@ -466,9 +466,9 @@ export function refuseRestoreOnManagedDatabase(rawArgs: string[], kind: string):
         chalk.gray("  cannot receive: the restore would leave it hung until it is stopped."),
         "",
         chalk.gray("  Restore into Postgres in Docker instead:"),
-        chalk.gray(`    ${chalk.cyan(`rebase db restore ${dump} --docker --clean --yes`)}`),
+        chalk.gray(`    ${chalk.cyan(`corabase db restore ${dump} --docker --clean --yes`)}`),
         chalk.gray("  and, to have the copy in the managed database too, pull it across:"),
-        chalk.gray(`    ${chalk.cyan("rebase db pull --from \"$(rebase db url --docker)\" --yes")}`),
+        chalk.gray(`    ${chalk.cyan("corabase db pull --from \"$(corabase db url --docker)\" --yes")}`),
         ""
     ]);
 }
@@ -493,7 +493,7 @@ export async function resolveDriverCli(): Promise<{
     if (!activePlugin) {
         throw new Error(
             "Could not detect an active database plugin. Make sure a package like "
-            + "@rebasepro/server-postgres is installed in backend/package.json."
+            + "@corabase/server-postgres is installed in backend/package.json."
         );
     }
     const pluginCli = resolvePluginCliScript(backendDir, activePlugin);
@@ -564,7 +564,7 @@ const execDriverCli = spawnDriverCli;
  * Run a `schema` subcommand through the active driver's CLI.
  *
  * Separate from {@link runDriverDbCommand} because it must NOT resolve a
- * database. `rebase dev` calls this before the database exists, which is the
+ * database. `corabase dev` calls this before the database exists, which is the
  * whole point: the generated schema has to be right before anything reads it.
  * Throws rather than exiting — the caller has more to do.
  */
@@ -588,7 +588,7 @@ export async function runDriverDbCommand(
     if (!activePlugin) {
         throw new Error(
             "Could not detect an active database plugin. Make sure a package like "
-            + "@rebasepro/server-postgres is installed in backend/package.json."
+            + "@corabase/server-postgres is installed in backend/package.json."
         );
     }
 
@@ -629,7 +629,7 @@ export async function runDriverDbCommand(
         flagUrl: readFlagValue(rawArgs, "--database-url"),
         flagDocker: switchOn(rawArgs, "--docker"),
         onProgress: (message) => { if (!options.quiet) console.log(chalk.gray(`  ${message}`)); },
-        // Every declared database, as `rebase dev` binds them: `db push
+        // Every declared database, as `corabase dev` binds them: `db push
         // --database analytics` on the managed database reads
         // DATABASE_URL__ANALYTICS, which only this puts there.
         additionalKeys: declaredAdditionalKeys(projectRoot)
@@ -643,7 +643,7 @@ export async function runDriverDbCommand(
     // above is wrong for a command whose --database-url or --docker named
     // another database.
     env[DEV_DATABASE_KIND_ENV] = prepared.database.kind;
-    // Suppressed for an internal caller. `rebase dev` runs a schema push during
+    // Suppressed for an internal caller. `corabase dev` runs a schema push during
     // start-up and has already said all of this in its own banner; repeating it
     // mid-boot reads as something having gone wrong.
     if (!options.quiet) {
@@ -660,11 +660,11 @@ export async function runDriverDbCommand(
     // child is handed a different one. See absolutizeLocalPathArgs.
     //
     // From the command word, not from index 2: the driver reads its domain out
-    // of `args[0]`, so `rebase --debug db push` spawned it with ["--debug",
+    // of `args[0]`, so `corabase --debug db push` spawned it with ["--debug",
     // "db", "push"] and it answered "Unknown domain command: --debug" — for a
     // flag this CLI prints after every failure as the thing to re-run with.
     const typedArgs = absolutizeLocalPathArgs(argsFromCommand(rawArgs, "db"), process.cwd());
-    // The schema directory `rebase.json` declares (`apps.<backend>.tables`), when
+    // The schema directory `corabase.json` declares (`apps.<backend>.tables`), when
     // the line names none — the driver alone would read `backend/schema`.
     const childArgs = [...typedArgs, ...schemaDirArgs(projectRoot, typedArgs)];
 
@@ -674,9 +674,9 @@ export async function runDriverDbCommand(
         await atlasDev?.stop();
     }
 
-    // A `rebase dev` on this database applies schema edits as files are saved,
+    // A `corabase dev` on this database applies schema edits as files are saved,
     // so the push found nothing it had already applied. Said, so "No changes"
-    // is not read as the planner missing them. Not for `rebase dev`'s own
+    // is not read as the planner missing them. Not for `corabase dev`'s own
     // start-up push, which is quiet.
     if (!options.quiet && typedArgs[1] === "push") {
         const { devServerAppliesSchemaNote, preparedDatabaseUrl, runningDevOnDatabase } = await import("../utils/dev-run");
@@ -693,7 +693,7 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
     // subcommand.
     //
     // `cli.ts` rewrites the subcommand to `"--help"` only when the user named
-    // none, so `rebase db --help` was covered and `rebase db push --help` was
+    // none, so `corabase db --help` was covered and `corabase db push --help` was
     // not: the flag went through to `runDriverDbCommand`, which resolves (and
     // will START) the development database and then hands the whole line to the
     // driver, whose own dispatch has no `--help` case for `push`. **It ran the
@@ -713,12 +713,12 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
     // A typo is answered here, not by the driver, and not after a database has
     // been started for it.
     //
-    // `rebase db psh` used to reach `runDriverDbCommand`, which resolves the
+    // `corabase db psh` used to reach `runDriverDbCommand`, which resolves the
     // database first — so it **booted the managed PGlite**, a 180 MB daemon,
     // in order to hand the driver an argv it then rejected with `Unknown db
     // command. Valid: push, generate, migrate, branch, backup, restore,
     // backups`: a list missing `url`, `pull`, `stop` and `reset`, all four of
-    // which `rebase db --help` lists and this CLI implements itself. The driver
+    // which `corabase db --help` lists and this CLI implements itself. The driver
     // cannot know about them, which is exactly why the answer does not belong
     // to the driver.
     //
@@ -783,13 +783,13 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
     }
 
     // `--docker` on a `db` subcommand meant "resolve the compose URL", and
-    // nothing started it: `rebase db branch list --docker` on a stock scaffold
+    // nothing started it: `corabase db branch list --docker` on a stock scaffold
     // answered `✗ Failed query: CREATE SCHEMA IF NOT EXISTS rebase` and
     // `connect ECONNREFUSED 127.0.0.1:5436` — two lines, no diagnosis — while
-    // the managed-database refusal that sends the reader here says "`rebase dev
+    // the managed-database refusal that sends the reader here says "`corabase dev
     // --docker` starts one, and branches work against it".
     //
-    // The same ensure step `rebase dev --docker` runs, not a second one.
+    // The same ensure step `corabase dev --docker` runs, not a second one.
     await ensureDockerDatabase(projectRoot, rawArgs);
 
     // Handled here rather than by the driver, for the same reason `stop` and
@@ -818,7 +818,7 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
         await runDriverDbCommand(driverArgs);
     } catch (error) {
         // The CLI entry point is where a managed-database refusal becomes an
-        // exit code. The guards raise it instead of exiting so that `rebase dev`,
+        // exit code. The guards raise it instead of exiting so that `corabase dev`,
         // which runs `db push` in-process, survives one; here, where a person
         // typed the command, it is exactly as fatal as it always was.
         if (error instanceof ManagedDatabaseRefusal) {
@@ -839,20 +839,20 @@ export async function dbCommand(subcommand: string | undefined, rawArgs: string[
  *
  * The driver is spawned with a database already running, because getting one
  * means starting one: the remembered compose container, or the managed PGlite
- * daemon. So `rebase db push --dry-rn` started the database and only then
+ * daemon. So `corabase db push --dry-rn` started the database and only then
  * heard that `--dry-rn` does not exist. The check is the driver's own
  * (`assertDbCommandLine`, the same parse each of its commands runs), so this
  * answer and the one the driver gives cannot drift apart.
  *
- * It is this CLI's copy of `@rebasepro/server-postgres`, which ships at the
+ * It is this CLI's copy of `@corabase/server-postgres`, which ships at the
  * CLI's version, as the project's does. For any other driver the line goes
  * through as it is, and that driver judges it.
  *
  * @throws UsageError with the driver's sentence: nothing ran.
  */
 async function refuseDriverLineBeforeStarting(projectRoot: string, rawArgs: readonly string[]): Promise<void> {
-    if (getActiveBackendPlugin(requireBackendDir(projectRoot)) !== "@rebasepro/server-postgres") return;
-    const { assertDbCommandLine } = await import("@rebasepro/server-postgres");
+    if (getActiveBackendPlugin(requireBackendDir(projectRoot)) !== "@corabase/server-postgres") return;
+    const { assertDbCommandLine } = await import("@corabase/server-postgres");
     try {
         assertDbCommandLine(argsFromCommand(rawArgs, "db"));
     } catch (error) {
@@ -862,20 +862,20 @@ async function refuseDriverLineBeforeStarting(projectRoot: string, rawArgs: read
 }
 
 /**
- * `rebase db url` — the connection string this project is using, on stdout.
+ * `corabase db url` — the connection string this project is using, on stdout.
  *
  * The managed database is the one case where nothing on disk names it: `.env`
  * ships `DATABASE_URL` commented out on purpose, the port is derived from the
  * project path, and the data lives under `.rebase/`. A headless project has no
  * admin panel to open either, so before this there was no way to point `psql`,
- * a GUI client or a seeding script at the database `rebase dev` had just
+ * a GUI client or a seeding script at the database `corabase dev` had just
  * created — short of reading the CLI's source.
  *
  * Resolution is the same ordered rule every other command uses, so this prints
  * your own `DATABASE_URL` when you have set one rather than inventing a second
  * answer. Nothing but the URL goes to stdout, so it pipes:
  *
- *     psql "$(rebase db url)"
+ *     psql "$(corabase db url)"
  *
  * It starts the managed database if it is not running, because a connection
  * string for a database nobody is serving is not an answer.
@@ -885,8 +885,8 @@ async function printDatabaseUrl(projectRoot: string, rawArgs: readonly string[])
     //
     // The `db` family's strictness lives in the driver, and `url` is answered
     // here, before the driver is ever spawned — so it accepted anything.
-    // `rebase db url --bogus` printed the URL and exited 0, and so did
-    // `rebase db url --json`, which is worse: a flag that looks like it asks
+    // `corabase db url --bogus` printed the URL and exited 0, and so did
+    // `corabase db url --json`, which is worse: a flag that looks like it asks
     // for a different output format, silently ignored, hands a script a bare
     // string it will try to parse as JSON.
     const flags = parseUrlFlags(rawArgs);
@@ -909,7 +909,7 @@ async function printDatabaseUrl(projectRoot: string, rawArgs: readonly string[])
     const url = databaseUrlOf(prepared, readEnvFile(projectRoot));
     if (!url) {
         console.error(chalk.red("  ✗ This project has no database URL to print."));
-        console.error(chalk.gray("    Set DATABASE_URL in .env, or run `rebase dev` to start the managed one."));
+        console.error(chalk.gray("    Set DATABASE_URL in .env, or run `corabase dev` to start the managed one."));
         process.exit(1);
     }
 
@@ -917,7 +917,7 @@ async function printDatabaseUrl(projectRoot: string, rawArgs: readonly string[])
 }
 
 /**
- * `rebase db stop` and `rebase db reset`, for the managed database only.
+ * `corabase db stop` and `corabase db reset`, for the managed database only.
  *
  * `reset` deletes the data directory rather than dropping schemas: "give me an
  * empty database" is the only thing anyone means by it, and doing it by
@@ -963,7 +963,7 @@ async function manageLocalDatabase(
 
             return;
         }
-        // "`rebase dev` will start it again" was not true of a dev that is
+        // "`corabase dev` will start it again" was not true of a dev that is
         // running: see `stoppedManagedDatabaseLines`.
         const [headline, ...detail] = stoppedManagedDatabaseLines(projectRoot);
         console.log(chalk.green(headline));
@@ -986,7 +986,7 @@ async function manageLocalDatabase(
     // assumption.
     if (parseResetFlags(rawArgs)["--yes"] !== true) {
         if (!process.stdin.isTTY) {
-            console.error(chalk.red("✗ `rebase db reset` deletes the local database and cannot prompt here."));
+            console.error(chalk.red("✗ `corabase db reset` deletes the local database and cannot prompt here."));
             console.error(chalk.yellow("  Re-run with --yes if that is what you intend."));
             process.exit(1);
         }
@@ -1005,11 +1005,11 @@ async function manageLocalDatabase(
     }
 
     await resetManagedDatabase(projectRoot);
-    console.log(chalk.green("✓ Development database deleted. `rebase dev` will create a fresh one."));
+    console.log(chalk.green("✓ Development database deleted. `corabase dev` will create a fresh one."));
 }
 
 /**
- * `rebase db pull --from <url>` — copy another database's contents into local
+ * `corabase db pull --from <url>` — copy another database's contents into local
  * development.
  *
  * Deliberately one-directional. There is no flag that makes this push, because
@@ -1035,7 +1035,7 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
     //
     // Ignored is the dangerous one. The flag was accepted, dropped on the floor,
     // and the pull went ahead against the `.env` database: someone writing
-    // `rebase db pull --from prod --database-url scratch --yes` destroyed their
+    // `corabase db pull --from prod --database-url scratch --yes` destroyed their
     // working database while naming a different one. A flag that changes nothing
     // is a bug; a destructive flag that changes nothing is a data-loss bug.
     //
@@ -1050,7 +1050,7 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
     // get a local database, not which database to overwrite.
     const targetFlag = flags["--database-url"];
     if (targetFlag !== undefined) {
-        console.error(chalk.red("✗ `rebase db pull` does not take --database-url."));
+        console.error(chalk.red("✗ `corabase db pull` does not take --database-url."));
         console.error("");
         console.error(chalk.gray("  The target is always this project's local development database. There is"));
         console.error(chalk.gray("  no flag that makes this write somewhere else, deliberately: a command that"));
@@ -1060,15 +1060,15 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
         // are shell syntax, so the line as it was printed did not paste.
         const shown = redactConnectionPasswords(targetFlag);
         console.error(chalk.gray(`  To read from another database, that is ${chalk.cyan("--from")}:`));
-        console.error(chalk.gray(`  rebase db pull --from "${shown}"`));
+        console.error(chalk.gray(`  corabase db pull --from "${shown}"`));
         if (shown !== targetFlag) console.error(chalk.gray("  with the password in place of ***."));
         process.exit(1);
     }
 
     const source = flags["--from"];
     if (!source) {
-        console.error(chalk.red("✗ `rebase db pull` needs a source: --from <connection-string>"));
-        console.error(chalk.gray("  Example: rebase db pull --from \"$PRODUCTION_DATABASE_URL\""));
+        console.error(chalk.red("✗ `corabase db pull` needs a source: --from <connection-string>"));
+        console.error(chalk.gray("  Example: corabase db pull --from \"$PRODUCTION_DATABASE_URL\""));
         process.exit(1);
     }
     // Known from the string alone, so answered before anything is checked,
@@ -1099,13 +1099,13 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
         flagDocker: flags["--docker"] === true,
         onProgress: (message) => console.log(chalk.gray(`  ${message}`))
     });
-    // The database `rebase db url` prints, resolved the one way — see
+    // The database `corabase db url` prints, resolved the one way — see
     // `databaseUrlOf`. Reading only `prepared.env` missed the commonest
     // configuration there is: `DATABASE_URL` in `.env` and nowhere else.
     const target = databaseUrlOf(prepared, readEnvFile(projectRoot)) ?? "";
     if (!target) {
         console.error(chalk.red("✗ No local database to pull into."));
-        console.error(chalk.gray("  Set DATABASE_URL in .env, or run `rebase dev` to start the managed one."));
+        console.error(chalk.gray("  Set DATABASE_URL in .env, or run `corabase dev` to start the managed one."));
         process.exit(1);
     }
 
@@ -1203,14 +1203,14 @@ async function pullIntoLocal(projectRoot: string, rawArgs: readonly string[]): P
  * first query as `rebase_user` fails with `permission denied`. Measured — 68
  * policies and 60 grants in, 68 policies and 0 grants out.
  *
- * `ensureAppRole` is the routine boot runs and `rebase db push` runs, so the
+ * `ensureAppRole` is the routine boot runs and `corabase db push` runs, so the
  * pulled database ends up in the state a booted one is in, and there is no
  * second description of these grants to drift. `detectConnectionPosture` gates
  * it the same way `db push` does: a connection that cannot create roles reports
  * that rather than failing the pull, which has already succeeded by this point.
  *
  * Failure here is a warning, not an error. The data is restored and correct; a
- * missing grant is repaired by the next `rebase dev` or `rebase db push`, and
+ * missing grant is repaired by the next `corabase dev` or `corabase db push`, and
  * saying so beats unwinding a copy that is fine.
  *
  * Bounded, connection and statements both. It runs after a failed restore
@@ -1235,7 +1235,7 @@ async function restoreAppRole(target: string, projectRoot: string): Promise<void
         // database that cannot be reached.
         await client.connect();
         const { cliRlsSettings, detectConnectionPosture, readRecordedRequestRoles } =
-            await import("@rebasepro/server-postgres");
+            await import("@corabase/server-postgres");
         const runSql = async (text: string) => (await client.query(text)).rows as Record<string, unknown>[];
         // The copy brought its recorded request roles with it.
         const settings = cliRlsSettings(await readRecordedRequestRoles(runSql));
@@ -1246,7 +1246,7 @@ async function restoreAppRole(target: string, projectRoot: string): Promise<void
                 `  ⚠ Could not re-grant ${roleList} — this connection may not create roles.`
             ));
             console.log(chalk.gray("    The copy has its RLS policies but no privileges behind them;"));
-            console.log(chalk.gray("    `rebase dev` or `rebase db push` will provision them."));
+            console.log(chalk.gray("    `corabase dev` or `corabase db push` will provision them."));
 
             return;
         }
@@ -1263,7 +1263,7 @@ async function restoreAppRole(target: string, projectRoot: string): Promise<void
         console.log(chalk.yellow(
             `  ⚠ Restored, but could not re-grant the request role: ${error instanceof Error ? error.message : String(error)}`
         ));
-        console.log(chalk.gray("    Run `rebase db push` (or start `rebase dev`) to provision it."));
+        console.log(chalk.gray("    Run `corabase db push` (or start `corabase dev`) to provision it."));
     } finally {
         await client.end().catch(() => undefined);
     }
@@ -1293,7 +1293,7 @@ async function anonymizeTarget(
     const { anonymizeCopy } = await import("../dev-db/pull");
 
     const deleteIt = kind === "managed"
-        ? `Delete it now: ${chalk.cyan("rebase db reset --yes")}`
+        ? `Delete it now: ${chalk.cyan("corabase db reset --yes")}`
         : kind === "docker"
             ? `Delete it now: ${chalk.cyan("docker compose down -v")}`
             : "Delete it now: drop the restored tables, or the database, before anything else reads it.";
@@ -1343,8 +1343,8 @@ async function anonymizeTarget(
  * `ECONNREFUSED 127.0.0.1:5436`, two lines, no diagnosis — including the
  * commands the managed-database refusals send readers to `--docker` for.
  *
- * `rebase dev --docker`'s preflight, called with the compose URL and nothing
- * to push: this is not a schema step, and `rebase db push --docker` is the
+ * `corabase dev --docker`'s preflight, called with the compose URL and nothing
+ * to push: this is not a schema step, and `corabase db push --docker` is the
  * push. A failure here is reported and not fatal — the command runs and its
  * own connection error follows, which is the same contract `dev` keeps.
  */
@@ -1352,7 +1352,7 @@ export async function ensureDockerDatabase(projectRoot: string, rawArgs: readonl
     const { ensureDevDatabase } = await import("../utils/dev-preflight");
     const { resolveProjectDatabase } = await import("../dev-db/prepare");
 
-    // `--docker` on this command line, or on the last `rebase dev`: a command
+    // `--docker` on this command line, or on the last `corabase dev`: a command
     // that follows the remembered choice reaches the same container, so it has
     // to be up for the same reason. Only when that choice is the one that wins —
     // a DATABASE_URL anywhere outranks it, typed flag or not, and then there is
@@ -1374,13 +1374,13 @@ export async function ensureDockerDatabase(projectRoot: string, rawArgs: readonl
         projectRoot,
         databaseUrl: composeUrl,
         disabled: false,
-        // Never a push. `rebase db push --docker` is one, and it runs next.
+        // Never a push. `corabase db push --docker` is one, and it runs next.
         hasTables: false,
         pushSchema: async () => undefined,
         // stderr, like every notice about which database a command resolved:
         // stdout belongs to the command. On stdout these lines were the first
-        // thing `psql "$(rebase db url)"`, `DATABASE_URL="$(rebase db url)"`
-        // and `rebase console -e … | jq` read, whenever the container had to
+        // thing `psql "$(corabase db url)"`, `DATABASE_URL="$(corabase db url)"`
+        // and `corabase console -e … | jq` read, whenever the container had to
         // be started first.
         log: message => console.error(message)
     });
@@ -1407,8 +1407,8 @@ async function refuseDeletingActiveBranch(projectRoot: string, rawArgs: readonly
     const active = readActiveBranch(projectRoot);
     if (active?.name !== name) return;
 
-    const off = "rebase db branch switch --off";
-    const del = `rebase db branch delete ${name}`;
+    const off = "corabase db branch switch --off";
+    const del = `corabase db branch delete ${name}`;
     const column = Math.max(off.length, del.length) + 4;
 
     console.error("");
@@ -1428,7 +1428,7 @@ async function refuseDeletingActiveBranch(projectRoot: string, rawArgs: readonly
  * The variable that tells the driver which database this checkout is switched
  * to. Spelled the same in `packages/server-postgres/src/branch-prune.ts`.
  */
-const ACTIVE_BRANCH_DATABASE_ENV = "REBASE_ACTIVE_BRANCH_DATABASE";
+const ACTIVE_BRANCH_DATABASE_ENV = "CORABASE_ACTIVE_BRANCH_DATABASE";
 
 /**
  * Tell the driver which branch this checkout is on, for the two actions that
@@ -1459,7 +1459,7 @@ const REGISTRY_ACTIONS = new Set(["list", "create", "delete", "info", "diff", "p
  * branch is a `CREATE DATABASE … TEMPLATE` copy — so the copy carries a
  * snapshot of that table taken at branch time, and every branch made since is
  * missing from it. After `switch feature_x`, `branch list` connected to
- * `rb_feature_x` and answered `No branches found. Create one with: rebase db
+ * `rb_feature_x` and answered `No branches found. Create one with: corabase db
  * branch create <name>` while `branch switch` with no argument, one command
  * earlier, had said `● On branch feature_x`.
  *
@@ -1468,7 +1468,7 @@ const REGISTRY_ACTIONS = new Set(["list", "create", "delete", "info", "diff", "p
  * never showed it and `delete` from the main checkout said "not found" while
  * its database stayed; `info` and `delete` could not find a branch made after
  * the one this checkout is on. The Branches pane in Studio was fixed the same
- * way (`REBASE_BRANCH_PARENT_DATABASE`).
+ * way (`CORABASE_BRANCH_PARENT_DATABASE`).
  *
  * `create` still copies what this checkout is on — a branch of the branch, a
  * thing the developer asked for by switching first — so it is given
@@ -1518,7 +1518,7 @@ async function onParentDatabase(projectRoot: string, rawArgs: string[], action: 
 }
 
 /**
- * The flags `rebase db branch switch` takes, the relayed database flags and
+ * The flags `corabase db branch switch` takes, the relayed database flags and
  * `--debug` included.
  */
 const SWITCH_FLAGS = {
@@ -1536,7 +1536,7 @@ const SWITCH_FLAG_NAMES: readonly string[] = Object.keys(SWITCH_FLAGS);
  * Refuse a flag `switch` does not take, naming the one it was probably meant to be.
  *
  * `switch` is answered here, never by the driver, so the driver's strict
- * branch flags do not reach it: `rebase db branch switch --of` reported the
+ * branch flags do not reach it: `corabase db branch switch --of` reported the
  * current branch, exit 0, instead of leaving it.
  */
 export function assertSwitchFlags(rawArgs: readonly string[]): void {
@@ -1548,9 +1548,9 @@ export function assertSwitchFlags(rawArgs: readonly string[]): void {
         if (SWITCH_FLAG_NAMES.includes(flag)) continue;
         const near = suggestCommand(flag.replace(/^-+/, ""), SWITCH_FLAG_NAMES.map(known => known.slice(2)));
         throw new UsageError(
-            `\`rebase db branch switch\` has no option ${flag}` +
+            `\`corabase db branch switch\` has no option ${flag}` +
             (near ? ` — did you mean --${near}?` : " — it takes --off (or --main) and a branch name.") +
-            " Nothing was run. See `rebase db branch --help`."
+            " Nothing was run. See `corabase db branch --help`."
         );
     }
     // Every flag `switch` takes but `--database-url` is a switch: `=true` or
@@ -1560,18 +1560,18 @@ export function assertSwitchFlags(rawArgs: readonly string[]): void {
 }
 
 /**
- * What `switch` cannot change: a `rebase dev` started before it connected to
+ * What `switch` cannot change: a `corabase dev` started before it connected to
  * the database it was given then, and serves it until it is restarted.
  */
 const RUNNING_DEV_KEEPS_ITS_DATABASE =
-    "A `rebase dev` that is already running keeps the database it started on until you restart it.";
+    "A `corabase dev` that is already running keeps the database it started on until you restart it.";
 
 /**
- * `rebase db branch switch <name>` — point this checkout at a branch.
+ * `corabase db branch switch <name>` — point this checkout at a branch.
  *
  * The step branching was missing. `create` copied the database in about a
  * second and then printed `Database: rb_feature_auth` and stopped: there was no
- * `switch`, no `--branch` on `rebase dev`, and no `REBASE_BRANCH`. The only way
+ * `switch`, no `--branch` on `corabase dev`, and no `CORABASE_BRANCH`. The only way
  * to use a branch was to hand-edit `DATABASE_URL`, while the documentation said
  * "the CLI updates your local development configuration" — it did not, and the
  * `.env` was byte-identical afterwards.
@@ -1608,13 +1608,13 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
     const goingOff = switchOn(rawArgs, "--off") || switchOn(rawArgs, "--main");
 
     // ["db", "branch", "switch", <name>], with any flags taken back out —
-    // `rebase --debug db branch switch feature` read the name as "switch".
+    // `corabase --debug db branch switch feature` read the name as "switch".
     const name = commandWords(rawArgs, "db")[3];
 
     // The database to branch from, resolved by the ordered rule every sibling
     // uses. This read `readEnvFile(projectRoot).DATABASE_URL` and nothing else,
-    // so `export DATABASE_URL=…; rebase db branch create x` created a branch and
-    // `rebase db branch switch x` then answered "This project has no
+    // so `export DATABASE_URL=…; corabase db branch create x` created a branch and
+    // `corabase db branch switch x` then answered "This project has no
     // DATABASE_URL, so there is no database to branch from" — about a project
     // that had one, in the shell, where `branching.md` documents it as rule (2)
     // and `create` had just read it.
@@ -1642,11 +1642,11 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
         console.log("");
         if (active) {
             console.log(`  ${chalk.green("●")} On branch ${chalk.bold(active.name)} ${chalk.gray(`(${active.database})`)}`);
-            console.log(chalk.gray(`    Back to the main database: ${chalk.cyan("rebase db branch switch --off")}`));
+            console.log(chalk.gray(`    Back to the main database: ${chalk.cyan("corabase db branch switch --off")}`));
         } else {
             const main = base ? databaseNameOf(base) : null;
             console.log(`  ${chalk.gray("●")} On the main database${main ? chalk.gray(` (${main})`) : ""}`);
-            console.log(chalk.gray(`    Switch to a branch: ${chalk.cyan("rebase db branch switch <name>")}`));
+            console.log(chalk.gray(`    Switch to a branch: ${chalk.cyan("corabase db branch switch <name>")}`));
         }
         console.log("");
 
@@ -1672,7 +1672,7 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
             ? "  This project is on the managed development database, which serves exactly one —"
             : "  --docker needs a docker-compose.yml with a db service, and this project has none —"));
         console.error(chalk.gray("  and branching copies a database. Set DATABASE_URL in .env or in your"));
-        console.error(chalk.gray("  shell, or run `rebase dev --docker`."));
+        console.error(chalk.gray("  shell, or run `corabase dev --docker`."));
         process.exit(1);
     }
 
@@ -1680,7 +1680,7 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
 
     // First, as every `branch` action the driver runs does: a database a
     // killed `create --force` left closed is opened again, and said.
-    const { reopenClosedDatabases, reopenedDatabasesNotice } = await import("@rebasepro/server-postgres");
+    const { reopenClosedDatabases, reopenedDatabasesNotice } = await import("@corabase/server-postgres");
     const healed = await reopenClosedDatabases(base, [readActiveBranch(projectRoot)?.database]);
     for (const line of reopenedDatabasesNotice(healed)) console.error(chalk.yellow(`  ${line}`));
 
@@ -1707,7 +1707,7 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
             console.error(registered
                 // The metadata row outlives a database dropped with plain SQL.
                 ? chalk.gray(`  It is registered but its database (${database}) is gone — someone dropped it outside Corabase.`)
-                : chalk.gray(`  ${chalk.cyan("rebase db branch list")} shows the ones that do.`));
+                : chalk.gray(`  ${chalk.cyan("corabase db branch list")} shows the ones that do.`));
             process.exit(1);
         }
     } finally {
@@ -1719,14 +1719,14 @@ async function switchBranch(projectRoot: string, rawArgs: readonly string[]): Pr
     console.log("");
     console.log(chalk.green(`  ✓ Switched to branch "${name}".`));
     console.log(chalk.gray(`    Database: ${database}`));
-    console.log(chalk.gray("    Every rebase command in this checkout now uses it — dev, db push, migrate."));
+    console.log(chalk.gray("    Every corabase command in this checkout now uses it — dev, db push, migrate."));
     console.log(chalk.gray(`    ${RUNNING_DEV_KEEPS_ITS_DATABASE}`));
-    console.log(chalk.gray(`    Back to the main database: ${chalk.cyan("rebase db branch switch --off")}`));
+    console.log(chalk.gray(`    Back to the main database: ${chalk.cyan("corabase db branch switch --off")}`));
     console.log("");
 }
 
 /**
- * What each `rebase db <action>` does and takes.
+ * What each `corabase db <action>` does and takes.
  *
  * Kept here rather than delegated to the driver because the driver is reached
  * by *running* it — which is exactly what `--help` must not do. The page is
@@ -1746,7 +1746,7 @@ const DATABASE_TARGET_HELP =
 
 const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: string[] }> = {
     push: {
-        usage: "rebase db push [--schema-dir <dir>] [--database <key>] [--all-databases] [--dry-run] [--allow-destructive] [--prune-policies] [--yes]",
+        usage: "corabase db push [--schema-dir <dir>] [--database <key>] [--all-databases] [--dry-run] [--allow-destructive] [--prune-policies] [--yes]",
         summary: "Apply the schema straight to the database. Development only — it does not write a migration.",
         notes: [
             "--dry-run prints the SQL and applies nothing. Read it before you approve it.",
@@ -1761,7 +1761,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         ]
     },
     generate: {
-        usage: "rebase db generate [--schema-dir <dir>] [--database <key>] [--all-databases]",
+        usage: "corabase db generate [--schema-dir <dir>] [--database <key>] [--all-databases]",
         summary: "Generate the Drizzle schema, the Postgres DDL and a SQL migration file from the tables in backend/schema.",
         notes: [
             "A migration that drops or narrows data is named when it is written. It is still written.",
@@ -1771,7 +1771,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         ]
     },
     migrate: {
-        usage: "rebase db migrate [--schema-dir <dir>] [--database <key>] [--all-databases] [--baseline <version>] [--refuse-destructive] [amount]",
+        usage: "corabase db migrate [--schema-dir <dir>] [--database <key>] [--all-databases] [--baseline <version>] [--refuse-destructive] [amount]",
         summary: "Run the pending migration files against the database.",
         notes: [
             "--refuse-destructive dry-runs the pending files and applies nothing when one drops or narrows data.",
@@ -1784,23 +1784,23 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         ]
     },
     "request-role": {
-        usage: "rebase db request-role migrate --to <role[,role]> [--dry-run] [--yes]",
+        usage: "corabase db request-role migrate --to <role[,role]> [--dry-run] [--yes]",
         summary: "Move this database's signed-in and anonymous requests to another Postgres role.",
         notes: [
             "Creates the new role if it is missing, re-issues in this database only every grant the old role holds, re-points policies that name it, and records the new role.",
             "The old role is the one recorded in rebase.schema_meta, or rebase_user. It is left as it is: another database on the cluster may use it.",
             "--dry-run prints the statements, and the REVOKEs that would take the old role's grants back, and changes nothing.",
             "On a terminal it asks first; with no terminal it refuses without --yes.",
-            "Then set REBASE_RLS_REQUEST_ROLE (or rls.requestRole) to the new role on every server that uses this database.",
+            "Then set CORABASE_RLS_REQUEST_ROLE (or rls.requestRole) to the new role on every server that uses this database.",
             DATABASE_FLAGS_HELP
         ]
     },
     provision: {
-        usage: "rebase db provision --print",
+        usage: "corabase db provision --print",
         summary: "Print the SQL that sets up the request role(s) for this database, for an administrator to run. Runs nothing.",
         notes: [
-            "The role(s) are REBASE_RLS_REQUEST_ROLE when set, else the ones recorded in the database, else rebase_user.",
-            "Use it with REBASE_RLS_PROVISION_ROLE=never, when roles are created by a DBA or by infrastructure code.",
+            "The role(s) are CORABASE_RLS_REQUEST_ROLE when set, else the ones recorded in the database, else rebase_user.",
+            "Use it with CORABASE_RLS_PROVISION_ROLE=never, when roles are created by a DBA or by infrastructure code.",
             DATABASE_FLAGS_HELP
         ]
     },
@@ -1812,7 +1812,7 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         // to each other instead. It went two releases without learning `prune`,
         // `--from`, `--force` or `--older-than`, all four of which the dispatch
         // answers and the docs teach.
-        usage: "rebase db branch <create|list|switch|delete|info|diff|merge|prune> [name]",
+        usage: "corabase db branch <create|list|switch|delete|info|diff|merge|prune> [name]",
         summary: "Database branching.",
         notes: [
             "create <name> [--from <source>] copies an existing database, files and all.",
@@ -1825,34 +1825,34 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
             "prune [--older-than <14|14d|2w>] removes branches nothing is using, and the entries that drifted.",
             "prune --include-dev-diff also removes the Atlas scratch databases `db push` leaves behind.",
             "delete, merge and prune ask first; --yes, -y answers for you, which is the form a CI job wants.",
-            "--force disconnects other sessions first — Postgres refuses to copy or drop a database anything is connected to, usually your own `rebase dev`."
+            "--force disconnects other sessions first — Postgres refuses to copy or drop a database anything is connected to, usually your own `corabase dev`."
         ]
     },
     backup: {
-        usage: "rebase db backup [--out <path|s3://…>]",
+        usage: "corabase db backup [--out <path|s3://…>]",
         summary: "Create a pg_dump backup. --out is resolved against the directory you are standing in.",
         notes: [
-            "--output is accepted as an alias, as it is on `rebase build`.",
-            "`rebase db backup list` lists them, the way `rebase cloud db backup list` does."
+            "--output is accepted as an alias, as it is on `corabase build`.",
+            "`corabase db backup list` lists them, the way `corabase cloud db backup list` does."
         ]
     },
     backups: {
-        usage: "rebase db backups list [--out <path|s3://…>]",
+        usage: "corabase db backups list [--out <path|s3://…>]",
         summary: "List stored backups.",
-        notes: ["`rebase db backup list` is the same command, spelled the cloud family's way."]
+        notes: ["`corabase db backup list` is the same command, spelled the cloud family's way."]
     },
     url: {
-        usage: "rebase db url [--database-url <url>] [--docker]",
+        usage: "corabase db url [--database-url <url>] [--docker]",
         summary: "Print the connection string this project uses. Nothing else goes to stdout, so it pipes.",
         notes: [
-            "psql \"$(rebase db url)\"",
+            "psql \"$(corabase db url)\"",
             "Starts the managed database if it is not already running.",
-            "--database-url and --docker answer for the database `rebase dev` would pick with the same flag.",
-            "After `rebase dev --docker` it prints the Docker database without the flag, as every db command does."
+            "--database-url and --docker answer for the database `corabase dev` would pick with the same flag.",
+            "After `corabase dev --docker` it prints the Docker database without the flag, as every db command does."
         ]
     },
     restore: {
-        usage: "rebase db restore <dump> [--target-db <name>] [--create-db] [--clean] [--yes]",
+        usage: "corabase db restore <dump> [--target-db <name>] [--create-db] [--clean] [--yes]",
         summary: "Restore a backup with pg_restore.",
         notes: [
             "Destructive: on a terminal it asks first, and with no terminal it refuses without --yes.",
@@ -1860,18 +1860,18 @@ const DB_ACTION_HELP: Record<string, { usage: string; summary: string; notes?: s
         ]
     },
     pull: {
-        usage: "rebase db pull --from <url> [--schema <name>] [--anonymize] [--yes]",
+        usage: "corabase db pull --from <url> [--schema <name>] [--anonymize] [--yes]",
         summary: "Copy another database into local development. One-directional by design — it can never push.",
         notes: [
             "--anonymize overwrites personal-looking columns after the copy. A misspelt flag is refused, never ignored.",
             "--schema <name> copies only that schema; repeat it for more.",
-            "--docker pulls into Postgres in Docker rather than the database `rebase dev` would pick.",
+            "--docker pulls into Postgres in Docker rather than the database `corabase dev` would pick.",
             "The target is not selectable: --database-url is refused, so this can never write to a remote database."
         ]
     },
-    stop: { usage: "rebase db stop", summary: "Stop the managed development database. Data is kept." },
+    stop: { usage: "corabase db stop", summary: "Stop the managed development database. Data is kept." },
     reset: {
-        usage: "rebase db reset [--yes]",
+        usage: "corabase db reset [--yes]",
         summary: "Delete the managed development database and start over.",
         notes: ["Destructive, and the data exists only on this machine."]
     }
@@ -1884,23 +1884,23 @@ function printDbHelp(action?: string) {
     const entry = action ? DB_ACTION_HELP[action] : undefined;
     if (entry) {
         console.log(`
-${chalk.bold(`rebase db ${action}`)}
+${chalk.bold(`corabase db ${action}`)}
 
   ${entry.summary}
 
 ${chalk.green.bold("Usage")}
   ${chalk.blue(entry.usage)}
 ${entry.notes?.length ? `\n${chalk.green.bold("Notes")}\n${entry.notes.map(n => `  ${chalk.gray(`• ${n}`)}`).join("\n")}\n` : ""}
-${chalk.gray("Run `rebase db --help` for every subcommand.")}
+${chalk.gray("Run `corabase db --help` for every subcommand.")}
 `);
         return;
     }
 
     console.log(`
-${chalk.bold("rebase db")} — Database management commands
+${chalk.bold("corabase db")} — Database management commands
 
 ${chalk.green.bold("Usage")}
-  rebase db ${chalk.blue("<command>")} [options]
+  corabase db ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.gray("(Commands are provided by your active database driver plugin)")}
@@ -1921,11 +1921,11 @@ ${chalk.green.bold("Commands")}
 ${chalk.green.bold("Examples")}
 ${dbExamples(devDatabaseKind())}
   ${chalk.gray("# Back up to a local directory, then to object storage")}
-  rebase db backup --out ./backups
-  rebase db backup --out s3://my-private-bucket/backups
+  corabase db backup --out ./backups
+  corabase db backup --out s3://my-private-bucket/backups
 
   ${chalk.gray("# Restore into a fresh database (safe: does not touch the live one)")}
-  rebase db restore ./backups/rebase-app-20260714T030000Z.dump --create-db --target-db app_restored
+  corabase db restore ./backups/rebase-app-20260714T030000Z.dump --create-db --target-db app_restored
 `);
 }
 
@@ -1935,7 +1935,7 @@ ${dbExamples(devDatabaseKind())}
  * Every one of the four the help used to lead with — `db push`, `db generate`,
  * `db migrate`, `db branch` — is refused there, by guards in this same file
  * that explain exactly why. So on the project the CLI had just scaffolded, the
- * first thing `rebase db --help` offered was a command that answers with a
+ * first thing `corabase db --help` offered was a command that answers with a
  * refusal, and the reader's most likely conclusion is that their install is
  * broken.
  *
@@ -1944,27 +1944,27 @@ ${dbExamples(devDatabaseKind())}
 export function dbExamples(kind: DevDatabase["kind"] | null): string {
     if (kind === "managed") {
         return `  ${chalk.gray("# Quick development workflow (this project is on the managed database)")}
-  rebase schema generate
-  rebase dev                        ${chalk.gray("# boot applies your tables to it, additively")}
-  rebase db push                    ${chalk.gray("# also drops, renames and narrows columns")}
+  corabase schema generate
+  corabase dev                        ${chalk.gray("# boot applies your tables to it, additively")}
+  corabase db push                    ${chalk.gray("# also drops, renames and narrows columns")}
 
   ${chalk.gray("# branch needs a Postgres of your own")}
-  rebase dev --docker               ${chalk.gray("# starts one; or uncomment DATABASE_URL in .env")}
+  corabase dev --docker               ${chalk.gray("# starts one; or uncomment DATABASE_URL in .env")}
 
 `;
     }
 
     return `  ${chalk.gray("# Quick development workflow")}
-  rebase schema generate && rebase db push
+  corabase schema generate && corabase db push
 
   ${chalk.gray("# Production migration workflow")}
-  rebase db generate
-  rebase db migrate
+  corabase db generate
+  corabase db migrate
 
   ${chalk.gray("# Create a database branch and work on it")}
-  rebase db branch create feature_auth
-  rebase db branch switch feature_auth
-  rebase db branch switch --off
+  corabase db branch create feature_auth
+  corabase db branch switch feature_auth
+  corabase db branch switch --off
 
 `;
 }

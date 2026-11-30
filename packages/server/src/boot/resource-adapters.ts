@@ -12,19 +12,19 @@
  * collection resolver to land a config change, which is how a config change
  * becomes a rewrite and then does not ship.
  */
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 import {
     resourceToDataSource,
     resourceToStorageSource,
     type DataSourceDefinition,
     type ResourceGraph,
     type StorageSourceDefinition
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * Databases in the graph, as the data layer's definitions.
  *
- * The per-field mapping lives in `@rebasepro/types` next to the constructors,
+ * The per-field mapping lives in `@corabase/types` next to the constructors,
  * so this and `declaredDataSources()` cannot answer differently. They used to:
  * this side carried a bucket's `account` and the types side dropped it, which
  * meant shared credentials resolved on the managed runtime and resolved nothing
@@ -82,17 +82,17 @@ export function graphQueues(graph: ResourceGraph): ResourceGraph["resources"] {
  *
  * Silence here would be the exact failure this model was built to remove. The
  * old storage path accepted a `storageSources` export, merged it with
- * `rebase.json`, and discarded whichever engine lost — a declaration accepted
+ * `corabase.json`, and discarded whichever engine lost — a declaration accepted
  * and then ignored. Leaving the key readable but inert would reproduce that
  * with better intentions.
  */
 const REPLACED_CONFIG_KEYS: Record<string, string> = {
     dataSources:
         'declare each one with database("<key>") in your config\'s resources.ts, ' +
-        "then run `rebase resources --write`",
+        "then run `corabase resources --write`",
     storageSources:
         'declare each one with bucket("<key>") in your config\'s resources.ts, ' +
-        "then run `rebase resources --write`"
+        "then run `corabase resources --write`"
 };
 
 /**

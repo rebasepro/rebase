@@ -1,5 +1,5 @@
 import React from "react";
-import { FilterChip, FilterIcon } from "@rebasepro/ui";
+import { FilterChip, FilterIcon } from "@corabase/ui";
 
 export const ActiveInactive = () => (
     <div className="flex flex-wrap gap-2 items-center p-4">

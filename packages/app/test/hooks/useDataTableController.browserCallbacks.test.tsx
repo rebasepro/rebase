@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { renderHook, waitFor } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Which callback block the table runs, and which it must leave alone.

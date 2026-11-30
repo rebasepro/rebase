@@ -11,7 +11,7 @@ sees the error on the field, not as a refused request.
 
 ```ts
 // backend/schema/events.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const events = defineTable("events", {
     columns: {
@@ -71,7 +71,7 @@ read-only or hidden. There are two ways, both in `customizeTable`:
 
 ```tsx
 // frontend/src/cms/events.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { events } from "../../../backend/schema/events";
 
 export const eventsCms = customizeTable<typeof events>("events", {

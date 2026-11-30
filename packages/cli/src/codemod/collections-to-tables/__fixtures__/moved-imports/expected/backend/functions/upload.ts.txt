@@ -1,6 +1,6 @@
-import { assertUploadWithinColumnLimits, UPLOAD_COLUMN_FIELD, loadCollectionsFromDirectory } from "@rebasepro/server";
-import { openRebase } from "@rebasepro/server-postgres";
-import { reviewRls } from "@rebasepro/plugin-review/config";
+import { assertUploadWithinColumnLimits, UPLOAD_COLUMN_FIELD, loadCollectionsFromDirectory } from "@corabase/server";
+import { openRebase } from "@corabase/server-postgres";
+import { reviewRls } from "@corabase/plugin-review/config";
 
 export const rules = { reviewSecurityRules: reviewRls };
 

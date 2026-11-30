@@ -8,7 +8,7 @@
  * (`view.roles`) and to the server itself — a gate in the database, so SQL run
  * as a caller meets it as the SDK does.
  */
-import { toPostgresIdentifier } from "@rebasepro/utils";
+import { toPostgresIdentifier } from "@corabase/utils";
 
 /** The roles a materialized view is served to when it names none. */
 export const DEFAULT_VIEW_ROLES: readonly string[] = ["admin"];

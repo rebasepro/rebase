@@ -39,7 +39,7 @@ const ROOT = "/Users/you/work/acme";
    `init` chains from the window's own start; push and dev are pinned to
    the narration (timeline.ts) and do not exist until their moment. */
 const INIT: Step = {
-    command: "rebase init acme --database-url $DATABASE_URL --introspect --install",
+    command: "corabase init acme --database-url $DATABASE_URL --introspect --install",
     output: [
         { text: "Introspecting schema 'public'...", tone: "muted", at: 4 },
         { text: "Found 9 tables.", tone: "accent", at: 10 },
@@ -54,7 +54,7 @@ const INIT: Step = {
 };
 
 const PUSH: Step = {
-    command: "rebase db push",
+    command: "corabase db push",
     output: [
         { text: "  Step 3/3: Applying RLS policies to database...", tone: "muted", at: 10 },
         blank(12),
@@ -63,7 +63,7 @@ const PUSH: Step = {
 };
 
 const DEV: Step = {
-    command: "rebase dev",
+    command: "corabase dev",
     output: [
         blank(2),
         { text: "✦ Corabase is ready!", tone: "plain", at: 18 },
@@ -77,9 +77,9 @@ export const Shell: React.FC<{
     y: number;
     w: number;
     at: number;
-    /** Absolute frame `rebase db push` is typed; null until it is due. */
+    /** Absolute frame `corabase db push` is typed; null until it is due. */
     pushAt: number | null;
-    /** Absolute frame `rebase dev` is typed; null until it is due. */
+    /** Absolute frame `corabase dev` is typed; null until it is due. */
     devAt: number | null;
 }> = ({ x, y, w, at, pushAt, devAt }) => {
     const steps: Step[] = [INIT];

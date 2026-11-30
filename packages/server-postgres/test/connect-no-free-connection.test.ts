@@ -1,7 +1,7 @@
 /**
  * A database with no free connection says so at boot, and what to do.
  *
- * Two backends beside `rebase dev` on the managed database: the third or
+ * Two backends beside `corabase dev` on the managed database: the third or
  * fourth connection was turned away, and boot printed "Failed to connect to
  * PostgreSQL at 127.0.0.1:26355: Connection terminated unexpectedly", then
  * "Cannot reach PostgreSQL … to provision the collection schema" and a stack.
@@ -14,7 +14,7 @@
 import { jest } from "@jest/globals";
 import net from "net";
 import pg from "pg";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 import { openRebase } from "../src/open-rebase";
 import { createPostgresBootstrapper } from "../src/PostgresBootstrapper";
@@ -47,16 +47,16 @@ async function boot(error: Error): Promise<{ thrown: unknown; logged: string }> 
 
 describe("verifyConnection, when the database has no free connection", () => {
     const MANAGED_MESSAGE = "The managed development database has no free connection: it accepts only a few at a time, " +
-        "and other clients hold them — a running `rebase dev` holds some.";
-    const MANAGED_HINT = "Stop another process that uses it (a second backend, `rebase console`, psql or a database GUI) " +
-        "and connect again. For several backends at once, run Postgres in Docker: `rebase dev --docker`.";
+        "and other clients hold them — a running `corabase dev` holds some.";
+    const MANAGED_HINT = "Stop another process that uses it (a second backend, `corabase console`, psql or a database GUI) " +
+        "and connect again. For several backends at once, run Postgres in Docker: `corabase dev --docker`.";
 
     it("prints the reason and the hint the managed database sent, never a dropped connection", async () => {
         const { thrown, logged } = await boot(noFreeConnection(MANAGED_MESSAGE, MANAGED_HINT));
 
         expect(logged).toContain("PostgreSQL at 127.0.0.1:26355 has no free connection");
         expect(logged).toContain(MANAGED_MESSAGE);
-        expect(logged).toContain("rebase dev --docker");
+        expect(logged).toContain("corabase dev --docker");
         expect(logged).not.toContain("credentials");
         expect(thrown).toBeInstanceOf(Error);
         expect((thrown as Error).message).toBe(`PostgreSQL at 127.0.0.1:26355 has no free connection: ${MANAGED_MESSAGE} [53300]`);
@@ -68,7 +68,7 @@ describe("verifyConnection, when the database has no free connection", () => {
         const { thrown, logged } = await boot(noFreeConnection("sorry, too many clients already"));
 
         expect(logged).toContain("sorry, too many clients already [53300]");
-        expect(logged).toContain("REBASE_DB_POOL_MAX");
+        expect(logged).toContain("CORABASE_DB_POOL_MAX");
         expect(logged).toContain("max_connections");
         expect((thrown as Error).message).toContain("has no free connection");
     });
@@ -99,8 +99,8 @@ async function fullServer(message: string, hint: string): Promise<{ url: string;
 describe("openRebase, when the database has no free connection", () => {
     it("says so with the database's own remedy", async () => {
         const message = "The managed development database has no free connection: it accepts only a few at a time, " +
-            "and other clients hold them — a running `rebase dev` holds some.";
-        const hint = "Stop another process that uses it, or run Postgres in Docker: `rebase dev --docker`.";
+            "and other clients hold them — a running `corabase dev` holds some.";
+        const hint = "Stop another process that uses it, or run Postgres in Docker: `corabase dev --docker`.";
         const server = await fullServer(message, hint);
         try {
             const opened = openRebase({ databaseUrl: server.url });

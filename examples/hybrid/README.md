@@ -19,8 +19,8 @@ database.
 | `frontend/src/firebase.ts` | browser | the Firebase app, from `.env` |
 
 The backend knows only `backend/schema`. It never sees Firestore, and nothing
-Firestore-shaped is in `@rebasepro/server`: the Firestore collection is a
-frontend declaration (`@rebasepro/firebase`), protected by your Firestore
+Firestore-shaped is in `@corabase/server`: the Firestore collection is a
+frontend declaration (`@corabase/firebase`), protected by your Firestore
 security rules. `customers` has no customization file and is shown with the
 defaults the admin derives from the table.
 
@@ -41,10 +41,10 @@ defaults the admin derives from the table.
 pnpm install                         # once, from the repository root
 cp examples/hybrid/.env.example examples/hybrid/.env   # then fill in your Firebase project
 cd examples/hybrid
-pnpm dev                             # rebase dev: a managed Postgres, the backend and the admin
+pnpm dev                             # corabase dev: a managed Postgres, the backend and the admin
 ```
 
-Without `DATABASE_URL`, `rebase dev` starts a managed development database and
+Without `DATABASE_URL`, `corabase dev` starts a managed development database and
 creates the two tables from `backend/schema`. Sign in, create a customer, add a
 document under `events` in Firestore with that customer's id in `customerId`,
 and open it from **Live events (Firestore)**.

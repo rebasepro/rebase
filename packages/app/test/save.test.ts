@@ -1,7 +1,7 @@
 import { saveEntityWithCallbacks } from "../src/hooks/data/save";
-import { EntityRelation } from "@rebasepro/cms-types";
+import { EntityRelation } from "@corabase/cms-types";
 import { fakeTableAccessor, rebaseDataOver } from "./helpers/fakes";
-import type { AdminCollection, RebaseContext, CollectionCallbacks, CollectionConfig, Entity, RebaseData } from "@rebasepro/cms-types";
+import type { AdminCollection, RebaseContext, CollectionCallbacks, CollectionConfig, Entity, RebaseData } from "@corabase/cms-types";
 
 describe("saveEntityWithCallbacks", () => {
     const mockCollection: CollectionConfig = {

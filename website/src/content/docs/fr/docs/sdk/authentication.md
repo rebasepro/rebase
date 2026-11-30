@@ -1,5 +1,5 @@
 ---
-sourceHash: 07ff73af550670fb
+sourceHash: 11f9d4124025d349
 title: Authentification
 sidebar_label: Authentification
 description: Authentification côté client avec le SDK Corabase — connexion par e-mail/mot de passe, fournisseurs OAuth, gestion de session et écouteurs d'état d'authentification.
@@ -90,7 +90,7 @@ effectue la connexion avec le code. Appelez-le depuis un gestionnaire de clic. A
 au montage, car Safari bloque les popups qui attendent le téléchargement d'un script :
 
 ```typescript
-import { preloadAppleSignIn } from "@rebasepro/client";
+import { preloadAppleSignIn } from "@corabase/client";
 
 void preloadAppleSignIn();                                          // on mount
 await client.auth.signInWithApplePopup({ clientId: "com.example.web" }); // on click
@@ -190,7 +190,7 @@ await client.auth.linkAnonymous("user@example.com", "correct-horse-battery");
 Un invité qui ne revient jamais reste sous forme de ligne dans la base. Un administrateur peut
 les supprimer avec `client.admin.listGuests()`, `client.admin.deleteGuest(uid)` et
 `client.admin.deleteGuests({ lastSeenBefore })`, ou sur Corabase Cloud avec
-[`rebase cloud guests`](/docs/cli/cloud/#guests). Ces opérations ne touchent jamais qu'aux invités,
+[`corabase cloud guests`](/docs/cli/cloud/#guests). Ces opérations ne touchent jamais qu'aux invités,
 et `deleteGuests` fonctionne par lots : répétez-le tant que `remaining` n'est pas 0, avec
 `offset` défini sur le nombre d'éléments ignorés jusqu'à présent.
 
@@ -374,7 +374,7 @@ function useCurrentUser() {
 }
 ```
 
-`useRebaseAuthController` dans `@rebasepro/app` effectue déjà cela, une application créée
+`useRebaseAuthController` dans `@corabase/app` effectue déjà cela, une application créée
 à partir du modèle généré en bénéficie donc automatiquement. Les requêtes de données n'ont pas besoin d'attendre : une requête effectuée
 en cours de restauration est envoyée dès que celle-ci est stabilisée — en tant qu'utilisateur restauré ou de manière anonyme — évitant
 ainsi qu'un premier rendu ne lise une liste publique à la place des données propres à l'utilisateur.
@@ -551,7 +551,7 @@ const config = await client.auth.getAuthConfig();
 Par défaut, les sessions sont stockées dans `localStorage`. Vous pouvez personnaliser cela avec l'option `auth` :
 
 ```typescript
-import { createRebaseClient, createCookieStorage } from "@rebasepro/client";
+import { createRebaseClient, createCookieStorage } from "@corabase/client";
 
 // Use cookies instead of localStorage
 const client = createRebaseClient({
@@ -576,7 +576,7 @@ Clerk, Firebase Auth ou une session que votre application possède déjà, avec 
 ## Structure de l'objet User
 
 ```typescript
-// Canonical type — import from @rebasepro/types
+// Canonical type — import from @corabase/types
 interface User {
     uid: string;
     email: string | null;

@@ -5,7 +5,7 @@ import usersCollection from "./users";
 import oauthApplicationsCollection from "./oauth_applications";
 import oauthOpenidRequestsCollection from "./oauth_openid_requests";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "token" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "revoked_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).

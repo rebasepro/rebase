@@ -15,7 +15,7 @@
  * - The augmentation applies to the whole **program**, not to the files that import it.
  *   `config/` and `frontend/` are separate tsconfig programs, so a collection file needs
  *   this package in *its* program. The templates do that with one line in one file —
- *   `config/cms.d.ts`, holding `/// <reference types="@rebasepro/cms-types" />` —
+ *   `config/cms.d.ts`, holding `/// <reference types="@corabase/cms-types" />` —
  *   which is why no collection file has to import anything from here to write `admin`.
  *   That reference resolves through `typeRoots`, so the project must also depend on this
  *   package; `tooling/scripts/check-templates.mjs` asserts both halves.
@@ -36,7 +36,7 @@ import type {
 } from "./types/property_options";
 import type { AdminCollectionOptions } from "./admin_collection";
 // Named in the merged declaration's parameter list, which must match the declaration's.
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 declare module "./types/collections" {
 

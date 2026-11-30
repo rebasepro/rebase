@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import type { DataType, Property } from "@rebasepro/cms-types";
-import { resolveFilterOperators } from "@rebasepro/app";
+import type { DataType, Property } from "@corabase/cms-types";
+import { resolveFilterOperators } from "@corabase/app";
 
 import { propertiesToColumns } from "../../src/components/CollectionTableBinding/column_utils";
 import { getFilterableProperties } from "../../src/components/CollectionViewBinding/FiltersDialog";

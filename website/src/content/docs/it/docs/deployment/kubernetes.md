@@ -1,5 +1,5 @@
 ---
-sourceHash: 55704eebc8373155
+sourceHash: a5f4b8da13b43fae
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Distribuisci Corabase su un cluster Kubernetes con il chart Helm ufficiale — un Deployment o più d'uno, un Job di migrazione che gestisce lo schema e app statiche sullo stesso host.
@@ -41,7 +41,7 @@ sono rifiuti in fase di rendering piuttosto che sorprese a runtime — vedi
 Accedi e cambia la password; questi valori finiscono in un Secret.
 
 In alternativa, gestiscili out-of-band puntando `existingSecret` a un Secret
-contenente `REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD` insieme a
+contenente `CORABASE_ADMIN_EMAIL` e `CORABASE_ADMIN_PASSWORD` insieme a
 `DATABASE_URL` e al resto.
 
 Il chart distribuisce **solo il runtime**. Non distribuisce Postgres — usa
@@ -95,15 +95,15 @@ Ciò che il chart aggiunge rispetto a una configurazione manuale è che **deriva
 impostazioni la cui modalità di fallimento è silenziosa**, basandosi sui valori
 già forniti:
 
-- `REBASE_ROLE` per unità — `all` su api quando non è presente alcuna unità functions, così che continui a servire le tue funzioni
-- `REBASE_MIGRATE_ON_BOOT=none` ovunque, poiché il Job di migrazione è responsabile dello schema
-- `REBASE_CRON_SCHEDULER=false` / `REBASE_JOB_WORKERS=false` su api non appena esiste un worker
+- `CORABASE_ROLE` per unità — `all` su api quando non è presente alcuna unità functions, così che continui a servire le tue funzioni
+- `CORABASE_MIGRATE_ON_BOOT=none` ovunque, poiché il Job di migrazione è responsabile dello schema
+- `CORABASE_CRON_SCHEDULER=false` / `CORABASE_JOB_WORKERS=false` su api non appena esiste un worker
 - `TRUSTED_PROXY_HOPS` sull'unità functions
-- `REBASE_RATE_LIMIT_STORE=sql` non appena un secondo processo serve traffico HTTP
+- `CORABASE_RATE_LIMIT_STORE=sql` non appena un secondo processo serve traffico HTTP
 
-Un `REBASE_ROLE` errato non serve traffico HTTP anche se `/health` risponde comunque,
+Un `CORABASE_ROLE` errato non serve traffico HTTP anche se `/health` risponde comunque,
 quindi il readiness check passa ma ogni richiesta restituisce 404. L'omissione di
-`REBASE_MIGRATE_ON_BOOT` causa un crash loop la cui motivazione rimane nascosta in
+`CORABASE_MIGRATE_ON_BOOT` causa un crash loop la cui motivazione rimane nascosta in
 un log che nessuno sta guardando. Il chart li imposta tutti, e `config.env` non può
 sovrascriverli.
 
@@ -146,7 +146,7 @@ su un unico Deployment. Il backend non si riavvia.
 ## Schema
 
 `migrationJob.enabled` (impostazione predefinita) esegue un Job `pre-install,pre-upgrade`
-che effettua il provisioning ed esce, e ogni pod si avvia con `REBASE_MIGRATE_ON_BOOT=none`.
+che effettua il provisioning ed esce, e ogni pod si avvia con `CORABASE_MIGRATE_ON_BOOT=none`.
 Nulla nel percorso di gestione delle richieste gestisce lo schema delle tabelle,
 rappresentando la soluzione più pulita per garantire che "esattamente un processo
 effettui il provisioning dello schema" — smettendo di essere una regola che qualcuno
@@ -158,7 +158,7 @@ gestita secondo il tuo processo di change management.
 
 `mode: ensure` crea ciò che manca, in modo additivo, ed è l'unica modalità accettata
 dall'immagine di runtime. `push` viene rifiutata all'avvio: l'applicazione delle
-modifiche allo schema delle tabelle è distruttiva, mentre `rebase db push` eseguito
+modifiche allo schema delle tabelle è distruttiva, mentre `corabase db push` eseguito
 da un checkout locale o da CI simula la modifica (dry-run), rifiuta quelle distruttive
 senza conferma e può eseguire preventivamente un backup — tutte operazioni impossibili
 per un pod avviato in modo non presidiato.

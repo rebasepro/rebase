@@ -1,5 +1,5 @@
 /**
- * `rebase cloud db query`: which SQL it runs, what it refuses before opening
+ * `corabase cloud db query`: which SQL it runs, what it refuses before opening
  * anything, and how results are reported.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";

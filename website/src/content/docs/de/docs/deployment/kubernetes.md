@@ -1,5 +1,5 @@
 ---
-sourceHash: 55704eebc8373155
+sourceHash: a5f4b8da13b43fae
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Bereitstellung von Corabase auf einem Kubernetes-Cluster mit dem offiziellen Helm-Chart – ein Deployment oder mehrere, ein Migrations-Job, der das Schema verwaltet, und statische Apps auf demselben Host.
@@ -24,7 +24,7 @@ helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
 
 Das Chart wird standardmäßig mit deaktivierter Selbstregistrierung ausgeliefert. Daher muss bei einem Release das Konto angegeben werden, mit dem sich der Operator anmeldet – andernfalls startet es mit einer leeren Benutzertabelle und ohne Möglichkeit, den ersten authentifizierten Aufrufer zu erstellen. `config.adminPassword` muss mindestens 12 Zeichen lang sein, und `config.adminEmail` erfordert einen Punkt in der Domain: Die Login-Route parst ihren Body mit `z.string().email()`, sodass `admin@localhost` ein Konto wäre, an dem sich niemand anmelden könnte, und die Runtime sich weigert, dieses zu seeden. Beides sind Verweigerungen zur Render-Zeit statt böser Überraschungen zur Laufzeit – siehe [Was das Chart verweigert zu rendern](#was-das-chart-verweigert-zu-rendern). Melden Sie sich an und ändern Sie das Passwort; diese Werte landen in einem Secret.
 
-Verwalten Sie diese stattdessen Out-of-Band, indem Sie mit `existingSecret` auf ein Secret verweisen, das `REBASE_ADMIN_EMAIL` und `REBASE_ADMIN_PASSWORD` zusammen mit `DATABASE_URL` und dem Rest enthält.
+Verwalten Sie diese stattdessen Out-of-Band, indem Sie mit `existingSecret` auf ein Secret verweisen, das `CORABASE_ADMIN_EMAIL` und `CORABASE_ADMIN_PASSWORD` zusammen mit `DATABASE_URL` und dem Rest enthält.
 
 Das Chart stellt **ausschließlich die Runtime** bereit. Es stellt kein Postgres bereit – verwenden Sie CloudNativePG, eine Managed Database oder Ihr eigenes StatefulSet und verweisen Sie mit `config.databaseUrl` darauf. Ein Chart, das auch Ihre Datenbank verwalten würde, wäre auch für Ihre Backups und Ihr Failover verantwortlich – was ein weitaus größeres Versprechen ist als „die App auszuführen“.
 
@@ -56,13 +56,13 @@ Das liefert Ihnen ein `api`-Tier, ein `functions`-Tier und einen `worker`, alle 
 
 Der Vorteil des Charts gegenüber einer manuellen Konfiguration ist, dass es **die Einstellungen, deren Fehlermodus stilles Versagen ist, automatisch aus den bereits übergebenen Werten ableitet**:
 
-- `REBASE_ROLE` pro Einheit – `all` auf der API, wenn es keine Functions-Einheit gibt, damit sie Ihre Functions weiterhin ausführt
-- `REBASE_MIGRATE_ON_BOOT=none` überall, da der Migrations-Job das Schema verwaltet
-- `REBASE_CRON_SCHEDULER=false` / `REBASE_JOB_WORKERS=false` auf der API, sobald ein Worker existiert
+- `CORABASE_ROLE` pro Einheit – `all` auf der API, wenn es keine Functions-Einheit gibt, damit sie Ihre Functions weiterhin ausführt
+- `CORABASE_MIGRATE_ON_BOOT=none` überall, da der Migrations-Job das Schema verwaltet
+- `CORABASE_CRON_SCHEDULER=false` / `CORABASE_JOB_WORKERS=false` auf der API, sobald ein Worker existiert
 - `TRUSTED_PROXY_HOPS` auf der Functions-Einheit
-- `REBASE_RATE_LIMIT_STORE=sql`, sobald ein zweiter Prozess HTTP bedient
+- `CORABASE_RATE_LIMIT_STORE=sql`, sobald ein zweiter Prozess HTTP bedient
 
-Ein falsches `REBASE_ROLE` liefert kein HTTP aus, während `/health` weiterhin antwortet – der Readiness-Check ist also erfolgreich, aber jede Anfrage schlägt mit 404 fehl. Ein fehlendes `REBASE_MIGRATE_ON_BOOT` führt zu einem CrashLoop, dessen Ursache in einem Logfile steht, das niemand beobachtet. Das Chart setzt all diese Werte automatisch, und `config.env` kann sie nicht überschreiben.
+Ein falsches `CORABASE_ROLE` liefert kein HTTP aus, während `/health` weiterhin antwortet – der Readiness-Check ist also erfolgreich, aber jede Anfrage schlägt mit 404 fehl. Ein fehlendes `CORABASE_MIGRATE_ON_BOOT` führt zu einem CrashLoop, dessen Ursache in einem Logfile steht, das niemand beobachtet. Das Chart setzt all diese Werte automatisch, und `config.env` kann sie nicht überschreiben.
 
 ### Trennung von Cron und Job-Ausführung
 
@@ -94,9 +94,9 @@ Die Bereitstellung des Admins ist dann lediglich eine Erhöhung des Image-Tags a
 
 ## Schema
 
-`migrationJob.enabled` (Standard) führt einen `pre-install,pre-upgrade`-Job aus, der die Bereitstellung vornimmt und sich beendet; jeder Pod startet mit `REBASE_MIGRATE_ON_BOOT=none`. Nichts im Request-Pfad besitzt das Tabellenschema, was die sauberste Lösung für „genau ein Prozess provisioniert das Schema“ darstellt – es ist keine Regel mehr, an die man aktiv denken muss. Die Pods halten beim Booten weiterhin die Framework-eigenen Tabellen (Auth, API-Keys, Jobs, Cron) aktuell; `provision: false` unterbindet auch das, rendert keinen Job und überlässt das Schema einem [Bereitstellungslauf](/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database) im Rahmen Ihres eigenen Change-Prozesses.
+`migrationJob.enabled` (Standard) führt einen `pre-install,pre-upgrade`-Job aus, der die Bereitstellung vornimmt und sich beendet; jeder Pod startet mit `CORABASE_MIGRATE_ON_BOOT=none`. Nichts im Request-Pfad besitzt das Tabellenschema, was die sauberste Lösung für „genau ein Prozess provisioniert das Schema“ darstellt – es ist keine Regel mehr, an die man aktiv denken muss. Die Pods halten beim Booten weiterhin die Framework-eigenen Tabellen (Auth, API-Keys, Jobs, Cron) aktuell; `provision: false` unterbindet auch das, rendert keinen Job und überlässt das Schema einem [Bereitstellungslauf](/docs/deployment/self-hosting/#when-only-your-change-process-may-change-the-database) im Rahmen Ihres eigenen Change-Prozesses.
 
-`mode: ensure` erstellt additiv, was fehlt, und ist der einzige Modus, den das Runtime-Image akzeptiert. `push` wird beim Booten verweigert: Das Anwenden von Änderungen am Tabellenschema ist destruktiv, und ein `rebase db push` aus einem Checkout oder der CI simuliert die Änderung vorab (Dry-Run), verweigert destruktive Änderungen ohne Bestätigung und kann vorher ein Backup erstellen – all das kann ein unbeaufsichtigt startender Pod nicht leisten.
+`mode: ensure` erstellt additiv, was fehlt, und ist der einzige Modus, den das Runtime-Image akzeptiert. `push` wird beim Booten verweigert: Das Anwenden von Änderungen am Tabellenschema ist destruktiv, und ein `corabase db push` aus einem Checkout oder der CI simuliert die Änderung vorab (Dry-Run), verweigert destruktive Änderungen ohne Bestätigung und kann vorher ein Backup erstellen – all das kann ein unbeaufsichtigt startender Pod nicht leisten.
 
 ## Was das Chart verweigert zu rendern
 

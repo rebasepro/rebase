@@ -14,9 +14,9 @@
  * (`collectionsFromTables`), as `CollectionsProvider` projects the served ones.
  */
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, json, rel } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
-import { rowToViewModel, EntityRelation } from "@rebasepro/cms-types";
+import { col, defineTable, json, rel } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
+import { rowToViewModel, EntityRelation } from "@corabase/cms-types";
 import { collectionsFromTables } from "../../src/tables";
 
 const samples = defineTable("samples", {

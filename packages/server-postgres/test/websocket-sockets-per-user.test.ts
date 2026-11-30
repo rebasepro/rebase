@@ -1,6 +1,6 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import type { Server } from "http";
-import type { RealtimeSocketOptions } from "@rebasepro/types";
+import type { RealtimeSocketOptions } from "@corabase/types";
 
 let mockWssInstance: { on: jest.Mock; clients: Set<unknown> } | null = null;
 

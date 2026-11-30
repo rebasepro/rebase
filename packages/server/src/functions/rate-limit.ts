@@ -6,7 +6,7 @@
  * `Map` in module scope. That counts per process: behind N replicas, or with
  * the `api` and `functions` roles split, every process grants the whole
  * allowance, and nothing reports it. These count in the backend's shared store
- * when it has one (`REBASE_RATE_LIMIT_STORE=sql`, or `rateLimit.store`) — the
+ * when it has one (`CORABASE_RATE_LIMIT_STORE=sql`, or `rateLimit.store`) — the
  * same store the auth routes use — and in this process's memory otherwise,
  * which is exactly what the hand-written `Map` did.
  *

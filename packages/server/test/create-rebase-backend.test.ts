@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { createServer } from "node:http";
 import { Hono } from "hono";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import {
     bucket,
     declaredResources,
@@ -9,10 +9,10 @@ import {
     type BackendBootstrapper,
     type DataDriver,
     type InitializedDriver
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type LegacyCollectionConfig
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 
 import {
     createRebaseBackend,
@@ -253,7 +253,7 @@ describe("a function's rateLimit counts in the backend's shared store", () => {
     });
 
     it("two replicas sharing a store grant one allowance between them", async () => {
-        // What REBASE_RATE_LIMIT_STORE=sql gives every replica: one store.
+        // What CORABASE_RATE_LIMIT_STORE=sql gives every replica: one store.
         // Counted, because both replicas share this process, and with it the
         // memory a limit falls back to: only the hits prove the store was used.
         const inner = new MemoryRateLimitStore(60_000);

@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
  * because it needs a real Postgres, a minute of startup, and must never be part
  * of a plain `pnpm test`.
  *
- *   pnpm --filter @rebasepro/rls-check exec vitest run --config vitest.e2e.config.ts
+ *   pnpm --filter @corabase/rls-check exec vitest run --config vitest.e2e.config.ts
  *
  * It skips itself, rather than failing, when Docker is unavailable — a
  * contributor without Docker should still be able to run everything else.

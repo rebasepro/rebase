@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, beforeAll, afterEach, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { EMPTY_ACCESS_MODEL } from "@rebasepro/types";
+import { EMPTY_ACCESS_MODEL } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { createAdminUsersRoute } from "../src/auth/admin-users-route";
 import { createResetPasswordRoute } from "../src/auth/reset-password-admin";

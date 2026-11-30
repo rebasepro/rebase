@@ -14,7 +14,7 @@
  * apply-before-commit, so it is asserted directly by recording the order the
  * two collaborators were called in.
  */
-import type { SchemaChangePlan, SchemaChange } from "@rebasepro/types";
+import type { SchemaChangePlan, SchemaChange } from "@corabase/types";
 import {
     applySchemaChange,
     DirtyWorkingTreeError,

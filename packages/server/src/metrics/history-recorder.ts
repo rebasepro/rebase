@@ -8,7 +8,7 @@
  */
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { logger } from "../utils/logger.js";
-import { isSQLAdmin, type DataDriver } from "@rebasepro/types";
+import { isSQLAdmin, type DataDriver } from "@corabase/types";
 import {
     ensureMetricsHistory,
     adoptExistingMetricsHistory,

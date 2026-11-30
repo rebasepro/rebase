@@ -2,7 +2,7 @@
  * Property presentation helpers.
  *
  * These read a property's admin block — `readOnly`, `disabled.hidden`, the
- * declarative `conditions` — and lived in `@rebasepro/common`, which is on the
+ * declarative `conditions` — and lived in `@corabase/common`, which is on the
  * backend's dependency path. Nothing in core ever called them: `isReadOnly`,
  * `isHidden` and `applyPropertyConditions` are the panel's alone.
  *
@@ -18,8 +18,8 @@
  * gates are consulted everywhere a field is laid out — including places with
  * no entity to evaluate a rule against.
  */
-import type { AdminArrayOptions, AdminReferenceOptions, ConditionContext, ConditionRule, EnumValueConfig, Property, PropertyConditions, ReferenceProperty } from "@rebasepro/cms-types";
-import { evaluateCondition } from "@rebasepro/cms-types";
+import type { AdminArrayOptions, AdminReferenceOptions, ConditionContext, ConditionRule, EnumValueConfig, Property, PropertyConditions, ReferenceProperty } from "@corabase/cms-types";
+import { evaluateCondition } from "@corabase/cms-types";
 
 /**
  * A condition stated as a literal rather than as a rule.

@@ -1,11 +1,11 @@
-# @rebasepro/firebase
+# @corabase/firebase
 
 Firebase client adapter for Corabase — connects the Corabase admin panel to Firebase (Firestore, Auth, Storage).
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/firebase
+pnpm add @corabase/firebase
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -85,7 +85,7 @@ Firestore database is stored as a `DocumentReference`, as before.
 ## Quick Start
 
 ```tsx
-import { RebaseFirebaseApp } from "@rebasepro/firebase";
+import { RebaseFirebaseApp } from "@corabase/firebase";
 
 const firebaseConfig = {
     apiKey: "...",
@@ -108,8 +108,8 @@ export default function App() {
 
 ## Related Packages
 
-- `@rebasepro/cms` — Admin panel UI (Scaffold, Drawer, SideDialogs)
-- `@rebasepro/app` — Core framework (Corabase provider, routing)
-- `@rebasepro/common` — Shared data utilities
-- `@rebasepro/types` — Shared type definitions
-- `@rebasepro/ui` — UI component library
+- `@corabase/cms` — Admin panel UI (Scaffold, Drawer, SideDialogs)
+- `@corabase/app` — Core framework (Corabase provider, routing)
+- `@corabase/common` — Shared data utilities
+- `@corabase/types` — Shared type definitions
+- `@corabase/ui` — UI component library

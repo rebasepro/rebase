@@ -10,17 +10,17 @@ import { answerStatements, queryResult, spiedDrizzle, type SpiedDrizzle } from "
 import { quietRealtime } from "./helpers/spg-a-driver";
 
 /**
- * Studio's Branches pane while `rebase dev` runs on a branch.
+ * Studio's Branches pane while `corabase dev` runs on a branch.
  *
  * A branch is a `CREATE DATABASE … TEMPLATE` copy, so it carries a snapshot of
  * the main database's `rebase.branches`, taken before its own row was
  * written. The pane read that snapshot: it never listed the branch it was on
  * nor any made since, and a branch created from it was recorded there — where
- * `rebase db branch list`, which reads the main database, never saw it. Its
+ * `corabase db branch list`, which reads the main database, never saw it. Its
  * "Default (main database)" copied the branch.
  *
  * The CLI names the main database when it starts the server on a branch
- * (`REBASE_BRANCH_PARENT_DATABASE`); branches are then kept there.
+ * (`CORABASE_BRANCH_PARENT_DATABASE`); branches are then kept there.
  */
 
 const dialect = new PgDialect();
@@ -30,7 +30,7 @@ function textOf(statement: SQLWrapper | string): string {
     return text.replace(/\s+/g, " ").trim();
 }
 
-const ENV = "REBASE_BRANCH_PARENT_DATABASE";
+const ENV = "CORABASE_BRANCH_PARENT_DATABASE";
 
 describe("branches while the server runs on a branch", () => {
     let branchExecute: SpiedDrizzle["execute"];

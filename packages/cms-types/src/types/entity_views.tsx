@@ -2,7 +2,7 @@ import React from "react";
 import type { EntityValues } from "./entities";
 
 import type { FormexController } from "./formex";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * Context passed to custom fields and entity views.

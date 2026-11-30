@@ -14,8 +14,8 @@
  * fails, runs the full bootstrap as before, so every repair still happens.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 import { createApiKeyStore } from "../../server/src/auth/api-keys/api-key-store";
 import { sqlDriver } from "./helpers/spg-a-driver";
 
@@ -26,7 +26,7 @@ describe("the API-key store's boot settles", () => {
 
     beforeEach(async () => {
         db = new PGlite();
-        await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN`);
+        await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
         statements = [];
         driver = sqlDriver(async (text, options) => {
             statements.push(text.replace(/\s+/g, " ").trim());
@@ -50,7 +50,7 @@ describe("the API-key store's boot settles", () => {
 
     const userRoleCanRead = async (): Promise<boolean> =>
         (await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${REBASE_USER_ROLE}', 'rebase.api_keys', 'SELECT') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.api_keys', 'SELECT') AS holds`
         )).rows[0].holds;
 
     const indexNames = async (): Promise<string[]> =>
@@ -75,7 +75,7 @@ describe("the API-key store's boot settles", () => {
 
     it("takes back a privilege granted by hand", async () => {
         await boot();
-        await db.exec(`GRANT SELECT ON rebase.api_keys TO ${REBASE_USER_ROLE}`);
+        await db.exec(`GRANT SELECT ON rebase.api_keys TO ${CORABASE_USER_ROLE}`);
         expect(await userRoleCanRead()).toBe(true);
 
         await boot();

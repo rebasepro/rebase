@@ -4,7 +4,7 @@ import {
     requireAdmin,
     getUser,
     getUserId
-} from "@rebasepro/server/functions";
+} from "@corabase/server/functions";
 
 /**
  * Example custom function route.
@@ -26,7 +26,7 @@ import {
  * the injected context — use any Hono middleware, define any HTTP methods,
  * access the request/response directly.
  *
- * **Import from `@rebasepro/server/functions`, not `@rebasepro/server`.** Same
+ * **Import from `@corabase/server/functions`, not `@corabase/server`.** Same
  * code, but that entry point is the portable one: it pulls in nothing that
  * needs Node, so a function written against it can run on any JavaScript
  * runtime. The package root reaches the whole framework — the boot sequence,

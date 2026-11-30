@@ -7,7 +7,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const snackbarOpen = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCollectionRegistry: () => ({ getCollection: () => undefined }),
     useApiBase: () => "/api",
     useApiConfig: () => ({ apiUrl: "http://localhost:3000", getAuthToken: async () => "test-token" }),
@@ -39,8 +39,8 @@ jest.mock("@rebasepro/app", () => ({
 // The kit's stub, with the rows grid rendering its cells: the stub's
 // `VirtualTable` draws nothing, and the real one measures a container jsdom
 // never lays out.
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         TextField: ({ label, multiline, minRows, inputClassName: _ic, inputStyle: _is, endAdornment: _ea, invisible: _inv, error: _err, ...rest }: Record<string, unknown>) => (
             <label>

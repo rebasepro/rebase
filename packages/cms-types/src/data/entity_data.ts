@@ -1,8 +1,8 @@
-import { FindParams, LogicalCondition, SDKTableClient, type AggregateParams, type RefreshOptions, type ComputedSortField, type ByIdReadOptions, type SearchMatch, WhereFilterOp, WhereValueFor, isUnsupported, DataDriver } from "@rebasepro/types";
+import { FindParams, LogicalCondition, SDKTableClient, type AggregateParams, type RefreshOptions, type ComputedSortField, type ByIdReadOptions, type SearchMatch, WhereFilterOp, WhereValueFor, isUnsupported, DataDriver } from "@corabase/types";
 import { TableAccessor, FindResponse, RebaseData } from "../types/table_accessor";
 import { Entity, EntityValues } from "../types/entities";
-import { toSnakeCase } from "@rebasepro/utils";
-import { buildCompositeId, createDriverTableRows, etagOf, type DriverRowPage, type DriverTableRows, type PrimaryKeyInfo } from "@rebasepro/common";
+import { toSnakeCase } from "@corabase/utils";
+import { buildCompositeId, createDriverTableRows, etagOf, type DriverRowPage, type DriverTableRows, type PrimaryKeyInfo } from "@corabase/common";
 import { QueryBuilder } from "./query_builder";
 
 /**
@@ -21,7 +21,7 @@ export interface EntityDataOptions {
     /**
      * The converter that turns a row `slug`'s driver serves into the values an
      * `Entity` of it carries — the admin registers the view model of its
-     * collections here (`@rebasepro/cms-types`'s `collectionEntityDataOptions`).
+     * collections here (`@corabase/cms-types`'s `collectionEntityDataOptions`).
      * Asked once per accessor; the converter itself is called per row. Absent,
      * or answering `undefined`, an entity carries the row as served.
      */

@@ -1,4 +1,4 @@
-import { parseRelationAggregateSort, type OrderByTuple } from "@rebasepro/types";
+import { parseRelationAggregateSort, type OrderByTuple } from "@corabase/types";
 
 /**
  * The keyset-cursor wire codec.

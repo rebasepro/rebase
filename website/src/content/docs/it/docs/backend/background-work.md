@@ -1,5 +1,5 @@
 ---
-sourceHash: 137350d3f13ed7f5
+sourceHash: 69138d0bd579d4ac
 title: Lavoro in background
 sidebar_label: Lavoro in background
 description: "Esegui lavoro dopo che una funzione personalizzata ha risposto: waitUntil, cosa ne fa l'host allo spegnimento e cosa si perde senza."
@@ -8,7 +8,7 @@ description: "Esegui lavoro dopo che una funzione personalizzata ha risposto: wa
 Il lavoro che deve proseguire oltre la risposta va inserito in `waitUntil`:
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -34,7 +34,7 @@ Un rifiuto (rejection) viene registrato nei log invece di essere lasciato al ges
 Il codice eseguito all'esterno di una richiesta non dispone di `c` da passare: un inizializzatore a livello di modulo, un helper condiviso tra route e cron, o un'attività avviata da un'esecuzione cron senza attenderne il completamento. Passa a `waitUntil` solo l'attività:
 
 ```typescript no-verify
-import { waitUntil } from "@rebasepro/server/functions";
+import { waitUntil } from "@corabase/server/functions";
 
 let ready: Promise<void> | undefined;
 

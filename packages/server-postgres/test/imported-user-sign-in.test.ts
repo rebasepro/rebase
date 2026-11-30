@@ -16,7 +16,7 @@ import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { Hono } from "hono";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { ImportUsersResult } from "@rebasepro/types";
+import type { ImportUsersResult } from "@corabase/types";
 import { pgliteNodePg } from "./helpers/spg-b-pglite-node-pg";
 import { createAdminUsersRoute } from "../../server/src/auth/admin-users-route";
 import { createAuthRoutes } from "../../server/src/auth/routes";

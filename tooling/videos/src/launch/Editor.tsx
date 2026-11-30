@@ -57,7 +57,7 @@ export const TIMING = {
 };
 
 const LINES: [text: string, from: number, to: number][] = [
-    ['import { createRebaseClient } from "@rebasepro/client";', 0, 0],
+    ['import { createRebaseClient } from "@corabase/client";', 0, 0],
     ["", 0, 0],
     ["const client = createRebaseClient<Database>({ baseUrl });", 0, 0],
     ["", 0, 0],

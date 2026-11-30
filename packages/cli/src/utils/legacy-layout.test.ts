@@ -48,7 +48,7 @@ describe("legacyCollectionsDir", () => {
 describe("legacyLayoutRefusal", () => {
     it("names the command in the message itself, not only the hint", () => {
         const { message, hint } = legacyLayoutRefusal("config/collections", "backend/schema");
-        expect(message).toContain("`rebase migrate collections-to-tables`");
+        expect(message).toContain("`corabase migrate collections-to-tables`");
         expect(message).toContain("backend/schema");
         expect(hint).toContain("--dry-run");
     });

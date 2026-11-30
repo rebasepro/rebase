@@ -1,5 +1,5 @@
 /**
- * `rebase db branch list` and `info` read, and write nothing; `prune` writes
+ * `corabase db branch list` and `info` read, and write nothing; `prune` writes
  * nothing it was not told to.
  *
  * Both ran `CREATE SCHEMA IF NOT EXISTS rebase` and created the branch

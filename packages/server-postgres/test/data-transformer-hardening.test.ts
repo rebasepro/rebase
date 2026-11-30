@@ -4,7 +4,7 @@ import {
 } from "../src/data-transformer";
 import { liftedColumnOf, runtimeTableOf } from "./helpers/codec-columns";
 import { pgTable, varchar, type AnyPgColumn } from "drizzle-orm/pg-core";
-import type { LegacyPostgresCollectionConfig, LegacyPostgresProperties } from "@rebasepro/common/migrate";
+import type { LegacyPostgresCollectionConfig, LegacyPostgresProperties } from "@corabase/common/migrate";
 
 // ─────────────────────────────────────────────────────────────
 // Fixture helpers

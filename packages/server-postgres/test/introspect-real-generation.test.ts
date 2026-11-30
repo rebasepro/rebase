@@ -1,5 +1,5 @@
 /**
- * What `rebase schema introspect` writes, for real schemas.
+ * What `corabase schema introspect` writes, for real schemas.
  *
  * Every project asserted here is generated from metadata a live PostgreSQL
  * server produced — chinook, northwind, pagila, musicbrainz, openstreetmap and
@@ -15,7 +15,7 @@
  * 2. what the files say: the tables, relations, `rls`, customizations;
  * 3. every generated schema module typechecks against the workspace builders;
  * 4. the generated project, evaluated and planned through the same pipeline
- *    as `rebase db generate`, holds the same tables, columns, types, keys,
+ *    as `corabase db generate`, holds the same tables, columns, types, keys,
  *    constraints and policies as the frozen legacy generation of the same
  *    captures (`test/fixtures/plan-golden/real-schema.*`, planned from
  *    `test/fixtures/plan-corpus-legacy/real-schema/**`) — every difference is
@@ -36,7 +36,7 @@ import {
 } from "./helpers/introspect-generation";
 import { buildSchema, column, serialPk, type RealSchemaName } from "./helpers/schema-metadata";
 import { generateSchemaModules, type SchemaGeneration } from "../src/schema/introspect-db-logic";
-import { toSnakeCase } from "@rebasepro/utils";
+import { toSnakeCase } from "@corabase/utils";
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 const GOLDEN_DIR = path.join(__dirname, "fixtures", "introspect-golden");
@@ -257,9 +257,9 @@ describe("generated schema modules typecheck", () => {
                 baseUrl: REPO_ROOT,
                 types: [],
                 paths: {
-                    "@rebasepro/server/schema": [path.join(REPO_ROOT, "packages/types/src/schema/index.ts")],
-                    "@rebasepro/types": [path.join(REPO_ROOT, "packages/types/src")],
-                    "@rebasepro/utils": [path.join(REPO_ROOT, "packages/utils/src")]
+                    "@corabase/server/schema": [path.join(REPO_ROOT, "packages/types/src/schema/index.ts")],
+                    "@corabase/types": [path.join(REPO_ROOT, "packages/types/src")],
+                    "@corabase/utils": [path.join(REPO_ROOT, "packages/utils/src")]
                 }
             });
             const files = new Set(entryFiles);

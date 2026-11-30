@@ -31,7 +31,7 @@
  * exactly right. Only a real `..` segment is refused.
  */
 
-import { DEFAULT_STORAGE_SOURCE_KEY } from "@rebasepro/types";
+import { DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
 
 /**
  * `path.posix.normalize`, without `node:path`.

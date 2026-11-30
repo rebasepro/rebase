@@ -53,7 +53,7 @@ export const S02_OneCommand: React.FC = () => (
                         rate={0.85}
                         steps={[
                             {
-                                command: "rebase init . --database-url $DATABASE_URL --install",
+                                command: "corabase init . --database-url $DATABASE_URL --install",
                                 output: [
                                     { text: "Copying project files...", tone: "muted", at: 8 },
                                     { text: "Installing dependencies with pnpm...", tone: "muted", at: 13 },
@@ -62,16 +62,16 @@ export const S02_OneCommand: React.FC = () => (
                                 pause: 10,
                             },
                             {
-                                command: "rebase db push",
+                                command: "corabase db push",
                                 output: [
                                     { text: "Step 3/3: Applying RLS policies to database...", tone: "muted", at: 8 },
                                     { text: "RLS policies applied successfully.", tone: "ok", at: 14 },
-                                    { text: "rebase db push completed successfully.", tone: "ok", at: 20 },
+                                    { text: "corabase db push completed successfully.", tone: "ok", at: 20 },
                                 ],
                                 pause: 10,
                             },
                             {
-                                command: "rebase dev",
+                                command: "corabase dev",
                                 output: [
                                     { text: "↳ PORT = 3479 (derived)", tone: "muted", at: 6 },
                                     { text: "✦ Corabase is ready!", tone: "plain", at: 12 },

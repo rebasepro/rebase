@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d89cbdaf2b12ec8
+sourceHash: 95fc0eb89105ba07
 slug: pt/docs/upgrading/0-14-to-0-17
 title: Atualizando da 0.14 para a 0.17
 sidebar_label: 0.14 → 0.17
@@ -15,16 +15,16 @@ Nas versões 0.x, a versão minor é a posição com breaking changes — `^0.16
 para `>=0.16.0 <0.17.0` — portanto, nada disso atinge um projeto até que você migre
 deliberadamente para a 0.17.
 
-## 14. `@rebasepro/admin` agora é `@rebasepro/cms`
+## 14. `@corabase/admin` agora é `@corabase/cms`
 
-E `@rebasepro/admin-types` é `@rebasepro/cms-types`. "Admin" nomeava duas coisas
+E `@corabase/admin-types` é `@corabase/cms-types`. "Admin" nomeava duas coisas
 ao mesmo tempo: todo o painel e a parte dele voltada para gerenciamento de conteúdo.
 
 ```diff lang="ts"
-- import { RebaseAdmin } from "@rebasepro/admin";
-- import { defineCollection } from "@rebasepro/admin-types";
-+ import { RebaseCMS } from "@rebasepro/cms";
-+ import { defineCollection } from "@rebasepro/cms-types";
+- import { RebaseAdmin } from "@corabase/admin";
+- import { defineCollection } from "@corabase/admin-types";
++ import { RebaseCMS } from "@corabase/cms";
++ import { defineCollection } from "@corabase/cms-types";
 ```
 
 Altere o especificador e `RebaseAdmin` para `RebaseCMS`. Não há alias: um shim
@@ -42,15 +42,15 @@ persistido por navegador e migrado na leitura, então um navegador existente con
 ## 15. Recursos são declarados, não configurados
 
 `dataSources` e `storageSources` foram removidos de `RebaseBackendConfig`. Em vez disso,
-declare-os no `rebase.json` e no pacote de configuração.
+declare-os no `corabase.json` e no pacote de configuração.
 
 **Um bundle construído antes disso não irá inicializar em um runtime atual.** Recompile-o:
 
 ```bash
-rebase build
+corabase build
 ```
 
-`rebase eject infra` também foi removido, juntamente com `rebase.infra.json` e a
+`corabase eject infra` também foi removido, juntamente com `rebase.infra.json` e a
 indireção `{"$env": "..."}`. Os recursos são vinculados a partir do ambiente seguindo a
 convenção `<BASE>__<KEY>`, que é o que todo deployment já utilizava.
 
@@ -87,8 +87,8 @@ A flag `--legacy` em `build` e `start` agora é `--workspace`. O modo é
 suportado, não descontinuado, e o nome antigo sugeria o contrário.
 
 ```diff
-- rebase build --legacy
-+ rebase build --workspace
+- corabase build --legacy
++ corabase build --workspace
 ```
 
 Vale a pena buscar nos seus scripts e CI: `arg` é executado de forma permissiva

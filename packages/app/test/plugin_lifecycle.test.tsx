@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { act, render } from "@testing-library/react";
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import type { User } from "@rebasepro/types";
+import type { RebasePlugin } from "@corabase/cms-types";
+import type { User } from "@corabase/types";
 import { Rebase } from "../src/core/Rebase";
 import { fakeClient, fakeStorageSource } from "./helpers/fakes";
 

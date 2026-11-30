@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { EntityReference, EntityRelation } from "@rebasepro/cms-types";
+import { EntityReference, EntityRelation } from "@corabase/cms-types";
 
 /**
  * What a preview shows once its target row is gone.
@@ -25,7 +25,7 @@ import { EntityReference, EntityRelation } from "@rebasepro/cms-types";
 const fetchState: { entity?: unknown; dataLoading: boolean } = { entity: undefined,
 dataLoading: false };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useFetch: () => fetchState,
     // References read through the batched form, with the same answer.
     useBatchedFetch: () => fetchState,
@@ -36,7 +36,7 @@ jest.mock("@rebasepro/app", () => ({
     ErrorView: ({ error }: { error: unknown }) => <div>{String(error)}</div>
 }));
 
-jest.mock("@rebasepro/ui", () => ({
+jest.mock("@corabase/ui", () => ({
     Skeleton: () => <div data-testid="skeleton"/>,
     ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>
 }));

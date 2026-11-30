@@ -19,7 +19,7 @@
  * The level rules are the CLI's (`packages/cli/src/commands/cloud/runtime-logs.ts`).
  */
 
-/** `<RFC3339> [<pod>] <text>`, each part optional, as `rebase cloud logs` reads it. */
+/** `<RFC3339> [<pod>] <text>`, each part optional, as `corabase cloud logs` reads it. */
 const LINE_PREFIX = /^(?:(\d{4}-\d{2}-\d{2}T[\d:.]+Z?)\s+)?(?:\[([^\]\s]+)\]\s+)?([\s\S]*)$/;
 
 const LEVEL_KEYS = ["severity", "level", "levelname", "loglevel", "lvl"];

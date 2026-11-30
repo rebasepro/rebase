@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { AdminCollection, EntityAction, EntityActionClickProps, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityAction, EntityActionClickProps, Entity } from "@corabase/cms-types";
 
 /**
  * An entity action's `isEnabled` holds on a collection's rows, not only in the
@@ -21,7 +21,7 @@ jest.mock("../../src/hooks/useAdminContext", () => {
     return { useAdminContext: () => context };
 });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key }),
         useSlot: () => [],
@@ -33,7 +33,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

@@ -11,7 +11,7 @@
  * These tests pin the guarantee at every exit of the row pipeline, including
  * relation targets, since a secret only has to leak through one overlooked path.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { toRestRow } from "../src/services/row-pipeline";
 import { FixtureTableRegistry } from "./helpers/tables";
 

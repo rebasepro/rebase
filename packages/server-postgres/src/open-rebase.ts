@@ -22,9 +22,9 @@ import {
     type TableDescriptor,
     type TableHooks,
     type User
-} from "@rebasepro/types";
-import { buildSdkData, createAccessorSlugResolver, warnOnTableDdl } from "@rebasepro/common";
-import { logger } from "@rebasepro/server";
+} from "@corabase/types";
+import { buildSdkData, createAccessorSlugResolver, warnOnTableDdl } from "@corabase/common";
+import { logger } from "@corabase/server";
 import { deepestErrorMessage, parseHostInfo } from "./cli-errors";
 import { extractPgError } from "./utils/pg-error-utils";
 import { createPostgresDatabaseConnection, type PostgresPoolConfig } from "./connection";
@@ -79,7 +79,7 @@ export interface OpenRebaseOptions {
  * a server-side function gets (`RebaseServerClient`).
  *
  * Typed by `DB`, which defaults to the `Database` the project registered
- * (`rebase generate-sdk --register`, see `Register` in `@rebasepro/types`) —
+ * (`corabase generate-sdk --register`, see `Register` in `@corabase/types`) —
  * the type a function's `rebase.dataAsAdmin` has — and is untyped when it
  * registered none.
  */
@@ -156,7 +156,7 @@ export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOpt
     }
 
     // The pool size is what was asked for: `{}` keeps the environment's
-    // `REBASE_DB_POOL_MAX` ceiling out of it.
+    // `CORABASE_DB_POOL_MAX` ceiling out of it.
     const owned = options.databaseUrl
         ? createPostgresDatabaseConnection(options.databaseUrl, undefined, options.pool, {})
         : undefined;
@@ -193,7 +193,7 @@ export async function openRebase<DB = RegisteredDatabase>(options: OpenRebaseOpt
             realtime: false,
             schemaProvisioning: {
                 attempted: false,
-                reason: "openRebase never changes the schema — apply it with `rebase db push`, or by booting the server."
+                reason: "openRebase never changes the schema — apply it with `corabase db push`, or by booting the server."
             }
         });
     } catch (error) {

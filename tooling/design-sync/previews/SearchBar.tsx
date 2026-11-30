@@ -1,5 +1,5 @@
 import React from "react";
-import { SearchBar } from "@rebasepro/ui";
+import { SearchBar } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Form Inputs" section.
 export const Basic = () => (

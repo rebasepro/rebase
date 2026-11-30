@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { createTableClient } from "../src/table";
 import { RebaseApiError, Transport } from "../src/transport";
-import { RebasePaginationError } from "@rebasepro/common";
+import { RebasePaginationError } from "@corabase/common";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "./support/fake-transport";
 
 /**

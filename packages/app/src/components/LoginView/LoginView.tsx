@@ -21,9 +21,9 @@ import {
     TextField,
     Typography,
     isKeyHandled
-} from "@rebasepro/ui";
-import { User } from "@rebasepro/types";
-import { AuthControllerExtended, MfaFactorSummary } from "@rebasepro/cms-types";
+} from "@corabase/ui";
+import { User } from "@corabase/types";
+import { AuthControllerExtended, MfaFactorSummary } from "@corabase/cms-types";
 import { ErrorView } from "../ErrorView";
 import { RebaseLogo } from "../RebaseLogo";
 import { LanguageToggle } from "../LanguageToggle";

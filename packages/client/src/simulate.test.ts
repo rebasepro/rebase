@@ -5,8 +5,8 @@ import {
     SIMULATE_API_KEY_ID_HEADER,
     SIMULATE_ROLE_HEADER,
     SIMULATE_USER_ID_HEADER
-} from "@rebasepro/types";
-import type { AccessSimulation, RebaseClient } from "@rebasepro/types";
+} from "@corabase/types";
+import type { AccessSimulation, RebaseClient } from "@corabase/types";
 import { createRebaseClient } from "./index";
 
 /**

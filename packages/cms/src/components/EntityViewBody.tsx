@@ -1,13 +1,13 @@
-import type { AdminCollection, EntityCustomViewParams } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityCustomViewParams } from "@corabase/cms-types";
 import React, { Suspense, useMemo } from "react";
-import { Entity } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
 import { hasEntityId } from "../util/identity";
-import { CircularProgressCenter, cls, ErrorBoundary } from "@rebasepro/ui";
-import { createFormexStub } from "@rebasepro/app";
+import { CircularProgressCenter, cls, ErrorBoundary } from "@corabase/ui";
+import { createFormexStub } from "@corabase/app";
 
 import type { FormContext } from "../types/fields";
 import { EntityViewBinding } from "./EntityViewBinding";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 
 type OpenEntityMode = "side_panel" | "full_screen" | "split" | "dialog";
 

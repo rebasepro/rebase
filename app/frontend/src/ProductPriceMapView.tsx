@@ -1,6 +1,6 @@
 import React from "react";
-import type { CollectionCustomViewParams, Property } from "@rebasepro/cms-types";
-import { CHIP_HUES, cls, getColorSchemeForKey, Typography } from "@rebasepro/ui";
+import type { CollectionCustomViewParams, Property } from "@corabase/cms-types";
+import { CHIP_HUES, cls, getColorSchemeForKey, Typography } from "@corabase/ui";
 
 /**
  * A custom collection view mode, registered through `admin.customViews`.

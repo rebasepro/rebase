@@ -11,17 +11,17 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
-import type { DataDriver, UiTablePreferences } from "@rebasepro/types";
-import type { AdminCollection, AnySlotContribution, EntityAction, UserConfigurationPersistence } from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import type { DataDriver, UiTablePreferences } from "@corabase/types";
+import type { AdminCollection, AnySlotContribution, EntityAction, UserConfigurationPersistence } from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import {
     CollectionAddButton,
     CollectionPanel,
     CollectionsProvider,
     CollectionSearchBar,
     CollectionToolbar
-} from "@rebasepro/cms";
+} from "@corabase/cms";
 import { fakeStorageSource } from "../helpers/fakes";
 import { NO_TABLES } from "../helpers/tables";
 

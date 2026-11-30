@@ -1,4 +1,4 @@
-import type { ColumnDescriptor, ColumnStamp, JsonShape, TableDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor, ColumnStamp, JsonShape, TableDescriptor } from "@corabase/types";
 
 /**
  * What the server writes into a row on its own: stamps and defaults.
@@ -89,7 +89,7 @@ export function databaseOwnsDefault(column: ColumnDescriptor): boolean {
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server-postgres's driver; not part of the public API.
+ * @internal Shared with @corabase/server-postgres's driver; not part of the public API.
  */
 export function stampModifier(stamp: ColumnStamp): string {
     const on = stamp.on === "create" ? "Create" : "Update";

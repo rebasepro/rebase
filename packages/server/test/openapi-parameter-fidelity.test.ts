@@ -1,5 +1,5 @@
-import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { Hono } from "hono";
 
 import { generateOpenApiSpec } from "../src/api/openapi-generator";

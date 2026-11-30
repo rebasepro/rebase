@@ -4,7 +4,7 @@
 This file gives the *compositions*: whole views, ready to copy and fill in.
 
 Every pattern here is derived from the live UI reference that ships with Corabase
-(`UIReferenceView`, from `@rebasepro/app/debug`). When a pattern here and the
+(`UIReferenceView`, from `@corabase/app/debug`). When a pattern here and the
 reference disagree, **the reference wins** — see "Ground truth" in `SKILL.md`
 for where to read it and how to mount it at `/debug/ui`.
 
@@ -29,7 +29,7 @@ page background; `Container` owns the max width.
 
 ```tsx
 import React from "react";
-import { Container, Typography, Button, PlusIcon } from "@rebasepro/ui";
+import { Container, Typography, Button, PlusIcon } from "@corabase/ui";
 
 export function ProjectsPage() {
     return (
@@ -64,7 +64,7 @@ heading — the label `NavigationGroup` puts over each group on the home page.
 
 ```tsx
 import React from "react";
-import { Typography } from "@rebasepro/ui";
+import { Typography } from "@corabase/ui";
 
 export function PipelineSection({ children }: { children: React.ReactNode }) {
     return (
@@ -87,7 +87,7 @@ For a title *inside* a `Card` or `Paper`, use `subtitle1` instead:
 
 ```tsx
 import React from "react";
-import { Card, Typography } from "@rebasepro/ui";
+import { Card, Typography } from "@corabase/ui";
 
 export function TasksCard() {
     return (
@@ -106,7 +106,7 @@ gradient. `tabular-nums` keeps the figures from jittering as they update.
 
 ```tsx
 import React from "react";
-import { Card, Skeleton, Typography, UsersIcon } from "@rebasepro/ui";
+import { Card, Skeleton, Typography, UsersIcon } from "@corabase/ui";
 
 interface Metric { label: string; value: string | number }
 
@@ -150,7 +150,7 @@ import {
     Chip, cls, defaultBorderMixin, IconButton, iconSize, PencilIcon, SearchBar,
     Select, SelectItem, Table, TableBody, TableCell, TableHeader, TableRow,
     Tooltip, Trash2Icon, Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 interface Project { id: string; name: string; status: string; tags: string[] }
 
@@ -229,7 +229,7 @@ primary action with a `PlusIcon`. No illustrations, no marketing copy.
 
 ```tsx
 import React from "react";
-import { Button, cls, defaultBorderMixin, PlusIcon, Typography } from "@rebasepro/ui";
+import { Button, cls, defaultBorderMixin, PlusIcon, Typography } from "@corabase/ui";
 
 export function EmptyProjects({ onAdd }: { onAdd: () => void }) {
     return (
@@ -260,7 +260,7 @@ import React from "react";
 import {
     Button, cls, defaultBorderMixin, LoadingButton, MultiSelect, MultiSelectItem,
     TextField, Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export function UserForm({ saving, onCancel }: { saving: boolean; onCancel: () => void }) {
     return (
@@ -310,7 +310,7 @@ tabs flush against the panel border, followed by an uppercase section header.
 import React from "react";
 import {
     cls, defaultBorderMixin, IconButton, iconSize, SettingsIcon, Tab, Tabs, Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export function EditorSidebar() {
     return (
@@ -340,7 +340,7 @@ inside a bordered editor panel.
 
 ```tsx
 import React from "react";
-import { Alert, Button } from "@rebasepro/ui";
+import { Alert, Button } from "@corabase/ui";
 
 export function AdminBootstrapBanner({ onPromote }: { onPromote: () => void }) {
     return (

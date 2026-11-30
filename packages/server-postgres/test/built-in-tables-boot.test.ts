@@ -3,7 +3,7 @@
  *
  * Users: a project that declares tables but no `defineAuthTable` is served
  * built-in auth's own `rebase.users` as its auth table, so users are a
- * collection like any other table — the same table `rebase schema introspect
+ * collection like any other table — the same table `corabase schema introspect
  * --users` writes out for a project that wants to customise it.
  *
  * Roles: a role is a name a user holds. One declared in code (`auth.roles`)
@@ -23,9 +23,9 @@ import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { createServer } from "node:http";
 import { Hono } from "hono";
 import { PGlite } from "@electric-sql/pglite";
-import { col, defineAuthTable, defineTable, type AuthAdapter, type TableDescriptor } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, type AuthAdapter, type TableDescriptor } from "@corabase/types";
 import type { HonoEnv } from "../../server/src/api/types";
-import { initializeRebaseBackend, logger } from "@rebasepro/server";
+import { initializeRebaseBackend, logger } from "@corabase/server";
 import { createPostgresAdapter } from "../src/PostgresAdapter";
 import { pgliteNodePg } from "./helpers/spg-b-pglite-node-pg";
 
@@ -181,7 +181,7 @@ describe("the implicit auth table", () => {
         expect(users?.schema ?? "public").toBe("public");
         expect(tables.some(table => table.auth !== undefined)).toBe(false);
         expect(warnings.some(message => message.includes("Users are not served as a table")
-            && message.includes("rebase schema introspect --users"))).toBe(true);
+            && message.includes("corabase schema introspect --users"))).toBe(true);
     });
 
     it("serves no users table when auth is an AuthAdapter", async () => {

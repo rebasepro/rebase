@@ -1,5 +1,5 @@
 import React from "react";
-import { InputLabel } from "@rebasepro/ui";
+import { InputLabel } from "@corabase/ui";
 
 // InputLabel is a headless floating label — TextField/DateTimeField position
 // it absolutely inside a relatively-positioned field box and toggle `shrink`

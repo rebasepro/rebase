@@ -4,8 +4,8 @@
  * primary keys, not from anything the server wrote into the payload.
  */
 import { collectionEntityDataOptions } from "../src/data/collection_view_model";
-import { DataDriver } from "@rebasepro/types";
-import { type CollectionConfig, buildRebaseData } from "@rebasepro/cms-types";
+import { DataDriver } from "@corabase/types";
+import { type CollectionConfig, buildRebaseData } from "@corabase/cms-types";
 import { inertDriver } from "./helpers/inert-driver";
 
 const rows: Record<string, Record<string, unknown>[]> = {

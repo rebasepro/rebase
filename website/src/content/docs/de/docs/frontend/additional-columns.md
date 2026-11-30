@@ -1,5 +1,5 @@
 ---
-sourceHash: 94e108d0ceffac98
+sourceHash: 24d2129913aa6741
 title: Zusätzliche Spalten
 sidebar_label: Zusätzliche Spalten
 description: Fügen Sie Sammlungs-Tabellen berechnete/virtuelle Spalten hinzu, die Werte aus Entitätsdaten ableiten.
@@ -16,8 +16,8 @@ Eine berechnete Spalte gehört zur Tabelle. Der Datensatz zeigt bereits die Wert
 ```tsx
 // frontend/src/cms/products.tsx
 import React from "react";
-import { customizeTable } from "@rebasepro/cms";
-import type { AdditionalFieldKey } from "@rebasepro/cms-types";
+import { customizeTable } from "@corabase/cms";
+import type { AdditionalFieldKey } from "@corabase/cms-types";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {

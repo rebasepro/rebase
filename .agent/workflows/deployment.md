@@ -7,7 +7,7 @@ description: Deployment rules and restrictions for the Corabase backend and all 
 **Do not deploy or run deployment commands unless the user explicitly asks you to in the current conversation.**
 
 This applies to:
-- `rebase cloud deploy` (any variant; the CLI has no top-level deploy command)
+- `corabase cloud deploy` (any variant; the CLI has no top-level deploy command)
 - `gcloud run deploy`
 - `terraform apply` (any variant that deploys resources)
 - Any command that pushes code, functions, or configuration to a live environment
@@ -43,7 +43,7 @@ a deploy. It catches:
 
 In the maintainers' agent setup, a `PreToolUse` hook runs the same checks before
 anything that deploys: `gcloud run deploy`, `gcloud builds submit`,
-`kubectl apply/set image/rollout/delete`, `terraform apply`, `rebase cloud deploy`
+`kubectl apply/set image/rollout/delete`, `terraform apply`, `corabase cloud deploy`
 and `pnpm deploy:*`. A failing check blocks the command. Run it yourself before
 you start, so the hook reads a stamp instead of re-running the checks inline. What
 each check means, and how to add one, is in `tooling/scripts/harness/README.md`.

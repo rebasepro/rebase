@@ -1,5 +1,5 @@
 import { buildSdkData } from "../src/data/sdk-data";
-import { DataDriver, RebaseClientError, RebaseSdkData, SDKTableClient, WriteOptions } from "@rebasepro/types";
+import { DataDriver, RebaseClientError, RebaseSdkData, SDKTableClient, WriteOptions } from "@corabase/types";
 
 /**
  * Every `WriteOptions` field, through the in-process accessor — `context.data`

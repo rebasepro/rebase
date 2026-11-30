@@ -9,7 +9,7 @@
  * its hooks, the helpers they call, the server modules those import.
  *
  * **What enforces the rule is the build**, not this file: `rebaseBackendGuard()`
- * from `@rebasepro/app/vitePlugin` refuses, in every project's own Vite build
+ * from `@corabase/app/vitePlugin` refuses, in every project's own Vite build
  * and dev server, any module that RESOLVES under `backend/` — whatever the
  * spelling. This is the pre-check that runs without a build: in this repo's CI
  * (`check:frontend-backend-imports`, `check:templates`) and wherever an editor

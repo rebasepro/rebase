@@ -16,7 +16,7 @@
  * @module
  */
 
-import { scopesForRoles, type AuthAdapter, type AuthenticatedUser } from "@rebasepro/types";
+import { scopesForRoles, type AuthAdapter, type AuthenticatedUser } from "@corabase/types";
 import { isApiKeyToken, resolveApiKey } from "./api-keys/api-key-middleware";
 import type { ApiKeyStore } from "./api-keys/api-key-store";
 import { processAccessControl, type AccessControl } from "./access";

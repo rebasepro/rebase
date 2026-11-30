@@ -1,4 +1,4 @@
-import type { FirebaseCollectionConfig } from "@rebasepro/types";
+import type { FirebaseCollectionConfig } from "@corabase/types";
 
 /** Store visits, kept in Firestore. */
 const visitsCollection: FirebaseCollectionConfig = {

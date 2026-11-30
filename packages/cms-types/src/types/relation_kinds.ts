@@ -7,7 +7,7 @@
  */
 import type { AnyCollectionConfig } from "./collections";
 import type { Properties } from "./properties";
-import type { JoinStep, OnAction, RelationKind } from "@rebasepro/types";
+import type { JoinStep, OnAction, RelationKind } from "@corabase/types";
 
 /** Fields every relation carries, whatever its kind. @group Models */
 export interface RelationBase {

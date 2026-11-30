@@ -1,17 +1,17 @@
 /**
- * A Corabase project on disk, in the layout `rebase init` writes, from a compact
+ * A Corabase project on disk, in the layout `corabase init` writes, from a compact
  * description — the one fixture every CLI test that needs a project builds.
  *
  *     const root = scaffoldProject({
  *         tables: [defineTable("notes", { columns: { id: col.uuid().primaryKey() }, rls: "admin-only" })],
- *         resources: 'import { bucket } from "@rebasepro/types";\nexport const media = bucket("media");\n'
+ *         resources: 'import { bucket } from "@corabase/types";\nexport const media = bucket("media");\n'
  *     });
  *
  * Tables are written the way the codemod and the schema editor write them —
- * `printTableModule` / `printIndexModule` from `@rebasepro/common`, one
+ * `printTableModule` / `printIndexModule` from `@corabase/common`, one
  * `backend/schema/<name>.ts` per table and an `index.ts` re-exporting them —
  * so a test reads files a real project would hold, not objects it built in
- * memory. Those modules import `@rebasepro/server/schema`, which a temporary
+ * memory. Those modules import `@corabase/server/schema`, which a temporary
  * directory cannot resolve: pass {@link workspaceModuleAliases} to the command
  * under test (`moduleAliases`) and they load from this repository's source.
  * A test that drives a command through its argv, where no aliases can be
@@ -22,13 +22,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { printIndexModule, printTableModule, tableIdentifier } from "@rebasepro/common";
-import type { AnyTableDef, AnyViewDef, DefaultRls, RebaseProjectManifest } from "@rebasepro/types";
+import { printIndexModule, printTableModule, tableIdentifier } from "@corabase/common";
+import type { AnyTableDef, AnyViewDef, DefaultRls, RebaseProjectManifest } from "@corabase/types";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 
 /**
- * `@rebasepro/types`'s source entry, absolute. It exports every builder and
+ * `@corabase/types`'s source entry, absolute. It exports every builder and
  * imports nothing outside its package, so a schema module that imports from it
  * loads in any directory, with no `node_modules` and no aliases.
  */
@@ -43,14 +43,14 @@ export interface ProjectSpec {
     /** The index's `defaultRls`. */
     defaultRls?: DefaultRls;
     /**
-     * What the table modules import the builders from. `@rebasepro/server/schema`
+     * What the table modules import the builders from. `@corabase/server/schema`
      * (what a project writes) when omitted; {@link TYPES_SOURCE} for a test
      * that cannot hand the command aliases.
      */
     specifier?: string;
     /**
      * Where the schema directory is, relative to the root. Not the default
-     * (`backend/schema`): written to `rebase.json` as the backend's `tables`.
+     * (`backend/schema`): written to `corabase.json` as the backend's `tables`.
      */
     tablesDir?: string;
     /** `backend/resources.ts`, as source. */
@@ -62,7 +62,7 @@ export interface ProjectSpec {
     /** Any other file, by path relative to the root, as text. */
     files?: Record<string, string>;
     /**
-     * `rebase.json`. A backend app named `backend` (with `tables` when
+     * `corabase.json`. A backend app named `backend` (with `tables` when
      * {@link tablesDir} is set) when omitted; `false` writes none.
      */
     manifest?: RebaseProjectManifest | false;
@@ -114,7 +114,7 @@ export function scaffoldProject(spec: ProjectSpec = {}): string {
 
     if (spec.manifest !== false) {
         const manifest: RebaseProjectManifest = spec.manifest ?? {
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: {
                     type: "backend",
@@ -123,7 +123,7 @@ export function scaffoldProject(spec: ProjectSpec = {}): string {
                 }
             }
         };
-        write(root, "rebase.json", `${JSON.stringify(manifest, null, 2)}\n`);
+        write(root, "corabase.json", `${JSON.stringify(manifest, null, 2)}\n`);
     }
 
     if (spec.backendDependencies !== false) {
@@ -131,7 +131,7 @@ export function scaffoldProject(spec: ProjectSpec = {}): string {
             name: "backend",
             private: true,
             type: "module",
-            dependencies: spec.backendDependencies ?? { "@rebasepro/server-postgres": "workspace:*" }
+            dependencies: spec.backendDependencies ?? { "@corabase/server-postgres": "workspace:*" }
         }, null, 2)}\n`);
     }
 
@@ -147,8 +147,8 @@ export function scaffoldProject(spec: ProjectSpec = {}): string {
 }
 
 /**
- * `@rebasepro/<name>` → `packages/<name>/src/index.ts` for every workspace
- * package, and `@rebasepro/server/schema` → its source entry: what a project's
+ * `@corabase/<name>` → `packages/<name>/src/index.ts` for every workspace
+ * package, and `@corabase/server/schema` → its source entry: what a project's
  * modules import, resolved to this repository's source rather than a `dist`
  * that may predate the change under test.
  */
@@ -156,8 +156,8 @@ export function workspaceModuleAliases(): Record<string, string> {
     const aliases: Record<string, string> = {};
     for (const name of fs.readdirSync(path.join(REPO, "packages"))) {
         const source = path.join(REPO, "packages", name, "src", "index.ts");
-        if (fs.existsSync(source)) aliases[`@rebasepro/${name}`] = source;
+        if (fs.existsSync(source)) aliases[`@corabase/${name}`] = source;
     }
-    aliases["@rebasepro/server/schema"] = path.join(REPO, "packages", "server", "src", "schema", "index.ts");
+    aliases["@corabase/server/schema"] = path.join(REPO, "packages", "server", "src", "schema", "index.ts");
     return aliases;
 }

@@ -2,7 +2,7 @@
  * A static app's `routes` and `frameAncestors`, as the CLI and the runtime both
  * read them.
  *
- * Both checks live in `@rebasepro/types` because a bundle can come from any
+ * Both checks live in `@corabase/types` because a bundle can come from any
  * program: the runtime validates a bundle's entries with the same functions
  * the CLI validated the manifest with, so these pin what each will accept.
  * `frameAncestors` ends up inside a `Content-Security-Policy` header, so a

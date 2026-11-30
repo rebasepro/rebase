@@ -54,7 +54,7 @@ export interface ConnectOptions {
     roles?: string[];
     /**
      * The role(s) a Corabase app on this database runs requests as, when it is
-     * not `rebase_user` (`rls.requestRole` / `REBASE_RLS_REQUEST_ROLE`).
+     * not `rebase_user` (`rls.requestRole` / `CORABASE_RLS_REQUEST_ROLE`).
      * Replaces `rebase_user` in {@link CANDIDATE_EXPOSED_ROLES} and in the
      * checks that treat Corabase's request role specially. Without it, the roles
      * the database recorded in `rebase.schema_meta` are used, then
@@ -479,7 +479,7 @@ export interface Reader {
  * development database serves every client on ONE shared PGlite session, and
  * a session-level `default_transaction_read_only = on` left there made the
  * running dev backend, `db push` and sign-up fail every write with "cannot
- * execute … in a read-only transaction" until `rebase db stop`. A pooler in
+ * execute … in a read-only transaction" until `corabase db stop`. A pooler in
  * transaction mode hands a session to the next client the same way.
  */
 function beginReadOnly(client: Client, timeoutMs: number): () => Promise<void> {

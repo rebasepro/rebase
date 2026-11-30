@@ -1,4 +1,4 @@
-import type { SecurityRule } from "@rebasepro/types";
+import type { SecurityRule } from "@corabase/types";
 import postsCollection from "./posts";
 import authorsCollection from "./authors";
 import tagsCollection from "./tags";

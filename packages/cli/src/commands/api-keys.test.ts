@@ -1,13 +1,13 @@
 /**
- * What `rebase api-keys` is actually about to do.
+ * What `corabase api-keys` is actually about to do.
  *
  * `create` and `revoke` read a positional — the key's name, and the id of the
  * key to delete — and both parsed the line the way `auth reset-password` used
  * to: `arg` in permissive mode over `rawArgs.slice(4)`. That is wrong twice.
  *
- *   rebase api-keys revoke --foo          → DELETE /api/admin/api-keys/--foo
- *   rebase api-keys create --debug …      → a key named "--debug"
- *   rebase --debug api-keys revoke <id>   → revokes the key named "revoke"
+ *   corabase api-keys revoke --foo          → DELETE /api/admin/api-keys/--foo
+ *   corabase api-keys create --debug …      → a key named "--debug"
+ *   corabase --debug api-keys revoke <id>   → revokes the key named "revoke"
  *
  * None of these are hypothetical: `--debug` is what `bin/rebase.js` prints
  * after every failure as the thing to re-run with, so it is the likeliest token
@@ -23,13 +23,13 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ApiKeyMasked, ScopeSummary } from "@rebasepro/types";
-import { RebaseApiError } from "@rebasepro/client";
+import type { ApiKeyMasked, ScopeSummary } from "@corabase/types";
+import { RebaseApiError } from "@corabase/client";
 
 /** The project the commands see. A test that needs another one swaps it and puts it back. */
 const project = vi.hoisted(() => ({
     root: "/nonexistent/rebase-api-keys-test",
-    env: { SERVICE_KEY: "svc_test_key", REBASE_BASE_URL: "http://rebase.test" } as Record<string, string>
+    env: { SERVICE_KEY: "svc_test_key", CORABASE_BASE_URL: "http://rebase.test" } as Record<string, string>
 }));
 
 vi.mock("../utils/project", async importOriginal => {
@@ -120,7 +120,7 @@ describe("resolveRevokeKeyArgs", () => {
 
     it("names the command's help in the error", () => {
         expect(() => resolveRevokeKeyArgs(argv("api-keys", "revoke", "--wat")))
-            .toThrow(/rebase api-keys revoke --help/);
+            .toThrow(/corabase api-keys revoke --help/);
     });
 });
 
@@ -128,7 +128,7 @@ describe("resolveGetKeyArgs", () => {
     it("reads the id as a positional or as --id, and nothing else", () => {
         expect(resolveGetKeyArgs(argv("api-keys", "get", "key_123"))).toEqual({ id: "key_123" });
         expect(resolveGetKeyArgs(argv("api-keys", "get", "--id", "key_123"))).toEqual({ id: "key_123" });
-        expect(() => resolveGetKeyArgs(argv("api-keys", "get", "--wat"))).toThrow(/rebase api-keys get --help/);
+        expect(() => resolveGetKeyArgs(argv("api-keys", "get", "--wat"))).toThrow(/corabase api-keys get --help/);
     });
 });
 
@@ -271,13 +271,13 @@ describe("describeFailure", () => {
 
     /**
      * The hint named `SERVICE_KEY`, while the variable a scaffold's `.env`
-     * carries — and the one the server reads — is `REBASE_SERVICE_KEY`.
+     * carries — and the one the server reads — is `CORABASE_SERVICE_KEY`.
      */
     it("names the variable the key came from when the server refuses it", () => {
         const error = new RebaseApiError("Invalid token", { status: 401, code: "UNAUTHORIZED" });
 
         expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test")))
-            .toContain("The server at http://rebase.test did not accept REBASE_SERVICE_KEY from .env");
+            .toContain("The server at http://rebase.test did not accept CORABASE_SERVICE_KEY from .env");
         expect(plain(describeFailure("Failed to list API keys", error, "http://rebase.test", "SERVICE_KEY")))
             .toContain("did not accept SERVICE_KEY from .env");
     });
@@ -291,13 +291,13 @@ describe("describeFailure", () => {
             .toContain("Is the Corabase server running at http://rebase.test?");
     });
 
-    it("names the port `rebase dev` used, not only the PORT in .env", () => {
+    it("names the port `corabase dev` used, not only the PORT in .env", () => {
         // The tester's case: dev had served the project on 3732 and stopped,
         // and the hint sent them to 3001.
         const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-api-keys-hint-"));
         const cwd = process.cwd();
         try {
-            fs.writeFileSync(path.join(project, "rebase.json"), "{}");
+            fs.writeFileSync(path.join(project, "corabase.json"), "{}");
             fs.mkdirSync(path.join(project, ".rebase"));
             fs.writeFileSync(path.join(project, ".rebase", "state.json"), JSON.stringify({ port: 3732 }));
             process.chdir(project);
@@ -548,7 +548,7 @@ describe("the help and the flag specs", () => {
 /**
  * Where the service key is sent.
  *
- * With `rebase dev` stopped, `api-keys` and `storage` fell back to `.env`'s
+ * With `corabase dev` stopped, `api-keys` and `storage` fell back to `.env`'s
  * `PORT=3001` — the PORT every scaffold writes — and sent this project's admin
  * service key, as a bearer token, to whatever listened there. On the tester's
  * machine that was another project's server, which answered 401. The address
@@ -557,16 +557,16 @@ describe("the help and the flag specs", () => {
  */
 describe("resolveBackendAddress", () => {
     let root: string;
-    const originalBaseUrl = process.env.REBASE_BASE_URL;
+    const originalBaseUrl = process.env.CORABASE_BASE_URL;
 
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-api-keys-address-"));
-        delete process.env.REBASE_BASE_URL;
+        delete process.env.CORABASE_BASE_URL;
     });
     afterEach(() => {
         fs.rmSync(root, { recursive: true, force: true });
-        if (originalBaseUrl === undefined) delete process.env.REBASE_BASE_URL;
-        else process.env.REBASE_BASE_URL = originalBaseUrl;
+        if (originalBaseUrl === undefined) delete process.env.CORABASE_BASE_URL;
+        else process.env.CORABASE_BASE_URL = originalBaseUrl;
     });
 
     /** `.rebase/state.json`, as the backend writes it when it binds. */
@@ -584,7 +584,7 @@ describe("resolveBackendAddress", () => {
         const address = resolveBackendAddress({ PORT: "3001", SERVICE_KEY: "k" }, root);
 
         expect(address.url).toBeNull();
-        expect(address.url === null ? address.reason : "").toContain("rebase dev");
+        expect(address.url === null ? address.reason : "").toContain("corabase dev");
     });
 
     it("uses the address the running backend recorded for this project", () => {
@@ -594,7 +594,7 @@ describe("resolveBackendAddress", () => {
     });
 
     it("refuses an address whose server has stopped, and names it", () => {
-        // What the tester's checkout held after `rebase dev` was stopped.
+        // What the tester's checkout held after `corabase dev` was stopped.
         writeState({ port: 3732, baseUrl: "http://localhost:3732", pid: deadPid() });
         fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3732");
 
@@ -605,22 +605,22 @@ describe("resolveBackendAddress", () => {
     });
 
     it("does not take `.rebase-dev-url` alone as proof that anything is serving", () => {
-        // A `rebase dev` that was killed leaves it behind.
+        // A `corabase dev` that was killed leaves it behind.
         fs.writeFileSync(path.join(root, ".rebase-dev-url"), "http://localhost:3732");
 
         expect(resolveBackendAddress({}, root).url).toBeNull();
     });
 
-    it("sends it where the developer said: REBASE_BASE_URL in .env or the shell", () => {
-        expect(resolveBackendAddress({ REBASE_BASE_URL: "http://api.local:8080" }, root))
+    it("sends it where the developer said: CORABASE_BASE_URL in .env or the shell", () => {
+        expect(resolveBackendAddress({ CORABASE_BASE_URL: "http://api.local:8080" }, root))
             .toEqual({ url: "http://api.local:8080", source: "configured" });
 
-        process.env.REBASE_BASE_URL = "http://shell.local:9000";
-        expect(resolveBackendAddress({ REBASE_BASE_URL: "http://api.local:8080" }, root))
+        process.env.CORABASE_BASE_URL = "http://shell.local:9000";
+        expect(resolveBackendAddress({ CORABASE_BASE_URL: "http://api.local:8080" }, root))
             .toEqual({ url: "http://shell.local:9000", source: "configured" });
     });
 
-    /** `.rebase/cloud.json`, as `rebase cloud init --claim` writes it. */
+    /** `.rebase/cloud.json`, as `corabase cloud init --claim` writes it. */
     function writeCloudLink(apiUrl: string): void {
         fs.mkdirSync(path.join(root, ".rebase"), { recursive: true });
         fs.writeFileSync(path.join(root, ".rebase", "cloud.json"), JSON.stringify({
@@ -630,17 +630,17 @@ describe("resolveBackendAddress", () => {
 
     it("says so when `.env`'s address is the cloud project `init --claim` linked, not one the developer chose", () => {
         writeCloudLink("https://todo-x.rebase.website");
-        const address = resolveBackendAddress({ REBASE_BASE_URL: "https://todo-x.rebase.website/" }, root);
+        const address = resolveBackendAddress({ CORABASE_BASE_URL: "https://todo-x.rebase.website/" }, root);
 
         expect(address).toMatchObject({ url: "https://todo-x.rebase.website/", cloudProject: "todo-x" });
-        expect(cloudTargetNote(address)).toContain("REBASE_BASE_URL in .env is the address of cloud project todo-x");
+        expect(cloudTargetNote(address)).toContain("CORABASE_BASE_URL in .env is the address of cloud project todo-x");
     });
 
     it("says nothing when the address was set in the shell, or is not the linked project's", () => {
         writeCloudLink("https://todo-x.rebase.website");
-        expect(cloudTargetNote(resolveBackendAddress({ REBASE_BASE_URL: "http://api.local:8080" }, root))).toBeUndefined();
+        expect(cloudTargetNote(resolveBackendAddress({ CORABASE_BASE_URL: "http://api.local:8080" }, root))).toBeUndefined();
 
-        process.env.REBASE_BASE_URL = "https://todo-x.rebase.website";
+        process.env.CORABASE_BASE_URL = "https://todo-x.rebase.website";
         expect(cloudTargetNote(resolveBackendAddress({}, root))).toBeUndefined();
     });
 });
@@ -653,8 +653,8 @@ describe("a command with no server to reach", () => {
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-api-keys-stopped-"));
         project.root = root;
-        // The scaffold's `.env`: a service key and PORT=3001, no REBASE_BASE_URL.
-        project.env = { REBASE_SERVICE_KEY: "svc_this_project", PORT: "3001" };
+        // The scaffold's `.env`: a service key and PORT=3001, no CORABASE_BASE_URL.
+        project.env = { CORABASE_SERVICE_KEY: "svc_this_project", PORT: "3001" };
         errors = [];
         vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
         vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -676,6 +676,6 @@ describe("a command with no server to reach", () => {
 
         expect(fetch).not.toHaveBeenCalled();
         expect(plain(errors)).toContain("not sent");
-        expect(plain(errors)).toContain("rebase dev");
+        expect(plain(errors)).toContain("corabase dev");
     });
 });

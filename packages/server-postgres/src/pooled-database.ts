@@ -18,7 +18,7 @@
  * @module
  */
 import { Client, type Pool } from "pg";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { searchPathList } from "./connection";
 
 function quoteIdent(name: string): string {

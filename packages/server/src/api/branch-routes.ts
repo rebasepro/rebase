@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { isBranchAdmin, type BranchDiffOptions, type BranchMergeOptions, type DatabaseAdmin } from "@rebasepro/types";
+import { isBranchAdmin, type BranchDiffOptions, type BranchMergeOptions, type DatabaseAdmin } from "@corabase/types";
 import { ApiError } from "./errors";
 import type { HonoEnv } from "./types";
 import { logger } from "../utils/logger";

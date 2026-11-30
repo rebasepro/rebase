@@ -7,7 +7,7 @@ import { logger } from "../src/utils/logger";
  * Making a two-halves-disagree deployment say so at boot.
  *
  * A managed runtime is assembled from an image and a bundle. The image supplies
- * `@rebasepro/server`; every driver comes from the bundle's own dependencies,
+ * `@corabase/server`; every driver comes from the bundle's own dependencies,
  * pinned by the project's package.json. Nothing compared the two, so the
  * platform could ship a fix, roll every tenant onto the new image, and leave
  * all of them running a driver from before the fix — with no line anywhere
@@ -23,7 +23,7 @@ function source(overrides: Partial<InitializedDataSource> = {}): InitializedData
     return {
         key: "(default)",
         engine: "postgres",
-        driverPackage: "@rebasepro/server-postgres",
+        driverPackage: "@corabase/server-postgres",
         driverVersion: "0.12.0",
         bootstrapper: {} as InitializedDataSource["bootstrapper"],
         connection: {} as InitializedDataSource["connection"],
@@ -69,7 +69,7 @@ describe("warnOnDriverSkew", () => {
     it("warns when the driver is a minor or more ahead of the runtime", () => {
         // The pairing that cost a day: the image shipped framework 0.13.0 while
         // the bundle was built against 0.15.0, so a feature split across
-        // `@rebasepro/server` and the driver had only its driver half present.
+        // `@corabase/server` and the driver had only its driver half present.
         // Realtime channels went silently inert — the socket connected, frames
         // were accepted, and nothing fanned out. Nobody chose this pairing; a
         // floating runtime range produced it when the image lagged.

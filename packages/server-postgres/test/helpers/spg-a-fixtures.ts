@@ -3,7 +3,7 @@
  * name, and a registry that answers `getPgTable` from a fixed map.
  */
 import type { PgTable } from "drizzle-orm/pg-core";
-import type { LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./tables";
 

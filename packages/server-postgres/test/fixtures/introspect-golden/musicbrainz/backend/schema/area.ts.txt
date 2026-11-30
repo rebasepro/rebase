@@ -1,11 +1,11 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { areaType } from "./area_type";
 import { areaTag } from "./area_tag";
 import { areaTagRaw } from "./area_tag_raw";
 import { artist } from "./artist";
 import { editor } from "./editor";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "name" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const area = defineTable("area", {
     columns: {

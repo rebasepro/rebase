@@ -1,5 +1,5 @@
 ---
-sourceHash: 40ba7a704b88c071
+sourceHash: 0d08622cd85d42e2
 title: Relations
 sidebar_label: Relations
 description: "Vincule tabelas com rel.belongsTo, hasOne, hasMany, manyToMany e via: chaves estrangeiras vinculadas ou derivadas, tabelas de junção com colunas _pivot, regras de exclusão, regras de nomenclatura e joins multi-hop."
@@ -12,7 +12,7 @@ definir o vínculo.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -82,7 +82,7 @@ A relação pode ser **vinculada (bound)** a uma coluna declarada por você, ou 
   relação são aplicados a essa coluna derivada.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Derivada: uma coluna `author_id`, servida como `authorId`.
@@ -132,7 +132,7 @@ mesmo tipo de vínculo, mas com no máximo uma linha do outro lado. Nenhum dos d
 destino declara o `belongsTo` que armazena a chave.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 import { profiles } from "./profiles";
 
@@ -173,7 +173,7 @@ unidos por outro identificador (um ID de identidade externa, um SKU), `sourceKey
 a coluna nesta tabela:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { applications } from "./applications";
 
 export const talents = defineTable("talents", {
@@ -200,7 +200,7 @@ segurança em nível de linha (RLS) própria. A remoção de um vínculo exclui 
 o destino.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const projects = defineTable("projects", {
@@ -236,7 +236,7 @@ utilizando `targetKey`; um auto-vínculo cujas duas colunas resolvam para o mesm
 recusado na compilação do schema:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 
 export const tracks = defineTable("tracks", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text().notNull() },
@@ -251,7 +251,7 @@ export const tracks = defineTable("tracks", {
 ```
 
 O destino também pode ser uma view (`defineView`): `db push`, inicialização e `schema
-generate` criam a tabela de junção para ela, e o comando `rebase doctor` contabiliza essa
+generate` criam a tabela de junção para ela, e o comando `corabase doctor` contabiliza essa
 junção como gerenciada. Uma view não declara `manyToMany` próprios.
 
 ### `_pivot`: as colunas próprias da junção
@@ -289,7 +289,7 @@ regras de segurança em nível de linha (RLS). Consulte
 condição que não seja uma chave estrangeira simples.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { permissions } from "./permissions";
 
 export const members = defineTable("members", {

@@ -2,10 +2,10 @@
  * The cross-instance transport for channel broadcast and presence, and the
  * contract anyone implementing one has to meet.
  *
- * These types live in `@rebasepro/types` rather than in the Postgres adapter on
+ * These types live in `@corabase/types` rather than in the Postgres adapter on
  * purpose: a transport package should depend on the contract, not on the
  * database driver that happens to ship the default implementation. A
- * `@rebasepro/channel-bus-<something>` package needs this file and nothing else.
+ * `@corabase/channel-bus-<something>` package needs this file and nothing else.
  *
  * Why a transport exists at all: entity/collection realtime already spans
  * instances (CDC, or per-mutation LISTEN/NOTIFY). Channel broadcast and presence
@@ -221,7 +221,7 @@ export type ChannelBusSetting = ChannelBusConfig | ChannelBus;
  * for a built-in one.
  *
  * Structural rather than nominal so that an instance from a *different copy* of
- * `@rebasepro/types` — an entirely normal outcome of a separately versioned
+ * `@corabase/types` — an entirely normal outcome of a separately versioned
  * transport package — is still recognised.
  */
 export function isChannelBusInstance(setting: ChannelBusSetting | undefined): setting is ChannelBus {

@@ -1,8 +1,8 @@
 /**
- * `@rebasepro/rls-check` — a read-only Row-Level Security audit for any
+ * `@corabase/rls-check` — a read-only Row-Level Security audit for any
  * PostgreSQL database.
  *
- *   npx @rebasepro/rls-check   # reads DATABASE_URL, POSTGRES_URL, then ./.env
+ *   npx @corabase/rls-check   # reads DATABASE_URL, POSTGRES_URL, then ./.env
  *
  * Two entry points:
  *

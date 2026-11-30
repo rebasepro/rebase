@@ -17,10 +17,10 @@ import React from "react";
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { render, screen, within } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
-import type { DataDriver } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { Rebase } from "@rebasepro/app";
-import { CollectionPanel, RecordDetail, RecordForm } from "@rebasepro/cms";
+import type { DataDriver } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { Rebase } from "@corabase/app";
+import { CollectionPanel, RecordDetail, RecordForm } from "@corabase/cms";
 import { clearFetchCache } from "../../../app/src/hooks/data/useFetch";
 import { fakeStorageSource } from "../helpers/fakes";
 

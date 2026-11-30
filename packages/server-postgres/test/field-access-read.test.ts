@@ -14,8 +14,8 @@
  * parameter added to a dozen signatures is a parameter forgotten on the
  * thirteenth. These tests establish it the way the driver does.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import type { ColumnDescriptor, TableDescriptor } from "@rebasepro/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
+import type { ColumnDescriptor, TableDescriptor } from "@corabase/types";
 import { toRestRow, stripUnreadable, canReadRelation } from "../src/services/row-pipeline";
 import { withFieldViewer, currentFieldViewer } from "../src/services/field-viewer";
 import { FixtureTableRegistry } from "./helpers/tables";

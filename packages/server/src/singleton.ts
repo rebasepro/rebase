@@ -1,4 +1,4 @@
-import type { RebaseServerClient } from "@rebasepro/types";
+import type { RebaseServerClient } from "@corabase/types";
 import { hostEnv } from "./utils/host";
 
 /**
@@ -9,7 +9,7 @@ import { hostEnv } from "./utils/host";
  * That is the normal layout under the managed runtime, not an edge case: the
  * image ships the framework at `/app/node_modules`, while a project's bundle
  * installs its own dependencies into `/bundle/node_modules` — and every custom
- * function imports `defineFunction` from `@rebasepro/server`, which resolves to
+ * function imports `defineFunction` from `@corabase/server`, which resolves to
  * the bundle's transitively-installed copy. `initializeRebaseBackend()` then ran
  * against `/app`'s copy while every function held `/bundle`'s, so `rebase.data`,
  * `rebase.storage` and `rebase.dataAsAdmin` threw "server not initialized yet"
@@ -19,7 +19,7 @@ import { hostEnv } from "./utils/host";
  * per-module: whichever copy boots publishes here, and every other copy — same
  * version or not — reads the same live client.
  */
-const INSTANCE_SLOT = Symbol.for("@rebasepro/server:singleton-instance");
+const INSTANCE_SLOT = Symbol.for("@corabase/server:singleton-instance");
 
 /**
  * A *function* that answers "which client is this call for", for hosts where
@@ -43,7 +43,7 @@ const INSTANCE_SLOT = Symbol.for("@rebasepro/server:singleton-instance");
  * users to thread a client through their handlers, which is a rewrite of every
  * function file in existence.
  */
-const RESOLVER_SLOT = Symbol.for("@rebasepro/server:singleton-resolver");
+const RESOLVER_SLOT = Symbol.for("@corabase/server:singleton-resolver");
 
 type GlobalWithInstance = typeof globalThis & {
     [INSTANCE_SLOT]?: RebaseServerClient | null;
@@ -129,7 +129,7 @@ export function _resetRebaseMock(): void {
  * which makes it **admin-scoped, not RLS-bypassing**: every read and write runs
  * in a transaction that has done `SET LOCAL ROLE rebase_user` with
  * `app.uid = 'service'`, and policies are evaluated against that. No
- * `REBASE_SERVICE_KEY` is required.
+ * `CORABASE_SERVICE_KEY` is required.
  *
  * It clears the default policies through their `rolesOverlap(['admin'])` arm —
  * which is why the difference rarely shows. It shows when you write your own:
@@ -159,12 +159,12 @@ export function _resetRebaseMock(): void {
  *
  * **Control plane** (`rebase.auth`, `rebase.admin`, `rebase.storage`, etc.):
  * Routes through the Hono app's internal request handler. An internal per-boot
- * credential is generated automatically when `REBASE_SERVICE_KEY` is not set,
+ * credential is generated automatically when `CORABASE_SERVICE_KEY` is not set,
  * so control-plane calls always authenticate.
  *
  * @example
  * ```typescript
- * import { rebase } from "@rebasepro/server";
+ * import { rebase } from "@corabase/server";
  *
  * // In a cron job, hook, or trusted service file (admin scope, RLS evaluated
  * // as `{ uid: "service", roles: ["admin"] }`):

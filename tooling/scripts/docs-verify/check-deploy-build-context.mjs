@@ -59,17 +59,17 @@ const RULES = [
     {
         id: "scaffold-dockerfile",
         // The rule above assumed a `backend/Dockerfile` whose context was
-        // merely wrong. There is no such file: `rebase init` scaffolds a
+        // merely wrong. There is no such file: `corabase init` scaffolds a
         // project whose compose stack mounts a bundle into the PUBLISHED
         // runtime image, and the only Dockerfile the CLI writes comes from
-        // `rebase eject`, at the project root. Six guides told the reader to
+        // `corabase eject`, at the project root. Six guides told the reader to
         // build one anyway — `docker build -f backend/Dockerfile .` against a
         // path that does not exist, which is where every one of them stopped.
         // All six locales. This was English-only while the translations still
         // carried the recipe — failing on them would have blocked the fix to
         // the page they were made from — and the replay landed with W5-07.
         re: /backend\/Dockerfile/,
-        hint: "the scaffold ships no backend/Dockerfile — use `rebase build` plus " +
+        hint: "the scaffold ships no backend/Dockerfile — use `corabase build` plus " +
             "`FROM rebasepro/server:<version>` / `COPY dist-bundle /bundle`, the shape " +
             "self-hosting.md and hetzner.md use"
     }

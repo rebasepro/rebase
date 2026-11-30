@@ -74,7 +74,7 @@ import {
     Typography,
     VirtualTable,
     type VirtualTableColumn
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { Dot, SectionBlock, SpecimenLabel } from "./SectionBlock";
 
 /* ══════════════════════════════════════════════════════════════════════

@@ -1,4 +1,4 @@
-import type { PostgresCollectionConfig } from "@rebasepro/types";
+import type { PostgresCollectionConfig } from "@corabase/types";
 import { PRIORITIES, timestamps } from "../fragments.js";
 import { audit } from "../audit.js";
 import { notifyOwner } from "../notify.js";

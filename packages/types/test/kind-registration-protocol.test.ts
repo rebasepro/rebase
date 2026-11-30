@@ -23,7 +23,7 @@
 import { registerResourceKind, resourceKind, resourceKinds, type ResourceKindSpec } from "../src/types/resources";
 import "../src/types/resource_kinds";
 
-const LEGACY_KEY = Symbol.for("@rebasepro/types.resourceRegistry");
+const LEGACY_KEY = Symbol.for("@corabase/types.resourceRegistry");
 
 interface LegacyRegistry {
     kinds: Map<string, ResourceKindSpec>;
@@ -68,7 +68,7 @@ const DATABASE_0_17_0: ResourceKindSpec = {
     kind: "database",
     engines: ["postgres", "mongodb", "firestore", "sqlite"],
     defaultEngine: "postgres",
-    envBases: ["DATABASE_URL", "REBASE_DRIVER", "REBASE_DB_POOL_MAX"],
+    envBases: ["DATABASE_URL", "CORABASE_DRIVER", "CORABASE_DB_POOL_MAX"],
     optionKeys: ["databaseId", "migrations"],
     implicitDefault: true
 } as ResourceKindSpec;
@@ -118,7 +118,7 @@ describe("an old inlined copy registers beside the current one", () => {
 
     /**
      * The legacy map is not ignored, only deprioritised. A third-party driver
-     * built against an older `@rebasepro/types` registers kinds of its own, and
+     * built against an older `@corabase/types` registers kinds of its own, and
      * dropping them would turn a registered kind into "unknown resource kind".
      */
     it("still sees a kind only a legacy copy registered", () => {

@@ -31,7 +31,7 @@ const CUSTOM_TYPE_TOKEN = /\s*(?:([A-Za-z_][A-Za-z0-9_$]*)|("(?:[^"]|"")+")|(\.)
  *
  * @group Schema
  *
- * @internal Shared with @rebasepro/server-postgres's planner; not part of the public API.
+ * @internal Shared with @corabase/server-postgres's planner; not part of the public API.
  */
 export function customSqlTypeProblem(sqlType: string): string | undefined {
     const text = sqlType.trim();

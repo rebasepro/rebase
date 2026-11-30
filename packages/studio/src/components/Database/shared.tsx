@@ -9,8 +9,8 @@ import {
     DialogContent,
     DialogTitle,
     Typography
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import type { LoadFailure } from "../load-failure";
 import { LoadFailureView } from "../load-failure-view";
 

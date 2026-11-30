@@ -1,5 +1,5 @@
 /**
- * `rebase cloud db connect` — a local port that is your cloud database.
+ * `corabase cloud db connect` — a local port that is your cloud database.
  *
  * ## What this replaces
  *
@@ -235,7 +235,7 @@ export async function dbConnect(rawArgs: string[]): Promise<void> {
                 console.log(
                     chalk.gray("  The password is hidden. Re-run with --reveal to print it in the URL,")
                 );
-                console.log(chalk.gray("  or read it with `rebase cloud db info --reveal`."));
+                console.log(chalk.gray("  or read it with `corabase cloud db info --reveal`."));
                 console.log("");
             }
             console.log(chalk.gray("  Leave this running, and point any Postgres client at it."));
@@ -292,7 +292,7 @@ export function tunnelListener(client: SessionHolder, endpoint: string): net.Ser
             () => {
                 warn(
                     "A connection was closed: the session this tunnel signs in with has expired and could not be refreshed.",
-                    "Run `rebase cloud login`, then connect again."
+                    "Run `corabase cloud login`, then connect again."
                 );
                 socket.destroy();
             }

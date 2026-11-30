@@ -3,7 +3,7 @@
  *
  * ## Why processes and not `app.request()`
  *
- * Everything else covering `REBASE_ROLE` drives `initializeRebaseBackend`
+ * Everything else covering `CORABASE_ROLE` drives `initializeRebaseBackend`
  * in-process with a fake bootstrapper. That proves the gates are wired; it
  * cannot prove a split deployment *works*, because every interesting failure
  * lives outside what an in-process fake reaches:
@@ -58,7 +58,7 @@ function baseEnv(): Record<string, string> {
         NODE_ENV: "test",
         DATABASE_URL: container.connectionString,
         JWT_SECRET,
-        REBASE_SERVICE_KEY: SERVICE_KEY,
+        CORABASE_SERVICE_KEY: SERVICE_KEY,
         // Let the OS choose, and read back what it chose from the boot line.
         PORT: "0",
         // Public-select is what this fixture declares; without this the data
@@ -240,7 +240,7 @@ async function setStampedSchemaVersion(value: string): Promise<void> {
  * gitignored and the test is self-contained in CI.
  */
 async function linkDriverIntoFixture(): Promise<void> {
-    const scope = path.join(PROJECT_ROOT, "node_modules", "@rebasepro");
+    const scope = path.join(PROJECT_ROOT, "node_modules", "@corabase");
     const link = path.join(scope, "server-postgres");
 
     await fs.mkdir(scope, { recursive: true });
@@ -261,20 +261,20 @@ afterAll(async () => {
 describe("refusals, from the real environment", () => {
     it("refuses a functions process that would also provision the schema", async () => {
         // The state a first attempt at a split deployment lands in: nothing set,
-        // so REBASE_MIGRATE_ON_BOOT defaults to `ensure` and every process races
+        // so CORABASE_MIGRATE_ON_BOOT defaults to `ensure` and every process races
         // to create the same tables.
-        const said = await startExpectingRefusal({ REBASE_ROLE: "functions" });
+        const said = await startExpectingRefusal({ CORABASE_ROLE: "functions" });
 
-        expect(said).toMatch(/REBASE_MIGRATE_ON_BOOT/);
+        expect(said).toMatch(/CORABASE_MIGRATE_ON_BOOT/);
         // The fix, not just the complaint.
-        expect(said).toMatch(/REBASE_MIGRATE_ON_BOOT=none/);
+        expect(said).toMatch(/CORABASE_MIGRATE_ON_BOOT=none/);
     }, 120_000);
 
     it("refuses a function name the bundle does not contain, and lists what it has", async () => {
         const said = await startExpectingRefusal({
-            REBASE_ROLE: "functions",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_ONLY: "echoo"
+            CORABASE_ROLE: "functions",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_ONLY: "echoo"
         });
 
         expect(said).toMatch(/echoo/);
@@ -283,12 +283,12 @@ describe("refusals, from the real environment", () => {
 
     it("refuses an upstream set on a process that does not read it", async () => {
         const said = await startExpectingRefusal({
-            REBASE_ROLE: "functions",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
+            CORABASE_ROLE: "functions",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
         });
 
-        expect(said).toMatch(/only read by REBASE_ROLE=api/);
+        expect(said).toMatch(/only read by CORABASE_ROLE=api/);
     }, 120_000);
 });
 
@@ -297,7 +297,7 @@ describe("a functions process against an unprovisioned database", () => {
 
     beforeAll(async () => {
         expect(await tableExists("split_notes")).toBe(false);
-        functions = await start({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" });
+        functions = await start({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" });
     }, 180_000);
 
     it("creates no tables", async () => {
@@ -330,7 +330,7 @@ describe("a functions process against an unprovisioned database", () => {
     });
 
     it("installs no change-capture machinery", async () => {
-        // The role refuses to boot with REBASE_MIGRATE_ON_BOOT set, on the
+        // The role refuses to boot with CORABASE_MIGRATE_ON_BOOT set, on the
         // grounds that exactly one process owns schema DDL — and then installed
         // CDC anyway, from a code path that never asked the role: a schema, a
         // trigger function, and `DROP TRIGGER … ; CREATE TRIGGER …` per
@@ -352,7 +352,7 @@ describe("the api process", () => {
     let api: Process;
 
     beforeAll(async () => {
-        api = await start({ REBASE_ROLE: "api", REBASE_MIGRATE_ON_BOOT: "ensure" });
+        api = await start({ CORABASE_ROLE: "api", CORABASE_MIGRATE_ON_BOOT: "ensure" });
     }, 180_000);
 
     it("provisions the schema the functions process would not", async () => {
@@ -395,11 +395,11 @@ describe("the api process forwarding to the functions process", () => {
     let api: Process;
 
     beforeAll(async () => {
-        functions = await start({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" });
+        functions = await start({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" });
         api = await start({
-            REBASE_ROLE: "api",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_UPSTREAM: functions.origin
+            CORABASE_ROLE: "api",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_UPSTREAM: functions.origin
         });
     }, 180_000);
 
@@ -476,11 +476,11 @@ describe("the api process forwarding to the functions process", () => {
 });
 
 describe("serving one named function", () => {
-    it("mounts what REBASE_FUNCTIONS_ONLY names", async () => {
+    it("mounts what CORABASE_FUNCTIONS_ONLY names", async () => {
         const functions = await start({
-            REBASE_ROLE: "functions",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_ONLY: "echo"
+            CORABASE_ROLE: "functions",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_ONLY: "echo"
         });
 
         expect((await fetch(`${functions.origin}/api/functions/echo/hello`)).status).toBe(200);
@@ -488,9 +488,9 @@ describe("serving one named function", () => {
 
     it("mounts nothing when the only function is excluded", async () => {
         const functions = await start({
-            REBASE_ROLE: "functions",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_EXCLUDE: "echo"
+            CORABASE_ROLE: "functions",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_EXCLUDE: "echo"
         });
 
         expect((await fetch(`${functions.origin}/api/functions/echo/hello`)).status).toBe(404);
@@ -540,7 +540,7 @@ describe("the schema stamp", () => {
      * once, here, naming the file to edit.
      */
     it("declares the contract this runtime implements", async () => {
-        const { RUNTIME_CONTRACT_VERSION } = await import("@rebasepro/types");
+        const { RUNTIME_CONTRACT_VERSION } = await import("@corabase/types");
         const manifest = JSON.parse(
             await fs.readFile(path.join(PROJECT_ROOT, "manifest.json"), "utf-8")
         ) as { runtime: { contract: number } };
@@ -560,7 +560,7 @@ describe("the schema stamp", () => {
     });
 
     it("lets a matching process boot quietly", async () => {
-        const functions = await start({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" });
+        const functions = await start({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" });
 
         expect(functions.output()).not.toMatch(/different set of tables/);
         expect((await fetch(`${functions.origin}/api/functions/echo/hello`)).status).toBe(200);
@@ -572,7 +572,7 @@ describe("the schema stamp", () => {
         const real = await stampedSchemaVersion();
         await setStampedSchemaVersion("v2:0000000000000000");
         try {
-            const functions = await start({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" });
+            const functions = await start({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" });
 
             // Warns by default: mid-rollout disagreement is normal, and a
             // deployment that crash-loops through its own rollout has traded a
@@ -585,14 +585,14 @@ describe("the schema stamp", () => {
         }
     }, 120_000);
 
-    it("refuses the boot under REBASE_REQUIRE_SCHEMA_MATCH", async () => {
+    it("refuses the boot under CORABASE_REQUIRE_SCHEMA_MATCH", async () => {
         const real = await stampedSchemaVersion();
         await setStampedSchemaVersion("v2:0000000000000000");
         try {
             const said = await startExpectingRefusal({
-                REBASE_ROLE: "functions",
-                REBASE_MIGRATE_ON_BOOT: "none",
-                REBASE_REQUIRE_SCHEMA_MATCH: "true"
+                CORABASE_ROLE: "functions",
+                CORABASE_MIGRATE_ON_BOOT: "none",
+                CORABASE_REQUIRE_SCHEMA_MATCH: "true"
             });
 
             expect(said).toMatch(/different set of tables/);
@@ -603,14 +603,14 @@ describe("the schema stamp", () => {
 
     it("does not stamp from a process that provisioned nothing", async () => {
         // The chart's default runs an external migration Job and gives every
-        // pod REBASE_MIGRATE_ON_BOOT=none — including the api, whose role still
+        // pod CORABASE_MIGRATE_ON_BOOT=none — including the api, whose role still
         // permits provisioning. Keyed on permission rather than on outcome, that
         // api would overwrite the Job's stamp with its own and the check would
         // agree with whatever booted last.
         const before = await stampedSchemaVersion();
         await setStampedSchemaVersion("v1:1111111111111111");
         try {
-            await start({ REBASE_ROLE: "api", REBASE_MIGRATE_ON_BOOT: "none" });
+            await start({ CORABASE_ROLE: "api", CORABASE_MIGRATE_ON_BOOT: "none" });
 
             expect(await stampedSchemaVersion()).toBe("v1:1111111111111111");
         } finally {
@@ -622,9 +622,9 @@ describe("the schema stamp", () => {
 describe("a deployment that sets no role at all", () => {
     /**
      * The shape every existing deployment is in, and the one Corabase Cloud's
-     * managed runtime boots: `buildManagedContainer` sets `REBASE_BUNDLE`,
+     * managed runtime boots: `buildManagedContainer` sets `CORABASE_BUNDLE`,
      * `NODE_ENV` and `PORT` and nothing else, so a tenant pod resolves
-     * `REBASE_ROLE=all`.
+     * `CORABASE_ROLE=all`.
      *
      * This is the compatibility assertion for the whole feature. If it ever
      * fails, every managed tenant and every self-hosted single container is
@@ -660,21 +660,21 @@ describe("the chart's migration Job", () => {
     /**
      * The env `infra/charts/rebase/templates/job-migrate.yaml` gives its one
      * container, against a database nothing has touched — then the pod that
-     * follows it, with `REBASE_MIGRATE_ON_BOOT=none` as the chart writes on
+     * follows it, with `CORABASE_MIGRATE_ON_BOOT=none` as the chart writes on
      * every unit when the Job owns the schema.
      *
-     * The Job used to run as `REBASE_ROLE=worker`, which the runtime refuses
-     * beside `REBASE_MIGRATE_ON_BOOT=ensure`, so every default install stopped
+     * The Job used to run as `CORABASE_ROLE=worker`, which the runtime refuses
+     * beside `CORABASE_MIGRATE_ON_BOOT=ensure`, so every default install stopped
      * at its pre-install hook. `check:chart` now resolves each rendered unit's
      * env with the runtime's role rules; this is the other half — that a run in
      * this shape really provisions and exits on a real database.
      */
     const JOB_ENV = {
-        REBASE_ROLE: "all",
-        REBASE_MIGRATE_ON_BOOT: "ensure",
-        REBASE_CRON_SCHEDULER: "false",
-        REBASE_JOB_WORKERS: "false",
-        REBASE_PROVISION_ONLY: "true"
+        CORABASE_ROLE: "all",
+        CORABASE_MIGRATE_ON_BOOT: "ensure",
+        CORABASE_CRON_SCHEDULER: "false",
+        CORABASE_JOB_WORKERS: "false",
+        CORABASE_PROVISION_ONLY: "true"
     };
     let databaseUrl: string;
 
@@ -720,10 +720,10 @@ describe("the chart's migration Job", () => {
     }, 60_000);
 
     it("would have been refused as a worker — the shape it had before", async () => {
-        const run = await runToExit({ ...JOB_ENV, REBASE_ROLE: "worker", DATABASE_URL: databaseUrl });
+        const run = await runToExit({ ...JOB_ENV, CORABASE_ROLE: "worker", DATABASE_URL: databaseUrl });
 
         expect(run.code).not.toBe(0);
-        expect(run.output).toMatch(/REBASE_ROLE="worker" cannot also provision the database schema/);
+        expect(run.output).toMatch(/CORABASE_ROLE="worker" cannot also provision the database schema/);
         expect(await notesTableExists()).toBe(false);
     }, 120_000);
 
@@ -736,9 +736,9 @@ describe("the chart's migration Job", () => {
     }, 120_000);
 
     it("leaves a schema the pod after it serves, without that pod provisioning", async () => {
-        const pod = await start({ REBASE_MIGRATE_ON_BOOT: "none", DATABASE_URL: databaseUrl });
+        const pod = await start({ CORABASE_MIGRATE_ON_BOOT: "none", DATABASE_URL: databaseUrl });
         try {
-            expect(pod.output()).toMatch(/Table schema: skipped — REBASE_MIGRATE_ON_BOOT=none/);
+            expect(pod.output()).toMatch(/Table schema: skipped — CORABASE_MIGRATE_ON_BOOT=none/);
             expect((await fetch(`${pod.origin}/api/data/notes`)).status).toBe(200);
         } finally {
             await stop(pod);

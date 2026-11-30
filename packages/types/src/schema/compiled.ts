@@ -92,7 +92,7 @@ export interface CompiledAuthHooks {
  * hooks, and the definition it was compiled from (for the planner, which reads
  * relation thunks and index predicates).
  *
- * Produced by `compileSchema` (`@rebasepro/common`) and handed by server boot
+ * Produced by `compileSchema` (`@corabase/common`) and handed by server boot
  * to the data driver, which wraps each in its own runtime record. Nothing here
  * is ever serialized: serve `descriptor`, never the compiled table.
  *

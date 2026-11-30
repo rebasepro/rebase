@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import { ApiError, declaredErrorAnswer, errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import { logger } from "../src/utils/logger";
-import { RebaseApiError, RebaseClientError } from "@rebasepro/types";
-import { callbackRefusal, toCallbackError } from "@rebasepro/common";
+import { RebaseApiError, RebaseClientError } from "@corabase/types";
+import { callbackRefusal, toCallbackError } from "@corabase/common";
 
 // ── A real Hono app whose one route throws ───────────────────────────────
 /** What `errorHandler` answers for `err`, thrown from a route at `path`, as a client receives it. */

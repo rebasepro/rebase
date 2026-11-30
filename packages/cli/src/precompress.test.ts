@@ -1,5 +1,5 @@
 /**
- * `rebase build` writes `.br` and `.gz` beside a static app's hashed assets.
+ * `corabase build` writes `.br` and `.gz` beside a static app's hashed assets.
  *
  * Without them the runtime gzips each chunk on the fly — once per process for
  * a hashed one, so the first visitor after every deploy pays for it — and never
@@ -11,7 +11,7 @@ import path from "path";
 import zlib from "zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildStaticBundle, foldStaticIntoBundle } from "./bundle";
-import { isContentHashedFileName } from "@rebasepro/types";
+import { isContentHashedFileName } from "@corabase/types";
 import { precompressStaticAssets } from "./precompress";
 
 const CHUNK = "export const value = 1;\n".repeat(200);

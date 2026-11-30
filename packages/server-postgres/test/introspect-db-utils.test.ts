@@ -280,7 +280,7 @@ foreign_column_name: "id" }
 // ═══════════════════════════════════════════════════════════════════════
 describe("mergeIndexModule", () => {
     const existing = [
-        "import type { DefaultRls } from \"@rebasepro/server/schema\";",
+        "import type { DefaultRls } from \"@corabase/server/schema\";",
         "",
         "export { users } from \"./users\";",
         "",

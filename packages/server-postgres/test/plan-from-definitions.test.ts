@@ -15,7 +15,7 @@
  * collections: every lowered property carried its definition, and every
  * relation target was the collection that table lowered to.)
  */
-import { isColumnBuilder, isTableDef, isViewDef, type AnyTableDef, type AnyViewDef } from "@rebasepro/types";
+import { isColumnBuilder, isTableDef, isViewDef, type AnyTableDef, type AnyViewDef } from "@corabase/types";
 
 import { loadPlanCorpus, type PlanCorpus } from "./helpers/plan-corpus";
 import { compileSet, liftSet } from "./helpers/plan-tables";

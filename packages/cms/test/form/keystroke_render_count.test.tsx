@@ -19,7 +19,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { AdminCollection, FieldProps, FormContext, PostgresProperties } from "@rebasepro/cms-types";
+import type { AdminCollection, FieldProps, FormContext, PostgresProperties } from "@corabase/cms-types";
 
 class ResizeObserverStub {
     observe() {}
@@ -30,8 +30,8 @@ Object.assign(global, { ResizeObserver: ResizeObserverStub });
 
 // Calls of `flattenKeys` on a draft handed to the form, by the draft.
 const mockFlattened = new Map<unknown, number>();
-jest.mock("@rebasepro/app", () => {
-    const actualFlattenKeys = (jest.requireActual("@rebasepro/app") as { flattenKeys: (o: unknown) => string[] }).flattenKeys;
+jest.mock("@corabase/app", () => {
+    const actualFlattenKeys = (jest.requireActual("@corabase/app") as { flattenKeys: (o: unknown) => string[] }).flattenKeys;
     const overrides: Record<string, unknown> = {
         flattenKeys: (o: unknown) => {
             mockFlattened.set(o, (mockFlattened.get(o) ?? 0) + 1);
@@ -46,7 +46,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
@@ -85,7 +85,7 @@ jest.mock("../../src/form/resolve_form_properties", () => {
     };
 });
 
-import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@rebasepro/app";
+import { AuthControllerContext, CustomizationControllerContext, RebaseI18nProvider } from "@corabase/app";
 import { EntityForm } from "../../src/form/EntityForm";
 import { rowOf, saving } from "../helpers/form_rows";
 import { fakeAuthController, fakeCustomization, fakeUser } from "../helpers/fakes";

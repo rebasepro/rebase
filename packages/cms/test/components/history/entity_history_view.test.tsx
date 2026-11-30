@@ -10,10 +10,10 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { DataDriver } from "@rebasepro/types";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
-import { Rebase, RlsSimulationContext } from "@rebasepro/app";
-import type { RlsSimulationController } from "@rebasepro/app";
+import type { DataDriver } from "@corabase/types";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
+import { Rebase, RlsSimulationContext } from "@corabase/app";
+import type { RlsSimulationController } from "@corabase/app";
 
 jest.mock("../../../src/hooks/useHistory", () => ({
     useHistory: () => ({

@@ -12,7 +12,7 @@ import type {
     SecurityRule,
     TenantSource,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import type { LegacyCollectionCallbacks } from "./callbacks";
 import type { LegacyCollectionIndex } from "./indexes";

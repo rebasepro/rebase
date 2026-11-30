@@ -1,5 +1,5 @@
-import { rewriteLegacyRlsFunctions } from "@rebasepro/types";
-import type { PostgresPolicy, SecurityOperation, SecurityRule, SecurityRuleBase } from "@rebasepro/types";
+import { rewriteLegacyRlsFunctions } from "@corabase/types";
+import type { PostgresPolicy, SecurityOperation, SecurityRule, SecurityRuleBase } from "@corabase/types";
 
 /**
  * The rule a Postgres policy compiles back from — a `pg_policies` row, or what

@@ -8,7 +8,7 @@
  * cheap net for that: no compiler program per locale, just two textual checks
  * against the real export surface.
  *
- *   1. Named imports from `@rebasepro/*` must actually be exported by it.
+ *   1. Named imports from `@corabase/*` must actually be exported by it.
  *   2. Member access on a receiver with a known SDK type (`channel.x`,
  *      `client.x`) must exist on that type.
  *
@@ -41,7 +41,7 @@ const ALL_DOC_GLOBS = [
  * variable name conventionally used in the docs.
  */
 const TYPED_RECEIVERS = {
-    channel: { pkg: "@rebasepro/client", type: "RebaseRealtimeChannel" }
+    channel: { pkg: "@corabase/client", type: "RebaseRealtimeChannel" }
 };
 
 /**
@@ -54,8 +54,8 @@ const RECEIVER_ALLOWLIST = {
 };
 
 /**
- * Subpath imports (`@rebasepro/server/services/webhook-service`) resolve fine
- * inside the monorepo, because tsconfig.typecheck.json maps `@rebasepro/x/*` to
+ * Subpath imports (`@corabase/server/services/webhook-service`) resolve fine
+ * inside the monorepo, because tsconfig.typecheck.json maps `@corabase/x/*` to
  * source. For a reader who installed from npm they resolve only if the
  * package's `exports` map declares the subpath — otherwise the import throws
  * ERR_PACKAGE_PATH_NOT_EXPORTED. The snippet typechecker therefore cannot see
@@ -124,11 +124,11 @@ export async function checkApiNames(root) {
 
         // ── 1. Named imports from workspace packages ──
         // The optional trailing segment covers published subpaths that
-        // PACKAGE_ENTRIES knows about — `@rebasepro/server/functions` is one.
+        // PACKAGE_ENTRIES knows about — `@corabase/server/functions` is one.
         // A subpath it does not know about resolves to no export set and is
         // skipped, exactly as before.
         for (const m of s.code.matchAll(
-            /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@rebasepro\/[^"'/]+(?:\/[^"'/]+)?)["']/g
+            /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@corabase\/[^"'/]+(?:\/[^"'/]+)?)["']/g
         )) {
             const exported = byPackage.get(m[2]);
             if (!exported) continue; // package not in the graph — nothing to assert
@@ -156,10 +156,10 @@ export async function checkApiNames(root) {
 
         // ── 2. Subpath imports must be declared in the package's exports map ──
         for (const m of s.code.matchAll(
-            /from\s*["'](@rebasepro\/([^"'/]+)\/[^"']+)["']/g
+            /from\s*["'](@corabase\/([^"'/]+)\/[^"']+)["']/g
         )) {
             const spec = m[1];
-            const pkg = `@rebasepro/${m[2]}`;
+            const pkg = `@corabase/${m[2]}`;
             const exportKeys = exportMaps.get(pkg);
             if (!exportKeys) continue;
             const subpath = `.${spec.slice(pkg.length)}`;

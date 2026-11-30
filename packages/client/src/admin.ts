@@ -7,7 +7,7 @@ import type {
     ImportUsersRequest,
     ImportUsersResult,
     RoleSummary
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 export type { AdminUser };
 

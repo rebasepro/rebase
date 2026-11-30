@@ -31,7 +31,7 @@ cd rebase
    file is the only thing that has to go to the network.
 
 2. **Install dependencies and build the packages**. The build is not optional:
-   the `rebase` CLI used by the next steps runs from `packages/cli/dist`, which
+   the `corabase` CLI used by the next steps runs from `packages/cli/dist`, which
    is not checked in.
 
 ```bash
@@ -55,7 +55,7 @@ cd app/backend && docker compose up -d db && cd ../..
    if it is:
 
 ```bash
-cd app/backend && REBASE_DB_PORT=5499 docker compose up -d db && cd ../..
+cd app/backend && CORABASE_DB_PORT=5499 docker compose up -d db && cd ../..
 ```
 
    and change the port in the `DATABASE_URL` you copy in the next step.
@@ -83,9 +83,9 @@ cd app && pnpm run db:push && cd ..
 pnpm run dev
 ```
 
-`rebase dev` picks a free port per project rather than fixed ones, and prints the
+`corabase dev` picks a free port per project rather than fixed ones, and prints the
 admin panel and API URLs it settled on. Read them from its output — they differ
-between checkouts, and `PORT` / `VITE_API_URL` apply to `rebase start`, not here.
+between checkouts, and `PORT` / `VITE_API_URL` apply to `corabase start`, not here.
 
 ## Project Structure
 
@@ -97,7 +97,7 @@ between checkouts, and `PORT` / `VITE_API_URL` apply to `rebase start`, not here
 | `tests/e2e/` | End-to-end tests (Playwright) |
 | `tooling/scripts/` | Build, release, and utility scripts |
 | `examples/` | Standalone example apps |
-| `tooling/rebase-agent-skills/` | Agent skills installed by `rebase skills install` |
+| `tooling/rebase-agent-skills/` | Agent skills installed by `corabase skills install` |
 | `tooling/videos/` | Remotion project for the product videos on the website (a workspace package, not part of the library) |
 | `contracts/` | The banked baselines the gates compare against — `derived-names.txt`, `portable-core.txt`, `server.api.txt`. Every "Bank / fix" column in [docs/gates.md](docs/gates.md) writes here |
 | `infra/` | Helm charts, Terraform, the runtime Dockerfile and its entrypoint, Cloud Build configs |
@@ -135,7 +135,7 @@ bash tooling/scripts/link-worktree-modules.sh /path/to/primary/checkout
 
 That script gives each importer a real
 `node_modules` whose entries are absolute links into the primary's install,
-except `@rebasepro/*`, which it rebuilds to point at the *worktree's* own
+except `@corabase/*`, which it rebuilds to point at the *worktree's* own
 `packages/`. That exception is the whole point: pnpm writes those entries as
 relative links, so a naively symlinked `node_modules` resolves them back into
 the primary's `packages/` and your edits are invisible to vite, tsx and jest
@@ -245,8 +245,8 @@ pins it per file with an environment built by
 While working on one package, run that package:
 
 ```bash
-pnpm --filter @rebasepro/server-postgres test
-pnpm --filter @rebasepro/server-postgres test:watch     # re-runs on save
+pnpm --filter @corabase/server-postgres test
+pnpm --filter @corabase/server-postgres test:watch     # re-runs on save
 ```
 
 Which runner you get depends on the package, and it changes how you name a
@@ -254,8 +254,8 @@ single file:
 
 | Runner | Packages | One file |
 |---|---|---|
-| Vitest | `cli`, `mcp`, `rls-check` | `pnpm --filter @rebasepro/cli test src/utils/args` |
-| Jest | everything else | `pnpm --filter @rebasepro/ui test -- chip-contrast` |
+| Vitest | `cli`, `mcp`, `rls-check` | `pnpm --filter @corabase/cli test src/utils/args` |
+| Jest | everything else | `pnpm --filter @corabase/ui test -- chip-contrast` |
 
 `packages/server-postgres` has both: `test` is Jest over `test/*`, and
 `test:e2e` is Vitest over `test/e2e`. The e2e loads its workspace dependencies
@@ -263,7 +263,7 @@ from source, so an edit is under test without a rebuild — except in the three
 files that start the CLI or `rebase-server` as a child process, which loads
 `dist`. Build before running the whole suite.
 
-`@rebasepro/server` runs Jest under `NODE_OPTIONS="--experimental-vm-modules"`.
+`@corabase/server` runs Jest under `NODE_OPTIONS="--experimental-vm-modules"`.
 Its `test` script sets that for you; a bare `pnpm exec jest` in that package fails on
 the first ESM import with `Cannot use import statement outside a module`.
 
@@ -297,10 +297,10 @@ test fails the run. The suites, one per line, for running one on its own:
 pnpm exec tsx tests/e2e/tests/cli-init-e2e.ts     # scaffold, install, boot
 pnpm exec tsx tests/e2e/tests/cli-init-baas-e2e.ts   # the same for the BaaS preset
 pnpm exec tsx tests/e2e/tests/client-sdk-e2e.ts   # the SDK as a browser drives it
-pnpm --filter @rebasepro/server-postgres test:e2e # RLS enforcement, policy agreement
-pnpm --filter @rebasepro/cli test:e2e             # the CLI against a real database
-pnpm --filter @rebasepro/cli test:integration     # rebase dev's managed PGlite database
-pnpm --filter @rebasepro/rls-check test:e2e       # the scanner's own fixture
+pnpm --filter @corabase/server-postgres test:e2e # RLS enforcement, policy agreement
+pnpm --filter @corabase/cli test:e2e             # the CLI against a real database
+pnpm --filter @corabase/cli test:integration     # corabase dev's managed PGlite database
+pnpm --filter @corabase/rls-check test:e2e       # the scanner's own fixture
 pnpm e2e                                          # the admin panel (needs a pushed, seeded DATABASE_URL)
 ```
 

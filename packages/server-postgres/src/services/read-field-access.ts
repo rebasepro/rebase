@@ -1,6 +1,6 @@
-import type { FetchCollectionProps } from "@rebasepro/types";
-import { hasColumnAccessRules, hasJoinAccessRules, type FieldViewer } from "@rebasepro/common";
-import { assertQueryFieldsReadable } from "@rebasepro/server";
+import type { FetchCollectionProps } from "@corabase/types";
+import { hasColumnAccessRules, hasJoinAccessRules, type FieldViewer } from "@corabase/common";
+import { assertQueryFieldsReadable } from "@corabase/server";
 import type { PostgresTableRegistry } from "../model/PostgresTableRegistry";
 
 /**

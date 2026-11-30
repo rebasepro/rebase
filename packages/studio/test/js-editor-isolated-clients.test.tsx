@@ -41,7 +41,7 @@ const apiConfig = { apiUrl: "http://api.test", apiPath: "/api", getAuthToken: as
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useRebaseContext: () => appContext,
     useRebaseClient: () => appClient,

@@ -12,7 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { database, DEFAULT_RESOURCE_KEY, resetDeclaredResources } from "@rebasepro/types";
+import { database, DEFAULT_RESOURCE_KEY, resetDeclaredResources } from "@corabase/types";
 
 import {
     DEFAULT_MIGRATIONS_DIR,
@@ -33,7 +33,7 @@ import { baselineVersionProblem } from "../src/schema/migrate-baseline";
 import { nextStepAfterDbGenerate } from "../src/schema/generate-next-step";
 import { provisionedWithoutHistoryProblem } from "../src/schema/migrate-path-guard";
 
-const SPECIFIER = "@rebasepro/types";
+const SPECIFIER = "@corabase/types";
 
 const scratch: string[] = [];
 
@@ -164,13 +164,13 @@ describe("the migration directory", () => {
         expect(baselineVersionProblem("1", [], "drizzle/migrations/analytics"))
             .toContain("no migrations in drizzle/migrations/analytics");
         expect(nextStepAfterDbGenerate({ newestVersion: "2", wrote: true, first: true, commandSuffix: " --database analytics" }).join("\n"))
-            .toContain("rebase db migrate --database analytics --baseline 2");
+            .toContain("corabase db migrate --database analytics --baseline 2");
         expect(provisionedWithoutHistoryProblem({
             latestRecorded: null,
             existing: [{ schema: "public", table: "events" }],
             newestVersion: "2",
             commandSuffix: " --database analytics"
-        })).toContain("rebase db migrate --database analytics --baseline 2");
+        })).toContain("corabase db migrate --database analytics --baseline 2");
     });
 });
 

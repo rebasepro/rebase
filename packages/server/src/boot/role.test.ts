@@ -3,7 +3,7 @@ import { parseNameList, resolveRole, RoleConfigurationError, type RoleEnv } from
 import { resolveOwnership, resolveSurfaces, disabledSurfaces, trimmedSurfaces, ALL_RUNTIME_SURFACES } from "../init/surfaces";
 
 /**
- * `REBASE_ROLE`, and the combinations that refuse to boot.
+ * `CORABASE_ROLE`, and the combinations that refuse to boot.
  *
  * The table below is the specification. It is written out per role rather than
  * derived, because deriving it from the same constant the code uses would make
@@ -59,24 +59,24 @@ describe("resolveRole — what each role is", () => {
         // this, every deployment with that role would start serving an OAuth
         // authorization server on upgrade.
         for (const role of ["all", "api", "functions", "worker"] as const) {
-            expect(serving({ REBASE_ROLE: role, REBASE_MIGRATE_ON_BOOT: "none" })).not.toContain("mcp");
+            expect(serving({ CORABASE_ROLE: role, CORABASE_MIGRATE_ON_BOOT: "none" })).not.toContain("mcp");
         }
     });
 
-    it("REBASE_MCP_ENABLED is what turns it on", () => {
+    it("CORABASE_MCP_ENABLED is what turns it on", () => {
         // And it is the ONLY thing, which makes it the one line to grep for
         // when asking whether a given deployment serves agents.
-        expect(serving({ REBASE_MCP_ENABLED: true })).toContain("mcp");
+        expect(serving({ CORABASE_MCP_ENABLED: true })).toContain("mcp");
     });
 
-    it("REBASE_MCP_ENABLED=false is still off", () => {
-        expect(serving({ REBASE_MCP_ENABLED: false })).not.toContain("mcp");
+    it("CORABASE_MCP_ENABLED=false is still off", () => {
+        expect(serving({ CORABASE_MCP_ENABLED: false })).not.toContain("mcp");
     });
 
     it("enabling MCP changes nothing else about the process", () => {
         // A surface toggle must not be a back door to a different role.
-        const without = serving({ REBASE_ROLE: "api" });
-        const with_ = serving({ REBASE_ROLE: "api", REBASE_MCP_ENABLED: true });
+        const without = serving({ CORABASE_ROLE: "api" });
+        const with_ = serving({ CORABASE_ROLE: "api", CORABASE_MCP_ENABLED: true });
         expect(with_.filter(s => s !== "mcp")).toEqual(without);
     });
 
@@ -84,22 +84,22 @@ describe("resolveRole — what each role is", () => {
         // `worker` serves no HTTP by default. Nothing about that should make an
         // explicit request impossible — the refusal, if any, belongs where the
         // surface decides it can run, not in a role table.
-        expect(serving({ REBASE_ROLE: "worker", REBASE_MIGRATE_ON_BOOT: "none", REBASE_MCP_ENABLED: true }))
+        expect(serving({ CORABASE_ROLE: "worker", CORABASE_MIGRATE_ON_BOOT: "none", CORABASE_MCP_ENABLED: true }))
             .toEqual(["mcp"]);
     });
 
     it("`api` serves everything except functions", () => {
-        expect(serving({ REBASE_ROLE: "api" })).toEqual(
+        expect(serving({ CORABASE_ROLE: "api" })).toEqual(
             byDefault.filter(s => s !== "functions").sort()
         );
     });
 
     it("`api` keeps cron and the job workers, so a two-service split needs no third container", () => {
-        expect(owning({ REBASE_ROLE: "api" })).toEqual({ cronScheduler: true, jobWorkers: true, rlsAudit: true });
+        expect(owning({ CORABASE_ROLE: "api" })).toEqual({ cronScheduler: true, jobWorkers: true, rlsAudit: true });
     });
 
     it("`functions` serves functions and nothing else", () => {
-        expect(serving({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" }))
+        expect(serving({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" }))
             .toEqual(["functions"]);
     });
 
@@ -110,43 +110,43 @@ describe("resolveRole — what each role is", () => {
         // per replica for as long as the process runs, which is why it is a
         // surface now and not an assumption.
         for (const role of ["functions", "worker"] as const) {
-            expect(serving({ REBASE_ROLE: role, REBASE_MIGRATE_ON_BOOT: "none" }))
+            expect(serving({ CORABASE_ROLE: role, CORABASE_MIGRATE_ON_BOOT: "none" }))
                 .not.toContain("realtime");
         }
         expect(serving()).toContain("realtime");
-        expect(serving({ REBASE_ROLE: "api" })).toContain("realtime");
+        expect(serving({ CORABASE_ROLE: "api" })).toContain("realtime");
     });
 
     it("`functions` runs no timers at all", () => {
         // A function process is scaled by request load and replaced at will.
         // Scheduled work there would make its replica count mean something.
-        expect(owning({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" }))
+        expect(owning({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" }))
             .toEqual({ cronScheduler: false, jobWorkers: false, rlsAudit: false });
     });
 
     it("`worker` serves no HTTP surface but owns the background work", () => {
-        expect(serving({ REBASE_ROLE: "worker", REBASE_MIGRATE_ON_BOOT: "none" })).toEqual([]);
-        expect(owning({ REBASE_ROLE: "worker", REBASE_MIGRATE_ON_BOOT: "none" }))
+        expect(serving({ CORABASE_ROLE: "worker", CORABASE_MIGRATE_ON_BOOT: "none" })).toEqual([]);
+        expect(owning({ CORABASE_ROLE: "worker", CORABASE_MIGRATE_ON_BOOT: "none" }))
             .toEqual({ cronScheduler: true, jobWorkers: true, rlsAudit: true });
     });
 
     it("only `api` and `all` provision the schema", () => {
-        expect(resolveRole(env({ REBASE_ROLE: "api" })).provisionSchema).toBe(true);
-        expect(resolveRole(env({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none" })).provisionSchema).toBe(false);
-        expect(resolveRole(env({ REBASE_ROLE: "worker", REBASE_MIGRATE_ON_BOOT: "none" })).provisionSchema).toBe(false);
+        expect(resolveRole(env({ CORABASE_ROLE: "api" })).provisionSchema).toBe(true);
+        expect(resolveRole(env({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none" })).provisionSchema).toBe(false);
+        expect(resolveRole(env({ CORABASE_ROLE: "worker", CORABASE_MIGRATE_ON_BOOT: "none" })).provisionSchema).toBe(false);
     });
 });
 
 describe("resolveRole — the overrides", () => {
     it("takes the cron scheduler off the api process for a three-way split", () => {
         // `rlsAudit` stays true: naming one override must not silently move
-        // another. Turning off the audit is `REBASE_RLS_AUDIT=false`.
-        expect(owning({ REBASE_ROLE: "api", REBASE_CRON_SCHEDULER: false }))
+        // another. Turning off the audit is `CORABASE_RLS_AUDIT=false`.
+        expect(owning({ CORABASE_ROLE: "api", CORABASE_CRON_SCHEDULER: false }))
             .toEqual({ cronScheduler: false, jobWorkers: true, rlsAudit: true });
     });
 
     it("takes the audit off a process without touching cron or the workers", () => {
-        expect(owning({ REBASE_ROLE: "api", REBASE_RLS_AUDIT: false }))
+        expect(owning({ CORABASE_ROLE: "api", CORABASE_RLS_AUDIT: false }))
             .toEqual({ cronScheduler: true, jobWorkers: true, rlsAudit: false });
     });
 
@@ -154,75 +154,75 @@ describe("resolveRole — the overrides", () => {
         // Explicit beats the role's default in both directions — otherwise the
         // override is only half a control, and the half that is missing is the
         // one someone eventually needs.
-        expect(owning({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "none", REBASE_JOB_WORKERS: true }))
+        expect(owning({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "none", CORABASE_JOB_WORKERS: true }))
             .toEqual({ cronScheduler: false, jobWorkers: true, rlsAudit: false });
     });
 
     it("leaves the unnamed override at the role's value", () => {
-        expect(owning({ REBASE_ROLE: "all", REBASE_JOB_WORKERS: false }))
+        expect(owning({ CORABASE_ROLE: "all", CORABASE_JOB_WORKERS: false }))
             .toEqual({ cronScheduler: true, jobWorkers: false, rlsAudit: true });
     });
 });
 
 describe("resolveRole — refusals", () => {
     it("refuses a non-api role that would also provision the schema", () => {
-        expect(() => resolveRole(env({ REBASE_ROLE: "functions" })))
+        expect(() => resolveRole(env({ CORABASE_ROLE: "functions" })))
             .toThrow(RoleConfigurationError);
-        // The default for REBASE_MIGRATE_ON_BOOT is `ensure`, so this is the
+        // The default for CORABASE_MIGRATE_ON_BOOT is `ensure`, so this is the
         // state a first attempt at a split deployment lands in: nothing set,
         // several processes racing to create the same tables.
-        expect(() => resolveRole(env({ REBASE_ROLE: "worker" })))
-            .toThrow(/REBASE_MIGRATE_ON_BOOT/);
+        expect(() => resolveRole(env({ CORABASE_ROLE: "worker" })))
+            .toThrow(/CORABASE_MIGRATE_ON_BOOT/);
     });
 
-    it("lets a process that changes nothing in its database be any role, whatever REBASE_MIGRATE_ON_BOOT says", () => {
-        // REBASE_PROVISION=false races nobody, so the single-owner rule has
+    it("lets a process that changes nothing in its database be any role, whatever CORABASE_MIGRATE_ON_BOOT says", () => {
+        // CORABASE_PROVISION=false races nobody, so the single-owner rule has
         // nothing to protect — and compose files write `ensure` explicitly.
-        expect(resolveRole(env({ REBASE_ROLE: "worker", REBASE_PROVISION: false })).role).toBe("worker");
-        expect(resolveRole(env({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "ensure", REBASE_PROVISION: false }))
+        expect(resolveRole(env({ CORABASE_ROLE: "worker", CORABASE_PROVISION: false })).role).toBe("worker");
+        expect(resolveRole(env({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "ensure", CORABASE_PROVISION: false }))
             .provisionSchema).toBe(false);
         // `true` is the default and changes nothing about the refusal.
-        expect(() => resolveRole(env({ REBASE_ROLE: "worker", REBASE_PROVISION: true })))
+        expect(() => resolveRole(env({ CORABASE_ROLE: "worker", CORABASE_PROVISION: true })))
             .toThrow(RoleConfigurationError);
     });
 
     it("names the variable and the fix, not just the problem", () => {
         try {
-            resolveRole(env({ REBASE_ROLE: "functions", REBASE_MIGRATE_ON_BOOT: "push" }));
+            resolveRole(env({ CORABASE_ROLE: "functions", CORABASE_MIGRATE_ON_BOOT: "push" }));
             throw new Error("expected a refusal");
         } catch (err) {
             expect(err).toBeInstanceOf(RoleConfigurationError);
-            expect((err as RoleConfigurationError).hint).toContain("REBASE_MIGRATE_ON_BOOT=none");
-            expect((err as RoleConfigurationError).hint).toContain("REBASE_ROLE=api");
+            expect((err as RoleConfigurationError).hint).toContain("CORABASE_MIGRATE_ON_BOOT=none");
+            expect((err as RoleConfigurationError).hint).toContain("CORABASE_ROLE=api");
         }
     });
 
-    it("refuses REBASE_FUNCTIONS_UPSTREAM on a process that does not read it", () => {
+    it("refuses CORABASE_FUNCTIONS_UPSTREAM on a process that does not read it", () => {
         // Set on the wrong process it does nothing whatsoever, which is worse
         // than an error: the deployment looks configured and is not.
         expect(() => resolveRole(env({
-            REBASE_ROLE: "functions",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
-        }))).toThrow(/only read by REBASE_ROLE=api/);
+            CORABASE_ROLE: "functions",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
+        }))).toThrow(/only read by CORABASE_ROLE=api/);
     });
 
     it("refuses function selection on a process that does not read it", () => {
         expect(() => resolveRole(env({
-            REBASE_ROLE: "api",
-            REBASE_FUNCTIONS_ONLY: "send-invoice"
-        }))).toThrow(/only read by REBASE_ROLE=functions/);
+            CORABASE_ROLE: "api",
+            CORABASE_FUNCTIONS_ONLY: "send-invoice"
+        }))).toThrow(/only read by CORABASE_ROLE=functions/);
 
         expect(() => resolveRole(env({
-            REBASE_ROLE: "all",
-            REBASE_FUNCTIONS_EXCLUDE: "send-invoice"
-        }))).toThrow(/only read by REBASE_ROLE=functions/);
+            CORABASE_ROLE: "all",
+            CORABASE_FUNCTIONS_EXCLUDE: "send-invoice"
+        }))).toThrow(/only read by CORABASE_ROLE=functions/);
     });
 
     it("accepts the upstream on the api process", () => {
         expect(() => resolveRole(env({
-            REBASE_ROLE: "api",
-            REBASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
+            CORABASE_ROLE: "api",
+            CORABASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
         }))).not.toThrow();
     });
 
@@ -230,9 +230,9 @@ describe("resolveRole — refusals", () => {
         // A cron job moved to a worker calls `rebase.functions.invoke(...)`;
         // the worker serves no functions, so this is the only way it reaches one.
         const resolved = resolveRole(env({
-            REBASE_ROLE: "worker",
-            REBASE_MIGRATE_ON_BOOT: "none",
-            REBASE_FUNCTIONS_UPSTREAM: " http://functions:8080 "
+            CORABASE_ROLE: "worker",
+            CORABASE_MIGRATE_ON_BOOT: "none",
+            CORABASE_FUNCTIONS_UPSTREAM: " http://functions:8080 "
         }));
         expect(resolved.functionsUpstream).toBe("http://functions:8080");
         // Still a worker: forwarding is not serving.
@@ -241,15 +241,15 @@ describe("resolveRole — refusals", () => {
 
     it("refuses the upstream on `all`, which serves the functions itself", () => {
         expect(() => resolveRole(env({
-            REBASE_ROLE: "all",
-            REBASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
-        }))).toThrow(/only read by REBASE_ROLE=api and REBASE_ROLE=worker/);
+            CORABASE_ROLE: "all",
+            CORABASE_FUNCTIONS_UPSTREAM: "http://functions:8080"
+        }))).toThrow(/only read by CORABASE_ROLE=api and CORABASE_ROLE=worker/);
     });
 
     it.each(["api", "worker"] as const)("refuses an upstream on %s that is not an http(s) URL", (role) => {
         for (const upstream of ["functions:8080", "ftp://functions", "not a url"]) {
             try {
-                resolveRole(env({ REBASE_ROLE: role, REBASE_MIGRATE_ON_BOOT: "none", REBASE_FUNCTIONS_UPSTREAM: upstream }));
+                resolveRole(env({ CORABASE_ROLE: role, CORABASE_MIGRATE_ON_BOOT: "none", CORABASE_FUNCTIONS_UPSTREAM: upstream }));
                 throw new Error(`accepted ${upstream}`);
             } catch (err) {
                 expect(err).toBeInstanceOf(RoleConfigurationError);
@@ -263,7 +263,7 @@ describe("resolveRole — refusals", () => {
         // Deliberately not a role, as an environment variable can be: the resolver
         // under test must refuse what the type rules out.
         const unknownRole: string = "frontend";
-        expect(() => resolveRole(env({ REBASE_ROLE: unknownRole as RoleEnv["REBASE_ROLE"] })))
+        expect(() => resolveRole(env({ CORABASE_ROLE: unknownRole as RoleEnv["CORABASE_ROLE"] })))
             .toThrow(/is not a role/);
     });
 });
@@ -274,7 +274,7 @@ describe("parseNameList", () => {
     });
 
     it("treats unset and blank alike", () => {
-        // `REBASE_FUNCTIONS_ONLY=${SOMETHING}` with SOMETHING undefined is the
+        // `CORABASE_FUNCTIONS_ONLY=${SOMETHING}` with SOMETHING undefined is the
         // ordinary way to write a compose file, and it must not mean "serve no
         // functions at all".
         expect(parseNameList(undefined)).toEqual([]);

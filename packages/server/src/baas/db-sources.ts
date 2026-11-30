@@ -1,4 +1,4 @@
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { ApiError } from "../api/errors";
 import { DEFAULT_DRIVER_ID } from "../services/driver-registry";
 

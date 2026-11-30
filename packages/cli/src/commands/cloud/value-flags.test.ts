@@ -6,11 +6,11 @@
  * the dispatcher did not know about left its value standing in the action's
  * place. Lines each command's help offers were refused as unknown commands:
  *
- *   rebase cloud deployments --limit 5               → action "5"
- *   rebase cloud debug --host staging.example.com    → action "staging.example.com"
- *   rebase cloud debug --since 2h logs               → action "2h"
- *   rebase cloud projects --name shop create         → action "shop"
- *   rebase cloud cron --host staging.example.com     → action "staging.example.com"
+ *   corabase cloud deployments --limit 5               → action "5"
+ *   corabase cloud debug --host staging.example.com    → action "staging.example.com"
+ *   corabase cloud debug --since 2h logs               → action "2h"
+ *   corabase cloud projects --name shop create         → action "shop"
+ *   corabase cloud cron --host staging.example.com     → action "staging.example.com"
  *
  * The dispatcher now declares every value flag of the family
  * (`CLOUD_VALUE_FLAGS`). That list is only as good as its completeness, so the
@@ -44,7 +44,7 @@ const { tokensCommand } = await import("./tokens");
 const { deploymentsListCommand } = await import("./deployments");
 const { createProject } = await import("./projects");
 
-const argv = (...words: string[]) => ["node", "rebase", "cloud", ...words];
+const argv = (...words: string[]) => ["node", "corabase", "cloud", ...words];
 
 /* ── the list, held to the specs ─────────────────────────────────── */
 
@@ -185,7 +185,7 @@ describe("the dispatcher", () => {
         await cloudCommand("projects", argv("projects", "--name", "shop", "create", "--help"));
         const printed = log.mock.calls.map(call => String(call[0])).join("\n");
         log.mockRestore();
-        expect(printed).toContain("rebase cloud projects create");
+        expect(printed).toContain("corabase cloud projects create");
         expect(createProject).not.toHaveBeenCalled();
     });
 });

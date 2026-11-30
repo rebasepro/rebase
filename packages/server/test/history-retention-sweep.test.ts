@@ -7,7 +7,7 @@
  * `retention` said. `pruneExpired` existed and had no caller.
  */
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import {
     HISTORY_RETENTION_SWEEP_INTERVAL_MS,

@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 @plugin "@tailwindcss/typography";
 
 @source "../../../packages/**/src/**/*.{js,ts,jsx,tsx}";

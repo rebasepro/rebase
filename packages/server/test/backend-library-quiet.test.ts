@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import type { BackendBootstrapper, DataDriver, InitializedDriver, RealtimeProvider } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver, InitializedDriver, RealtimeProvider } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { RebaseBackendOptions } from "../src/backend/options";
 
 import { createRebaseBackend, initializeRebaseBackend, logger, type HonoEnv, type RebaseBackend } from "../src/index";
@@ -184,7 +184,7 @@ describe("a backend that serves", () => {
         const posture = stdout.findIndex(line => line.includes("POSTURE"));
         expect(posture).toBeGreaterThanOrEqual(0);
         // The per-boot key line is said later in the build than the posture.
-        const serviceKey = stdout.findIndex(line => line.includes("REBASE_SERVICE_KEY"));
+        const serviceKey = stdout.findIndex(line => line.includes("CORABASE_SERVICE_KEY"));
         expect(serviceKey).toBeGreaterThan(posture);
         expect(stdout.join("\n")).toContain("Storage not configured");
     });
@@ -201,7 +201,7 @@ describe("a backend that serves", () => {
 
         const out = stdout.join("\n");
         expect(out).toContain("POSTURE: requests run as rebase_user");
-        expect(out).toContain("REBASE_SERVICE_KEY");
+        expect(out).toContain("CORABASE_SERVICE_KEY");
         const err = stderr.join("\n");
         for (const surface of ["Schema editor", "Live schema editing", "Cron", "Backup", "RLS audit", "SQL export", "Development mailbox", "Logs"]) {
             expect(err).toContain(`${surface} routes are mounted but DISABLED`);

@@ -4,7 +4,7 @@ import { configureJwt, generateAccessToken } from "../src/auth/jwt";
 import { createAuthMiddleware } from "../src/auth/middleware";
 import { createAdapterAuthMiddleware } from "../src/auth/adapter-middleware";
 import type { HonoEnv } from "../src/api/types";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 import { fakeAuthAdapter } from "./helpers/server-b-g1-auth-adapter";
 

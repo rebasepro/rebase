@@ -1,5 +1,5 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 import { HonoEnv } from "../api/types";
 import { ApiError } from "../api/errors";
 import { schemaViewFor, schemaViewKey, serializeTables, type SchemaTablesPersons, type SchemaView } from "../api/schema-tables";
@@ -187,7 +187,7 @@ function mountAudienceDocs(
                     code: "DOCS_UNAVAILABLE",
                     message: "The API document is served to the callers GET /schema/tables describes the tables to, and no " +
                         "authentication is configured, so there is none. Configure auth, or publish the document to " +
-                        "everyone with `enableSwagger: true` (REBASE_ENABLE_SWAGGER=true)."
+                        "everyone with `enableSwagger: true` (CORABASE_ENABLE_SWAGGER=true)."
                 }
             }, 404);
         });

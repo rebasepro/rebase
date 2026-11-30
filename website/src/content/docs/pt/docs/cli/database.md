@@ -1,18 +1,18 @@
 ---
-sourceHash: b4c78b779456f531
+sourceHash: 2e017e5a692bbb24
 title: Comandos de Banco de Dados
 sidebar_label: Comandos de Banco de Dados
-description: Os comandos rebase db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
+description: Os comandos corabase db — push, generate e migrate, backups e restaurações, puxando uma cópia, a string de conexão, o banco de dados de desenvolvimento gerenciado e branches.
 ---
 
 ## Visão Geral
 
-`rebase db` é a família de comandos que acessam o banco de dados do projeto. Cada
+`corabase db` é a família de comandos que acessam o banco de dados do projeto. Cada
 um opera no banco de dados que o projeto resolve, na ordem listada em
 [Database Branching](/docs/backend/branching/#cli-integration):
 `--database-url`, depois `DATABASE_URL` no shell, o branch para o qual o checkout foi
 alternado, `DATABASE_URL` no `.env`, `--docker`, e, caso contrário, o banco de
-dados de desenvolvimento gerenciado iniciado pelo `rebase dev`. `rebase db url` exibe qual
+dados de desenvolvimento gerenciado iniciado pelo `corabase dev`. `corabase db url` exibe qual
 deles é.
 
 `request-role` e `provision` são destinados a um banco de dados que o Corabase não possui integralmente;
@@ -23,12 +23,12 @@ consulte [Running on an existing or shared database](/docs/deployment/existing-d
 
 ## Comandos
 
-### `rebase db push`
+### `corabase db push`
 
 Envie alterações de schema diretamente para o banco de dados (apenas desenvolvimento):
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 `--database-url <url>` especifica o banco de dados, e `--docker` o do compose, iniciado
@@ -37,7 +37,7 @@ se necessário. `generate`, `migrate`, `branch`, `backup` e `restore` também ac
 Ele não altera o que as declarações de tabela não descrevem: outras tabelas e
 views, índices que você escreveu e restrições CHECK e EXCLUDE em uma tabela declarada,
 que uma declaração não consegue expressar. Consulte
-[`rebase db push`](/docs/cli/schema/#rebase-db-push) para saber o que ele aplica e
+[`corabase db push`](/docs/cli/schema/#corabase-db-push) para saber o que ele aplica e
 antes do que ele é interrompido.
 
 O SQL que uma declaração de tabela não consegue expressar (funções, triggers, restrições
@@ -51,36 +51,36 @@ para serem executados novamente (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF 
 aplicado. Remover um arquivo não desfaz nada do que ele fez. `--dry-run` lista os arquivos que
 seriam aplicados.
 
-Um deploy aplica os mesmos arquivos: `rebase build` os inclui no bundle, e a
+Um deploy aplica os mesmos arquivos: `corabase build` os inclui no bundle, e a
 inicialização do servidor executa cada arquivo novo ou modificado após as tabelas e autenticação e
 antes das políticas, registrado no mesmo `rebase.sql_files`. A transação de cada
 arquivo obtém um advisory lock primeiro, garantindo que várias instâncias inicializando
 juntas, ou um push durante um deploy, executem cada arquivo apenas uma vez. Um arquivo pode ser executado por
-até 15 minutos. Um arquivo que falhar interrompe a inicialização e indica o nome do arquivo. `rebase dev` também os aplica na inicialização. Uma
+até 15 minutos. Um arquivo que falhar interrompe a inicialização e indica o nome do arquivo. `corabase dev` também os aplica na inicialização. Uma
 aplicação que constrói seu próprio backend define o diretório com
 `createPostgresAdapter({ sqlDir: "backend/sql" })`. Nada é aplicado com
-`REBASE_PROVISION=false` ou `REBASE_MIGRATE_ON_BOOT=none`.
+`CORABASE_PROVISION=false` ou `CORABASE_MIGRATE_ON_BOOT=none`.
 
 :::caution
 `db push` modifica o banco de dados diretamente sem arquivos de migração. Use `db generate` + `db migrate` para produção.
 :::
 
-### `rebase db generate`
+### `corabase db generate`
 
 Gere arquivos de migração SQL a partir de alterações no schema:
 
 ```bash
-rebase db generate
+corabase db generate
 ```
 
 Cria arquivos de migração com carimbo de data/hora em `backend/drizzle/migrations/` que podem ser revisados e commitados.
 
-### `rebase db migrate`
+### `corabase db migrate`
 
 Execute migrações de banco de dados pendentes:
 
 ```bash
-rebase db migrate
+corabase db migrate
 ```
 
 Aplica todas as migrações não aplicadas ao banco de dados.
@@ -90,32 +90,32 @@ já criou, portanto o primeiro `db migrate` nele é interrompido antes de execut
 imprime a baseline a ser executada. Em vez disso, registre essa migração como aplicada uma única vez:
 
 ```bash
-rebase db migrate --baseline <version>
+corabase db migrate --baseline <version>
 ```
 
 A versão é o prefixo numérico do arquivo de migração; o `db generate` imprime o
 comando com ela preenchida. Consulte
-[`--baseline`](/docs/cli/schema/#rebase-db-migrate) para um banco de dados que já
+[`--baseline`](/docs/cli/schema/#corabase-db-migrate) para um banco de dados que já
 registra migrações.
 
 Depois disso, o `db migrate` aplica o que a inicialização não aplicou, e em um banco de dados
-servido pelo `rebase dev` isso é menos do que parece. A inicialização adiciona cada nova tabela,
+servido pelo `corabase dev` isso é menos do que parece. A inicialização adiciona cada nova tabela,
 coluna e valor de enum assim que a declaração de uma tabela muda, então, no momento em que
 o `db generate` grava a migração que adiciona uma coluna, a coluna já está
 lá: esse `db migrate` é interrompido novamente em `already exists` e indica o
 `--baseline <version>` para registrá-lo. Cada nova propriedade significa outra
 baseline. Registre uma migração apenas quando a inicialização tiver feito todas as alterações contidas nela. Uma
 migração que também remove, renomeia ou restringe algo contém instruções que a inicialização nunca executa, e
-registrá-la as ignoraria. No desenvolvimento, `rebase db push` é o comando que
+registrá-la as ignoraria. No desenvolvimento, `corabase db push` é o comando que
 altera o schema; reserve `db generate` e `db migrate` para um banco de dados que a inicialização
 ainda não tenha alterado.
 
-### `rebase db backup` / `backups` / `restore`
+### `corabase db backup` / `backups` / `restore`
 
 ```bash
-rebase db backup --out ./backups        # or s3://bucket/prefix, gs://bucket/prefix
-rebase db backups list                  # list what is stored
-rebase db restore ./backups/<file>.dump --yes
+corabase db backup --out ./backups        # or s3://bucket/prefix, gs://bucket/prefix
+corabase db backups list                  # list what is stored
+corabase db restore ./backups/<file>.dump --yes
 ```
 
 `backup` executa o `pg_dump`; `restore` executa o `pg_restore` e, por ser destrutivo,
@@ -134,8 +134,8 @@ que o backup não contém. Ele executa o `psql`, fornecido junto com o `pg_resto
 `restore` recusa
 o banco de dados de desenvolvimento gerenciado: um backup transporta suas linhas como dados COPY, que
 ele não pode receber.
-Restaure no Postgres no Docker (`rebase db restore <dump> --docker --clean --yes`),
-e depois `rebase db pull --from "$(rebase db url --docker)" --yes` copia os dados para
+Restaure no Postgres no Docker (`corabase db restore <dump> --docker --clean --yes`),
+e depois `corabase db pull --from "$(corabase db url --docker)" --yes` copia os dados para
 o banco de dados gerenciado. Um backup do banco de dados gerenciado o deixa inalterado.
 Caminhos relativos,
 e o padrão `./backups`, são resolvidos em relação ao diretório de onde você executa o `rebase`,
@@ -146,12 +146,12 @@ contra um banco de dados que não está em execução, `backup` e `restore` exib
 mesmo aviso que `db push`.
 Agendamento, o arquivo de roles que acompanha cada dump e o procedimento de restauração estão em [Backups and restore](/docs/deployment/backups/).
 
-### `rebase db pull`
+### `corabase db pull`
 
 Copie outro banco de dados para o banco de dados de desenvolvimento local:
 
 ```bash
-rebase db pull --from postgres://…  [--anonymize]
+corabase db pull --from postgres://…  [--anonymize]
 ```
 
 `--from` aceita uma URL `postgres://` ou `postgresql://`, ou pares
@@ -178,7 +178,7 @@ e qualquer outro valor é recusado.
 O `pg_dump` remove privilégios, portanto a cópia chegaria com as políticas de RLS de
 origem e nenhuma das permissões (grants) por trás delas — cada leitura como `rebase_user` falhando
 com `permission denied`. O pull reprovisiona a role da aplicação em seguida, usando
-a mesma rotina que a inicialização e o `rebase db push` usam, para que as tabelas internas do Corabase permaneçam
+a mesma rotina que a inicialização e o `corabase db push` usam, para que as tabelas internas do Corabase permaneçam
 revogadas como devem ser.
 
 O destino é sempre o banco de dados de desenvolvimento local deste projeto e não pode
@@ -191,17 +191,17 @@ tabela que exista apenas localmente não sobrevive a ele. Para o banco de dados 
 gerenciado, as linhas trafegam como instruções `INSERT`, que ele aceita nos casos onde o `COPY`
 falharia. Ele aceita apenas dumps em UTF8: um pull de um banco de dados em outra
 codificação, digamos LATIN1, é recusado antes que algo seja esvaziado. Faça o pull desse banco
-para o Postgres no Docker (`rebase db pull --docker` com o mesmo `--from`), ou para um
+para o Postgres no Docker (`corabase db pull --docker` com o mesmo `--from`), ou para um
 Postgres especificado por `DATABASE_URL`.
 
-### `rebase db url`
+### `corabase db url`
 
 Exiba a string de conexão que este projeto está usando, e nada mais, permitindo
 pipes:
 
 ```bash
-rebase db url
-psql "$(rebase db url)"
+corabase db url
+psql "$(corabase db url)"
 ```
 
 O banco de dados de desenvolvimento gerenciado é o caso que precisa disso: o `.env` deixa o
@@ -214,16 +214,16 @@ todos os outros comandos seguem. Ele inicia o banco de dados gerenciado caso ain
 esteja em execução.
 
 Após
-`rebase dev --docker`, `db url` e os outros comandos usam esse banco de dados Docker
-(e informam isso no stderr) até que um `rebase dev` seja executado sem a flag. A escolha é
+`corabase dev --docker`, `db url` e os outros comandos usam esse banco de dados Docker
+(e informam isso no stderr) até que um `corabase dev` seja executado sem a flag. A escolha é
 mantida em `.rebase/dev-database.json` e tem a mesma prioridade que `--docker`, abaixo de qualquer
 string de conexão. Um `--docker` digitado que for superado por uma string de conexão
 não inicializa nenhum contêiner: uma linha no stderr informa que foi ignorado, indica qual venceu
-e explica como acessar o Docker em vez disso. Um `rebase dev --docker` superado dessa
+e explica como acessar o Docker em vez disso. Um `corabase dev --docker` superado dessa
 forma mantém a escolha memorizada como estava, de modo que, assim que a string de conexão for
 removida, os comandos voltam a seguir o Docker.
 
-`rebase init`
+`corabase init`
 atribui a cada projeto sua própria porta compose, de 5433 a 5632 com base no caminho do projeto,
 e `--docker` verifica se quem responde nela é o contêiner `db` deste projeto.
 Quando outro contêiner ou um Postgres fora do Docker ocupa a porta, ele para e
@@ -231,36 +231,36 @@ informa o nome em vez de se conectar ao banco de dados de outra pessoa. Para mov
 projeto, altere a porta do host do serviço `db` em `docker-compose.yml`, e
 `DATABASE_URL` se o `.env` definir um.
 
-### `rebase db stop` / `rebase db reset`
+### `corabase db stop` / `corabase db reset`
 
 Apenas para o banco de dados de desenvolvimento gerenciado:
 
 ```bash
-rebase db stop     # stop it; the data is kept
-rebase db reset    # delete it and start over
+corabase db stop     # stop it; the data is kept
+corabase db reset    # delete it and start over
 ```
 
 Ele pertence ao projeto, não ao comando que o iniciou, portanto parar o
-`rebase dev` o mantém em execução para os outros comandos. Após 30 minutos sem
+`corabase dev` o mantém em execução para os outros comandos. Após 30 minutos sem
 nenhuma conexão, ele para automaticamente, e o próximo comando que precisar dele o inicia
-novamente. O `rebase dev`
+novamente. O `corabase dev`
 informa isso ao parar, indicando como parar o banco de dados imediatamente.
 
 O `db stop` sob um
-`rebase dev` em execução avisa que o backend não poderá acessar o banco de dados até que ele
-retorne. O próximo comando que precisar dele, como `rebase db url`, o iniciará
+`corabase dev` em execução avisa que o backend não poderá acessar o banco de dados até que ele
+retorne. O próximo comando que precisar dele, como `corabase db url`, o iniciará
 na mesma porta, e o backend se reconectará sem necessidade de reinicialização.
 
-### `rebase db request-role migrate`
+### `corabase db request-role migrate`
 
 Migre as requisições deste banco de dados de uma role do Postgres para outra:
 
 ```bash
-rebase db request-role migrate --to <role[,role]> [--dry-run] [--yes]
+corabase db request-role migrate --to <role[,role]> [--dry-run] [--yes]
 ```
 
 As requisições são executadas como `rebase_user`, a menos que o projeto especifique outra role
-(`REBASE_RLS_REQUEST_ROLE` ou `rls.requestRole`). Uma role pertence a todo o
+(`CORABASE_RLS_REQUEST_ROLE` ou `rls.requestRole`). Uma role pertence a todo o
 cluster, portanto projetos que compartilham um devem ter cada um a sua própria. A primeira
 inicialização de provisionamento registra a role no banco de dados, e uma inicialização posterior
 configurada com outra role recusa-se a iniciar até que o banco de dados seja migrado.
@@ -275,43 +275,43 @@ para serem executadas quando nada mais precisar delas.
 
 `--dry-run` imprime as instruções e os `REVOKE`s sem alterar nada. Em um
 terminal, ele solicita confirmação primeiro; sem terminal, recusa a execução sem `--yes`. Em seguida, defina
-`REBASE_RLS_REQUEST_ROLE` para a nova role em todos os servidores que usam o
+`CORABASE_RLS_REQUEST_ROLE` para a nova role em todos os servidores que usam o
 banco de dados. Consulte [Running on an existing or shared database](/docs/deployment/existing-database/).
 
-### `rebase db provision --print`
+### `corabase db provision --print`
 
 Exiba o SQL que configura a(s) role(s) de requisição para este banco de dados, para que um
 administrador de banco de dados execute:
 
 ```bash
-rebase db provision --print > request-role.sql
+corabase db provision --print > request-role.sql
 ```
 
 Para cada role de requisição, ele imprime as instruções que criam a role, concedem à
 role de conexão o direito de alternar para ela e, sob o padrão
 `grants: "schema"`, concedem permissão aos schemas `public` e `rebase`. As roles são
-`REBASE_RLS_REQUEST_ROLE` quando definida, caso contrário as registradas por uma inicialização no
+`CORABASE_RLS_REQUEST_ROLE` quando definida, caso contrário as registradas por uma inicialização no
 banco de dados, caso contrário `rebase_user`. A explicação é escrita como comentários em SQL, de
 forma que a saída pode ser executada como está. Ele lê a role de conexão e não executa mais nada.
-`--print` é obrigatório. Combine-o com `REBASE_RLS_PROVISION_ROLE=never` quando as roles
+`--print` é obrigatório. Combine-o com `CORABASE_RLS_PROVISION_ROLE=never` quando as roles
 forem criadas por um DBA ou por código de infraestrutura.
 
-### `rebase db branch`
+### `corabase db branch`
 
 ```bash
-rebase db branch create <name>
-rebase db branch list
-rebase db branch info <name>
-rebase db branch diff <name> [--json] [--sample-limit <n>]
-rebase db branch switch <name>     # work on it; every later command follows
-rebase db branch switch            # say which branch you are on
-rebase db branch switch --off      # back to the main database
-rebase db branch delete <name>
-rebase db branch prune [--older-than 14d] [--include-dev-diff]
+corabase db branch create <name>
+corabase db branch list
+corabase db branch info <name>
+corabase db branch diff <name> [--json] [--sample-limit <n>]
+corabase db branch switch <name>     # work on it; every later command follows
+corabase db branch switch            # say which branch you are on
+corabase db branch switch --off      # back to the main database
+corabase db branch delete <name>
+corabase db branch prune [--older-than 14d] [--include-dev-diff]
 ```
 
 O PostgreSQL não copia nem remove um banco de dados ao qual qualquer outro processo esteja conectado, e
-o "outro processo" habitual é o seu próprio `rebase dev`. `create` e `delete` identificam
+o "outro processo" habitual é o seu próprio `corabase dev`. `create` e `delete` identificam
 o que está mantendo o banco de dados aberto; `--force` desconecta essas sessões primeiro.
 
 Cada branch é uma cópia completa em disco, portanto eles precisam de limpeza. `prune` remove
@@ -339,10 +339,10 @@ alternância feita anteriormente. `delete` recusa o branch em que você está no
 no checkout, inclusive a exclusão, estão apontados para ele: execute `switch --off` primeiro e
 depois exclua-o. Todo o fluxo de trabalho está em [Database Branching](/docs/backend/branching/).
 
-#### `rebase db branch merge`
+#### `corabase db branch merge`
 
 ```bash
-rebase db branch merge <name> [--on-conflict abort|branch|target] [--skip-blocked] [--yes]
+corabase db branch merge <name> [--on-conflict abort|branch|target] [--skip-blocked] [--yes]
 ```
 
 Grava as linhas que um branch inseriu, atualizou e deletou no banco de dados a partir do qual ele foi criado. Ele imprime o diff primeiro e pede confirmação, depois mescla exatamente esse diff: o merge identifica a impressão digital (fingerprint) do diff, de modo que um pai que foi alterado desde então é recusado em vez de mesclado. `--on-conflict` decide o que fazer com uma linha alterada em ambos os lados — `abort` (o padrão) não grava nada, `branch` assume a linha do branch, `target` mantém a do pai — e `--skip-blocked` mescla as tabelas possíveis e pula o restante. Alterações de schema e políticas nunca são mescladas: as migrações cuidam disso. `delete` também pede confirmação primeiro, e `--yes` confirma ambos para um script.
@@ -353,15 +353,15 @@ Grava as linhas que um branch inseriu, atualizou e deletou no banco de dados a p
 banco de dados vazio para comparar — e o PGlite gerenciado atende a exatamente um. Portanto,
 no banco de dados gerenciado, cada um deles inicia um segundo PGlite descartável na memória
 para o Atlas e o encerra quando o comando termina. É assim que uma coluna é removida,
-renomeada ou restrita ali: o `rebase dev` apenas adiciona. A proteção contra alterações destrutivas é a
+renomeada ou restrita ali: o `corabase dev` apenas adiciona. A proteção contra alterações destrutivas é a
 mesma de qualquer outro lugar. Para que o Atlas planeje em relação a um banco de dados vazio seu,
-defina `REBASE_ATLAS_DEV_URL` apontando para ele; o Corabase não cria nem remove um
+defina `CORABASE_ATLAS_DEV_URL` apontando para ele; o Corabase não cria nem remove um
 banco de dados indicado dessa forma.
 
 `branch` é recusado nele. `CREATE DATABASE ... TEMPLATE`
 no PGlite grava uma entrada de catálogo e não copia nada, portanto o branch
 seria resolvido para o banco de dados do qual foi clonado — cada gravação que você pretendia isolar
-iria parar no seu banco de dados de desenvolvimento. `rebase dev --docker` fornece um
+iria parar no seu banco de dados de desenvolvimento. `corabase dev --docker` fornece um
 servidor real no qual os branches funcionam.
 :::
 
@@ -371,5 +371,5 @@ servidor real no qual os branches funcionam.
 - [Schema Generation](/docs/cli/schema/) — `db push`, `db generate`, `db migrate` e `db branch` em detalhes
 - [Backups and restore](/docs/deployment/backups/) — agendamento, o arquivo de roles, restauração
 - [Database Branching](/docs/backend/branching/) — como um branch é criado e o que ele consome
-- [Running on an existing or shared database](/docs/deployment/existing-database/) — a role de requisição, suas configurações e `rebase doctor --database`
+- [Running on an existing or shared database](/docs/deployment/existing-database/) — a role de requisição, suas configurações e `corabase doctor --database`
 - [Scripts and the Console](/docs/backend/scripts/) — o mesmo banco de dados a partir de um script ou de um REPL

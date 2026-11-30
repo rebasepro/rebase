@@ -23,7 +23,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { SchemaChangeFile } from "@rebasepro/types";
+import type { SchemaChangeFile } from "@corabase/types";
 import type { SchemaEditRepository } from "./apply-schema-change";
 
 /**
@@ -91,7 +91,7 @@ export async function previewRemoteSchema<Result>(
     if (listed.length > MAX_REMOTE_SCHEMA_FILES) {
         throw new Error(
             `${root} holds ${listed.length} module files, more than the ${MAX_REMOTE_SCHEMA_FILES} a schema directory ` +
-            "is expected to. Check that REBASE_LIVE_SCHEMA_PATH points at the schema source (backend/schema)."
+            "is expected to. Check that CORABASE_LIVE_SCHEMA_PATH points at the schema source (backend/schema)."
         );
     }
 

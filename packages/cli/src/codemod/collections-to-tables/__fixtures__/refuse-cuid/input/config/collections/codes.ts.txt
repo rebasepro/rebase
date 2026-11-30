@@ -1,4 +1,4 @@
-import type { PostgresCollectionConfig } from "@rebasepro/types";
+import type { PostgresCollectionConfig } from "@corabase/types";
 
 const codesCollection: PostgresCollectionConfig = {
     name: "Codes",

@@ -7,7 +7,7 @@
  * resolved URL, e.g. .../node_modules/react/index.js) so the guard holds no
  * matter where this hook lands in the chain relative to the TypeScript loader.
  *
- * Workspace @rebasepro/* specifiers are redirected to each package's source
+ * Workspace @corabase/* specifiers are redirected to each package's source
  * entry, mirroring the aliases the vite configs use. That keeps the guard
  * build-independent (dist/ need not exist) and checks the graph as written.
  */
@@ -18,7 +18,7 @@ import { pathToFileURL } from "node:url";
 /**
  * Bare specifiers a backend must never import — matched exactly or as a subpath.
  *
- * `@rebasepro/cms-types` is deliberately NOT on this list, and it used to be.
+ * `@corabase/cms-types` is deliberately NOT on this list, and it used to be.
  * That package is the type surface, not the panel: its build output has no React
  * import in it at all, and `defineCollection` — the builder every scaffolded
  * collection file imports, in the template and in 35 documentation snippets —
@@ -35,12 +35,12 @@ const FORBIDDEN_PACKAGES = [
     "react-dom",
     "react-router",
     "react-router-dom",
-    "@rebasepro/cms",
-    "@rebasepro/cms-common",
-    "@rebasepro/ui",
-    "@rebasepro/app",
-    "@rebasepro/studio",
-    "@rebasepro/forms"
+    "@corabase/cms",
+    "@corabase/cms-common",
+    "@corabase/ui",
+    "@corabase/app",
+    "@corabase/studio",
+    "@corabase/forms"
 ];
 
 /** Resolved-URL fragments identifying the same packages once on disk. */
@@ -69,7 +69,7 @@ const sourceEntries = new Map();
             if (!manifest.name) continue;
             const entry = path.join(packagesDir, dir, manifest.source ?? "src/index.ts");
             if (fs.existsSync(entry)) sourceEntries.set(manifest.name, entry);
-            // Published subpaths too — `@rebasepro/server/functions` — by the
+            // Published subpaths too — `@corabase/server/functions` — by the
             // rule every package here builds with: `dist/<x>/index.d.ts` is
             // made from `src/<x>/index.ts`. A subpath left to Node resolves to
             // `dist`, which a fresh checkout does not have.
@@ -99,7 +99,7 @@ function fail(what, importer) {
     const from = importer ? `\n  imported by: ${importer}` : "";
     throw new Error(
         `[headless-guard] Backend module graph reached UI code: ${what}${from}\n` +
-            "  Backends and collection files must not import React or any @rebasepro UI package.\n" +
+            "  Backends and collection files must not import React or any @corabase UI package.\n" +
             "  Reference custom components by string path (Field: \"./MyField\") instead of importing them;\n" +
             "  see MODULAR-ARCHITECTURE.md — \"The collection-file import rule\"."
     );

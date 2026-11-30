@@ -1,11 +1,11 @@
 /**
- * `rebase cloud app-key [rotate]`: the key `init --claim` wrote into `.env`,
+ * `corabase cloud app-key [rotate]`: the key `init --claim` wrote into `.env`,
  * handed to the claimer at the claim, and replaced by its owner.
  *
  * Pinned: the listing reads `GET credentials/<id>/app-key`; `rotate` asks
  * first (and refuses without `--yes` where it cannot ask), calls the rotate
  * route once, writes the new key into a `.env` that already set
- * `REBASE_API_TOKEN` and then keeps it out of `--json`, prints it once where
+ * `CORABASE_API_TOKEN` and then keeps it out of `--json`, prints it once where
  * there is no such `.env`, and refuses an unknown action before any call.
  */
 import fs from "fs";
@@ -81,7 +81,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("rebase cloud app-key", () => {
+describe("corabase cloud app-key", () => {
     it("lists the app's agent keys, never their value", async () => {
         const { out, exited } = await stdoutOf(() => appKeyCommand(argv("app-key", "--json")));
         expect(exited).toBe(false);
@@ -110,13 +110,13 @@ describe("rebase cloud app-key", () => {
         expect(fs.existsSync(path.join(projectRoot, ".env"))).toBe(false);
     });
 
-    it("writes the new key into a .env that set REBASE_API_TOKEN, keeps other lines, and keeps the key out of --json", async () => {
+    it("writes the new key into a .env that set CORABASE_API_TOKEN, keeps other lines, and keeps the key out of --json", async () => {
         const dotenv = path.join(projectRoot, ".env");
-        fs.writeFileSync(dotenv, "REBASE_BASE_URL=https://acme.rebase.website\nREBASE_API_TOKEN=rk_live_old\n");
+        fs.writeFileSync(dotenv, "CORABASE_BASE_URL=https://acme.rebase.website\nCORABASE_API_TOKEN=rk_live_old\n");
         const { out } = await stdoutOf(() => appKeyCommand(argv("app-key", "rotate", "--yes", "--json")));
         const written = fs.readFileSync(dotenv, "utf-8");
-        expect(written).toContain(`REBASE_API_TOKEN=${NEW_KEY}`);
-        expect(written).toContain("REBASE_BASE_URL=https://acme.rebase.website");
+        expect(written).toContain(`CORABASE_API_TOKEN=${NEW_KEY}`);
+        expect(written).toContain("CORABASE_BASE_URL=https://acme.rebase.website");
         expect(written).not.toContain("rk_live_old");
         expect(out).not.toContain(NEW_KEY);
         expect(JSON.parse(out)).toEqual({ keyId: "key_new", scopes: ROTATED.scopes, expiresAt: null, revoked: ["key_agent"], dotenv });

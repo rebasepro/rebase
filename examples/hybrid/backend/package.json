@@ -4,9 +4,9 @@
     "private": true,
     "type": "module",
     "dependencies": {
-        "@rebasepro/server": "workspace:*",
-        "@rebasepro/server-postgres": "workspace:*",
-        "@rebasepro/types": "workspace:*"
+        "@corabase/server": "workspace:*",
+        "@corabase/server-postgres": "workspace:*",
+        "@corabase/types": "workspace:*"
     },
     "devDependencies": {
         "@types/node": "^26.1.2",

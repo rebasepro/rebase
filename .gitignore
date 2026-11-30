@@ -184,8 +184,8 @@ app/backend/scratch/
 # IDE & AI agent configuration (personal/local)
 .antigravity/
 .claude/
-# ...except the Claude Code guardrail every scaffold ships (`rebase verify` after
-# each collection edit). `rebase init` copies it; `rebase skills --hooks` reads it.
+# ...except the Claude Code guardrail every scaffold ships (`corabase verify` after
+# each collection edit). `corabase init` copies it; `corabase skills --hooks` reads it.
 !/packages/cli/templates/template/.claude/
 .fallowrc.json
 
@@ -207,7 +207,7 @@ tsc_output*.txt
 # Playwright signed-in session, captured per run by tests/e2e/global-setup.ts
 tests/e2e/.auth/
 
-# Built project bundles (`rebase build`) and the generated tsconfig it uses.
+# Built project bundles (`corabase build`) and the generated tsconfig it uses.
 dist-bundle/
 # Produced by scripts/verify-selfhost.mts
 dist-bundle-acceptance/

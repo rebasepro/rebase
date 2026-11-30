@@ -1,12 +1,12 @@
 import React from "react";
-import type { AdminCollection, AnySlotContribution, CollectionWidgetsSlotProps, HomeCardWidgetSlotProps } from "@rebasepro/cms-types";
-import type { createRebaseClient } from "@rebasepro/client";
-import type { FilterValues } from "@rebasepro/types";
-import { resolveEnumValues } from "@rebasepro/cms-types";
-import { useAggregate, useRebaseClient, useRowCount } from "@rebasepro/app";
-import { useSidePanel, useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard, KpiGrid, KpiReadout, KpiTile, TimeSeriesChart, type Bar, type KpiProps } from "@rebasepro/ui";
-import { useInsightData, type InsightData } from "@rebasepro/plugin-insights";
+import type { AdminCollection, AnySlotContribution, CollectionWidgetsSlotProps, HomeCardWidgetSlotProps } from "@corabase/cms-types";
+import type { createRebaseClient } from "@corabase/client";
+import type { FilterValues } from "@corabase/types";
+import { resolveEnumValues } from "@corabase/cms-types";
+import { useAggregate, useRebaseClient, useRowCount } from "@corabase/app";
+import { useSidePanel, useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard, KpiGrid, KpiReadout, KpiTile, TimeSeriesChart, type Bar, type KpiProps } from "@corabase/ui";
+import { useInsightData, type InsightData } from "@corabase/plugin-insights";
 
 /**
  * The demo's KPIs and charts, put in three places: the top of the home page,
@@ -19,7 +19,7 @@ import { useInsightData, type InsightData } from "@rebasepro/plugin-insights";
  * and top products need SQL an aggregate cannot express (a day bucket, a sum
  * across order items), so the `insights` function computes those, one route
  * each, loaded with `useInsightData`. Everything is drawn with the metric
- * blocks from `@rebasepro/ui`.
+ * blocks from `@corabase/ui`.
  */
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;

@@ -2,7 +2,7 @@
  * The frozen legacy model is complete: every legacy project this repository
  * keeps type-checks against it.
  *
- * `@rebasepro/common/migrate`'s `legacy-model` is the input format of the
+ * `@corabase/common/migrate`'s `legacy-model` is the input format of the
  * migration — it must accept everything a 0.30 `config/collections` could say.
  * The proof is the corpus: the frozen plan-golden inputs
  * (`packages/server-postgres/test/fixtures/plan-corpus-legacy/**`: the demo
@@ -37,11 +37,11 @@ const CORPUS = path.join(REPO, "packages", "server-postgres", "test", "fixtures"
 const CODEMOD_FIXTURES = path.join(REPO, "packages", "cli", "src", "codemod", "collections-to-tables", "__fixtures__");
 const MIGRATE = path.join(REPO, "packages", "common", "src", "migrate", "index.ts");
 
-/** Where the codemod fixtures' `@rebasepro/{types,common,cms-types}` imports resolve. */
+/** Where the codemod fixtures' `@corabase/{types,common,cms-types}` imports resolve. */
 const STAND_IN = path.join(CODEMOD_FIXTURES, "__legacy-kernel-stand-in__.ts");
 const STAND_IN_SOURCE = `
 import type { DefinedLegacyCollection, LegacyWithAdminCollectionConfig } from ${JSON.stringify(MIGRATE)};
-import type { RebaseCallContext } from "@rebasepro/types";
+import type { RebaseCallContext } from "@corabase/types";
 export type {
     LegacyAnyCollectionConfig as AnyCollectionConfig,
     LegacyCollectionCallbacks as CollectionCallbacks,
@@ -50,16 +50,16 @@ export type {
     LegacyWithAdminPostgresCollectionConfig as PostgresCollectionConfig,
     LegacyWithAdminProperties as Properties
 } from ${JSON.stringify(MIGRATE)};
-export type { SecurityRule } from "@rebasepro/types";
+export type { SecurityRule } from "@corabase/types";
 export type EntityCallbackContext = RebaseCallContext;
 // 0.30's policy builder: the same as today's but for existsIn, which named its table \`collection\`.
-export declare const policy: Omit<typeof import("@rebasepro/types").policy, "existsIn"> & {
-    existsIn(args: { collection: string; where: import("@rebasepro/types").PolicyExpression }): import("@rebasepro/types").ExistsInPolicyExpression;
+export declare const policy: Omit<typeof import("@corabase/types").policy, "existsIn"> & {
+    existsIn(args: { collection: string; where: import("@corabase/types").PolicyExpression }): import("@corabase/types").ExistsInPolicyExpression;
 };
 export declare function defineCollection<C extends LegacyWithAdminCollectionConfig>(collection: C): DefinedLegacyCollection<C>;
 `;
 
-const LEGACY_KERNEL = new Set(["@rebasepro/types", "@rebasepro/common", "@rebasepro/cms-types"]);
+const LEGACY_KERNEL = new Set(["@corabase/types", "@corabase/common", "@corabase/cms-types"]);
 
 function walk(dir: string, accept: (file: string) => boolean, out: string[] = []): string[] {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -92,9 +92,9 @@ function compile(roots: string[]): ts.Diagnostic[] {
         types: [],
         baseUrl: REPO,
         paths: {
-            "@rebasepro/types": ["packages/types/src/index.ts"],
-            "@rebasepro/utils": ["packages/utils/src/index.ts"],
-            "@rebasepro/common/migrate": ["packages/common/src/migrate/index.ts"]
+            "@corabase/types": ["packages/types/src/index.ts"],
+            "@corabase/utils": ["packages/utils/src/index.ts"],
+            "@corabase/common/migrate": ["packages/common/src/migrate/index.ts"]
         }
     };
     const host = ts.createCompilerHost(options, true);

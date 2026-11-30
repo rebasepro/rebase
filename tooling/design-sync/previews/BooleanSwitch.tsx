@@ -1,5 +1,5 @@
 import React from "react";
-import { BooleanSwitch } from "@rebasepro/ui";
+import { BooleanSwitch } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Form Inputs" section.
 export const States = () => (

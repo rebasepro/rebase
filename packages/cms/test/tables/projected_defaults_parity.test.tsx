@@ -17,10 +17,10 @@
  */
 import { describe, expect, it } from "@jest/globals";
 import { renderHook } from "@testing-library/react";
-import type { AdminCollection, PostgresCollectionConfig } from "@rebasepro/cms-types";
-import { col, defineTable, json, rel } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { getAdminEntityChildViews, getFormFieldKeys, resolveFormLayout, useColumnIds } from "@rebasepro/app";
+import type { AdminCollection, PostgresCollectionConfig } from "@corabase/cms-types";
+import { col, defineTable, json, rel } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { getAdminEntityChildViews, getFormFieldKeys, resolveFormLayout, useColumnIds } from "@corabase/app";
 import { resolveOpenEntityMode, resolveViewMode } from "../../src/util/view_mode";
 import { collectionsFromTables } from "../../src/tables";
 

@@ -6,7 +6,7 @@ description: Install and configure the Corabase typed SDK to interact with your 
 
 ## Overview
 
-The `@rebasepro/client` package provides a type-safe JavaScript SDK for interacting with your Corabase backend. It handles:
+The `@corabase/client` package provides a type-safe JavaScript SDK for interacting with your Corabase backend. It handles:
 
 - **Data operations** — CRUD with filtering, sorting, and pagination
 - **Relation fetching** — Include related entities with `.include()`
@@ -19,18 +19,18 @@ The `@rebasepro/client` package provides a type-safe JavaScript SDK for interact
 ## Installation
 
 ```bash
-pnpm add @rebasepro/client
+pnpm add @corabase/client
 ```
 
 ## Creating a Client
 
-`rebase dev` derives a free port from the project's path rather than using a
+`corabase dev` derives a free port from the project's path rather than using a
 fixed one, so **read `baseUrl` from the URL it printed** — there is no port
 every project shares. In a Vite frontend that is the `VITE_API_URL` the scaffold
 writes into `.env`; in a script, an environment variable of your own.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({
     baseUrl: import.meta.env.VITE_API_URL,
@@ -50,7 +50,7 @@ const client = createRebaseClient({
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `baseUrl` | `string` | Backend URL. Read it from what `rebase dev` printed, or from your deployment |
+| `baseUrl` | `string` | Backend URL. Read it from what `corabase dev` printed, or from your deployment |
 | `websocketUrl` | `string` | WebSocket URL — auto-derived from `baseUrl` if omitted |
 | `token` | `string` | Static JWT token for server-to-server calls |
 | `apiPath` | `string` | API prefix (default: `"/api"`) |
@@ -77,13 +77,13 @@ It applies from the next line the client logs, so a page that is already connect
 Generate a fully typed client from your tables:
 
 ```bash
-rebase generate-sdk
+corabase generate-sdk
 ```
 
-While `rebase dev` is running you do not need to: it regenerates the types in
+While `corabase dev` is running you do not need to: it regenerates the types in
 `generated/sdk/` on start and on every save under `backend/schema/`. Run the
 command yourself in CI, in a frontend repository that has no tables of its own
-(`rebase generate-sdk --from link`), or anywhere `rebase dev` is not running.
+(`corabase generate-sdk --from link`), or anywhere `corabase dev` is not running.
 `generate-sdk` reads the tables `backend/schema/index.ts` exports, through the
 same loader the backend boots from; `--from` reads the `tables` of a running
 backend's `/api/meta/contract` instead.
@@ -91,7 +91,7 @@ backend's `/api/meta/contract` instead.
 Then pass the `Database` type parameter to `createRebaseClient` for full autocomplete:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import { tablesDictionary, type Database } from "./generated/sdk/database.types";
 
 const client = createRebaseClient<Database>({
@@ -145,7 +145,7 @@ const unsubscribe = client.data.products.listen(
 In a Corabase frontend, the client is created once and shared via context:
 
 ```tsx no-verify
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL });
 
@@ -155,7 +155,7 @@ const client = createRebaseClient({ baseUrl: API_URL });
 Access it from any component:
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
+import { useRebaseClient } from "@corabase/app";
 
 function MyComponent() {
     const client = useRebaseClient();

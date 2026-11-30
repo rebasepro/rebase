@@ -1,18 +1,18 @@
 
-import type { ViewMode, AdminCollection } from "@rebasepro/cms-types";
-import type { FilterValues } from "@rebasepro/types";
+import type { ViewMode, AdminCollection } from "@corabase/cms-types";
+import type { FilterValues } from "@corabase/types";
 import React, { useContext, useMemo, useRef, useState } from "react";
 import { deepEqual } from "fast-equals";
 import { CollectionViewBinding } from "./CollectionViewBinding/CollectionViewBinding";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
-import { CircularProgressCenter, cls, Typography } from "@rebasepro/ui";
-import { useComponentOverride, CollectionScopeProvider } from "@rebasepro/app";
+import { CircularProgressCenter, cls, Typography } from "@corabase/ui";
+import { useComponentOverride, CollectionScopeProvider } from "@corabase/app";
 import { CollectionsScopeContext, isRegistered } from "./CollectionsScopeContext";
 import { CollectionsProvider } from "./CollectionsProvider";
 import { collectionPropOf } from "./collection_prop";
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 import { ROW_ACTIONS_FIELD, RowActionsContext, type RowActionsRenderer } from "./CollectionViewBinding/RowActions";
 import { ViewTitleReportContext } from "./CollectionViewBinding/CollectionViewContent";
 import {
@@ -22,7 +22,7 @@ import {
 } from "./CollectionViewBinding/CollectionToolbar";
 import { CollectionAddButton } from "./CollectionViewBinding/CollectionAddButton";
 
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 /** A collection handed over as a value is shown on its own: no served table beside it. */
 const NO_TABLES: readonly TableDescriptor[] = [];
@@ -224,7 +224,7 @@ export type CollectionPanelOptions = {
  *
  * Usage inside the CMS, by registered slug:
  * ```tsx
- * import { CollectionPanel } from "@rebasepro/cms";
+ * import { CollectionPanel } from "@corabase/cms";
  *
  * function MyDashboard() {
  *     return (

@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { socialLinks } from "../../../backend/schema/social_links";
 
 export const socialLinksCms = customizeTable<typeof socialLinks>("social_links", {

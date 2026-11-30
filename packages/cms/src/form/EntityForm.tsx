@@ -1,22 +1,22 @@
 
 import type { FormContext } from "../types/fields";
 import React, { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { EntityStatus } from "@rebasepro/types";
+import { EntityStatus } from "@corabase/types";
 import type { EntityFormProps } from "../types/components/EntityFormProps";
 import { deepEqual as equal } from "fast-equals";
 
-import { ErrorBoundary, isKeyHandled } from "@rebasepro/ui";
-import { useDebouncedCallback } from "@rebasepro/ui";
-import { getDefaultValuesFor, getCopyValues, Entity, EntityValues } from "@rebasepro/cms-types";
+import { ErrorBoundary, isKeyHandled } from "@corabase/ui";
+import { useDebouncedCallback } from "@corabase/ui";
+import { getDefaultValuesFor, getCopyValues, Entity, EntityValues } from "@corabase/cms-types";
 import { hasEntityId } from "../util/identity";
-import { isDisabled, isReadOnly } from "@rebasepro/app";
-import { useAuthController, useCustomizationController, useTranslation } from "@rebasepro/app";
+import { isDisabled, isReadOnly } from "@corabase/app";
+import { useAuthController, useCustomizationController, useTranslation } from "@corabase/app";
 
-import { getFormFieldKeys, resolveFormLayout } from "@rebasepro/app";
-import type { ResolvedFormField, ResolvedFormLayout } from "@rebasepro/app";
-import type { AdminCollection, Properties, Property } from "@rebasepro/cms-types";
-import { Alert, Button, CircularProgressCenter, cls, defaultBorderMixin, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@rebasepro/ui";
-import { Formex, FormexController, rebaseEdits, useCreateFormex } from "@rebasepro/forms";
+import { getFormFieldKeys, resolveFormLayout } from "@corabase/app";
+import type { ResolvedFormField, ResolvedFormLayout } from "@corabase/app";
+import type { AdminCollection, Properties, Property } from "@corabase/cms-types";
+import { Alert, Button, CircularProgressCenter, cls, defaultBorderMixin, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@corabase/ui";
+import { Formex, FormexController, rebaseEdits, useCreateFormex } from "@corabase/forms";
 
 import { FormRail, RecordMeta } from "./components/FormRail";
 import { FormSections } from "./components/FormSections";
@@ -26,7 +26,7 @@ import type { FormFieldsContextValue } from "./FormFieldsContext";
 import { domScopeFromId, FormDomScopeContext } from "./form_dom_ids";
 import { propertiesOfFields } from "./resolve_cell_property";
 import { collectionShowing } from "./collection_showing";
-import { flattenKeys } from "@rebasepro/app";
+import { flattenKeys } from "@corabase/app";
 import { ErrorFocus } from "./components/ErrorFocus";
 import { applyValueTransforms, CustomFieldValidator, getEntitySchema, uniqueValueErrors } from "./validation";
 import { formViewer, resolvePropertiesForValidation, withoutUnwritableDefaults } from "./resolve_form_properties";
@@ -36,7 +36,7 @@ import { LocalChangesMenu } from "./components/LocalChangesMenu";
 import { useUndoableDiscard } from "./useUndoableDiscard";
 import { ownsKeystroke, registerKeyboardScope } from "./form_keyboard_scope";
 import { createFormUploadTracker, FormUploadsContext } from "./form_uploads";
-import { entityOfRow, idOfRow, rowOfEntity } from "@rebasepro/app";
+import { entityOfRow, idOfRow, rowOfEntity } from "@corabase/app";
 
 import {
     getChangedProperties,

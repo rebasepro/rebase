@@ -9,7 +9,7 @@ import {
     MultiSelectItem,
     Button,
     LoadingButton
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // Dialog is a Radix portal — it renders `fixed inset-0`, so it always
 // escapes a grid card regardless of the wrapper below. Needs

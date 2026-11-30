@@ -1,5 +1,5 @@
 ---
-sourceHash: 137350d3f13ed7f5
+sourceHash: 69138d0bd579d4ac
 title: Hintergrundarbeiten
 sidebar_label: Hintergrundarbeiten
 description: "Arbeit ausführen, nachdem eine Custom Function geantwortet hat: waitUntil, was der Host beim Herunterfahren damit macht und was ohne es verloren geht."
@@ -8,7 +8,7 @@ description: "Arbeit ausführen, nachdem eine Custom Function geantwortet hat: w
 Arbeiten, die über die Antwort hinaus fortgeführt werden sollen, gehören in `waitUntil`:
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -34,7 +34,7 @@ Eine Rejection wird protokolliert, anstatt dem Handler für unbehandelte Rejecti
 Code, der außerhalb einer Anfrage ausgeführt wird, hat kein `c`, das übergeben werden könnte: ein Initialisierer auf Modulebene, ein Helper, den sich Routen und Cron-Jobs teilen, oder Arbeit, die ein Cron-Lauf startet und auf die er nicht wartet. Übergib `waitUntil` die Arbeit allein:
 
 ```typescript no-verify
-import { waitUntil } from "@rebasepro/server/functions";
+import { waitUntil } from "@corabase/server/functions";
 
 let ready: Promise<void> | undefined;
 

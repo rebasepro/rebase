@@ -93,7 +93,7 @@ If you are still pushing it after that, throttle cursor-grade events on the clie
 
 ### Seeing what the bus does
 
-With `REBASE_METRICS=true`, each instance reports what it is carrying at `/metrics`:
+With `CORABASE_METRICS=true`, each instance reports what it is carrying at `/metrics`:
 
 | Metric | Type | Meaning |
 |--------|------|---------|
@@ -112,7 +112,7 @@ Every socket's open and close is also an info line: `[WebSocket Server] Socket o
 
 Counters start from zero when an instance does, and count frames, of which the bus may join several into one notification. Retained messages always travel, so they are never skipped. On the default `memory` bus both stay at zero.
 
-Scrape each instance rather than a load balancer in front of them: the numbers are per process. A group that stays on one instance shows up as `skipped` climbing while `broadcast` and `presence_diff` stay flat, and sockets spread across the instances. Broadcasts that climb on every instance mean the channels span them. On Corabase Cloud, `rebase cloud metrics` shows the same counts per instance.
+Scrape each instance rather than a load balancer in front of them: the numbers are per process. A group that stays on one instance shows up as `skipped` climbing while `broadcast` and `presence_diff` stay flat, and sockets spread across the instances. Broadcasts that climb on every instance mean the channels span them. On Corabase Cloud, `corabase cloud metrics` shows the same counts per instance.
 
 ### Coalescing
 
@@ -139,10 +139,10 @@ One deployment note: a batch travels in a different wire shape from a single fra
 
 ## Writing your own transport
 
-`realtime.bus` accepts any object implementing the `ChannelBus` interface, so a transport can ship as its own package — `@rebasepro/types` declares the contract, and nothing else is required to implement it:
+`realtime.bus` accepts any object implementing the `ChannelBus` interface, so a transport can ship as its own package — `@corabase/types` declares the contract, and nothing else is required to implement it:
 
 ```typescript
-import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@rebasepro/types";
+import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@corabase/types";
 
 export class MyChannelBus implements ChannelBus {
     readonly kind = "my-transport";

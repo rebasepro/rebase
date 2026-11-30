@@ -41,14 +41,14 @@ export default defineConfig(() => ({
     },
     resolve: {
         alias: {
-            "@rebasepro/client": path.resolve(__dirname, "../client/src"),
-            "@rebasepro/cms": path.resolve(__dirname, "../cms/src"),
-            "@rebasepro/common": path.resolve(__dirname, "../common/src"),
-            "@rebasepro/app": path.resolve(__dirname, "../app/src"),
-            "@rebasepro/forms": path.resolve(__dirname, "../forms/src"),
-            "@rebasepro/inference": path.resolve(__dirname, "../inference/src"),
-            "@rebasepro/types": path.resolve(__dirname, "../types/src"),
-            "@rebasepro/ui": path.resolve(__dirname, "../ui/src")
+            "@corabase/client": path.resolve(__dirname, "../client/src"),
+            "@corabase/cms": path.resolve(__dirname, "../cms/src"),
+            "@corabase/common": path.resolve(__dirname, "../common/src"),
+            "@corabase/app": path.resolve(__dirname, "../app/src"),
+            "@corabase/forms": path.resolve(__dirname, "../forms/src"),
+            "@corabase/inference": path.resolve(__dirname, "../inference/src"),
+            "@corabase/types": path.resolve(__dirname, "../types/src"),
+            "@corabase/ui": path.resolve(__dirname, "../ui/src")
         }
     },
     // The schema visualizer's layout worker (`dagre-layout.worker.ts`) is

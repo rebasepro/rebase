@@ -1,6 +1,6 @@
 # Corabase SDK Demo
 
-A sample React + Vite app demonstrating the `@rebasepro/client` SDK.
+A sample React + Vite app demonstrating the `@corabase/client` SDK.
 
 ## Features
 
@@ -33,13 +33,13 @@ pnpm dev --backend-only --port 3001
 ```
 
 The demo falls back to `http://localhost:3001` when `VITE_API_URL` is unset, and
-`rebase dev` otherwise picks a deterministic per-project port in 3001–3999 — hence
+`corabase dev` otherwise picks a deterministic per-project port in 3001–3999 — hence
 the explicit `--port 3001` above. To point the demo somewhere else instead, set
 `VITE_API_URL` when starting it.
 
 ## Running
 
-This example is a workspace package (`sdk-demo`), so its `@rebasepro/client`
+This example is a workspace package (`sdk-demo`), so its `@corabase/client`
 dependency resolves through pnpm — `npm install` inside this folder cannot
 resolve `workspace:*` and fails.
 
@@ -60,7 +60,7 @@ The demo pre-fills `admin@demo.com` / `Demo-admin-123`. No seed creates that acc
 ┌─────────────┐     HTTP/WS     ┌──────────────┐
 │  React App  │ ◄──────────────►│   Backend    │
 │  (Vite)     │                 │  (Port 3001) │
-│             │  @rebasepro/    │              │
+│             │  @corabase/    │              │
 │  hooks.ts   │  client SDK     │  REST: /api  │
 │  App.tsx    │                 │  WS: :3001   │
 └─────────────┘                 └──────────────┘

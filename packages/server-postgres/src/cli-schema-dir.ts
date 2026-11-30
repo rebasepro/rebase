@@ -19,14 +19,14 @@
 import fs from "fs";
 import path from "path";
 import chalk from "chalk";
-import { LEGACY_LAYOUT_REMEDY } from "@rebasepro/types";
+import { LEGACY_LAYOUT_REMEDY } from "@corabase/types";
 import { outError } from "./cli-output";
 
 /**
  * The schema directory the driver reads when the command line names none:
  * `schema`, relative to the driver's working directory — which is `backend/`,
  * so `backend/schema`. The CLI passes `--schema-dir <absolute dir>` only when a
- * project keeps its tables elsewhere (`rebase.json` `apps.<backend>.tables`).
+ * project keeps its tables elsewhere (`corabase.json` `apps.<backend>.tables`).
  */
 export const DEFAULT_SCHEMA_DIR = "schema";
 

@@ -15,9 +15,9 @@
 import React from "react";
 import { describe, expect, it, beforeEach, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RebaseI18nProvider } from "@rebasepro/app";
-import type { AdminCollection, AdminPostgresCollection } from "@rebasepro/cms-types";
-import type { TableDescriptor, UiTablePreferences } from "@rebasepro/types";
+import { RebaseI18nProvider } from "@corabase/app";
+import type { AdminCollection, AdminPostgresCollection } from "@corabase/cms-types";
+import type { TableDescriptor, UiTablePreferences } from "@corabase/types";
 
 import { useLocalCollectionsConfigController, SchemaEditRefused, type PresentationWriter }
     from "../../src/collection_editor/useLocalCollectionsConfigController";

@@ -1,9 +1,9 @@
 import { useCellSelected, createSelectionStore } from "../SelectableTable/SelectionStore";
-import type { ArrayProperty, NumberProperty, Property, ReferenceProperty, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, NumberProperty, Property, ReferenceProperty, StringProperty } from "@corabase/cms-types";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { deepEqual as equal, shallowEqual } from "fast-equals"
 
-import { EntityReference, EntityRelation, Entity } from "@rebasepro/cms-types";
+import { EntityReference, EntityRelation, Entity } from "@corabase/cms-types";
 
 import { getTableBindingForProperty } from "./table_bindings";
 
@@ -18,8 +18,8 @@ import { EntityTableCell } from "./internal/EntityTableCell";
 import { EntityTableCellActions } from "./internal/EntityTableCellActions";
 
 import { useSelectableTableController } from "../SelectableTable/SelectableTableContext";
-import { getRowHeight, useTranslation } from "@rebasepro/app";
-import { isDisabled, isReadOnly } from "@rebasepro/app";
+import { getRowHeight, useTranslation } from "@corabase/app";
+import { isDisabled, isReadOnly } from "@corabase/app";
 import { EntityTableCellOpener } from "./internal/EntityTableCell";
 import { TableCellOpenerKind } from "./internal/TableCellOpener";
 

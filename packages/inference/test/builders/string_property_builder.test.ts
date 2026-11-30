@@ -1,6 +1,6 @@
 import { buildStringProperty } from "../../src/builders/string_property_builder";
 import type { ValuesCountEntry } from "../../src/types";
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { StringProperty } from "@corabase/cms-types";
 
 function makeValuesResult(values: unknown[]): ValuesCountEntry {
     const valuesCount = new Map<unknown, number>();
@@ -80,7 +80,7 @@ describe("buildStringProperty", () => {
         // one-member enum, since the enum heuristic only counts distinct values.
         //
         // This used to assert `admin.readOnly`, which inference no longer sets: this is
-        // a core package and `admin` is declared by @rebasepro/cms-types, so the field
+        // a core package and `admin` is declared by @corabase/cms-types, so the field
         // does not exist here. Suppressing the enum is what the detection actually does,
         // and unlike a readOnly hint it affects the generated schema.
         const userIds = Array(10).fill("ABCDEFGHIJKLMNOPQRSTUVWXYZ12");

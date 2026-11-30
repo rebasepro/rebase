@@ -1,5 +1,5 @@
 ---
-sourceHash: 00f4b44cebe2f16f
+sourceHash: b7bc152c0ebf19c8
 title: Implantando o Corabase na AWS
 description: Faça o deploy da sua instância do Corabase de forma segura na Amazon Web Services utilizando RDS e AWS App Runner com um forte foco europeu.
 sidebar_label: AWS
@@ -9,7 +9,7 @@ A Amazon Web Services (AWS) oferece uma escala incrível e segurança de nível 
 
 Para manter uma conformidade rigorosa com a legislação europeia de proteção de dados, certifique-se de operar inteiramente dentro de uma região da UE, como **eu-central-1 (Frankfurt)**, **eu-west-1 (Irlanda)** ou **eu-west-3 (Paris)**.
 
-Nada nesta página é específico da AWS em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** gerado por `rebase build` — e o mesmo bundle pode ser executado sob Docker Compose em um laptop, no Corabase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) ou aqui. A transição entre eles é uma mudança de infraestrutura, não de aplicação.
+Nada nesta página é específico da AWS em relação ao seu projeto. Uma implantação do Corabase é composta por duas partes separáveis — a imagem de runtime publicada e o **bundle** gerado por `corabase build` — e o mesmo bundle pode ser executado sob Docker Compose em um laptop, no Corabase Cloud, sob o [Helm chart](/docs/deployment/kubernetes) ou aqui. A transição entre eles é uma mudança de infraestrutura, não de aplicação.
 
 ## 1. Provisionar o Amazon RDS (PostgreSQL)
 
@@ -26,10 +26,10 @@ Se suas tabelas declararem uma coluna `col.vector()`, a instância precisará da
 
 ## 2. Gerar o bundle e incorporá-lo a uma imagem
 
-Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O comando `rebase build` gera um diretório `dist-bundle` contendo suas tabelas compiladas, funções, crons e — se o seu projeto declarar um app estático — seu frontend compilado. A imagem de runtime publicada o executa:
+Não há **nenhuma imagem de aplicação para construir a partir do seu código-fonte**. O comando `corabase build` gera um diretório `dist-bundle` contendo suas tabelas compiladas, funções, crons e — se o seu projeto declarar um app estático — seu frontend compilado. A imagem de runtime publicada o executa:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Para o App Runner, que obtém imagens a partir de um registro, incorpore o bundle em uma imagem derivada. São apenas três linhas que fixam com precisão o que será executado:
@@ -64,13 +64,13 @@ O App Runner é a forma mais simples de executar contêineres na AWS sem gerenci
 |-------|-------|
 | `DATABASE_URL` | Sua string de conexão do RDS |
 | `JWT_SECRET` | Uma string aleatória e segura (32+ caracteres) |
-| `REBASE_SERVICE_KEY` | Uma string aleatória e segura (32+ caracteres) |
+| `CORABASE_SERVICE_KEY` | Uma string aleatória e segura (32+ caracteres) |
 | `NODE_ENV` | `production` |
 | `CORS_ORIGINS` | O domínio do seu frontend (ex.: `https://yourdomain.com`) |
 | `FRONTEND_URL` | A URL do seu frontend (usada para links de e-mail e fallback de CORS) |
 | `DISABLE_SELF_REGISTRATION` | `true` |
-| `REBASE_ADMIN_EMAIL` | O endereço do primeiro administrador, configurado **antes da primeira inicialização** |
-| `REBASE_ADMIN_PASSWORD` | No mínimo 12 caracteres |
+| `CORABASE_ADMIN_EMAIL` | O endereço do primeiro administrador, configurado **antes da primeira inicialização** |
+| `CORABASE_ADMIN_PASSWORD` | No mínimo 12 caracteres |
 
 As três últimas variáveis são a forma pela qual esta implantação obtém um administrador: em produção, a primeira conta registrada não é promovida automaticamente, portanto nenhum outro processo criará o primeiro usuário autenticado. Consulte [Your first admin](/docs/getting-started/deployment/#your-first-admin). Armazene os segredos no AWS Secrets Manager e faça referência a eles em vez de digitá-los diretamente no formulário do console.
 
@@ -81,19 +81,19 @@ A AWS gerencia o encerramento de TLS (TLS termination), fornecendo uma URL `http
 
 ## 4. O schema
 
-**O runtime cria as tabelas ausentes durante a inicialização, incluindo aquelas declaradas por `backend/schema`.** O valor padrão de `REBASE_MIGRATE_ON_BOOT` é `ensure`, que é aditivo em todo o schema — ele cria tabelas, colunas e tipos enum ausentes e aplica suas políticas de segurança em nível de linha (row-level security) — de modo que a primeira inicialização em uma instância vazia do RDS já entra no ar servindo suas tabelas.
+**O runtime cria as tabelas ausentes durante a inicialização, incluindo aquelas declaradas por `backend/schema`.** O valor padrão de `CORABASE_MIGRATE_ON_BOOT` é `ensure`, que é aditivo em todo o schema — ele cria tabelas, colunas e tipos enum ausentes e aplica suas políticas de segurança em nível de linha (row-level security) — de modo que a primeira inicialização em uma instância vazia do RDS já entra no ar servindo suas tabelas.
 
 O que o modo `ensure` nunca faz é alterar algo que já existe: ele não modifica o tipo de uma coluna, não remove nada e não altera os rótulos de um enum existente, garantindo que o reinício de um contêiner não altere a estrutura de um schema como efeito colateral de um deploy.
 
 Portanto, uma operação ainda exige a CLI, executada a partir de uma cópia local ou de um job de CI com a variável `DATABASE_URL` apontada para o RDS:
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Qualquer alteração que não seja estritamente aditiva — uma coluna renomeada, um tipo restringido ou um campo removido.
 
-Se a instância for privada, execute o comando a partir de um ambiente de CI ou de um bastion host dentro da mesma VPC. A imagem de runtime não inclui a CLI, de modo que este comando nunca é executado dentro do contêiner do App Runner. Para migrações versionadas, versione os arquivos de migração com `rebase db generate` e execute `rebase db migrate` como uma etapa do processo de release.
+Se a instância for privada, execute o comando a partir de um ambiente de CI ou de um bastion host dentro da mesma VPC. A imagem de runtime não inclui a CLI, de modo que este comando nunca é executado dentro do contêiner do App Runner. Para migrações versionadas, versione os arquivos de migração com `corabase db generate` e execute `corabase db migrate` como uma etapa do processo de release.
 
 ## Armazenamento de arquivos
 

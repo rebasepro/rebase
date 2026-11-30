@@ -1,14 +1,14 @@
-import type { NavigationEntry, NavigationResult } from "@rebasepro/cms-types";
+import type { NavigationEntry, NavigationResult } from "@corabase/cms-types";
 import React, { useCallback, useMemo } from "react";
 
-import { useCollapsedGroups, buildCollapsedDefaults, useLargeLayout, useAdminModeController, useAuthController, useModeController, useTranslation, useSlot, useRebaseContext, useAnalyticsController, useRebaseRegistry, useComponentOverride } from "@rebasepro/app";
-import type { AdminModeController } from "@rebasepro/app";
+import { useCollapsedGroups, buildCollapsedDefaults, useLargeLayout, useAdminModeController, useAuthController, useModeController, useTranslation, useSlot, useRebaseContext, useAnalyticsController, useRebaseRegistry, useComponentOverride } from "@corabase/app";
+import type { AdminModeController } from "@corabase/app";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
 
 
 import { Link, useNavigate } from "react-router";
-import { AnalyticsEvent } from "@rebasepro/cms-types";
+import { AnalyticsEvent } from "@corabase/cms-types";
 import {
     Avatar,
     ChevronsLeftIcon,
@@ -30,11 +30,11 @@ import {
     ToggleButtonGroup,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { DrawerNavigationGroup } from "./DrawerNavigationGroup";
 import { openCommandPalette } from "./CommandPalette";
 import { DrawerExpansionContext, useDrawerExpansion } from "./drawer_expansion";
-import { LanguageToggle, McpConnectButton, RebaseLogo, RlsSimulatorBar, useCanConnectMcp, useCanSimulateAccess } from "@rebasepro/app";
+import { LanguageToggle, McpConnectButton, RebaseLogo, RlsSimulatorBar, useCanConnectMcp, useCanSimulateAccess } from "@corabase/app";
 import { useApp } from "./app/useApp";
 import { BrandLogo } from "./BrandLogo";
 
@@ -505,7 +505,7 @@ export function DrawerFooterActions({
     drawerOpen: boolean;
     drawerHovered: boolean;
     dropDownActions?: React.ReactNode;
-    user?: import("@rebasepro/types").User;
+    user?: import("@corabase/types").User;
 }) {
     const authController = useAuthController();
     const {

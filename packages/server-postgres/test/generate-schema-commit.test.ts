@@ -15,7 +15,7 @@
  * ensure path will not produce is a commit that makes the repository lie about
  * the database.
  */
-import type { LegacyCollectionConfig, LegacyPostgresProperties, LegacyStringProperty } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresProperties, LegacyStringProperty } from "@corabase/common/migrate";
 import {
     generateSchemaCommit as generateCompiledCommit,
     additiveStatements,

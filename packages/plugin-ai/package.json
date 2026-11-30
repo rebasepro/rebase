@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/plugin-ai",
+  "name": "@corabase/plugin-ai",
   "version": "0.38.1",
   "description": "AI plugin for the admin panel of Corabase, the open-source Postgres BaaS: field generation and content assistance.",
   "keywords": [
@@ -39,13 +39,13 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@rebasepro/cms": "workspace:*",
-    "@rebasepro/cms-types": "workspace:*",
-    "@rebasepro/app": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/ui": "workspace:*",
-    "@rebasepro/utils": "workspace:*"
+    "@corabase/cms": "workspace:*",
+    "@corabase/cms-types": "workspace:*",
+    "@corabase/app": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/ui": "workspace:*",
+    "@corabase/utils": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.2.7",
@@ -104,14 +104,14 @@
       "node"
     ],
     "moduleNameMapper": {
-      "^@rebasepro/cms$": "<rootDir>/../cms/src/index.ts",
-      "^@rebasepro/cms-types$": "<rootDir>/../cms-types/src/index.ts",
-      "^@rebasepro/app$": "<rootDir>/../app/src/index.ts",
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/common$": "<rootDir>/../common/src/index.ts",
-      "^@rebasepro/types$": "<rootDir>/../types/src/index.ts",
-      "^@rebasepro/ui$": "<rootDir>/../ui/src/index.ts",
-      "^@rebasepro/utils$": "<rootDir>/../utils/src/index.ts"
+      "^@corabase/cms$": "<rootDir>/../cms/src/index.ts",
+      "^@corabase/cms-types$": "<rootDir>/../cms-types/src/index.ts",
+      "^@corabase/app$": "<rootDir>/../app/src/index.ts",
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/common$": "<rootDir>/../common/src/index.ts",
+      "^@corabase/types$": "<rootDir>/../types/src/index.ts",
+      "^@corabase/ui$": "<rootDir>/../ui/src/index.ts",
+      "^@corabase/utils$": "<rootDir>/../utils/src/index.ts"
     },
     "transformIgnorePatterns": [
       "node_modules/(?!.*(?:react-router|cookie-es))"

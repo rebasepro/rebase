@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";
-import { collectionsToTableDefs } from "@rebasepro/common/migrate";
-import { col, defineTable } from "@rebasepro/types";
+import { collectionsToTableDefs } from "@corabase/common/migrate";
+import { col, defineTable } from "@corabase/types";
 import type {
     AnyTableDef,
     AnyViewDef,
@@ -10,11 +10,11 @@ import type {
     DefaultRls,
     SecurityRule,
     TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     LegacyAnyCollectionConfig,
     LegacyCollectionConfig
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 import { compileSchemaDefs } from "../../src/schema/load-schema";
 import type { ServedTable } from "../../src/api/rest/served-table";
 

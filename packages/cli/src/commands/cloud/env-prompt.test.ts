@@ -1,5 +1,5 @@
 /**
- * `rebase cloud env set KEY --prompt`: the value is typed at a hidden prompt on
+ * `corabase cloud env set KEY --prompt`: the value is typed at a hidden prompt on
  * this terminal, so an agent can hand a person the command and the secret never
  * passes through the chat, the command line or the shell history.
  *
@@ -76,7 +76,7 @@ afterEach(() => {
     invoke.mockClear();
 });
 
-const set = (...words: string[]) => envCommand("set", ["node", "rebase", "cloud", "env", "set", ...words]);
+const set = (...words: string[]) => envCommand("set", ["node", "corabase", "cloud", "env", "set", ...words]);
 const out = () => JSON.parse(stdout.join(""));
 
 describe("env set --prompt", () => {

@@ -38,11 +38,11 @@ const translation = {
     i18n: { language: "en" }
 };
 
-// Listed rather than proxied onto the real module: `@rebasepro/app`'s barrel
+// Listed rather than proxied onto the real module: `@corabase/app`'s barrel
 // pulls in react-router, which this package's jest has no ESM transform for.
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useRebaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),

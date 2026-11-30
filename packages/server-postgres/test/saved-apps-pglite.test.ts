@@ -11,8 +11,8 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { createSavedAppStore, MAX_APP_CODE_LENGTH, SavedAppError, type SavedAppStore } from "../../server/src/apps/saved-apps";
 import { MCP_TOOLS, type McpToolContext } from "../../server/src/mcp/mcp-tools";
 import { fakeDataDriver } from "../../server/test/helpers/server-a-fakes";

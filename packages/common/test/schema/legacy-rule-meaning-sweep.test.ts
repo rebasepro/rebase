@@ -2,7 +2,7 @@
  * Every legacy security-rule shape the migration carries means what it meant on
  * 0.30 — or `legacyRuleMeaningChange` lists it (SEC-FIX-2 F-3).
  *
- * `rebase migrate collections-to-tables` carries a rule as written, and the
+ * `corabase migrate collections-to-tables` carries a rule as written, and the
  * table compiler then reads it with today's desugaring, which is total (every
  * clause ANDed, `access: "authenticated"` / `"registered"` known). The 0.30
  * compiler took the first of `condition`, `using`, `access: "public"`,
@@ -26,7 +26,7 @@
  *   must not be (a listing that cries wolf trains people to accept it).
  */
 import { describe, expect, it } from "@jest/globals";
-import { policy, type PolicyExpression, type SecurityRule } from "@rebasepro/types";
+import { policy, type PolicyExpression, type SecurityRule } from "@corabase/types";
 
 import { legacyRuleMeaningChange, legacyRuleRefusal } from "../../src/schema/resolve-rls";
 import { evaluatePolicy, securityRuleToConditions, sqlToPolicy, type PolicyEvalContext, type TriState } from "../../src/util/policy";

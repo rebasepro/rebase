@@ -1,6 +1,6 @@
-import { col, defineTable, type AnyColumn, type AnyTableDef } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, type AnyColumn, type AnyTableDef } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
+import { compileSchema } from "@corabase/common";
 import { buildRuntimeTable, type RuntimeTable } from "../src/model/runtime-table";
 import { isNotNull, isNull } from "drizzle-orm";
 import { PgDialect, pgTable, timestamp } from "drizzle-orm/pg-core";
@@ -9,7 +9,7 @@ import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { RealtimeService } from "../src/services/realtimeService";
 import { HistoryService } from "../src/history/HistoryService";
-import { DEFAULT_SOFT_DELETE_FIELD } from "@rebasepro/common";
+import { DEFAULT_SOFT_DELETE_FIELD } from "@corabase/common";
 import type { SQL } from "drizzle-orm";
 import {
     andSoftDelete,

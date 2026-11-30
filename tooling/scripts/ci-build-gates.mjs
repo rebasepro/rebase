@@ -12,8 +12,8 @@
  * Everything here reads what `pnpm run build` emitted, which is the whole
  * reason it is not in `ci:static`. They compile a *scaffolded project*, or read
  * a published `.d.ts`, or budget a built bundle — all of which resolve
- * `@rebasepro/*` through `node_modules` and its `exports` map rather than onto
- * source. `@rebasepro/server/functions` points at `dist/functions/index.d.ts`,
+ * `@corabase/*` through `node_modules` and its `exports` map rather than onto
+ * source. `@corabase/server/functions` points at `dist/functions/index.d.ts`,
  * so before the build it resolves to nothing and the baas preset fails TS2307.
  * A developer's checkout has a stale `dist` lying around and never sees it;
  * CI has none, which is why these have to run after the build and not before.
@@ -47,7 +47,7 @@ const BIG_HEAP = { NODE_OPTIONS: "--max_old_space_size=4096" };
 const GATES = [
     {
         run: "check:templates",
-        why: `Every scaffold \`rebase init\` writes, compiled once per preset as it lays
+        why: `Every scaffold \`corabase init\` writes, compiled once per preset as it lays
 them out (backend/schema tables, resources, storage, functions; frontend
 App.tsx and every customizeTable checked against its table), and the
 invariants a new project starts with: every table states its rls, the
@@ -61,23 +61,23 @@ last gate.`
         run: "check:resource-graphs",
         why: `\`rebase.resources.json\` is generated from \`backend/resources.ts\` and
 committed, because a host reads it to decide what to provision before it
-runs anything. \`rebase build\` rewrites it — but a \`runtime: "custom"\`
-project never runs \`rebase build\`, it builds its own image. So for exactly
+runs anything. \`corabase build\` rewrites it — but a \`runtime: "custom"\`
+project never runs \`corabase build\`, it builds its own image. So for exactly
 the projects where that file is the ONLY record of what they need, nothing
-kept it fresh: \`rebase resources --check\` existed and nothing ran it, here
+kept it fresh: \`corabase resources --check\` existed and nothing ran it, here
 or anywhere.`
     },
     {
         run: "check:eject",
         env: BIG_HEAP,
-        why: `\`rebase eject\` is the one command that hands a user server code to run,
+        why: `\`corabase eject\` is the one command that hands a user server code to run,
 and it was in NO job here and no end-to-end test: \`packages/cli/templates/\`
 sits outside the CLI's tsconfig \`rootDir\`, so the entrypoint, Dockerfile
 and compose file it writes had never been compiled, built or booted by
 anything in this repository. Four HIGH defects shipped in that gap and were
 found by reading — a headless entrypoint importing files \`--headless\`
 deletes, a \`serveSPA\` path wrong by two directory levels, a Dockerfile
-copying neither \`frontend\` nor \`rebase.json\`, and crons never compiled nor
+copying neither \`frontend\` nor \`corabase.json\`, and crons never compiled nor
 passed.
 
 This materializes a scaffolded project, runs the real command into it and
@@ -106,14 +106,14 @@ reorders the list, and then the breakage is blamed on whatever moved.
 
 Here rather than in \`ci:static\`, where it was first added: it loads each
 build config for real, and \`app/frontend/vite.config.ts\` imports
-\`@rebasepro/app/dist/vitePlugin.js\`. The static job builds nothing by
+\`@corabase/app/dist/vitePlugin.js\`. The static job builds nothing by
 design, so that file does not exist there and the gate reported the whole
 config as pointing at nothing. It passed on a developer's machine only
 because the packages happened to be built already.`
     },
     {
         run: "check:api-surface",
-        why: `\`@rebasepro/server\` is the one package \`infra/docker/entrypoint.mjs\`
+        why: `\`@corabase/server\` is the one package \`infra/docker/entrypoint.mjs\`
 symlinks over a deployed bundle's own copy, so its exports move underneath
 tenant code that is already built — during a fleet rollout nobody asked for.
 A removed export is therefore not a compile error for anyone; it is a boot
@@ -156,7 +156,7 @@ vacuous run.`
     {
         run: "check:dts",
         why: `Whether the *published* types survive being resolved. Every gate in
-\`ci:static\` maps \`@rebasepro/*\` onto source, so all of them were blind to
+\`ci:static\` maps \`@corabase/*\` onto source, so all of them were blind to
 the state the packages were actually shipped in: extensionless relative
 specifiers in the emitted .d.ts, which \`moduleResolution: "nodenext"\`
 rejects — and TypeScript answers by typing the whole import \`any\` rather
@@ -184,7 +184,7 @@ beside them by accident; the rule that polices that reads what \`npm pack\`
 would include, and for a package that ships \`dist\` that is whatever the
 build put there. It ran in \`ci:static\`, before the build, where every
 tarball is a manifest and a licence — so it could not see
-\`@rebasepro/common\` publishing \`dist/util/*.test.d.ts\`. It now refuses
+\`@corabase/common\` publishing \`dist/util/*.test.d.ts\`. It now refuses
 to run on an unbuilt package, and runs here.`
     },
     {
@@ -200,7 +200,7 @@ own. Fixtures only: no build, no database.`
         why: `The examples were in no pipeline and in no root script — \`pnpm build\`
 covers \`./packages/*\` and \`./app\` only — so examples/firebase stopped
 compiling at the BaaS/admin split and nothing said so for weeks. They
-resolve @rebasepro/* to built output like a real user does, not to source
+resolve @corabase/* to built output like a real user does, not to source
 like \`pnpm typecheck\`, which is exactly why they catch a different class of
 drift; hence after the build.`
     },

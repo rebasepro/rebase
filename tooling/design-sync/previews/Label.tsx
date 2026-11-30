@@ -1,5 +1,5 @@
 import React from "react";
-import { Label } from "@rebasepro/ui";
+import { Label } from "@corabase/ui";
 
 export const Basic = () => (
     <div className="flex flex-col gap-2 p-4">

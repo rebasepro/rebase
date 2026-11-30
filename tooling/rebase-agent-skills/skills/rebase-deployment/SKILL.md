@@ -29,10 +29,10 @@ custom domains and rollbacks. Sign up at
 [app.corabase.dev](https://app.corabase.dev).
 
 ```bash
-rebase cloud login
-rebase cloud billing setup     # once per organization: a first deploy without a card is refused
-rebase cloud projects create --name "My App" --subdomain my-app --link --yes   # creates billable resources: it asks first, --yes answers
-rebase cloud deploy
+corabase cloud login
+corabase cloud billing setup     # once per organization: a first deploy without a card is refused
+corabase cloud projects create --name "My App" --subdomain my-app --link --yes   # creates billable resources: it asks first, --yes answers
+corabase cloud deploy
 ```
 
 > **📖 Use the `rebase-cloud` skill for anything hosted.** It carries the first-deploy
@@ -63,12 +63,12 @@ artifact Corabase Cloud runs.
 
 ### The whole of it
 
-`rebase init` writes `docker-compose.yml` at the project root, with two
-services: `pgvector/pgvector:pg18` and `rebasepro/server:${REBASE_VERSION:-latest}`
+`corabase init` writes `docker-compose.yml` at the project root, with two
+services: `pgvector/pgvector:pg18` and `rebasepro/server:${CORABASE_VERSION:-latest}`
 with `./dist-bundle` mounted at `/bundle`.
 
 ```bash
-rebase build              # produces ./dist-bundle
+corabase build              # produces ./dist-bundle
 docker compose up -d db
 docker compose up         # boot creates the tables it is missing
 ```
@@ -78,10 +78,10 @@ so there is no CORS between them and no second web server.
 
 ### The version pin
 
-`REBASE_VERSION` in `.env` chooses the runtime:
+`CORABASE_VERSION` in `.env` chooses the runtime:
 
 ```bash
-REBASE_VERSION=0.38.1     # unset means :latest, which is not a pin
+CORABASE_VERSION=0.38.1     # unset means :latest, which is not a pin
 ```
 
 To upgrade Corabase, change that line and restart. The bundle is untouched. Pin it
@@ -92,13 +92,13 @@ morning", and a restart is enough to move a production deployment onto it.
 
 ```bash
 JWT_SECRET=...             # signs every session; rotating it signs everybody out
-REBASE_SERVICE_KEY=...     # the server-to-server credential — treat it as root
+CORABASE_SERVICE_KEY=...     # the server-to-server credential — treat it as root
 CORS_ORIGINS=...           # the origin you browse to, e.g. http://localhost:3001
-REBASE_ADMIN_EMAIL=...     # the first admin, created once while the user table is empty
-REBASE_ADMIN_PASSWORD=...  # at least 12 characters
+CORABASE_ADMIN_EMAIL=...     # the first admin, created once while the user table is empty
+CORABASE_ADMIN_PASSWORD=...  # at least 12 characters
 ```
 
-`rebase init` generates `JWT_SECRET`, `REBASE_SERVICE_KEY` and the admin
+`corabase init` generates `JWT_SECRET`, `CORABASE_SERVICE_KEY` and the admin
 password, and writes an admin email for you to change. The two keys must be at
 least 32 characters. The compose file declares all five with `${VAR:?…}`, so a
 missing one stops the stack with a message naming it rather than starting
@@ -111,12 +111,12 @@ when it is unset.
 
 ### Schema
 
-`REBASE_MIGRATE_ON_BOOT` defaults to `ensure`: the runtime creates missing
+`CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`: the runtime creates missing
 tables, columns and enum types at boot, including your collections', and applies
 their row-level security. It never alters, narrows or drops anything that
 already exists — a container restart must not be able to reshape a schema.
 
-`rebase db push` remains the step for the rest: any change that is not purely
+`corabase db push` remains the step for the rest: any change that is not purely
 additive. (Boot applies row-level security too, junction tables included.)
 
 ### Uploads
@@ -138,7 +138,7 @@ runs as. A volume mounted anywhere else is root's, and uploads fail with
 
 ### Owning the server code instead
 
-`rebase eject` writes the entrypoint, a Dockerfile and a compose file that
+`corabase eject` writes the entrypoint, a Dockerfile and a compose file that
 builds them. That is the supported way to take over the boot path — and the only
 reason to have a build recipe of your own.
 
@@ -150,11 +150,11 @@ The Corabase connector (`https://app.corabase.dev/mcp`) is one MCP connector for
 of the user's projects. A self-hosted server joins it once:
 
 ```bash
-rebase cloud connect https://their-app.com
+corabase cloud connect https://their-app.com
 ```
 
-Set the two variables it prints (`REBASE_PLATFORM_TOKEN_KEY`,
-`REBASE_PLATFORM_TOKEN_AUDIENCE`) on that server and restart it; the command
+Set the two variables it prints (`CORABASE_PLATFORM_TOKEN_KEY`,
+`CORABASE_PLATFORM_TOKEN_AUDIENCE`) on that server and restart it; the command
 waits until it answers. Needs Corabase 0.28.1 or later at a public https address.
 The variables hold no secret. See the rebase-cloud skill for the rest.
 
@@ -162,11 +162,11 @@ The variables hold no secret. See the rebase-cloud skill for the rest.
 
 ### `loadEnv()` — Validated Environment Loading
 
-All environment variables are validated at startup via a Zod schema in `loadEnv()` from `@rebasepro/server`. The server **fails immediately** if required variables are missing or invalid.
+All environment variables are validated at startup via a Zod schema in `loadEnv()` from `@corabase/server`. The server **fails immediately** if required variables are missing or invalid.
 
 ```typescript
 import dotenv from "dotenv";
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 
 dotenv.config({ path: "../../.env" });
 
@@ -182,7 +182,7 @@ Use the `extend` option to add your own typed env variables on top of the base C
 
 ```typescript
 import dotenv from "dotenv";
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 import { z } from "zod";
 
 dotenv.config({ path: "../../.env" });
@@ -230,7 +230,7 @@ All variables recognized by the base `rebaseEnvSchema`:
 | `ALLOW_LOCALHOST_IN_PRODUCTION` | `optionalBoolString` | No | `undefined` → `false` | Allow localhost URLs in production |
 | `GOOGLE_CLIENT_ID` | `string` | No | — | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | `string` | No | — | Google OAuth client secret |
-| `REBASE_SERVICE_KEY` | `string` | No | Auto-generated (dev only) | Service-to-service auth key (≥32 chars) |
+| `CORABASE_SERVICE_KEY` | `string` | No | Auto-generated (dev only) | Service-to-service auth key (≥32 chars) |
 | `DB_POOL_MAX` | `string` → `number` | No | `"20"` → `20` | Max database pool connections |
 | `DB_POOL_IDLE_TIMEOUT` | `string` → `number` | No | `"30000"` → `30000` | Idle connection timeout (ms) |
 | `DB_POOL_CONNECT_TIMEOUT` | `string` → `number` | No | `"10000"` → `10000` | Connection timeout (ms) |
@@ -264,15 +264,15 @@ All variables recognized by the base `rebaseEnvSchema`:
 
 In non-production mode, `loadEnv()` generates these when they are unset, and caches them in `.rebase-dev-secrets.json` (gitignored) so they survive a restart:
 - `JWT_SECRET` — if not set
-- `REBASE_SERVICE_KEY` — if not set
+- `CORABASE_SERVICE_KEY` — if not set
 
 These are random hex strings generated via `crypto.randomBytes(48)`. Only when the cache file cannot be read or written (a read-only working directory, some containers) are they regenerated on every boot. This warning is logged then, and on the boot that first mints them:
 
 ```
-⚠️  Auto-generated secrets for: JWT_SECRET, REBASE_SERVICE_KEY. These are ephemeral — existing tokens will be invalidated on restart. Set them explicitly in .env for persistent sessions.
+⚠️  Auto-generated secrets for: JWT_SECRET, CORABASE_SERVICE_KEY. These are ephemeral — existing tokens will be invalidated on restart. Set them explicitly in .env for persistent sessions.
 ```
 
-> **WARNING FOR AGENTS:** Nothing is auto-generated in production. With `NODE_ENV=production` an unset `JWT_SECRET` fails `loadEnv()` (an `EnvValidationError` reading `JWT_SECRET: is required`). `REBASE_SERVICE_KEY` is optional there: unset, the backend boots with no service key (it mints an internal per-boot key for its own singleton APIs), so set it explicitly whenever scripts or other processes must authenticate with it.
+> **WARNING FOR AGENTS:** Nothing is auto-generated in production. With `NODE_ENV=production` an unset `JWT_SECRET` fails `loadEnv()` (an `EnvValidationError` reading `JWT_SECRET: is required`). `CORABASE_SERVICE_KEY` is optional there: unset, the backend boots with no service key (it mints an internal per-boot key for its own singleton APIs), so set it explicitly whenever scripts or other processes must authenticate with it.
 
 ### Production Validations
 
@@ -281,7 +281,7 @@ When `NODE_ENV=production`, `loadEnv()` enforces these additional rules via Zod 
 | Rule | Error if violated |
 |------|-------------------|
 | **CORS required** | At least one of `CORS_ORIGINS` or `FRONTEND_URL` must be set |
-| **No auto-generated secrets** | Nothing is generated in production, so `JWT_SECRET` must be set (`REBASE_SERVICE_KEY` stays optional) |
+| **No auto-generated secrets** | Nothing is generated in production, so `JWT_SECRET` must be set (`CORABASE_SERVICE_KEY` stays optional) |
 | **No localhost URLs** | Every string variable is scanned — any pointing at `localhost`, `127.*`, or `::1` will fail validation (unless `ALLOW_LOCALHOST_IN_PRODUCTION=true`) |
 
 The localhost check applies to **every** string variable the schema parses — the base schema's and your `extend`'s — except `CORS_ORIGINS`, using a helper that parses URLs, custom protocols (e.g. `postgres://`), and plain `host:port` formats.
@@ -294,7 +294,7 @@ Copy the `.env.example` file as a starting point:
 cp .env.example .env
 ```
 
-The `.env.example` includes all variables with inline documentation. `rebase init` writes one at the project root and copies it to `.env`.
+The `.env.example` includes all variables with inline documentation. `corabase init` writes one at the project root and copies it to `.env`.
 
 ### `.env.production` (Frontend Build)
 
@@ -308,7 +308,7 @@ VITE_API_URL=
 VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
 
-> **IMPORTANT FOR AGENTS:** `VITE_API_URL=` (empty) means same-origin — the frontend assumes the API is served from the same host. This works when using `serveSPA()` or a reverse proxy. Only set a full URL when the API is on a different domain — and then in the shell that runs `rebase build` / `rebase cloud deploy`: those build every static app with `VITE_API_URL` taken from the process environment (blank when unset), which wins over any env file.
+> **IMPORTANT FOR AGENTS:** `VITE_API_URL=` (empty) means same-origin — the frontend assumes the API is served from the same host. This works when using `serveSPA()` or a reverse proxy. Only set a full URL when the API is on a different domain — and then in the shell that runs `corabase build` / `corabase cloud deploy`: those build every static app with `VITE_API_URL` taken from the process environment (blank when unset), which wins over any env file.
 
 ---
 
@@ -371,13 +371,13 @@ serveSPA(app, {
 
 > **`basePath` is also a build-time input.** A Vite app built with the default
 > `base: "/"` but served under `/admin` loads `index.html` and 404s every asset —
-> a blank page with no server error. `rebase build` passes `REBASE_APP_BASE` and
+> a blank page with no server error. `corabase build` passes `CORABASE_APP_BASE` and
 > asserts the emitted HTML honours it.
 
 ### Usage Example
 
 ```typescript
-import { serveSPA } from "@rebasepro/server";
+import { serveSPA } from "@corabase/server";
 import path from "path";
 
 const isProduction = env.NODE_ENV === "production";
@@ -424,7 +424,7 @@ FROM rebasepro/server:0.38.1
 COPY dist-bundle /bundle
 ```
 
-`rebase build` first, then `docker build`. Baking the bundle in also pins exactly
+`corabase build` first, then `docker build`. Baking the bundle in also pins exactly
 what runs, which is what a rollback needs. Everything below assumes this shape;
 where a section says "build and push", that is what it is building.
 
@@ -434,7 +434,7 @@ not `/health`: `/health` does a database round-trip, so a probe on it restarts a
 healthy container during a brief database hiccup.
 
 Every platform below needs the first admin named before the first boot —
-`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` (at least 12 characters): under
+`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` (at least 12 characters): under
 `NODE_ENV=production` the first account to register is not promoted, so nothing
 else produces the first signed-in caller.
 
@@ -454,17 +454,17 @@ Internet → ALB (HTTPS) → ECS Fargate (Corabase container) → RDS PostgreSQL
 ### Key Steps
 
 1. **PostgreSQL** — Create an RDS PostgreSQL 16+ instance (or Aurora Serverless v2). Enable automated backups. Place in a private subnet.
-2. **Image** — there is nothing of yours to compile. `rebase build` produces
+2. **Image** — there is nothing of yours to compile. `corabase build` produces
    `dist-bundle`; bake it into the published runtime the way
    [Self-Hosting](https://corabase.dev/docs/deployment/self-hosting) shows, tag
    that, and push it to ECR:
    ```bash
-   rebase build
+   corabase build
    docker build -t <account-id>.dkr.ecr.<region>.amazonaws.com/rebase-backend:latest .
    aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
    docker push <account-id>.dkr.ecr.<region>.amazonaws.com/rebase-backend:latest
    ```
-3. **ECS Task Definition** — Define a Fargate task with the container image, port `8080`, and environment variables (see env var reference above). Use AWS Secrets Manager for `JWT_SECRET`, `REBASE_SERVICE_KEY`, `REBASE_ADMIN_PASSWORD` and `DATABASE_URL`.
+3. **ECS Task Definition** — Define a Fargate task with the container image, port `8080`, and environment variables (see env var reference above). Use AWS Secrets Manager for `JWT_SECRET`, `CORABASE_SERVICE_KEY`, `CORABASE_ADMIN_PASSWORD` and `DATABASE_URL`.
 4. **ALB** — Create an Application Load Balancer with HTTPS listener (ACM certificate). Target group pointing to the ECS service on port `8080`. Configure the health check path to `/livez`.
 5. **File Storage** — Set `STORAGE_TYPE=s3` with an S3 bucket, and an IAM access key holding `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` on it.
 
@@ -473,12 +473,12 @@ Internet → ALB (HTTPS) → ECS Fargate (Corabase container) → RDS PostgreSQL
 ```bash
 DATABASE_URL=postgresql://rebase:<password>@<rds-endpoint>:5432/rebase
 JWT_SECRET=<your-secret-min-32-chars>
-REBASE_SERVICE_KEY=<your-service-key-min-32-chars>
+CORABASE_SERVICE_KEY=<your-service-key-min-32-chars>
 CORS_ORIGINS=https://yourdomain.com
 FRONTEND_URL=https://yourdomain.com
 NODE_ENV=production
-REBASE_ADMIN_EMAIL=you@yourdomain.com
-REBASE_ADMIN_PASSWORD=<at-least-12-chars>
+CORABASE_ADMIN_EMAIL=you@yourdomain.com
+CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
 STORAGE_TYPE=s3
 S3_BUCKET=your-rebase-uploads
 S3_REGION=us-east-1
@@ -507,7 +507,7 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
 2. **Docker Image** — Push to Artifact Registry:
    ```bash
    # Build and tag
-   rebase build && docker build -t rebase-backend .
+   corabase build && docker build -t rebase-backend .
    docker tag rebase-backend:latest <region>-docker.pkg.dev/<project-id>/rebase/backend:latest
 
    # Push
@@ -521,8 +521,8 @@ Internet → Cloud Run (HTTPS, auto-scaling) → Cloud SQL PostgreSQL
      --region <region> \
      --port 8080 \
      --add-cloudsql-instances <project-id>:<region>:<instance-name> \
-     --set-env-vars "NODE_ENV=production,CORS_ORIGINS=https://yourdomain.com,FRONTEND_URL=https://yourdomain.com,DISABLE_SELF_REGISTRATION=true,REBASE_ADMIN_EMAIL=you@yourdomain.com" \
-     --set-secrets "DATABASE_URL=rebase-db-url:latest,JWT_SECRET=rebase-jwt-secret:latest,REBASE_SERVICE_KEY=rebase-service-key:latest,REBASE_ADMIN_PASSWORD=rebase-admin-password:latest" \
+     --set-env-vars "NODE_ENV=production,CORS_ORIGINS=https://yourdomain.com,FRONTEND_URL=https://yourdomain.com,DISABLE_SELF_REGISTRATION=true,CORABASE_ADMIN_EMAIL=you@yourdomain.com" \
+     --set-secrets "DATABASE_URL=rebase-db-url:latest,JWT_SECRET=rebase-jwt-secret:latest,CORABASE_SERVICE_KEY=rebase-service-key:latest,CORABASE_ADMIN_PASSWORD=rebase-admin-password:latest" \
      --min-instances 1 \
      --memory 512Mi \
      --allow-unauthenticated
@@ -572,7 +572,7 @@ Internet → Azure Container Apps (HTTPS, auto-scaling) → Azure Database for P
    az acr login --name YourRegistryName
 
    # Build and push
-   rebase build && docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
+   corabase build && docker build -t yourregistryname.azurecr.io/rebase-backend:latest .
    docker push yourregistryname.azurecr.io/rebase-backend:latest
    ```
 3. **Container App** — Create a Container Apps Environment and deploy:
@@ -588,13 +588,13 @@ Internet → Azure Container Apps (HTTPS, auto-scaling) → Azure Database for P
 ```bash
 DATABASE_URL=postgresql://rebase_admin:<password>@<server-name>.postgres.database.azure.com:5432/rebase
 JWT_SECRET=<your-secret-min-32-chars>
-REBASE_SERVICE_KEY=<your-service-key-min-32-chars>
+CORABASE_SERVICE_KEY=<your-service-key-min-32-chars>
 CORS_ORIGINS=https://yourdomain.com
 FRONTEND_URL=https://yourdomain.com
 NODE_ENV=production
 ALLOW_REGISTRATION=false
-REBASE_ADMIN_EMAIL=you@yourdomain.com
-REBASE_ADMIN_PASSWORD=<at-least-12-chars>
+CORABASE_ADMIN_EMAIL=you@yourdomain.com
+CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
 ```
 
 > **TIP:** Azure Container Apps provides built-in HTTPS with automatic TLS certificates. Use Managed Identity instead of static credentials for accessing Azure services.
@@ -618,7 +618,7 @@ Internet → Scaleway Serverless Container (HTTPS) → Managed PostgreSQL
 2. **Docker Image** — Push to Scaleway Container Registry:
    ```bash
    # Build and push
-   rebase build && docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
+   corabase build && docker build -t rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest .
    docker push rg.fr-par.scw.cloud/rebase-apps/rebase-backend:latest
    ```
 3. **Serverless Container** — Deploy from the Scaleway Console or CLI:
@@ -640,13 +640,13 @@ Internet → Scaleway Serverless Container (HTTPS) → Managed PostgreSQL
 ```bash
 DATABASE_URL=postgresql://user:<password>@<instance-ip>:5432/rebase
 JWT_SECRET=<your-secret-min-32-chars>
-REBASE_SERVICE_KEY=<your-service-key-min-32-chars>
+CORABASE_SERVICE_KEY=<your-service-key-min-32-chars>
 CORS_ORIGINS=https://yourdomain.com
 FRONTEND_URL=https://yourdomain.com
 NODE_ENV=production
 ALLOW_REGISTRATION=false
-REBASE_ADMIN_EMAIL=you@yourdomain.com
-REBASE_ADMIN_PASSWORD=<at-least-12-chars>
+CORABASE_ADMIN_EMAIL=you@yourdomain.com
+CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
 STORAGE_TYPE=s3
 S3_ENDPOINT=https://s3.fr-par.scw.cloud
 S3_BUCKET=your-rebase-uploads
@@ -680,14 +680,14 @@ Internet → Caddy (HTTPS, auto-TLS) → Corabase container (port 3001)
    curl -fsSL https://get.docker.com | sh
    ```
 3. **Clone your project** and copy your `.env` file to the server.
-4. **Use the existing `docker-compose.yml`** — the template generated by `rebase init` works out of the box. Its `api` service sets `NODE_ENV=production` itself and reads only the variables it names, so update those in `.env`:
+4. **Use the existing `docker-compose.yml`** — the template generated by `corabase init` works out of the box. Its `api` service sets `NODE_ENV=production` itself and reads only the variables it names, so update those in `.env`:
    ```bash
    DATABASE_PASSWORD=<strong-random-password>
    JWT_SECRET=<your-secret-min-32-chars>
-   REBASE_SERVICE_KEY=<your-service-key-min-32-chars>
+   CORABASE_SERVICE_KEY=<your-service-key-min-32-chars>
    CORS_ORIGINS=https://yourdomain.com
-   REBASE_ADMIN_EMAIL=you@yourdomain.com
-   REBASE_ADMIN_PASSWORD=<at-least-12-chars>
+   CORABASE_ADMIN_EMAIL=you@yourdomain.com
+   CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
    ```
    A variable the compose file does not list (`FRONTEND_URL`, `ALLOW_REGISTRATION`, …) never reaches the container from `.env` — add it under `api.environment`.
 5. **Reverse Proxy (Caddy)** — Add a Caddy service for automatic HTTPS:
@@ -722,7 +722,7 @@ Internet → Caddy (HTTPS, auto-TLS) → Corabase container (port 3001)
    ```
 6. **Start everything** — the bundle is built, not committed:
    ```bash
-   rebase build
+   corabase build
    docker compose up -d
    ```
 7. **Persistent Storage** — Attach a Hetzner Volume for the `postgres_data` and `storage` Docker volumes if you need data to survive server rebuilds.
@@ -765,13 +765,13 @@ All PaaS platforms follow the same workflow:
 ```bash
 DATABASE_URL=<provided-by-platform>
 JWT_SECRET=<your-secret-min-32-chars>
-REBASE_SERVICE_KEY=<your-service-key-min-32-chars>
+CORABASE_SERVICE_KEY=<your-service-key-min-32-chars>
 CORS_ORIGINS=https://your-app.up.railway.app  # or your custom domain
 FRONTEND_URL=https://your-app.up.railway.app
 NODE_ENV=production
 ALLOW_REGISTRATION=false
-REBASE_ADMIN_EMAIL=you@yourdomain.com
-REBASE_ADMIN_PASSWORD=<at-least-12-chars>
+CORABASE_ADMIN_EMAIL=you@yourdomain.com
+CORABASE_ADMIN_PASSWORD=<at-least-12-chars>
 ```
 
 > **WARNING:** Most PaaS free tiers have ephemeral filesystems — uploaded files will be lost on redeploy. Use `STORAGE_TYPE=s3` with an external object storage provider (Cloudflare R2, AWS S3, MinIO) for production file storage.
@@ -780,14 +780,14 @@ REBASE_ADMIN_PASSWORD=<at-least-12-chars>
 
 ## Splitting one bundle into several processes
 
-One image and one bundle can boot as several cooperating processes. `REBASE_ROLE`
+One image and one bundle can boot as several cooperating processes. `CORABASE_ROLE`
 is the only thing that differs between them:
 
 ```bash
-REBASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
-REBASE_ROLE=functions  # custom functions only
-REBASE_ROLE=worker     # no HTTP surface: cron and the job queue
-REBASE_ROLE=all        # the default: everything, one process
+CORABASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
+CORABASE_ROLE=functions  # custom functions only
+CORABASE_ROLE=worker     # no HTTP surface: cron and the job queue
+CORABASE_ROLE=all        # the default: everything, one process
 ```
 
 Reach for it when a heavy custom function competes with the data API, or when
@@ -798,18 +798,18 @@ process:
 
 | Setting | Why |
 |---|---|
-| `REBASE_MIGRATE_ON_BOOT=none` on all but one | Exactly one process may own DDL, or boots race |
-| `REBASE_RATE_LIMIT_STORE=sql` | An in-memory limit counts per process, so N processes grant N× the limit |
-| `REBASE_RLS_AUDIT=false` on all but one | The scheduled RLS audit is not claimed, so every process that owns it scans on its own timer |
+| `CORABASE_MIGRATE_ON_BOOT=none` on all but one | Exactly one process may own DDL, or boots race |
+| `CORABASE_RATE_LIMIT_STORE=sql` | An in-memory limit counts per process, so N processes grant N× the limit |
+| `CORABASE_RLS_AUDIT=false` on all but one | The scheduled RLS audit is not claimed, so every process that owns it scans on its own timer |
 | `TRUSTED_PROXY_HOPS` on the functions tier | It sits behind another hop |
-| `REBASE_FUNCTIONS_UPSTREAM` on `api` and `worker`, with one `REBASE_SERVICE_KEY` everywhere | Without it `api` answers 404 on `/api/functions/*`. With it and no service key, the process refuses to boot |
+| `CORABASE_FUNCTIONS_UPSTREAM` on `api` and `worker`, with one `CORABASE_SERVICE_KEY` everywhere | Without it `api` answers 404 on `/api/functions/*`. With it and no service key, the process refuses to boot |
 
 Cron and the job queue are **not** on that list: each cron slot is claimed in
 the database and jobs are claimed with `FOR UPDATE SKIP LOCKED`, so both already
-run once however many processes run them. `REBASE_CRON_SCHEDULER=false` /
-`REBASE_JOB_WORKERS=false` on the api only move that work onto a `worker`.
+run once however many processes run them. `CORABASE_CRON_SCHEDULER=false` /
+`CORABASE_JOB_WORKERS=false` on the api only move that work onto a `worker`.
 
-A wrong `REBASE_ROLE` serves no HTTP while `/health` still answers — readiness
+A wrong `CORABASE_ROLE` serves no HTTP while `/health` still answers — readiness
 passes and every request 404s. Do not guess it.
 
 **Realtime broadcast and presence do not cross processes** on the default
@@ -837,8 +837,8 @@ helm install rebase oci://registry-1.docker.io/rebasepro/rebase \
 ```
 
 The chart ships with self-registration off and refuses to render without the
-admin pair (or an `existingSecret` carrying `REBASE_ADMIN_EMAIL` /
-`REBASE_ADMIN_PASSWORD`). From a checkout, `helm install rebase ./charts/rebase`
+admin pair (or an `existingSecret` carrying `CORABASE_ADMIN_EMAIL` /
+`CORABASE_ADMIN_PASSWORD`). From a checkout, `helm install rebase ./charts/rebase`
 (in `infra/`) takes the same values.
 
 It deploys the **runtime only** — point `config.databaseUrl` at CloudNativePG, a
@@ -854,11 +854,11 @@ worker: { enabled: true }
 ```
 
 A migration Job (`migrationJob.enabled`, on by default) runs `pre-install` and
-`pre-upgrade`, so every pod boots with `REBASE_MIGRATE_ON_BOOT=none` and nothing
+`pre-upgrade`, so every pod boots with `CORABASE_MIGRATE_ON_BOOT=none` and nothing
 on the request path owns the collection schema. `ensure` is the only mode the
 Job accepts — it creates missing tables, columns and enum types additively.
 `push`, which also applies collection schema changes, is **refused at boot**:
-run `rebase db push` from a checkout or CI for those, where it dry-runs the
+run `corabase db push` from a checkout or CI for those, where it dry-runs the
 change, refuses destructive ones without confirmation, and can back up first.
 
 The chart **refuses to render** configurations that would come up and quietly
@@ -873,7 +873,7 @@ apps claiming one path, `bundle.mode=image` still pointing at the stock image.
 
 ## Health Check Endpoint
 
-The runtime image serves `/health` and `/livez` itself. In server code of your own (after `rebase eject`, whose Dockerfile's `HEALTHCHECK` hits `/health`), mount it in your backend entry:
+The runtime image serves `/health` and `/livez` itself. In server code of your own (after `corabase eject`, whose Dockerfile's `HEALTHCHECK` hits `/health`), mount it in your backend entry:
 
 ```typescript
 app.get("/health", async (c) => {
@@ -922,7 +922,7 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 ## ⛔ Agent Deployment Rules
 
 **Agents should NEVER deploy or run deployment commands unless explicitly asked by the user in the current conversation.** This includes:
-- `rebase cloud deploy` (any variant)
+- `corabase cloud deploy` (any variant)
 - `gcloud run deploy`
 - `terraform apply` (any variant that deploys resources)
 - `docker compose up` in production
@@ -951,4 +951,4 @@ process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 - **Helm chart:** `infra/charts/rebase` (see `infra/charts/rebase/README.md`)
 - **Role resolution:** `packages/server/src/boot/role.ts`
 - **serveSPA:** `packages/server/src/serve-spa.ts`
-- **.env.example:** the project root`s own `.env.example`, written by `rebase init`
+- **.env.example:** the project root`s own `.env.example`, written by `corabase init`

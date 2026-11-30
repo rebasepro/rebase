@@ -363,7 +363,7 @@ try {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(
         path.join(outDir, "schema.sql"),
-        `-- Recorded by scripts/record-project-snapshot.mts from @rebasepro/server-postgres v${pkg.version}.\n` +
+        `-- Recorded by scripts/record-project-snapshot.mts from @corabase/server-postgres v${pkg.version}.\n` +
         "-- Do not hand-edit: this is a record of a database that shipped, and editing it to make\n" +
         "-- a test pass un-tests every upgrade path through it.\n\n" +
         `${cleaned}\n`
@@ -386,7 +386,7 @@ try {
         `${Object.values(seeded).reduce((a, b) => a + b, 0)} seeded row(s).\n` +
         `  ${total} project snapshot(s) now in the upgrade matrix.\n\n` +
         "  Verify it replays before committing:\n" +
-        "    pnpm --filter @rebasepro/server-postgres test:e2e project-upgrade\n"
+        "    pnpm --filter @corabase/server-postgres test:e2e project-upgrade\n"
     );
 } finally {
     await client?.end().catch(() => {});

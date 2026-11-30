@@ -37,7 +37,7 @@ export * from "./LucideIconByName";
 export { icons as lucideIcons } from "lucide-react";
 
 // Re-export individual icon components used across the monorepo.
-// Sub-packages import these from @rebasepro/ui instead of declaring a direct
+// Sub-packages import these from @corabase/ui instead of declaring a direct
 // lucide-react dependency.  When a new icon is needed, add it here.
 export {
     ActivityIcon,

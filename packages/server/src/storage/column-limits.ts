@@ -1,6 +1,6 @@
-import type { TableDescriptor } from "@rebasepro/types";
-import { PUBLIC_STORAGE_PREFIX } from "@rebasepro/types";
-import { formatJsonPath, storageAt, storagePositions } from "@rebasepro/common";
+import type { TableDescriptor } from "@corabase/types";
+import { PUBLIC_STORAGE_PREFIX } from "@corabase/types";
+import { formatJsonPath, storageAt, storagePositions } from "@corabase/common";
 import { ApiError } from "../api/errors";
 import { canonicalStorageId } from "./keys";
 

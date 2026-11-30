@@ -1,13 +1,13 @@
 /**
  * Per-property presentation options.
  *
- * These lived in `@rebasepro/types` next to the property types they belong to, which
+ * These lived in `@corabase/types` next to the property types they belong to, which
  * meant a BaaS install shipped `Field`, `Preview`, `columnWidth` and `hideFromCollection`
  * in its type surface with nothing to render them. They are attached to the property
  * types by `augment.ts` instead.
  */
 import type React from "react";
-import type { FilterValues, WhereFilterOp } from "@rebasepro/types";
+import type { FilterValues, WhereFilterOp } from "@corabase/types";
 import type { ADMIN_PROPERTY_KEYS } from "../admin_block";
 import type { PropertySpan } from "./form_layout";
 

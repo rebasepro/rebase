@@ -1,5 +1,5 @@
 ---
-sourceHash: 24233bd54d041ff5
+sourceHash: 5f3aafa144c836a6
 slug: it/docs/upgrading/0-12-to-0-13
 title: Aggiornamento da 0.12 a 0.13
 sidebar_label: 0.12 → 0.13
@@ -38,7 +38,7 @@ Corabase ora crea esattamente uno schema nel tuo database: `rebase`. Nient'altro
 
 **Se le tue `securityRules` usano gli helper strutturati** — `policy.authUid()`,
 `policy.rolesOverlap()`, `ownerField`, `roles` — **nulla.** Non hanno mai fatto riferimento esplicito
-al nome di uno schema. Esegui nuovamente `rebase db push` (o effettua un nuovo deploy) e le tue policy
+al nome di uno schema. Esegui nuovamente `corabase db push` (o effettua un nuovo deploy) e le tue policy
 verranno ricompilate.
 
 **Se hai scritto policy in SQL grezzo**, continuano a funzionare: il compilatore riscrive
@@ -128,7 +128,7 @@ ed entrambe sono silenziose:
 | Aggiorni i pacchetti, **non** esegui nuovamente `db push` | Il tuo database mantiene la mera tautologia `IS NOT NULL` — scritta come `auth.uid()` se è stata applicata prima della sezione 0, `rebase.uid()` dopo. **I visitatori anonimi mantengono l'accesso che non avrebbero mai dovuto avere.** Nessun avviso ti informerà. |
 | Aggiorni i pacchetti **ed** esegui nuovamente `db push` | La policy diventa più restrittiva. Qualsiasi elemento che faceva affidamento sul comportamento permissivo — una lettura non autenticata eseguita dal frontend al caricamento della pagina, un elenco pubblico, un webhook senza sessione — inizierà a restituire zero righe o un errore 403. |
 
-> **`rebase doctor --policies` rileva questo problema, a partire dalla versione 0.10.0.** Legge i valori
+> **`corabase doctor --policies` rileva questo problema, a partire dalla versione 0.10.0.** Legge i valori
 > attuali di `qual` e `with_check` direttamente da `pg_policies` e segnala, sotto
 > **Insecure**, qualsiasi policy che contenga ancora la tautologia `IS NOT NULL`, in
 > entrambe le sintassi di schema (`rebase.uid()` o la versione pre-1.0 `auth.uid()`). Segnala l'altra metà del problema sotto **Orphaned**: una
@@ -138,7 +138,7 @@ ed entrambe sono silenziose:
 > abbandonata prevarrà sulla restrizione che l'ha sostituita. Il comando termina con codice diverso da zero, consentendo
 > alla CI di bloccare la pipeline.
 >
-> Il comando standard `rebase doctor` esegue gli stessi controlli sulle policy insieme al diff dello schema;
+> Il comando standard `corabase doctor` esegue gli stessi controlli sulle policy insieme al diff dello schema;
 > `--policies` è la variante dedicata alle sole policy, ideale da puntare contro un database
 > in produzione. Entrambi richiedono `DATABASE_URL` (o `ADMIN_CONNECTION_STRING`) — in sua assenza
 > i controlli sulle policy vengono *ignorati con un avviso*, non falliti.
@@ -197,7 +197,7 @@ ORDER BY tablename, policyname;
 
 Qualsiasi `qual` che contenga `rebase.uid() IS NOT NULL` — o `auth.uid()` su un
 database non ancora riallineato con il push — **senza** la
-clausola `<> 'anonymous'` è una policy permissiva obsoleta. `rebase doctor --policies`
+clausola `<> 'anonymous'` è una policy permissiva obsoleta. `corabase doctor --policies`
 segnala esattamente queste, insieme alle policy sostituite; questa query è
 il modo per verificare le espressioni manualmente, consentendo di individuare una policy permissiva
 scritta con una sintassi non riconosciuta dal detector.
@@ -207,7 +207,7 @@ attuali ed elimina quelle sostituite da un push precedente. Verifica che ogni po
 di cui ti aspettavi la modifica sia effettivamente cambiata, quindi esegui:
 
 ```bash
-rebase doctor --policies
+corabase doctor --policies
 ```
 
 Dovrebbe terminare con codice 0 senza voci Insecure o Orphaned.
@@ -259,7 +259,7 @@ protezione si basava sul presupposto che "il socket richiede autenticazione" anz
 
 ```bash
 # Every collection reachable over the socket relies on RLS, not on the gate.
-pnpm rebase doctor --policies
+pnpm corabase doctor --policies
 ```
 
 Successivamente, prova la tua applicazione **da utente non autenticato, in una finestra anonima**, con il
@@ -320,7 +320,7 @@ Chi utilizza CommonJS deve passare all'`import()` dinamico o migrare a ESM.
 
 ## 6. `react-router` 8 e rimozione di `react-router-dom`
 
-Rilevante solo se utilizzi il pannello di amministrazione — `@rebasepro/cms`, `app`, `studio`
+Rilevante solo se utilizzi il pannello di amministrazione — `@corabase/cms`, `app`, `studio`
 o `plugin-ai`. Un'installazione headless non include alcun router.
 
 react-router 8 elimina il pacchetto `react-router-dom`. Si trattava semplicemente di uno shim di compatibilità
@@ -382,17 +382,17 @@ Riguarda esclusivamente i percorsi di importazione — nessun comportamento è s
 
 | Vecchio | Nuovo |
 |---|---|
-| `@rebasepro/core` | `@rebasepro/app` |
-| `@rebasepro/server-core` | `@rebasepro/server` |
-| `@rebasepro/server-postgresql` | `@rebasepro/server-postgres` |
-| `@rebasepro/server-mongodb` | `@rebasepro/server-mongo` |
-| `@rebasepro/client-postgresql` | `@rebasepro/client-postgres` |
-| `@rebasepro/client-firebase` | `@rebasepro/firebase` |
-| `@rebasepro/formex` | `@rebasepro/forms` |
-| `@rebasepro/sdk-generator` | `@rebasepro/codegen` |
-| `@rebasepro/schema-inference` | `@rebasepro/inference` |
-| `@rebasepro/mcp-server` | `@rebasepro/mcp` |
-| `@rebasepro/plugin-data-enhancement` | `@rebasepro/plugin-ai` |
+| `@corabase/core` | `@corabase/app` |
+| `@corabase/server-core` | `@corabase/server` |
+| `@corabase/server-postgresql` | `@corabase/server-postgres` |
+| `@corabase/server-mongodb` | `@corabase/server-mongo` |
+| `@corabase/client-postgresql` | `@corabase/client-postgres` |
+| `@corabase/client-firebase` | `@corabase/firebase` |
+| `@corabase/formex` | `@corabase/forms` |
+| `@corabase/sdk-generator` | `@corabase/codegen` |
+| `@corabase/schema-inference` | `@corabase/inference` |
+| `@corabase/mcp-server` | `@corabase/mcp` |
+| `@corabase/plugin-data-enhancement` | `@corabase/plugin-ai` |
 
 Invariati: `types`, `utils`, `common`, `client`, `ui`, `admin`, `studio`,
 `cli`, `plugin-insights`.
@@ -400,9 +400,9 @@ Invariati: `types`, `utils`, `common`, `client`, `ui`, `admin`, `studio`,
 I vecchi nomi sono contrassegnati come deprecati su npm, quindi l'installazione di uno di essi
 mostrerà un avviso anziché risolvere su una versione abbandonata.
 
-Inoltre, **`@rebasepro/auth` è stato rimosso**. `useRebaseAuthController`,
+Inoltre, **`@corabase/auth` è stato rimosso**. `useRebaseAuthController`,
 `fetchAuthConfig`, `createAuthConfigCache` e `clearAuthConfigCache` provengono ora
-da `@rebasepro/app`, insieme ai componenti `RebaseAuth` e `LoginView` con cui
+da `@corabase/app`, insieme ai componenti `RebaseAuth` e `LoginView` con cui
 vengono utilizzati.
 
 **`RebaseCMS` è ora `RebaseAdmin`** (e torna a chiamarsi `RebaseCMS` nella [0.17](/docs/upgrading/0-14-to-0-17/)). Il parametro `mode: "cms"` in `RebaseBackendConfig` rimane
@@ -453,20 +453,20 @@ Ciascuno corrisponde a una ridenominazione nel punto di importazione:
 
 | Rimosso | Da | Usa invece |
 |---|---|---|
-| `buildCollection` | `@rebasepro/common` | `defineCollection` |
-| `buildProperty` | `@rebasepro/common` | un oggetto property standard |
-| `RebaseUser` | `@rebasepro/client` | `User` |
-| `RebaseTokens` | `@rebasepro/client` | `AuthTokens` |
-| `UserInfo` | `@rebasepro/app` | `User` |
-| `Session` | `@rebasepro/app` | `DeviceSession` |
-| `AuthApiError` | `@rebasepro/app` | `RebaseApiError` |
-| `DatabaseConnection` | `@rebasepro/server` | `DriverConnection` |
-| `createApiKeyRateLimiter` | `@rebasepro/server` | `createDataRateLimiter` |
-| `resolveChannelBusConfig` | `@rebasepro/server-postgres` | `resolveChannelBusSetting` |
+| `buildCollection` | `@corabase/common` | `defineCollection` |
+| `buildProperty` | `@corabase/common` | un oggetto property standard |
+| `RebaseUser` | `@corabase/client` | `User` |
+| `RebaseTokens` | `@corabase/client` | `AuthTokens` |
+| `UserInfo` | `@corabase/app` | `User` |
+| `Session` | `@corabase/app` | `DeviceSession` |
+| `AuthApiError` | `@corabase/app` | `RebaseApiError` |
+| `DatabaseConnection` | `@corabase/server` | `DriverConnection` |
+| `createApiKeyRateLimiter` | `@corabase/server` | `createDataRateLimiter` |
+| `resolveChannelBusConfig` | `@corabase/server-postgres` | `resolveChannelBusSetting` |
 
 `User`, `AuthTokens`, `DeviceSession` e `RebaseApiError` sono esportati direttamente da
-`@rebasepro/client` e `@rebasepro/app` — non è necessario aggiungere
-`@rebasepro/types` al tuo `package.json` per referenziarli.
+`@corabase/client` e `@corabase/app` — non è necessario aggiungere
+`@corabase/types` al tuo `package.json` per referenziarli.
 
 Tre di questi elementi richiedono un chiarimento ulteriore rispetto alla tabella:
 
@@ -479,9 +479,9 @@ per fornire protezione, le richieste provenienti dal browser ne erano completame
 non applicata.** Se hai effettuato la migrazione allora, non cambia nulla. In caso contrario,
 la build ha continuato a funzionare fino a questo aggiornamento, dove genererà un errore.
 
-**`DatabaseConnection` rimane importabile da `@rebasepro/server`** — questo è
+**`DatabaseConnection` rimane importabile da `@corabase/server`** — questo è
 il punto chiave. Due definizioni rispondevano allo stesso nome; l'alias locale per
-`DriverConnection` è stato eliminato, mentre il tipo canonico proveniente da `@rebasepro/types`
+`DriverConnection` è stato eliminato, mentre il tipo canonico proveniente da `@corabase/types`
 rimane invariato. Se il controllo dei tipi continua ad avere successo, stavi già utilizzando il tipo corretto.
 
 ```bash

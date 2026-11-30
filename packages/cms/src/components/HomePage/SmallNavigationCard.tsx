@@ -1,4 +1,4 @@
-import { cardClickableMixin, cardMixin, cls, Typography } from "@rebasepro/ui";
+import { cardClickableMixin, cardMixin, cls, Typography } from "@corabase/ui";
 
 import { Link } from "react-router";
 

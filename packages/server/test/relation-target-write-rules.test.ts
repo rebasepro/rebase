@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, rel, type TableDescriptor } from "@rebasepro/types";
+import { col, defineTable, rel, type TableDescriptor } from "@corabase/types";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 import { assertColumnWriteRules, assertKnownWriteFields, assertWriteRequestValid } from "../src/api/rest/write-validation";
 

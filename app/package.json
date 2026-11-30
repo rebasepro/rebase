@@ -1,5 +1,5 @@
 {
-    "name": "@rebasepro/app-example",
+    "name": "@corabase/app-example",
     "version": "0.8.0",
     "description": "Complete Corabase application example with PostgreSQL backend",
     "private": true,
@@ -9,20 +9,20 @@
         "backend"
     ],
     "scripts": {
-        "dev": "node ../tooling/scripts/mirror-seed-assets.mjs && rebase dev",
+        "dev": "node ../tooling/scripts/mirror-seed-assets.mjs && corabase dev",
         "build": "pnpm --filter \"./frontend\" --filter \"./backend\" -r run build",
         "start": "pnpm --filter \"*-backend\" start",
-        "db:generate": "rebase db generate",
-        "db:migrate": "rebase db migrate",
-        "schema:introspect": "rebase schema introspect",
-        "db:push": "rebase db push",
-        "schema:generate": "rebase schema generate",
-        "generate:sdk": "rebase generate-sdk",
+        "db:generate": "corabase db generate",
+        "db:migrate": "corabase db migrate",
+        "schema:introspect": "corabase schema introspect",
+        "db:push": "corabase db push",
+        "schema:generate": "corabase schema generate",
+        "generate:sdk": "corabase generate-sdk",
         "deploy": "cd .. && ./tooling/scripts/deploy-demo.sh"
     },
     "devDependencies": {
-        "@rebasepro/cli": "workspace:*",
-        "@rebasepro/types": "workspace:*",
+        "@corabase/cli": "workspace:*",
+        "@corabase/types": "workspace:*",
         "concurrently": "^10.0.4",
         "typescript": "^6.0.3"
     },

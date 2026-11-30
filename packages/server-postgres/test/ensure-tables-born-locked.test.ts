@@ -14,7 +14,7 @@
  * after the tables exist, and every table it created is RLS-on anyway.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTables, planTableSchemaEnsure, type Queryable } from "../src/schema/ensure-tables";
 import type { ExistingSchema } from "../src/schema/plan/diff-plan";
 import { compileSet } from "./helpers/plan-tables";

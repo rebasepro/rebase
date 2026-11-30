@@ -1,7 +1,7 @@
 /**
- * CLI command: rebase upgrade [--to <version|tag>]
+ * CLI command: corabase upgrade [--to <version|tag>]
  *
- * Moves every `@rebasepro/*` package the project pins to one release, then
+ * Moves every `@corabase/*` package the project pins to one release, then
  * installs. The file work — which specs move, the rewrite, what overrides say —
  * is `../upgrade.ts`; this adds the registry lookup for a tag, the install, and
  * the two ways of saying what happened.
@@ -21,6 +21,7 @@ import {
     isDowngrade,
     isExactVersion,
     planUpgrade,
+    rewriteLegacyImports,
     prereleaseChannel,
     resolveTarget,
     UpgradeError,
@@ -31,7 +32,7 @@ import {
     type UpgradePlan
 } from "../upgrade";
 
-/** Every flag `rebase upgrade` accepts. Its help page and the docs verifier read this. */
+/** Every flag `corabase upgrade` accepts. Its help page and the docs verifier read this. */
 export const UPGRADE_FLAGS = {
     "--to": String,
     "--allow-downgrade": Boolean,
@@ -43,10 +44,10 @@ export const UPGRADE_FLAGS = {
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase upgrade")} — move every @rebasepro package this project pins to one release
+${chalk.bold("corabase upgrade")} — move every @corabase package this project pins to one release
 
 ${chalk.bold("Usage")}
-  rebase upgrade [--to <version|tag>] [options]
+  corabase upgrade [--to <version|tag>] [options]
 
 ${chalk.bold("Options")}
   --to <version|tag>          The release: an exact version (0.21.0) or a dist-tag
@@ -56,7 +57,7 @@ ${chalk.bold("Options")}
   --allow-downgrade           Let a dist-tag move pins to an older release. Without
                               it that is refused; an exact --to version is taken
                               as asked
-  --drop-local-overrides      Remove link: and file: overrides of @rebasepro packages,
+  --drop-local-overrides      Remove link: and file: overrides of @corabase packages,
                               which win over every pin
   --no-install                Rewrite the package.json files, but do not install
   --dry-run                   Print what would change, and write nothing
@@ -64,7 +65,7 @@ ${chalk.bold("Options")}
   -h, --help                  Show this help
 
 ${chalk.bold("What it changes")}
-  Every @rebasepro/* entry in dependencies, devDependencies and optionalDependencies,
+  Every @corabase/* entry in dependencies, devDependencies and optionalDependencies,
   in every package.json under the project that git does not ignore (node_modules,
   dist* and hidden directories excepted, in a repository or not). ^ and ~ are kept.
   peerDependencies are left alone, and so are workspace:, link:, file:, git and tag
@@ -74,16 +75,16 @@ ${chalk.bold("What it changes")}
   where a catalog: pin's version lives.
 
 ${chalk.bold("Agent skills")}
-  Once installed, the skills this project has from \`rebase skills install\`
+  Once installed, the skills this project has from \`corabase skills install\`
   (.claude/skills, .cursor/rules, .agents/skills, …) are refreshed from the CLI
   just installed, for every assistant they are installed for. Skill files you
   edited are kept. A project already on the release gets the refresh too.
 
 ${chalk.bold("Examples")}
-  rebase upgrade                          Move to the newest release on this project's channel
-  rebase upgrade --to latest --allow-downgrade   Move a canary project back to stable
-  rebase upgrade --to canary --dry-run    See what the canary would change
-  rebase upgrade --to 0.21.0 --no-install --json
+  corabase upgrade                          Move to the newest release on this project's channel
+  corabase upgrade --to latest --allow-downgrade   Move a canary project back to stable
+  corabase upgrade --to canary --dry-run    See what the canary would change
+  corabase upgrade --to 0.21.0 --no-install --json
 `.trim());
 }
 
@@ -110,9 +111,9 @@ export interface UpgradeResult {
 }
 
 /**
- * What `rebase upgrade` did about the agent skills a project has installed.
+ * What `corabase upgrade` did about the agent skills a project has installed.
  *
- * The skills ship inside `@rebasepro/cli`, so moving the pins and installing
+ * The skills ship inside `@corabase/cli`, so moving the pins and installing
  * changes the CLI and leaves the copies in `.claude/skills`, `.cursor/rules`
  * and the rest describing the release before. An agent then writes code for
  * an API the project no longer has. The refresh is part of the upgrade for
@@ -125,13 +126,13 @@ export interface SkillsRefresh {
     /**
      * Why they were not, when they were not: `dry_run`; `not_installed`
      * (`--no-install`, so the new CLI is not there to copy from);
-     * `no_project_cli` (the project does not install `@rebasepro/cli`
+     * `no_project_cli` (the project does not install `@corabase/cli`
      * itself); `failed`.
      */
     reason?: "dry_run" | "not_installed" | "no_project_cli" | "failed";
 }
 
-/** A refusal `rebase upgrade` answers with, as its `--json` envelope carries it. */
+/** A refusal `corabase upgrade` answers with, as its `--json` envelope carries it. */
 export interface UpgradeRefusal {
     code: string;
     message: string;
@@ -170,7 +171,7 @@ const defaultIo: UpgradeIo = {
             stdio: quietStdout ? ["ignore", 2, "inherit"] : "inherit",
             // The release notice belongs to the command the reader typed, not
             // to the CLI it runs for itself.
-            env: { ...process.env, REBASE_RELEASE_NOTICE_SHOWN: "1" }
+            env: { ...process.env, CORABASE_RELEASE_NOTICE_SHOWN: "1" }
         });
     }
 };
@@ -231,14 +232,14 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
         process.exit(1);
     };
 
-    // A project whose rebase.json does not load cannot be built on any release,
+    // A project whose corabase.json does not load cannot be built on any release,
     // so moving its pins would only move the failure. Said first, and in the
-    // same envelope `rebase status` uses.
+    // same envelope `corabase status` uses.
     try {
         loadManifest(projectRoot);
     } catch (err) {
         if (err instanceof ManifestError) {
-            refuse(err.message, "manifest_invalid", "Fix rebase.json, then run this again.",
+            refuse(err.message, "manifest_invalid", "Fix corabase.json, then run this again.",
                 err.issues.map(issue => ({ path: issue.path, message: issue.message })));
         }
         throw err;
@@ -262,7 +263,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
             if (onChannel && isDowngrade(onChannel, plan.target)) {
                 if (!json) {
                     console.log(chalk.gray(`  This project is on the ${channel} channel, so this stays on it: ${channel} is ${onChannel}.`));
-                    console.log(chalk.gray(`  \`rebase upgrade --to latest\` is the stable release, ${plan.target}.`));
+                    console.log(chalk.gray(`  \`corabase upgrade --to latest\` is the stable release, ${plan.target}.`));
                 }
                 plan = planFor(onChannel);
             }
@@ -286,7 +287,7 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
             message: `\`${tag}\` is ${plan.target}, older than this project's ${current}: ` +
                 `upgrading to it would move ${backwards.length} pin${backwards.length === 1 ? "" : "s"} backwards.`,
             hint: channel
-                ? `Stay on the ${channel} channel with \`rebase upgrade --to ${channel}\`, or pass --allow-downgrade to move to ${plan.target}.`
+                ? `Stay on the ${channel} channel with \`corabase upgrade --to ${channel}\`, or pass --allow-downgrade to move to ${plan.target}.`
                 : `Pass --allow-downgrade to move to ${plan.target} anyway, or --to <version> for an exact release.`
         };
     }
@@ -298,6 +299,12 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
     }
 
     if (!dryRun) applyUpgradePlan(plan);
+    // The packages were renamed from @rebasepro to @corabase: the project's own
+    // imports follow its pins, or it would import packages it no longer installs.
+    const rewrittenImports = rewriteLegacyImports(projectRoot, dryRun);
+    if (!json && rewrittenImports.length > 0) {
+        console.log(chalk.gray(`  ${dryRun ? "Would rewrite" : "Rewrote"} @rebasepro imports to @corabase in ${rewrittenImports.length} file${rewrittenImports.length === 1 ? "" : "s"}.`));
+    }
     const wrote = !dryRun && plan.writes.length > 0;
     const install = wrote && flags["--no-install"] !== true;
     const installer = detectInstaller(projectRoot);
@@ -325,14 +332,14 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
             // The undo is a command this one already knows, when every pin it
             // moved came from one release: a mistyped `--to` (0.99.0 for
             // 0.29.0) is the commonest way here, and "revert with git" is no
-            // answer in a project `rebase init --yes` never made a repository.
+            // answer in a project `corabase init --yes` never made a repository.
             const previous = previousRelease(plan);
             refuse(
                 `\`${installLine}\` failed.`,
                 "install_failed",
                 `The package.json edits were kept. Fix what the install reported and run \`${installLine}\` again, ` +
                     (previous
-                        ? `or put every pin back with \`rebase upgrade --to ${previous}\`.`
+                        ? `or put every pin back with \`corabase upgrade --to ${previous}\`.`
                         : "or revert the edits with git.")
             );
         }
@@ -381,11 +388,11 @@ export async function upgradeCommand(rawArgs: string[], io: UpgradeIo = defaultI
  * Refresh the agent skills the project has installed, with the CLI it now
  * pins.
  *
- * Run through the project's own `@rebasepro/cli` rather than in this process:
+ * Run through the project's own `@corabase/cli` rather than in this process:
  * this process is the release the upgrade moved away from, and the skills it
  * would copy are the ones it shipped with. Runs whenever the project's
  * `node_modules` matches its pins — after an install, and also when nothing
- * moved, so `rebase upgrade` on a project already on the newest release still
+ * moved, so `corabase upgrade` on a project already on the newest release still
  * brings skills a dependency bot left behind up to it.
  *
  * Never fails the upgrade: the pins moved and installed, and a skills copy
@@ -403,7 +410,7 @@ async function refreshSkills(
     if (state.wrote && !state.installed) return { agents, refreshed: false, reason: "not_installed" };
     const cli = projectCli(projectRoot);
     if (!cli) return { agents, refreshed: false, reason: "no_project_cli" };
-    if (!state.json) console.log(chalk.gray(`  Refreshing agent skills with @rebasepro/cli ${cli.version}...`));
+    if (!state.json) console.log(chalk.gray(`  Refreshing agent skills with @corabase/cli ${cli.version}...`));
     try {
         await io.runProjectCli(cli.bin, ["skills", "install", "--agent", agents.join(",")], projectRoot, state.json);
         return { agents, refreshed: true };
@@ -420,14 +427,14 @@ export function skillsRefreshNotice(skills: SkillsRefresh | null): string[] {
         case "dry_run":
             return [`  A real run also refreshes this project's agent skills (${which}) from the new CLI.`];
         case "not_installed":
-            return [`  This project's agent skills (${which}) come from the CLI: after installing, run \`rebase skills install\` to bring them to the new release.`];
+            return [`  This project's agent skills (${which}) come from the CLI: after installing, run \`corabase skills install\` to bring them to the new release.`];
         case "no_project_cli":
             return [
-                `  This project's agent skills (${which}) come from @rebasepro/cli, which the project does not install itself.`,
-                "  Update the CLI you run it with, then run `rebase skills install`."
+                `  This project's agent skills (${which}) come from @corabase/cli, which the project does not install itself.`,
+                "  Update the CLI you run it with, then run `corabase skills install`."
             ];
         default:
-            return [`⚠ The agent skills (${which}) were not refreshed. Run \`rebase skills install\` to bring them to the new release.`];
+            return [`⚠ The agent skills (${which}) were not refreshed. Run \`corabase skills install\` to bring them to the new release.`];
     }
 }
 
@@ -437,8 +444,8 @@ export function skillsRefreshNotice(skills: SkillsRefresh | null): string[] {
  *
  * The daemon outlives every command and the database proxy runs inside it, so
  * moving the pins does not move the proxy: the old one, with whatever the
- * upgrade fixed in it, kept serving until `rebase db stop` or thirty idle
- * minutes — and under a running `rebase dev` it never idles. The upgraded CLI
+ * upgrade fixed in it, kept serving until `corabase db stop` or thirty idle
+ * minutes — and under a running `corabase dev` it never idles. The upgraded CLI
  * restarts it when nothing is connected (`daemonOutdated`); this says so, and
  * what to do while something is.
  */
@@ -450,14 +457,14 @@ export async function runningDatabaseNotice(projectRoot: string, target: string)
     return [
         `⚠ This project's development database is still running, started by ${startedBy}, and its database proxy is that CLI's until it restarts.`,
         `  The next command that needs it restarts it on ${target} when nothing is connected to it. ` +
-        "While `rebase dev` runs, stop it, then run `rebase db stop`. Data is kept."
+        "While `corabase dev` runs, stop it, then run `corabase db stop`. Data is kept."
     ];
 }
 
 /** Changes grouped by file, then what was left alone and why, then overrides. */
 function printSummary(plan: UpgradePlan, dryRun: boolean): void {
     console.log("");
-    console.log(`${chalk.bold("Corabase")} — ${dryRun ? "what upgrading" : "upgrading"} @rebasepro packages to ${chalk.cyan(plan.target)}${dryRun ? " would change" : ""}`);
+    console.log(`${chalk.bold("Corabase")} — ${dryRun ? "what upgrading" : "upgrading"} @corabase packages to ${chalk.cyan(plan.target)}${dryRun ? " would change" : ""}`);
 
     const byFile = new Map<string, ChangedPin[]>();
     for (const pin of plan.changed) byFile.set(pin.file, [...(byFile.get(pin.file) ?? []), pin]);
@@ -517,7 +524,7 @@ const TABLES_LAYOUT_SINCE = "0.31.0-0";
  * What to say about a project still on `config/collections`, or nothing.
  *
  * A target of 0.31 or later builds
- * from `backend/schema` only, so for such a project "run `rebase build`" is the
+ * from `backend/schema` only, so for such a project "run `corabase build`" is the
  * wrong next step: the build refuses it. SongBuzz was told exactly that on
  * 2026-11-16, built, and found out from the platform after a full upload.
  */
@@ -536,7 +543,7 @@ function legacyLayoutNotice(projectRoot: string, target: string): string[] {
     if (!legacy) return [];
     return [
         `⚠ This project's tables are still in ${legacy}, and this release builds and deploys ${tablesDir} only.`,
-        `  Run \`${MIGRATE_COMMAND}\` next (\`--dry-run\` first to see the files), commit, then \`rebase build\` and \`rebase cloud deploy\`.`
+        `  Run \`${MIGRATE_COMMAND}\` next (\`--dry-run\` first to see the files), commit, then \`corabase build\` and \`corabase cloud deploy\`.`
     ];
 }
 
@@ -603,11 +610,11 @@ function printOutcome(
     ));
     // The notice printed after this names the step between; this line must not
     // contradict it with "build" as the next thing to type.
-    const build = outcome.migrateFirst ? `\`${MIGRATE_COMMAND}\`, then \`rebase build\`` : "`rebase build`";
+    const build = outcome.migrateFirst ? `\`${MIGRATE_COMMAND}\`, then \`corabase build\`` : "`corabase build`";
     if (!outcome.installed) {
-        console.log(chalk.gray(`  Install with \`${outcome.installLine}\`, then run ${build}, then \`rebase cloud deploy\`.`));
+        console.log(chalk.gray(`  Install with \`${outcome.installLine}\`, then run ${build}, then \`corabase cloud deploy\`.`));
     } else {
-        console.log(chalk.gray(`  Run ${build}, then \`rebase cloud deploy\`.`));
+        console.log(chalk.gray(`  Run ${build}, then \`corabase cloud deploy\`.`));
     }
     console.log("");
 }

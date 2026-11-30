@@ -28,7 +28,7 @@ let fetched: { entity: unknown; dataLoading: boolean } = { entity: undefined, da
 /** What each `useFetch` call was asked for. */
 const fetchedWith: Record<string, unknown>[] = [];
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useFetch: (props: Record<string, unknown>) => {
             fetchedWith.push(props);
@@ -41,11 +41,11 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { AuthControllerContext, RebaseI18nProvider } from "@rebasepro/app";
+import { AuthControllerContext, RebaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";

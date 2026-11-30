@@ -5,7 +5,7 @@ import {
     FilterValues, WhereFilterOp, JoinStep, joinConditions, LogicalCondition, FilterCondition,
     type RelationDescriptor,
     encodeRelationAggregateSort, parseCaseFoldedFieldPath, type RelationAggregateFn, type RelationAggregateSort
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     apiHiddenKeys,
     canReadColumn,
@@ -15,9 +15,9 @@ import {
     unknownVectorProperty,
     unknownRelationTargetField,
     getColumnName, toFilterTuples, type RelationOfKind
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { currentFieldViewer, namesHiddenFromCaller } from "../services/field-viewer";
-import { generateForeignKeyName, splitSearchTerms, toWireKey } from "@rebasepro/utils";
+import { generateForeignKeyName, splitSearchTerms, toWireKey } from "@corabase/utils";
 /**
  * Postgres's own default for `pg_trgm.word_similarity_threshold`. Named here
  * because the fuzzy predicate has to know when the index-backed operator agrees
@@ -34,10 +34,10 @@ const PG_TRGM_WORD_SIMILARITY_DEFAULT = 0.6;
  */
 const HYBRID_SUBSTRING_SCORE = 0.001;
 import { buildTableSearchColumnSpec, SEARCH_UNACCENT_FN, type SearchColumnSpec } from "../schema/search-column";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 import { PostgresTableRegistry } from "../model/PostgresTableRegistry";
 import { ConditionBuilderStatic } from "../interfaces";
-import { ApiError, logger } from "@rebasepro/server";
+import { ApiError, logger } from "@corabase/server";
 import { columnAtKey, columnNamed, getColumnMeta } from "../services/collection-helpers";
 import { columnOfTable, pointsBack, type PointsBackRelation } from "../services/relation-tables";
 import type { RuntimeTable } from "../model/runtime-table";
@@ -139,8 +139,8 @@ export const escapeLikePattern = (value: string): string =>
 function junctionTableMissing(junctionName: string): Error {
     return new Error(
         `The relation declares a junction table "${junctionName}", and no such table is registered. ` +
-        "Either the generated Drizzle schema predates it — run `rebase schema generate` — or the " +
-        "table does not exist yet: `rebase db push` creates the junctions a relation declares. " +
+        "Either the generated Drizzle schema predates it — run `corabase schema generate` — or the " +
+        "table does not exist yet: `corabase db push` creates the junctions a relation declares. " +
         "If neither helps, check the `through` name on the relation (`rel.manyToMany(target, { through })`)."
     );
 }

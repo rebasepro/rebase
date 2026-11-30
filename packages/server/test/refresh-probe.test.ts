@@ -2,7 +2,7 @@
  * A first visit asks whether a session exists, and "no" is not an error.
  *
  * In cookie mode the refresh token is an HttpOnly cookie the page cannot read,
- * so `@rebasepro/client` asks on every load — `POST /auth/refresh` — because
+ * so `@corabase/client` asks on every load — `POST /auth/refresh` — because
  * only the server can see whether the browser holds one. For a visitor who has
  * never signed in, the answer was `401 NO_SESSION`: correct, but the browser
  * prints every 4xx as a red "Failed to load resource" line, so every new user
@@ -18,8 +18,8 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient } from "@rebasepro/client";
-import { AUTH_FLOW_HEADER } from "@rebasepro/types";
+import { createRebaseClient } from "@corabase/client";
+import { AUTH_FLOW_HEADER } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes } from "../src/auth/routes";

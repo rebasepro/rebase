@@ -2,12 +2,12 @@
  * @jest-environment jsdom
  */
 import { en } from "../../app/src/locales/en";
-import type { TablePatch } from "@rebasepro/types";
+import type { TablePatch } from "@corabase/types";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { col, defineTable, rel } from "@rebasepro/types";
-import type { TableDescriptorsState } from "@rebasepro/app";
+import { col, defineTable, rel } from "@corabase/types";
+import type { TableDescriptorsState } from "@corabase/app";
 import { EDITOR, servedTables } from "./helpers/servedTables";
 import { readyTables, unavailableTables } from "./helpers/tableDescriptors";
 
@@ -53,7 +53,7 @@ const translation = {
     i18n: { language: "en" }
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useNavigationGroupLabel: () => (group: string) => group,
     useStudioSchemaEditing: () => ({ available: true, applyTablePatches }),

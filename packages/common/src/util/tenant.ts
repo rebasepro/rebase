@@ -21,7 +21,7 @@ import {
     type PolicyExpression,
     type SecurityRule,
     type TenantDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** The roles tenancy does not apply to, defaulted. */
 export function tenantBypassRoles(tenant: Pick<TenantDescriptor, "bypassRoles">): readonly string[] {

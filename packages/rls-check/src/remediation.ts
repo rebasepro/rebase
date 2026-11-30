@@ -28,7 +28,7 @@
  *    what Corabase does instead, rather than inventing a rule.
  *
  * The TypeScript in `rebase.rls` is type-checked against
- * `SecurityRule` from `@rebasepro/types` by `remediation.test.ts`. This package
+ * `SecurityRule` from `@corabase/types` by `remediation.test.ts`. This package
  * cannot import that type — it ships with `pg` and nothing else — so the shapes
  * written here are held to it by the test instead.
  */
@@ -74,7 +74,7 @@ import type { DbPolicy, DbRelation, DbSnapshot, Finding, PolicyCommand } from ".
  * - `rebase-config`: the object is compiled by Corabase from a table's `rls`
  *   (a `defineTable` in `backend/schema/`) and re-made on every boot, so SQL
  *   would be undone. Edit
- *   the rule ({@link RebaseEquivalent.snippet}) and run `rebase db push`.
+ *   the rule ({@link RebaseEquivalent.snippet}) and run `corabase db push`.
  * - `manual`: no statement can be written without a decision only a person
  *   can make. {@link Remediation.summary} says what to decide.
  */
@@ -217,7 +217,7 @@ function ownerRule(snapshot: DbSnapshot, policy: DbPolicy | undefined, operation
 
 const OWNER_FIELD_NOTE =
     "Corabase enables row-level security on every table it declares and compiles each rule into a policy " +
-    "at boot and on `rebase db push`; `ownerField` compiles to `<column>::text = rebase.uid()`, so a row is " +
+    "at boot and on `corabase db push`; `ownerField` compiles to `<column>::text = rebase.uid()`, so a row is " +
     "visible and writable only to the user whose id it holds.";
 
 const RAW_RULE_NOTE =
@@ -344,7 +344,7 @@ function managedCaveat(policy: DbPolicy): string {
     return (
         `Policy "${policy.name}" is compiled by Corabase from a table's \`rls\` and dropped and ` +
         "re-created on every boot, so an ALTER POLICY would be undone at the next restart. Change the rule, " +
-        "then redeploy or run `rebase db push`. A table that says `rls: \"inherit\"` takes `defaultRls` " +
+        "then redeploy or run `corabase db push`. A table that says `rls: \"inherit\"` takes `defaultRls` " +
         "from backend/schema/index.ts — a stock scaffold's unfiltered read rule lives there."
     );
 }

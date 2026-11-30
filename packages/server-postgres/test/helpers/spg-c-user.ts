@@ -4,7 +4,7 @@
  * `User` declares the profile fields a provider fills in as required — null
  * when there is nothing — so a fixture of `{ uid, roles }` had to be cast.
  */
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 export function testUser(uid: string, roles: string[] = [], extra: Partial<User> = {}): User {
     return {

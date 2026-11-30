@@ -1,5 +1,5 @@
-import { ChipColorScheme, getColorSchemeForKey, getColorSchemeForSeed } from "@rebasepro/ui";
-import { getLabelOrConfigFrom, EnumValueConfig } from "@rebasepro/cms-types";
+import { ChipColorScheme, getColorSchemeForKey, getColorSchemeForSeed } from "@corabase/ui";
+import { getLabelOrConfigFrom, EnumValueConfig } from "@corabase/cms-types";
 
 export function getColorScheme(enumValues: EnumValueConfig[], key: string | number): ChipColorScheme | undefined {
     const labelOrConfig = getLabelOrConfigFrom(enumValues, key);

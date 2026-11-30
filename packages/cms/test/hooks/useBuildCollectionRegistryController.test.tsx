@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { act, renderHook } from "@testing-library/react";
-import type { AdminCollection, UserConfigurationPersistence, CollectionConfig } from "@rebasepro/cms-types";
+import type { AdminCollection, UserConfigurationPersistence, CollectionConfig } from "@corabase/cms-types";
 import { useBuildCollectionRegistryController } from "../../src/hooks/navigation/useBuildCollectionRegistryController";
 import { fakeUserConfigPersistence } from "../helpers/fakes";
 

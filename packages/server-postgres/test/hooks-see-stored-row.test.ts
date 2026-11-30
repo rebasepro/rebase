@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { driverStand } from "./helpers/spg-b-driver-stand";
 import { registryOf } from "./helpers/spg-c-registry";
 

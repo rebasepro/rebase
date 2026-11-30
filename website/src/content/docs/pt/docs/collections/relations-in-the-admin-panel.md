@@ -1,5 +1,5 @@
 ---
-sourceHash: c26e358d70b93640
+sourceHash: 4c723af5203de1ed
 title: Relações no painel de administração
 sidebar_label: Relações no painel de administração
 description: "Como o CMS renderiza as relações de uma tabela: um seletor para belongsTo, uma aba sob o registro para cada relação to-many, linhas próprias versus compartilhadas, as mesmas regras via REST e as opções de customizeTable para campos de relação."
@@ -16,7 +16,7 @@ O CMS lê as [relações](/docs/collections/relations/) de uma tabela a partir d
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -88,7 +88,7 @@ Para um muitos-para-muitos, `PATCH parent/id/child/childId` é uma *associação
 
 ```tsx
 // frontend/src/cms/articles.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { articles } from "../../../backend/schema/articles";
 
 export const articlesCms = customizeTable<typeof articles>("articles", {

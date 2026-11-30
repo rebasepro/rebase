@@ -1,5 +1,5 @@
 /**
- * `rebase cloud deploy-hooks` — URLs that start a build of the project's
+ * `corabase cloud deploy-hooks` — URLs that start a build of the project's
  * connected repository when something POSTs to them: a git host's webhook, a
  * CMS's publish button, a CI step.
  *
@@ -29,7 +29,7 @@ import {
     type CloudClient
 } from "./context";
 
-/** The action words `rebase cloud deploy-hooks` dispatches. No word means `list`. */
+/** The action words `corabase cloud deploy-hooks` dispatches. No word means `list`. */
 export const DEPLOY_HOOKS_ACTIONS = ["list", "create", "revoke"] as const;
 
 /** What `deploy-hooks` parses. `--name` and `--branch` belong to `create`. */
@@ -90,13 +90,13 @@ export async function deployHooksCommand(action: string | undefined, rawArgs: st
     const verb = word ?? "list";
     const id = positionals[1];
     if (verb !== "create" && (flags["--name"] !== undefined || flags["--branch"] !== undefined)) {
-        fail("--name and --branch go with `deploy-hooks create`.", "Run `rebase cloud deploy-hooks --help`.", "usage");
+        fail("--name and --branch go with `deploy-hooks create`.", "Run `corabase cloud deploy-hooks --help`.", "usage");
     }
     if (verb !== "revoke" && id !== undefined) {
-        fail(`Too many arguments for \`deploy-hooks ${verb}\`: ${id}`, "Run `rebase cloud deploy-hooks --help`.", "usage");
+        fail(`Too many arguments for \`deploy-hooks ${verb}\`: ${id}`, "Run `corabase cloud deploy-hooks --help`.", "usage");
     }
     if (verb === "revoke" && !id) {
-        fail("Name the hook to revoke.", "`rebase cloud deploy-hooks` lists them with their ids.", "usage");
+        fail("Name the hook to revoke.", "`corabase cloud deploy-hooks` lists them with their ids.", "usage");
     }
 
     const { client, url } = await requireClient(rawArgs);
@@ -118,7 +118,7 @@ export async function deployHooksCommand(action: string | undefined, rawArgs: st
             console.log(chalk.bold(`  🪝 Deploy hooks — ${label}`));
             console.log("");
             if (hooks.length === 0) {
-                console.log(chalk.gray("  None. Mint one with `rebase cloud deploy-hooks create`."));
+                console.log(chalk.gray("  None. Mint one with `corabase cloud deploy-hooks create`."));
                 console.log("");
                 return;
             }
@@ -154,7 +154,7 @@ async function createHook(
     }
     const hook = readHook(res.hook);
     if (!hook || typeof res.token !== "string" || typeof res.path !== "string") {
-        fail("The control plane created a hook but did not return its URL.", "Revoke it with `rebase cloud deploy-hooks revoke <id>` and try again.");
+        fail("The control plane created a hook but did not return its URL.", "Revoke it with `corabase cloud deploy-hooks revoke <id>` and try again.");
     }
     const hookUrl = `${url}${res.path.startsWith("/") ? "" : "/"}${res.path}`;
     emit(
@@ -184,7 +184,7 @@ async function revokeHook(client: CloudClient, projectId: string, label: string,
     }
     const hook = hooks.find(h => h.id === id);
     if (!hook) {
-        fail(`${label} has no deploy hook ${id}.`, "`rebase cloud deploy-hooks` lists them with their ids.", "not_found");
+        fail(`${label} has no deploy hook ${id}.`, "`corabase cloud deploy-hooks` lists them with their ids.", "not_found");
     }
     await confirmDestructive({
         yes,

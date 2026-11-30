@@ -1,4 +1,4 @@
-import type { TableDescriptor, TableIndexKey } from "@rebasepro/types";
+import type { TableDescriptor, TableIndexKey } from "@corabase/types";
 import { ApiError } from "../errors";
 
 /**

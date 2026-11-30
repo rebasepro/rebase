@@ -19,13 +19,13 @@ const NPX = {
 
 describe("invokedRebaseCommand", () => {
     it("repeats pnpm dlx, at the version that is running", () => {
-        expect(invokedRebaseCommand(PNPM_DLX, "0.25.0")).toEqual(["pnpm", "dlx", "@rebasepro/cli@0.25.0"]);
+        expect(invokedRebaseCommand(PNPM_DLX, "0.25.0")).toEqual(["pnpm", "dlx", "@corabase/cli@0.25.0"]);
         expect(invokedRebaseCommand(PNPM_DLX, "0.24.1-canary.g19596ef"))
-            .toEqual(["pnpm", "dlx", "@rebasepro/cli@0.24.1-canary.g19596ef"]);
+            .toEqual(["pnpm", "dlx", "@corabase/cli@0.24.1-canary.g19596ef"]);
     });
 
     it("repeats npx", () => {
-        expect(invokedRebaseCommand(NPX, "0.25.0")).toEqual(["npx", "-y", "@rebasepro/cli@0.25.0"]);
+        expect(invokedRebaseCommand(NPX, "0.25.0")).toEqual(["npx", "-y", "@corabase/cli@0.25.0"]);
     });
 
     it("finds a Windows cache directory too", () => {
@@ -38,22 +38,22 @@ describe("invokedRebaseCommand", () => {
     });
 
     it("names the package alone when the version cannot be read", () => {
-        expect(invokedRebaseCommand(PNPM_DLX, "unknown")).toEqual(["pnpm", "dlx", "@rebasepro/cli"]);
+        expect(invokedRebaseCommand(PNPM_DLX, "unknown")).toEqual(["pnpm", "dlx", "@corabase/cli"]);
     });
 
-    it("says rebase for everything else", () => {
+    it("says corabase for everything else", () => {
         // A global install: no package manager in sight.
-        expect(invokedRebaseCommand({ PATH: "/usr/local/bin:/usr/bin" }, "0.25.0")).toEqual(["rebase"]);
-        // `pnpm exec rebase` in a project: pnpm, but no dlx cache on PATH.
+        expect(invokedRebaseCommand({ PATH: "/usr/local/bin:/usr/bin" }, "0.25.0")).toEqual(["corabase"]);
+        // `pnpm exec corabase` in a project: pnpm, but no dlx cache on PATH.
         expect(invokedRebaseCommand({
             npm_config_user_agent: PNPM_DLX.npm_config_user_agent,
             npm_command: "exec",
             PATH: "/Users/a/work/node_modules/.bin:/usr/bin"
-        }, "0.25.0")).toEqual(["rebase"]);
+        }, "0.25.0")).toEqual(["corabase"]);
         // A dlx cache on PATH inherited by something npm started is not pnpm dlx.
         expect(invokedRebaseCommand({ ...PNPM_DLX, npm_config_user_agent: NPX.npm_config_user_agent }, "0.25.0"))
-            .toEqual(["rebase"]);
+            .toEqual(["corabase"]);
         // `npm run` in a project with an npx cache on PATH from further up.
-        expect(invokedRebaseCommand({ ...NPX, npm_command: "run-script" }, "0.25.0")).toEqual(["rebase"]);
+        expect(invokedRebaseCommand({ ...NPX, npm_command: "run-script" }, "0.25.0")).toEqual(["corabase"]);
     });
 });

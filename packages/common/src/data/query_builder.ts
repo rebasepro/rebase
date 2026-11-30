@@ -1,4 +1,4 @@
-import { FilterCondition, LogicalCondition, WhereFilterOp } from "@rebasepro/types";
+import { FilterCondition, LogicalCondition, WhereFilterOp } from "@corabase/types";
 
 /**
  * Any condition a group may hold. The helpers below are generic over it so the

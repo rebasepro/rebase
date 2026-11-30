@@ -9,7 +9,7 @@
 import React from "react";
 import { act, render, screen } from "@testing-library/react";
 import { SnackbarProvider } from "notistack";
-import { useCreateFormex, type FormexController } from "@rebasepro/forms";
+import { useCreateFormex, type FormexController } from "@corabase/forms";
 import { useUndoableDiscard } from "../../src/form/useUndoableDiscard";
 
 type Product = { name: string };

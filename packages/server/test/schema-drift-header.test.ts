@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { SCHEMA_VERSION_HEADER } from "@rebasepro/types";
+import { SCHEMA_VERSION_HEADER } from "@corabase/types";
 
 import { ApiError, errorHandler } from "../src/api/errors";
 import { createSchemaDriftDetector } from "../src/api/schema-drift";

@@ -5,7 +5,7 @@ import type {
     StorageAuthorize,
     StorageAuthorizeContext,
     StorageOperation
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import {

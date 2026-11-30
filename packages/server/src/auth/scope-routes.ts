@@ -11,7 +11,7 @@
  */
 
 import { Hono, type MiddlewareHandler } from "hono";
-import { summarizeScopes } from "@rebasepro/types";
+import { summarizeScopes } from "@corabase/types";
 import { errorHandler } from "../api/errors";
 import { accessOf, callerScopes } from "./access";
 import { createRequireAuth } from "./middleware";

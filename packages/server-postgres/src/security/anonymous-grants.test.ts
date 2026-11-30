@@ -1,6 +1,6 @@
 import { describe, expect, it, jest, afterEach } from "@jest/globals";
-import { logger } from "@rebasepro/server";
-import type { SecurityRule } from "@rebasepro/types";
+import { logger } from "@corabase/server";
+import type { SecurityRule } from "@corabase/types";
 
 import { warnOnAnonymousGrants, type TableRules } from "./rls-enforcement";
 

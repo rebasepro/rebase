@@ -11,11 +11,11 @@
 
 import { Hono } from "hono";
 import type { Context } from "hono";
-import { scopeGrants, type BatchWriteOperation, type DataDriver, type TableDescriptor } from "@rebasepro/types";
-import { ApiError, getApiKey, getScopes, getUser, rebase, requireDriver, type HonoEnv } from "@rebasepro/server/functions";
+import { scopeGrants, type BatchWriteOperation, type DataDriver, type TableDescriptor } from "@corabase/types";
+import { ApiError, getApiKey, getScopes, getUser, rebase, requireDriver, type HonoEnv } from "@corabase/server/functions";
 // The API boundary's write rules, the ones REST, the socket and MCP apply to a
 // body before it reaches the driver. `batchWrite` applies none of them.
-import { assertFieldOpsValid, assertNoFieldOpsOnCreate, assertWriteRequestValid } from "@rebasepro/server";
+import { assertFieldOpsValid, assertNoFieldOpsOnCreate, assertWriteRequestValid } from "@corabase/server";
 import { isReviewer, mayPropose, scopeForOperation } from "../config/access";
 import { findReviewConfigProblems } from "../config/validate";
 import {
@@ -116,7 +116,7 @@ function pageNumber(value: string | undefined, fallback: number, max: number): n
  * @example
  * ```ts
  * // functions/review.ts
- * import { reviewFunction } from "@rebasepro/plugin-review/server";
+ * import { reviewFunction } from "@corabase/plugin-review/server";
  * import { review } from "../review";
  *
  * export default reviewFunction(review);

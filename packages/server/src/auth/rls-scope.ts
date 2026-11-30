@@ -12,7 +12,7 @@
  * @module
  */
 
-import type { CallerCredential, DataDriver } from "@rebasepro/types";
+import type { CallerCredential, DataDriver } from "@corabase/types";
 
 /**
  * The identity the trusted server plane runs as: `rebase.dataAsAdmin`, and any

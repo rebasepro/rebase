@@ -1,13 +1,13 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { resourceKeyOf, storageReference } from "@rebasepro/types";
+import { resourceKeyOf, storageReference } from "@corabase/types";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
-import { useAuthController, useStorageSource, useTranslation } from "@rebasepro/app";
-import { useStorageSources } from "@rebasepro/app";
-import { resolveStorageSource } from "@rebasepro/cms-types";
+import { useAuthController, useStorageSource, useTranslation } from "@corabase/app";
+import { useStorageSources } from "@corabase/app";
+import { resolveStorageSource } from "@corabase/cms-types";
 import { getIconForProperty } from "../../util/property_utils";
 import type { FieldProps } from "../../types/fields";
-import type { ArrayProperty, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, StringProperty } from "@corabase/cms-types";
 import {
     cls,
     fieldBackgroundDisabledMixin,
@@ -17,10 +17,10 @@ import {
     lazyChunk,
     Skeleton,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import type { RichTextEditorProps } from "../../editor";
-import { resolveStorageFilenameString, resolveStoragePathString } from "@rebasepro/cms-types";
-import { randomString } from "@rebasepro/utils";
+import { resolveStorageFilenameString, resolveStoragePathString } from "@corabase/cms-types";
+import { randomString } from "@corabase/utils";
 import { useImageSrcResolver } from "../../hooks/useStorageReferenceResolver";
 import { useProvidedEditorAIController } from "../../contexts/EditorAIControllerContext";
 

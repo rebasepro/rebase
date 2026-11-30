@@ -8,7 +8,7 @@
  * `frontend/src/cms/` says only what differs:
  *
  * ```tsx
- * import { customizeTable } from "@rebasepro/cms";
+ * import { customizeTable } from "@corabase/cms";
  * import type { posts } from "../../../backend/schema/posts";
  * import { CustomMarkdownEditor } from "../components/CustomMarkdownEditor";
  *
@@ -39,7 +39,7 @@
  *
  * The keys are the panel's `admin` vocabulary under spec names. The internal
  * view model the views read is unchanged; `applyTableCustomization` in
- * `@rebasepro/cms` is the one place that maps these names onto it.
+ * `@corabase/cms` is the one place that maps these names onto it.
  */
 import type React from "react";
 import type {
@@ -56,7 +56,7 @@ import type {
     TextColumnKind,
     User,
     WhereFilterOp
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     EntityRelation
 } from "./types/entity_values";

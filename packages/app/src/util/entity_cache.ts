@@ -1,5 +1,5 @@
-import { EntityReference, EntityRelation, GeoPoint, Vector } from "@rebasepro/cms-types";
-import { isObject, isPlainObject } from "@rebasepro/utils";
+import { EntityReference, EntityRelation, GeoPoint, Vector } from "@corabase/cms-types";
+import { isObject, isPlainObject } from "@corabase/utils";
 
 // Define a unique prefix for entity keys in sessionStorage to avoid key collisions
 const LOCAL_STORAGE_PREFIX = "entity_cache::";

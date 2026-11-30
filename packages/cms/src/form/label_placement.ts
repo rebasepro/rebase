@@ -1,5 +1,5 @@
-import type { PropertyConfig, Property } from "@rebasepro/cms-types";
-import { isReadOnly } from "@rebasepro/app";
+import type { PropertyConfig, Property } from "@corabase/cms-types";
+import { isReadOnly } from "@corabase/app";
 import { getFieldId } from "../components/field_ids";
 
 /**

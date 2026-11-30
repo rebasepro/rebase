@@ -1,5 +1,5 @@
 
-import type { AppView, AppViewsBuilder, RebasePlugin } from "@rebasepro/cms-types";
+import type { AppView, AppViewsBuilder, RebasePlugin } from "@corabase/cms-types";
 import { useMemo, useRef } from "react";
 
 /**
@@ -17,8 +17,8 @@ function viewSlugsEqual(a: AppView[] | undefined, b: AppView[] | undefined): boo
     return true;
 }
 
-import type { RebaseSdkData, User } from "@rebasepro/types";
-import type { AuthController, EffectiveRoleController } from "@rebasepro/cms-types";
+import type { RebaseSdkData, User } from "@corabase/types";
+import type { AuthController, EffectiveRoleController } from "@corabase/cms-types";
 
 import { resolveAppViews } from "./useNavigationResolution";
 import { useAsyncResolver } from "./useAsyncResolver";

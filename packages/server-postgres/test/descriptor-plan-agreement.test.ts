@@ -18,10 +18,10 @@
  * - each view.
  */
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, defineView, rel } from "@rebasepro/types";
-import type { AnyTableDef, AnyViewDef, ColumnDescriptor, DefaultRls, TableDescriptor } from "@rebasepro/types";
-import { compileTables, isSchemaDefinitionError, compileSchema } from "@rebasepro/common";
-import { collectionsToTableDefs } from "@rebasepro/common/migrate";
+import { col, defineAuthTable, defineTable, defineView, rel } from "@corabase/types";
+import type { AnyTableDef, AnyViewDef, ColumnDescriptor, DefaultRls, TableDescriptor } from "@corabase/types";
+import { compileTables, isSchemaDefinitionError, compileSchema } from "@corabase/common";
+import { collectionsToTableDefs } from "@corabase/common/migrate";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import type { ColumnPlan, SchemaPlan, TablePlan } from "../src/schema/plan/types";

@@ -1,4 +1,4 @@
-import type { CollectionUpdateMessage, WebSocketMessage } from "@rebasepro/types";
+import type { CollectionUpdateMessage, WebSocketMessage } from "@corabase/types";
 import type { RebaseWebSocketClient } from "../../src/websocket";
 
 /**

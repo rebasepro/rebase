@@ -1,12 +1,12 @@
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { StringProperty } from "@corabase/cms-types";
 import React from "react";
 
 import { EnumValuesChip } from "../components/EnumValuesChip";
-import { PreviewType } from "@rebasepro/cms-types";
+import { PreviewType } from "@corabase/cms-types";
 import type { PropertyPreviewProps } from "../../types/components/PropertyPreviewProps";
 import { UrlComponentPreview } from "../components/UrlComponentPreview";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { Chip, cls, getColorSchemeForSeed } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
+import { Chip, cls, getColorSchemeForSeed } from "@corabase/ui";
 import { collapseToSingleLine } from "../compact_text";
 
 /**

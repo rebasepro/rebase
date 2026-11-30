@@ -1,9 +1,9 @@
 /**
  * A database dump must not be committable from a fresh scaffold.
  *
- * `rebase db backup` writes `backend/backups/rebase-<db>-<stamp>.dump` by
- * default — the driver runs with `cwd: backend/` — and `rebase db --help`'s own
- * example, `rebase db backup --out ./backups`, lands in the tree too. Neither
+ * `corabase db backup` writes `backend/backups/rebase-<db>-<stamp>.dump` by
+ * default — the driver runs with `cwd: backend/` — and `corabase db --help`'s own
+ * example, `corabase db backup --out ./backups`, lands in the tree too. Neither
  * was ignored: `git check-ignore -v backend/backups/*.dump` matched nothing.
  * A dump carries every row of every table, `rebase.users` password hashes
  * included, so this is not tidiness.
@@ -45,7 +45,7 @@ function isIgnored(relativePath: string): boolean {
 beforeAll(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-gitignore-"));
     execFileSync("git", ["init", "-q"], { cwd: repo });
-    // `rebase init` renames it; the template ships it without the leading dot
+    // `corabase init` renames it; the template ships it without the leading dot
     // so npm does not eat it on publish.
     fs.copyFileSync(TEMPLATE_GITIGNORE, path.join(repo, ".gitignore"));
 });
@@ -57,7 +57,7 @@ afterAll(() => {
 describe("the scaffold's .gitignore", () => {
     it.each([
         ["backend/backups/rebase-app-20260714T030000Z.dump", "the default destination, run through the CLI"],
-        ["backups/rebase-app-20260714T030000Z.dump", "`rebase db backup --out ./backups`, the help's own example"],
+        ["backups/rebase-app-20260714T030000Z.dump", "`corabase db backup --out ./backups`, the help's own example"],
         ["backups/rebase-app-20260714T030000Z.globals.sql", "the roles sidecar written beside it"],
         ["dumps/snapshot.dump", "a dump written anywhere else"]
     ])("ignores %s (%s)", (file) => {
@@ -84,7 +84,7 @@ describe("the scaffold's .gitignore", () => {
         expect(isIgnored("backend/.rebase/sql/policies.sql")).toBe(true);
     });
 
-    it("tracks every agent config `rebase init --agent` writes, and no other editor settings", () => {
+    it("tracks every agent config `corabase init --agent` writes, and no other editor settings", () => {
         // `.vscode/` was ignored whole, so the MCP server registered for
         // Copilot never reached the initial commit or anyone else's checkout.
         for (const file of [

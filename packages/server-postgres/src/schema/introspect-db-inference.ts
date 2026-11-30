@@ -1,4 +1,4 @@
-import type { ColumnType, ColumnValidation } from "@rebasepro/types";
+import type { ColumnType, ColumnValidation } from "@corabase/types";
 
 /**
  * What sampled rows suggest about a column (`schema introspect

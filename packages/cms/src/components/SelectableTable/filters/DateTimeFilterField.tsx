@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { VirtualTableWhereFilterOp } from "@rebasepro/ui";
-import { DateTimeField, type DateTimeFieldMode, Select, SelectItem } from "@rebasepro/ui";
-import { useCustomizationController } from "@rebasepro/app";
+import { VirtualTableWhereFilterOp } from "@corabase/ui";
+import { DateTimeField, type DateTimeFieldMode, Select, SelectItem } from "@corabase/ui";
+import { useCustomizationController } from "@corabase/app";
 
 interface DateTimeFilterFieldProps {
     name: string,

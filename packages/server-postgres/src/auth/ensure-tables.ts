@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
-import { logger } from "@rebasepro/server";
-import { isIntegerFamilyType, keyColumns, revokeInternalTableAccess } from "@rebasepro/common";
-import type { TableDescriptor } from "@rebasepro/types";
+import { logger } from "@corabase/server";
+import { isIntegerFamilyType, keyColumns, revokeInternalTableAccess } from "@corabase/common";
+import type { TableDescriptor } from "@corabase/types";
 import { AUTH_USERS_COLUMNS, authUsersColumnSql } from "../schema/auth-users-columns";
 import { RLS_BOOTSTRAP_STATEMENTS, rlsRuntimeIsCurrent } from "../schema/rls-bootstrap-sql";
 import { internalTablesGrantedToUserRole } from "../security/rls-enforcement";

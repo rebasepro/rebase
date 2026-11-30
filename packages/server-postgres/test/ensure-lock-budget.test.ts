@@ -9,7 +9,7 @@
  * existing table carries `SET LOCAL lock_timeout`, and a timeout is retried
  * after a pause in which the queue drains.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTables, type Queryable } from "../src/schema/ensure-tables";
 import { compileSet } from "./helpers/plan-tables";
 

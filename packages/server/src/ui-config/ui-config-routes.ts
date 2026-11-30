@@ -29,8 +29,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Hono, type Context } from "hono";
-import type { UiPreferences, UiTablePreferences } from "@rebasepro/types";
-import { isUiTablePreferences, mergeUiTablePreferences, uiTablePreferencesProblems } from "@rebasepro/types";
+import type { UiPreferences, UiTablePreferences } from "@corabase/types";
+import { isUiTablePreferences, mergeUiTablePreferences, uiTablePreferencesProblems } from "@corabase/types";
 
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";

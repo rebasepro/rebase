@@ -15,7 +15,7 @@ import { MemoryRouter, Outlet, Route } from "react-router";
  * threw. Without a layout the routes now sit directly in the route list.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const { Routes: RouterRoutes } = jest.requireActual("react-router") as typeof import("react-router");
     const registry = { cmsConfig: {} };
     const translation = { t: (key: string) => key };

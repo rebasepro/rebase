@@ -5,7 +5,7 @@
  * one arrives is a property of the driver rather than of the query:
  * node-postgres hands back a `{ rows }` envelope, and the other paths — a bare
  * `executeSql`, Drizzle's `db.execute()` on some builds — hand back an array.
- * `@rebasepro/server`'s `SqlExec` type declares the array, so the envelope is
+ * `@corabase/server`'s `SqlExec` type declares the array, so the envelope is
  * off-contract every time it turns up, and it still turns up.
  *
  * Reading one shape only is how a store silently sees nothing: the rate limiter

@@ -1,5 +1,5 @@
-import { col, defineTable, type SearchConfig } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, type SearchConfig } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import {
     buildTableSearchColumnSpec,
     searchColumnDefinition,

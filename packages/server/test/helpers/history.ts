@@ -1,4 +1,4 @@
-import type { EntityHistoryEntry } from "@rebasepro/types";
+import type { EntityHistoryEntry } from "@corabase/types";
 
 /** A stored history entry: an update of `posts` row "1" by nobody, unless `fields` says otherwise. */
 export function historyEntry(fields: Partial<EntityHistoryEntry> & Pick<EntityHistoryEntry, "id">): EntityHistoryEntry {

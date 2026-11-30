@@ -7,7 +7,7 @@
  * while submitting could not be used again without a reload.
  */
 import { act, renderHook } from "@testing-library/react";
-import { useCreateFormex } from "@rebasepro/forms";
+import { useCreateFormex } from "@corabase/forms";
 
 type Doc = { title: string };
 

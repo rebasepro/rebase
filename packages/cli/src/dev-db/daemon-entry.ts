@@ -6,22 +6,22 @@
  * the bundled `dist` a published CLI ships — there is no second file for a
  * build config to forget.
  *
- * It is deliberately detached from whoever started it. `rebase db push` in one
- * terminal and `rebase dev` in another must reach the same database, because
+ * It is deliberately detached from whoever started it. `corabase db push` in one
+ * terminal and `corabase dev` in another must reach the same database, because
  * two processes opening one PGlite data directory would corrupt it, so the
  * daemon belongs to the *project* rather than to a command. What starts it is
- * incidental; what stops it is an explicit `rebase db stop`, an idle timeout,
+ * incidental; what stops it is an explicit `corabase db stop`, an idle timeout,
  * or the machine going away.
  *
  * PGlite is imported dynamically. It is an optional dependency carrying a 25MB
  * WASM build, and the cost of that must fall only on someone who actually uses
- * the managed database — never on `rebase init`, and never on a CLI startup
+ * the managed database — never on `corabase init`, and never on a CLI startup
  * that is about to print help.
  */
 
 import fs from "fs";
 import net from "net";
-import { DEFAULT_RESOURCE_KEY } from "@rebasepro/types";
+import { DEFAULT_RESOURCE_KEY } from "@corabase/types";
 
 import {
     MANAGED_IDLE_TIMEOUT_MS,
@@ -98,8 +98,8 @@ export async function loadExtensions(): Promise<Record<string, unknown>> {
             throw new Error(
                 `Could not load "${extension.module}", which supplies the ${extension.name} extension: ` +
                 `${err instanceof Error ? err.message : String(err)}\n` +
-                "It is an optional dependency of @rebasepro/cli — reinstall the project, " +
-                "or run `rebase dev --docker` to use a real Postgres instead."
+                "It is an optional dependency of @corabase/cli — reinstall the project, " +
+                "or run `corabase dev --docker` to use a real Postgres instead."
             );
         }
         const bundle = module[extension.export];
@@ -137,7 +137,7 @@ const COMMAND_TIMEOUT_MS = 2_000;
  * `ensure <key>` answers `ok <port>` once a PGlite instance for that declared
  * database is serving, starting it if it is not. A daemon started before a
  * second database was declared serves it without a restart, which matters
- * because `rebase studio` in another terminal is connected to the first.
+ * because `corabase studio` in another terminal is connected to the first.
  *
  * `clients` answers `ok <n>`: the clients connected to every database it
  * serves. A newer CLI asks before restarting a daemon an older one started.

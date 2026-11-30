@@ -1,5 +1,5 @@
 ---
-sourceHash: 137350d3f13ed7f5
+sourceHash: 69138d0bd579d4ac
 title: Trabalho em Segundo Plano
 sidebar_label: Trabalho em Segundo Plano
 description: "Execute trabalho depois que uma função personalizada respondeu: waitUntil, o que o host faz com ele no desligamento e o que se perde sem ele."
@@ -8,7 +8,7 @@ description: "Execute trabalho depois que uma função personalizada respondeu: 
 Trabalhos que devem continuar após a resposta ser enviada devem ser colocados em `waitUntil`:
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -34,7 +34,7 @@ Uma rejeição é registrada em log em vez de ser deixada para o handler de unha
 Código executado fora de qualquer requisição não possui um `c` para passar: um inicializador a nível de módulo, um helper compartilhado entre rotas e crons, ou uma tarefa iniciada por um cron que não é aguardada. Passe para o `waitUntil` apenas o trabalho:
 
 ```typescript no-verify
-import { waitUntil } from "@rebasepro/server/functions";
+import { waitUntil } from "@corabase/server/functions";
 
 let ready: Promise<void> | undefined;
 

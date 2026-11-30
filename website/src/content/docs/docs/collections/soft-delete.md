@@ -13,7 +13,7 @@ moves: the same permission is required, `beforeDelete` can still veto it and
 how the table records that is this flag's business.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {

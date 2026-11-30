@@ -1,6 +1,6 @@
 ---
 title: Deploying Corabase on Hostman
-description: Deploy a rebase init project on Hostman — App Platform with Managed PostgreSQL and S3 storage, or one cloud server with your project's own Compose file.
+description: Deploy a corabase init project on Hostman — App Platform with Managed PostgreSQL and S3 storage, or one cloud server with your project's own Compose file.
 sidebar_label: Hostman
 ---
 
@@ -9,7 +9,7 @@ sidebar_label: Hostman
 - **App Platform with Managed PostgreSQL.** Hostman builds and runs your app from a GitHub repository and operates the database. Its containers start clean on every deploy, so **file uploads need an S3-compatible bucket from day one**.
 - **One cloud server.** Postgres and the runtime on a VPS, under the `docker-compose.yml` your project already has. **Uploads can stay on the server's disk.**
 
-Nothing on this page is Hostman-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `rebase build` produces — and the same bundle runs on a laptop, on Corabase Cloud and here.
+Nothing on this page is Hostman-specific about your project. A Corabase deployment is two separable pieces — the published runtime image, and the **bundle** that `corabase build` produces — and the same bundle runs on a laptop, on Corabase Cloud and here.
 
 ## App Platform
 
@@ -91,12 +91,12 @@ Under **Advanced settings**, add the environment variables:
 NODE_ENV=production
 DATABASE_URL=postgresql://gen_user:<password>@<private-ip>:5432/default_db
 JWT_SECRET=<openssl rand -hex 32>
-REBASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
+CORABASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
 CORS_ORIGINS=https://<your-app-domain>
 FRONTEND_URL=https://<your-app-domain>
 DISABLE_SELF_REGISTRATION=true
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=<at least 12 characters>
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=<at least 12 characters>
 STORAGE_TYPE=s3
 S3_BUCKET=<bucket>
 S3_REGION=<region>
@@ -106,13 +106,13 @@ S3_SECRET_ACCESS_KEY=<secret key>
 S3_FORCE_PATH_STYLE=true
 ```
 
-`REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD` name the first administrator. In production the first account to register is not promoted, so nothing else produces one. The runtime creates the account once, while the user table is empty. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
+`CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD` name the first administrator. In production the first account to register is not promoted, so nothing else produces one. The runtime creates the account once, while the user table is empty. See [Your first admin](/docs/getting-started/deployment/#your-first-admin).
 
 The app's address is not known until it exists. Create the app, read its technical domain from the **Dashboard** tab, then set `CORS_ORIGINS` and `FRONTEND_URL` to it. Saving the settings redeploys the app.
 
 ### 5. Open it
 
-Open the app's domain. One container serves the admin panel at `/` and the API at `/api`. Sign in with `REBASE_ADMIN_EMAIL` and `REBASE_ADMIN_PASSWORD`, then change the password.
+Open the app's domain. One container serves the admin panel at `/` and the API at `/api`. Sign in with `CORABASE_ADMIN_EMAIL` and `CORABASE_ADMIN_PASSWORD`, then change the password.
 
 Every push to the branch redeploys. To add your own domain, use **Settings → Domains**. Hostman issues the certificate. Add the new origin to `CORS_ORIGINS` and `FRONTEND_URL`.
 
@@ -126,14 +126,14 @@ On a server, uploads stay on its disk: the Compose file keeps them on a named vo
 
 ## The schema
 
-**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `REBASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema. It creates missing tables, columns and enum types and applies their row-level security, so a new table is live on the next deploy.
+**The runtime creates missing tables at boot, including the ones `backend/schema` declares.** `CORABASE_MIGRATE_ON_BOOT` defaults to `ensure`, which is additive across the whole schema. It creates missing tables, columns and enum types and applies their row-level security, so a new table is live on the next deploy.
 
 `ensure` never changes something that already exists. It does not alter a column type, drop anything, or edit an existing enum's labels, because a deploy must not reshape a schema as a side effect.
 
-Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `rebase db push`, run from a checkout:
+Any change that is not purely additive — a renamed column, a narrowed type, a removed field — needs `corabase db push`, run from a checkout:
 
 ```bash
-pnpm exec rebase db push --dry-run --database-url '<connection string>'
+pnpm exec corabase db push --dry-run --database-url '<connection string>'
 ```
 
 Read the SQL the dry run prints, then run it again without `--dry-run`. Two things to arrange on Managed PostgreSQL first:
@@ -141,7 +141,7 @@ Read the SQL the dry run prints, then run it again without `--dry-run`. Two thin
 - **Reachability.** A database on a private network is not reachable from your laptop. Enable public access for the duration, or run the command from a server in the same network.
 - **The scratch database.** `db push` plans every change in a throwaway copy of the schema, in a database named after yours with `_dev_diff` on the end. Give `gen_user` the **CREATEDB** privilege, or create `default_db_dev_diff` once from the panel. Neither is possible on the smallest configuration.
 
-For versioned migrations, commit migration files with `rebase db generate` and run `rebase db migrate` as a release step instead.
+For versioned migrations, commit migration files with `corabase db generate` and run `corabase db migrate` as a release step instead.
 
 ## Next steps
 

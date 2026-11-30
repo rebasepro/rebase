@@ -1,7 +1,7 @@
 import React from "react";
 import { render, act } from "@testing-library/react";
 import { useCollection } from "../src/hooks/data/useCollection";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { type DataTables, fakeTableAccessor, findResponse } from "./helpers/fakes";
 
 /** What the mocked `useData()` hands the hook; each test installs its own. */

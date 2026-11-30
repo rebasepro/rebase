@@ -1,5 +1,5 @@
 ---
-sourceHash: 72e7a6c714154369
+sourceHash: 42baba9a2697a13f
 title: Realtime-Abonnements
 sidebar_label: Realtime
 description: Abonnieren Sie Live-Datenänderungen mit dem typisierten Corabase-SDK über WebSocket-basierte Realtime-Listener.
@@ -214,7 +214,7 @@ Der WebSocket-Client übernimmt die Authentifizierung automatisch:
 Alle Punkte in der Liste nach der Abmeldung wurden in Version 0.24 eingeführt.
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },

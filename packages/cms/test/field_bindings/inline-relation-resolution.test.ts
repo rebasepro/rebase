@@ -1,5 +1,5 @@
-import type { CollectionConfig, RelationProperty } from "@rebasepro/cms-types";
-import { resolveRelationProperty } from "@rebasepro/cms-types";
+import type { CollectionConfig, RelationProperty } from "@corabase/cms-types";
+import { resolveRelationProperty } from "@corabase/cms-types";
 
 /**
  * A relation declared inline on the property is resolvable.

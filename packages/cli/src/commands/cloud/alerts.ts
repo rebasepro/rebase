@@ -1,5 +1,5 @@
 /**
- * `rebase cloud alerts` — the problems the platform has seen with a project,
+ * `corabase cloud alerts` — the problems the platform has seen with a project,
  * and acknowledging or snoozing them.
  *
  *   alerts [list] [--all]                  Open alerts, newest first; --all adds the resolved ones
@@ -28,7 +28,7 @@ import {
     type CloudClient
 } from "./context";
 
-/** The action words `rebase cloud alerts` dispatches. No word means `list`. */
+/** The action words `corabase cloud alerts` dispatches. No word means `list`. */
 export const ALERTS_ACTIONS = ["list", "ack", "snooze"] as const;
 
 /** What `alerts` parses: `--all` for `list`, `--hours` for `snooze`. */
@@ -122,13 +122,13 @@ export async function alertsCommand(action: string | undefined, rawArgs: string[
     requireKnownAction("alerts", word, ALERTS_ACTIONS);
     const verb = word ?? "list";
     const incidentId = positionals[1];
-    if (flags["--all"] && verb !== "list") fail("--all goes with `alerts list`.", "Run `rebase cloud alerts --help`.", "usage");
-    if (flags["--hours"] !== undefined && verb !== "snooze") fail("--hours goes with `alerts snooze`.", "Run `rebase cloud alerts --help`.", "usage");
+    if (flags["--all"] && verb !== "list") fail("--all goes with `alerts list`.", "Run `corabase cloud alerts --help`.", "usage");
+    if (flags["--hours"] !== undefined && verb !== "snooze") fail("--hours goes with `alerts snooze`.", "Run `corabase cloud alerts --help`.", "usage");
     if (verb === "list" && incidentId !== undefined) {
-        fail(`Too many arguments for \`alerts list\`: ${incidentId}`, "Run `rebase cloud alerts --help`.", "usage");
+        fail(`Too many arguments for \`alerts list\`: ${incidentId}`, "Run `corabase cloud alerts --help`.", "usage");
     }
     if (verb !== "list" && !incidentId) {
-        fail(`Name the alert to ${verb === "ack" ? "acknowledge" : "snooze"}.`, "`rebase cloud alerts` lists them with their ids.", "usage");
+        fail(`Name the alert to ${verb === "ack" ? "acknowledge" : "snooze"}.`, "`corabase cloud alerts` lists them with their ids.", "usage");
     }
     const hours = verb === "snooze" ? resolveSnoozeHours(flags["--hours"]) : undefined;
 
@@ -194,7 +194,7 @@ export async function alertsCommand(action: string | undefined, rawArgs: string[
                 console.log(chalk.gray(`      ${i.id}`));
             }
             console.log("");
-            note(chalk.gray("Acknowledge one with `rebase cloud alerts ack <id>`, or quiet it with `rebase cloud alerts snooze <id> --hours 24`."));
+            note(chalk.gray("Acknowledge one with `corabase cloud alerts ack <id>`, or quiet it with `corabase cloud alerts snooze <id> --hours 24`."));
             console.log("");
         },
         { projectId, all, incidents }

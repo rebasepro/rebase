@@ -1,11 +1,11 @@
 /**
- * Everything around the collections: `rebase.json`, the workspace, the
+ * Everything around the collections: `corabase.json`, the workspace, the
  * packages and tsconfigs that named the config package, the other modules of
  * `config/` (resources, storage access, the generated registration), and the
  * frontend's wiring.
  *
  * Arbitrary code is never rewritten. A file in the scaffold's known shape —
- * the `App.tsx`, `vite.config.ts` and `virtual.d.ts` `rebase init` writes — is
+ * the `App.tsx`, `vite.config.ts` and `virtual.d.ts` `corabase init` writes — is
  * rewritten exactly; anything else is reported as a manual step with the
  * snippet to apply. The Vite config gains `rebaseBackendGuard()` either way.
  */
@@ -44,7 +44,7 @@ function writeJson(original: string, value: JsonObject): string {
     return `${JSON.stringify(value, null, indent)}${original.endsWith("\n") ? "\n" : ""}`;
 }
 
-/** What `rebase.json` says about the layout, read raw (the CLI's parser refuses the legacy keys). */
+/** What `corabase.json` says about the layout, read raw (the CLI's parser refuses the legacy keys). */
 export interface RawManifest {
     file: string;
     text: string;
@@ -57,9 +57,9 @@ export interface RawManifest {
     frontendRoot?: string;
 }
 
-/** Read `rebase.json`, if there is one. */
+/** Read `corabase.json` (or `rebase.json`, its name before the rename), if there is one. */
 export function readRawManifest(root: string): RawManifest {
-    const file = path.join(root, "rebase.json");
+    const file = [path.join(root, "corabase.json"), path.join(root, "rebase.json")].find(candidate => fs.existsSync(candidate)) ?? path.join(root, "corabase.json");
     const read = readJson(file);
     const apps = read && isObject(read.value.apps) ? read.value.apps : {};
     let backendName: string | undefined;
@@ -79,7 +79,7 @@ export function readRawManifest(root: string): RawManifest {
     return { file, text: read?.text ?? "", value: read?.value ?? {}, ...(backendName ? { backendName } : {}), configDir, ...(frontendRoot ? { frontendRoot } : {}) };
 }
 
-/** `rebase.json` without `config` and `usersCollection` (the tables directory is the default, so no `tables` key). */
+/** `corabase.json` without `config` and `usersCollection` (the tables directory is the default, so no `tables` key). */
 export function planManifest(plan: PlanContext, manifest: RawManifest): void {
     if (!manifest.text || !manifest.backendName) return;
     const apps = manifest.value.apps;
@@ -90,7 +90,7 @@ export function planManifest(plan: PlanContext, manifest: RawManifest): void {
     void _config;
     void _users;
     const next = { ...manifest.value, apps: { ...apps, [manifest.backendName]: rest } };
-    planFile(plan, manifest.file, writeJson(manifest.text, next), "rebase.json");
+    planFile(plan, manifest.file, writeJson(manifest.text, next), "corabase.json");
 }
 
 /** The config package's name, from `config/package.json`. */
@@ -178,12 +178,12 @@ export function planWorkspace(plan: PlanContext, configDir: string, frontendRoot
         if (changed) planFile(plan, file, writeJson(read.text, value), `${member}/package.json`);
         if (member === "backend") {
             const deps = isObject(value.dependencies) ? value.dependencies : {};
-            if (!("@rebasepro/server" in deps)) {
-                const sibling = Object.entries(deps).find(([name]) => name.startsWith("@rebasepro/"))?.[1];
+            if (!("@corabase/server" in deps)) {
+                const sibling = Object.entries(deps).find(([name]) => (name.startsWith("@corabase/") || name.startsWith("@rebasepro/")))?.[1];
                 plan.manualSteps.push({
-                    title: "Add @rebasepro/server to the backend",
-                    detail: "The schema modules import their builders from `@rebasepro/server/schema`, and backend/package.json does not depend on `@rebasepro/server`. Add it beside the other @rebasepro packages, then install.",
-                    snippet: `"@rebasepro/server": ${JSON.stringify(typeof sibling === "string" ? sibling : "<the version of your other @rebasepro packages>")}`,
+                    title: "Add @corabase/server to the backend",
+                    detail: "The schema modules import their builders from `@corabase/server/schema`, and backend/package.json does not depend on `@corabase/server`. Add it beside the other @corabase packages, then install.",
+                    snippet: `"@corabase/server": ${JSON.stringify(typeof sibling === "string" ? sibling : "<the version of your other @corabase packages>")}`,
                     file: relativeToRoot(plan, file)
                 });
             }
@@ -314,7 +314,7 @@ const SCAFFOLD_COLLECTIONS_PROP = "collections={collections}";
 
 /**
  * The file the collection editor writes presentation to in development, as
- * `rebase init` ships it (`templates/template/frontend/src/cms/ui-config.json`),
+ * `corabase init` ships it (`templates/template/frontend/src/cms/ui-config.json`),
  * and the two lines that mount it — the import and the `<RebaseCMS>` prop.
  */
 export const UI_CONFIG_CONTENT = "{\n  \"tables\": {}\n}\n";
@@ -440,16 +440,16 @@ function frontendSourceFiles(dir: string): string[] {
  * config/collections and kept their server half out of the browser bundle.
  * Tables now live in backend/ with their hooks, and the frontend references
  * them as types; `rebaseBackendGuard()` is what refuses a value import of
- * backend/ in the build (and `rebase build` refuses a frontend without it).
+ * backend/ in the build (and `corabase build` refuses a frontend without it).
  * In the scaffold's shape — the plugin on a line of its own, imported from
- * `@rebasepro/app/vitePlugin` — the one becomes the other in place; any other
+ * `@corabase/app/vitePlugin` — the one becomes the other in place; any other
  * shape is a manual step with the exact lines.
  */
 function planViteConfig(plan: PlanContext, viteFile: string): void {
     const text = fs.readFileSync(viteFile, "utf8");
     const guarded = /\brebaseBackendGuard\s*\(/.test(text);
     const pluginLine = /^([ \t]*)rebaseCollectionsPlugin\(\{\s*collectionsDir:\s*["'][^"']*["']\s*\}\)(,?)[ \t]*(\r?\n)/m;
-    const importLine = /(import\s*\{[^}]*?)\brebaseCollectionsPlugin\b([^}]*\}\s*from\s*["']@rebasepro\/app\/vitePlugin["'])/;
+    const importLine = /(import\s*\{[^}]*?)\brebaseCollectionsPlugin\b([^}]*\}\s*from\s*["']@(?:corabase|rebasepro)\/app\/vitePlugin["'])/;
     const scaffoldShape = pluginLine.test(text) && importLine.test(text) && (text.match(/rebaseCollectionsPlugin/g) ?? []).length === 2;
     if (scaffoldShape) {
         const next = guarded
@@ -474,7 +474,7 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
         plan.manualSteps.push({
             title: "Add the backend guard to the Vite config",
             detail: "The frontend imports the tables in backend/ as types only; a value import would ship their server hooks, and every module and secret they reach, to every visitor. " +
-                "`rebaseBackendGuard()` fails the build and the dev server when anything in the frontend resolves to a file under backend/, and `rebase build` refuses a frontend whose Vite config does not use it.",
+                "`rebaseBackendGuard()` fails the build and the dev server when anything in the frontend resolves to a file under backend/, and `corabase build` refuses a frontend whose Vite config does not use it.",
             snippet: BACKEND_GUARD_SNIPPET,
             file: relativeToRoot(plan, viteFile)
         });
@@ -482,15 +482,15 @@ function planViteConfig(plan: PlanContext, viteFile: string): void {
 }
 
 /**
- * The other static apps `rebase.json` declares (a public site beside the
- * panel): `rebase build` refuses every one whose Vite config lacks
+ * The other static apps `corabase.json` declares (a public site beside the
+ * panel): `corabase build` refuses every one whose Vite config lacks
  * `rebaseBackendGuard()`, not only `frontend/`. Each without it is a manual
- * step — the codemod does not add a dependency on `@rebasepro/app` to an app
+ * step — the codemod does not add a dependency on `@corabase/app` to an app
  * that may not have one.
  */
 export function planStaticAppGuards(plan: PlanContext, frontendDir: string | undefined): void {
-    // Read raw: a legacy rebase.json (a backend `config` key) does not validate against today's manifest.
-    const read = readJson(path.join(plan.root, "rebase.json"));
+    // Read raw: a legacy corabase.json (a backend `config` key) does not validate against today's manifest.
+    const read = readJson([path.join(plan.root, "corabase.json"), path.join(plan.root, "rebase.json")].find(candidate => fs.existsSync(candidate)) ?? path.join(plan.root, "corabase.json"));
     const apps = read && isObject(read.value.apps) ? Object.values(read.value.apps) : [];
     const roots = apps.flatMap(app => (isObject(app) && app.type === "static" && typeof app.root === "string" ? [path.resolve(plan.root, app.root)] : []));
     for (const root of new Set(roots)) {
@@ -498,11 +498,11 @@ export function planStaticAppGuards(plan: PlanContext, frontendDir: string | und
         const viteFile = ["vite.config.ts", "vite.config.mts", "vite.config.js"].map(name => path.join(root, name)).find(file => fs.existsSync(file));
         if (!viteFile || /\brebaseBackendGuard\s*\(/.test(fs.readFileSync(viteFile, "utf8"))) continue;
         const pkgFile = path.join(root, "package.json");
-        const hasApp = fs.existsSync(pkgFile) && fs.readFileSync(pkgFile, "utf8").includes('"@rebasepro/app"');
+        const hasApp = fs.existsSync(pkgFile) && fs.readFileSync(pkgFile, "utf8").includes('"@corabase/app"');
         plan.manualSteps.push({
             title: "Add the backend guard to the Vite config",
-            detail: `${relativeToRoot(plan, root)}/ is a static app of rebase.json, and \`rebase build\` refuses a static app whose Vite config does not use \`rebaseBackendGuard()\`` +
-                (hasApp ? "." : `. Add \`@rebasepro/app\` to its devDependencies (${relativeToRoot(plan, pkgFile)}) for \`@rebasepro/app/vitePlugin\`.`),
+            detail: `${relativeToRoot(plan, root)}/ is a static app of corabase.json, and \`corabase build\` refuses a static app whose Vite config does not use \`rebaseBackendGuard()\`` +
+                (hasApp ? "." : `. Add \`@corabase/app\` to its devDependencies (${relativeToRoot(plan, pkgFile)}) for \`@corabase/app/vitePlugin\`.`),
             snippet: BACKEND_GUARD_SNIPPET,
             file: relativeToRoot(plan, viteFile)
         });

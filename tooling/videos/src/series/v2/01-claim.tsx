@@ -9,10 +9,10 @@ import { Body, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, Wind
  * 01 — ZERO-ACCOUNT AGENT PROVISIONING (`claim`).
  *
  * A coding agent deploys a live backend with Postgres and a public URL before
- * anyone creates an account: `rebase cloud init --claim`. Until claimed, mail
+ * anyone creates an account: `corabase cloud init --claim`. Until claimed, mail
  * ports stay closed, secrets stay redacted, and the stack self-destructs after
  * 72 hours. Clicking the single-use claim link moves the project into an org,
- * revokes the agent's bootstrap token, and rotates `REBASE_SERVICE_KEY` with
+ * revokes the agent's bootstrap token, and rotates `CORABASE_SERVICE_KEY` with
  * one clean restart.
  */
 
@@ -128,7 +128,7 @@ const Run: React.FC = () => {
             <Headline text={RUN_HEADLINE} at={2} accent={ACCENT} mark={["zero", "account"]} />
             <Body x={x} y={y} w={w}>
                 <Window title="zsh · ~/shop" at={0} accent={ACCENT} pad={tall ? "20px 22px" : "24px 28px"}>
-                    <Prompt command="rebase cloud init --claim" at={2} size={tall ? 23 : 27} rate={0.45} />
+                    <Prompt command="corabase cloud init --claim" at={2} size={tall ? 23 : 27} rate={0.45} />
                     <div style={{ height: 10 }} />
                     <Log
                         size={logSize}
@@ -187,7 +187,7 @@ const Run: React.FC = () => {
                 >
                     <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT.mono, fontSize: tall ? 17 : 19, color: INK.copy }}>
                         <span style={{ width: 6, height: 6, borderRadius: 99, background: ACCENT, opacity: pulse }} />
-                        <span>.env linked · REBASE_API_TOKEN minted</span>
+                        <span>.env linked · CORABASE_API_TOKEN minted</span>
                     </div>
                     <div
                         style={{
@@ -656,7 +656,7 @@ const Handover: React.FC = () => {
                                     APP CREDENTIAL HANDOVER
                                 </div>
                                 <div style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: tall ? 20 : 22, color: INK.high, marginTop: 8 }}>
-                                    REBASE_API_TOKEN
+                                    CORABASE_API_TOKEN
                                 </div>
                                 <div style={{ fontFamily: FONT.mono, fontSize: tall ? 16 : 17, color: INK.copy, marginTop: 4 }}>
                                     rk_live_9a4e…  (.env intact)
@@ -786,7 +786,7 @@ const Rotate: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Lane 2: REBASE_SERVICE_KEY rotation */}
+                    {/* Lane 2: CORABASE_SERVICE_KEY rotation */}
                     <div
                         style={{
                             borderRadius: RADIUS.xl,
@@ -800,7 +800,7 @@ const Rotate: React.FC = () => {
                     >
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                             <div style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 16, letterSpacing: TRACKING.eyebrow, color: INK.muted }}>
-                                APP ADMIN PLANE · REBASE_SERVICE_KEY
+                                APP ADMIN PLANE · CORABASE_SERVICE_KEY
                             </div>
                             <span
                                 style={{
@@ -937,7 +937,7 @@ export const CLAIM: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "ice",
-    endCommand: "rebase cloud init --claim",
+    endCommand: "corabase cloud init --claim",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

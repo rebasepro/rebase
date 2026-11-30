@@ -4,9 +4,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import * as app from "@rebasepro/app";
-import * as cms from "@rebasepro/cms";
-import * as ui from "@rebasepro/ui";
+import * as app from "@corabase/app";
+import * as cms from "@corabase/cms";
+import * as ui from "@corabase/ui";
 
 /**
  * The recipes are written the way a user's project would write them.
@@ -22,9 +22,9 @@ const RECIPES = path.resolve(__dirname, "../../recipes");
 const TESTS = __dirname;
 
 /**
- * What a recipe may import: the dependencies `rebase init` gives a project's
+ * What a recipe may import: the dependencies `corabase init` gives a project's
  * frontend. Read from the scaffold itself, so a recipe that reaches for a
- * package the scaffold does not install (`@rebasepro/cms-types` was one) fails
+ * package the scaffold does not install (`@corabase/cms-types` was one) fails
  * here rather than in the project it was copied into.
  */
 const SCAFFOLD_FRONTEND = path.resolve(__dirname, "../../../cli/templates/template/frontend/package.json");
@@ -62,7 +62,7 @@ describe("admin recipes", () => {
     it("reads the scaffold's frontend dependencies", () => {
         // Guards the guard: an empty set would fail every recipe, a moved
         // template would throw above; either way the list must name the kit.
-        expect(ALLOWED.has("@rebasepro/cms")).toBe(true);
+        expect(ALLOWED.has("@corabase/cms")).toBe(true);
         expect(ALLOWED.has("react")).toBe(true);
     });
 
@@ -98,11 +98,11 @@ describe("admin recipes", () => {
 describe("the recipes README", () => {
     const readme = fs.readFileSync(path.join(RECIPES, "README.md"), "utf8");
     const packages: Record<string, Record<string, unknown>> = {
-        "@rebasepro/app": app,
-        "@rebasepro/cms": cms,
-        "@rebasepro/ui": ui
+        "@corabase/app": app,
+        "@corabase/cms": cms,
+        "@corabase/ui": ui
     };
-    const rows = [...readme.matchAll(/^\| `([A-Za-z]+)` \| `(@rebasepro\/[a-z-]+)` \|/gm)].map(m => [m[1], m[2]] as const);
+    const rows = [...readme.matchAll(/^\| `([A-Za-z]+)` \| `(@corabase\/[a-z-]+)` \|/gm)].map(m => [m[1], m[2]] as const);
 
     it("lists the building blocks and hooks", () => {
         expect(rows.length).toBeGreaterThanOrEqual(15);

@@ -1,5 +1,5 @@
 ---
-sourceHash: 94bbd2e48f24d766
+sourceHash: ceade128ed04a7e8
 title: Realtime über mehrere Instanzen
 sidebar_label: Realtime über mehrere Instanzen
 description: "Wie Broadcast-Channels und Presence über mehr als einen Server-Prozess hinweg funktionieren: der LISTEN/NOTIFY-Bus, was jede Instanz besitzt und wie Sie Ihren eigenen Transport schreiben."
@@ -88,7 +88,7 @@ Wenn Sie danach immer noch an Limits stoßen, drosseln Sie Cursor-Events auf dem
 
 ### Das Verhalten des Busses überwachen
 
-Mit `REBASE_METRICS=true` meldet jede Instanz unter `/metrics`, was sie überträgt:
+Mit `CORABASE_METRICS=true` meldet jede Instanz unter `/metrics`, was sie überträgt:
 
 | Metrik | Typ | Bedeutung |
 |--------|------|---------|
@@ -107,7 +107,7 @@ Jedes Öffnen und Schließen eines Sockets ist außerdem eine Info-Zeile: `[WebS
 
 Zähler beginnen bei null, wenn eine Instanz startet, und zählen Frames, von denen der Bus mehrere zu einer Benachrichtigung zusammenfassen kann. Retained Messages werden immer übertragen und daher nie übersprungen. Beim standardmäßigen `memory`-Bus bleiben beide Werte bei null.
 
-Scrapen Sie jede Instanz einzeln und nicht über einen vorgeschalteten Load Balancer: Die Zahlen gelten pro Prozess. Eine Gruppe, die auf einer Instanz verbleibt, zeigt sich dadurch, dass `skipped` steigt, während `broadcast` und `presence_diff` unverändert bleiben und sich Sockets über die Instanzen verteilen. Broadcasts, die auf jeder Instanz steigen, bedeuten, dass die Channels instanzübergreifend sind. Auf Corabase Cloud zeigt `rebase cloud metrics` dieselben Zahlen pro Instanz an.
+Scrapen Sie jede Instanz einzeln und nicht über einen vorgeschalteten Load Balancer: Die Zahlen gelten pro Prozess. Eine Gruppe, die auf einer Instanz verbleibt, zeigt sich dadurch, dass `skipped` steigt, während `broadcast` und `presence_diff` unverändert bleiben und sich Sockets über die Instanzen verteilen. Broadcasts, die auf jeder Instanz steigen, bedeuten, dass die Channels instanzübergreifend sind. Auf Corabase Cloud zeigt `corabase cloud metrics` dieselben Zahlen pro Instanz an.
 
 ### Zusammenfassung von Frames (Coalescing)
 
@@ -134,10 +134,10 @@ Ein Hinweis für Deployments: Ein Batch nutzt ein anderes Übertragungsformat al
 
 ## Einen eigenen Transport schreiben
 
-`realtime.bus` akzeptiert jedes Objekt, das die Schnittstelle `ChannelBus` implementiert. Ein Transport kann somit als eigenes Paket bereitgestellt werden — `@rebasepro/types` deklariert den Vertrag, und mehr ist für die Implementierung nicht erforderlich:
+`realtime.bus` akzeptiert jedes Objekt, das die Schnittstelle `ChannelBus` implementiert. Ein Transport kann somit als eigenes Paket bereitgestellt werden — `@corabase/types` deklariert den Vertrag, und mehr ist für die Implementierung nicht erforderlich:
 
 ```typescript
-import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@rebasepro/types";
+import type { ChannelBus, ChannelBusFrame, ChannelBusHandler } from "@corabase/types";
 
 export class MyChannelBus implements ChannelBus {
     readonly kind = "my-transport";

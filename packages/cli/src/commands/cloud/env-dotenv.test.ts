@@ -1,5 +1,5 @@
 /**
- * What `rebase cloud env pull` writes, read back the way the project reads it.
+ * What `corabase cloud env pull` writes, read back the way the project reads it.
  *
  * Values were quoted with `JSON.stringify`, but a double-quoted dotenv value
  * unescapes only `\n` and `\r`: every other backslash stays. So `{"apiKey":
@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { dotenvLine } from "./env";
 
-/** Write one variable and parse it back with the reader `rebase dev` uses. */
+/** Write one variable and parse it back with the reader `corabase dev` uses. */
 function roundTrip(value: string): string | undefined {
     const line = dotenvLine("VALUE", value);
     if (line === null) throw new Error(`refused to write ${JSON.stringify(value)}`);

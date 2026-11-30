@@ -9,7 +9,7 @@
  *
  * @example
  * ```ts
- * import { createPostgresAdapter } from "@rebasepro/server-postgres";
+ * import { createPostgresAdapter } from "@corabase/server-postgres";
  *
  * initializeRebaseBackend({
  *   database: createPostgresAdapter({ connection: db, schema }),
@@ -333,7 +333,7 @@ export interface DatabaseAdapterInitConfig {
      * A driver that checks for missing tables cannot otherwise tell "the create
      * step ran and this table still is not here" from "no create step ran at
      * all" — and those need opposite advice. The Postgres driver's drift warning
-     * assumed the first, told operators to redeploy with REBASE_MIGRATE_ON_BOOT
+     * assumed the first, told operators to redeploy with CORABASE_MIGRATE_ON_BOOT
      * unset, and pointed at driver version skew; for an app whose boot path had
      * no provisioning step, all of that was unactionable and one investigation
      * chased a driver that was perfectly current.

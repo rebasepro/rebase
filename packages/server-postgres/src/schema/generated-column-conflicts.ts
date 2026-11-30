@@ -14,7 +14,7 @@
  * alter against a column whose dependant is invisible to it, PostgreSQL
  * refuses, and because `schema apply` runs its plan in a single transaction
  * **every unrelated statement rolls back with it**. One `varchar(255)` → `text`
- * widening on a searched column is enough to make `rebase db push` a no-op
+ * widening on a searched column is enough to make `corabase db push` a no-op
  * forever, with an error that names neither the generated column nor the reason.
  *
  * The fix is the same one the search column's own stamp guard already

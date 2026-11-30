@@ -1,4 +1,4 @@
-import { relationsOfKind } from "@rebasepro/common";
+import { relationsOfKind } from "@corabase/common";
 
 import { PostgresTableRegistry } from "../../model/PostgresTableRegistry";
 

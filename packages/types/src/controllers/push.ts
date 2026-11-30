@@ -4,7 +4,7 @@
  * The interfaces live here, beside {@link EmailService}, so the server client
  * type can carry `push` without importing the server. The implementation —
  * VAPID signing, payload encryption, the subscription table — is in
- * `@rebasepro/server`.
+ * `@corabase/server`.
  */
 
 /**

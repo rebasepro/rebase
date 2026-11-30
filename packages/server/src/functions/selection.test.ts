@@ -67,7 +67,7 @@ describe("selectFunctions", () => {
             // An excluded name that matches nothing means a function is still
             // being served by a process someone believed had stopped serving it.
             expect(() => selectFunctions(loaded("a"), { exclude: ["typo"] }))
-                .toThrow(/REBASE_FUNCTIONS_EXCLUDE/);
+                .toThrow(/CORABASE_FUNCTIONS_EXCLUDE/);
         });
 
         it("says so plainly when the bundle has no functions at all", () => {

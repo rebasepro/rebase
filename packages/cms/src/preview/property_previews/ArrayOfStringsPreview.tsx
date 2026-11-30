@@ -1,8 +1,8 @@
-import type { ArrayProperty, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, StringProperty } from "@corabase/cms-types";
 import React from "react";
 import type { PropertyPreviewProps } from "../../types/components/PropertyPreviewProps";
 import { StringPropertyPreview } from "./StringPropertyPreview";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 /**
  * @group Preview components

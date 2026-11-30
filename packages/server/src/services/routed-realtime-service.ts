@@ -1,4 +1,4 @@
-import type { RealtimeCounts, RealtimeProvider } from "@rebasepro/types";
+import type { RealtimeCounts, RealtimeProvider } from "@corabase/types";
 import { logger } from "../utils/logger";
 
 /**

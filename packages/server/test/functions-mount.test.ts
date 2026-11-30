@@ -3,8 +3,8 @@ import { Hono } from "hono";
 import fs from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
-import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend, type RebaseBackendConfig } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
@@ -117,7 +117,7 @@ describe("the functions router is mounted for the directory, not for the functio
 
         // Mounting on `loadedFunctions.length > 0` meant three files sharing
         // one import that throws on a missing env var took the entire surface
-        // with them: /api/functions 404ed, and `rebase cloud debug` read that
+        // with them: /api/functions 404ed, and `corabase cloud debug` read that
         // 404 as "this build shipped no functions". An empty list is the
         // honest answer, and it is a debuggable one.
         const res = await app.request("/api/functions", await asUser());
@@ -185,7 +185,7 @@ describe("request timeout on the functions router", () => {
         const error = (await res.json() as { error: { code: string; message: string } }).error;
         expect(error.code).toBe("FUNCTION_TIMEOUT");
         // The caller learns which setting to raise, not only that it timed out.
-        expect(error.message).toContain("REBASE_FUNCTIONS_TIMEOUT_MS");
+        expect(error.message).toContain("CORABASE_FUNCTIONS_TIMEOUT_MS");
     });
 
     it("holds a function to the timeout it declares, with the server-wide one switched off", async () => {

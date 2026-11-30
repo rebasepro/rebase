@@ -1,5 +1,5 @@
 ---
-sourceHash: 7388f52715d2a5f1
+sourceHash: e00ce5d63a28ead5
 title: Stockage et téléversement de fichiers
 sidebar_label: Stockage et téléversement de fichiers
 description: Ajoutez des champs de téléversement de fichiers à vos collections, gérez les fichiers par programmation et routez les téléversements vers différents backends de stockage.
@@ -40,7 +40,7 @@ image: {
 Pour les backends de stockage **directs** (par ex., Firebase Storage où le navigateur téléverse directement vers le cloud), enregistrez-les via la prop `storageSources` sur `<Rebase>` :
 
 ```tsx
-import type { RebaseStorageSource } from "@rebasepro/app";
+import type { RebaseStorageSource } from "@corabase/app";
 
 <Rebase
     client={rebaseClient}
@@ -67,7 +67,7 @@ Le système résout automatiquement la source appropriée par propriété — le
 Pour les opérations de fichiers par programmation en dehors des formulaires de collection :
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 // Returns the default storage source
 const storageSource = useStorageSource();

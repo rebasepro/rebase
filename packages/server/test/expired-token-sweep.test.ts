@@ -9,7 +9,7 @@
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import {
     EXPIRED_TOKEN_SWEEP_INTERVAL_MS,

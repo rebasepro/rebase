@@ -1,4 +1,4 @@
-import { stripCollectionPath, segmentsToStrippedPath, fullPathToCollectionSegments, COLLECTION_PATH_SEPARATOR } from "@rebasepro/cms-types";
+import { stripCollectionPath, segmentsToStrippedPath, fullPathToCollectionSegments, COLLECTION_PATH_SEPARATOR } from "@corabase/cms-types";
 
 describe("paths utils", () => {
     describe("fullPathToCollectionSegments", () => {

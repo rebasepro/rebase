@@ -1,5 +1,5 @@
 ---
-sourceHash: 2813a331b4153057
+sourceHash: 226fd814f7bde824
 title: Datei-Upload-Felder
 sidebar_label: Datei-Uploads
 description: "Wie das CMS eine col.storage()-Spalte als Upload-Feld darstellt: die Regeln, die der Server für die Spalte erzwingt, die reinen Browser-Funktionen, die customizeTable hinzufügt, Einzel- und Mehrdatei-Felder und was mit gespeicherten Dateien passiert."
@@ -28,7 +28,7 @@ daher wirken sie sich nur auf Uploads aus, die über das CMS getätigt werden.
 
 ```ts
 // backend/schema/listings.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {
@@ -60,7 +60,7 @@ dessen Reihenfolge per Drag & Drop geändert werden kann. Jede Option gilt für 
 
 ```tsx
 // frontend/src/cms/listings.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { listings } from "../../../backend/schema/listings";
 
 export const listingsCms = customizeTable<typeof listings>("listings", {
@@ -141,9 +141,9 @@ entfernt: Zwei Zeilen können denselben Schlüssel enthalten, daher kann das CMS
 nicht wissen, ob eine Datei ungenutzt ist. Objekte, auf die keine Zeile verweist,
 verbleiben im Bucket und werden in Rechnung gestellt, bis Sie sie über den
 Storage-Browser des Studios, mit `client.storage.deleteObject(key)` oder über eine
-Lebenszyklusregel für den Bucket löschen. `rebase storage orphans` listet die
+Lebenszyklusregel für den Bucket löschen. `corabase storage orphans` listet die
 Dateien auf, die von keiner Zeile referenziert werden, und löscht sie mit `--delete`;
-siehe [die CLI](/docs/cli/#rebase-storage).
+siehe [die CLI](/docs/cli/#corabase-storage).
 
 ## Eine Spalte in einen anderen Bucket verschieben
 
@@ -151,7 +151,7 @@ Ein Dateifeld speichert den Schlüssel des Objekts, nicht dessen Bucket. Das Än
 der `source` einer Spalte verweist alle vorhandenen Werte auf den neuen Bucket, in
 dem diese Schlüssel nicht existieren, sodass die Vorschau älterer Dateien mit „not found“
 antwortet. Kopieren Sie die Objekte zunächst unter denselben Schlüsseln in den neuen
-Bucket – entweder mit `rebase storage move --from <old> --to <new> --prefix <path>`
+Bucket – entweder mit `corabase storage move --from <old> --to <new> --prefix <path>`
 oder mit den eigenen Werkzeugen des Anbieters wie `aws s3 sync` oder `gcloud storage cp` –
 oder behalten Sie den alten Bucket für die bestehenden Dateien bei.
 

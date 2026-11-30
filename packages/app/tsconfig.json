@@ -37,22 +37,22 @@
       "jest"
     ],
     "paths": {
-      "@rebasepro/ui": [
+      "@corabase/ui": [
         "../ui/src"
       ],
-      "@rebasepro/common": [
+      "@corabase/common": [
         "../common/src"
       ],
-      "@rebasepro/common/migrate": [
+      "@corabase/common/migrate": [
         "../common/src/migrate"
       ],
-      "@rebasepro/types": [
+      "@corabase/types": [
         "../types/src"
       ],
-      "@rebasepro/forms": [
+      "@corabase/forms": [
         "../forms/src"
       ],
-      "@rebasepro/utils": [
+      "@corabase/utils": [
         "../utils/src"
       ]
     }

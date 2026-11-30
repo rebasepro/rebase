@@ -1,4 +1,4 @@
-import type { ColumnDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor } from "@corabase/types";
 import { fieldOperationKind } from "./field-operations";
 
 /**

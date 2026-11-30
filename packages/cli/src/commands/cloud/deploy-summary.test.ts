@@ -1,5 +1,5 @@
 /**
- * What `rebase cloud deploy` ends on.
+ * What `corabase cloud deploy` ends on.
  *
  * A successful deploy of a project live at `songbuzz.rebase.website` printed
  * `{"success":true,…,"following":true,"status":"success","hosts":[]}` — no URL,
@@ -154,14 +154,14 @@ url: "https://p.rebase.website" };
 describe("probeOnce", () => {
     it("probes a backend's health route, not its API root", () => {
         // The bare `/health`: every rebase-server registers it whatever its
-        // REBASE_BASE_PATH, and the platform routes it to the backend ahead of
+        // CORABASE_BASE_PATH, and the platform routes it to the backend ahead of
         // any static app.
         expect(probeUrl(backend)).toBe("https://p.rebase.website/health");
         expect(probeUrl(site)).toBe("https://p.rebase.website");
     });
 
     it("finds a backend live when its API is not under /api", async () => {
-        // REBASE_BASE_PATH=/v1 with a site folded in: `/api/health` is the
+        // CORABASE_BASE_PATH=/v1 with a site folded in: `/api/health` is the
         // site's index.html, and the deploy used to be reported as not live.
         const { impl } = fakeFetch((url) => url.endsWith("/api/health") ? html(200) : json({ status: "ok" }));
         await expect(probeOnce(backend, "d1", impl)).resolves.toMatchObject({ live: true, url: "https://p.rebase.website/health" });

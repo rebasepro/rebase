@@ -1,5 +1,5 @@
 ---
-sourceHash: 4df9715cc882c989
+sourceHash: 61bd878fdf011a27
 title: "Receita: Integração de Webhooks"
 sidebar_label: Webhooks
 description: Use table hooks para enviar webhooks para serviços externos quando os dados mudarem, sem manter a transação de escrita aberta.
@@ -18,7 +18,7 @@ Portanto: nunca use `await` em uma requisição HTTP de saída em um hook. Enfil
 
 ## Notificação do Slack em Novo Pedido
 
-O `WebhookDispatcher` é exportado de `@rebasepro/server`. `enqueueEntityChange` retorna imediatamente — o POST acontece assim que a escrita faz commit, nunca para uma que sofre rollback — e o dispatcher valida o destino, assina o payload, limita cada tentativa com um prazo (deadline) e tenta novamente em caso de falha.
+O `WebhookDispatcher` é exportado de `@corabase/server`. `enqueueEntityChange` retorna imediatamente — o POST acontece assim que a escrita faz commit, nunca para uma que sofre rollback — e o dispatcher valida o destino, assina o payload, limita cada tentativa com um prazo (deadline) e tenta novamente em caso de falha.
 
 Forneça a ele a fila de jobs do backend e cada entrega se tornará uma linha em `rebase.jobs`: ela sobrevive a um deploy ou a uma falha (crash), é tentada novamente com backoff pelo worker da instância que a reivindicar, e um receptor fora do ar por um dia custa linhas, não memória. Ative a fila com `jobs: { enabled: true }` em `initializeRebaseBackend`, e conecte o dispatcher assim que ele retornar:
 
@@ -28,7 +28,7 @@ import {
     WEBHOOK_DELIVERY_TASK,
     type QueuedWebhookDelivery,
     type RebaseBackendInstance
-} from "@rebasepro/server";
+} from "@corabase/server";
 
 // Call once, with what `initializeRebaseBackend({ …, jobs: { enabled: true } })` returned.
 export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
@@ -74,14 +74,14 @@ export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
 
 Apenas o id do webhook é armazenado no job, portanto seu segredo de assinatura nunca fica em `rebase.jobs`. Um destino recusado pelo dispatcher, ou um receptor que responde com redirecionamento, é enviado para a fila de mensagens mortas (dead-letter) após uma tentativa com o motivo; qualquer outro caso é tentado novamente como qualquer job. Consulte [Webhooks duráveis](/docs/backend/jobs#durable-webhooks).
 
-`setTableHooks` **substitui** os hooks que a tabela `orders` declara. Se ela declarar algum, mantenha-os: passe `composeTableHooks(declared, { afterSave })`, com `composeTableHooks` de `@rebasepro/common` e `declared` sendo os próprios `hooks` da tabela (`orders.config.hooks`). Consulte [Combinando conjuntos de hooks](/docs/collections/callbacks/#combining-hook-sets).
+`setTableHooks` **substitui** os hooks que a tabela `orders` declara. Se ela declarar algum, mantenha-os: passe `composeTableHooks(declared, { afterSave })`, com `composeTableHooks` de `@corabase/common` e `declared` sendo os próprios `hooks` da tabela (`orders.config.hooks`). Consulte [Combinando conjuntos de hooks](/docs/collections/callbacks/#combining-hook-sets).
 
 ### Sem uma fila de jobs
 
 Omita `jobQueue` — ou execute onde o backend não tem fila de jobs — e as entregas serão enfileiradas na memória, no processo que fez a alteração. Isso é mais simples e suficiente para notificações que você pode se dar ao luxo de perder:
 
 ```typescript
-import { WebhookDispatcher, type RebaseBackendInstance } from "@rebasepro/server";
+import { WebhookDispatcher, type RebaseBackendInstance } from "@corabase/server";
 
 // Server-only, like the version above: call it with what `initializeRebaseBackend` returned.
 export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
@@ -114,7 +114,7 @@ export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
 }
 ```
 
-Mantenha o dispatcher fora do arquivo da tabela em si. O `backend/schema` é carregado por todos os comandos que leem o schema — `rebase db push`, `generate-sdk`, `doctor` — e um dispatcher criado no topo do arquivo seria instanciado por cada um deles. Anexe-o onde o backend é criado, como mostrado acima.
+Mantenha o dispatcher fora do arquivo da tabela em si. O `backend/schema` é carregado por todos os comandos que leem o schema — `corabase db push`, `generate-sdk`, `doctor` — e um dispatcher criado no topo do arquivo seria instanciado por cada um deles. Anexe-o onde o backend é criado, como mostrado acima.
 
 Uma falha (crash) ou um deploy entre o commit e a entrega descarta o evento. Cada webhook tem sua própria fila, de modo que um receptor fora do ar atrasa apenas suas próprias entregas, nunca as de outro webhook. A fila de cada webhook comporta no máximo 10.000 entregas em espera; enquanto estiver cheia, uma nova entrega é recusada e reportada ao `onDelivery` com `success: false`, `statusCode: 0`, `attemptNumber: 0` e `responseBody: "queue full"`, e o log do servidor registra isso uma vez. Chame `await dispatcher.flush(10_000)` no encerramento (shutdown): ele aguarda o que estiver na fila e resolve como `false` se o tempo limite se esgotar antes, já que um receptor fora do ar pode reter cada uma de suas entregas por até ~36 segundos de tentativas.
 
@@ -147,7 +147,7 @@ export function isSignedByRebase(rawBody: string, header: string | null, secret:
 Se você estiver enviando um payload montado manualmente para um endpoint e não quiser usar o dispatcher, as mesmas duas regras ainda se aplicam — limite a requisição e nunca deixe que a falha dela chegue ao chamador:
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 type Order = { customer_name: string; total: number };
 
@@ -180,7 +180,7 @@ Nunca passe uma URL que veio do seu banco de dados diretamente para um `fetch`. 
 `afterDelete` recebe a linha excluída de forma simples, como `values` — as colunas da tabela, não um wrapper de entidade.
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 type Product = { name: string; description: string; price: number; shopify_id: string };
 
@@ -231,7 +231,7 @@ const hooks: TableHooks<Product> = {
 `afterSaveError` é executado quando o save — ou qualquer hook `afterSave` — lança uma exceção. Trata-se de um hook de notificação, não de recuperação (rescue): a transação sofre rollback, a linha não é salva e **o erro é relançado após a sua execução**. Em uma requisição, ele é executado assim que o rollback é concluído, fora da transação que falhou, portanto, uma entrega passada para a fila do dispatcher é mantida em vez de sofrer rollback junto com a escrita.
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 const hooks: TableHooks = {
     afterSave: async ({ values }) => {

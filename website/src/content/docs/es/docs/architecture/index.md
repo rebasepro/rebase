@@ -1,5 +1,5 @@
 ---
-sourceHash: 70d509f25f21ee2b
+sourceHash: 107bbd3b04f4f44d
 title: Visión general de la arquitectura
 sidebar_label: Arquitectura
 description: Comprenda cómo el backend, el frontend, el SDK tipado y la base de datos de Corabase se integran para formar un Backend-as-a-Service completo.
@@ -13,14 +13,14 @@ Corabase es una plataforma full-stack con cuatro capas:
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Frontend Layer                           │
 │  Corabase CMS + Studio  •  Custom Views  •  Plugins  •  Your App │
-│  @rebasepro/app  •  @rebasepro/ui  •  @rebasepro/studio       │
+│  @corabase/app  •  @corabase/ui  •  @corabase/studio       │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ HTTP + WebSocket
                             ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Backend Layer                            │
 │  Hono HTTP Server  •  REST API  •  Auth  •  Storage  •  WS     │
-│  @rebasepro/server                                         │
+│  @corabase/server                                         │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ Drizzle ORM
                             ▼
@@ -37,7 +37,7 @@ Corabase es una plataforma full-stack con cuatro capas:
 El backend se inicializa a través de un patrón unificado de adaptador de base de datos. La lógica específica de la base de datos se desacopla en su propio paquete, y el adaptador gestiona automáticamente el pooling de conexiones, la resolución de esquemas y el enrutamiento de eventos en tiempo real.
 
 ```typescript
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 
 database: createPostgresAdapter({
     connectionString: process.env.DATABASE_URL!
@@ -82,21 +82,21 @@ Al igual que los drivers, los backends de almacenamiento se registran en un regi
 
 | Paquete | Rol | Utilizado por |
 |---------|------|---------|
-| `@rebasepro/types` | Los constructores de tablas (`defineTable`, `col`, `rel`), los descriptores y las interfaces que comparten todos los paquetes | Todo |
-| `@rebasepro/server` | Inicialización del servidor backend, API REST, auth, almacenamiento, WebSocket; reexporta los constructores desde `@rebasepro/server/schema`, un punto de entrada que no carga código de servidor | Backend |
-| `@rebasepro/server-postgres` | El driver de Postgres: planificación de esquemas, migraciones, políticas RLS, tiempo real | Backend |
-| `@rebasepro/codegen` | Generación del SDK tipado a partir de los descriptores de tablas | Herramientas de desarrollo |
-| `@rebasepro/client` | SDK tipado — transporte HTTP, WebSocket, auth | Frontend |
-| `@rebasepro/app` | Framework de React — Scaffold, controladores, formularios, rutas, hooks, vistas de inicio de sesión, hooks de controladores de autenticación | Frontend |
-| `@rebasepro/ui` | Biblioteca independiente de componentes de interfaz de usuario (Tailwind v4 + Radix) | Frontend |
-| `@rebasepro/studio` | Visualizador y editor de esquemas, consola SQL, consola JS, editor de RLS, explorador de almacenamiento | Frontend |
-| `@rebasepro/cli` | CLI para generación de esquemas, migraciones de base de datos, generación de SDK | Herramientas de desarrollo |
-| `@rebasepro/forms` | Gestión ligera del estado de formularios en React | Frontend |
-| `@rebasepro/plugin-ai` | Plugin de autocompletado de campos impulsado por IA | Frontend |
-| `@rebasepro/cms` | El panel de administración: una vista por tabla a partir de los descriptores, `customizeTable`, formularios y enrutamiento, importación y exportación de CSV/JSON/Excel | Frontend |
-| `@rebasepro/cms-types` | Tipos y utilidades del panel: opciones de `customizeTable`, opciones de campos, acciones de entidades y el modelo de vista de colecciones y propiedades que dibuja el panel (`CollectionConfig`, `StringProperty`, `CollectionCallbacks`, …) | Frontend |
-| `@rebasepro/firebase` | Firestore como fuente que el panel lee directamente: `defineFirestoreCollection` | Frontend |
-| `@rebasepro/inference` | Inferir campos a partir de filas de muestra (la importación "crear desde un archivo" del panel de administración) | Frontend |
+| `@corabase/types` | Los constructores de tablas (`defineTable`, `col`, `rel`), los descriptores y las interfaces que comparten todos los paquetes | Todo |
+| `@corabase/server` | Inicialización del servidor backend, API REST, auth, almacenamiento, WebSocket; reexporta los constructores desde `@corabase/server/schema`, un punto de entrada que no carga código de servidor | Backend |
+| `@corabase/server-postgres` | El driver de Postgres: planificación de esquemas, migraciones, políticas RLS, tiempo real | Backend |
+| `@corabase/codegen` | Generación del SDK tipado a partir de los descriptores de tablas | Herramientas de desarrollo |
+| `@corabase/client` | SDK tipado — transporte HTTP, WebSocket, auth | Frontend |
+| `@corabase/app` | Framework de React — Scaffold, controladores, formularios, rutas, hooks, vistas de inicio de sesión, hooks de controladores de autenticación | Frontend |
+| `@corabase/ui` | Biblioteca independiente de componentes de interfaz de usuario (Tailwind v4 + Radix) | Frontend |
+| `@corabase/studio` | Visualizador y editor de esquemas, consola SQL, consola JS, editor de RLS, explorador de almacenamiento | Frontend |
+| `@corabase/cli` | CLI para generación de esquemas, migraciones de base de datos, generación de SDK | Herramientas de desarrollo |
+| `@corabase/forms` | Gestión ligera del estado de formularios en React | Frontend |
+| `@corabase/plugin-ai` | Plugin de autocompletado de campos impulsado por IA | Frontend |
+| `@corabase/cms` | El panel de administración: una vista por tabla a partir de los descriptores, `customizeTable`, formularios y enrutamiento, importación y exportación de CSV/JSON/Excel | Frontend |
+| `@corabase/cms-types` | Tipos y utilidades del panel: opciones de `customizeTable`, opciones de campos, acciones de entidades y el modelo de vista de colecciones y propiedades que dibuja el panel (`CollectionConfig`, `StringProperty`, `CollectionCallbacks`, …) | Frontend |
+| `@corabase/firebase` | Firestore como fuente que el panel lee directamente: `defineFirestoreCollection` | Frontend |
+| `@corabase/inference` | Inferir campos a partir de filas de muestra (la importación "crear desde un archivo" del panel de administración) | Frontend |
 
 ## Flujo de datos
 

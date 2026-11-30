@@ -1,5 +1,5 @@
 ---
-sourceHash: 6b74a8342e32e244
+sourceHash: 6d49f568fa3740ee
 title: Endpoints de autenticación y tokens
 sidebar_label: Endpoints de autenticación
 description: Las rutas de autenticación que monta el backend de Corabase, las estructuras de sus respuestas, autenticación multifactor, el contexto de base de datos que ve una política, JWKS y claves de servicio.
@@ -68,7 +68,7 @@ los propios. Ver [Roles y scopes](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/users/:uid` | Leer un usuario |
 | `PUT` | `/api/admin/users/:uid` | Actualizar un usuario. `{ disabled: true }` deshabilita la cuenta sin eliminarla: todo inicio de sesión y actualización es rechazado (`ACCOUNT_DISABLED`), sus sesiones finalizan y todo token que posea es rechazado; `false` la habilita nuevamente |
 | `DELETE` | `/api/admin/users/:uid` | Eliminar un usuario. Sus sesiones finalizan y todo token de acceso que posea es rechazado a partir de esa petición |
-| `POST` | `/api/admin/users/:uid/reset-password` | Restablecer la contraseña de un usuario sin requerir la actual. `rebase auth reset-password` la invoca y escribe directamente en la base de datos solo cuando no se puede alcanzar el backend; de cualquier manera, las sesiones de la cuenta finalizan |
+| `POST` | `/api/admin/users/:uid/reset-password` | Restablecer la contraseña de un usuario sin requerir la actual. `corabase auth reset-password` la invoca y escribe directamente en la base de datos solo cuando no se puede alcanzar el backend; de cualquier manera, las sesiones de la cuenta finalizan |
 | `DELETE` | `/api/admin/users/:uid/mfa` | Eliminar los segundos factores y códigos de recuperación de un usuario, y finalizar sus sesiones (para alguien que perdió ambos) |
 | `GET` | `/api/admin/roles` | `admin` y los roles que la tabla users declara, con sus scopes |
 | `POST` | `/api/admin/bootstrap` | Permitir que el usuario registrado más antiguo reclame el rol de admin mientras no exista ninguno. Rechazado en producción — ver [Primer usuario Bootstrap](/docs/backend/authentication/#first-user-bootstrap) |
@@ -147,7 +147,7 @@ La respuesta es `200` con un resultado por cuenta, en orden:
 }
 ```
 
-`rebase users import <file>` envía un archivo CSV o JSON de esta manera, 100 cuentas
+`corabase users import <file>` envía un archivo CSV o JSON de esta manera, 100 cuentas
 a la vez, y `client.admin.importUsers(users, { dryRun })` es la llamada del SDK.
 
 ### Política de contraseñas
@@ -168,7 +168,7 @@ otro no exime nada, y el rechazo lo indica explícitamente. Nunca se almacena. L
 del panel de administración lo envía para cada fila que contenga un `password`. El inicio de sesión
 nunca valida la política, por lo que una contraseña antigua sigue funcionando. Para configurar sus propias reglas, pase
 `auth.hooks.validatePasswordStrength` desde un backend [extraído (ejected)](/docs/backend/authentication/#configuration).
-El primer administrador inicializado a partir de `REBASE_ADMIN_PASSWORD` está sujeto a
+El primer administrador inicializado a partir de `CORABASE_ADMIN_PASSWORD` está sujeto a
 una regla diferente: al menos 12 caracteres y nada más.
 
 ### Formato de respuesta
@@ -470,7 +470,7 @@ Para la comunicación de servidor a servidor (por ej., cron jobs, servicios exte
 
 ```typescript
 auth: {
-    serviceKey: process.env.REBASE_SERVICE_KEY,
+    serviceKey: process.env.CORABASE_SERVICE_KEY,
     // ...
 }
 ```
@@ -479,7 +479,7 @@ Los clientes se autentican mediante la cabecera `Authorization: Bearer <service-
 
 ### Clave interna por arranque
 
-Si no se proporciona `REBASE_SERVICE_KEY` en su configuración, Corabase genera automáticamente una **clave interna aleatoria por arranque**. 
+Si no se proporciona `CORABASE_SERVICE_KEY` en su configuración, Corabase genera automáticamente una **clave interna aleatoria por arranque**. 
 
 Esta clave nunca se registra en logs y nunca abandona el proceso. Es utilizada por el singleton `rebase` para autenticarse frente a las propias APIs de control del servidor (autenticación, almacenamiento, etc.). Esto garantiza que las tareas administrativas (como enviar un correo de bienvenida o generar una URL de almacenamiento) siempre funcionen directamente en desarrollo y producción sin requerir una gestión manual de claves.
 

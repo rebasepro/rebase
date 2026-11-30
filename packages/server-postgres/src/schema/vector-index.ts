@@ -44,8 +44,8 @@ import type {
     TableDescriptor,
     VectorIndexOptions,
     VectorMetric
-} from "@rebasepro/types";
-import { toPostgresIdentifier } from "@rebasepro/utils";
+} from "@corabase/types";
+import { toPostgresIdentifier } from "@corabase/utils";
 
 /**
  * A pgvector distance as the index plan names it — one operator class each,
@@ -427,7 +427,7 @@ export const vectorExtensionStatement = (): string =>
  *    library on the server, or the grant.
  *
  * Lives here rather than beside either caller because both need it: the boot
- * ensure raises the first through its action applier, and `rebase db push`
+ * ensure raises the first through its action applier, and `corabase db push`
  * raises it out of `applyVectorDdl`. A hint on only one path is how a bare
  * `type "vector" does not exist` reaches somebody — which is the thing this
  * exists to prevent.

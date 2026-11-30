@@ -1,5 +1,5 @@
 import React from "react";
-import { CenteredView, Typography, CircularProgress } from "@rebasepro/ui";
+import { CenteredView, Typography, CircularProgress } from "@corabase/ui";
 
 export const CenteredMessage = () => (
     <div className="h-64 border border-surface-200 dark:border-surface-700 rounded-lg overflow-hidden">

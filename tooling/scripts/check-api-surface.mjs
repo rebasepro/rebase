@@ -3,8 +3,8 @@
  *
  * See `api-surface.mjs` for which packages are tracked and why. The short
  * version: these are the packages `infra/docker/entrypoint.mjs` symlinks over a
- * bundle's own copies — `@rebasepro/server`, `types`, `client`, `common` and
- * `utils`, plus the `@rebasepro/server/functions` entry point — so their exports
+ * bundle's own copies — `@corabase/server`, `types`, `client`, `common` and
+ * `utils`, plus the `@corabase/server/functions` entry point — so their exports
  * move under tenant code that is already built, during a fleet rollout nobody
  * asked for.
  *
@@ -58,7 +58,7 @@ const rel = p => path.relative(ROOT, p);
  *
  * The package is part of the key. Without it, a name two tracked packages both
  * export was one entry, the later section's line overwrote the earlier's, and
- * removing `const rebase` from `@rebasepro/server/functions` — or a member from
+ * removing `const rebase` from `@corabase/server/functions` — or a member from
  * either copy — diffed as "unchanged" for as long as the other package still
  * had it. The baseline has ~90 such names.
  */

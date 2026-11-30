@@ -5,9 +5,9 @@
  * in step, on the reasoning that "npm and pnpm check `engines` on install, so
  * the number is load-bearing". Neither does, by default: pnpm 11 installs a
  * project declaring `>=99.0.0` and exits 0, npm prints EBADENGINE and also
- * exits 0. So `rebase init` on Node 20 said nothing until a syntax error
+ * exits 0. So `corabase init` on Node 20 said nothing until a syntax error
  * surfaced from inside a dependency — `checkNodeVersion` existed and only
- * `rebase doctor` ever called it.
+ * `corabase doctor` ever called it.
  *
  * Driven by planting the FLOOR rather than by faking the Node version: the
  * guard reads `engines.node` from the CLI's own package.json, so a scratch copy
@@ -45,7 +45,7 @@ async function runWithFloor(floor: string) {
     fs.copyFileSync(realBin, path.join(scratch, "bin", "rebase.js"));
     fs.writeFileSync(
         path.join(scratch, "package.json"),
-        JSON.stringify({ name: "@rebasepro/cli",
+        JSON.stringify({ name: "@corabase/cli",
 version: "0.0.0",
 engines: { node: floor } })
     );
@@ -95,7 +95,7 @@ describe("the CLI's Node floor", () => {
         expect(stderr).not.toContain("Corabase needs");
     });
 
-    it("agrees with `rebase doctor` about which versions are below a floor", async () => {
+    it("agrees with `corabase doctor` about which versions are below a floor", async () => {
         // Two implementations of one rule: `bin/rebase.js` cannot import the
         // bundle it is guarding, so the comparison is written twice. This is
         // what stops them drifting.

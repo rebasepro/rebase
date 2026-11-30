@@ -17,7 +17,7 @@
  *
  * @example Custom auth
  * ```ts
- * import { createCustomAuthAdapter } from "@rebasepro/server";
+ * import { createCustomAuthAdapter } from "@corabase/server";
  *
  * initializeRebaseBackend({
  *   auth: createCustomAuthAdapter({
@@ -34,9 +34,9 @@
  * A sub-app an adapter hands back for the framework to mount.
  *
  * Structural on purpose. This was `Hono<any, any, any>`, and that one
- * `import type { Hono } from "hono"` was the whole reason `@rebasepro/types`
+ * `import type { Hono } from "hono"` was the whole reason `@corabase/types`
  * peer-depended on hono — which npm and pnpm auto-install, so **every browser
- * app that installed `@rebasepro/client` got a 2.8 MB server framework in its
+ * app that installed `@corabase/client` got a 2.8 MB server framework in its
  * lockfile and its security scanners**, for a type used by two optional methods
  * that a browser app can never call.
  *
@@ -85,7 +85,7 @@ export const IMPERSONATE_HEADER = "x-rebase-impersonate";
  * cookie is neither read nor set. So it can never turn a cookie the page's
  * script cannot read into a token it can.
  *
- * `@rebasepro/client` sends it on every auth request in `authFlowMode: "json"`.
+ * `@corabase/client` sends it on every auth request in `authFlowMode: "json"`.
  *
  * @group Auth
  */

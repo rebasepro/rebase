@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d89cbdaf2b12ec8
+sourceHash: 95fc0eb89105ba07
 slug: it/docs/upgrading/0-14-to-0-17
 title: Aggiornamento da 0.14 a 0.17
 sidebar_label: 0.14 → 0.17
@@ -12,15 +12,15 @@ description: Ridenominazione dei pacchetti admin, risorse dichiarate e modifica 
 
 Nelle versioni 0.x la minor version è quella che introduce modifiche incompatibili — `^0.16.0` risolve `>=0.16.0 <0.17.0` — quindi nessuna di esse interesserà un progetto finché non si passa deliberatamente alla 0.17.
 
-## 14. `@rebasepro/admin` diventa `@rebasepro/cms`
+## 14. `@corabase/admin` diventa `@corabase/cms`
 
-E `@rebasepro/admin-types` diventa `@rebasepro/cms-types`. "Admin" indicava due cose contemporaneamente: l'intero pannello e la parte dedicata alla gestione dei contenuti.
+E `@corabase/admin-types` diventa `@corabase/cms-types`. "Admin" indicava due cose contemporaneamente: l'intero pannello e la parte dedicata alla gestione dei contenuti.
 
 ```diff lang="ts"
-- import { RebaseAdmin } from "@rebasepro/admin";
-- import { defineCollection } from "@rebasepro/admin-types";
-+ import { RebaseCMS } from "@rebasepro/cms";
-+ import { defineCollection } from "@rebasepro/cms-types";
+- import { RebaseAdmin } from "@corabase/admin";
+- import { defineCollection } from "@corabase/admin-types";
++ import { RebaseCMS } from "@corabase/cms";
++ import { defineCollection } from "@corabase/cms-types";
 ```
 
 Modifica lo specificatore e `RebaseAdmin` in `RebaseCMS`. Non esiste alcun alias: uno shim manterrebbe vivi entrambi i significati di "admin", che è proprio il problema che si sta risolvendo. I vecchi pacchetti si fermano alla 0.16.0 su npm e non riceveranno nulla successivamente, quindi `^0.16.0` continuerà a essere risolto senza causare errori — semplicemente smetterà di aggiornarsi.
@@ -31,15 +31,15 @@ Il valore della modalità del pannello è cambiato insieme al pacchetto (`"conte
 
 ## 15. Le risorse vengono dichiarate, non configurate
 
-`dataSources` e `storageSources` sono stati rimossi da `RebaseBackendConfig`. Dichiarali invece in `rebase.json` e nel pacchetto di configurazione.
+`dataSources` e `storageSources` sono stati rimossi da `RebaseBackendConfig`. Dichiarali invece in `corabase.json` e nel pacchetto di configurazione.
 
 **Un bundle compilato prima di questa modifica non si avvierà su un runtime corrente.** Ricompilalo:
 
 ```bash
-rebase build
+corabase build
 ```
 
-Anche `rebase eject infra` è stato rimosso, insieme a `rebase.infra.json` e all'indirezione `{"$env": "..."}`. Il binding delle risorse dall'ambiente avviene secondo la convenzione `<BASE>__<KEY>`, ovvero ciò che ogni distribuzione già utilizzava.
+Anche `corabase eject infra` è stato rimosso, insieme a `rebase.infra.json` e all'indirezione `{"$env": "..."}`. Il binding delle risorse dall'ambiente avviene secondo la convenzione `<BASE>__<KEY>`, ovvero ciò che ogni distribuzione già utilizzava.
 
 ## 16. `admin.titleProperty` viene rifiutato all'avvio
 
@@ -71,8 +71,8 @@ Inoltre, `userId` non è più accettato come dicitura per l'identità in nessun 
 Il flag `--legacy` per `build` e `start` ora è `--workspace`. La modalità è supportata e non dismessa, contrariamente a quanto suggeriva il vecchio nome.
 
 ```diff
-- rebase build --legacy
-+ rebase build --workspace
+- corabase build --legacy
++ corabase build --workspace
 ```
 
 Vale la pena controllare con un grep nei propri script e nella CI: `arg` viene eseguito in modo permissivo su questi due comandi, quindi la vecchia dicitura viene **ignorata invece di essere rifiutata** — la build riesce e utilizza silenziosamente l'altra modalità.

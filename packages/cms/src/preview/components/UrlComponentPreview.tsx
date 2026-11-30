@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 
 import { ImagePreview } from "./ImagePreview";
-import { PreviewType } from "@rebasepro/cms-types";
+import { PreviewType } from "@corabase/cms-types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
-import { cls, ExternalLinkIcon, FileTextIcon, Tooltip, Typography } from "@rebasepro/ui";
+import { cls, ExternalLinkIcon, FileTextIcon, Tooltip, Typography } from "@corabase/ui";
 import { EmptyValue } from "./EmptyValue";
 import { getThumbnailMeasure, sanitizeUrl } from "../util";
 

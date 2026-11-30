@@ -3,7 +3,7 @@
  * with one of Corabase's own.
  *
  * The grant tier keeps the request role off every RLS-off table whose bare
- * name is in `REBASE_INTERNAL_TABLES` (`jobs`, `branches`, `api_keys`, …), in
+ * name is in `CORABASE_INTERNAL_TABLES` (`jobs`, `branches`, `api_keys`, …), in
  * every schema it grants on. Its only guard was `relrowsecurity`, on the
  * premise that every declared table has RLS on. Since `rls: "unmanaged"` and
  * `rlsRequired: false` a declared table is served with RLS off by design, so a

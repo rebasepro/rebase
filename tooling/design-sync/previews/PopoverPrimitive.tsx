@@ -1,5 +1,5 @@
 import React from "react";
-import { PopoverPrimitive, cls, defaultBorderMixin, TextField, Typography, SearchIcon } from "@rebasepro/ui";
+import { PopoverPrimitive, cls, defaultBorderMixin, TextField, Typography, SearchIcon } from "@corabase/ui";
 
 // PopoverPrimitive is the raw @radix-ui/react-popover namespace re-exported
 // (Root/Trigger/Portal/Content/Arrow/...), unstyled by itself — the `Popover`

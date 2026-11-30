@@ -11,8 +11,8 @@ import {
     runLocalQuery,
     sortRows
 } from "./offline-query";
-import { DEFAULT_LIST_LIMIT } from "@rebasepro/types";
-import { resolveFindWindow } from "@rebasepro/common";
+import { DEFAULT_LIST_LIMIT } from "@corabase/types";
+import { resolveFindWindow } from "@corabase/common";
 import type { FindParams } from "./transport";
 
 type Row = Record<string, unknown>;

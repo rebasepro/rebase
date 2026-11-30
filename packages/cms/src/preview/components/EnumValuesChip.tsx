@@ -1,7 +1,7 @@
 import React from "react";
-import { Chip } from "@rebasepro/ui";
-import { getLabelOrConfigFrom, enumToObjectEntries, EnumValues } from "@rebasepro/cms-types";
-import { buildEnumLabel, getColorScheme } from "@rebasepro/app";
+import { Chip } from "@corabase/ui";
+import { getLabelOrConfigFrom, enumToObjectEntries, EnumValues } from "@corabase/cms-types";
+import { buildEnumLabel, getColorScheme } from "@corabase/app";
 
 export interface EnumValuesChipProps {
     enumValues?: EnumValues;

@@ -83,7 +83,7 @@ describe("the runtime's HTTP server", () => {
 
     /**
      * The servers that do not boot through `boot.ts` build their own: the
-     * backend `rebase eject` writes into a project, and this repository's
+     * backend `corabase eject` writes into a project, and this repository's
      * example app. Both called a bare `createServer`, so a hand-built
      * 768-dimension search URL that the runtime answers was a 431 there.
      * They cannot import the runtime's helper (it is internal), so each

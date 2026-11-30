@@ -5,7 +5,7 @@ import usersCollection from "./users";
 
 // Introspected as an owned-child: belongs to users (its only NOT NULL foreign key) and nothing else references it.
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "url" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).

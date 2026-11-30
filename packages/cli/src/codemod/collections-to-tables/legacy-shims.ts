@@ -1,14 +1,14 @@
 /**
  * The one value a 0.30 collection file imports that 0.31 no longer exports:
- * `defineCollection`, from `@rebasepro/cms-types` or `@rebasepro/common`.
+ * `defineCollection`, from `@corabase/cms-types` or `@corabase/common`.
  *
  * The codemod evaluates `config/collections` with the project's installed
  * packages — after an upgrade, 0.31's — so a file that starts
- * `import { defineCollection } from "@rebasepro/cms-types"` would fail to
+ * `import { defineCollection } from "@corabase/cms-types"` would fail to
  * load and the migration could not run on exactly the projects it is for.
  * For that load only, each of the two packages is aliased to a shim that
  * re-exports the package as installed and adds `defineCollection` as 0.30
- * defined it: `resolveResourceRefs(collection)` from `@rebasepro/types` (the
+ * defined it: `resolveResourceRefs(collection)` from `@corabase/types` (the
  * legacy loader resolves resource handles the same way afterwards, so a
  * project still on 0.30 packages loads the same values). The shims live in a
  * directory of this run's own ({@link createShimDir}), never in the project.
@@ -68,8 +68,8 @@ function writeShim(dir: ShimDir, name: string, text: string): string {
 }
 
 /** The packages whose 0.30 `defineCollection` the shim restores. */
-const SHIMMED = ["@rebasepro/cms-types", "@rebasepro/common"] as const;
-const TYPES = "@rebasepro/types";
+const SHIMMED = ["@corabase/cms-types", "@corabase/common"] as const;
+const TYPES = "@corabase/types";
 
 /** Where a specifier resolves for the project's config: an alias, or the config package's own resolution. */
 function resolveFrom(configDir: string, aliases: Readonly<Record<string, string>>, specifier: string): string | undefined {
@@ -81,7 +81,7 @@ function resolveFrom(configDir: string, aliases: Readonly<Record<string, string>
     }
 }
 
-/** The subpath exports of an installed package (`@rebasepro/common/migrate`), resolved, so the shim's alias does not swallow them. */
+/** The subpath exports of an installed package (`@corabase/common/migrate`), resolved, so the shim's alias does not swallow them. */
 function subpathAliases(configDir: string, aliases: Readonly<Record<string, string>>, name: string): Record<string, string> {
     const out: Record<string, string> = {};
     let manifest: string;
@@ -113,7 +113,7 @@ function subpathAliases(configDir: string, aliases: Readonly<Record<string, stri
  *
  * @param configDir the project's `config/`, absolute
  * @param shimDir the run's private shim directory ({@link createShimDir})
- * @param aliases the run's module aliases (in-repo runs map `@rebasepro/*` to source)
+ * @param aliases the run's module aliases (in-repo runs map `@corabase/*` to source)
  */
 export function legacyLoadAliases(configDir: string, shimDir: ShimDir, aliases: Readonly<Record<string, string>> = {}): Record<string, string> {
     const out: Record<string, string> = { ...aliases };
@@ -121,7 +121,7 @@ export function legacyLoadAliases(configDir: string, shimDir: ShimDir, aliases: 
     if (!types) return out;
     // 0.30's `policy.existsIn({ collection, where })`: 0.31's builder reads `table` and would drop the name.
     const typesShim = [
-        `// Written by rebase migrate collections-to-tables to load a 0.30 config/: ${TYPES} as installed, with 0.30's policy.existsIn({ collection }).`,
+        `// Written by corabase migrate collections-to-tables to load a 0.30 config/: ${TYPES} as installed, with 0.30's policy.existsIn({ collection }).`,
         `export * from ${JSON.stringify(types)};`,
         `import { policy as installedPolicy } from ${JSON.stringify(types)};`,
         "export const policy = installedPolicy && {",
@@ -137,7 +137,7 @@ export function legacyLoadAliases(configDir: string, shimDir: ShimDir, aliases: 
         const real = resolveFrom(configDir, aliases, name);
         if (!real) continue;
         const text = [
-            `// Written by rebase migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus 0.30's defineCollection.`,
+            `// Written by corabase migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus 0.30's defineCollection.`,
             `export * from ${JSON.stringify(real)};`,
             `export { resolveResourceRefs as defineCollection } from ${JSON.stringify(types)};`,
             ""
@@ -154,8 +154,8 @@ type Importer = (file: string) => Promise<Record<string, unknown>>;
 
 /**
  * Shims for the names a 0.30 `config/` imports from a package that 0.31 moved
- * elsewhere — `import { EntityRelation } from "@rebasepro/types"`, now in
- * `@rebasepro/cms-types` — so the collection files load with 0.31's packages
+ * elsewhere — `import { EntityRelation } from "@corabase/types"`, now in
+ * `@corabase/cms-types` — so the collection files load with 0.31's packages
  * installed. A name is re-exported from its new package only when the package
  * as installed no longer exports it and the new one does: a project still on
  * 0.30 packages loads exactly as before.
@@ -202,7 +202,7 @@ export async function movedNameAliases(
             byDestination.set(destination, [...(byDestination.get(destination) ?? []), exported === row.symbol ? row.symbol : `${exported} as ${row.symbol}`]);
         }
         if (byDestination.size === 0) continue;
-        lines.push(`// Written by rebase migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus the names 0.31 moved out of it.`);
+        lines.push(`// Written by corabase migrate collections-to-tables to load a 0.30 config/: ${name} as installed, plus the names 0.31 moved out of it.`);
         lines.push(`export * from ${JSON.stringify(current)};`);
         for (const [destination, names] of byDestination) lines.push(`export { ${names.join(", ")} } from ${JSON.stringify(destination)};`);
         const text = `${lines.join("\n")}\n`;

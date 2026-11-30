@@ -7,7 +7,7 @@ description: Declare ordinary Postgres indexes on a table — btree, GIN and BRI
 A table declares the indexes its queries need, beside the columns they cover:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -37,7 +37,7 @@ behind a `where` clause — had no declaration site at all.
 So the only way to have one was to write it by hand. And:
 
 :::caution[If you have hand-written indexes on a Corabase-managed table]
-`rebase db push` is declarative. An index on a managed table that was absent
+`corabase db push` is declarative. An index on a managed table that was absent
 from `schema.sql` counted as drift, and Atlas planned `DROP INDEX` for it —
 which is not in the destructive-statement list, so the auto-approved apply took
 it without asking. Every hand-written index on a managed table was living on
@@ -173,7 +173,7 @@ rows start arriving out of order. Neither has an ordering, so `direction` and
 
 There is no `gist` and no `hash`: every interesting gist operator class ships in
 an extension, and hash indexes cannot be unique, composite, or ordered. That
-restriction is what keeps the whole model on the Atlas path — `rebase db push`
+restriction is what keeps the whole model on the Atlas path — `corabase db push`
 materialises the desired state in a bare scratch database to plan against, and
 `CREATE EXTENSION` cannot go in that file. **Trigram search is
 [`search:`](/docs/backend/search); ANN is a
@@ -237,7 +237,7 @@ you pointed Corabase at are foreign until somebody declares them.
 
 When you declare an index the database already has under another name, Corabase
 takes that index over instead of building a second copy. Before building a
-declared index that is missing, `rebase db push`, `rebase db migrate` and the
+declared index that is missing, `corabase db push`, `corabase db migrate` and the
 boot look for an existing index on the same table that matches it in every
 part. A match is renamed to the declared name with
 `ALTER INDEX … RENAME TO …`, which changes the catalogue and rebuilds nothing.
@@ -260,8 +260,8 @@ key is an expression, a key uses a non-default operator class or collation, the
 index backs a constraint, the index is `INVALID`, or it already has a Corabase
 name.
 
-`rebase db generate` writes each declared index into the migration as
-`CREATE INDEX IF NOT EXISTS`, so the statement succeeds when `rebase db migrate`
+`corabase db generate` writes each declared index into the migration as
+`CREATE INDEX IF NOT EXISTS`, so the statement succeeds when `corabase db migrate`
 has just renamed an existing index to that name.
 
 ## When they are created
@@ -269,10 +269,10 @@ has just renamed an existing index to that name.
 Both producers emit them, which matters because not every deployment runs
 `db push`:
 
-- **`rebase db push` / `rebase db generate`** put them in `schema.sql`, on the
+- **`corabase db push` / `corabase db generate`** put them in `schema.sql`, on the
   ordinary Atlas path — so they get migrations, drift detection and rollback
   like every other object.
-- **`rebase schema generate`** also writes them into `schema.generated.ts`, so
+- **`corabase schema generate`** also writes them into `schema.generated.ts`, so
   the Drizzle schema describes the same table the database has. A covering
   index's `INCLUDE` columns are the one exception: Drizzle cannot express them,
   and the generated line carries a comment saying so and pointing at
@@ -366,9 +366,9 @@ build them differently:
   replaced the process mid-build, two instances racing on one name) is dropped
   and built again. Each one is logged as it starts and finishes; a failure is a
   warning, never a failed boot. A table this boot creates gets its indexes with
-  the table, before anything can write to it. Under `REBASE_PROVISION_ONLY` the
+  the table, before anything can write to it. Under `CORABASE_PROVISION_ONLY` the
   builds run before the process exits, since nothing after it would run them.
-- **`rebase db push` builds them before it plans**, with the same builder and
+- **`corabase db push` builds them before it plans**, with the same builder and
   on the same terms as the boot: `CREATE INDEX CONCURRENTLY`, one at a time,
   so reads and writes go on while it runs (about 0.4 s at 1M rows and 6 s at
   10M as a plain build on a laptop SSD, `maintenance_work_mem` 64 MB; a

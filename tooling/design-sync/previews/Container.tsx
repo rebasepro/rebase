@@ -1,5 +1,5 @@
 import React from "react";
-import { Container, Typography } from "@rebasepro/ui";
+import { Container, Typography } from "@corabase/ui";
 
 export const MaxWidths = () => (
     <div className="flex flex-col gap-3 p-4 bg-surface-50 dark:bg-surface-900">

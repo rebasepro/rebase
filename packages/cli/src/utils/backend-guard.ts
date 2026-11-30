@@ -5,13 +5,13 @@
  * A frontend imports the backend's tables as types only; a value import of
  * `backend/` ships the table's hooks, and every server module and secret they
  * reach, to every visitor. `rebaseBackendGuard()` (from
- * `@rebasepro/app/vitePlugin`) is what refuses that, in the project's own Vite
- * build and dev server. The CLI does not drive Vite itself — `rebase build`
- * runs the app's declared build command, `rebase dev` its dev script — so it
+ * `@corabase/app/vitePlugin`) is what refuses that, in the project's own Vite
+ * build and dev server. The CLI does not drive Vite itself — `corabase build`
+ * runs the app's declared build command, `corabase dev` its dev script — so it
  * cannot add the plugin to a build; it can refuse to run one without it. This
- * module is that check, shared by `rebase build` (refuses), the frontend fold
- * of `rebase build` / `rebase cloud deploy` (refuses), `rebase dev` (warns)
- * and `rebase verify` (`cms-backend-guard-missing`).
+ * module is that check, shared by `corabase build` (refuses), the frontend fold
+ * of `corabase build` / `corabase cloud deploy` (refuses), `corabase dev` (warns)
+ * and `corabase verify` (`cms-backend-guard-missing`).
  *
  * **Quiet when it cannot tell.** A config that imports a local module (a
  * shared preset may add the guard) or that does not parse is `unknown`, never
@@ -26,7 +26,7 @@ import { loadManifest } from "../manifest";
 type TsMorph = typeof import("ts-morph");
 
 /** The module the guard is exported from, and its name. */
-export const BACKEND_GUARD_MODULE = "@rebasepro/app/vitePlugin";
+export const BACKEND_GUARD_MODULE = "@corabase/app/vitePlugin";
 export const BACKEND_GUARD_EXPORT = "rebaseBackendGuard";
 
 /** The Vite config file names Vite itself looks for, in its order. */
@@ -52,7 +52,7 @@ export const BACKEND_GUARD_SNIPPET =
 
 /**
  * The frontend directories of a project: `frontend/`, and the `root` of each
- * static app `rebase.json` declares — those that exist.
+ * static app `corabase.json` declares — those that exist.
  */
 function frontendDirectories(projectRoot: string): string[] {
     const roots = new Set<string>(["frontend"]);
@@ -62,7 +62,7 @@ function frontendDirectories(projectRoot: string): string[] {
             if (app.type === "static" && typeof app.root === "string") roots.add(app.root);
         }
     } catch {
-        // No rebase.json, or one another command reports: the conventional layout.
+        // No corabase.json, or one another command reports: the conventional layout.
     }
     const out: string[] = [];
     for (const root of roots) {
@@ -76,7 +76,7 @@ function frontendDirectories(projectRoot: string): string[] {
  * Read one Vite config's text: does it call the guard?
  *
  * Guarded: `rebaseBackendGuard` is imported (by name, aliased or not, or as a
- * member of a namespace import) from `@rebasepro/app/vitePlugin` and called.
+ * member of a namespace import) from `@corabase/app/vitePlugin` and called.
  * Unknown: it is not, but the config imports a local module, which may add
  * it. Missing: neither.
  */
@@ -148,7 +148,7 @@ export async function backendGuardStates(projectRoot: string): Promise<BackendGu
     });
 }
 
-/** What a frontend without the guard is told, by `rebase build`, `rebase dev` and `rebase verify`. */
+/** What a frontend without the guard is told, by `corabase build`, `corabase dev` and `corabase verify`. */
 export function backendGuardMissingMessage(state: BackendGuardState): string {
     return `${state.viteConfig} does not use ${BACKEND_GUARD_EXPORT}(): nothing stops a value import of backend/ ` +
         "from shipping its tables' server hooks — and every module and secret they reach — to every visitor of the site.";
@@ -160,7 +160,7 @@ export const BACKEND_GUARD_FIX =
 
 /**
  * Throw when a frontend of the project builds without the guard. For
- * `rebase build` and the frontend fold; `unknown` passes.
+ * `corabase build` and the frontend fold; `unknown` passes.
  */
 export async function assertBackendGuarded(projectRoot: string): Promise<void> {
     const missing = (await backendGuardStates(projectRoot)).filter(state => state.state === "missing");

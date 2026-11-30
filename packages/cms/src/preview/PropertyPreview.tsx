@@ -1,12 +1,12 @@
-import type { ArrayProperty, MapProperty, NumberProperty, Property, StringProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty, MapProperty, NumberProperty, Property, StringProperty } from "@corabase/cms-types";
 import React, { createElement, Suspense } from "react";
 import { deepEqual as equal } from "fast-equals"
 
-import { resourceKeyOf } from "@rebasepro/types";
+import { resourceKeyOf } from "@corabase/types";
 import type { PropertyPreviewProps } from "../types/components/PropertyPreviewProps";
-import { resolveProperty, EntityReference, EntityRelation, normalizeToEntityRelation } from "@rebasepro/cms-types";
+import { resolveProperty, EntityReference, EntityRelation, normalizeToEntityRelation } from "@corabase/cms-types";
 import { getRelationTargetPath } from "../util/relations";
-import { useAuthController, useCustomizationController } from "@rebasepro/app";
+import { useAuthController, useCustomizationController } from "@corabase/app";
 import { EmptyValue } from "./components/EmptyValue";
 import { UrlComponentPreview } from "./components/UrlComponentPreview";
 import { StorageThumbnail } from "./components/StorageThumbnail";
@@ -24,7 +24,7 @@ import { ReferencePreview } from "./components/ReferencePreview";
 import { DatePreview } from "./components/DatePreview";
 import { BooleanPreview } from "./components/BooleanPreview";
 import { NumberPropertyPreview } from "./property_previews/NumberPropertyPreview";
-import { ErrorView } from "@rebasepro/app";
+import { ErrorView } from "@corabase/app";
 import { RelationPreview } from "./components/RelationPreview";
 import { InlineEntityListPreview } from "./components/InlineEntityListPreview";
 import { useIsNestedEntityPreview } from "../components/EntityPreviewNesting";

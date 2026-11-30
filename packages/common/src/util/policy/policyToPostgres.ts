@@ -1,5 +1,5 @@
-import { ANONYMOUS_USER_IDS, PolicyExpression, PolicyOperand, PolicyCompareOperator, ExistsInPolicyExpression, RLS_IS_ANONYMOUS_SQL, RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL, rewriteLegacyRlsFunctions } from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+import { ANONYMOUS_USER_IDS, PolicyExpression, PolicyOperand, PolicyCompareOperator, ExistsInPolicyExpression, RLS_IS_ANONYMOUS_SQL, RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL, rewriteLegacyRlsFunctions } from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 import type { ClaimCastType, PolicyColumn, PolicyTable, ResolvePolicyTable } from "./policy-table";
 
 /**
@@ -539,7 +539,7 @@ const BARE_IDENTIFIER = /^[a-z_][a-z0-9_$]*$/;
  * Three ways a bare name goes wrong, in ascending order of how long it takes to
  * notice:
  *
- * - **Case.** `columnName` is used verbatim, and `rebase schema introspect`
+ * - **Case.** `columnName` is used verbatim, and `corabase schema introspect`
  *   populates it from a live database, so a legacy `"createdAt"` column arrives
  *   spelled exactly that way. Unquoted, Postgres folds it to `createdat` and
  *   `CREATE POLICY` fails with "column does not exist" — the collection keeps

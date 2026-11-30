@@ -37,7 +37,7 @@ const RENAMED = {
     // could stop meaning both the whole panel and the content half of it.
     // Deliberately NOT in BARE below: `admin` is an ordinary word here — an auth
     // role, the `admin:` collection config key, a dozen identifiers named after
-    // that key — so only the anchored `@rebasepro/admin` and `packages/admin/`
+    // that key — so only the anchored `@corabase/admin` and `packages/admin/`
     // forms denote the package that is gone.
     admin: "cms",
     "admin-types": "cms-types"
@@ -101,7 +101,7 @@ function patternsFor(old) {
         return [new RegExp(`(?<![\\w-])(?:${old}|${sentenceInitial})${FILE_SUFFIX}(?![\\w-])`)];
     }
     // Only the forms that actually denote the package.
-    return [new RegExp(`@rebasepro/${old}(?![\\w-])`), new RegExp(`packages/${old}/`)];
+    return [new RegExp(`@corabase/${old}(?![\\w-])`), new RegExp(`packages/${old}/`)];
 }
 
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".astro", "pnpm-store"]);
@@ -122,7 +122,7 @@ const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".astro", "p
 // every sidebar page, and when it concatenated them `upgrading.mdx` and its
 // rename table came along. Exempting the source but not the artifact left twelve
 // permanent violations that no edit could clear — rewriting the table's left column would make it read
-// `@rebasepro/app | @rebasepro/app`, and the next `prebuild` would restore it
+// `@corabase/app | @corabase/app`, and the next `prebuild` would restore it
 // anyway. Nothing is lost by skipping it: it holds no text of its own, and the
 // pages it is built from are scanned individually.
 /**
@@ -131,9 +131,9 @@ const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".astro", "p
  * `upgrading.mdx` was one page with the rename table in it, and one entry in
  * SKIP_FILES covered it. It is now a landing page and one page per hop, and the
  * table moved into `0-14-to-0-17.mdx` — where the guard promptly found three
- * violations in the very section whose job is to say `@rebasepro/admin` is now
- * `@rebasepro/cms`. Rewriting the left column would make it read
- * `@rebasepro/cms → @rebasepro/cms`.
+ * violations in the very section whose job is to say `@corabase/admin` is now
+ * `@corabase/cms`. Rewriting the left column would make it read
+ * `@corabase/cms → @corabase/cms`.
  *
  * A prefix rather than three more filenames: the next hop page will carry the
  * next rename, and it should not have to rediscover this.
@@ -176,7 +176,7 @@ const SKIP_FILES = new Set([
     "tooling/scripts/headless-guard/check-package-names.mjs",
     "tooling/scripts/deprecate-old-packages.sh",
     // The 0.31 upgrade codemod's table of removed packages: it finds an import
-    // of `@rebasepro/server-mongo` in a user's project and says what to do
+    // of `@corabase/server-mongo` in a user's project and says what to do
     // instead, so — like the deprecation script — it cannot do its job without
     // the old name. Only this table file, not the codemod directory.
     "packages/cli/src/codemod/collections-to-tables/export-changes.ts",
@@ -185,7 +185,7 @@ const SKIP_FILES = new Set([
     // upgrade page can.
     "docs/plans/POSTGRES-FIRST.md",
     // A dated post narrating a debugging session, quoting the commands that
-    // were actually typed during it — at a time when `@rebasepro/admin` was
+    // were actually typed during it — at a time when `@corabase/admin` was
     // the package's real name. Rewriting the quoted grep to today's name would
     // make the anecdote false, and the anecdote is the article: the point is
     // that a repo-wide grep skipped a gitignored file and read as a clean
@@ -241,7 +241,7 @@ const hits = [];
  */
 function withoutForeignUrls(line) {
     return line.replace(/https?:\/\/[^\s)\]>"'`]+/g, url =>
-        /^https?:\/\/(?:[\w-]+\.)*(?:corabase\.dev|rebase\.pro|rebase\.website)(?:[/:?#]|$)|^https?:\/\/github\.com\/rebasepro\/|^https?:\/\/(?:www\.)?npmjs\.com\/package\/@rebasepro\//.test(url) ? url : "");
+        /^https?:\/\/(?:[\w-]+\.)*(?:corabase\.dev|rebase\.pro|rebase\.website)(?:[/:?#]|$)|^https?:\/\/github\.com\/rebasepro\/|^https?:\/\/(?:www\.)?npmjs\.com\/package\/@corabase\//.test(url) ? url : "");
 }
 
 for (const rel of trackedFiles()) {

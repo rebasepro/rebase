@@ -1,7 +1,7 @@
 import { Pool, type PoolConfig } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { guardPoolAgainstDirtyRelease, pinSearchPath, cappedPoolMax, defaultPoolTimeouts, trackPoolDemand } from "./connection";
 import { reportPoolError } from "./pool-disconnects";
 
@@ -50,7 +50,7 @@ export class DatabasePoolManager {
             // connections to the *same* server, so they inherit the same
             // `"$user"` hazard. See `pinSearchPath`.
             connectionString: pinSearchPath(url.toString()),
-            // Capped by REBASE_DB_POOL_MAX, which the managed development
+            // Capped by CORABASE_DB_POOL_MAX, which the managed development
             // database sets to 1: PGlite multiplexes onto a single session and
             // overlapping transactions deadlock there.
             max: cappedPoolMax(10),
@@ -100,7 +100,7 @@ export class DatabasePoolManager {
      * lands you in the parent. Every write made in the belief that it is
      * sandboxed goes to the developer's real development database.
      *
-     * The CLI already refuses `rebase db branch` on this ground, but it does it
+     * The CLI already refuses `corabase db branch` on this ground, but it does it
      * by parsing argv, so Studio — which reaches `BranchService` over the
      * websocket — walked straight past it. The connection is the only thing
      * both callers share, so the answer belongs here.
@@ -142,7 +142,7 @@ export class DatabasePoolManager {
         const promises = [];
         for (const [dbName, pool] of this.pools.entries()) {
             // Debug: every CLI command that reaches a database ends here, and
-            // the reader of `rebase db branch create` did not ask about pools.
+            // the reader of `corabase db branch create` did not ask about pools.
             logger.debug(`[DatabasePoolManager] Shutting down pool for ${dbName}`);
             promises.push(pool.end());
         }

@@ -1,5 +1,5 @@
 ---
-sourceHash: a421719008cc9d4a
+sourceHash: d6148eea3a4e7e2c
 title: Surcharges de composants (Swizzling)
 sidebar_label: Surcharges de composants
 description: Remplacez les composants d'interface par défaut par des implémentations personnalisées au niveau de l'application ou de la collection.
@@ -22,7 +22,7 @@ Les surcharges de composants peuvent être appliquées **globalement** au niveau
 Pour surcharger des composants globalement sur l'ensemble de votre application, transmettez un objet `components` au provider racine `<Rebase>`.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
@@ -67,7 +67,7 @@ le fichier s'exécute uniquement dans le navigateur.
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ProductCustomForm } from "../../../../../components/ProductCustomForm";
 import { ProductsEmptyState } from "../../../../../components/ProductsEmptyState";
@@ -166,19 +166,19 @@ Votre composant de remplacement reçoit les mêmes props que celles transmises a
 dictionnaire de surcharges ne définit pas de type de props par clé — `ComponentOverride<P>` applique par défaut
 `Record<string, unknown>` à `P` — typez donc vous-même le paramètre, ou fournissez un argument
 de type, lorsque vous souhaitez vérifier les props. Quelques composants intégrés exportent un
-type de props que vous pouvez importer et réutiliser : `CollectionViewProps` (`@rebasepro/ui`) ;
+type de props que vous pouvez importer et réutiliser : `CollectionViewProps` (`@corabase/ui`) ;
 `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps`
-et `FilterFieldBindingProps` (`@rebasepro/cms-types`) ; `EntityFormProps`,
+et `FilterFieldBindingProps` (`@corabase/cms-types`) ; `EntityFormProps`,
 `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`,
 `DetailViewBindingProps`, `DrawerNavigationItemProps` et
-`DrawerNavigationGroupProps` (`@rebasepro/cms`) ; `LoginViewProps`
-(`@rebasepro/app`). Les autres n'ont aucun type de props exporté — écrivez la structure que
+`DrawerNavigationGroupProps` (`@corabase/cms`) ; `LoginViewProps`
+(`@corabase/app`). Les autres n'ont aucun type de props exporté — écrivez la structure que
 vous lisez réellement.
 
 ### Ce qu'une surcharge de `Collection.View` doit respecter
 
 `Collection.View` correspond à ce que rend un `CollectionPanel`, les props du panneau parviennent donc
-à votre surcharge sous la forme de `CollectionViewBindingProps` (`@rebasepro/cms`), combinées à celles
+à votre surcharge sous la forme de `CollectionViewBindingProps` (`@corabase/cms`), combinées à celles
 de la collection. Un composant de remplacement qui les ignorerait casserait chaque page qui intègre
 la collection. Respectez au minimum les éléments suivants :
 

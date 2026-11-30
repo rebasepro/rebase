@@ -7,7 +7,7 @@
  * draws a placeholder picked from the table's slug, so a new project's very
  * first screen showed two of its four tables with the wrong icon and nothing
  * said why. The names are checked here the way the admin resolves them
- * (`getIcon` in @rebasepro/app): as written, lowercased, or snake_cased.
+ * (`getIcon` in @corabase/app): as written, lowercased, or snake_cased.
  */
 import fs from "fs";
 import path from "path";
@@ -15,7 +15,7 @@ import { describe, it, expect } from "vitest";
 
 const REPO = path.resolve(__dirname, "../../../..");
 
-/** The icon names `@rebasepro/ui` draws, read from its source list. */
+/** The icon names `@corabase/ui` draws, read from its source list. */
 function knownIconKeys(): Set<string> {
     const source = fs.readFileSync(path.join(REPO, "packages/ui/src/icons/icon_keys.ts"), "utf-8");
     const keys = [...source.matchAll(/^\s*"([A-Za-z0-9]+)",?\s*$/gm)].map(match => match[1]);

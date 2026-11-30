@@ -1,8 +1,8 @@
 ---
-sourceHash: a76d47a7319790df
+sourceHash: bd3b9864394684b1
 title: Redirecionamentos e URLs limpas
 sidebar_label: Redirecionamentos e URLs Limpas
-description: "Um app estático no rebase.json pode responder a requisições com redirecionamentos (correspondência :param estilo Vercel, condições de host, host negado e query) e servir x.html em /x com cleanUrls."
+description: "Um app estático no corabase.json pode responder a requisições com redirecionamentos (correspondência :param estilo Vercel, condições de host, host negado e query) e servir x.html em /x com cleanUrls."
 ---
 
 Um app estático pode responder a algumas requisições com um redirecionamento em vez de um arquivo, e servir suas páginas HTML sem o `.html`:
@@ -32,7 +32,7 @@ Um app estático pode responder a algumas requisições com um redirecionamento 
 - **`notHost`** o limita a requisições para qualquer hostname exceto um. Não pode ser usado junto com `host`, e em um app cujo `path` especifica um hostname ele não pode ser esse, já que o redirecionamento nunca corresponderia.
 - **`query`** o limita a requisições cuja query string contenha cada parâmetro exatamente com aquele valor, comparado após a decodificação. `""` corresponde a um parâmetro presente sem valor (`?preview` ou `?preview=`); não há caractere curinga.
 
-A query string da requisição é repassada a menos que `to` tenha uma própria. Os redirecionamentos são verificados na ordem em que estão escritos, antes de qualquer arquivo do build, e o primeiro que corresponder responde. Um caminho que uma das [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) do app envia para uma função pertence à função, e os caminhos do backend (`/api`, `/health` e os demais) nunca são redirecionados. O `rebase.json` é recusado quando um redirecionamento nunca puder corresponder (um `from` fora do app, ou sob o caminho de outro app), quando dois redirecionamentos corresponderem às mesmas requisições, e quando um redirecionamento enviar uma requisição para um caminho com o qual seu próprio `from` coincida novamente, o que causaria um loop infinito.
+A query string da requisição é repassada a menos que `to` tenha uma própria. Os redirecionamentos são verificados na ordem em que estão escritos, antes de qualquer arquivo do build, e o primeiro que corresponder responde. Um caminho que uma das [`routes`](/docs/architecture/apps-and-repositories/#serving-a-function-at-a-path-on-an-app) do app envia para uma função pertence à função, e os caminhos do backend (`/api`, `/health` e os demais) nunca são redirecionados. O `corabase.json` é recusado quando um redirecionamento nunca puder corresponder (um `from` fora do app, ou sob o caminho de outro app), quando dois redirecionamentos corresponderem às mesmas requisições, e quando um redirecionamento enviar uma requisição para um caminho com o qual seu próprio `from` coincida novamente, o que causaria um loop infinito.
 
 ## Um caminho, uma página diferente por hostname
 
@@ -62,7 +62,7 @@ Um app cujo único trabalho é um redirecionamento envia o domínio raiz para `w
 "www": { "type": "static", "root": "site", "output": "site", "path": "https://www.example.com", "cleanUrls": true }
 ```
 
-`root` e `output` ainda especificam um diretório, que um deploy precisa que exista: mantenha um arquivo placeholder nele, como um `index.html`, já que o git não mantém diretórios vazios. Nenhuma requisição chega até ele. No Corabase Cloud, o deploy registra `example.com` como o hostname de qualquer app e exibe o registro A de que o apex do domínio precisa. Ao contrário de [`rebase cloud domains redirect`](/docs/cli/cloud/), que envia um domínio para o domínio principal do projeto, um redirecionamento pode enviá-lo para qualquer lugar, e um domínio no qual um app é servido nunca é redirecionado para o principal.
+`root` e `output` ainda especificam um diretório, que um deploy precisa que exista: mantenha um arquivo placeholder nele, como um `index.html`, já que o git não mantém diretórios vazios. Nenhuma requisição chega até ele. No Corabase Cloud, o deploy registra `example.com` como o hostname de qualquer app e exibe o registro A de que o apex do domínio precisa. Ao contrário de [`corabase cloud domains redirect`](/docs/cli/cloud/), que envia um domínio para o domínio principal do projeto, um redirecionamento pode enviá-lo para qualquer lugar, e um domínio no qual um app é servido nunca é redirecionado para o principal.
 
 ## `cleanUrls`
 
@@ -84,7 +84,7 @@ Com `"cleanUrls": true`, `/privacidad` serve `privacidad.html` e `/legal/terms` 
 }
 ```
 
-torna-se, no app estático em `rebase.json`:
+torna-se, no app estático em `corabase.json`:
 
 ```json
 {
@@ -98,7 +98,7 @@ torna-se, no app estático em `rebase.json`:
 }
 ```
 
-| `vercel.json` | `rebase.json` |
+| `vercel.json` | `corabase.json` |
 | --- | --- |
 | `source` | `from` |
 | `destination` | `to` |
@@ -114,8 +114,8 @@ Um projeto da Vercel por domínio se torna um app estático por hostname, como e
 
 ## Onde eles se aplicam
 
-Ambos são servidos pelo runtime, a partir do bundle gerado, onde quer que ele seja executado: `rebase start`, um servidor auto-hospedado e, no Corabase Cloud, todo app estático que o `rebase cloud deploy` incorpora ao bundle do backend. Sob o `rebase dev`, um app sem etapa de build é servido pelo backend de desenvolvimento com ambos. Um app com build é executado no servidor de desenvolvimento do Vite, que não aplica nenhum dos dois; teste-os contra um build com `rebase start`. Um app estático implantado no Corabase Cloud isoladamente (`rebase cloud deploy <app>`) é servido por hospedagem estática, que ainda não os aplica, portanto esse deploy é recusado; faça o deploy do backend, que incorpora o app.
+Ambos são servidos pelo runtime, a partir do bundle gerado, onde quer que ele seja executado: `corabase start`, um servidor auto-hospedado e, no Corabase Cloud, todo app estático que o `corabase cloud deploy` incorpora ao bundle do backend. Sob o `corabase dev`, um app sem etapa de build é servido pelo backend de desenvolvimento com ambos. Um app com build é executado no servidor de desenvolvimento do Vite, que não aplica nenhum dos dois; teste-os contra um build com `corabase start`. Um app estático implantado no Corabase Cloud isoladamente (`corabase cloud deploy <app>`) é servido por hospedagem estática, que ainda não os aplica, portanto esse deploy é recusado; faça o deploy do backend, que incorpora o app.
 
 ## Relacionados
 
-- [Apps and Repositories](/docs/architecture/apps-and-repositories/): as entradas de app no `rebase.json` às quais estes campos pertencem e as duas formas de `path`.
+- [Apps and Repositories](/docs/architecture/apps-and-repositories/): as entradas de app no `corabase.json` às quais estes campos pertencem e as duas formas de `path`.

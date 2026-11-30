@@ -4,8 +4,8 @@
 import React from "react";
 import { beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { FilterValues } from "@rebasepro/types";
-import type { Property } from "@rebasepro/cms-types";
+import type { FilterValues } from "@corabase/types";
+import type { Property } from "@corabase/cms-types";
 
 /**
  * Filters → "Clear all" emptied the dialog's filters, and the count, but every
@@ -16,7 +16,7 @@ import type { Property } from "@rebasepro/cms-types";
  * applied alone while the dialog showed two.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key })
     };
@@ -24,7 +24,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

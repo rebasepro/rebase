@@ -2,8 +2,8 @@
 import React from "react";
 
 import { Link, useNavigate } from "react-router";
-import { RebaseLogo, LanguageToggle, McpConnectButton, RlsSimulatorBar } from "@rebasepro/app";
-import { ErrorBoundary, iconSize } from "@rebasepro/ui";
+import { RebaseLogo, LanguageToggle, McpConnectButton, RlsSimulatorBar } from "@corabase/app";
+import { ErrorBoundary, iconSize } from "@corabase/ui";
 import {
     Avatar,
     cls,
@@ -17,13 +17,13 @@ import {
     SunIcon,
     SunMoonIcon,
     Typography
-} from "@rebasepro/ui";
-import { useAuthController, useLargeLayout, useModeController, useAdminModeController, useTranslation, useRebaseContext, useSlot } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useAuthController, useLargeLayout, useModeController, useAdminModeController, useTranslation, useRebaseContext, useSlot } from "@corabase/app";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
-import { User } from "@rebasepro/types";
+import { User } from "@corabase/types";
 import { useApp } from "./app/useApp";
 import { useBreadcrumbsController } from "../hooks/useBreadcrumbsController";
-import { UserSettingsView } from "@rebasepro/app";
+import { UserSettingsView } from "@corabase/app";
 
 export type DefaultAppBarProps<ADDITIONAL_PROPS = object> = {
 

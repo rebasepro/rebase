@@ -1,5 +1,5 @@
 ---
-sourceHash: 68751547fe65a049
+sourceHash: 20c19b4bca3e08b8
 title: Corabase unterstützt X nicht
 sidebar_label: Server erweitern
 description: Die serverseitige Erweiterungsleiter – Deklaration, Tabellen-Hook, benutzerdefinierte Funktion, eigene Routen, eigener Server, Eject – und worauf die jeweilige Stufe zugreifen kann und worauf nicht.
@@ -17,7 +17,7 @@ und benutzerdefinierte Ansichten. Diese Seite hier behandelt den Server.
 
 Die Regel, die der Leiter zugrunde liegt: **Jede Stufe kostet Sie etwas, das die darunterliegende Stufe
 beibehalten hat.** Eine Deklaration ist portabel, aktualisierbar und wird vom Schema-Planer,
-dem generierten SDK und dem Admin-Panel verstanden. Sobald Sie `rebase eject` erreichen,
+dem generierten SDK und dem Admin-Panel verstanden. Sobald Sie `corabase eject` erreichen,
 liegt die Boot-Sequenz in Ihrer Hand, und Plattform-Laufzeitaktualisierungen erreichen
 Ihr Projekt nicht mehr. Klettern Sie also nur so weit, wie es unbedingt nötig ist.
 
@@ -30,7 +30,7 @@ Ihr Projekt nicht mehr. Klettern Sie also nur so weit, wie es unbedingt nötig i
 | 3 | **Benutzerdefinierte Funktion** – eine Hono-App in `functions/` | Die eigene URL, mit aufgelöster Auth, dem Driver im Scope des Aufrufers und verfügbarem `rebase` | Die integrierten `/api/data`-Routen. Sie sitzt *neben* ihnen, nicht davor | Eine weitere Angriffsfläche zur Autorisierung; es wird keine SDK-Methode dafür generiert |
 | 4 | **Eigene Routen und Middleware** auf der Hono-App | Alles über HTTP, einschließlich Pfade, die *vor* den Corabase-Routern ausgeführt werden | Den Driver und die Identität des Aufrufers, es sei denn, Sie sichern die Route selbst ab | Liegt außerhalb aller Corabase-Router: Es wurde keine Auth-Middleware ausgeführt |
 | 5 | **Eigener Server** – Erstellen Sie das Backend mit `createRebaseBackend` und binden Sie die gewünschten Routengruppen ein, oder betten Sie den Driver allein in Express, Fastify oder reinem `http` ein | Jede Routengruppe am Pfad Ihrer Wahl und welcher Prozess die Timer startet; ganz unten: der Datenadapter und Realtime allein | Mit dem Driver allein: alles andere, von Auth-Routen und Storage bis hin zu Cron und der Admin-API | Sie rufen jeden Schritt selbst auf, den `initializeRebaseBackend` für Sie übernommen hatte |
-| 6 | **`rebase eject`** | Den Entrypoint und das `Dockerfile` in Ihrem Repository | — | **Plattform-Laufzeitaktualisierungen erreichen dieses Projekt nicht mehr.** CORS, Auth-Verdrahtung, Storage und Shutdown liegen in Ihrer Verantwortung |
+| 6 | **`corabase eject`** | Den Entrypoint und das `Dockerfile` in Ihrem Repository | — | **Plattform-Laufzeitaktualisierungen erreichen dieses Projekt nicht mehr.** CORS, Auth-Verdrahtung, Storage und Shutdown liegen in Ihrer Verantwortung |
 
 :::tip[Zwei Stufen werden häufig grundlos übersprungen]
 `beforeQuery` (Stufe 2) schränkt einen Lesevorgang ein, *bevor er kompiliert wird* – genau das,
@@ -44,7 +44,7 @@ neu genug, dass ältere Antworten im Internet sie noch nicht erwähnen.
 Das meiste, was ein Backend benötigt, ist eine Deklaration in der Tabelle, da eine
 Deklaration die einzige Stufe ist, die der Rest des Systems interpretieren kann. Der Schema-Planer
 macht daraus DDL, der Codegenerator erzeugt daraus SDK-Methoden, das Admin-Panel
-rendert sie und `rebase doctor` vergleicht sie mit der aktiven Datenbank.
+rendert sie und `corabase doctor` vergleicht sie mit der aktiven Datenbank.
 
 | Ich möchte… | Deklarieren | Referenz |
 |---|---|---|
@@ -93,7 +93,7 @@ geparste Abfrage und gibt Bedingungen zurück, die per **AND** mit ihr verknüpf
 
 ```ts
 // backend/schema/documents.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const documents = defineTable("documents", {
     columns: {
@@ -160,7 +160,7 @@ für Storage, E-Mail, Jobs und `dataAsAdmin` bereit.
 
 ```typescript
 // backend/functions/promote.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/", async (c) => {
@@ -191,10 +191,10 @@ gehört nicht zu diesen Routen: Sie bringt ihre eigene Auth-Middleware mit.
 :::caution[Dort wurde keine Auth-Middleware ausgeführt]
 Eine auf diese Weise registrierte Route liegt **außerhalb** aller Corabase-Router. Daher ist
 `getDriver(c)` nicht gesetzt und es wurde kein Token überprüft. Sichern Sie sie mit
-`requireAuth` ab, importiert aus **`@rebasepro/server`** – dem Root-Paket –, das
+`requireAuth` ab, importiert aus **`@corabase/server`** – dem Root-Paket –, das
 den Token selbst überprüft. Verwenden Sie anschließend `requireAdmin` oder `requireScope` aus demselben
 Import, um festzulegen, was der Aufrufer tun darf. Die aus
-`@rebasepro/server/functions` exportierten Guards lesen eine Identität aus, die ein Corabase-Router
+`@corabase/server/functions` exportierten Guards lesen eine Identität aus, die ein Corabase-Router
 bereits aufgelöst hat, und antworten mit 500, anstatt vorzugeben, dass eine existiert.
 :::
 
@@ -232,7 +232,7 @@ sodass `getDriver(c)` in einer an beliebiger Stelle gemounteten Gruppe funktioni
 ist die prozessweite Middleware, die `mount()` hinzufügt: Das Body-Limit, die Komprimierung, CSRF und
 die Error-Envelope müssen von Ihnen hinzugefügt werden, wenn Sie Gruppen einzeln einbinden.
 
-Noch einen Schritt weiter gedacht: `@rebasepro/server-postgres` ist Framework-agnostisch: Es
+Noch einen Schritt weiter gedacht: `@corabase/server-postgres` ist Framework-agnostisch: Es
 hängt von Drizzle und Nodes `http.Server` ab und von sonst nichts. Sie können also
 den Datentreiber und Realtime in Express, Fastify oder reinem Node einbetten und den
 Corabase-Server komplett weglassen.
@@ -249,7 +249,7 @@ Greifen Sie dazu, wenn Sie einen bestehenden Server haben, der der Entrypoint bl
 wenn nur ein Teil des Backends in diesen Prozess gehört. Wenn Sie eigentlich nur
 eine einzelne benutzerdefinierte Route benötigen, entspricht das Stufe 3 oder 4 – bei einem Bruchteil der Angriffsfläche.
 
-## 6. `rebase eject`
+## 6. `corabase eject`
 
 **Geltungsbereich:** das Repository.
 
@@ -258,11 +258,11 @@ Backend um, sodass das Repository sein eigenes Image baut, anstatt die
 veröffentlichte Laufzeitumgebung auszuführen.
 
 ```bash
-rebase eject --dry-run   # lists what would change, changes nothing
-rebase eject
+corabase eject --dry-run   # lists what would change, changes nothing
+corabase eject
 ```
 
-→ [`rebase eject`](/docs/cli#rebase-eject)
+→ [`corabase eject`](/docs/cli#corabase-eject)
 
 **Was es kostet:** **Plattform-Laufzeitaktualisierungen erreichen das Projekt nicht mehr.**
 CORS, Auth-Verdrahtung, Storage und Shutdown müssen von Ihnen selbst konfiguriert und
@@ -280,7 +280,7 @@ Query-Builder nicht abbilden kann. Schränken Sie `driver.admin` mit `isSQLAdmin
 `executeSql` aus einer benutzerdefinierten Funktion oder einem Hook heraus:
 
 ```typescript
-import { isSQLAdmin, type DataDriver } from "@rebasepro/types";
+import { isSQLAdmin, type DataDriver } from "@corabase/types";
 
 async function topSellers(driver: DataDriver, since: string) {
     const admin = driver.admin;
@@ -304,7 +304,7 @@ Ein Ergebnis, dessen Zeilen mehr Bytes belegen, wird mit einem Fehler abgewiesen
 Realtime-Sockets, über das das `executeSql` eines Admin-Clients läuft, setzt für jeden Aufrufer ein Limit von 128 MB.
 
 **Etwas, das das Framework können sollte, aber nicht kann.** Wenn Sie sich dabei wiederfinden,
-`@rebasepro/server-postgres` zu patchen oder für ein bestimmtes Verhalten zu ejecten, ist das
+`@corabase/server-postgres` zu patchen oder für ein bestimmtes Verhalten zu ejecten, ist das
 eher einen Issue wert als einen Fork –
 [github.com/rebasepro/rebase/issues](https://github.com/rebasepro/rebase/issues).
 Sowohl `beforeQuery` als auch `search.mode: "hybrid"` existieren nur deshalb, weil ein gepatchter Driver

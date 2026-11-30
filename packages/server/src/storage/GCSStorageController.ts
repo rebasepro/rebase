@@ -31,7 +31,7 @@ import {
     DownloadMetadata,
     StorageListResult,
     StorageReference
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 // ---------------------------------------------------------------------------
 // Lazy import of @google-cloud/storage

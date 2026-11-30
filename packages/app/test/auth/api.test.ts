@@ -1,5 +1,5 @@
 import * as authApi from "../../src/auth/api";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 
 const API_URL = "https://api.test.corabase.dev";
 

@@ -20,8 +20,8 @@ import {
     resolveDataSources,
     resolveStorageSources,
     logger
-} from "@rebasepro/server";
-import { declaredDataSources, declaredStorageSources } from "@rebasepro/types";
+} from "@corabase/server";
+import { declaredDataSources, declaredStorageSources } from "@corabase/types";
 // Side-effect import: declaring is what registers, so anything that dropped
 // this as "unused" would leave the backend with no buckets — silently.
 import "../resources";
@@ -40,16 +40,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /**
- * The project root: the nearest directory holding `rebase.json`.
+ * The project root: the nearest directory holding `corabase.json`.
  *
  * Walked up to rather than counted, because this file runs from two depths —
- * `backend/src` under `rebase dev`, `backend/dist/src` compiled — and a fixed
+ * `backend/src` under `corabase dev`, `backend/dist/src` compiled — and a fixed
  * `../..` from the compiled file is `backend/`, where local uploads then
  * landed beside the code.
  */
 function findProjectRoot(from: string): string {
     for (let dir = from; ; dir = path.dirname(dir)) {
-        if (fs.existsSync(path.join(dir, "rebase.json"))) return dir;
+        if ((fs.existsSync(path.join(dir, "corabase.json")) || fs.existsSync(path.join(dir, "rebase.json")))) return dir;
         if (path.dirname(dir) === dir) return path.resolve(from, "../..");
     }
 }
@@ -210,7 +210,7 @@ async function startServer() {
             jwtSecret,
             accessExpiresIn: env.JWT_ACCESS_EXPIRES_IN,
             refreshExpiresIn: env.JWT_REFRESH_EXPIRES_IN,
-            serviceKey: env.REBASE_SERVICE_KEY,
+            serviceKey: env.CORABASE_SERVICE_KEY,
             // Cookie-based auth: the refresh token is stored in an httpOnly
             // cookie (not readable by JS) instead of localStorage, so it is
             // not exposed to XSS. The frontend opts in via
@@ -248,7 +248,7 @@ pass: env.SMTP_PASS! }
         // unless FORCE_LOCAL_STORAGE says a durable volume really is mounted.
         //
         // One resolver, shared with the managed runtime, so this entrypoint
-        // cannot drift from it: every source declared in `rebase.json` is read
+        // cannot drift from it: every source declared in `corabase.json` is read
         // from `<BASE>__<KEY>` (S3_BUCKET__MEDIA for a source keyed "media"),
         // and a project that declared nothing gets one default source from the
         // plain, unsuffixed variables — exactly as before.
@@ -256,7 +256,7 @@ pass: env.SMTP_PASS! }
             process.env,
             storageSources,
             // `<project>/uploads`, from source and compiled alike — where
-            // `rebase dev` keeps them too. `STORAGE_PATH` overrides it.
+            // `corabase dev` keeps them too. `STORAGE_PATH` overrides it.
             path.join(projectRoot, "uploads")
         ),
         // Storage is not under row-level security, so this hook IS its access
@@ -281,11 +281,11 @@ pass: env.SMTP_PASS! }
     // this `app`. A route added here is reachable by anyone on the internet
     // until you put a guard in its middleware slot:
     //
-    //   import { requireAuth, requireAdmin } from "@rebasepro/server";
+    //   import { requireAuth, requireAdmin } from "@corabase/server";
     //   app.get("/admin/report", requireAuth, requireAdmin, handler);
     //
     // From the package root here, deliberately — **not** from
-    // `@rebasepro/server/functions`. The guards on that subpath read an
+    // `@corabase/server/functions`. The guards on that subpath read an
     // identity that a Corabase router has already resolved, which is the right
     // thing inside `backend/functions/` and useless out here, where no such
     // middleware ran. These verify the token themselves.
@@ -338,7 +338,7 @@ pass: env.SMTP_PASS! }
 
     if (!isProduction) {
         // Dev mode: retry the next port if the current one is in use
-        const actualPort = await listenWithPortRetry(server, PORT, { portFileDir: projectRoot, serviceKey: env.REBASE_SERVICE_KEY });
+        const actualPort = await listenWithPortRetry(server, PORT, { portFileDir: projectRoot, serviceKey: env.CORABASE_SERVICE_KEY });
 
         // Clean up port file on exit
         const cleanup = () => cleanupDevPortFile(projectRoot);

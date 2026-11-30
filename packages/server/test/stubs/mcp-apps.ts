@@ -1,5 +1,5 @@
 /**
- * Stands in for `@rebasepro/mcp-apps` in a test run.
+ * Stands in for `@corabase/mcp-apps` in a test run.
  *
  * Its real module inlines a built HTML document (`?raw`), which only Vite can
  * load and only after the package is built. The backend imports it lazily,

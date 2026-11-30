@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { database, resetDeclaredResources, type SecurityRule } from "@rebasepro/types";
+import { database, resetDeclaredResources, type SecurityRule } from "@corabase/types";
 
 import { collectionsToTableDefs, type LegacyCollectionConfig } from "../../src/migrate";
 import { compileTables } from "../../src/schema/compile-tables";
@@ -11,7 +11,7 @@ import { policyTableFromDescriptor, type PolicyTable } from "../../src/util/poli
 /**
  * On 0.30 a collection's own `disableDefaultPolicies` decided before its
  * database's `rls.defaultPolicies` (`defaultPoliciesDisabled` in
- * `@rebasepro/common` at v0.30.1: "its own `disableDefaultPolicies` when it
+ * `@corabase/common` at v0.30.1: "its own `disableDefaultPolicies` when it
  * says, otherwise the database's"). So under
  * `database({ rls: { defaultPolicies: false } })` a collection that wrote
  * `disableDefaultPolicies: false` kept the injected admin baseline. The lift

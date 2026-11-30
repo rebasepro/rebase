@@ -1,6 +1,6 @@
-import { col, defineTable, rel } from "@rebasepro/types";
-import type { AnyTableDef, TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import type { AnyTableDef, TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 
 /** Two tables, `<prefix>_posts` belonging to `<prefix>_authors`, as the server compiles them. */
 export function blogSchema(prefix: string): TableDescriptor[] {

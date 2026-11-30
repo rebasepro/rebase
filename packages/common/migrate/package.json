@@ -1,6 +1,6 @@
 {
     "//": [
-        "Not a package. A resolution redirect, so that `@rebasepro/common/migrate`",
+        "Not a package. A resolution redirect, so that `@corabase/common/migrate`",
         "works under TypeScript's legacy `moduleResolution: \"node\"` as well as under",
         "`bundler` / `node16` / `nodenext` — the same arrangement as",
         "../../server/schema.",

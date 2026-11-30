@@ -1,5 +1,5 @@
-import { DataDriver, isSQLAdmin } from "@rebasepro/types";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import { DataDriver, isSQLAdmin } from "@corabase/types";
+import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../../utils/logger";
 import { sha256Hex } from "../../utils/portable-crypto";
 

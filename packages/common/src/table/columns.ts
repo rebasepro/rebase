@@ -1,4 +1,4 @@
-import type { ColumnDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor, TableDescriptor } from "@corabase/types";
 
 /**
  * Column lookup over a {@link TableDescriptor}, both ways: by key (what a row,

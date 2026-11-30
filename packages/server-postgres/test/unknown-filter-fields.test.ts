@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
 import { integer, pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { ApiError } from "@rebasepro/server";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { ApiError } from "@corabase/server";
 import {
     configureUnknownFilterFields,
     DrizzleConditionBuilder,
     getUnknownFilterFieldsMode
 } from "../src/utils/drizzle-conditions";
-import type { WhereFilterOp } from "@rebasepro/types";
+import type { WhereFilterOp } from "@corabase/types";
 import { FixtureTableRegistry } from "./helpers/tables";
 
 /**

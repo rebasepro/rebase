@@ -5,8 +5,8 @@ import type {
     ColumnType,
     ColumnValidation,
     JsonShapeDef
-} from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+} from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 import { array, call, concat, object, printString, render, text } from "./print-doc";
 import type { Doc } from "./print-doc";

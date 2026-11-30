@@ -29,7 +29,7 @@ Applying also needs one thing more than the scope — see [Who may apply](#who-m
 
 Every route that changes the schema takes the same body, `{ patches }`: a list
 of edits, each naming its table by slug. The type is `TablePatch`, from
-`@rebasepro/types`.
+`@corabase/types`.
 
 | `op` | What it writes in `backend/schema` |
 |---|---|
@@ -194,7 +194,7 @@ default, which makes every later insert fail until it is dropped or made
 nullable. A change without one (moving a primary key, a relation whose link
 column nothing creates) cannot be written to the source alone.
 
-On a deployment that changes nothing in its database (`REBASE_PROVISION=false`)
+On a deployment that changes nothing in its database (`CORABASE_PROVISION=false`)
 no change is applied from the panel, so every change goes this way: the
 dialog's main button reads **Commit** and sends `"sourceOnly": true`, and the
 process that changes that database applies the schema.
@@ -214,13 +214,13 @@ stale one breaks the next deploy, so both go in the same commit:
 - `backend/src/schema.generated.ts` — the Drizzle schema
 
 Those paths are relative to your **project**, not to your repository. When the
-two are the same — a `rebase init` project, which is the usual case — there is
+two are the same — a `corabase init` project, which is the usual case — there is
 nothing to think about. When your project sits in a subdirectory of a larger
 repository, the paths are prefixed with it, found by walking up from your
-schema directory to the nearest `rebase.json`. A project with no
-`rebase.json` keeps the plain paths.
+schema directory to the nearest `corabase.json`. A project with no
+`corabase.json` keeps the plain paths.
 
-No SQL goes in the commit. `rebase db push` and `rebase db generate` write theirs
+No SQL goes in the commit. `corabase db push` and `corabase db generate` write theirs
 from the tables on every run, into `.rebase/sql/`, which is gitignored.
 
 The commit message describes the change rather than announcing one, and is
@@ -260,7 +260,7 @@ initializeRebaseBackend({
 })
 ```
 
-or `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. The commit is then attributed
+or `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY=true`. The commit is then attributed
 to the credential by name — `Corabase API key (7c3f)` — so reading `git log` a
 month later still tells you which changes a person made.
 
@@ -284,11 +284,11 @@ Applying here does **not** write a migration, and cannot: a migration is Atlas's
 format with an integrity file, minted by an external binary against a throwaway
 database, and a running server has neither.
 
-What it does commit is the table file, and that is what `rebase db generate`
+What it does commit is the table file, and that is what `corabase db generate`
 writes the migration from. So the migration is one command away:
 
 ```bash
-rebase db generate
+corabase db generate
 ```
 
 The plan and the result both say so when your project has migrations, because
@@ -297,7 +297,7 @@ describes it, but the next environment built by replaying migrations does not,
 and nothing said anything.
 
 A project provisioned by boot-ensure — the managed runtime, and any self-host
-leaving `REBASE_MIGRATE_ON_BOOT` at its default — needs no migration at all. Its
+leaving `CORABASE_MIGRATE_ON_BOOT` at its default — needs no migration at all. Its
 tables are the schema, and the next boot reconciles.
 
 ## Commit first, then apply
@@ -380,15 +380,15 @@ comes from decides where it runs:
   editor runs. That editor is off under `NODE_ENV=production` unless the server
   sets `schemaEditor: true`.
 - **In a repository you name** (`liveSchema.repository`, or
-  `REBASE_LIVE_SCHEMA_REPOSITORY` for a bundle): the source is read from
+  `CORABASE_LIVE_SCHEMA_REPOSITORY` for a bundle): the source is read from
   GitHub and the change is committed back there, so it runs anywhere,
   production included. This is the opt-in for a built bundle.
 
 | Deployment | Works |
 |---|---|
-| `rebase dev` on your machine | yes |
+| `corabase dev` on your machine | yes |
 | Self-host with the project and its git working tree mounted | yes, when `NODE_ENV` is not `production`, or with `schemaEditor: true` |
-| A built bundle: a self-host serving a build, or the published image | only when it opts in with `REBASE_LIVE_SCHEMA_REPOSITORY` — see [From a built bundle](#from-a-built-bundle) |
+| A built bundle: a self-host serving a build, or the published image | only when it opts in with `CORABASE_LIVE_SCHEMA_REPOSITORY` — see [From a built bundle](#from-a-built-bundle) |
 | Any server with `liveSchema.repository` configured | yes, `NODE_ENV=production` included |
 
 A bundle is compiled output, so there is no `backend/schema` source in it, and
@@ -403,18 +403,18 @@ A bundle has no code of its own to configure, so it opts in with environment
 variables. Nothing changes for a bundle that does not set them.
 
 ```bash
-REBASE_LIVE_SCHEMA_REPOSITORY=acme/storefront     # turns it on
-REBASE_LIVE_SCHEMA_GITHUB_TOKEN=github_pat_…       # or the three _GITHUB_APP_* variables
-# REBASE_LIVE_SCHEMA_BRANCH=main                   # default
-# REBASE_LIVE_SCHEMA_PATH=backend/schema           # default
+CORABASE_LIVE_SCHEMA_REPOSITORY=acme/storefront     # turns it on
+CORABASE_LIVE_SCHEMA_GITHUB_TOKEN=github_pat_…       # or the three _GITHUB_APP_* variables
+# CORABASE_LIVE_SCHEMA_BRANCH=main                   # default
+# CORABASE_LIVE_SCHEMA_PATH=backend/schema           # default
 ```
 
 The full list is in [Configuration](/docs/getting-started/configuration#live-schema-editing-from-a-bundle).
 A repository named without a usable credential (none, both kinds, half a GitHub
 App), or a value that is not `owner/name`, refuses to boot, rather than serving
 an editor that fails when somebody presses Apply. So does the removed
-`REBASE_LIVE_SCHEMA_COLLECTIONS_PATH`, with a message naming
-`REBASE_LIVE_SCHEMA_PATH`, and a path that leaves the repository.
+`CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH`, with a message naming
+`CORABASE_LIVE_SCHEMA_PATH`, and a path that leaves the repository.
 
 What stays the same when it is on:
 
@@ -443,7 +443,7 @@ pushed that is not deployed yet. Planning stays available meanwhile.
 
 The copies also differ when the file was generated by another Corabase version,
 reformatted, or edited by hand. If nothing is waiting to deploy, run
-`rebase schema generate` with the version the deployment runs, commit the
+`corabase schema generate` with the version the deployment runs, commit the
 result, and deploy it. Line endings and trailing whitespace do not count as a
 difference.
 
@@ -521,7 +521,7 @@ working in:
 - Only additive changes. Everything else is refused with a reason, because the
   ensure path is the only thing that changes a schema and it can only add.
 - No migration file is written. A project provisioned by boot-ensure needs none;
-  a project provisioned by migrations should run `rebase db generate`, which
+  a project provisioned by migrations should run `corabase db generate`, which
   mints one through Atlas with the integrity hash Atlas requires.
 - Postgres only. The capability is detected on the driver, and a driver
   without it answers `SCHEMA_EDITING_UNSUPPORTED`.

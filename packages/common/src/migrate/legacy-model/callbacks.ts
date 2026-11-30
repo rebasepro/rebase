@@ -11,7 +11,7 @@ import type {
     OrderByTuple,
     RebaseCallContext,
     User
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import type { LegacyCollectionConfig } from "./collections";
 

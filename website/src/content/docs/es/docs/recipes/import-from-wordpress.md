@@ -1,5 +1,5 @@
 ---
-sourceHash: 61aeccf2741cd834
+sourceHash: b339d15e257aad86
 title: "Receta: Importar desde WordPress"
 sidebar_label: Importar desde WordPress
 description: "Mueve publicaciones de WordPress a Corabase con un script que lee la API REST de WordPress y realiza un upsert de cada publicación por slug, de modo que pueda ejecutarse nuevamente de forma segura."
@@ -18,7 +18,7 @@ de duplicar. Abre el proyecto con las `tables` compiladas que la página de
 
 ```typescript
 // backend/scripts/import-wordpress.ts
-import { openRebase } from "@rebasepro/server-postgres";
+import { openRebase } from "@corabase/server-postgres";
 import { tables } from "./tables";
 
 type WpPost = {
@@ -60,7 +60,7 @@ await rebase.close();
 ```
 
 Ejecútalo desde `backend/` con
-`DATABASE_URL="$(pnpm exec rebase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
+`DATABASE_URL="$(pnpm exec corabase db url)" WP_APP_PASSWORD=… pnpm exec tsx scripts/import-wordpress.ts`.
 `WP_APP_PASSWORD` es el valor en base64 de `usuario:contraseña-de-aplicación`, el cual WordPress
 necesita para devolver borradores. Las imágenes pueden seguir el mismo proceso: descarga cada una, súbela
 con el [almacenamiento](/docs/sdk/storage/) del SDK y crea su fila en `media`.

@@ -1,8 +1,8 @@
-import { getFieldId } from "@rebasepro/cms";
-import { isPropertyBuilder, EnumValues, Properties, Property } from "@rebasepro/cms-types";
+import { getFieldId } from "@corabase/cms";
+import { isPropertyBuilder, EnumValues, Properties, Property } from "@corabase/cms-types";
 import { InputProperty } from "../types/data_enhancement_controller";
-import { getValueInPath } from "@rebasepro/utils";
-import { isDisabled, isHidden, isReadOnly } from "@rebasepro/app";
+import { getValueInPath } from "@corabase/utils";
+import { isDisabled, isHidden, isReadOnly } from "@corabase/app";
 
 /**
  * Merge `parts` into one record, in order, into a single accumulator.

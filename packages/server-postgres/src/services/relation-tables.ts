@@ -1,8 +1,8 @@
 import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
-import type { OrderByTuple, RelationDescriptor } from "@rebasepro/types";
-import { relationOf, type PrimaryKeyInfo } from "@rebasepro/common";
-import { toWireKey } from "@rebasepro/utils";
-import { ApiError } from "@rebasepro/server";
+import type { OrderByTuple, RelationDescriptor } from "@corabase/types";
+import { relationOf, type PrimaryKeyInfo } from "@corabase/common";
+import { toWireKey } from "@corabase/utils";
+import { ApiError } from "@corabase/server";
 
 import type { RuntimeTable } from "../model/runtime-table";
 import type { PostgresTableRegistry } from "../model/PostgresTableRegistry";
@@ -51,7 +51,7 @@ export function catalogueTableOf(registry: PostgresTableRegistry, table: Runtime
     if (!pg) {
         throw new Error(
             `No registered table "${table.descriptor.table}" for the table "${table.slug}". ` +
-            "The database holds no such table yet: run `rebase db push` (or `rebase schema generate` " +
+            "The database holds no such table yet: run `corabase db push` (or `corabase schema generate` " +
             "if the generated schema predates it) and restart."
         );
     }

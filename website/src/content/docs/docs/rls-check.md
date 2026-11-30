@@ -14,7 +14,7 @@ that were forgotten while both of their endpoints were locked down.
 It works on **any** Postgres — Supabase, Neon, RDS, Cloud SQL, or a server you run yourself. It does not require Corabase, and it is useful whether or not you ever adopt it.
 
 ```bash
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 ```
 
 Run it in your project directory and it finds the database itself: `DATABASE_URL`,
@@ -32,13 +32,13 @@ network call other than the one to your database.
 
 ```bash
 # From the environment — DATABASE_URL, then POSTGRES_URL, then a .env in the cwd
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 
 # Another database: paste its string at a hidden prompt, out of npm's echo and your history
-read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check
+read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check
 
 # As an argument. Works, but npm echoes it and your shell history keeps it, password and all
-npx @rebasepro/rls-check "postgres://user:pass@host:5432/dbname"
+npx @corabase/rls-check "postgres://user:pass@host:5432/dbname"
 ```
 
 If your password contains `/`, `?` or `#`, percent-encode it. Those three end the URL's
@@ -99,7 +99,7 @@ database.
 
 ```yaml
 - name: Audit RLS
-  run: npx @rebasepro/rls-check --fail-on high
+  run: npx @corabase/rls-check --fail-on high
   env:
     DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
@@ -116,7 +116,7 @@ Decide which of those two it is before you wire this into CI:
 - **the rules are a placeholder** — replace them with the ones your data actually needs
   ([row-level security](/docs/collections/security-rules)), and the findings go away;
 - **the rows really are world-readable** — say so once, with
-  `npx @rebasepro/rls-check --fail-on high --skip policy-always-true`, and know what you gave
+  `npx @corabase/rls-check --fail-on high --skip policy-always-true`, and know what you gave
   up: `--skip` turns the check off everywhere, including on the table you add next month.
 
 ### JSON output
@@ -148,8 +148,8 @@ right up until the day it matters. The backend can run this one for you and
 serve the result to the admin panel:
 
 ```ts
-import { scan } from "@rebasepro/rls-check";
-import type { RebaseBackendConfig } from "@rebasepro/server";
+import { scan } from "@corabase/rls-check";
+import type { RebaseBackendConfig } from "@corabase/server";
 
 const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
     enabled: true,
@@ -161,10 +161,10 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 
 Pass that as `rlsAudit` in the object you hand `initializeRebaseBackend`.
 
-On the runtime — `rebase dev`, `rebase start` and the published server image —
-there is no such object to hand over, so set `REBASE_RLS_AUDIT=true` instead,
+On the runtime — `corabase dev`, `corabase start` and the published server image —
+there is no such object to hand over, so set `CORABASE_RLS_AUDIT=true` instead,
 with the default interval and threshold. The scanner still has to come from your
-project: add `@rebasepro/rls-check` to its dependencies so the bundle carries it.
+project: add `@corabase/rls-check` to its dependencies so the bundle carries it.
 The runtime ships no copy of its own, and a boot that asks for the audit without
 the package refuses before opening a connection, naming the package to add.
 
@@ -175,12 +175,12 @@ scope, and each run logs one line — at `warn` when a finding reaches
 ```
 ⚠️  [rls-audit] RLS audit found 3 issue(s) — 1 critical, 2 medium. 1 table(s)
     without RLS. Read the detail at GET /api/admin/rls-audit, or run
-    `npx @rebasepro/rls-check` for the full report.
+    `npx @corabase/rls-check` for the full report.
 ```
 
 ### Why you pass `scan` in
 
-`@rebasepro/server` has no database driver of its own; `@rebasepro/rls-check`
+`@corabase/server` has no database driver of its own; `@corabase/rls-check`
 carries `pg`, because it connects to Postgres. Importing it inside the server
 package would put a second Postgres driver in every install, for a feature only
 some of them use, so you hand the function in instead.
@@ -198,7 +198,7 @@ ownership: { rlsAudit: false }   // on every process but one
 or, for a runtime configured by environment:
 
 ```bash
-REBASE_RLS_AUDIT=false
+CORABASE_RLS_AUDIT=false
 ```
 
 The `functions` role already owns it as `false` — that process runs no timers at
@@ -244,7 +244,7 @@ When you see a fix that says so:
 2. change its `rls` — see [row-level security](/docs/collections/security-rules);
 3. if the table says `rls: "inherit"`, it takes `defaultRls` from
    `backend/schema/index.ts`, and that is the file to edit;
-4. redeploy — boot re-applies the policies — or run `rebase db push`.
+4. redeploy — boot re-applies the policies — or run `corabase db push`.
 
 A policy you wrote by hand, in a migration, is not touched by any of this, and its fix is
 still the SQL to run.

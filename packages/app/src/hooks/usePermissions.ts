@@ -1,8 +1,8 @@
 import { useAuthController } from "./useAuthController";
 import { useRlsSimulation } from "../contexts/RlsSimulationContext";
-import { canCreateEntity, canEditEntity, canDeleteEntity, canReadCollection, Entity } from "@rebasepro/cms-types";
+import { canCreateEntity, canEditEntity, canDeleteEntity, canReadCollection, Entity } from "@corabase/cms-types";
 import { useCallback, useMemo } from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { idOfRow } from "../util/entity_row";
 
 /** A collection of any model: the rules read only its config. */

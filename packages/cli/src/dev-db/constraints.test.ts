@@ -6,7 +6,7 @@
  * `extension "…" is not available` — which reads like a broken database rather
  * than a missing import. The list used to be names alone, with the module path
  * derived as `@electric-sql/pglite/contrib/<name>`; pgvector does not live
- * there, so it could not be on the list at all and `rebase dev` could not host
+ * there, so it could not be on the list at all and `corabase dev` could not host
  * a `{ type: "vector" }` property.
  *
  * These import the real packages rather than mocking them. A mock would agree

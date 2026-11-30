@@ -1,4 +1,4 @@
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { joinParts, money } from "./lib/display";
 import { LOCALE_LABELS } from "./lib/locales";

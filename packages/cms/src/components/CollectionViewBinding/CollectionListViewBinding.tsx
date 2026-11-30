@@ -1,8 +1,8 @@
 
-import type { OrderByTuple } from "@rebasepro/types";
+import type { OrderByTuple } from "@corabase/types";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CollectionSize, EntityAction, EntityActionClickProps, EntityTableController, EntitySelectionController, AdminCollection, resolveProperty, Entity } from "@rebasepro/cms-types";
-import type { PropertyConfig, Properties, Property, AuthState } from "@rebasepro/cms-types";
+import { CollectionSize, EntityAction, EntityActionClickProps, EntityTableController, EntitySelectionController, AdminCollection, resolveProperty, Entity } from "@corabase/cms-types";
+import type { PropertyConfig, Properties, Property, AuthState } from "@corabase/cms-types";
 import {
     ArrowDownIcon,
     ArrowUpIcon,
@@ -15,19 +15,19 @@ import {
     Typography,
     ListView,
     useUiLabels
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { PropertyPreview } from "../../preview";
 import { isDocumentProperty } from "../../preview/document_summary";
 import {
     useAuthController,
     useCustomizationController
-} from "@rebasepro/app";
-import { useAnalyticsController } from "@rebasepro/app";
-import { IconForView } from "@rebasepro/app";
-import { getIcon } from "@rebasepro/app";
-import { getDisplayResolver, hasDeclaredDisplay, selectionControllerOf } from "@rebasepro/app";
-import { useTranslation } from "@rebasepro/app";
-import { getValueInPath } from "@rebasepro/utils";
+} from "@corabase/app";
+import { useAnalyticsController } from "@corabase/app";
+import { IconForView } from "@corabase/app";
+import { getIcon } from "@corabase/app";
+import { getDisplayResolver, hasDeclaredDisplay, selectionControllerOf } from "@corabase/app";
+import { useTranslation } from "@corabase/app";
+import { getValueInPath } from "@corabase/utils";
 import { formatCollectionDate } from "../../util/format_collection_date";
 import { loadedRelationName, relationCardinality, resolveRelationDisplayName, useCollectionSlotKeys, useEntitySlots, useImagePlace, type CollectionSlotKeys, type EntityPreviewSlots } from "./usePreviewSlots";
 import { SlotValue, TagChips } from "./SlotValue";
@@ -37,7 +37,7 @@ import { useAdminContext } from "../../hooks/useAdminContext";
 import { RowActionsSlot } from "./RowActions";
 import { resolveEntityAction } from "../../util/resolutions";
 import { entityActionName, resolveEntityActionState } from "../../util/entity_actions";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 import { getSortablePropertyOptions } from "../CollectionTableBinding/column_utils";
 import { getResolvedPropertyInPath } from "../../util/property_utils";
 

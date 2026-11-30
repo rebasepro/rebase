@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { issueComments } from "../../../backend/schema/issue_comments";
 
 export const issueCommentsCms = customizeTable<typeof issueComments>("issue_comments", {

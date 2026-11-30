@@ -1,4 +1,4 @@
-import type { InitializedDriver, TableHooks } from "@rebasepro/types";
+import type { InitializedDriver, TableHooks } from "@corabase/types";
 
 /**
  * Hand the backend's global table hooks to one driver.

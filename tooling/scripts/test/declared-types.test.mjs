@@ -49,13 +49,13 @@ test("a member the real type does not have is reported, on its line", () => {
 test("a member documented required that the type declares optional is reported", () => {
     const found = findingsOf(fence("interface CronJobDefinition {\n    name: string;\n    schedule: string;\n}"));
     assert.deepEqual(found.map(f => f.member), ["name"]);
-    assert.match(found[0].message, /optional in @rebasepro\/types; the doc declares it required/);
+    assert.match(found[0].message, /optional in @corabase\/types; the doc declares it required/);
 });
 
 test("a member documented optional that the type requires is reported", () => {
     const found = findingsOf(fence("interface CronJobDefinition {\n    schedule?: string;\n}"));
     assert.deepEqual(found.map(f => f.member), ["schedule"]);
-    assert.match(found[0].message, /required in @rebasepro\/types; the doc declares it optional/);
+    assert.match(found[0].message, /required in @corabase\/types; the doc declares it optional/);
 });
 
 test("leaving members out is an abridgement, not a finding", () => {

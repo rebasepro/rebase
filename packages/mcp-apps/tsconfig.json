@@ -22,10 +22,10 @@
     ],
     "noEmit": true,
     "paths": {
-      "@rebasepro/cms/mcp-view": [
+      "@corabase/cms/mcp-view": [
         "../cms/src/mcp_view/index.tsx"
       ],
-      "@rebasepro/*": [
+      "@corabase/*": [
         "../*/src/index.ts"
       ],
       "react-router": [

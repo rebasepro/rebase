@@ -8,9 +8,9 @@
  * frozen old spelling. And a legacy collection that still says `collection`
  * is lifted to a table that says `table`.
  */
-import { policy, type PolicyExpression, type SecurityRule, type TenantSource } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { getPolicyNameHash, getPolicyNamesForRule, newShapeHashInput } from "@rebasepro/utils";
+import { policy, type PolicyExpression, type SecurityRule, type TenantSource } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
+import { getPolicyNameHash, getPolicyNamesForRule, newShapeHashInput } from "@corabase/utils";
 import { collectionToTableDef, liftRuleSpelling, liftTenantSourceSpelling } from "../src/migrate";
 import { policyToPostgres } from "./helpers/legacy-policies";
 

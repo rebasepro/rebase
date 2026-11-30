@@ -4,7 +4,7 @@
  * The path a serverless tenant takes on every cold start, which is why the
  * failure cases matter more than the happy one: a partially-unpacked bundle
  * boots into a confusing failure much later — missing collections read as an
- * empty schema, and `REBASE_MIGRATE_ON_BOOT=ensure` then creates nothing and
+ * empty schema, and `CORABASE_MIGRATE_ON_BOOT=ensure` then creates nothing and
  * reports success. Failing at the fetch is the only place the error still says
  * what is actually wrong.
  */
@@ -79,7 +79,7 @@ describe("shouldFetchBundle", () => {
         // network round trip that can fail.
         expect(shouldFetchBundle({
             [BUNDLE_URL_ENV]: URL_,
-            REBASE_BUNDLE: "/bundle"
+            CORABASE_BUNDLE: "/bundle"
         } as NodeJS.ProcessEnv)).toBe(false);
     });
 });
@@ -346,8 +346,8 @@ describe("the environment contract", () => {
         // These strings are duplicated in the SaaS repo's Cloud Run manifest
         // builder, which cannot import from here. Renaming one without the other
         // produces a container that boots with no bundle and no explanation.
-        expect(BUNDLE_URL_ENV).toBe("REBASE_BUNDLE_URL");
-        expect(BUNDLE_TOKEN_ENV).toBe("REBASE_BUNDLE_TOKEN");
+        expect(BUNDLE_URL_ENV).toBe("CORABASE_BUNDLE_URL");
+        expect(BUNDLE_TOKEN_ENV).toBe("CORABASE_BUNDLE_TOKEN");
     });
 });
 
@@ -630,11 +630,11 @@ describe("a failed install leaves nothing a later boot would trust", () => {
      */
     it("does not dedupe on the path that installs nothing", async () => {
         const image = path.join(scratch, "image-modules");
-        fs.mkdirSync(path.join(image, "@rebasepro", "server"), { recursive: true });
+        fs.mkdirSync(path.join(image, "@corabase", "server"), { recursive: true });
         process.env[RUNTIME_MODULES_ENV] = image;
 
         fs.writeFileSync(path.join(scratch, "package.json"), "{}");
-        const duplicate = path.join(scratch, "node_modules", "@rebasepro", "server");
+        const duplicate = path.join(scratch, "node_modules", "@corabase", "server");
         fs.mkdirSync(duplicate, { recursive: true });
 
         await installBundleDependencies(scratch, async () => undefined);
@@ -731,7 +731,7 @@ describe("dedupeRuntimePackages", () => {
     /**
      * The absent case is the common one.
      *
-     * `rebase build` correctly does not declare `@rebasepro/server` in a
+     * `corabase build` correctly does not declare `@corabase/server` in a
      * bundle's package.json — declaring it is what produces the duplicate this
      * collapses — so most bundles carry no copy at all. Treating absent as
      * "nothing to do" leaves Node resolving a function's import by walking up
@@ -747,33 +747,40 @@ describe("dedupeRuntimePackages", () => {
     }
 
     it("links the runtime's copy into a bundle that has none", () => {
-        const image = imageWith("@rebasepro/server");
+        const image = imageWith("@corabase/server");
         const bundle = path.join(scratch, "bundle");
         fs.mkdirSync(bundle, { recursive: true });
 
-        expect(dedupeRuntimePackages(bundle, image)).toEqual(["@rebasepro/server"]);
-        const linked = path.join(bundle, "node_modules", "@rebasepro", "server");
+        // The pre-0.39 name is linked to the same copy, so a bundle that still
+        // imports `@rebasepro/server` resolves the runtime's `@corabase/server`.
+        expect(dedupeRuntimePackages(bundle, image)).toEqual(["@corabase/server", "@rebasepro/server"]);
+        const linked = path.join(bundle, "node_modules", "@corabase", "server");
         expect(fs.lstatSync(linked).isSymbolicLink()).toBe(true);
-        expect(fs.realpathSync(linked)).toBe(fs.realpathSync(path.join(image, "@rebasepro/server")));
+        expect(fs.realpathSync(linked)).toBe(fs.realpathSync(path.join(image, "@corabase/server")));
+        const legacy = path.join(bundle, "node_modules", "@rebasepro", "server");
+        expect(fs.realpathSync(legacy)).toBe(fs.realpathSync(path.join(image, "@corabase/server")));
     });
 
     it("replaces a real duplicate with the link", () => {
-        const image = imageWith("@rebasepro/server");
+        const image = imageWith("@corabase/server");
         const bundle = path.join(scratch, "bundle");
-        const dup = path.join(bundle, "node_modules", "@rebasepro", "server");
+        const dup = path.join(bundle, "node_modules", "@corabase", "server");
         fs.mkdirSync(dup, { recursive: true });
         fs.writeFileSync(path.join(dup, "package.json"), '{"version":"0.0.1"}');
 
-        expect(dedupeRuntimePackages(bundle, image)).toEqual(["@rebasepro/server"]);
+        expect(dedupeRuntimePackages(bundle, image)).toEqual(["@corabase/server", "@rebasepro/server"]);
         expect(fs.lstatSync(dup).isSymbolicLink()).toBe(true);
     });
 
     it("leaves an existing link alone", () => {
-        const image = imageWith("@rebasepro/server");
+        const image = imageWith("@corabase/server");
         const bundle = path.join(scratch, "bundle");
-        const target = path.join(bundle, "node_modules", "@rebasepro", "server");
+        const target = path.join(bundle, "node_modules", "@corabase", "server");
         fs.mkdirSync(path.dirname(target), { recursive: true });
-        fs.symlinkSync(path.join(image, "@rebasepro/server"), target, "dir");
+        fs.symlinkSync(path.join(image, "@corabase/server"), target, "dir");
+        const legacy = path.join(bundle, "node_modules", "@rebasepro", "server");
+        fs.mkdirSync(path.dirname(legacy), { recursive: true });
+        fs.symlinkSync(path.join(image, "@corabase/server"), legacy, "dir");
 
         expect(dedupeRuntimePackages(bundle, image)).toEqual([]);
     });

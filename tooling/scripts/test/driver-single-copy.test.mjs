@@ -1,9 +1,9 @@
 /**
  * A published driver must not carry its own copy of a runtime-provided package.
  *
- * `@rebasepro/server-postgres` is built by vite with most of its dependencies
+ * `@corabase/server-postgres` is built by vite with most of its dependencies
  * INLINED, so that a linked consumer works without installing them. For
- * `@rebasepro/types` that was quietly fatal. The kind registry it exports is
+ * `@corabase/types` that was quietly fatal. The kind registry it exports is
  * process-global by design — two copies of the package must see one graph — so
  * a pod holding the image's copy AND the copy frozen inside the bundle's driver
  * had both of them registering the same kinds into shared state.
@@ -41,7 +41,7 @@ function runtimeProvidedScoped() {
     const src = readFileSync(path.join(ROOT, "packages/cli/src/bundle.ts"), "utf8");
     const block = src.match(/const RUNTIME_PROVIDED = new Set\(\[([\s\S]*?)\]\)/);
     assert.ok(block, "RUNTIME_PROVIDED not found in packages/cli/src/bundle.ts");
-    return [...block[1].matchAll(/"(@rebasepro\/[^"]+)"/g)].map(m => m[1]);
+    return [...block[1].matchAll(/"(@corabase\/[^"]+)"/g)].map(m => m[1]);
 }
 
 /** Every built .js file in a package's dist, minus the top-level directories in `skip`. */
@@ -68,8 +68,8 @@ function distFiles(pkg, skip = []) {
  * driver defines the registry instead of importing it.
  */
 const REGISTRY_MARKERS = [
-    '"@rebasepro/types.resourceRegistry"',
-    '"@rebasepro/types.resourceKinds'
+    '"@corabase/types.resourceRegistry"',
+    '"@corabase/types.resourceKinds'
 ];
 
 /**
@@ -78,17 +78,17 @@ const REGISTRY_MARKERS = [
  *
  * `server` is the runtime itself, and inlined all three until 2026-11-24: a pod
  * then held the registry's code in the server's dist and again in
- * `@rebasepro/types`', which the driver imports, along with a second copy of
+ * `@corabase/types`', which the driver imports, along with a second copy of
  * everything else in types, common and utils (about 440 KB of source kept for
  * the life of the process). Its `functions/` and `schema/` entries come from
  * `vite.config.functions.ts`, which inlines on purpose so the functions entry
  * runs on an edge host with nothing installed; they are not this gate's
- * subject. `@rebasepro/client` stays inlined in the server because nothing
+ * subject. `@corabase/client` stays inlined in the server because nothing
  * else in a runtime loads it, so there is no second copy to collapse onto.
  */
 const DRIVERS = [
     { pkg: "server-postgres", skipDirs: [], inlinedByDesign: [] },
-    { pkg: "server", skipDirs: ["functions", "schema"], inlinedByDesign: ["@rebasepro/client"] }
+    { pkg: "server", skipDirs: ["functions", "schema"], inlinedByDesign: ["@corabase/client"] }
 ];
 
 for (const { pkg: driver, skipDirs, inlinedByDesign } of DRIVERS) {
@@ -113,7 +113,7 @@ for (const { pkg: driver, skipDirs, inlinedByDesign } of DRIVERS) {
             [],
             `These built files define the resource-kind registry instead of importing it. ` +
             `A pod running this driver beside the runtime image holds two copies, and the ` +
-            `older one decides what happens when they disagree. Externalize @rebasepro/types ` +
+            `older one decides what happens when they disagree. Externalize @corabase/types ` +
             `in packages/${driver}/vite.config.ts.`
         );
     });
@@ -122,7 +122,7 @@ for (const { pkg: driver, skipDirs, inlinedByDesign } of DRIVERS) {
         const provided = runtimeProvidedScoped();
         const text = files.map(f => readFileSync(f, "utf8")).join("\n");
         // Only assert about packages this driver actually declares: a driver
-        // that never imports @rebasepro/utils should not be forced to.
+        // that never imports @corabase/utils should not be forced to.
         const manifest = JSON.parse(
             readFileSync(path.join(ROOT, "packages", driver, "package.json"), "utf8")
         );

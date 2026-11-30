@@ -4,7 +4,7 @@
  * Atlas computes a schema change by replaying the desired schema into an
  * **empty** database and diffing. On a real server the driver makes one as
  * `<db>_dev_diff`; PGlite serves exactly one database, so that `CREATE
- * DATABASE` succeeds and creates nothing, and `rebase db push`, `generate` and
+ * DATABASE` succeeds and creates nothing, and `corabase db push`, `generate` and
  * `migrate` were refused on the managed database outright — which left it with
  * no way to drop, rename or narrow a column: boot only ever adds.
  *

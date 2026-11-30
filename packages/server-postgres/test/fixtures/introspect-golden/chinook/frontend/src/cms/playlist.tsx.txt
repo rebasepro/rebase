@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { playlist } from "../../../backend/schema/playlist";
 
 export const playlistCms = customizeTable<typeof playlist>("playlist", {

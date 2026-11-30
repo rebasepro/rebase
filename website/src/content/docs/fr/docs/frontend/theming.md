@@ -1,5 +1,5 @@
 ---
-sourceHash: 2d2745243ca9d649
+sourceHash: f182166d79c0536a
 title: Thèmes et image de marque
 sidebar_label: Thèmes et image de marque
 description: Appliquez votre image de marque à l'interface d'administration — couleur, polices, arrondis, surfaces, modes clair et sombre, logo et écran de connexion — en surchargeant simplement quelques tokens CSS, sans réécrire de composants.
@@ -7,7 +7,7 @@ description: Appliquez votre image de marque à l'interface d'administration —
 
 ## Vue d'ensemble
 
-Chaque élément de l'administration — le volet latéral (drawer), les tableaux, les formulaires, les boîtes de dialogue, Studio, l'écran de connexion — s'appuie sur un ensemble unique de design tokens dans `@rebasepro/ui`. Modifiez un token dans votre propre feuille de style et chaque élément qui l'utilise s'adaptera, dans les deux thèmes.
+Chaque élément de l'administration — le volet latéral (drawer), les tableaux, les formulaires, les boîtes de dialogue, Studio, l'écran de connexion — s'appuie sur un ensemble unique de design tokens dans `@corabase/ui`. Modifiez un token dans votre propre feuille de style et chaque élément qui l'utilise s'adaptera, dans les deux thèmes.
 
 La personnalisation graphique s'opère donc à deux niveaux, et vous aurez rarement besoin du second :
 
@@ -20,9 +20,9 @@ Une seule ligne. Ajoutez un bloc `@theme` après les imports dans `frontend/src/
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -71,7 +71,7 @@ Tout ce qui utilise « primary » s'adapte en conséquence : boutons pleins, lie
 | `background` | Une couleur de base dont la teinte et la luminosité colorent la gamme de neutres et les surfaces. Facultatif. |
 | `contrast` | `"normal"` (par défaut) ou `"high"`, pour des filets et des paliers de texte plus marqués. |
 
-Chaque valeur est calculée en OKLCH et maintenue dans sRGB, et `--color-on-primary` est choisi pour être lisible sur l'accent. Le résultat est un élément `<style data-rebase-theme>` contenant les tokens clairs et sombres, ajouté à l'en-tête du document tant que `<Rebase>` est monté. `deriveRebaseTheme` et `buildThemeStyleSheet` de `@rebasepro/ui` vous donnent les mêmes tokens et la même feuille de style en dehors de `<Rebase>`.
+Chaque valeur est calculée en OKLCH et maintenue dans sRGB, et `--color-on-primary` est choisi pour être lisible sur l'accent. Le résultat est un élément `<style data-rebase-theme>` contenant les tokens clairs et sombres, ajouté à l'en-tête du document tant que `<Rebase>` est monté. `deriveRebaseTheme` et `buildThemeStyleSheet` de `@corabase/ui` vous donnent les mêmes tokens et la même feuille de style en dehors de `<Rebase>`.
 
 ## Polices
 
@@ -152,7 +152,7 @@ Par défaut, l'interface d'administration s'aligne sur le système d'exploitatio
 Pour ne proposer qu'un seul thème, prenez le contrôle du mode. Passez à `<Rebase>` un `modeController` dont la fonction `setMode` ignore le sélecteur, et appliquez la classe correspondante sur `<html>` — avec votre propre contrôleur, Corabase ne modifie pas les classes de la page :
 
 ```tsx
-import type { ModeController } from "@rebasepro/app";
+import type { ModeController } from "@corabase/app";
 
 // Dark only. `frontend/index.html` also needs <html class="dark">.
 const darkOnly: ModeController = {
@@ -168,7 +168,7 @@ const darkOnly: ModeController = {
 `<RebaseShell>` reçoit le nom et le logo affichés dans le volet latéral. Le même logo apparaît sur l'écran de connexion intégré. Placez les fichiers dans `frontend/public/` :
 
 ```tsx
-import { RebaseShell } from "@rebasepro/cms";
+import { RebaseShell } from "@corabase/cms";
 
 export function Shell() {
     return <RebaseShell title="Acme Ops" logo="/logo.svg" logoDark="/logo-dark.svg"/>;
@@ -191,7 +191,7 @@ L'écran de connexion intégré hérite automatiquement de votre couleur de marq
 Pour modifier ses textes ou ajouter votre propre contenu, fournissez à `<RebaseAuth>` une `LoginView` configurée. Dans le fichier généré `App.tsx`, `authController` est déjà disponible :
 
 ```tsx
-import { LoginView, RebaseAuth } from "@rebasepro/app";
+import { LoginView, RebaseAuth } from "@corabase/app";
 
 <RebaseAuth loginView={
     <LoginView

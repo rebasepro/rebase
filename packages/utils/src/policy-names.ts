@@ -1,4 +1,4 @@
-import { isPolicyShorthand, type SecurityOperation, type SecurityRule } from "@rebasepro/types";
+import { isPolicyShorthand, type SecurityOperation, type SecurityRule } from "@corabase/types";
 import { sha1Hex } from "./sha1";
 import { toPostgresIdentifier, truncateToBytes } from "./names";
 
@@ -173,7 +173,7 @@ function suffixFirstPolicyName(fullName: string, op: SecurityOperation): string 
  * that is unique as stored is left as it is.
  *
  * @param rule      The security rule as written in the collection config.
- * @param tableName The rule's table (see `getTableName` in `@rebasepro/common`).
+ * @param tableName The rule's table (see `getTableName` in `@corabase/common`).
  */
 export function getPolicyNamesForRule(rule: SecurityRule, tableName: string): string[] {
     const names = untruncatedPolicyNames(rule, tableName);
@@ -209,7 +209,7 @@ export const ADMIN_REQUEST_POLICY_SUFFIX = /_ar_[0-9a-f]{8}$/;
 
 /**
  * The name of an admin-only policy's companion — the `USING (true)` grant to
- * the admin request roles (`REBASE_ADMIN_REQUEST_ROLE`): the base name cut to
+ * the admin request roles (`CORABASE_ADMIN_REQUEST_ROLE`): the base name cut to
  * fit, then `_ar_` and a hash of the whole base name, at most 63 bytes, so two
  * bases that share a cut prefix never share a companion.
  */

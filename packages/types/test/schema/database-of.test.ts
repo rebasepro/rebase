@@ -23,7 +23,7 @@ function assertType<T extends true>(_proof?: T): void {
     void _proof;
 }
 
-// ── The spec's §4.1 schema, against what `rebase generate-sdk` writes for it ──
+// ── The spec's §4.1 schema, against what `corabase generate-sdk` writes for it ──
 
 type Spec = DatabaseOf<typeof specSchema>;
 type Generated = GeneratedSpecDatabase;

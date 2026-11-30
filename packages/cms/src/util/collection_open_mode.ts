@@ -1,4 +1,4 @@
-import type { AdminCollection, CollectionCustomView, ViewMode } from "@rebasepro/cms-types";
+import type { AdminCollection, CollectionCustomView, ViewMode } from "@corabase/cms-types";
 import { resolveCollectionViews } from "./resolutions";
 import { OpenEntityMode, resolveOpenEntityMode, resolveViewMode } from "./view_mode";
 

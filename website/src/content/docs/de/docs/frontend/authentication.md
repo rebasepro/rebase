@@ -1,5 +1,5 @@
 ---
-sourceHash: e7967d4c27a9db2f
+sourceHash: dcbadd16bea65254
 title: Authentifizierung & Login
 sidebar_label: Authentifizierung & Login
 description: Richten Sie den Auth-Controller, die Login-Ansicht und die Rollensimulation in Ihrem Corabase React-Frontend ein.
@@ -18,8 +18,8 @@ Corabase bietet einsatzbereite React-Komponenten und Hooks für die Authentifizi
 Der `useRebaseAuthController`-Hook ist das Kernstück der Frontend-Authentifizierung. Er verwaltet den aktuellen Benutzer, Tokens und die Session:
 
 ```typescript
-import { useRebaseAuthController } from "@rebasepro/app";
-import { createRebaseClient } from "@rebasepro/client";
+import { useRebaseAuthController } from "@corabase/app";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
@@ -45,14 +45,14 @@ Wenn sich Benutzer in Ihrer App über einen eigenen Provider anmelden (Clerk, Fi
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 ```
 
-Der danebenliegende `authController` meldet dann den angemeldeten Benutzer Ihres Providers (ein `AuthController` aus `@rebasepro/cms-types`), anstatt `client.auth` zu wrappen. Das Backend muss das Token ebenfalls akzeptieren: Siehe [Benutzerdefinierte Auth-Adapter](/docs/backend/auth-adapters) sowie [Eigener Auth-Provider](/docs/sdk/your-own-auth-provider/) für die vollständigen Details zur Client-Seite.
+Der danebenliegende `authController` meldet dann den angemeldeten Benutzer Ihres Providers (ein `AuthController` aus `@corabase/cms-types`), anstatt `client.auth` zu wrappen. Das Backend muss das Token ebenfalls akzeptieren: Siehe [Benutzerdefinierte Auth-Adapter](/docs/backend/auth-adapters) sowie [Eigener Auth-Provider](/docs/sdk/your-own-auth-provider/) für die vollständigen Details zur Client-Seite.
 
 ## Login-Ansicht
 
 Die `LoginView`-Komponente bietet ein vollständiges Login- und Registrierungsformular:
 
 ```tsx
-import { LoginView } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
 
 function App() {
     if (!authController.user) {

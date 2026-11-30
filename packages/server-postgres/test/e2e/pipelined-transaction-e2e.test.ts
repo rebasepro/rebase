@@ -27,12 +27,12 @@
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import pg from "pg";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresBootstrapper, createPostgresDatabaseConnection, openRebase, type OpenedRebase } from "../../src/index.js";
 import { runPipelinedTransaction, pipelineTarget } from "../../src/pipelined-transaction.js";
-import { authContextStatement, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { authContextStatement, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 import { tablesFromCollections } from "../helpers/tables.js";
 
 const notes: LegacyCollectionConfig = {
@@ -167,7 +167,7 @@ describe("pipelined transactions (E2E)", () => {
         // And the connection is clean after it: the read that explained the 404 ran as the caller.
         const [state] = await rebase.sql("SELECT current_user AS role, current_setting('app.uid', true) AS uid") as Record<string, unknown>[];
         expect(state.uid).toBe("");
-        expect(state.role).not.toBe(REBASE_USER_ROLE);
+        expect(state.role).not.toBe(CORABASE_USER_ROLE);
     });
 
     it("keeps a batch whole when its last row matches nothing: nothing before it commits", async () => {
@@ -209,7 +209,7 @@ describe("pipelined transactions (E2E)", () => {
         const [state] = await rebase.sql(
             "SELECT current_user AS role, current_setting('app.uid', true) AS uid, current_setting('transaction_read_only') AS ro, now() = statement_timestamp() AS fresh"
         ) as Record<string, unknown>[];
-        expect(state).toEqual({ role: expect.not.stringMatching(new RegExp(`^${REBASE_USER_ROLE}$`)), uid: "", ro: "off", fresh: true });
+        expect(state).toEqual({ role: expect.not.stringMatching(new RegExp(`^${CORABASE_USER_ROLE}$`)), uid: "", ro: "off", fresh: true });
     });
 
     describe("on a raw pool", () => {
@@ -236,7 +236,7 @@ describe("pipelined transactions (E2E)", () => {
         it("runs a read-only transaction read-only, in a batch of its own or in a block", async () => {
             const { db, pool } = target();
             for (const config of [{ accessMode: "read only" as const }, { accessMode: "read only" as const, isolationLevel: "repeatable read" as const }]) {
-                await expect(runPipelinedTransaction(db, pool, [context("ada", REBASE_USER_ROLE)], config,
+                await expect(runPipelinedTransaction(db, pool, [context("ada", CORABASE_USER_ROLE)], config,
                     tx => tx.execute("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'read only')")
                 )).rejects.toMatchObject({ cause: { code: "25006" } });
             }
@@ -244,17 +244,17 @@ describe("pipelined transactions (E2E)", () => {
 
         it("sets the caller's context for every statement of a read, each in its own batch", async () => {
             const { db, pool } = target();
-            const seen = await runPipelinedTransaction(db, pool, [context("ada", REBASE_USER_ROLE)], { accessMode: "read only" }, async tx => {
+            const seen = await runPipelinedTransaction(db, pool, [context("ada", CORABASE_USER_ROLE)], { accessMode: "read only" }, async tx => {
                 const first = await tx.execute("SELECT current_setting('app.uid') AS uid, current_user AS role");
                 const second = await tx.execute("SELECT count(*)::int AS n FROM public.notes");
                 return [first.rows[0], second.rows[0]];
             });
-            expect(seen).toEqual([{ uid: "ada", role: REBASE_USER_ROLE }, { n: 1 }]);
+            expect(seen).toEqual([{ uid: "ada", role: CORABASE_USER_ROLE }, { n: 1 }]);
         });
 
         it("keeps a nested savepoint's failure to itself", async () => {
             const { db, pool } = target();
-            const titles = await runPipelinedTransaction(db, pool, [context("ada", REBASE_USER_ROLE)], { accessMode: "read write" }, async tx => {
+            const titles = await runPipelinedTransaction(db, pool, [context("ada", CORABASE_USER_ROLE)], { accessMode: "read write" }, async tx => {
                 await tx.execute("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'kept')");
                 await expect(tx.transaction(async nested => {
                     await nested.execute("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'undone')");
@@ -271,8 +271,8 @@ describe("pipelined transactions (E2E)", () => {
         it("commits nothing when nothing was sent, and rolls back a failed write whole", async () => {
             const { db, pool } = target();
             const before = (await observer.query("SELECT xact_commit FROM pg_stat_database WHERE datname = current_database()")).rows[0].xact_commit;
-            await runPipelinedTransaction(db, pool, [context("ada", REBASE_USER_ROLE)], { accessMode: "read write" }, async () => "nothing");
-            await expect(runPipelinedTransaction(db, pool, [context("ada", REBASE_USER_ROLE)], { accessMode: "read write" }, async tx => {
+            await runPipelinedTransaction(db, pool, [context("ada", CORABASE_USER_ROLE)], { accessMode: "read write" }, async () => "nothing");
+            await expect(runPipelinedTransaction(db, pool, [context("ada", CORABASE_USER_ROLE)], { accessMode: "read write" }, async tx => {
                 await tx.execute("INSERT INTO public.notes (owner_id, title) VALUES ('ada', 'rolled back')");
                 throw new Error("after the write");
             })).rejects.toThrow("after the write");

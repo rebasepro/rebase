@@ -11,7 +11,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION } from "@rebasepro/types";
+import { BUNDLE_FORMAT_VERSION, LEGACY_LAYOUT_REMEDY, RUNTIME_CONTRACT_VERSION } from "@corabase/types";
 import { loadBundle, readBundleManifest, BundleError } from "./bundle";
 
 let scratch: string;

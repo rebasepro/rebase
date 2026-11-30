@@ -1,10 +1,10 @@
 /**
  * The names the schema generator gives a table's Drizzle variable and its enum
- * types. (The panel's relation helpers live in `@rebasepro/cms-types`.)
+ * types. (The panel's relation helpers live in `@corabase/cms-types`.)
  *
  * @module
  */
-import { toSnakeCase } from "@rebasepro/utils";
+import { toSnakeCase } from "@corabase/utils";
 
 /**
  * A JavaScript identifier: what a generated `export const <name> =` needs.
@@ -30,8 +30,8 @@ const JS_IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
  *                          "',' expected"
  *
  * That file is imported by the server, so the failure is not one broken
- * collection — `rebase build` and `db push` fail at tsc for the whole
- * directory. And it is reachable from a documented flow: `rebase init` against
+ * collection — `corabase build` and `db push` fail at tsc for the whole
+ * directory. And it is reachable from a documented flow: `corabase init` against
  * a database holding a table called `2024_archive` writes a collection file
  * that parses and a schema file that does not.
  *

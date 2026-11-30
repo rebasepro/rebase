@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d29618687855b39
+sourceHash: 0d4f04d2570b2044
 title: Stile della UI personalizzata
 sidebar_label: Stile della UI personalizzata
 description: Costruisci viste personalizzate, home page e azioni usando gli stessi componenti e token di tema del resto dell'admin, così che abbiano un aspetto nativo e seguano il tema.
@@ -17,10 +17,10 @@ L'alternativa è inventare un secondo design language all'interno della stessa a
 
 ## La regola
 
-**Importa i componenti da `@rebasepro/ui`. Ricorri a un semplice `<div>` e a una classe solo per il layout.**
+**Importa i componenti da `@corabase/ui`. Ricorri a un semplice `<div>` e a una classe solo per il layout.**
 
 ```tsx
-import { Alert, Button, Card, Chip, Typography } from "@rebasepro/ui";
+import { Alert, Button, Card, Chip, Typography } from "@corabase/ui";
 
 export function DashboardView() {
     return (
@@ -70,19 +70,19 @@ La UI di prodotto non scende mai sotto `text-xs`, con una sola eccezione: la var
 
 ## Configurazione
 
-La UI personalizzata richiede il CSS del tema e Tailwind puntati sui pacchetti, altrimenti le classi di utilità utilizzate *all'interno* di `@rebasepro/ui` non verranno mai generate:
+La UI personalizzata richiede il CSS del tema e Tailwind puntati sui pacchetti, altrimenti le classi di utilità utilizzate *all'interno* di `@corabase/ui` non verranno mai generate:
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
 /* Without this, Tailwind never scans the kit's own classes. */
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-`rebase init` scrive questo per te. Se la tua vista personalizzata viene renderizzata priva di stile, questa è la prima cosa da verificare.
+`corabase init` scrive questo per te. Se la tua vista personalizzata viene renderizzata priva di stile, questa è la prima cosa da verificare.
 
 ## Checklist
 

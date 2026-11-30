@@ -1,5 +1,5 @@
 ---
-sourceHash: 72e7a6c714154369
+sourceHash: 42baba9a2697a13f
 title: Suscripciones en tiempo real
 sidebar_label: Tiempo real
 description: Suscríbase a los cambios de datos en vivo con el SDK tipado de Corabase mediante listeners en tiempo real basados en WebSocket.
@@ -214,7 +214,7 @@ El cliente WebSocket gestiona la autenticación automáticamente:
 Todo lo que figura en la lista después del cierre de sesión se incorporó en la versión 0.24.
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },

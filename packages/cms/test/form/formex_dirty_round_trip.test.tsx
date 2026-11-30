@@ -6,7 +6,7 @@
  * exist.
  */
 import { act, renderHook } from "@testing-library/react";
-import { useCreateFormex } from "@rebasepro/forms";
+import { useCreateFormex } from "@corabase/forms";
 
 type Doc = { title: string; tags: string[]; address: { city: string } };
 

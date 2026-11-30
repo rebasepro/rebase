@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { AdminCollection, CollectionConfig, RelationProperty } from "@rebasepro/cms-types";
+import type { AdminCollection, CollectionConfig, RelationProperty } from "@corabase/cms-types";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 
@@ -34,7 +34,7 @@ jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () =>
     })
 }));
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { RelationFieldBinding } from "../../src/form/field_bindings/RelationFieldBinding";
 import { fakeFieldProps, fakeFormContext } from "../helpers/fakes";
 

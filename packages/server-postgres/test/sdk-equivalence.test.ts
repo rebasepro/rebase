@@ -18,16 +18,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { compileTables, toTableAccessor, type AnySchemaDef } from "@rebasepro/common";
-import { collectionsToTableDefs, type LegacyCollectionConfig, isLegacyPostgresCollection } from "@rebasepro/common/migrate";
-import { generateTypedefs } from "@rebasepro/codegen";
+import { compileTables, toTableAccessor, type AnySchemaDef } from "@corabase/common";
+import { collectionsToTableDefs, type LegacyCollectionConfig, isLegacyPostgresCollection } from "@corabase/common/migrate";
+import { generateTypedefs } from "@corabase/codegen";
 import {
     isRelationDef,
     isTableDef,
     isViewDef,
     type SecurityRule,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import { compareSdk, unexplainedDifferences, SDK_ALLOWED_DIFFERENCES, type SdkDifference } from "../../codegen/test/helpers/sdk-diff";
 import { PLAN_GOLDEN_DIR, SAAS_PLAN_GOLDEN_DIR, loadPlanCorpus, type PlanCorpus, type PlanCorpusSet } from "./helpers/plan-corpus";

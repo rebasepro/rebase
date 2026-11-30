@@ -17,7 +17,7 @@ import {
 /**
  * One fixture per check, each of which fails it.
  *
- * `rebase doctor` compared three descriptions of a schema — the right check for
+ * `corabase doctor` compared three descriptions of a schema — the right check for
  * a project that works, and the wrong one for a project that has never worked.
  * Everything below breaks a first run, and every one of them happens before a
  * table is compared.
@@ -119,18 +119,18 @@ describe(".env sanity", () => {
     });
 
     it("parses a .env without touching process.env", () => {
-        const before = process.env.REBASE_DOCTOR_FIXTURE;
+        const before = process.env.CORABASE_DOCTOR_FIXTURE;
         const values = parseEnvFile([
             "# a comment",
-            "REBASE_DOCTOR_FIXTURE=1",
+            "CORABASE_DOCTOR_FIXTURE=1",
             "export JWT_SECRET=\"quoted value\"",
             "MALFORMED"
         ].join("\n"));
 
-        expect(values.REBASE_DOCTOR_FIXTURE).toBe("1");
+        expect(values.CORABASE_DOCTOR_FIXTURE).toBe("1");
         expect(values.JWT_SECRET).toBe("quoted value");
         expect(values.MALFORMED).toBeUndefined();
-        expect(process.env.REBASE_DOCTOR_FIXTURE).toBe(before);
+        expect(process.env.CORABASE_DOCTOR_FIXTURE).toBe(before);
     });
 
     it("reads a trailing comment as a comment, as the server's dotenv does", () => {
@@ -151,8 +151,8 @@ describe(".env sanity", () => {
 describe("version skew", () => {
     it("reports one package pinned to two versions, and names both files", () => {
         const [finding] = checkVersionSkew([
-            { file: "package.json", name: "@rebasepro/server", range: "^0.17.3" },
-            { file: "backend/package.json", name: "@rebasepro/server", range: "^0.16.0" }
+            { file: "package.json", name: "@corabase/server", range: "^0.17.3" },
+            { file: "backend/package.json", name: "@corabase/server", range: "^0.16.0" }
         ]);
         expect(finding.severity).toBe("error");
         expect(finding.message).toContain("^0.17.3");
@@ -164,8 +164,8 @@ describe("version skew", () => {
 
     it("ignores workspace and link protocols, which resolve to one build", () => {
         expect(checkVersionSkew([
-            { file: "package.json", name: "@rebasepro/server", range: "workspace:*" },
-            { file: "backend/package.json", name: "@rebasepro/server", range: "^0.17.3" }
+            { file: "package.json", name: "@corabase/server", range: "workspace:*" },
+            { file: "backend/package.json", name: "@corabase/server", range: "^0.17.3" }
         ])).toEqual([]);
     });
 
@@ -178,8 +178,8 @@ describe("version skew", () => {
 
     it("says nothing when every declaration agrees", () => {
         expect(checkVersionSkew([
-            { file: "package.json", name: "@rebasepro/server", range: "^0.17.3" },
-            { file: "backend/package.json", name: "@rebasepro/server", range: "^0.17.3" }
+            { file: "package.json", name: "@corabase/server", range: "^0.17.3" },
+            { file: "backend/package.json", name: "@corabase/server", range: "^0.17.3" }
         ])).toEqual([]);
     });
 });
@@ -284,21 +284,21 @@ describe("atlas binary state on disk", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), "doctor-atlas-"));
         const store = path.join(root, "node_modules", ".pnpm");
         const atlasDir = path.join(store, "@ariga+atlas@1.0.0", "node_modules", "@ariga", "atlas");
-        const driverDir = path.join(store, "@rebasepro+server-postgres@0.0.0", "node_modules", "@rebasepro", "server-postgres");
+        const driverDir = path.join(store, "@corabase+server-postgres@0.0.0", "node_modules", "@corabase", "server-postgres");
         fs.mkdirSync(atlasDir, { recursive: true });
         fs.mkdirSync(driverDir, { recursive: true });
         fs.writeFileSync(path.join(atlasDir, "package.json"), JSON.stringify({ name: "@ariga/atlas", version: "1.0.0", bin: { atlas: "atlas" } }));
         fs.writeFileSync(path.join(atlasDir, "atlas"), "#!/bin/sh\n");
-        fs.writeFileSync(path.join(driverDir, "package.json"), JSON.stringify({ name: "@rebasepro/server-postgres", version: "0.0.0", dependencies: { "@ariga/atlas": "1.0.0" } }));
+        fs.writeFileSync(path.join(driverDir, "package.json"), JSON.stringify({ name: "@corabase/server-postgres", version: "0.0.0", dependencies: { "@ariga/atlas": "1.0.0" } }));
         // The driver's own node_modules links to atlas, and carries the .bin shim.
         fs.mkdirSync(path.join(driverDir, "node_modules", "@ariga"), { recursive: true });
         fs.symlinkSync(atlasDir, path.join(driverDir, "node_modules", "@ariga", "atlas"));
         fs.mkdirSync(path.join(driverDir, "node_modules", ".bin"), { recursive: true });
         fs.writeFileSync(path.join(driverDir, "node_modules", ".bin", "atlas"), "#!/bin/sh\n");
         // The project depends on the driver only.
-        fs.mkdirSync(path.join(root, "node_modules", "@rebasepro"), { recursive: true });
-        fs.symlinkSync(driverDir, path.join(root, "node_modules", "@rebasepro", "server-postgres"));
-        fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "app", dependencies: { "@rebasepro/server-postgres": "0.0.0" } }));
+        fs.mkdirSync(path.join(root, "node_modules", "@corabase"), { recursive: true });
+        fs.symlinkSync(driverDir, path.join(root, "node_modules", "@corabase", "server-postgres"));
+        fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "app", dependencies: { "@corabase/server-postgres": "0.0.0" } }));
 
         const state = readAtlasBinaryState(root);
         expect(state).not.toBeNull();

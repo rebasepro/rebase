@@ -10,11 +10,11 @@ A developer adds one connector in claude.ai (Settings → Connectors), signs in
 with their Corabase account, and gets their projects, the cloud operations on
 them, and each project's data, including the `show_table` table view. It
 works from claude.ai on the web, the desktop app and mobile, where the local
-`rebase-mcp` stdio server cannot run.
+`corabase-mcp` stdio server cannot run.
 
 Today that takes two kinds of connector:
 
-| | Local `rebase-mcp` (stdio) | Per-app `/mcp` |
+| | Local `corabase-mcp` (stdio) | Per-app `/mcp` |
 |---|---|---|
 | Runs | on the developer's machine | inside each deployed app |
 | Signs in as | the service key or an `rk_` key from `.env` | a user of that app (OAuth) |
@@ -67,7 +67,7 @@ the reply (and, for show_table, the ui:// view the control plane serves)
 
 ### Where it runs: inside the control plane
 
-The control plane is already a Corabase app built on `@rebasepro/server`, with
+The control plane is already a Corabase app built on `@corabase/server`, with
 users, organizations, project membership, the scope vocabulary
 (`project:read`, `project:deploy`, `project:logs`, `project:env`,
 `project:studio`, …) and an OAuth 2.1 authorization server it gets for free
@@ -80,8 +80,8 @@ replaced:
   The control plane must not expose its own database (projects, deployments,
   billing rows) through the default tools, so it replaces them, not adds to
   them.
-- **The control plane** registers the tools below, and `REBASE_MCP_ENABLED`
-  plus `REBASE_PUBLIC_URL` turn the endpoint on.
+- **The control plane** registers the tools below, and `CORABASE_MCP_ENABLED`
+  plus `CORABASE_PUBLIC_URL` turn the endpoint on.
 
 A separate service was considered and rejected. It would need its own OAuth
 server, its own copy of the membership rules, and a credential to call the
@@ -156,10 +156,10 @@ so, with the fix (redeploy, or the next fleet rollout).
 #### The tenant endpoint: `POST /api/admin/mcp`
 
 - Mounted when platform tokens are configured
-  (`REBASE_PLATFORM_TOKEN_KEY` + `REBASE_PLATFORM_TOKEN_AUDIENCE`), and only
+  (`CORABASE_PLATFORM_TOKEN_KEY` + `CORABASE_PLATFORM_TOKEN_AUDIENCE`), and only
   then. It accepts `rpt_` tokens and nothing else: no OAuth, no `rk_` keys, no
   session tokens, no `.well-known` documents.
-- Independent of `REBASE_MCP_ENABLED`. That variable is the customer's decision
+- Independent of `CORABASE_MCP_ENABLED`. That variable is the customer's decision
   to hand credentials to third-party software. The platform endpoint gives no
   third party anything, so it does not need that decision, and turning it on
   does not open the public `/mcp`.
@@ -335,7 +335,7 @@ implementation beside the OAuth store.
 ## MCP Apps: `show_table`, `show_record`, `show_app`
 
 - **The view** (`ui://rebase/app.html`) is served by the connector, from the
-  same `@rebasepro/mcp-apps` build the server already inlines: the admin
+  same `@corabase/mcp-apps` build the server already inlines: the admin
   panel's own components (`<Rebase>`, `CollectionPanel`, `RecordForm`)
   over a data driver that calls tools. `resources/list` and `resources/read`
   answer from the control plane. The tenant is never asked for
@@ -344,7 +344,7 @@ implementation beside the OAuth store.
   `ui://rebase/app.html?v=<12 hex>` — because Claude caches a view per URI
   and would otherwise never fetch a new build; `resources/read` matches on
   `mcpAppBaseUri(uri)`, so the bare address and a stale
-  version still read the current document. Both come from `@rebasepro/server`.
+  version still read the current document. Both come from `@corabase/server`.
 - **The screen** is built by the tenant's own `show_table`,
   `show_record` or `show_app`, under the platform token: the tenant holds the
   tables, checks the arguments as its read and write tools would (and
@@ -375,8 +375,8 @@ implementation beside the OAuth store.
   after a write, goes to `query`.
 - **Apps the model writes** (`show_app`'s `code`) run in the same frame, with
   a `require` that serves the modules `MCP_APP_MODULES` lists
-  (`@rebasepro/types`): `react`, the whole UI kit, the row hooks of
-  `@rebasepro/app` and the admin blocks of `@rebasepro/cms`. The tenant's
+  (`@corabase/types`): `react`, the whole UI kit, the row hooks of
+  `@corabase/app` and the admin blocks of `@corabase/cms`. The tenant's
   compiler refuses any other module or name before the app opens. They reach
   nothing the view cannot: the host's `tools/call`, as the person. A
   residual: code in the frame could post a `tools/call` to the host directly,
@@ -412,7 +412,7 @@ and shows as "via the Corabase connector" in the console. The tenant logs
 `[Auth] Platform token accepted` with the token's `jti`.
 
 The organization's activity log (what the console's Activity page and
-`rebase cloud activity` read) records the connector's actions as the person,
+`corabase cloud activity` read) records the connector's actions as the person,
 labelled "<email> via the Corabase connector". Deploys, rollbacks and env
 changes are recorded by the control plane's own routes, which see that the
 in-process request was the connector's: the mark is the `Request` object in a
@@ -425,7 +425,7 @@ the saas branch `feat/hosted-mcp-connector-audit`, stacked on it.
 
 Two things are left out on purpose:
 
-- `runtime-token` (what `rebase cloud cron` uses) issues `cron:read` only. The
+- `runtime-token` (what `corabase cloud cron` uses) issues `cron:read` only. The
   connector signs its own tokens after its own gates, and nothing in the CLI
   would use more; issuing `data:*` there would hand a `--can logs` token a way
   into project data that no command needs.
@@ -466,7 +466,7 @@ branch is merged; until then the first ships without the activity log.
    signing key derived from `ENCRYPTION_KEY`, both variables injected on every
    tenant path, and the `runtime-token` function.
 2. The ten tools, each a thin adapter over an in-process call or a tenant call.
-3. `REBASE_MCP_ENABLED=true`, `REBASE_PUBLIC_URL`, the scope vocabulary.
+3. `CORABASE_MCP_ENABLED=true`, `CORABASE_PUBLIC_URL`, the scope vocabulary.
 4. Tests: every tool against a member, an admin, a narrowed grant and a
    switched-off Studio. Confirmation binding, expiry and replay. A tenant reply
    that is hostile (huge, slow, `set-cookie`).
@@ -477,7 +477,7 @@ entries, and this file kept as the design record.
 
 ## Rollout order
 
-1. Release the framework (a `@rebasepro/server` with items 1–7) and roll the
+1. Release the framework (a `@corabase/server` with items 1–7) and roll the
    managed runtime to it. On its own this changes nothing on any tenant: the
    platform endpoint is off without the platform variables.
 2. Ship the control plane with the platform-token signing key and env

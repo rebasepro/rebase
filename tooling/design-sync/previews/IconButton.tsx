@@ -43,7 +43,7 @@ import {
     KeyIcon,
     ShieldIcon,
     CalendarIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // Ported from UIReferenceView's "IconButton — sizes" section.
 export const Sizes = () => (
@@ -149,7 +149,7 @@ const GALLERY_ICONS: { name: string; Icon: React.ComponentType<{ size?: number }
 export const IconGallery = () => (
     <div className="p-4 w-[700px]">
         <div className="text-xs font-mono text-surface-500 mb-3">
-            {GALLERY_ICONS.length} icons from @rebasepro/ui (lucide-react re-exports)
+            {GALLERY_ICONS.length} icons from @corabase/ui (lucide-react re-exports)
         </div>
         <div className="grid grid-cols-7 gap-4">
             {GALLERY_ICONS.map(({ name, Icon }) => (

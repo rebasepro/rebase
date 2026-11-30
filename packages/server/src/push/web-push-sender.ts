@@ -1,4 +1,4 @@
-import type { PushDelivery, PushSender, PushTarget } from "@rebasepro/types";
+import type { PushDelivery, PushSender, PushTarget } from "@corabase/types";
 import { encryptPayload, vapidAuthorization, type VapidKeys } from "./web-push-crypto";
 
 /** How long one push service gets to answer. */

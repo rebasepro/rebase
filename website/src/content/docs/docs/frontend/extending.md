@@ -15,7 +15,7 @@ Every mechanism below is the same thing underneath: a React component put in a p
 :::
 
 Everything here is the **admin panel**. For the server — narrowing a read,
-adding a route, embedding the driver in your own process, `rebase eject` — see
+adding a route, embedding the driver in your own process, `corabase eject` — see
 [Corabase doesn't do X](/docs/backend/extending), which is the same kind of table
 for the backend.
 
@@ -40,11 +40,11 @@ for the backend.
 | Put a figure on a collection's home-page card | `home.card.widget` slot | app/plugin | [Slots](/docs/frontend/slots) |
 | Inject UI at a specific chrome location | `slots` | app/plugin | [Slots](/docs/frontend/slots) |
 | Ship several extensions as one installable unit | `plugins` | app | [Plugins](/docs/plugins) |
-| Style the thing I just built | `@rebasepro/ui` + theme tokens | any | [Styling Custom UI](/docs/frontend/styling) |
+| Style the thing I just built | `@corabase/ui` + theme tokens | any | [Styling Custom UI](/docs/frontend/styling) |
 
 :::tip[Whatever you pick, build it from the kit]
 Every mechanism below hands you a React component and says nothing about what to
-fill it with. Use `@rebasepro/ui` components and the theme's colour tokens rather
+fill it with. Use `@corabase/ui` components and the theme's colour tokens rather
 than hand-written CSS — a custom view is still an admin view, and a hardcoded
 colour is invisible in one of the two themes. See
 [Styling Custom UI](/docs/frontend/styling).
@@ -138,7 +138,7 @@ offered in the collection's view switcher beside List, Table, Cards and Board.
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 import { MapView } from "../components/MapView";
 
@@ -161,7 +161,7 @@ Or register the component once and name it by key:
 ```
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -191,8 +191,8 @@ beside it, `tableController.ids[i]` for `tableController.rows[i]`.
 `selectionController` speaks ids and rows too:
 
 ```tsx
-import type { CollectionCustomViewParams } from "@rebasepro/cms-types";
-import { Card, Typography } from "@rebasepro/ui";
+import type { CollectionCustomViewParams } from "@corabase/cms-types";
+import { Card, Typography } from "@corabase/ui";
 
 function CardsView({ tableController, highlightedIds, onRowClick }: CollectionCustomViewParams) {
     return <div className="grid grid-cols-3 gap-4 p-4">
@@ -259,7 +259,7 @@ panel shows, this is the wrong page. The server has its own ladder:
 | Redact a value on the way out | `afterRead` hook | [Table hooks](/docs/collections/callbacks) |
 | Add an endpoint of my own | custom function | [Custom Functions](/docs/backend/custom-functions) |
 | Make search find substrings *and* fold accents | `search.mode: "hybrid"` | [Search](/docs/backend/search) |
-| Own the server process | custom server, then `rebase eject` | [Extending the server](/docs/backend/extending) |
+| Own the server process | custom server, then `corabase eject` | [Extending the server](/docs/backend/extending) |
 
 → [Corabase doesn't do X](/docs/backend/extending)
 

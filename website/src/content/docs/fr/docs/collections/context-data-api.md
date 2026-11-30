@@ -1,5 +1,5 @@
 ---
-sourceHash: aaaaecaefd6bb6c4
+sourceHash: 5c04a29c1fd369f5
 title: L'API context.data
 sidebar_label: API context.data
 description: Lisez et écrivez dans d'autres tables depuis un hook de table avec context.data — ses méthodes, les privilèges avec lesquels il s'exécute, la sémantique des transactions et la connexion maintenue par un hook.
@@ -45,7 +45,7 @@ Chaque accesseur de table (`context.data.<slug>`) fournit ces méthodes :
 
 ### Limites connues in-process
 
-La même surface via HTTP (`@rebasepro/client`) réalise certaines choses que celle in-process (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) ne fait pas. Rien de tout cela n'est nouveau dans la version 0.31 :
+La même surface via HTTP (`@corabase/client`) réalise certaines choses que celle in-process (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) ne fait pas. Rien de tout cela n'est nouveau dans la version 0.31 :
 
 - Une ligne in-process ne comporte aucun `_matches` de recherche ni aucune version : `etagOf(row)` vaut `undefined`, passez donc `ifMatch` à partir d'une ligne lue via HTTP.
 - `listenCount()` n'est pas disponible in-process : elle lève l'erreur « Realtime is not available ».
@@ -119,7 +119,7 @@ Pour un enregistrement qui doit faire référence à la ligne, écrivez-le avec 
 :::caution[Cette page indiquait auparavant le contraire]
 Les versions précédentes de cette page indiquaient que les hooks (alors appelés callbacks) contournaient toujours le RLS et disposaient d'un « accès complet à la base de données sans tenir compte des autorisations de l'utilisateur déclencheur ». C'était incorrect, et trompeur sur le plan de la sécurité — cela incitait à écrire des hooks en partant du principe qu'ils pouvaient toujours tout voir.
 
-Le comportement décrit ci-dessus est vérifié de bout en bout avec Postgres par le cas de test `"scopes context.data to the caller when a callback runs on a user request"` dans la suite de tests d'application du RLS de `@rebasepro/server-postgres`.
+Le comportement décrit ci-dessus est vérifié de bout en bout avec Postgres par le cas de test `"scopes context.data to the caller when a callback runs on a user request"` dans la suite de tests d'application du RLS de `@corabase/server-postgres`.
 :::
 
 ## Sémantique des transactions
@@ -173,4 +173,4 @@ Ainsi :
 - Récupérez ce dont un hook a besoin avant l'écriture lorsque c'est possible — côté client ou dans une [fonction personnalisée](/docs/backend/custom-functions) qui procède ensuite à l'écriture.
 - Envoyez les lignes dont les hooks sont lents par lots plus petits.
 - Si de nombreux hooks lents doivent s'exécuter simultanément par conception, augmentez `DB_POOL_MAX`, dans la limite de ce que `max_connections` de la base de données autorise pour chaque instance.
-- Avec `REBASE_METRICS=true`, `/metrics` rapporte `rebase_db_pool_wait_ms` : le temps d'attente de chaque requête pour obtenir une connexion. Un pool sain maintient cette valeur proche de zéro ; une traîne qui augmente avec le trafic indique des requêtes faisant la queue pour des connexions monopolisées par des hooks. Voir [Metrics](/docs/deployment/self-hosting/#metrics).
+- Avec `CORABASE_METRICS=true`, `/metrics` rapporte `rebase_db_pool_wait_ms` : le temps d'attente de chaque requête pour obtenir une connexion. Un pool sain maintient cette valeur proche de zéro ; une traîne qui augmente avec le trafic indique des requêtes faisant la queue pour des connexions monopolisées par des hooks. Voir [Metrics](/docs/deployment/self-hosting/#metrics).

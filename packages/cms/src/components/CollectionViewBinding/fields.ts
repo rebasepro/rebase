@@ -1,6 +1,6 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
-import type { PropertyColumnConfig } from "@rebasepro/app";
-import { ROW_ACTIONS_COLUMN } from "@rebasepro/app";
+import type { AdminCollection } from "@corabase/cms-types";
+import type { PropertyColumnConfig } from "@corabase/app";
+import { ROW_ACTIONS_COLUMN } from "@corabase/app";
 import { getPropertyInPath } from "../../util/property_utils";
 
 /** The root property of a column id: `address` for `address.city`. */

@@ -26,7 +26,7 @@ jest.mock("drizzle-orm/node-postgres", () => ({
 }));
 
 // ── Mock logger ───────────────────────────────────────────────────────────────
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: {
         debug: jest.fn(),
         info: jest.fn(),
@@ -273,12 +273,12 @@ describe("DatabasePoolManager", () => {
 
         /**
          * `ℹ️ [INFO] [DatabasePoolManager] Shutting down pool for rebase` was
-         * the last line of every `rebase db branch create`, `delete` and
+         * the last line of every `corabase db branch create`, `delete` and
          * `prune`: the CLI's own pool ending as the command finished, which is
          * nothing the reader asked about.
          */
         it("says so at debug, not info: closing a pool is routine, and CLI commands close theirs on every run", async () => {
-            const { logger } = jest.requireMock("@rebasepro/server") as {
+            const { logger } = jest.requireMock("@corabase/server") as {
                 logger: { debug: jest.Mock; info: jest.Mock };
             };
             const manager = new DatabasePoolManager(VALID_CONNECTION_STRING);

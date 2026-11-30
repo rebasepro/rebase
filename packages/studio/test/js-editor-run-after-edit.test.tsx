@@ -27,7 +27,7 @@ const registry = { getCollection: () => undefined };
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useRebaseContext: () => appContext,
     useRebaseClient: () => appClient,
@@ -44,7 +44,7 @@ jest.mock("@rebasepro/app", () => ({
     UserSelectPopover: () => null
 }));
 
-jest.mock("@rebasepro/client", () => ({
+jest.mock("@corabase/client", () => ({
     createRebaseClient: () => ({ data: appClient.data, setAuthTokenGetter: () => undefined, close: () => undefined }),
     createMemoryStorage: () => ({ getItem: () => null, setItem: () => undefined, removeItem: () => undefined })
 }));

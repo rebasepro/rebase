@@ -40,7 +40,7 @@ export default defineConfig(() => ({
     },
     resolve: {
         alias: {
-            "@rebasepro/types": path.resolve(__dirname, "../types/src")
+            "@corabase/types": path.resolve(__dirname, "../types/src")
         }
     }
 }));

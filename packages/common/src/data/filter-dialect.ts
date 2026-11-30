@@ -29,7 +29,7 @@ import {
     FilterCondition,
     LIST_OPS,
     NULL_OPS
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 // ---------------------------------------------------------------------------
 // Value stringification
@@ -247,8 +247,8 @@ const VALID_OPERATOR_LIST = ALL_WHERE_FILTER_OPS.join(", ");
  * admin panel (`buildRebaseData.ts`) all decode through it. Two constraints
  * follow.
  *
- * - It cannot throw the server's `ApiError`. `@rebasepro/common` does not
- *   depend on `@rebasepro/server` (the dependency runs the other way), and a
+ * - It cannot throw the server's `ApiError`. `@corabase/common` does not
+ *   depend on `@corabase/server` (the dependency runs the other way), and a
  *   browser client has no error handler to render an `ApiError` with. So the
  *   rejection is this plain `Error` subclass, whose `message` reads correctly
  *   wherever it surfaces — a rejected promise in an app, a 400 body over HTTP.

@@ -8,7 +8,7 @@
  *
  * @example
  * ```ts
- * import { requestLogger } from "@rebasepro/server";
+ * import { requestLogger } from "@corabase/server";
  * app.use("/*", requestLogger());
  * ```
  */

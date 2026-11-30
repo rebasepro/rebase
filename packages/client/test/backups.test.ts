@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { createBackups } from "../src/backups";
 import { createTransport } from "../src/transport";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 
 const KEY = "2026/09/nightly.dump";
 const LINK = { url: "/api/admin/backups/download?key=x&token=t0k", token: "t0k", expiresIn: 60 };

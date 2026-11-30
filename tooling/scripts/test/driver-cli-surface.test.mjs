@@ -1,7 +1,7 @@
 /**
  * Every script the driver's CLI spawns must exist in the published tarball.
  *
- * `@rebasepro/server-postgres` runs four things as child processes, located by
+ * `@corabase/server-postgres` runs four things as child processes, located by
  * path relative to its own CLI: the Drizzle schema generator, the Postgres DDL
  * planner, the introspector and the schema doctor. For years those paths pointed
  * at `<pkg>/schema/<name>.ts` and resolved only because `files` shipped `src`.
@@ -9,7 +9,7 @@
  * `dff34e8688` removed `src` from sixteen tarballs to stop shipping the same
  * bytes twice. It was right about the bytes and it deleted this package's entire
  * command surface: no `dist/cli.js` had ever been built, so the published 0.18.0
- * driver contained no CLI at all. `rebase schema generate`, every `rebase db …`
+ * driver contained no CLI at all. `corabase schema generate`, every `corabase db …`
  * and `rebase introspect` failed for every npm consumer, and because the parent
  * CLI reports a missing driver CLI as "Dependencies are not installed", the
  * message accused the user's install. The visible symptom was a scaffolded
@@ -51,7 +51,7 @@ test("the driver's own CLI is built", () => {
     assert.ok(
         existsSync(path.join(PKG, "dist", "cli.js")),
         "packages/server-postgres/dist/cli.js is missing. The parent CLI resolves the driver's " +
-        "command surface as dist/cli.js; without it every `rebase db`/`schema` command reports " +
+        "command surface as dist/cli.js; without it every `corabase db`/`schema` command reports " +
         "\"Dependencies are not installed\". Add it to the `lib.entry` map in vite.config.ts."
     );
 });
@@ -138,7 +138,7 @@ test("the build banner introduces no colliding identifiers", () => {
  * `.ts` entry, `node` for anything else. That was right for exactly as long as
  * the driver shipped `src/`. When it started shipping `dist/cli.js`, both copies
  * silently switched to plain `node` — and the driver loads the PROJECT's
- * TypeScript collections in process. `rebase schema stale` could no longer
+ * TypeScript collections in process. `corabase schema stale` could no longer
  * resolve `./authors` onto `authors.ts` and answered "⏭ Not checked" on the
  * stock scaffold, exiting 0.
  *

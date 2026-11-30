@@ -34,7 +34,7 @@ Each one changes the work. My recommendation comes first.
 - Why: it is the rule you set on 10-20, "customizing = a component in a place, never a flag per feature".
 
 **D3. The UI kit's unused `CollectionView` set** (`packages/ui/src/views/CollectionView/`, about 2,300 lines, public, with a docs page).
-- Recommendation: **deprecate it in place.** It is a second implementation with no replacement inside `@rebasepro/ui`, so there is no alias: the components warn once on mount and the docs page says to use the cms blocks.
+- Recommendation: **deprecate it in place.** It is a second implementation with no replacement inside `@corabase/ui`, so there is no alias: the components warn once on mount and the docs page says to use the cms blocks.
 - Deprecate with it the four cms adapters that exist only to feed it: `useCollectionDataController`, `createStaticDataController`, `mapPropertyToConfig`, `mapPropertiesToConfigs`.
 - Why: the cms bindings carry permissions, slots, overrides, realtime and saved state. Two implementations of one view is what the audit flags.
 
@@ -44,8 +44,8 @@ Each one changes the work. My recommendation comes first.
 - Fix the JSDoc of `propertiesOrder` to say what it does: it reorders, never hides.
 
 **D5. Module names inside a Claude-written app.**
-- Recommendation: **the real package names**: `@rebasepro/cms`, `@rebasepro/app`, `@rebasepro/ui`. Each maps, in the view, to a curated subset of that package.
-- `"@rebasepro/mcp-apps"` goes away, and so do `CollectionView`, `RecordForm` and `openRecord`.
+- Recommendation: **the real package names**: `@corabase/cms`, `@corabase/app`, `@corabase/ui`. Each maps, in the view, to a curated subset of that package.
+- `"@corabase/mcp-apps"` goes away, and so do `CollectionView`, `RecordForm` and `openRecord`.
 - Why: code Claude writes pastes into a project unchanged, and one set of docs describes both. The audit flags the private-package specifier.
 
 **D6. Aggregates skip `afterRead` masking** (`server-postgres/src/PostgresBackendDriver.ts:665-668`).
@@ -57,7 +57,7 @@ Each one changes the work. My recommendation comes first.
 - Recommendation: a content hash in the address. Independent of everything else, so it can land first.
 
 **D8. plugin-insights' blocks** (`KpiTile`, `ChartCard`, `BarChart`, …).
-- Recommendation: **move them to `@rebasepro/ui`**, on `Card`, `Typography variant="stat"` and `Skeleton`, with labels and icons passed in as props. The kit cannot import `useTranslation`/`getIcon` from `@rebasepro/app`.
+- Recommendation: **move them to `@corabase/ui`**, on `Card`, `Typography variant="stat"` and `Skeleton`, with labels and icons passed in as props. The kit cannot import `useTranslation`/`getIcon` from `@corabase/app`.
 - You decide whether `useInsightsPlugin` stays deprecated; that was done without you.
 - Not on the critical path.
 
@@ -102,7 +102,7 @@ The chain is `EntityFormPanel` → `EntityFormBinding` → `EntityForm` → `Pro
 
 - `PropertyPreview` already renders an ISO date string, a bare relation id (it fetches the title) and an enum key as its chip (`PropertyPreview.tsx:206-294`).
 - What a flat row gets wrong is the **key**: a belongsTo arrives under its foreign-key column (`author_id`), not under the property name.
-- The helpers that fix that are already public in `@rebasepro/common`: `fieldKeyForColumn` (`util/relations.ts:254`) and `normalizeToEntityRelation` (`util/entities.ts:329`).
+- The helpers that fix that are already public in `@corabase/common`: `fieldKeyForColumn` (`util/relations.ts:254`) and `normalizeToEntityRelation` (`util/entities.ts:329`).
 
 ### Layout
 
@@ -142,7 +142,7 @@ atoms    FieldValue   FormField   PropertyPreview   PropertyFieldBinding
 data     useRows  useRow  useRowCount  useAggregate  useRowWrites   — over the flat SDK layer
 ```
 
-### Data: flat hooks in `@rebasepro/app`
+### Data: flat hooks in `@corabase/app`
 
 The hooks:
 - `useRows(collection, { where, orderBy, limit, searchString })` → `{ rows, total, hasMore, loadMore, loading, error, refresh }`
@@ -254,7 +254,7 @@ Each phase lands on its own, green, and leaves the admin working.
 - Record the four layers and D1/D2/D4 in `rebase-architecture.md`. Where a rule can be a test, write the test, e.g. "every `SHOW_APP_CODE_GUIDE` name is a served export".
 
 **Phase 1 — the layout primitives.**
-- Move `useElementWidth` into `@rebasepro/ui`; plugin-insights re-exports it.
+- Move `useElementWidth` into `@corabase/ui`; plugin-insights re-exports it.
 - Add `SplitView`, with UIReference sections at narrow and wide widths.
 - Make the side panel width follow its container.
 - `CollectionViewBinding` is not touched in this phase.

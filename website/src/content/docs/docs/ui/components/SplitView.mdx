@@ -1,11 +1,11 @@
 ---
 title: SplitView
 sidebar_label: SplitView
-description: SplitView — a component from @rebasepro/ui, the library Corabase CMS and Corabase Studio are built from.
+description: SplitView — a component from @corabase/ui, the library Corabase CMS and Corabase Studio are built from.
 ---
 
 ```ts
-import { SplitView, SPLIT_VIEW_MIN_WIDTH } from "@rebasepro/ui";
+import { SplitView, SPLIT_VIEW_MIN_WIDTH } from "@corabase/ui";
 ```
 
 A master-detail layout that follows the width of its own container, never the window, so it chooses the same way in a side panel, a split pane or an embedding frame as it does full screen.
@@ -15,7 +15,7 @@ A master-detail layout that follows the width of its own container, never the wi
 
 It fills its parent, so the parent needs a height. The master and the detail stay mounted when the container crosses the switch width, so a list keeps its scroll position and a form its edits. Its root carries `data-layout="split"` or `data-layout="stacked"`: give it `className="group/split"` and what is drawn inside can style itself for either arrangement with `group-data-[layout=stacked]/split:`.
 
-The back button and the divider are named from the kit's labels (`back`, `resizeList`), which `@rebasepro/app` fills from its translations. Outside it they are English; set them with `UiLabelsProvider`, or pass `backLabel`.
+The back button and the divider are named from the kit's labels (`back`, `resizeList`), which `@corabase/app` fills from its translations. Outside it they are English; set them with `UiLabelsProvider`, or pass `backLabel`.
 
 ## Props
 
@@ -36,7 +36,7 @@ The back button and the divider are named from the kit's labels (`back`, `resize
 
 ```tsx
 import { useState } from "react";
-import { SplitView, TextField, Typography } from "@rebasepro/ui";
+import { SplitView, TextField, Typography } from "@corabase/ui";
 
 type Order = { id: string; customer: string };
 

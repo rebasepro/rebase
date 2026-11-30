@@ -156,10 +156,10 @@ describe("writing a table's policies into its `rls`", () => {
         const source = generated([rlsPolicy("customers", "customers_owner", { qual: OWNER })], false);
         expect(source).toContain(`name: "customers_owner"`);
         expect(source).not.toContain("defaultPolicies");
-        expect(source).toMatch(/\/\/ ⚠ Row-level security is off on this table, so every request reaches every row\. The first `rebase dev`\n\/\/ \(or `rebase db push`\) switches it on/);
+        expect(source).toMatch(/\/\/ ⚠ Row-level security is off on this table, so every request reaches every row\. The first `corabase dev`\n\/\/ \(or `corabase db push`\) switches it on/);
         expect(generated([], false)).toContain("rls: \"admin-only\"");
         expect(describeRlsOffTables(["orders", "customers"])).toMatch(
-            /^2 table\(s\) have row-level security off, so every request reaches every row: customers, orders\.\nThe first `rebase dev` switches it on \(so does `rebase db push`\)/);
+            /^2 table\(s\) have row-level security off, so every request reaches every row: customers, orders\.\nThe first `corabase dev` switches it on \(so does `corabase db push`\)/);
         expect(describeRlsOffTables([])).toBeUndefined();
     });
 
@@ -189,13 +189,13 @@ describe("the doctor's word for a policy no table describes", () => {
     it("says a superseded generated policy is what the next push drops", () => {
         const report = formatPolicyDrift(drift([ref("orders_select_1a2b3c4")]));
         expect(report).toMatch(/left behind by an earlier push/);
-        expect(report).toMatch(/next `rebase db push` drops it/);
+        expect(report).toMatch(/next `corabase db push` drops it/);
     });
 });
 
 describe("wireCustomizationsIntoApp", () => {
     const app = [
-        "import { RebaseCMS } from \"@rebasepro/cms\";",
+        "import { RebaseCMS } from \"@corabase/cms\";",
         "import { usersCms } from \"./cms/users\";",
         "import uiConfig from \"./cms/ui-config.json\";",
         "",

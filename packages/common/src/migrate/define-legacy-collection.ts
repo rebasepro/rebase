@@ -21,7 +21,7 @@ export type DefinedLegacyCollection<C extends LegacyWithAdminCollectionConfig> =
  * unchanged — what test fixtures used `defineCollection` for, now that the
  * kernel no longer has one. The property keys and their literal `type`s are
  * kept, so it reads as precisely as it was written when it goes through the
- * lift; `admin` blocks are accepted, as `@rebasepro/cms-types` accepted them.
+ * lift; `admin` blocks are accepted, as `@corabase/cms-types` accepted them.
  *
  * ```ts
  * const posts = defineLegacyCollection({ slug: "posts", name: "Posts", properties: { title: { type: "string" } } });

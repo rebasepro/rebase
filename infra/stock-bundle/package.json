@@ -8,8 +8,8 @@
         "build": "node --import tsx ../../tooling/scripts/build-stock-bundle.mts"
     },
     "devDependencies": {
-        "@rebasepro/cli": "workspace:*",
-        "@rebasepro/types": "workspace:*",
+        "@corabase/cli": "workspace:*",
+        "@corabase/types": "workspace:*",
         "tsx": "^4.23.1",
         "typescript": "^6.0.3"
     }

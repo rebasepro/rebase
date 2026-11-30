@@ -9,7 +9,7 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import { LegacyCollectionConfig, LegacyNumberProperty } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyNumberProperty } from "@corabase/common/migrate";
 import { planColumnDefinitionFor } from "./helpers/plan-column";
 import { computePropertyPriority, PropertyOrderingContext } from "../src/schema/introspect-db-logic";
 

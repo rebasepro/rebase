@@ -1,12 +1,12 @@
 /**
- * The first run `rebase init` prints — and nothing else.
+ * The first run `corabase init` prints — and nothing else.
  *
  * ## Why this file exists next to `templates.test.ts`
  *
  * Every other e2e here scaffolds with `--database-url` pointed at a throwaway
- * Postgres container and runs `rebase db push` before booting. That is a real
- * path, but it is not the one a new project takes: `rebase init` leaves
- * `DATABASE_URL` commented out on purpose, so `rebase dev` starts the managed
+ * Postgres container and runs `corabase db push` before booting. That is a real
+ * path, but it is not the one a new project takes: `corabase init` leaves
+ * `DATABASE_URL` commented out on purpose, so `corabase dev` starts the managed
  * PGlite database, and the next steps it prints are `install` then `run dev` —
  * no container, no push.
  *
@@ -71,11 +71,11 @@ beforeAll(async () => {
     linkLocalPackages(projectDir);
     await execa("pnpm", ["install"], { cwd: projectDir, env });
 
-    // `rebase dev --backend-only`, exactly as the printed next steps say — and
+    // `corabase dev --backend-only`, exactly as the printed next steps say — and
     // nothing between it and the install.
     backend = await startBackend(projectDir, env);
     // Registered, exactly as the quickstart's "First Login" says — and with
-    // `REBASE_ADMIN_EMAIL`/`_PASSWORD` sitting in the `.env` `init` just wrote.
+    // `CORABASE_ADMIN_EMAIL`/`_PASSWORD` sitting in the `.env` `init` just wrote.
     // Both halves matter: this is the documented path, *and* it has to keep
     // working while the production seed's variables are present, because they
     // always are. For a while it did not — the seed ran in development too, the
@@ -88,7 +88,7 @@ afterAll(async () => {
     await stopBackend(backend);
 
     // The managed database is spawned detached and unref'd on purpose, so that
-    // the next `rebase dev` reuses it — which means killing the dev server does
+    // the next `corabase dev` reuses it — which means killing the dev server does
     // NOT reap it. Without this the suite leaves a PGlite daemon holding a port
     // and a data directory that the rm below then deletes underneath it.
     if (projectDir) {
@@ -170,16 +170,16 @@ describe("the documented first run", () => {
     });
 
     it("ignores the production admin seed here, with both variables set", () => {
-        // `init` writes REBASE_ADMIN_EMAIL and a generated password into `.env`
-        // for the compose stack, which runs NODE_ENV=production. `rebase dev`
+        // `init` writes CORABASE_ADMIN_EMAIL and a generated password into `.env`
+        // for the compose stack, which runs NODE_ENV=production. `corabase dev`
         // reads the same file. Asserting they are present is what makes the
         // test above mean something: the window stayed open *despite* them.
-        expect(readEnvVar(projectDir, "REBASE_ADMIN_EMAIL")).toBeTruthy();
-        expect(readEnvVar(projectDir, "REBASE_ADMIN_PASSWORD")).toBeTruthy();
+        expect(readEnvVar(projectDir, "CORABASE_ADMIN_EMAIL")).toBeTruthy();
+        expect(readEnvVar(projectDir, "CORABASE_ADMIN_PASSWORD")).toBeTruthy();
 
         // And said so, rather than leaving the operator to wonder why the
         // account they named is not there.
-        expect(backend?.output()).toContain("REBASE_ADMIN_EMAIL");
+        expect(backend?.output()).toContain("CORABASE_ADMIN_EMAIL");
     });
 });
 
@@ -190,9 +190,9 @@ describe("the app's MCP server, on the first run", () => {
     // reaches it at 127.0.0.1. Same server, same port.
     const own = () => `http://localhost:${new URL(backend?.baseUrl ?? "http://x").port}`;
 
-    it("is on under `rebase dev`, at the server's own address, with nothing configured", async () => {
-        // `rebase dev` switches `/mcp` on and the server names its own loopback
-        // address, so an AI client can connect without REBASE_PUBLIC_URL. On
+    it("is on under `corabase dev`, at the server's own address, with nothing configured", async () => {
+        // `corabase dev` switches `/mcp` on and the server names its own loopback
+        // address, so an AI client can connect without CORABASE_PUBLIC_URL. On
         // the managed database too: the OAuth tables have to be created there.
         const res = await fetch(`${backend?.baseUrl}/.well-known/oauth-protected-resource/mcp`);
         expect(res.status).toBe(200);
@@ -206,14 +206,14 @@ describe("the app's MCP server, on the first run", () => {
         expect(mcp.headers.get("www-authenticate")).toContain(`${own()}/.well-known/oauth-protected-resource/mcp`);
     });
 
-    it("tells `rebase dev` it mounted, which is what puts it in the banner", () => {
+    it("tells `corabase dev` it mounted, which is what puts it in the banner", () => {
         // `--backend-only` on a project with an admin app prints no summary
         // box, so the box itself is unit-tested (`mcpBannerLines`); this is
         // the line it is built from, arriving through the real child process.
         expect(backend?.output()).toContain("MCP endpoint mounted at /mcp");
     });
 
-    it("`rebase mcp url` finds it from the project, and `connect --print` hands every client the same URL", async () => {
+    it("`corabase mcp url` finds it from the project, and `connect --print` hands every client the same URL", async () => {
         const url = await execa("node", [cliBin, "mcp", "url", "--json"], { cwd: projectDir, env, reject: false });
         expect(url.exitCode).toBe(0);
         expect(JSON.parse(url.stdout)).toEqual({ url: `${own()}/mcp` });
@@ -231,7 +231,7 @@ describe("the app's MCP server, on the first run", () => {
     });
 });
 
-describe("rebase db push on the managed database", () => {
+describe("corabase db push on the managed database", () => {
     it("plans against a throwaway second PGlite, and can drop what boot only adds", async () => {
         // Atlas plans a diff by replaying into a second empty database; PGlite
         // serves exactly one, so `CREATE DATABASE` succeeds without creating

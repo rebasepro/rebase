@@ -1,5 +1,5 @@
 ---
-sourceHash: 82a980153b52c78c
+sourceHash: b654a43e57373140
 title: Daten abfragen
 sidebar_label: Daten abfragen
 description: CRUD-Operationen, Fluent Query Builder, Filteroperatoren, Sortierung, Spaltenauswahl und Aggregate mit dem typisierten Corabase SDK.
@@ -52,7 +52,7 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
@@ -204,7 +204,7 @@ await client.data.products.find({
 Jedes Feld in `where` wird mit AND verknüpft. Um Bedingungen mit OR zu verknüpfen oder eine Gruppe zu negieren, erstellen Sie eine **logische Bedingung** mit den vom SDK exportierten Hilfsfunktionen `or`, `and`, `not` und `cond`:
 
 ```typescript
-import { or, and, not, cond } from "@rebasepro/client";
+import { or, and, not, cond } from "@corabase/client";
 
 const { data } = await client.data.products.find({
     logical: or(

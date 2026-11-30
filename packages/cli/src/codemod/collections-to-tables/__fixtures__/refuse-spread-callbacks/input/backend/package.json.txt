@@ -3,6 +3,6 @@
     "type": "module",
     "dependencies": {
         "refuse-config": "*",
-        "@rebasepro/server": "workspace:*"
+        "@corabase/server": "workspace:*"
     }
 }

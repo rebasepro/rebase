@@ -17,7 +17,7 @@ import {
     type TableCustomization,
     type TableCustomizationOptions,
     type TableSlug
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 /** Old `admin` names, and what each is called in `customizeTable`. */
 const RENAMED_TABLE_KEYS: Readonly<Record<string, string>> = {

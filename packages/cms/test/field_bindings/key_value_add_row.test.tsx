@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: "en" })
     };
@@ -13,13 +13,13 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { RebaseI18nProvider } from "@rebasepro/app";
-import { useCreateFormex } from "@rebasepro/forms";
-import type { MapProperty } from "@rebasepro/cms-types";
+import { RebaseI18nProvider } from "@corabase/app";
+import { useCreateFormex } from "@corabase/forms";
+import type { MapProperty } from "@corabase/cms-types";
 import type { FormContext } from "../../src/types/fields";
 import { KeyValueFieldBinding } from "../../src/form/field_bindings/KeyValueFieldBinding";
 

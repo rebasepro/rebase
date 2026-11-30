@@ -12,7 +12,7 @@ import {
     type WhereFilterOp,
     type WhereValueFor,
     type WriteOptions
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { FindParams } from "./transport";
 import type {
     TableClient,

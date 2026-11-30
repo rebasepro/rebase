@@ -1,5 +1,5 @@
 /**
- * `rebase generate view <slug>` — scaffold a custom admin screen and register it.
+ * `corabase generate view <slug>` — scaffold a custom admin screen and register it.
  *
  * Most back-office screens are a table, a form or a board, and the admin draws
  * those from the table. The rest — a dispatch board, a reconciliation
@@ -23,9 +23,9 @@
  *   table with no customization yet gets one, `<frontend>/src/cms/<slug>.tsx`,
  *   listed in `cms/index.ts`'s `tableCustomizations` when there is one.
  *
- * The frontend is where `rebase.json` says the CMS is (the static app with a
- * `cms` mount), which is `frontend/` in everything `rebase init` writes. A
- * project with no admin panel (`rebase init --headless`) is refused: there is
+ * The frontend is where `corabase.json` says the CMS is (the static app with a
+ * `cms` mount), which is `frontend/` in everything `corabase init` writes. A
+ * project with no admin panel (`corabase init --headless`) is refused: there is
  * nowhere for a view to render.
  *
  * Edits to existing files are textual and conservative. When `App.tsx` already
@@ -38,7 +38,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import chalk from "chalk";
 
-import { tableIdentifier } from "@rebasepro/common";
+import { tableIdentifier } from "@corabase/common";
 import { cmsMountOf, loadManifest } from "../manifest";
 import { resolveSchemaDir } from "../utils/schema-dir";
 import { declaredTables } from "../utils/schema-text";
@@ -47,7 +47,7 @@ import { parseCommandArgs, UsageError, wantsHelp } from "../utils/args";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** What `rebase generate` dispatches. Read by `cli.ts` to name the subcommand. */
+/** What `corabase generate` dispatches. Read by `cli.ts` to name the subcommand. */
 export const GENERATE_SUBCOMMANDS = ["view"] as const;
 
 const VIEW_FLAGS = {
@@ -63,7 +63,7 @@ const SLUG_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 /**
  * Top-level paths the admin's own routes answer (`RebaseRouteDefs` in
- * `@rebasepro/cms`): `/c/*` the collections, `/s` Studio, `/settings`. They are
+ * `@corabase/cms`): `/c/*` the collections, `/s` Studio, `/settings`. They are
  * declared before custom views, so a screen at one of them was listed in the
  * sidebar and opened the built-in page instead.
  */
@@ -299,7 +299,7 @@ export function resolveFrontendDir(projectRoot: string): string | undefined {
         const cms = cmsMountOf(loadManifest(projectRoot).manifest);
         if (cms) return path.join(projectRoot, cms.app.root);
     } catch {
-        // A malformed rebase.json is reported by the commands that own it.
+        // A malformed corabase.json is reported by the commands that own it.
     }
     const fallback = path.join(projectRoot, "frontend");
     return fs.existsSync(path.join(fallback, "src")) ? fallback : undefined;
@@ -443,12 +443,12 @@ function readIfExists(file: string): string | undefined {
 }
 
 /**
- * The frontend's package.json gains `@rebasepro/cms-types` when it lacks it.
+ * The frontend's package.json gains `@corabase/cms-types` when it lacks it.
  *
  * The view files import their prop types from it, and under pnpm a package the
  * frontend does not declare does not resolve from the frontend — the frontend's
  * `tsc` would fail on the first generated view. The version is the one the
- * frontend already uses for `@rebasepro/cms`, so the two cannot drift.
+ * frontend already uses for `@corabase/cms`, so the two cannot drift.
  */
 function planCmsTypesDependency(frontendDir: string, files: PlannedFile[], manualSteps: string[]): void {
     const manifestFile = path.join(frontendDir, "package.json");
@@ -461,10 +461,10 @@ function planCmsTypesDependency(frontendDir: string, files: PlannedFile[], manua
         return;
     }
     const declared = { ...manifest.devDependencies, ...manifest.dependencies };
-    if (declared["@rebasepro/cms-types"]) return;
-    const version = declared["@rebasepro/cms"] ?? declared["@rebasepro/app"];
+    if (declared["@corabase/cms-types"]) return;
+    const version = declared["@corabase/cms"] ?? declared["@corabase/app"];
     if (!version) return;
-    const dependencies = { ...manifest.dependencies, "@rebasepro/cms-types": version };
+    const dependencies = { ...manifest.dependencies, "@corabase/cms-types": version };
     const sorted = Object.fromEntries(Object.entries(dependencies).sort(([a], [b]) => a.localeCompare(b)));
     const indent = /^(\s+)"/m.exec(raw)?.[1] ?? "  ";
     files.push({
@@ -472,7 +472,7 @@ function planCmsTypesDependency(frontendDir: string, files: PlannedFile[], manua
         contents: `${JSON.stringify({ ...manifest, dependencies: sorted }, null, indent)}\n`,
         action: "update"
     });
-    manualSteps.push(`Run your package manager's install: ${path.basename(frontendDir)}/package.json now depends on @rebasepro/cms-types, which the view imports its types from.`);
+    manualSteps.push(`Run your package manager's install: ${path.basename(frontendDir)}/package.json now depends on @corabase/cms-types, which the view imports its types from.`);
 }
 
 function defaultCollectionFor(projectRoot: string): string {
@@ -481,7 +481,7 @@ function defaultCollectionFor(projectRoot: string): string {
 }
 
 /**
- * Everything `rebase generate view` would write, without writing it.
+ * Everything `corabase generate view` would write, without writing it.
  *
  * @throws UsageError when the slug is not a slug, there is no admin panel, the
  *   view already exists (without `force`), or `--collection` names nothing.
@@ -502,8 +502,8 @@ export function planGenerateView(options: GenerateViewOptions): GenerateViewPlan
     const frontendDir = resolveFrontendDir(projectRoot);
     if (!frontendDir) {
         throw new UsageError(
-            "This project has no admin panel to add a view to: rebase.json declares no app with a `cms` mount, and there is no frontend/src. " +
-            "A project created with `rebase init --headless` has no admin."
+            "This project has no admin panel to add a view to: corabase.json declares no app with a `cms` mount, and there is no frontend/src. " +
+            "A project created with `corabase init --headless` has no admin."
         );
     }
 
@@ -579,7 +579,7 @@ export function planGenerateView(options: GenerateViewOptions): GenerateViewPlan
             files.push({
                 path: file,
                 contents: [
-                    "import { customizeTable } from \"@rebasepro/cms\";",
+                    "import { customizeTable } from \"@corabase/cms\";",
                     `import { ${componentName} } from "${relativeImport(cmsDir, viewFile)}";`,
                     "",
                     `export const ${identifier} = customizeTable("${table}", {`,
@@ -795,14 +795,14 @@ export function listCustomization(source: string, identifier: string, importPath
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase generate")} — scaffold code into this project
+${chalk.bold("corabase generate")} — scaffold code into this project
 
 ${chalk.bold("Usage")}
-  rebase generate view <slug>                     A screen of the admin, in the sidebar
-  rebase generate view <slug> --collection <slug> A tab on every record of a table
+  corabase generate view <slug>                     A screen of the admin, in the sidebar
+  corabase generate view <slug> --collection <slug> A tab on every record of a table
 
 ${chalk.bold("What it writes")}
-  <frontend>/src/views/<Name>View.tsx  The component, drawn with @rebasepro/ui
+  <frontend>/src/views/<Name>View.tsx  The component, drawn with @corabase/ui
   <frontend>/src/views/index.ts        The screens list (AppView[]), wired into
                                        <RebaseCMS views> in App.tsx on first run
   With --collection, the table's customizeTable(…) in <frontend>/src/cms gains
@@ -828,7 +828,7 @@ export async function generateCommand(subcommand: string | undefined, rawArgs: s
             await generateViewCommand(rawArgs);
             return;
         default:
-            throw new UsageError(`Unknown generate command "${subcommand}". Available: ${GENERATE_SUBCOMMANDS.join(", ")}. See \`rebase generate --help\`.`);
+            throw new UsageError(`Unknown generate command "${subcommand}". Available: ${GENERATE_SUBCOMMANDS.join(", ")}. See \`corabase generate --help\`.`);
     }
 }
 
@@ -846,7 +846,7 @@ async function generateViewCommand(rawArgs: string[]): Promise<void> {
     });
     const slug = positionals[0];
     if (!slug) {
-        throw new UsageError("Name the view: `rebase generate view <slug>`, e.g. `rebase generate view orders-board`.");
+        throw new UsageError("Name the view: `corabase generate view <slug>`, e.g. `corabase generate view orders-board`.");
     }
     if (flags["--icon"] && flags["--collection"]) {
         throw new UsageError("--icon is for a screen in the sidebar; a record tab (--collection) has no icon here.");

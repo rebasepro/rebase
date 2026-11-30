@@ -7,7 +7,7 @@ import {
     StringProperty,
     EnumValueConfig,
     EnumValues
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 // ─────────────────────────────────────────────────────────────
 // resolvePropertyEnum

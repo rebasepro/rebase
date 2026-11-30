@@ -2,9 +2,9 @@
  * Move exported symbols (and whole modules) between workspace packages, and
  * rewrite every import that names them.
  *
- * Built for moving the CMS view model out of the kernel (`@rebasepro/types`,
- * `@rebasepro/common`) into `@rebasepro/cms-types` / `@rebasepro/cms` /
- * `@rebasepro/firebase`, and reusable for each later part of that move: the
+ * Built for moving the CMS view model out of the kernel (`@corabase/types`,
+ * `@corabase/common`) into `@corabase/cms-types` / `@corabase/cms` /
+ * `@corabase/firebase`, and reusable for each later part of that move: the
  * declarations themselves are moved by hand (a split is a judgement call); this
  * rewrites the import lines, which is the part that must not be done by hand.
  *
@@ -20,7 +20,7 @@
  *   }
  *
  * - `symbols`: the declaring module before and after. An import of the symbol
- *   from the old package's bare name (`@rebasepro/common`), or by a relative path
+ *   from the old package's bare name (`@corabase/common`), or by a relative path
  *   that resolves to `from`, is rewritten to the new package's bare name — or to a
  *   relative path to `to` when the importer is in the same package's `src`.
  *   Named imports, `import type`, inline `type` specifiers, aliases, mixed imports
@@ -29,15 +29,15 @@
  *   imports from is merged into that import.
  * - `as` (optional, on a symbol): rename on move. The import names the new
  *   name, and every reference to the old local name in the file is renamed with
- *   it (`import type { CollectionConfig } from "@rebasepro/types"` + `x:
+ *   it (`import type { CollectionConfig } from "@corabase/types"` + `x:
  *   CollectionConfig` → `import type { LegacyCollectionConfig } from
- *   "@rebasepro/common/migrate"` + `x: LegacyCollectionConfig`). An aliased
+ *   "@corabase/common/migrate"` + `x: LegacyCollectionConfig`). An aliased
  *   import keeps its alias (`CollectionConfig as CC` → `LegacyCollectionConfig
  *   as CC`). A file that declares a local of the old name, or uses it in a
  *   shorthand property, is reported and left for a hand edit.
  * - `specifier` (optional, on a symbol): the specifier importers outside the
  *   target's own package `src` write, when it is not the package's bare name —
- *   a subpath such as `@rebasepro/common/migrate`.
+ *   a subpath such as `@corabase/common/migrate`.
  * - `files`: physical moves, done first (a file already at its destination is left
  *   alone, so a run is repeatable). Relative imports in a moved file, and relative
  *   imports OF a moved file, are recomputed: same package → relative path, another
@@ -70,8 +70,8 @@
  * entry) is recorded in `tooling/scripts/headless-guard/moved-symbols.json` —
  * `{ symbol, from, to, as?, instead? }` with package specifiers, `to: null`
  * for a removal — the table the migration codemod rewrites a user project's
- * imports from. A move out of the kernel (`@rebasepro/types`,
- * `@rebasepro/common`) is also added to the `check:types-headless` refusal
+ * imports from. A move out of the kernel (`@corabase/types`,
+ * `@corabase/common`) is also added to the `check:types-headless` refusal
  * list `cms-only-symbols.json`, under its destination package.
  *
  * Prints every file it changed (or would change).
@@ -125,7 +125,7 @@ export interface MovedSymbolRecord {
 const GUARD_DIR = path.join(ROOT, "tooling", "scripts", "headless-guard");
 const MOVED_SYMBOLS = path.join(GUARD_DIR, "moved-symbols.json");
 const CMS_ONLY_SYMBOLS = path.join(GUARD_DIR, "cms-only-symbols.json");
-const KERNEL_SPECIFIERS = new Set(["@rebasepro/types", "@rebasepro/common"]);
+const KERNEL_SPECIFIERS = new Set(["@corabase/types", "@corabase/common"]);
 
 /**
  * Record a map's cross-package moves and removals in `moved-symbols.json`
@@ -159,7 +159,7 @@ export function recordMoves(map: MoveMap): MovedSymbolRecord[] {
     const guard = JSON.parse(fs.readFileSync(CMS_ONLY_SYMBOLS, "utf8")) as { "//"?: string; moved: Record<string, string[]> };
     for (const record of records) {
         if (!KERNEL_SPECIFIERS.has(record.from) || record.to === null || KERNEL_SPECIFIERS.has(record.to)) continue;
-        if (record.to.startsWith("@rebasepro/common/")) continue;
+        if (record.to.startsWith("@corabase/common/")) continue;
         const list = new Set(guard.moved[record.to] ?? []);
         list.add(record.symbol);
         guard.moved[record.to] = [...list].sort();
@@ -185,7 +185,7 @@ function packageOf(file: string): { name: string; area: string } | undefined {
 function bareName(file: string): string {
     const pkg = packageOf(file);
     if (!pkg || pkg.area !== "src") throw new Error(`${file} is not inside a package's src: no bare specifier reaches it`);
-    return `@rebasepro/${pkg.name}`;
+    return `@corabase/${pkg.name}`;
 }
 
 /** Module specifier the importer (at `importer`) uses to reach `target`. */
@@ -439,7 +439,7 @@ function editsFor(ctx: Context, text: string, here: string, written: string, kin
         });
     }
 
-    // `import("@rebasepro/types").Foo` in a type position.
+    // `import("@corabase/types").Foo` in a type position.
     const visit = (node: ts.Node): void => {
         if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal) && node.qualifier) {
             const literal = node.argument.literal;

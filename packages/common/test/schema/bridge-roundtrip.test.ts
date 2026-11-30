@@ -12,8 +12,8 @@
  * from main" (server-postgres `plan-golden`), plus the lift's own suites.
  */
 import { describe, expect, it } from "@jest/globals";
-import { isTableDef } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { isTableDef } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 
 import { collectionsToTableDefs } from "../../src/migrate";
 import { compileSchema } from "../../src/schema/compile-schema";

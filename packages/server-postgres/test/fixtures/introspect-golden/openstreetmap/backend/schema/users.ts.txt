@@ -1,4 +1,4 @@
-import { defineTable, col, rel, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, rel, pgEnum } from "@corabase/server/schema";
 import { changesetComments } from "./changeset_comments";
 import { changesets } from "./changesets";
 import { diaryComments } from "./diary_comments";
@@ -24,7 +24,7 @@ import { userRoles } from "./user_roles";
 const userStatusEnum = pgEnum("user_status_enum", ["pending", "active", "confirmed", "suspended", "deleted"]);
 const formatEnum = pgEnum("format_enum", ["html", "markdown", "text"]);
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "email" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "pass_crypt" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 //   - "display_name" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.

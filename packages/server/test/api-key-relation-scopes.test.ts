@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { encodeCursor } from "@rebasepro/common";
-import { col, defineTable, rel, type DataDriver } from "@rebasepro/types";
+import { encodeCursor } from "@corabase/common";
+import { col, defineTable, rel, type DataDriver } from "@corabase/types";
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";

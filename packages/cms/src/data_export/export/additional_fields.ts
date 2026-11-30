@@ -1,6 +1,6 @@
-import type { CollectionConfig, Entity } from "@rebasepro/cms-types";
-import { AdditionalFieldDelegate, ExportMappingFunction, RebaseContext } from "@rebasepro/cms-types";
-import { rowOfEntity } from "@rebasepro/app";
+import type { CollectionConfig, Entity } from "@corabase/cms-types";
+import { AdditionalFieldDelegate, ExportMappingFunction, RebaseContext } from "@corabase/cms-types";
+import { rowOfEntity } from "@corabase/app";
 
 /**
  * Additional-field builders run per row and may do I/O, so a `Promise.all` over

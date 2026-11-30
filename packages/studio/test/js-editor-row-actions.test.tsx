@@ -3,8 +3,8 @@
  */
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { readyTables } from "./helpers/tableDescriptors";
 import { fireEvent, render, screen } from "@testing-library/react";
 
@@ -51,7 +51,7 @@ const cmsCollections: Record<string, { slug: string; name: string }> = {
 };
 const registry = { getCollection: (slug: string) => cmsCollections[slug] };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => ({ codebase: true }),
     useRebaseContext: () => appContext,
     useRebaseClient: () => appClient,
@@ -77,7 +77,7 @@ jest.mock("@rebasepro/app", () => ({
     )
 }));
 
-jest.mock("@rebasepro/client", () => ({
+jest.mock("@corabase/client", () => ({
     createRebaseClient: () => ({ data: dataLayer, setAuthTokenGetter: () => undefined, close: () => undefined }),
     createMemoryStorage: () => ({ getItem: () => null, setItem: () => undefined, removeItem: () => undefined })
 }));

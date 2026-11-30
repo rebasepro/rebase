@@ -10,7 +10,7 @@ import { SdkMiniDemo } from '../demos/SdkMiniDemo';
 
 
 
-const initCode = `<span class="text-blue-400">import</span> { createRebaseClient } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@rebasepro/client"</span>;
+const initCode = `<span class="text-blue-400">import</span> { createRebaseClient } <span class="text-blue-400">from</span> <span class="text-emerald-400">"@corabase/client"</span>;
 <span class="text-blue-400">import type</span> { Database } <span class="text-blue-400">from</span> <span class="text-emerald-400">"./database.types"</span>;
 
 <span class="text-blue-400">const</span> rebase = createRebaseClient&lt;Database&gt;({
@@ -122,7 +122,7 @@ const adminCode = `<span class="text-tone-500">// User management</span>
 
 <span class="text-blue-400">await</span> rebase.storage.<span class="text-amber-400">deleteObject</span>(<span class="text-emerald-400">"old.pdf"</span>);`;
 
-const sdkGenCode = `<span class="text-tone-500">$ rebase generate-sdk</span>
+const sdkGenCode = `<span class="text-tone-500">$ corabase generate-sdk</span>
 <span class="text-emerald-400">✓</span> Generated database.types.ts
 
 <span class="text-tone-500">// database.types.ts (auto-generated)</span>
@@ -239,7 +239,7 @@ import HeroBackdrop from "../HeroBackdrop.astro";
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <div>
             <div class="inline-flex items-center py-1 px-2.5 mb-4 text-xs font-medium rounded-full bg-amber-500/10 text-amber-400 ring-1 ring-inset ring-amber-500/20">
-              rebase generate-sdk
+              corabase generate-sdk
             </div>
             <h2 class="text-3xl sm:text-4xl text-tone-max mb-4">{t("sdkpage.11")}</h2>
             <p class="text-lg text-tone-400 mb-6" set:html={t("sdkpage.12")}></p>

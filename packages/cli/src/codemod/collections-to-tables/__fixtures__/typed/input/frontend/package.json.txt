@@ -3,6 +3,6 @@
     "type": "module",
     "dependencies": {
         "typed-config": "*",
-        "@rebasepro/cms": "workspace:*"
+        "@corabase/cms": "workspace:*"
     }
 }

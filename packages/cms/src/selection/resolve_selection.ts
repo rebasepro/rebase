@@ -1,7 +1,7 @@
-import { FindParams, OrderByTuple, SDKTableClient } from "@rebasepro/types";
-import { EntitySelection, RowSelection, SelectionQuery, CollectionConfig, resolvePrimaryKeys, Entity } from "@rebasepro/cms-types";
-import { buildCompositeId } from "@rebasepro/common";
-import { getRelationIncludeParams } from "@rebasepro/app";
+import { FindParams, OrderByTuple, SDKTableClient } from "@corabase/types";
+import { EntitySelection, RowSelection, SelectionQuery, CollectionConfig, resolvePrimaryKeys, Entity } from "@corabase/cms-types";
+import { buildCompositeId } from "@corabase/common";
+import { getRelationIncludeParams } from "@corabase/app";
 import { EntityPageAccessor, walkEntityPages } from "../util/entity_pages";
 
 /**

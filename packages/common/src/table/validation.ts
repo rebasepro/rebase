@@ -1,5 +1,5 @@
-import type { ColumnDescriptor, ColumnValidation } from "@rebasepro/types";
-import { hydrateRegExp } from "@rebasepro/utils";
+import type { ColumnDescriptor, ColumnValidation } from "@corabase/types";
+import { hydrateRegExp } from "@corabase/utils";
 
 /**
  * The validation rules of a column, as the API checks them and the documents
@@ -80,7 +80,7 @@ export function sameValueKey(value: unknown): string {
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server's write validation; not part of the public API.
+ * @internal Shared with @corabase/server's write validation; not part of the public API.
  */
 export function firstDuplicate(items: readonly unknown[], field?: string): [number, number] | undefined {
     const seen = new Map<string, number>();

@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { resolveClientListLimit } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { resolveClientListLimit } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * The controller between a view and its window: the view says which rows it

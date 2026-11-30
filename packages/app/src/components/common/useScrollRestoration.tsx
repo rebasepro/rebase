@@ -1,5 +1,5 @@
-import { FilterValues } from "@rebasepro/types";
-import { Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { Entity } from "@corabase/cms-types";
 
 /**
  * How many (collection, filters) pairs keep a scroll position. Past it, the

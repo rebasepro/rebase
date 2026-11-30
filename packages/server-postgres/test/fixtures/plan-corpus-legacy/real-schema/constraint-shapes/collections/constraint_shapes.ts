@@ -3,7 +3,7 @@ import { defineCollection } from "../../../legacy-model";
 import type { AnyCollectionConfig } from "../../../legacy-model";
 import constraintShapesChildCollection from "./constraint_shapes_child";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "rating" is smallint, which no `columnType` names; it is declared integer, so a push widens it (every value survives).
 //   - "status" is text with CHECK (… IN …), declared here as an `enum`, which Corabase stores as the enum type "constraint_shapes_status". Convert the column before pushing: CREATE TYPE "constraint_shapes_status" AS ENUM ('draft', 'published', 'archived'); ALTER TABLE "constraint_shapes" DROP CONSTRAINT "constraint_shapes_status_check", ALTER COLUMN "status" DROP DEFAULT, ALTER COLUMN "status" TYPE "constraint_shapes_status" USING "status"::"constraint_shapes_status"; — or delete the `enum` to keep the column as it is.
 //   - "tier" is text with CHECK (… IN …), declared here as an `enum`, which Corabase stores as the enum type "constraint_shapes_tier". Convert the column before pushing: CREATE TYPE "constraint_shapes_tier" AS ENUM ('free', 'pro', 'enterprise'); ALTER TABLE "constraint_shapes" DROP CONSTRAINT "constraint_shapes_tier_check", ALTER COLUMN "tier" DROP DEFAULT, ALTER COLUMN "tier" TYPE "constraint_shapes_tier" USING "tier"::"constraint_shapes_tier"; — or delete the `enum` to keep the column as it is.

@@ -1,11 +1,11 @@
 ---
 name: rebase-studio
-description: Guide for using and customizing the Corabase Studio developer tools layer. Use this skill when the user needs help with Studio dev tools (SQL/JS/RLS/Storage/Cron/Schema Visualizer/Branches/API Explorer/Logs), admin modes (cms/studio), Studio home page customization, bridge hooks, or Studio configuration. Studio is NOT the CMS — the CMS lives in @rebasepro/cms.
+description: Guide for using and customizing the Corabase Studio developer tools layer. Use this skill when the user needs help with Studio dev tools (SQL/JS/RLS/Storage/Cron/Schema Visualizer/Branches/API Explorer/Logs), admin modes (cms/studio), Studio home page customization, bridge hooks, or Studio configuration. Studio is NOT the CMS — the CMS lives in @corabase/cms.
 ---
 
 # Corabase Studio
 
-Corabase Studio (`@rebasepro/studio`) is the developer tools layer for Corabase. It provides 15 built-in tools — Tables, SQL Console, JS Console, RLS Editor, Storage browser, Cron Jobs manager, Schema Visualizer, Branches manager, Backups, Database, API Explorer, Webhooks, Logs Explorer, Roles, and API Keys — accessible via the "Studio" mode toggle in the sidebar or standalone via `<RebaseStudioApp />`.
+Corabase Studio (`@corabase/studio`) is the developer tools layer for Corabase. It provides 15 built-in tools — Tables, SQL Console, JS Console, RLS Editor, Storage browser, Cron Jobs manager, Schema Visualizer, Branches manager, Backups, Database, API Explorer, Webhooks, Logs Explorer, Roles, and API Keys — accessible via the "Studio" mode toggle in the sidebar or standalone via `<RebaseStudioApp />`.
 
 ## Overview
 
@@ -29,7 +29,7 @@ The admin mode is controlled by `AdminModeController` and persisted in `localSto
 ### Mode Controller API
 
 ```typescript
-import { useAdminModeController } from "@rebasepro/app";
+import { useAdminModeController } from "@corabase/app";
 
 interface AdminModeController {
     mode: "cms" | "studio";
@@ -61,7 +61,7 @@ When `<RebaseStudio>` is registered, the drawer automatically renders a segmente
 In Studio mode, developers can select an "effective role" to preview the application as a specific role would see it. The role is persisted in `localStorage` under `rebase-effective-role`.
 
 ```typescript
-import { useEffectiveRoleController } from "@rebasepro/app";
+import { useEffectiveRoleController } from "@corabase/app";
 
 interface EffectiveRoleController {
     effectiveRole: string | null;
@@ -137,7 +137,7 @@ const DEFAULT_TOOLS: ToolKey[] = [
 
 ### Individual tools are not importable
 
-`@rebasepro/studio` exports **only** `RebaseStudio`, `RebaseStudioApp` (the
+`@corabase/studio` exports **only** `RebaseStudio`, `RebaseStudioApp` (the
 Studio on its own, with no `<RebaseCMS>`), `StudioHomePage` and the
 Studio Bridge re-exports (below). The
 tools (SQLEditor, JSEditor, RLSEditor,
@@ -146,7 +146,7 @@ re-exported, so that importing the Studio does not pull every tool into the
 bundle.
 
 > **WARNING FOR AGENTS:** Do NOT write a deep import such as
-> `@rebasepro/studio/components/SQLEditor/SQLEditor`. It resolves inside this
+> `@corabase/studio/components/SQLEditor/SQLEditor`. It resolves inside this
 > repository and fails for every installed consumer: the package's `exports`
 > map contains `"."` and `"./package.json"` only, and the published `dist/` is a
 > single bundle with no per-component file behind such a path. Mount
@@ -157,16 +157,16 @@ bundle.
 The Studio is mounted using the declarative composition API. Under the `<Rebase>` provider, `<RebaseAuth>`, `<RebaseCMS>` and `<RebaseStudio>` are purely declarative — they **render nothing** and only register configuration into the registry (`RebaseRegistryController`, read with `useRebaseRegistry()`). `<RebaseShell>` then reads the registry and builds the actual UI.
 
 ```tsx
-import { useRebaseAuthController, RebaseAuth } from "@rebasepro/app";
-import { Rebase } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
-import { RebaseStudio } from "@rebasepro/studio";
+import { useRebaseAuthController, RebaseAuth } from "@corabase/app";
+import { Rebase } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
+import { RebaseStudio } from "@corabase/studio";
 import React from "react";
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 import { tableCustomizations } from "./cms";
 
-// `rebase dev` injects VITE_API_URL with the port it bound (derived from the
+// `corabase dev` injects VITE_API_URL with the port it bound (derived from the
 // project path, not a fixed 3001); a deployed build serves the API same-origin.
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -198,18 +198,18 @@ the same thing spelled out.
 
 | Component | Package | Purpose | Renders UI? |
 |-----------|---------|---------|-------------|
-| `<Rebase>` | `@rebasepro/app` | Root provider (client, auth, user management, plugins) | Yes (providers) |
-| `<RebaseAuth>` | `@rebasepro/app` | Authentication config (custom login view) | No — registers into registry |
-| `<RebaseCMS>` | `@rebasepro/cms` | CMS config (collections, views, editor) | No — registers into registry |
-| `<RebaseStudio>` | `@rebasepro/studio` | Studio config (tools, home page) | No — registers into registry |
-| `<RebaseShell>` | `@rebasepro/cms` | App shell (drawer, navigation, routes, layout) | Yes — the actual UI |
+| `<Rebase>` | `@corabase/app` | Root provider (client, auth, user management, plugins) | Yes (providers) |
+| `<RebaseAuth>` | `@corabase/app` | Authentication config (custom login view) | No — registers into registry |
+| `<RebaseCMS>` | `@corabase/cms` | CMS config (collections, views, editor) | No — registers into registry |
+| `<RebaseStudio>` | `@corabase/studio` | Studio config (tools, home page) | No — registers into registry |
+| `<RebaseShell>` | `@corabase/cms` | App shell (drawer, navigation, routes, layout) | Yes — the actual UI |
 
 ## Global Component Overrides (Swizzling)
 
 Corabase allows you to override default UI components globally by passing a `components` prop to the `<Rebase>` provider. This implements Docusaurus-style component swizzling, supporting both **Eject** and **Wrap** patterns.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./MyAppBar";
 
 <Rebase
@@ -242,7 +242,7 @@ import { MyAppBar } from "./MyAppBar";
 **Ejecting by copying the built-in.** To start an eject from the original
 rather than from nothing, copy the default component's source and register the
 copy: from 0.26 every part except `Collection.View`, `DetailView` and the home
-page's drag-and-drop compiles with `@rebasepro/cms` / `@rebasepro/app` imports
+page's drag-and-drop compiles with `@corabase/cms` / `@corabase/app` imports
 only. Which component and file each name maps to, and what to do for the three,
 is in the `rebase-customize-admin` skill ("Copying a built-in part").
 
@@ -329,10 +329,10 @@ What a save does: schema facts become `TablePatch` edits written into
 (`frontend/src/cms/ui-config.json` in development, `rebase.ui_preferences` on a
 deployment). The composition order in the panel is: the table as served →
 `tableCustomizations` → `uiConfig` (the JSON file) → workspace preferences →
-the user's own. `rebase build` ships `ui-config.json` in the bundle
+the user's own. `corabase build` ships `ui-config.json` in the bundle
 (`entry.uiConfig`), so MCP views and `describe_table` show the same labels,
 order and hidden columns. Keep `uiConfig={uiConfig}` on `<RebaseCMS>`
-(`rebase verify` warns `cms-ui-config-not-mounted` otherwise).
+(`corabase verify` warns `cms-ui-config-not-mounted` otherwise).
 
 - **Import an existing table**: a table the database has and `backend/schema`
   does not declare can be adopted from the editor
@@ -529,7 +529,7 @@ A view passed to `<RebaseStudio devViews={[…]}>` is a Studio tool, shown in St
 `CollectionPanel` is a high-level wrapper for embedding collection views inside custom pages (dashboards, home pages, entity detail views):
 
 ```typescript
-import { CollectionPanel } from "@rebasepro/cms";
+import { CollectionPanel } from "@corabase/cms";
 
 type CollectionPanelProps = {
     collection: AdminCollection | string;   // Its name ("tasks") or the collection as a value
@@ -551,7 +551,7 @@ type CollectionPanelProps = {
 ### Usage Examples
 
 ```tsx
-import { CollectionPanel } from "@rebasepro/cms";
+import { CollectionPanel } from "@corabase/cms";
 
 function MyDashboard() {
     return (
@@ -611,7 +611,7 @@ interface StudioBridge {
 | `useStudioNavigationState()` | `NavigationStateController` | Access navigation state from Studio |
 | `useStudioBreadcrumbs()` | `BreadcrumbsController` | Set breadcrumbs from Studio tools |
 
-All bridge hooks are exported from `@rebasepro/studio` (re-exported from `@rebasepro/app`):
+All bridge hooks are exported from `@corabase/studio` (re-exported from `@corabase/app`):
 
 ```typescript
 import {
@@ -620,7 +620,7 @@ import {
     useStudioUrlController,
     useStudioNavigationState,
     useStudioBreadcrumbs
-} from "@rebasepro/studio";
+} from "@corabase/studio";
 ```
 
 ### BreadcrumbsController
@@ -643,7 +643,7 @@ interface BreadcrumbsController {
 For custom wiring, use `StudioBridgeProvider` to inject CMS capabilities:
 
 ```tsx
-import { StudioBridgeProvider } from "@rebasepro/studio";
+import { StudioBridgeProvider } from "@corabase/studio";
 
 <StudioBridgeProvider value={{
     collectionRegistry: useCollectionRegistryController(),
@@ -658,7 +658,7 @@ import { StudioBridgeProvider } from "@rebasepro/studio";
 
 ## Core Hooks Reference
 
-These hooks are exported from `@rebasepro/app` and available inside any `<Rebase>` provider tree:
+These hooks are exported from `@corabase/app` and available inside any `<Rebase>` provider tree:
 
 ### Primary Hooks
 
@@ -686,16 +686,16 @@ These hooks are exported from `@rebasepro/app` and available inside any `<Rebase
 | `useTranslation()` | `{ t }` | Access `t()` for i18n translations |
 | `useCollapsedGroups(groups, namespace, defaults)` | `{ isGroupCollapsed, toggleGroupCollapsed }` | Manage collapsible navigation groups |
 
-### Navigation & Data Hooks (from `@rebasepro/cms`)
+### Navigation & Data Hooks (from `@corabase/cms`)
 
 | Hook | Package | Description |
 |------|---------|-------------|
-| `useSidePanel()` | `@rebasepro/cms` | Open/close entity side panels |
-| `useNavigationStateController()` | `@rebasepro/cms` | Read navigation state (views, top-level entries, loading, refresh) |
-| `useUrlController()` | `@rebasepro/cms` | Build URLs and navigate |
-| `useBreadcrumbsController()` | `@rebasepro/cms` | Set breadcrumbs |
-| `useRebaseRegistry()` | `@rebasepro/app` | Access the full registry (CMS + Studio + Auth configs) |
-| `useRebaseClient()` | `@rebasepro/app` | Access the `RebaseClient` instance |
+| `useSidePanel()` | `@corabase/cms` | Open/close entity side panels |
+| `useNavigationStateController()` | `@corabase/cms` | Read navigation state (views, top-level entries, loading, refresh) |
+| `useUrlController()` | `@corabase/cms` | Build URLs and navigate |
+| `useBreadcrumbsController()` | `@corabase/cms` | Set breadcrumbs |
+| `useRebaseRegistry()` | `@corabase/app` | Access the full registry (CMS + Studio + Auth configs) |
+| `useRebaseClient()` | `@corabase/app` | Access the `RebaseClient` instance |
 
 ### ModeController (Color Theme)
 
@@ -802,7 +802,7 @@ the admin is `customizeTable` in `frontend/src/cms/` and the shared
 table's policies into `backend/schema/` in development, through plan → confirm
 → apply; `<RebaseCMS collectionEditor={{ readOnly, getAuthToken }}>` still tunes
 that. The backend side is on when it knows where the tables live: `schemaDir`
-(`backend/schema`) outside production, which is what `rebase dev` provides.
+(`backend/schema`) outside production, which is what `corabase dev` provides.
 
 ## Where the panel's collections come from
 
@@ -820,19 +820,19 @@ collection for each, then layers the `tableCustomizations` over them
 pnpm run dev
 ```
 
-This starts both frontend and backend. The Studio is at the frontend URL `rebase dev` prints — a port derived from the project's path, in 5173–5372, not a fixed 5173.
+This starts both frontend and backend. The Studio is at the frontend URL `corabase dev` prints — a port derived from the project's path, in 5173–5372, not a fixed 5173.
 
 ## Key Packages
 
 | Package | Description |
 |---------|-------------|
-| `@rebasepro/app` | Core framework, hooks, types, `<Rebase>` provider |
-| `@rebasepro/studio` | Studio admin panel (`<RebaseStudio>`, `StudioHomePage`, bridge hooks) |
-| `@rebasepro/cms` | CMS frontend (`<RebaseCMS>`, `<RebaseShell>`, `CollectionPanel`, collection editor) |
-| `@rebasepro/ui` | Component library (Tailwind v4 + Radix) |
-| `@rebasepro/types` | Shared TypeScript types |
-| `@rebasepro/plugin-ai` | AI-powered autofill |
-| `@rebasepro/inference` | Auto-infer schema from data |
+| `@corabase/app` | Core framework, hooks, types, `<Rebase>` provider |
+| `@corabase/studio` | Studio admin panel (`<RebaseStudio>`, `StudioHomePage`, bridge hooks) |
+| `@corabase/cms` | CMS frontend (`<RebaseCMS>`, `<RebaseShell>`, `CollectionPanel`, collection editor) |
+| `@corabase/ui` | Component library (Tailwind v4 + Radix) |
+| `@corabase/types` | Shared TypeScript types |
+| `@corabase/plugin-ai` | AI-powered autofill |
+| `@corabase/inference` | Auto-infer schema from data |
 
 ## References
 

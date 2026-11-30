@@ -1,6 +1,6 @@
-import type { ArrayProperty, MapProperty, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, MapProperty, Property } from "@corabase/cms-types";
 import React from "react";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 import type { PropertyPreviewProps } from "../../types/components/PropertyPreviewProps";
 import { PropertyPreview } from "../PropertyPreview";
 

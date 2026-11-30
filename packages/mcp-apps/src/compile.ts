@@ -6,7 +6,7 @@
  * error — with the line — and the model fixes it in the same turn, before the
  * person sees anything. The output is CommonJS with the line numbers of the
  * source: the view runs it with a `require` that hands out its own modules
- * (`code_app.tsx` in `@rebasepro/cms/mcp-view`), and a runtime error's line is
+ * (`code_app.tsx` in `@corabase/cms/mcp-view`), and a runtime error's line is
  * the line the model wrote.
  *
  * Compiling checks the syntax and the imports — every module, and every name
@@ -16,7 +16,7 @@ import { transform } from "sucrase";
 
 /**
  * The modules the view serves and, from each, `"*"` for all of it or the
- * names it serves: `MCP_APP_MODULES` in `@rebasepro/types`, which the server
+ * names it serves: `MCP_APP_MODULES` in `@corabase/types`, which the server
  * passes in.
  */
 export type AppModules = Readonly<Record<string, "*" | readonly string[]>>;

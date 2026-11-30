@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { EntitySelectionController, Entity } from "@rebasepro/cms-types";
+import type { EntitySelectionController, Entity } from "@corabase/cms-types";
 
 /**
  * Removing rows from a junction-backed (linked) tab in bulk.
@@ -26,7 +26,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     Object.defineProperty(globalThis, "ResizeObserver", { value: NoopResizeObserver, configurable: true });
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const tableController = {
         data: [],
         dataLoading: false,
@@ -63,7 +63,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useAdminContext", () => ({ useAdminContext: () => ({}) }));
@@ -87,7 +87,7 @@ jest.mock("../../src/hooks/navigation/contexts/UrlContext", () => ({
 }));
 
 import { CollectionViewBinding } from "../../src/components/CollectionViewBinding/CollectionViewBinding";
-import { selectionControllerOf } from "@rebasepro/app";
+import { selectionControllerOf } from "@corabase/app";
 
 type Tag = { name: string };
 

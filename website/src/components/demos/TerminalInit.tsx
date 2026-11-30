@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 export function TerminalInit() {
     const [copied, setCopied] = useState(false);
-    const command = "pnpm dlx @rebasepro/cli init";
+    const command = "pnpm dlx @corabase/cli init";
 
     const handleCopy = () => {
         navigator.clipboard.writeText(command);

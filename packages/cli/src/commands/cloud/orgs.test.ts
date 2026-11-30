@@ -1,10 +1,10 @@
 /**
- * `rebase cloud orgs members …` and `rebase cloud orgs invites …`.
+ * `corabase cloud orgs members …` and `corabase cloud orgs invites …`.
  *
  * Pinned: invite sends one request to the control plane's `invites` function
  * with the lowercased address and the role, and prints the link (the control
  * plane may send no email) and whether the email went out; inviting and
- * invitations take a login session, never REBASE_TOKEN; remove asks first and
+ * invitations take a login session, never CORABASE_TOKEN; remove asks first and
  * resolves a member by email or user id; role changes go through the data API
  * (whose hooks refuse what an admin may not do); a bad role or action is
  * refused before any call; `--json` is one JSON value.
@@ -99,7 +99,7 @@ async function stdoutOf(run: () => Promise<unknown>): Promise<{ out: string; exi
 
 const run = (...words: string[]) => stdoutOf(() => orgsCommand(words[0], argv(...words)));
 
-describe("rebase cloud orgs members", () => {
+describe("corabase cloud orgs members", () => {
     it("lists members with their email, as one JSON value", async () => {
         const { out, exited } = await run("members", "--json");
         expect(exited).toBe(false);
@@ -217,7 +217,7 @@ describe("rebase cloud orgs members", () => {
     });
 });
 
-describe("rebase cloud orgs invites", () => {
+describe("corabase cloud orgs invites", () => {
     it("lists pending invitations with a session", async () => {
         const { out } = await run("invites", "--json");
         expect(context.requireSessionClient).toHaveBeenCalledWith(expect.any(Array), "manage invitations");
@@ -250,7 +250,7 @@ describe("rebase cloud orgs invites", () => {
             const error = JSON.parse(out).error;
             expect(error.code).toBe("forbidden");
             expect(error.message).toMatch(/owners and admins/);
-            expect(error.hint).toMatch(/rebase cloud orgs members/);
+            expect(error.hint).toMatch(/corabase cloud orgs members/);
         }
         expect(invoke).not.toHaveBeenCalledWith("invites", undefined, expect.objectContaining({ method: "DELETE" }));
     });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { FindParams, isUnsupported } from "@rebasepro/types";
+import { FindParams, isUnsupported } from "@corabase/types";
 import { messageOf, useSdkData } from "./sdkData";
 import { useStableFilterValues } from "./useStableFilterValues";
 

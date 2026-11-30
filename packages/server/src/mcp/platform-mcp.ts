@@ -25,7 +25,7 @@
  * deployment's storage sources and its storage rules. The public `/mcp` does
  * not offer them.
  *
- * Independent of `REBASE_MCP_ENABLED`: that is the app owner's decision to
+ * Independent of `CORABASE_MCP_ENABLED`: that is the app owner's decision to
  * hand credentials to third-party software, and turning this on hands none.
  *
  * @module

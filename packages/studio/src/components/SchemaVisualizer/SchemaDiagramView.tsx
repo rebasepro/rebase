@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { CircularProgress, cls, defaultBorderMixin, Typography } from "@rebasepro/ui";
-import { useTableDescriptors, useTranslation } from "@rebasepro/app";
+import { CircularProgress, cls, defaultBorderMixin, Typography } from "@corabase/ui";
+import { useTableDescriptors, useTranslation } from "@corabase/app";
 import { useAdminFetch } from "../../utils/adminFetch";
 import { parseTablesResponse, tablesLink, type DbTableInfo } from "../TableEditor/tableModel";
 import { schemaSourceProblem, SchemaSourceProblemView } from "../schema-source";

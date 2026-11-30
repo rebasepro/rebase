@@ -20,7 +20,7 @@ import React from "react";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { AuthControllerContext } from "@rebasepro/app";
+import { AuthControllerContext } from "@corabase/app";
 
 import {
     DataEnhancementControllerProvider,
@@ -28,7 +28,7 @@ import {
 } from "../components/DataEnhancementControllerProvider";
 import { AutofillReviewDialog } from "../components/AutofillReviewDialog";
 import { DataEnhancementController } from "../types/data_enhancement_controller";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { authControllerFor, formStandIn, PRODUCTS, installFetch } from "../test/fixtures";
 
 /**
@@ -41,7 +41,7 @@ import { authControllerFor, formStandIn, PRODUCTS, installFetch } from "../test/
  * that the Apply button's count matches what Apply will really write.
  */
 
-jest.mock("@rebasepro/cms", () => ({
+jest.mock("@corabase/cms", () => ({
     getFieldId: (property: { type?: string }) => (property?.type === "string" ? "text_field" : "number_field"),
     EditorAIControllerProvider: ({ children }: { children: unknown }) => children
 }));

@@ -1,4 +1,4 @@
-import { createRelationRef } from "@rebasepro/cms-types";
+import { createRelationRef } from "@corabase/cms-types";
 
 describe("createRelationRef", () => {
     it("produces a canonical relation object with __type 'relation'", () => {

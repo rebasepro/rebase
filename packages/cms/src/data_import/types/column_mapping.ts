@@ -1,5 +1,5 @@
 import React from "react";
-import { DataType, Property, Entity } from "@rebasepro/cms-types";
+import { DataType, Property, Entity } from "@corabase/cms-types";
 
 export type ImportConfig = {
 

@@ -13,7 +13,7 @@
  * broken. `moduleResolution: "node"` and `"bundler"` are unaffected, so nothing
  * in this repository ever saw it: the scaffolded backend compiles with `node`,
  * the docs verifier uses path mappings onto source, and `pnpm typecheck`
- * resolves `@rebasepro/*` to source too. Every gate looked at something other
+ * resolves `@corabase/*` to source too. Every gate looked at something other
  * than the published artifact.
  *
  * So this one looks at the artifact, the way a stranger's project would: it
@@ -98,8 +98,8 @@ const NON_MODULE = [".css", ".svg", ".png", ".json", ".woff", ".woff2"];
  * generated project nobody here runs `tsc` on.
  */
 const REQUIRED_NODE10_SUBPATHS = {
-    "@rebasepro/server": {
-        functions: "the backend `rebase init` scaffolds compiles with " +
+    "@corabase/server": {
+        functions: "the backend `corabase init` scaffolds compiles with " +
             "`moduleResolution: \"node\"`, and its example function imports this subpath"
     }
 };
@@ -121,11 +121,11 @@ function exportTarget(value) {
  * A **subpath** is a different question, and the honest answer is not "all
  * three". node10 cannot see `exports` at all, so a subpath only works there if
  * the package ships a redirect directory for it — an opt-in, not an oversight.
- * Demanding one everywhere would mean adding files to `@rebasepro/cms` and
- * `@rebasepro/app` whose subpaths are imported exclusively from Vite configs
+ * Demanding one everywhere would mean adding files to `@corabase/cms` and
+ * `@corabase/app` whose subpaths are imported exclusively from Vite configs
  * and React apps, all of which resolve with `bundler`. The one node10 consumer
  * in this system is the scaffolded backend (`moduleResolution: "node"`), and
- * the one subpath it imports is `@rebasepro/server/functions`, which ships the
+ * the one subpath it imports is `@corabase/server/functions`, which ships the
  * redirect. So: node10 is checked wherever the package claims to support it,
  * and the claim is the redirect's presence.
  */
@@ -174,7 +174,7 @@ function stageConsumer(packageDir, manifest) {
      * through the *workspace's* nested links, which node10 cannot follow, and
      * the probe reports a TS2307 that no installed consumer would ever see.
      *
-     * That is not hypothetical: it fired on `@rebasepro/cms` the first time
+     * That is not hypothetical: it fired on `@corabase/cms` the first time
      * declaration checking was switched on, and it was the probe's fault, not
      * the package's.
      */
@@ -268,7 +268,7 @@ function inspect(consumerDir, specifier, mode, packageDir) {
             // are that dependency's gate run to fail, and scoping here is what
             // keeps one package's defect from being reported against another's
             // name. (An earlier `/packages/` test did both jobs badly: it
-            // reported a sibling's diagnostics under `@rebasepro/cms`, and it
+            // reported a sibling's diagnostics under `@corabase/cms`, and it
             // silently exempted any package outside that directory — which is
             // every fixture this gate is tested with.)
             //
@@ -286,7 +286,7 @@ function inspect(consumerDir, specifier, mode, packageDir) {
             // 2307 counts only for a *relative* specifier. For a bare one it is
             // an artifact of how the probe stages the package: symlinking means
             // TypeScript resolves from the real repository path, so an upward
-            // lookup for a sibling `@rebasepro/*` never reaches the staged
+            // lookup for a sibling `@corabase/*` never reaches the staged
             // node_modules — while a real install, where the whole closure is
             // flat, resolves it without trouble. Counting those would fail
             // every package for something no consumer can experience.
@@ -418,10 +418,10 @@ function checkPackage(packageDirInput) {
             // package "should" export, which is what keeps this probe honest as
             // the packages change.
             // Compared on *all* exports, not only the value ones. Types are
-            // most of what a package like `@rebasepro/types` publishes, and a
+            // most of what a package like `@corabase/types` publishes, and a
             // type-only re-export can vanish without moving the value count at
             // all — which is exactly how a hand-broken specifier in
-            // `@rebasepro/cms` slipped past an earlier version of this.
+            // `@corabase/cms` slipped past an earlier version of this.
             const healthy = resolved.filter(one => !one.broken);
             if (healthy.length < 2) continue;
             const best = healthy.reduce((a, b) => (b.names.size > a.names.size ? b : a));
@@ -489,7 +489,7 @@ for (const target of targets) {
 ${DIM}"Resolves, but its types are \`any\`" is the dangerous one: there is no error
 at the import site, so the first thing a consumer sees is an implicit-any error
 in their own file. Nothing in this repository catches it, because every other
-gate resolves @rebasepro/* to source rather than to the built package.
+gate resolves @corabase/* to source rather than to the built package.
 
   Extensionless relative specifiers in .d.ts → run the rewrite step:
       node tooling/scripts/add-dts-extensions.mjs packages/<name>/dist

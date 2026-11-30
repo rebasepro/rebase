@@ -212,7 +212,7 @@ generated type says so by typing that key as both.
 
 ### Typed includes
 
-`rebase generate-sdk` writes the relation graph into your `Database` type, and
+`corabase generate-sdk` writes the relation graph into your `Database` type, and
 two helpers built on it:
 
 ```typescript no-verify
@@ -242,7 +242,7 @@ The names you pass to `include()` are the keys of the table's `relations`:
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { categories } from "./categories";
 

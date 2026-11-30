@@ -1,5 +1,5 @@
 import React from "react";
-import { Popover, Button, IconButton, TextField, Typography, Chip, SearchIcon, KeyRoundIcon } from "@rebasepro/ui";
+import { Popover, Button, IconButton, TextField, Typography, Chip, SearchIcon, KeyRoundIcon } from "@corabase/ui";
 
 // Popover has no `defaultOpen` in the .d.ts, only controlled `open` — force
 // it with `open` + a no-op `onOpenChange`, same pattern as Select.

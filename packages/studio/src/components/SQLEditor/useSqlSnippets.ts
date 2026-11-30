@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isArrayValue, readStoredJson, writeStoredJson } from "@rebasepro/utils";
+import { isArrayValue, readStoredJson, writeStoredJson } from "@corabase/utils";
 import type { Snippet, SnippetVisibility } from "./SQLEditorSidebar";
 
 /**

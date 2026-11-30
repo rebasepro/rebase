@@ -5,10 +5,10 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { col, defineTable, summarizeScopes, type ApiKeyMasked } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineTable, summarizeScopes, type ApiKeyMasked } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { readyTables } from "./helpers/tableDescriptors";
-import type { StudioCapabilities } from "@rebasepro/app";
+import type { StudioCapabilities } from "@corabase/app";
 
 /**
  * The key panel speaks scopes: what a key may call is its scopes, which rows
@@ -48,7 +48,7 @@ const translate = (key: string, vars?: Record<string, string | number>): string 
 /** What the host says about the tools — per test; the admin panel's default unless set. */
 const host: { capabilities: StudioCapabilities } = { capabilities: { codebase: true } };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => host.capabilities,
     useTranslation: () => ({ t: translate, i18n: { language: "en" } }),
     useRebaseClient: () => client,
@@ -70,9 +70,9 @@ jest.mock("@rebasepro/app", () => ({
  * could be seen and never chosen. Here the two talk through a context, the way
  * Radix's do.
  */
-jest.mock("@rebasepro/ui", () => {
+jest.mock("@corabase/ui", () => {
     const ReactActual: typeof React = jest.requireActual("react");
-    const stub: Record<string, unknown> = jest.requireActual("@rebasepro/ui");
+    const stub: Record<string, unknown> = jest.requireActual("@corabase/ui");
     const TabsContext = ReactActual.createContext<(value: string) => void>(() => undefined);
     const Tabs = ({ children, onValueChange }: { children: React.ReactNode; onValueChange: (value: string) => void }) =>
         ReactActual.createElement(TabsContext.Provider, { value: onValueChange },

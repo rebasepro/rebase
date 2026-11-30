@@ -16,7 +16,7 @@ afterEach(() => {
 force: true });
 });
 
-const base = { rebase: "^1",
+const base = { corabase: "^1",
 apps: { backend: { type: "backend",
 runtime: "managed" } } };
 
@@ -27,14 +27,14 @@ runtime: "managed" } } };
  * set, two keys never allowed to collapse onto one environment variable suffix.
  * All of that is still enforced, at the declaration instead: `bucket("media",
  * { engine: "s3" })` refuses an unknown engine at the call site, and
- * `rebase resources` reports a suffix collision with both keys named.
+ * `corabase resources` reports a suffix collision with both keys named.
  *
  * What is left to test here is that the block is REFUSED rather than ignored.
  * A key that still parses and quietly does nothing is the failure this whole
  * change removes — and it is the specific failure this block had, because the
  * runtime used to merge it with the code's declarations and let it win.
  */
-describe("rebase.json storage block", () => {
+describe("corabase.json storage block", () => {
     it("is refused, naming the replacement", () => {
         const { issues } = validateManifest({
             ...base,
@@ -44,7 +44,7 @@ describe("rebase.json storage block", () => {
         expect(issues[0].path).toBe("storage");
         expect(issues[0].message).toMatch(/no longer read/);
         expect(issues[0].message).toMatch(/bucket\("media", \{ engine: "s3" \}\)/);
-        expect(issues[0].message).toMatch(/rebase resources --write/);
+        expect(issues[0].message).toMatch(/corabase resources --write/);
     });
 
     it("says why it is refused rather than ignored", () => {
@@ -137,7 +137,7 @@ describe("detectStorageAuthorize", () => {
 
     it("does not follow bare package specifiers", () => {
         expect(detectStorageAuthorize(writeBackend({
-            "storage.js": 'export * from "@rebasepro/server";'
+            "storage.js": 'export * from "@corabase/server";'
         }))).toBe(false);
     });
 

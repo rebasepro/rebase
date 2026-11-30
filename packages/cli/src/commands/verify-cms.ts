@@ -1,5 +1,5 @@
 /**
- * `rebase verify`, step "CMS customizations": the project's
+ * `corabase verify`, step "CMS customizations": the project's
  * `customizeTable(...)` calls held to the tables they customize.
  *
  * The panel applies a customization at runtime and, for a slug or a field the
@@ -7,10 +7,10 @@
  * (`applyTableCustomizations`). An agent that misspells a slug, keeps a field
  * after renaming its column, or hides a required column from the form ships a
  * panel that silently ignores the edit — or one that cannot create a record.
- * The post-edit hook runs `rebase verify` after edits under `frontend/src/cms`,
+ * The post-edit hook runs `corabase verify` after edits under `frontend/src/cms`,
  * so this step is what answers for those files.
  *
- * **Read statically.** A customization module imports `@rebasepro/cms` (React,
+ * **Read statically.** A customization module imports `@corabase/cms` (React,
  * the browser panel) and the project's own components, so it cannot be
  * imported in Node without the frontend's toolchain. The calls are read with
  * ts-morph instead: the slug, the keys of `fields`, and the literal values of
@@ -48,7 +48,7 @@
  */
 import fs from "fs";
 import path from "path";
-import type { ColumnDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor, TableDescriptor } from "@corabase/types";
 import type { Expression, Node, ObjectLiteralExpression, Project, SourceFile } from "ts-morph";
 import { cmsDirectories } from "../utils/cms-directories";
 import { BACKEND_GUARD_FIX, backendGuardMissingMessage, backendGuardStates } from "../utils/backend-guard";
@@ -56,7 +56,7 @@ import { BACKEND_GUARD_FIX, backendGuardMissingMessage, backendGuardStates } fro
 type TsMorph = typeof import("ts-morph");
 
 /** The package `customizeTable` is imported from. */
-const CMS_PACKAGE = "@rebasepro/cms";
+const CMS_PACKAGE = "@corabase/cms";
 const CUSTOMIZE = "customizeTable";
 /** The panel's mount, and the file the collection editor writes presentation to in development. */
 const MOUNT = "RebaseCMS";
@@ -68,7 +68,7 @@ const NOT_SOURCE = /\.(d|test|spec)\.[cm]?[jt]sx?$/;
 const OFF_FORM_OPTIONS = ["hiddenInForm", "readOnly", "disabled"] as const;
 type OffFormOption = typeof OFF_FORM_OPTIONS[number];
 
-/** A finding of this step, in `rebase verify`'s finding shape (step `cms`). */
+/** A finding of this step, in `corabase verify`'s finding shape (step `cms`). */
 export interface CmsFinding {
     check: "cms-unknown-table" | "cms-unknown-field" | "cms-hidden-required" | "cms-duplicate-customization" | "cms-not-static" | "cms-ui-config-not-mounted" | "cms-backend-guard-missing";
     severity: "error" | "warning";
@@ -442,7 +442,7 @@ export async function checkCmsCustomizations(projectRoot: string, tables: readon
                         line: read.line,
                         ...(read.slug && { table: read.slug, path: label }),
                         message: `${label} was not fully checked: ${read.unread.join("; ")}. ` +
-                            "`rebase verify` reads customizations without running them, so only literals in the call are checked.",
+                            "`corabase verify` reads customizations without running them, so only literals in the call are checked.",
                         fix: "Write the slug and the `fields` object as literals in the call (a `const` in the same file also works), or ignore this warning."
                     });
                 }

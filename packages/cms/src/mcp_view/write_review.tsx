@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
-import type { AdminCollection, Property } from "@rebasepro/cms-types";
-import { enumToObjectEntries } from "@rebasepro/cms-types";
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@rebasepro/ui";
+import type { AdminCollection, Property } from "@corabase/cms-types";
+import { enumToObjectEntries } from "@corabase/cms-types";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@corabase/ui";
 import { getPropertyInPath } from "../util/property_utils";
 import type { WriteIntent, WritePlan } from "./tool_driver";
 

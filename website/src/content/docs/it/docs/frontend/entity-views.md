@@ -1,5 +1,5 @@
 ---
-sourceHash: f76fb5b27f8eb93c
+sourceHash: 9d67afbb6588ec49
 title: Entity Views
 sidebar_label: Entity Views
 description: Aggiungi schede e viste personalizzate alle pagine di dettaglio delle entità per anteprime, analisi, dati correlati o UI personalizzata.
@@ -18,7 +18,7 @@ Le viste delle entità (Entity views) consentono di aggiungere **schede** (tabs)
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ArticlePreview } from "../../../../../components/ArticlePreview";
 
@@ -42,7 +42,7 @@ Una vista registrata viene mostrata solo sulle tabelle che ne specificano la chi
 ```tsx
 // frontend/src/components/ArticlePreview.tsx
 import React from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 
 export function ArticlePreview({ row, modifiedValues }: EntityCustomViewParams) {
     // modifiedValues has the unsaved, live form values; row is the saved

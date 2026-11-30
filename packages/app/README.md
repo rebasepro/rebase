@@ -1,11 +1,11 @@
-# @rebasepro/app
+# @corabase/app
 
-Framework-agnostic runtime for data-driven admin panels — React hooks, providers, contexts, and shared components used by `@rebasepro/cms` and `@rebasepro/studio`.
+Framework-agnostic runtime for data-driven admin panels — React hooks, providers, contexts, and shared components used by `@corabase/cms` and `@corabase/studio`.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/app
+pnpm add @corabase/app
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -16,7 +16,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/app` is the shared runtime layer that powers the Corabase CMS. It provides:
+`@corabase/app` is the shared runtime layer that powers the Corabase CMS. It provides:
 
 - **App bootstrapping** — `Rebase`, `RebaseRouter`, `RebaseRoutes`, `PluginProviderStack`
 - **React contexts** — auth, data driver, storage, snackbar, dialogs, mode, admin mode, role, analytics, customization
@@ -140,7 +140,7 @@ This package is **framework-agnostic** in the sense that it doesn't depend on an
 Available as a separate entry point:
 
 ```ts
-import { rebaseManualChunks, rebaseMcpViewPlugin } from "@rebasepro/app/vitePlugin";
+import { rebaseManualChunks, rebaseMcpViewPlugin } from "@corabase/app/vitePlugin";
 ```
 
 `rebaseManualChunks` is the admin's `manualChunks` split; `rebaseMcpViewPlugin`
@@ -149,8 +149,8 @@ builds the project's own MCP App view (`rebase-view.html`) beside the admin.
 ## Quick Start
 
 ```tsx
-import { Rebase, RebaseAuth, useRows } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
+import { Rebase, RebaseAuth, useRows } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
 
 function App() {
     return (
@@ -172,9 +172,9 @@ function ProductList() {
 
 ## Related Packages
 
-- [`@rebasepro/cms`](../cms) — CMS views, forms, and routing (built on top of this package)
-- [`@rebasepro/ui`](../ui) — Design system components
-- [`@rebasepro/common`](../common) — Shared utilities and collection registry
-- [`@rebasepro/types`](../types) — TypeScript type definitions
-- [`@rebasepro/forms`](../forms) — Form state management
-- [`@rebasepro/client`](../client) — HTTP client SDK
+- [`@corabase/cms`](../cms) — CMS views, forms, and routing (built on top of this package)
+- [`@corabase/ui`](../ui) — Design system components
+- [`@corabase/common`](../common) — Shared utilities and collection registry
+- [`@corabase/types`](../types) — TypeScript type definitions
+- [`@corabase/forms`](../forms) — Form state management
+- [`@corabase/client`](../client) — HTTP client SDK

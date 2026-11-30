@@ -6,7 +6,7 @@ import type {
     ListenCollectionProps,
     ListenOneProps,
     SaveProps
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     CollectionConfig
 } from "../types/collections";

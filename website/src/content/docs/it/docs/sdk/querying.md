@@ -1,5 +1,5 @@
 ---
-sourceHash: 82a980153b52c78c
+sourceHash: b654a43e57373140
 title: Interrogazione dei dati
 sidebar_label: Interrogazione dei dati
 description: Operazioni CRUD, fluent query builder, operatori di filtro, ordinamento, selezione delle colonne e aggregazioni con l'SDK tipizzato di Corabase.
@@ -52,7 +52,7 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
@@ -228,7 +228,7 @@ gruppo, costruisci una **condizione logica** con gli helper `or`, `and`, `not` e
 esportati dall'SDK:
 
 ```typescript
-import { or, and, not, cond } from "@rebasepro/client";
+import { or, and, not, cond } from "@corabase/client";
 
 const { data } = await client.data.products.find({
     logical: or(

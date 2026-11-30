@@ -1,5 +1,5 @@
 import React from "react";
-import { Select, SelectItem } from "@rebasepro/ui";
+import { Select, SelectItem } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Form Inputs" section.
 export const Basic = () => (

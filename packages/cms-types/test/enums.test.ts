@@ -1,4 +1,4 @@
-import { getLabelOrConfigFrom } from "@rebasepro/cms-types";
+import { getLabelOrConfigFrom } from "@corabase/cms-types";
 
 describe("enums utils", () => {
     describe("getLabelOrConfigFrom", () => {

@@ -25,8 +25,8 @@
  * table: it may drop a column of the same name from another table, never
  * keep one it should drop.
  */
-import { hasColumnAccessRules, restrictedKeys, type FieldViewer } from "@rebasepro/common";
-import type { TableDescriptor } from "@rebasepro/types";
+import { hasColumnAccessRules, restrictedKeys, type FieldViewer } from "@corabase/common";
+import type { TableDescriptor } from "@corabase/types";
 
 /** A result column as the driver describes it. */
 export interface ResultField {

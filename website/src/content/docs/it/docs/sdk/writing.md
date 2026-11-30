@@ -1,5 +1,5 @@
 ---
-sourceHash: da0e92b405afdeed
+sourceHash: 02e4b5ef1046a661
 title: Scrittura dei dati
 sidebar_label: Scrittura dei dati
 description: create, upsert, update e delete con l'SDK — operazioni sui campi, scritture condizionali, chiavi di idempotenza, scritture batch e scrittura tra tabelle in un'unica transazione.
@@ -168,7 +168,7 @@ ed elimina definitivamente le righe contrassegnate.
 è cambiata da quando l'hai letta:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
@@ -191,7 +191,7 @@ di concatenare modifiche condizionali senza una lettura intermedia. Una riga ric
 di `listenById()` contiene la versione mostrata da quel frame:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 let shown: Record<string, unknown> | undefined;
 client.data.posts.listenById(1, (post) => {

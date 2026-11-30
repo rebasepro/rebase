@@ -2,7 +2,7 @@ import { TextEncoder, TextDecoder } from "util";
 Object.assign(global, { TextEncoder,
 TextDecoder });
 
-// The serializer asks `@rebasepro/app` which fields the form locks, and that
+// The serializer asks `@corabase/app` which fields the form locks, and that
 // module graph probes the viewport on load. Same stub as the other suites here.
 if (typeof window !== "undefined") {
     Object.defineProperty(window, "matchMedia", {
@@ -18,8 +18,8 @@ if (typeof window !== "undefined") {
     });
 }
 
-import { Properties } from "@rebasepro/cms-types";
-import { getValueInPath } from "@rebasepro/utils";
+import { Properties } from "@corabase/cms-types";
+import { getValueInPath } from "@corabase/utils";
 
 import { getSimplifiedProperties } from "../utils/properties";
 import { flatMapEntityValues, isRequestedSuggestion, omitDisabledValues, type PropertyMap } from "../utils/values";
@@ -43,7 +43,7 @@ import { InputProperty } from "../types/data_enhancement_controller";
  * `getFieldId` is mocked deterministically; the real one resolves against the
  * admin field registry, which is not what is under test.
  */
-jest.mock("@rebasepro/cms", () => ({
+jest.mock("@corabase/cms", () => ({
     getFieldId: (property: { type?: string }) => {
         if (!property?.type) return undefined;
         if (property.type === "string") return "text_field";

@@ -1,5 +1,5 @@
 ---
-sourceHash: 532bd56fc6bfab08
+sourceHash: 602a3d517ccf56ba
 slug: pt/docs/compatibility
 title: Compatibilidade
 description: O que o Corabase promete entre versões e o que não promete — os seis contratos versionados, como cada um falha e o que ainda pode mudar em uma versão minor.
@@ -70,13 +70,13 @@ As três classificações significam:
 | Busca vetorial (pgvector) | Beta | Toda coluna vetorial recebe um índice HNSW para distância de cosseno por padrão, ajustável por coluna via `col.vector({ dimensions, index })` (método, distâncias, parâmetros de construção) ou desativado, o que mantém uma varredura exata. O pgvector não pode indexar uma coluna com mais de 2.000 dimensões, portanto, essas ficam sem índice e realizam varredura |
 | Sincronização offline | Beta | As mutações carregam chaves de idempotência que o servidor respeita, e os defeitos de perda de dados encontrados na auditoria de julho foram corrigidos. O modelo de conflito é last-write-wins (última escrita vence) sem mesclagem por campo |
 | Histórico de entidades | Estável | Baseado em snapshots, validado por sua própria suíte de testes |
-| Functions e crons | Estável | O ponto de entrada portátil (`@rebasepro/server/functions`) é um contrato versionado com sua própria seção de superfície de API |
-| Servidor MCP + agent skills | Beta | O `@rebasepro/mcp` executa via stdio: cinquenta e três ferramentas, autenticação bearer por projeto, ferramentas destrutivas recusam alvos não locais a menos que haja consentimento explícito. Desde a 0.21, o servidor também pode montar um endpoint remoto `/mcp` — OAuth 2.1, dezessete ferramentas de dados (as quatro para apps salvos são experimentais), cada chamada sob o próprio RLS da pessoa autenticada — desativado a menos que `REBASE_MCP_ENABLED=true`, e apenas para Postgres |
+| Functions e crons | Estável | O ponto de entrada portátil (`@corabase/server/functions`) é um contrato versionado com sua própria seção de superfície de API |
+| Servidor MCP + agent skills | Beta | O `@corabase/mcp` executa via stdio: cinquenta e três ferramentas, autenticação bearer por projeto, ferramentas destrutivas recusam alvos não locais a menos que haja consentimento explícito. Desde a 0.21, o servidor também pode montar um endpoint remoto `/mcp` — OAuth 2.1, dezessete ferramentas de dados (as quatro para apps salvos são experimentais), cada chamada sob o próprio RLS da pessoa autenticada — desativado a menos que `CORABASE_MCP_ENABLED=true`, e apenas para Postgres |
 | Studio (SQL, schema, RLS, API explorer) | Beta | Usado diariamente em projetos reais. O branching está presente no pacote OSS e foi deliberadamente não exposto no Corabase Cloud, pois mover uma implantação em execução para uma branch ainda não tem um fluxo definido |
 | CMS + painel de administração | Beta | Completo para CRUD, relações, campos de armazenamento e funções (roles). **A tabela de dados não possui semântica de grade (grid)** — sem `role`, sem `aria-rowindex`, `tabIndex` removido — de modo que usuários de teclado e leitores de tela não conseguem operar a visualização principal. Sem rascunhos, sem conteúdo por localidade (per-locale), sem rich text em blocos |
-| Banco de desenvolvimento gerenciado PGlite | Beta | `rebase dev` com configuração zero, sem Docker. Uma sessão por vez, logo as requisições são serializadas e a concorrência não pode ser reproduzida contra ele; comandos baseados no Atlas (`db push`, `generate`, `migrate`) planejam contra um segundo PGlite descartável iniciado para o comando; o `db branch` não funciona nele e informa isso |
+| Banco de desenvolvimento gerenciado PGlite | Beta | `corabase dev` com configuração zero, sem Docker. Uma sessão por vez, logo as requisições são serializadas e a concorrência não pode ser reproduzida contra ele; comandos baseados no Atlas (`db push`, `generate`, `migrate`) planejam contra um segundo PGlite descartável iniciado para o comando; o `db branch` não funciona nele e informa isso |
 | Helm chart | Beta | Renderiza a topologia de processos divididos e é publicado no registro OCI a cada lançamento. O padrão continua sendo um único contêiner |
-| `@rebasepro/firebase` | Experimental | Firestore como uma fonte que o painel de administração lê diretamente, ao lado das tabelas do backend: `defineFirestoreCollection` em `frontend/src/cms`, passado como `externalCollections`. Sem RLS, sem interface SQL; o conjunto de recursos do Postgres não é transferido. O driver do Firestore ignora grupos de filtros `or(...)`/`and(...)`, portanto, uma consulta que use um deles lê todas as linhas permitidas pelos seus filtros simples |
+| `@corabase/firebase` | Experimental | Firestore como uma fonte que o painel de administração lê diretamente, ao lado das tabelas do backend: `defineFirestoreCollection` em `frontend/src/cms`, passado como `externalCollections`. Sem RLS, sem interface SQL; o conjunto de recursos do Postgres não é transferido. O driver do Firestore ignora grupos de filtros `or(...)`/`and(...)`, portanto, uma consulta que use um deles lê todas as linhas permitidas pelos seus filtros simples |
 | Corabase Cloud | **Beta privado** | Ativo, executando tenants reais, liberado em lotes. Sem autoatendimento (self-serve) |
 
 Duas entradas acima são o custo honesto de publicar esta tabela: o fan-out em
@@ -115,7 +115,7 @@ anterior faz.
 
 Uma versão canary é uma compilação da `main` numerada de acordo com a versão
 para a qual ela está caminhando: `0.25.0-canary.g<commit>` é a `main` naquele
-commit, após a 0.24.0 e antes da 0.25.0, e o comando `rebase upgrade --to canary`
+commit, após a 0.24.0 e antes da 0.25.0, e o comando `corabase upgrade --to canary`
 instala a mais recente. Ela traz tudo o que havia chegado à `main` quando foi
 compilada, portanto, um badge indicando sua versão se aplica a você, e a
 observação sobre a versão anterior descreve a versão estável da qual você veio.
@@ -132,14 +132,14 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 
 | # | Contrato | Declarado em | Verificado em | Direção da compatibilidade |
 |---|---|---|---|---|
-| 1 | intervalo de `rebase` em `rebase.json` | o projeto do usuário | CLI no momento da compilação (build) | o projeto declara quais runtimes ele aceita |
+| 1 | intervalo de `rebase` em `corabase.json` | o projeto do usuário | CLI no momento da compilação (build) | o projeto declara quais runtimes ele aceita |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **compatível com versões anteriores** onde o layout permitir — o formato 3 recusa os formatos 1 e 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | mesmo arquivo | mesmo arquivo | **correspondência exata, em ambas as direções** |
 | 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | no boot, contra `rebase.schema_meta` | **somente para a frente (forward only)** — um novo runtime migra bancos de dados antigos |
-| 5 | `manifest.schemaVersion` | emitido por `rebase build` | enviado pelo SDK como `x-rebase-schema` quando configurado | consultivo — identifica contra qual schema um cliente foi compilado |
+| 5 | `manifest.schemaVersion` | emitido por `corabase build` | enviado pelo SDK como `x-rebase-schema` quando configurado | consultivo — identifica contra qual schema um cliente foi compilado |
 | 6 | Identificadores derivados do banco de dados | `contracts/derived-names.txt` | `pnpm check:derived-names` | **congelado** — um nome que uma versão emitiu nunca é rederivado |
 
-### 1 — `rebase` no `rebase.json`
+### 1 — `rebase` no `corabase.json`
 
 Um intervalo semver, lido como `engines` em um `package.json`: quais versões de
 runtime este projeto aceita. Nomeado deliberadamente como `rebase` em vez de
@@ -163,7 +163,7 @@ ninguém precise recompilar seu projeto.
   e 2 são recusados, não atualizados**: eles contêm `config/collections`, para os
   quais um runtime que lê `backend/schema` não tem como interpretar, e inicializar
   um deles inspecionaria o banco de dados e serviria uma API diferente. A recusa
-  menciona `rebase migrate collections-to-tables`; migre o código-fonte e
+  menciona `corabase migrate collections-to-tables`; migre o código-fonte e
   recompile. Esta foi a única quebra de compatibilidade com versões anteriores,
   feita junto com o incremento do contrato de runtime abaixo.
 
@@ -174,7 +174,7 @@ interprete incorretamente um bundle mais novo. O incremento é o que converte um
 ### 3 — `RUNTIME_CONTRACT_VERSION` (atualmente 2)
 
 A versão principal (major) do contrato bundle↔runtime. É distinta da versão do
-pacote `@rebasepro/server`, que pode lançar qualquer quantidade de minors e
+pacote `@corabase/server`, que pode lançar qualquer quantidade de minors e
 patches enquanto esta permanece inalterada.
 
 **Leia isto antes de alterá-lo.** A verificação é `!==`, não `>`:
@@ -220,7 +220,7 @@ manifesto do bundle e replicado por um SDK gerado no cabeçalho `x-rebase-schema
 aplicação foi compilada contra um schema mais antigo" em vez de falhar
 misteriosamente na primeira requisição.
 
-O comando `rebase generate-sdk` grava o valor em `schema.meta.ts`; passe-o para o
+O comando `corabase generate-sdk` grava o valor em `schema.meta.ts`; passe-o para o
 cliente enviá-lo:
 
 ```typescript
@@ -263,7 +263,7 @@ uma flag de presença. O código de um hook ou a edição de uma função não a
 contrato do cliente e não deve invalidar todos os SDKs gerados. Como a versão 0.31
 mudou o hash de coleções para descritores, todo banco de dados carimbado com `v1:`
 relata a alteração uma vez, com a revalidação da marcação (ao inicializar o schema
-owner ou executar `rebase db push`), e todo SDK gerado é interpretado como
+owner ou executar `corabase db push`), e todo SDK gerado é interpretado como
 desatualizado uma vez.
 
 ### Quem está chamando
@@ -276,7 +276,7 @@ por si só:
   CI comparando seu SDK gerado com um projeto em execução não precisa de
   credenciais, assim como um cliente perguntando com qual runtime está se
   comunicando.
-- **`User-Agent: rebase-cli/<version>`** é incluído em cada requisição para `rebase cloud`.
+- **`User-Agent: rebase-cli/<version>`** é incluído em cada requisição para `corabase cloud`.
   O formato de rede do plano de controle evolui à frente do que é publicado no
   npm, portanto, ele precisa ser capaz de responder a um cliente antigo com
   `CLI_TOO_OLD` e a versão mínima — o que só pode fazer para um chamador que se
@@ -290,7 +290,7 @@ chave estrangeira, uma tabela de junção e suas duas colunas de chave, um tipo 
 um nome de política, a coluna em `snake_case` correspondente a uma chave de coluna
 em `camelCase`. Desde a 0.31, as tabelas são declaradas com `defineTable`, que
 deriva exatamente os mesmos nomes que uma collection derivava para um schema
-equivalente; o comando `rebase migrate collections-to-tables` comprova isso por
+equivalente; o comando `corabase migrate collections-to-tables` comprova isso por
 projeto, comparando o SQL gerado byte a byte.
 
 > **Um identificador derivado fica congelado no momento em que uma versão o emite.**
@@ -360,7 +360,7 @@ antiga e a nova lado a lado. Uma alteração puramente aditiva também falha, ma
 a mensagem "regenerate" — para que a linha de base não sofra desvios sem que
 ninguém perceba.
 
-Ele também garante que o `rebase db push` e o boot-ensure do runtime gerenciado
+Ele também garante que o `corabase db push` e o boot-ensure do runtime gerenciado
 derivem os *mesmos* nomes, o que é um segundo contrato oculto dentro do primeiro:
 eles compilam as mesmas tabelas por meio de códigos diferentes, e um projeto
 enviado via push uma vez e inicializado posteriormente não deve acabar com dois
@@ -375,8 +375,8 @@ Dito claramente, para que ninguém deduza uma promessa que nunca foi feita:
   SDK. A versão 0.31 substituiu collections por tables em uma minor, com um
   codemod que comprova que o SQL gerado não foi alterado. Breaking changes chegam
   em minors e são anunciadas no changelog.
-- `@rebasepro/studio`, `@rebasepro/mcp`, `@rebasepro/inference`,
-  `@rebasepro/plugin-*` — estes avançam mais rápido e têm menos consumidores.
+- `@corabase/studio`, `@corabase/mcp`, `@corabase/inference`,
+  `@corabase/plugin-*` — estes avançam mais rápido e têm menos consumidores.
 - Qualquer coisa sob o diretório `src/` de um pacote que não seja reexportada a
   partir de seu barrel. O arquivo `packages/client/src/index.ts` traz uma nota
   explicando que sua lista de exportações é cuidadosamente selecionada justamente
@@ -399,7 +399,7 @@ quando é quebrado:
 | `tests/e2e/tests/client-sdk-e2e.ts` | o fluxo do usuário final: registro → login → leituras no escopo de RLS → atualização de token (refresh) → armazenamento → tempo real |
 | `pnpm check:derived-names` | cada nome de coluna, restrição, junção, enum e política que o framework deriva — e que o boot e o `db push` os derivem de forma idêntica |
 | `pnpm rls:check` | as políticas do schema gerado |
-| `pnpm check:api-surface` | cada exportação, e seus membros, dos cinco pacotes que a imagem fornece — `@rebasepro/server`, `types`, `client`, `common`, `utils` — além do ponto de entrada `@rebasepro/server/functions`, em relação às seis seções de `contracts/server.api.txt`. Estes são os pacotes sobre os quais `infra/docker/entrypoint.mjs` cria symlinks por cima das próprias cópias de um bundle implantado, portanto, remover uma exportação de um deles não gera erro de compilação para ninguém — gera uma falha de inicialização em toda a frota, durante um rollout que ninguém pediu |
+| `pnpm check:api-surface` | cada exportação, e seus membros, dos cinco pacotes que a imagem fornece — `@corabase/server`, `types`, `client`, `common`, `utils` — além do ponto de entrada `@corabase/server/functions`, em relação às seis seções de `contracts/server.api.txt`. Estes são os pacotes sobre os quais `infra/docker/entrypoint.mjs` cria symlinks por cima das próprias cópias de um bundle implantado, portanto, remover uma exportação de um deles não gera erro de compilação para ninguém — gera uma falha de inicialização em toda a frota, durante um rollout que ninguém pediu |
 | `pnpm test:gates` | os próprios testes dos gates, sobre fixtures — quarenta e sete arquivos, incluindo `check:api-surface` e a verificação de release-bump abaixo — para que um gate que deixe de enxergar o que protege falhe aqui. O `check:api-surface` passou toda a sua vida incapaz de notar um membro desaparecer de `const rebase` |
 | `node tooling/scripts/check-release-bump.mjs` | que o nível de incremento sob o qual uma versão é lançada corresponda ao que o lançamento fez com as linhas de base acima — executado pelo `publish.yml` antes do changelog ser carimbado |
 | saas CI | o plano de controle construído contra a branch `main` deste repositório, em seus próprios pushes e execuções noturnas (nightly) |
@@ -440,7 +440,7 @@ garante ainda, listadas para que ninguém veja nelas uma promessa:
 
 1. Decida qual dos seis contratos é afetado. A maioria das alterações não se
    enquadra em nenhum deles — mas "nenhum dos seis" não significa "isento de
-   controvérsias". Remover ou renomear uma exportação de `@rebasepro/server`, ou um
+   controvérsias". Remover ou renomear uma exportação de `@corabase/server`, ou um
    membro de uma delas, não afeta nenhum dos seis e é a alteração mais perigosa em
    todo o repositório, pois o código que ela quebra já está compilado e não será
    recompilado. `pnpm check:api-surface` é o que garante essa barreira; definir se

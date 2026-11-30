@@ -1,5 +1,5 @@
 /**
- * Step 1 of `rebase db push` failing has to stop the push.
+ * Step 1 of `corabase db push` failing has to stop the push.
  *
  * Both generators wrapped their whole body in `try { … } catch { print }` and
  * returned normally, so a `resources.ts` that does not evaluate printed
@@ -62,7 +62,7 @@ function runGenerator(script: string, fixture: string, outputPath: string) {
 // schema and nothing else. So each is handed the module that can fail
 // for it: a resources module that throws for the first, a schema module
 // that throws for the second. The property under test is the same — step 1
-// of `rebase db push` raised, so the generator must not exit 0.
+// of `corabase db push` raised, so the generator must not exit 0.
 describe.each([
     ["generate-postgres-ddl.ts", "broken-resources", "schema.sql", "Error generating DDL schema"],
     ["generate-drizzle-schema.ts", "broken-collection", "schema.generated.ts", "Error generating schema"]
@@ -102,7 +102,7 @@ describe("the fixture", () => {
         // is what makes it fail.
         const fixture = path.join(fixtures, "broken-resources");
         const table = fs.readFileSync(path.join(fixture, "schema", "tags.ts"), "utf8");
-        expect(table).toContain('from "@rebasepro/types"');
+        expect(table).toContain('from "@corabase/types"');
         expect(fs.readFileSync(path.join(fixture, "schema", "index.ts"), "utf8")).toContain("export { tags }");
         expect(fs.readFileSync(path.join(fixture, "resources.ts"), "utf8")).toContain("throw new Error");
     });

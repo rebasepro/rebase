@@ -1,13 +1,13 @@
 ---
-sourceHash: 6ae74645973d49c2
+sourceHash: e832bb0a13b1658a
 title: Deploy di Corabase su InstaPods
-description: Porta un nuovo progetto rebase init su un URL HTTPS attivo su un singolo pod InstaPods — Node, PostgreSQL e caricamento file sulla stessa macchina, senza Docker.
+description: Porta un nuovo progetto corabase init su un URL HTTPS attivo su un singolo pod InstaPods — Node, PostgreSQL e caricamento file sulla stessa macchina, senza Docker.
 sidebar_label: InstaPods
 ---
 
 [InstaPods](https://instapods.com) esegue la tua app in un container persistente — un *pod* — con Node.js, un servizio PostgreSQL opzionale su `localhost`, HTTPS automatico e deploy da un repository GitHub. Un backend Corabase è composto da un singolo processo Node e un Postgres, quindi l'intera applicazione può risiedere su un solo pod: API, autenticazione, realtime, cron, pannello di amministrazione e archiviazione file.
 
-Questa pagina spiega come portare un progetto appena creato con `rebase init` su un URL attivo. Tutto viene eseguito sul pod stesso; non c'è alcuna immagine Docker né altro da configurare.
+Questa pagina spiega come portare un progetto appena creato con `corabase init` su un URL attivo. Tutto viene eseguito sul pod stesso; non c'è alcuna immagine Docker né altro da configurare.
 
 **I caricamenti dei file possono iniziare sul disco del pod stesso.** Il filesystem di un pod sopravvive a riavvii e nuovi deploy, quindi lo storage locale è sicuro al suo interno, e potrai passare a un bucket compatibile con S3 in un secondo momento senza modificare il codice. Consulta [Archiviazione file](#archiviazione-file).
 
@@ -20,7 +20,7 @@ Questa pagina spiega come portare un progetto appena creato con `rebase init` su
 ## 1. Crea il progetto ed effettua il push
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 cd my-app
 ```
 
@@ -71,12 +71,12 @@ instapods env set my-app \
   DATABASE_URL='postgresql://instapod:<password>@localhost:5432/instapod' \
   ALLOW_LOCALHOST_IN_PRODUCTION=true \
   JWT_SECRET=<first-secret> \
-  REBASE_SERVICE_KEY=<second-secret> \
+  CORABASE_SERVICE_KEY=<second-secret> \
   CORS_ORIGINS=https://my-app.nbg1-1.instapods.app \
   FRONTEND_URL=https://my-app.nbg1-1.instapods.app \
   DISABLE_SELF_REGISTRATION=true \
-  REBASE_ADMIN_EMAIL=you@example.com \
-  REBASE_ADMIN_PASSWORD=<at-least-12-characters> \
+  CORABASE_ADMIN_EMAIL=you@example.com \
+  CORABASE_ADMIN_PASSWORD=<at-least-12-characters> \
   STORAGE_TYPE=local \
   STORAGE_PATH=/home/instapod/app/uploads \
   FORCE_LOCAL_STORAGE=true
@@ -87,10 +87,10 @@ Usa l'URL del tuo pod per `CORS_ORIGINS` e `FRONTEND_URL`: la dashboard lo mostr
 A cosa servono le righe meno ovvie:
 
 - **`ALLOW_LOCALHOST_IN_PRODUCTION=true`.** In produzione, il runtime rifiuta un `DATABASE_URL` che punta a `localhost`, poiché all'interno di un container tale indirizzo è solitamente un errore. Su un pod il database si trova effettivamente sulla stessa macchina, e questa riga lo specifica.
-- **`REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD`.** In produzione, il primo account a registrarsi non viene reso amministratore, quindi queste variabili specificano il primo. Il runtime crea l'account una sola volta, quando la tabella degli utenti è vuota. Accedi con queste credenziali e modifica la password. Consulta [Il tuo primo admin](/docs/getting-started/deployment/#your-first-admin).
+- **`CORABASE_ADMIN_EMAIL` e `CORABASE_ADMIN_PASSWORD`.** In produzione, il primo account a registrarsi non viene reso amministratore, quindi queste variabili specificano il primo. Il runtime crea l'account una sola volta, quando la tabella degli utenti è vuota. Accedi con queste credenziali e modifica la password. Consulta [Il tuo primo admin](/docs/getting-started/deployment/#your-first-admin).
 - **Le tre righe relative allo storage.** Spiegate nella sezione [Archiviazione file](#archiviazione-file).
 
-`instapods env set` scrive in `/home/instapod/app/.env`, che è il file letto da `rebase start`. InstaPods imposta automaticamente `PORT`, e il runtime vi effettua il binding.
+`instapods env set` scrive in `/home/instapod/app/.env`, che è il file letto da `corabase start`. InstaPods imposta automaticamente `PORT`, e il runtime vi effettua il binding.
 
 ## 5. Collega il repository
 
@@ -101,19 +101,19 @@ Nella scheda **Git** del pod, collega il repository e il branch, quindi imposta 
 | Install | `npx -y pnpm@11 install --frozen-lockfile --prod=false` |
 | Build | `npx -y pnpm@11 run build` |
 | Release | *(lascia vuoto)* |
-| Start | `env NODE_ENV=production node_modules/.bin/rebase start` |
+| Start | `env NODE_ENV=production node_modules/.bin/corabase start` |
 
 La motivazione per ciascun comando:
 
 - **Install** esegue pnpm tramite `npx`, perché il progetto include un file `pnpm-lock.yaml` e il pod potrebbe non avere pnpm installato. `--prod=false` mantiene le dipendenze di sviluppo (la CLI di Corabase e TypeScript, necessarie per il build) anche se `NODE_ENV` è già impostato su `production` durante l'installazione.
-- **Build** esegue `rebase build`. Compila tabelle, funzioni e cron in `dist-bundle/`, e crea il pannello di amministrazione nello stesso bundle. Raggiunge un picco di memoria di circa 1 GB.
+- **Build** esegue `corabase build`. Compila tabelle, funzioni e cron in `dist-bundle/`, e crea il pannello di amministrazione nello stesso bundle. Raggiunge un picco di memoria di circa 1 GB.
 - **Start** esegue il bundle compilato. `NODE_ENV=production` è impostato direttamente nel comando, in modo che il runtime non si avvii mai in modalità di sviluppo (dove il primo utente a registrarsi diventerebbe amministratore).
 
 Esegui il deploy. Ogni successivo push sul branch avvierà un nuovo deploy.
 
 ## 6. Aprilo
 
-Apri l'URL del pod. Un unico processo gestisce il pannello di amministrazione su `/` e l'API su `/api`. Accedi con `REBASE_ADMIN_EMAIL` e `REBASE_ADMIN_PASSWORD`.
+Apri l'URL del pod. Un unico processo gestisce il pannello di amministrazione su `/` e l'API su `/api`. Accedi con `CORABASE_ADMIN_EMAIL` e `CORABASE_ADMIN_PASSWORD`.
 
 Il primo avvio crea tutte le tabelle necessarie, incluse le tue tabelle, insieme alle rispettive policy di row-level security. Non c'è alcuna migrazione da eseguire prima.
 
@@ -144,11 +144,11 @@ I file già presenti sul pod non vengono spostati automaticamente: copiali nel b
 
 ## Lo schema
 
-**Il runtime crea le tabelle mancanti all'avvio, incluse quelle dichiarate in `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` ha come valore predefinito `ensure`, che opera in modo additivo sull'intero schema. Crea tabelle, colonne e tipi enum mancanti e applica la relativa row-level security, rendendo disponibile una nuova tabella già al deploy successivo.
+**Il runtime crea le tabelle mancanti all'avvio, incluse quelle dichiarate in `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` ha come valore predefinito `ensure`, che opera in modo additivo sull'intero schema. Crea tabelle, colonne e tipi enum mancanti e applica la relativa row-level security, rendendo disponibile una nuova tabella già al deploy successivo.
 
 `ensure` non modifica mai elementi già esistenti. Non altera il tipo di una colonna, non elimina nulla e non modifica i valori di un enum esistente, poiché un deploy non deve alterare uno schema come effetto collaterale.
 
-Qualsiasi modifica che non sia puramente additiva — una colonna rinominata, un tipo di dato ristretto, un campo rimosso — richiede `rebase db push`, eseguito dal tuo computer.
+Qualsiasi modifica che non sia puramente additiva — una colonna rinominata, un tipo di dato ristretto, un campo rimosso — richiede `corabase db push`, eseguito dal tuo computer.
 
 `db push` pianifica ogni modifica in una copia temporanea dello schema, all'interno di un database denominato come il tuo con il suffisso `_dev_diff`, e l'utente `instapod` non dispone dei permessi per creare database. Crealo una volta sola come superuser:
 
@@ -162,12 +162,12 @@ Il PostgreSQL del pod è in ascolto solo su `localhost`, quindi raggiungilo tram
 
 ```bash
 ssh -N -L 5433:localhost:5432 instapod@<pod-host> -p <ssh-port>
-pnpm exec rebase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
+pnpm exec corabase db push --dry-run --database-url 'postgresql://instapod:<password>@localhost:5433/instapod'
 ```
 
 Controlla l'SQL stampato dal dry run, quindi eseguilo nuovamente senza `--dry-run`. Una modifica che comporta la perdita di dati richiede anche il flag `--allow-destructive`.
 
-Per le migrazioni con controllo di versione, esegui il commit dei file di migrazione con `rebase db generate` e inserisci `node_modules/.bin/rebase db migrate` nel campo **Release**, che InstaPods esegue a ogni deploy.
+Per le migrazioni con controllo di versione, esegui il commit dei file di migrazione con `corabase db generate` e inserisci `node_modules/.bin/corabase db migrate` nel campo **Release**, che InstaPods esegue a ogni deploy.
 
 Se le tue tabelle dichiarano una colonna `col.vector()`, il Postgres del pod necessita dell'estensione pgvector: installata sul pod, quindi creata dal superuser con `sudo -u postgres psql -d instapod -c "CREATE EXTENSION vector;"`. Lo scaffold di base non ne dichiara alcuna.
 

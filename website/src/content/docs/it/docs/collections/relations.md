@@ -1,5 +1,5 @@
 ---
-sourceHash: 40ba7a704b88c071
+sourceHash: 0d08622cd85d42e2
 title: Relazioni
 sidebar_label: Relazioni
 description: "Collega le tabelle con rel.belongsTo, hasOne, hasMany, manyToMany e via: chiavi esterne associate o derivate, tabelle di giunzione con colonne _pivot, regole di eliminazione, regole di denominazione e join multi-hop."
@@ -9,7 +9,7 @@ Le `relations` di una tabella definiscono i collegamenti che essa ha con altre t
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -61,7 +61,7 @@ La relazione si **associa** a una colonna dichiarata oppure ne **deriva** una:
 - **Derivata (Derived).** In caso contrario, la relazione aggiunge la colonna dopo quelle dichiarate, con il tipo della chiave di destinazione. La sua chiave di trasmissione (wire key) corrisponde al camelCase della colonna: `author_id` viene esposto come `authorId`. `notNull: true` e `unique: true` specificati sulla relazione si applicano a questa colonna derivata.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Derived: an `author_id` column, served as `authorId`.
@@ -103,7 +103,7 @@ La colonna della chiave esterna viene indicizzata a meno che non si imposti `ind
 `hasMany` legge le righe della destinazione che puntano a questa riga. `hasOne` rappresenta lo stesso tipo di collegamento, ma con al massimo una riga sul lato opposto. Nessuno dei due aggiunge una colonna qui: è la destinazione a dichiarare il `belongsTo` che ospita la chiave.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 import { profiles } from "./profiles";
 
@@ -134,7 +134,7 @@ L'ordinamento dichiarato si applica a un'inclusione (`include`), alla lettura di
 Per impostazione predefinita, la chiave della destinazione contiene la chiave primaria di questa riga. Quando i due lati sono collegati tramite un altro valore (un identificatore di identità esterno, uno SKU), `sourceKey` specifica la colonna presente su questa tabella:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { applications } from "./applications";
 
 export const talents = defineTable("talents", {
@@ -157,7 +157,7 @@ La colonna `sourceKey` deve essere univoca: un collegamento che indirizza più r
 `manyToMany` collega le righe tramite una tabella di giunzione creata da Corabase, dotata di una propria row-level security. La rimozione di un collegamento elimina la riga di giunzione, mai la destinazione.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const projects = defineTable("projects", {
@@ -188,7 +188,7 @@ Entrambi i lati di uno stesso collegamento possono dichiararlo, ciascuno dal pro
 La destinazione può essere la tabella stessa (ad esempio, tracce simili ad altre tracce). Le sue due colonne di giunzione avrebbero entrambe come valore predefinito `track_id`, pertanto è necessario distinguere quella di destinazione con `targetKey`; un auto-collegamento (self-link) le cui due colonne si risolvono nello stesso nome viene rifiutato durante la compilazione dello schema:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 
 export const tracks = defineTable("tracks", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text().notNull() },
@@ -202,7 +202,7 @@ export const tracks = defineTable("tracks", {
 });
 ```
 
-La destinazione può essere anche una vista (`defineView`): `db push`, l'avvio e `schema generate` creano la tabella di giunzione per essa, e `rebase doctor` conteggia tale giunzione come gestita. Una vista non dichiara alcun `manyToMany` proprio.
+La destinazione può essere anche una vista (`defineView`): `db push`, l'avvio e `schema generate` creano la tabella di giunzione per essa, e `corabase doctor` conteggia tale giunzione come gestita. Una vista non dichiara alcun `manyToMany` proprio.
 
 ### `_pivot`: le colonne proprie della giunzione
 
@@ -231,7 +231,7 @@ Un'inclusione di una relazione to-many (`hasMany`, `manyToMany`, un `via` di tip
 `via` effettua la lettura attraverso join definiti esplicitamente: salti multipli (hop), chiavi composite o condizioni che non corrispondono a una semplice chiave esterna.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { permissions } from "./permissions";
 
 export const members = defineTable("members", {

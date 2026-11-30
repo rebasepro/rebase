@@ -1,4 +1,4 @@
-import type { ColumnAccess, ColumnDescriptor, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { ColumnAccess, ColumnDescriptor, RelationDescriptor, TableDescriptor } from "@corabase/types";
 
 import { canReadWithAccess, canWriteWithAccess, type FieldViewer } from "../collections/field-access";
 import { AUTH_SECRET_NAMES } from "../collections/auth-secrets";
@@ -82,7 +82,7 @@ export function canWriteColumn(target: AccessTarget, viewer: FieldViewer | undef
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server's OpenAPI generator; not part of the public API.
+ * @internal Shared with @corabase/server's OpenAPI generator; not part of the public API.
  */
 export function boundKeyColumn(table: TableDescriptor, relation: RelationDescriptor): ColumnDescriptor | undefined {
     if (relation.kind !== "belongsTo") return undefined;
@@ -155,7 +155,7 @@ export function isPrivateRelation(table: TableDescriptor, relation: RelationDesc
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server and @rebasepro/server-postgres; not part of the public API.
+ * @internal Shared with @corabase/server and @corabase/server-postgres; not part of the public API.
  */
 export type RelatedTables = (slugOrTable: string) => TableDescriptor | typeof UNSERVED_TABLE | undefined;
 
@@ -168,7 +168,7 @@ export type RelatedTables = (slugOrTable: string) => TableDescriptor | typeof UN
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server-postgres; not part of the public API.
+ * @internal Shared with @corabase/server-postgres; not part of the public API.
  */
 export const UNSERVED_TABLE: unique symbol = Symbol("rebase.unservedTable");
 
@@ -208,7 +208,7 @@ const UNSERVED_JOIN_COLUMN: ColumnDescriptor = {
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server and @rebasepro/server-postgres; not part of the public API.
+ * @internal Shared with @corabase/server and @corabase/server-postgres; not part of the public API.
  */
 export function relationJoinColumns(table: TableDescriptor, relation: RelationDescriptor, related?: RelatedTables): ColumnDescriptor[] {
     const out: ColumnDescriptor[] = [];
@@ -281,7 +281,7 @@ export function relationJoinColumns(table: TableDescriptor, relation: RelationDe
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server-postgres; not part of the public API.
+ * @internal Shared with @corabase/server-postgres; not part of the public API.
  */
 export function viaJoinTableNames(relation: Extract<RelationDescriptor, { kind: "via" }>): string[] {
     const out: string[] = [];
@@ -315,7 +315,7 @@ function splitQualified(name: string): [string | undefined, string] {
  *
  * @group Table
  *
- * @internal Shared with @rebasepro/server-postgres; not part of the public API.
+ * @internal Shared with @corabase/server-postgres; not part of the public API.
  */
 export function hasJoinAccessRules(table: TableDescriptor, related?: RelatedTables): boolean {
     return table.relations.some(relation =>

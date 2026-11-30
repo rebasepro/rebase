@@ -7,10 +7,10 @@
  * Nothing notices: the package still resolves, and the next consumer to type
  * check it gets
  *
- *     TS7016: Could not find a declaration file for module '@rebasepro/server'.
+ *     TS7016: Could not find a declaration file for module '@corabase/server'.
  *             '.../dist/index.umd.js' implicitly has an 'any' type.
  *
- * which reads as a broken tsconfig in an app that never changed. `@rebasepro/app`
+ * which reads as a broken tsconfig in an app that never changed. `@corabase/app`
  * has a third step for dist/vitePlugin.js, and its absence surfaces as
  * ERR_MODULE_NOT_FOUND at dev-server startup — which looks nothing like a
  * half-built monorepo either. The tell is always "frontend fine, backend
@@ -61,7 +61,7 @@ function declaredEntryPoints(manifest) {
  *
  * These exist because TypeScript's legacy `moduleResolution: "node"` ignores
  * the `exports` map entirely and resolves a subpath as a directory. A project
- * scaffolded by `rebase init` compiles that way, so `@rebasepro/server/functions`
+ * scaffolded by `corabase init` compiles that way, so `@corabase/server/functions`
  * type-checks *only* through one of these. They are inert at runtime — Node
  * honours `exports` and never looks at them — which is exactly what makes a
  * broken one invisible: the import keeps working, the types silently become
@@ -143,8 +143,8 @@ implicit-any error in a consumer's own file, pointing at their code.
  *
  * Bundling a dependency is normally fine and is what this repo does by default.
  * It stops being fine the moment the package hands consumers that library's own
- * objects: `@rebasepro/server` re-exports `z`, so inlining zod meant an app's
- * `import { z } from "zod"` and `import { z } from "@rebasepro/server"` were two
+ * objects: `@corabase/server` re-exports `z`, so inlining zod meant an app's
+ * `import { z } from "zod"` and `import { z } from "@corabase/server"` were two
  * different sets of classes — and, under our own `^4.4.3` range, usually two
  * different versions, because we build against 4.4.3 while apps install 4.5.x.
  *
@@ -163,7 +163,7 @@ const REEXPORTED_LIBRARIES = { z: "zod" };
  *
  * Parsed rather than grepped. The first version of this check tested the whole
  * emitted file for `\bz\s*(,|\}|as\b)`, which in a bundled file matches any
- * minifier-generated local named `z` — it failed @rebasepro/cms, which exports
+ * minifier-generated local named `z` — it failed @corabase/cms, which exports
  * no `z` at all, and would have failed on a letter forever.
  */
 function exportedNames(source) {

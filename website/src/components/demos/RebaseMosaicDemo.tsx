@@ -16,7 +16,7 @@ import {
     Tag,
     User
 } from "lucide-react";
-import { Chip } from "@rebasepro/ui";
+import { Chip } from "@corabase/ui";
 
 /* ─── Mock Product Data ─── */
 interface ProductItem {
@@ -649,7 +649,7 @@ export default function RebaseMosaicDemo() {
                         <pre className="text-neutral-400">
               <span className="text-purple-400">import</span> &#123; createRebaseClient &#125; <span
                             className="text-purple-400">from</span> <span
-                            className="text-green-400">"@rebasepro/client"</span>;{"\n"}
+                            className="text-green-400">"@corabase/client"</span>;{"\n"}
                             {"\n"}
                             <span className="text-purple-400">const</span> client = <span
                             className="text-blue-400">createRebaseClient</span>(&#123;{"\n"}

@@ -1,5 +1,5 @@
 /**
- * `rebase build` says so when `config/index.ts` still exports `storageAuthorize`.
+ * `corabase build` says so when `config/index.ts` still exports `storageAuthorize`.
  *
  * 0.30 read the hook from the config package's index; 0.31 reads it from
  * `backend/storage.ts` (`entry.storage`) and nothing else. A project that kept
@@ -26,7 +26,7 @@ function write(relative: string, content: string): void {
     fs.writeFileSync(file, content);
 }
 
-const NOTES = "import { defineTable, col } from \"@rebasepro/server/schema\";\n" +
+const NOTES = "import { defineTable, col } from \"@corabase/server/schema\";\n" +
     "export const notes = defineTable(\"notes\", { slug: \"notes\", " +
     "columns: { id: col.text().primaryKey(), body: col.text().notNull() }, rls: \"admin-only\" });\n";
 

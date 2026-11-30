@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import type { SecurityRule, TablePolicyInfo } from "@rebasepro/types";
+import type { SecurityRule, TablePolicyInfo } from "@corabase/types";
 import { securityRuleToConditions } from "../src/util/policy/securityRuleToConditions";
 import { policyToPostgres } from "./helpers/legacy-policies";
 import { policyToSecurityRule } from "../src/util/policy/policyToSecurityRule";

@@ -69,7 +69,7 @@ export function unusableAuthTablesError(problems: readonly string[]): Error {
     return new Error(
         "Auth cannot run on this database, and this backend changes nothing in it (provisioning is off):\n" +
         problems.map(problem => `  - ${problem}`).join("\n") + "\n" +
-        "Create them with a provisioning run against this database (REBASE_PROVISION_ONLY=true, without " +
-        "REBASE_PROVISION=false), or apply the SQL such a run recorded (REBASE_PROVISION_SQL_OUT)."
+        "Create them with a provisioning run against this database (CORABASE_PROVISION_ONLY=true, without " +
+        "CORABASE_PROVISION=false), or apply the SQL such a run recorded (CORABASE_PROVISION_SQL_OUT)."
     );
 }

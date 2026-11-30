@@ -19,15 +19,15 @@
  * adapter runs the auth table's hooks it was configured with
  * (`authTableHooks`); nothing here hands it settings of its own.
  */
-import { hasAdminRole } from "@rebasepro/types";
+import { hasAdminRole } from "@corabase/types";
 import type {
     AuthAdapter,
     TableDescriptor,
     UserCreationFinalizeResult,
     UserCreationOptions,
     UserCreationPrepareResult
-} from "@rebasepro/types";
-import type { FieldViewer } from "@rebasepro/common";
+} from "@corabase/types";
+import type { FieldViewer } from "@corabase/common";
 import { completeUserCreation } from "../../auth/admin-user-ops";
 import { ApiError } from "../errors";
 import { assertKnownWriteFields, assertWriteValuesValid, type RelatedTableLookup } from "./write-validation";

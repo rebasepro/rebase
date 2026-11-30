@@ -1,6 +1,6 @@
 import React from "react";
-import { cls, IconButton, Tooltip, XIcon } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { cls, IconButton, Tooltip, XIcon } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { EmptyValue } from "../../../preview";
 
 /**

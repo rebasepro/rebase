@@ -1,4 +1,4 @@
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { auditedCallbacks } from "../lib/collections/_audited";
 
 export const authors = defineTable("authors", {

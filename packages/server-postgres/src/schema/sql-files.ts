@@ -4,13 +4,13 @@
  *
  * `schema introspect` writes what it cannot carry to
  * `backend/sql/introspected-left-behind.sql`, and nothing applied it: a project
- * kept a note to run it by hand after every `rebase db push`, and a push that
+ * kept a note to run it by hand after every `corabase db push`, and a push that
  * recreated a table took its triggers with it until someone remembered.
  *
- * `rebase db push` now applies every file in this directory, in file-name
+ * `corabase db push` now applies every file in this directory, in file-name
  * order, after the tables and views and before the policies (so a policy may
  * call a function a file defines). So does a provisioning boot — how a deploy
- * applies them: `rebase build` carries the files in the bundle (`entry.sql`),
+ * applies them: `corabase build` carries the files in the bundle (`entry.sql`),
  * and the bootstrapper's `ensureSqlFiles` runs them after auth and before the
  * policies. Each file is recorded by name and SHA-256
  * in `rebase.sql_files` and runs again only when its content changes, each in
@@ -28,7 +28,7 @@
  * is treated as a draft too, so a project that has one is not broken by it.
  *
  * Side-effect free; the database half is `applySqlFilesOn` in
- * `sql-files-apply.ts`, which `rebase db push` and a provisioning boot share.
+ * `sql-files-apply.ts`, which `corabase db push` and a provisioning boot share.
  */
 import { createHash } from "crypto";
 import fs from "fs";

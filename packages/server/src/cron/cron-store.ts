@@ -1,7 +1,7 @@
-import type { CronJobLogEntry } from "@rebasepro/types";
-import type { DataDriver } from "@rebasepro/types";
-import { isSQLAdmin } from "@rebasepro/types";
-import { REQUEST_ROLE_CANDIDATES_SQL, revokeInternalTableSql } from "@rebasepro/common";
+import type { CronJobLogEntry } from "@corabase/types";
+import type { DataDriver } from "@corabase/types";
+import { isSQLAdmin } from "@corabase/types";
+import { REQUEST_ROLE_CANDIDATES_SQL, revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger.js";
 import { createDdlBootstrapper, hasInCauseChain, provisioningExec } from "../boot/ddl-bootstrap.js";
 

@@ -6,7 +6,7 @@ export type ColorScheme = {
 /**
  * The hues a chip can take.
  *
- * Kept in step with `CHIP_HUES` in `@rebasepro/ui` by hand: config types cannot
+ * Kept in step with `CHIP_HUES` in `@corabase/ui` by hand: config types cannot
  * depend on the component library. A hue added there needs adding here too.
  */
 export type ColorHue =

@@ -1,5 +1,5 @@
 ---
-sourceHash: 293c14de9200de9f
+sourceHash: 5127612e4327ac4b
 title: Inferência de tipos
 sidebar_label: Inferência de tipos
 description: "InferRow, InferInsert e InferUpdate leem as colunas e modificadores de uma tabela para tipar as linhas que ela fornece e as gravações que aceita — em hooks, no código do servidor e em um frontend que importa o tipo da tabela."
@@ -9,7 +9,7 @@ Os tipos TypeScript de uma tabela são lidos a partir de sua declaração. Nada 
 duas vezes: altere uma coluna e todos os tipos derivados dela mudarão junto.
 
 ```ts
-import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@rebasepro/server/schema";
+import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -69,7 +69,7 @@ a coluna quando quiser seu tipo exato; os tipos gerados pelo SDK são exatos
 de qualquer forma.
 
 ```ts
-import { defineTable, col, rel, type InferRow } from "@rebasepro/server/schema";
+import { defineTable, col, rel, type InferRow } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const comments = defineTable("comments", {
@@ -92,11 +92,11 @@ type Comment = InferRow<typeof comments>;
 `ColumnKeyOf<typeof posts>` é a união das chaves de coluna de uma tabela, e
 `RelationKeyOf<typeof posts>` a união dos nomes de suas relações. Ambos funcionam
 em views também. Use-os para tipar código que recebe uma coluna ou uma relação por nome.
-Eles vêm de `@rebasepro/types`, de onde `@rebasepro/server/schema` não os
+Eles vêm de `@corabase/types`, de onde `@corabase/server/schema` não os
 reexporta:
 
 ```ts
-import type { ColumnKeyOf, RelationKeyOf } from "@rebasepro/types";
+import type { ColumnKeyOf, RelationKeyOf } from "@corabase/types";
 import type { posts } from "./posts";
 
 type PostColumn = ColumnKeyOf<typeof posts>;     // "id" | "title" | "status" | …
@@ -117,7 +117,7 @@ campo JSON recebe `T | undefined`, ou `T` após `.required()`.
 Um frontend pode importar o **tipo** de uma tabela de `backend/schema`, nunca o seu valor:
 
 ```ts
-import type { InferRow } from "@rebasepro/server/schema";
+import type { InferRow } from "@corabase/server/schema";
 import type { posts } from "../../backend/schema/posts";
 
 export function PostTitle({ post }: { post: InferRow<typeof posts> }) {

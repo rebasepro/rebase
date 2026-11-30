@@ -99,7 +99,7 @@ describe("refusals", () => {
 
     it("refuses two different declarations of one resource instead of merging", () => {
         // This is the bug the model exists to remove: the old storage path
-        // merged rebase.json with config code and silently kept one engine.
+        // merged corabase.json with config code and silently kept one engine.
         bucket("media", { engine: "s3" });
         expect(() => bucket("media", { engine: "gcs" }))
             .toThrow(/declared twice with different configuration/);
@@ -219,7 +219,7 @@ describe("kinds are registered, not hardcoded", () => {
         // code that is in the field and cannot be changed. So the registered
         // literal of every kind that has shipped is frozen at what shipped; what
         // it binds is corrected through amendResourceKind, which the old copy
-        // never sees. These are the literals exactly as @rebasepro/types@0.17.3
+        // never sees. These are the literals exactly as @corabase/types@0.17.3
         // registers them. Changing one here means changing the source, and
         // means every bundle built with a driver ≤ 0.17.3 dies at load.
         const shippedAt0173 = {
@@ -227,7 +227,7 @@ describe("kinds are registered, not hardcoded", () => {
                 kind: "database",
                 engines: ["postgres", "mongodb", "firestore", "sqlite"],
                 defaultEngine: "postgres",
-                envBases: ["DATABASE_URL", "REBASE_DRIVER", "REBASE_DB_POOL_MAX"],
+                envBases: ["DATABASE_URL", "CORABASE_DRIVER", "CORABASE_DB_POOL_MAX"],
                 optionKeys: ["databaseId", "migrations", "extensions"],
                 implicitDefault: true
             },
@@ -250,7 +250,7 @@ describe("kinds are registered, not hardcoded", () => {
                 kind: "topic",
                 engines: ["jobs"],
                 defaultEngine: "jobs",
-                envBases: ["REBASE_TOPIC_URL"],
+                envBases: ["CORABASE_TOPIC_URL"],
                 optionKeys: ["delivery", "maxAttempts"],
                 implicitDefault: false
             }
@@ -302,7 +302,7 @@ describe("kinds are registered, not hardcoded", () => {
             // survive that, because it lives beside the registry, not in it.
             registerResourceKind(JSON.parse(JSON.stringify(shippedAt0173.database)));
             expect(resourceKind("database")?.envBases).toContain("DB_POOL_MAX");
-            expect(resourceKind("database")?.envBases).not.toContain("REBASE_DB_POOL_MAX");
+            expect(resourceKind("database")?.envBases).not.toContain("CORABASE_DB_POOL_MAX");
             registerResourceKind(JSON.parse(JSON.stringify(shippedAt0173.bucket)));
             expect(resourceKind("bucket")?.envBasesByEngine?.local).toEqual(["STORAGE_TYPE", "STORAGE_PATH", "STORAGE_MAX_FILE_SIZE"]);
         });
@@ -313,7 +313,7 @@ describe("kinds are registered, not hardcoded", () => {
             // registration protocol never meets a competing entry. What is
             // asserted is unchanged — only where the entry lives.
             const kinds = (globalThis as Record<symbol, Map<string, unknown>>)[
-                Symbol.for("@rebasepro/types.resourceKinds.v2")
+                Symbol.for("@corabase/types.resourceKinds.v2")
             ];
             for (const [kind, literal] of Object.entries(frozen)) {
                 expect(JSON.stringify(kinds.get(kind))).toBe(JSON.stringify(literal));
@@ -322,7 +322,7 @@ describe("kinds are registered, not hardcoded", () => {
 
         it("holds the database literal at a revision above every published one", () => {
             const kinds = (globalThis as Record<symbol, Map<string, { revision?: number }>>)[
-                Symbol.for("@rebasepro/types.resourceKinds.v2")
+                Symbol.for("@corabase/types.resourceKinds.v2")
             ];
             // The literal itself may move now — that is what the revision buys —
             // but it may never sit at 0 again, because both published copies do.
@@ -335,7 +335,7 @@ describe("kinds are registered, not hardcoded", () => {
             // throw on `undefined.get` without it) and must never write to it,
             // or the old copy is back to comparing against a competing entry.
             const shared = (globalThis as Record<symbol, { kinds: Map<string, unknown> }>)[
-                Symbol.for("@rebasepro/types.resourceRegistry")
+                Symbol.for("@corabase/types.resourceRegistry")
             ];
             expect(shared.kinds).toBeInstanceOf(Map);
             for (const kind of Object.keys(frozen)) {

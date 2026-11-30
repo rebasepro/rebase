@@ -1,10 +1,10 @@
-import { User, AuthTokens, DeviceSession, RebaseSession, AuthChangeEvent } from "@rebasepro/types";
-import { AuthController } from "@rebasepro/cms-types";
+import { User, AuthTokens, DeviceSession, RebaseSession, AuthChangeEvent } from "@corabase/types";
+import { AuthController } from "@corabase/cms-types";
 import type { AuthConfigResponse } from "./api";
 
 // Re-export canonical types so the auth entry point stays self-contained. `User`
 // joins them because the controller hands one back and a consumer installs
-// `@rebasepro/app` alone — `@rebasepro/types` is this package's dependency, not
+// `@corabase/app` alone — `@corabase/types` is this package's dependency, not
 // theirs, so it is not a specifier they can import from.
 export type { User, AuthTokens, DeviceSession };
 
@@ -86,9 +86,9 @@ export type RebaseAuthController = AuthController & {
 }
 
 /**
- * Structural type for the subset of `client.auth` (from `@rebasepro/client`)
+ * Structural type for the subset of `client.auth` (from `@corabase/client`)
  * that the React hook delegates to. Avoids a hard dependency on
- * `@rebasepro/client` while remaining fully type-safe.
+ * `@corabase/client` while remaining fully type-safe.
  */
 export interface ClientAuth {
     getSession(): RebaseSession | null;

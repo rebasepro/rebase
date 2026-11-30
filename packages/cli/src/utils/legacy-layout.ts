@@ -7,11 +7,11 @@
  * What they cannot do is refuse it EARLY: the platform sees the manifest only
  * when the deploy is triggered, after the whole bundle has been uploaded. And a
  * project in that state did not reach a useful message on this side either:
- * `rebase build` failed on whatever check came first (SongBuzz, 2026-11-16, was
+ * `corabase build` failed on whatever check came first (SongBuzz, 2026-11-16, was
  * told its admin's Vite config lacked `rebaseBackendGuard()`), because nothing
  * here looks for a layout this CLI no longer reads.
  *
- * Old `rebase.json` fields (`config`, `usersCollection`) are refused by
+ * Old `corabase.json` fields (`config`, `usersCollection`) are refused by
  * `loadManifest`. This is the case it cannot see: a manifest written after those
  * fields were retired, on a project whose tables are still in
  * `config/collections` — every project scaffolded from 0.25 to 0.30.
@@ -24,7 +24,7 @@ import { findTablesIndex } from "../manifest";
 export const LEGACY_COLLECTIONS_DIR = "config/collections";
 
 /** The command that moves a project off it, exactly as a person types it. */
-export const MIGRATE_COMMAND = "rebase migrate collections-to-tables";
+export const MIGRATE_COMMAND = "corabase migrate collections-to-tables";
 
 /**
  * `config/collections` when the project declares its tables there and has no

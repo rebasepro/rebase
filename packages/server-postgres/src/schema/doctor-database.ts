@@ -1,5 +1,5 @@
 /**
- * `rebase doctor --database`: whether this database can host Corabase's request
+ * `corabase doctor --database`: whether this database can host Corabase's request
  * role(s) under the project's `rls` settings, read from the catalogue without
  * changing anything.
  *
@@ -7,8 +7,8 @@
  * `main()` on import; the rendering and the table list are tested here.
  */
 import chalk from "chalk";
-import type { TableDescriptor } from "@rebasepro/types";
-import { resolveTableJunctions } from "@rebasepro/common";
+import type { TableDescriptor } from "@corabase/types";
+import { resolveTableJunctions } from "@corabase/common";
 import type { PreflightFinding } from "../security/database-preflight";
 import type { ManagedTable, RawSqlRunner } from "../security/rls-enforcement";
 import type { RlsSettings } from "../security/rls-settings";
@@ -98,7 +98,7 @@ async function everyTableIn(run: RawSqlRunner, schemas: readonly string[]): Prom
 
 /**
  * Run the preflight against `databaseUrl` with the settings a command outside
- * the server sees (`REBASE_RLS_*`, else the roles recorded in the database),
+ * the server sees (`CORABASE_RLS_*`, else the roles recorded in the database),
  * and print it. Never reports `ok` for a check it could not run.
  */
 export async function runDatabasePreflight(schemaDir: string, databaseUrl?: string): Promise<PolicyCheckStatus> {

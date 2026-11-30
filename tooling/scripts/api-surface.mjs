@@ -2,7 +2,7 @@
  * The public API surface of the packages the platform image forces onto a bundle.
  *
  * `infra/docker/entrypoint.mjs` symlinks exactly one package over a deployed bundle's
- * own copy — `RUNTIME_PROVIDED = ["@rebasepro/server"]`. Everything else in a
+ * own copy — `RUNTIME_PROVIDED = ["@corabase/server"]`. Everything else in a
  * bundle is whatever it shipped with. So this package is the one whose exports
  * change *underneath already-deployed code*, on a schedule nobody rebuilding
  * chose: the managed tier moves projects onto new images in waves.
@@ -36,22 +36,22 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
  * The packages whose code is swapped under a deployed bundle.
  *
  * DERIVED from `infra/docker/entrypoint.mjs`, not written out here, and that is
- * the whole point. This list used to be a literal naming `@rebasepro/server`
+ * the whole point. This list used to be a literal naming `@corabase/server`
  * alone, which was correct when it was written and stopped being correct at
  * b0a97a1f3 (2026-08-22), where the entrypoint went from symlinking one package
  * to symlinking five. Nothing connected the two, so the gate went on guarding a
  * fifth of the surface it was named after, and its own docstring kept saying
- * `RUNTIME_PROVIDED = ["@rebasepro/server"]` — the stale sentence being the only
+ * `RUNTIME_PROVIDED = ["@corabase/server"]` — the stale sentence being the only
  * remaining trace of the assumption.
  *
  * What that cost, precisely: `d99d7db9d` removed `client` from `CronJobContext`
- * in `@rebasepro/types`. This gate would have printed
+ * in `@corabase/types`. This gate would have printed
  * `interface CronJobContext — lost client` on that PR, with the message about
  * breaking deployed bundles at boot. It printed nothing, because `types` was not
  * in the list. Every cron in rebase-growth then broke on promotion, silently,
  * with a clean typecheck.
  *
- * `@rebasepro/server-postgres` is deliberately absent — and is absent from the
+ * `@corabase/server-postgres` is deliberately absent — and is absent from the
  * entrypoint too, so deriving keeps that right for free: a bundle keeps the
  * driver it shipped with, so changing that package cannot break already-deployed
  * code the way these can. The skew it *does* cause is the corpus's job.
@@ -66,23 +66,23 @@ export function runtimeProvidedPackages() {
             "how it came to guard one package out of five."
         );
     }
-    return [...block[1].matchAll(/"(@rebasepro\/[^"]+)"/g)].map((m) => m[1]);
+    return [...block[1].matchAll(/"(@corabase\/[^"]+)"/g)].map((m) => m[1]);
 }
 
-/** `@rebasepro/server` -> `packages/server/dist/index.d.ts`. */
-const dtsFor = (pkg) => `packages/${pkg.replace("@rebasepro/", "")}/dist/index.d.ts`;
+/** `@corabase/server` -> `packages/server/dist/index.d.ts`. */
+const dtsFor = (pkg) => `packages/${pkg.replace("@corabase/", "")}/dist/index.d.ts`;
 
 /**
  * Extra entry points that are published separately and carry their own contract.
  *
- * `@rebasepro/server/functions` is what every custom function imports, and those
+ * `@corabase/server/functions` is what every custom function imports, and those
  * functions are the user code most likely to be running unchanged across an
  * image swap. Its surface is small enough that a removal is never an accident of
  * refactoring — it is a decision, and it should have to look like one in a diff.
  */
 const EXTRA_ENTRY_POINTS = [
     {
-        pkg: "@rebasepro/server/functions",
+        pkg: "@corabase/server/functions",
         dts: "packages/server/dist/functions/index.d.ts",
         mustHaveMembers: ["rebase"]
     },
@@ -91,16 +91,16 @@ const EXTRA_ENTRY_POINTS = [
     // a builder or a `col.*` method removed here breaks a deployed project at
     // boot exactly like a removed root export.
     {
-        pkg: "@rebasepro/server/schema",
+        pkg: "@corabase/server/schema",
         dts: "packages/server/dist/schema/index.d.ts",
         mustHaveMembers: ["col", "rel"]
     },
     // The migration from the legacy collection model: the frozen 0.30 model
-    // and the lift. `rebase migrate collections-to-tables` runs it against a
+    // and the lift. `corabase migrate collections-to-tables` runs it against a
     // project's own files, so a lift or a legacy type removed here breaks
     // the migration path of every project still on collections.
     {
-        pkg: "@rebasepro/common/migrate",
+        pkg: "@corabase/common/migrate",
         dts: "packages/common/dist/migrate/index.d.ts",
         mustHaveMembers: ["LegacyPostgresCollectionConfig"]
     }
@@ -118,8 +118,8 @@ const EXTRA_ENTRY_POINTS = [
  * fails loudly instead of quietly recording a bare name.
  */
 const MUST_HAVE_MEMBERS = {
-    "@rebasepro/server": ["rebase"],
-    "@rebasepro/types": ["CronJobContext"]
+    "@corabase/server": ["rebase"],
+    "@corabase/types": ["CronJobContext"]
 };
 
 export const TRACKED = [
@@ -182,7 +182,7 @@ function syntacticMemberNames(decl) {
  * `string[]`. Those belong to the platform, no release of this package can remove
  * them, and a baseline listing them is one people regenerate without reading.
  * Being declared in an external module is the test — every member this package
- * really owns is declared in one, whether here or in `@rebasepro/types`.
+ * really owns is declared in one, whether here or in `@corabase/types`.
  */
 function resolvedMemberNames(decl, symbol, { checker }) {
     const fromType = type => (type ? checker.getPropertiesOfType(type) : [])
@@ -406,7 +406,7 @@ export function staleDistMessage(stale) {
         "\n\nThe surface is read from dist/index.d.ts, so an old build reports the\n" +
         "baseline's newer exports as REMOVALS — a contract break that is not real.\n" +
         "Refusing to answer. Build them first:\n\n" +
-        `    pnpm ${stale.map(p => `--filter @rebasepro/${p.replace("packages/", "")}`).join(" ")} build\n`;
+        `    pnpm ${stale.map(p => `--filter @corabase/${p.replace("packages/", "")}`).join(" ")} build\n`;
 }
 
 /** `targets` is a parameter so the gate's own tests can render a fixture surface. */

@@ -1,6 +1,6 @@
-import type { RelationDescriptor, TableDescriptor } from "@rebasepro/types";
-import { keyForColumn } from "@rebasepro/common";
-import { toWireKey } from "@rebasepro/utils";
+import type { RelationDescriptor, TableDescriptor } from "@corabase/types";
+import { keyForColumn } from "@corabase/common";
+import { toWireKey } from "@corabase/utils";
 
 /**
  * The key a SQL column is served under on a table: its column's key, or — for

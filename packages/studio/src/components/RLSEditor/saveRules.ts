@@ -1,6 +1,6 @@
-import type { StudioSchemaEditing } from "@rebasepro/app";
-import type { RlsDescriptor, SecurityRule, SecurityRuleBase, TablePatch } from "@rebasepro/types";
-import { rulePatches } from "@rebasepro/types";
+import type { StudioSchemaEditing } from "@corabase/app";
+import type { RlsDescriptor, SecurityRule, SecurityRuleBase, TablePatch } from "@corabase/types";
+import { rulePatches } from "@corabase/types";
 
 import { postTablePatches } from "./saveSecurityRules";
 import type { PolicyRule } from "./policyRules";
@@ -23,8 +23,8 @@ import type { PolicyRule } from "./policyRules";
  * There are two doors onto one file. With a collection editor mounted, the
  * write goes through its plan/apply flow — planned, shown as SQL, confirmed,
  * applied to the database — arriving over the Studio bridge as
- * {@link StudioSchemaEditing} (`@rebasepro/cms` is a *peer* of
- * `@rebasepro/studio`, which has to run without it). Without one, it goes to
+ * {@link StudioSchemaEditing} (`@corabase/cms` is a *peer* of
+ * `@corabase/studio`, which has to run without it). Without one, it goes to
  * the source-only schema editor directly.
  *
  * A separate module from the component so the decision can be asserted
@@ -116,7 +116,7 @@ export async function rlsEdit(
  * change was not applied."
  *
  * Matched by name rather than `instanceof`: `SchemaChangeCancelled` is declared
- * in `@rebasepro/cms`, which this package cannot import, and two copies of a
+ * in `@corabase/cms`, which this package cannot import, and two copies of a
  * class in one bundle make `instanceof` silently false anyway.
  */
 export function isCancellation(err: unknown): boolean {

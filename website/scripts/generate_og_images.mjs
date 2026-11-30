@@ -80,13 +80,13 @@ const CARDS = [
     {
         slug: "rls-check",
         eyebrow: "Free tool",
-        // Not the command as the title: `@rebasepro/rls-check` has no break
+        // Not the command as the title: `@corabase/rls-check` has no break
         // opportunity and wrapped mid-word at this size.
         title: "Find the tables anyone can read",
         // The command as the tool documents it: it reads `DATABASE_URL` from the
         // environment. Spelling `$DATABASE_URL` on a shared card teaches people
         // to put a connection string with a password into their shell history.
-        sub: `npx @rebasepro/rls-check — ${RLS_CHECK_COUNT} checks, no signup.`
+        sub: `npx @corabase/rls-check — ${RLS_CHECK_COUNT} checks, no signup.`
     },
     {
         slug: "backend",
@@ -260,7 +260,7 @@ const CARDS = [
 
 /** The one-line command a card can carry under its subtitle, where the page has one. */
 const COMMANDS = {
-    home: "pnpm dlx @rebasepro/cli init",
+    home: "pnpm dlx @corabase/cli init",
 };
 
 await mkdir(OUT, { recursive: true });

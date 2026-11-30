@@ -1,7 +1,7 @@
 /**
  * What the generator writes when the database does not have tidy names.
  *
- * `rebase init` points at a Postgres database somebody else made and writes
+ * `corabase init` points at a Postgres database somebody else made and writes
  * TypeScript from what it finds. Every table name, column name, enum value and
  * comment in those files comes straight out of that database — Postgres
  * identifiers are only constrained by quoting, comments are free text, and enum
@@ -54,9 +54,9 @@ function diagnostics(generation: SchemaGeneration): string[] {
             baseUrl: REPO_ROOT,
             types: [],
             paths: {
-                "@rebasepro/server/schema": [path.join(REPO_ROOT, "packages/types/src/schema/index.ts")],
-                "@rebasepro/types": [path.join(REPO_ROOT, "packages/types/src")],
-                "@rebasepro/utils": [path.join(REPO_ROOT, "packages/utils/src")]
+                "@corabase/server/schema": [path.join(REPO_ROOT, "packages/types/src/schema/index.ts")],
+                "@corabase/types": [path.join(REPO_ROOT, "packages/types/src")],
+                "@corabase/utils": [path.join(REPO_ROOT, "packages/utils/src")]
             }
         });
         const generated = new Set(entryFiles);
@@ -128,7 +128,7 @@ describe("generated tables compile for identifiers Postgres allows", () => {
 
     it("does not let a database name add a declaration to the file", () => {
         // The threat is a schema the developer did not author — an imported
-        // dump, a tenant's database, anything `rebase init` was pointed at.
+        // dump, a tenant's database, anything `corabase init` was pointed at.
         const payload = "x\"; })(); export const OWNED = globalThis.process?.env; const y = \"";
         const g = generate({
             tables: [{ name: "t", columns: [uuidKey("t"), column("t", payload), column("t", "state", { data_type: "USER-DEFINED", udt_name: "s" })] }],

@@ -25,9 +25,9 @@
  */
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { Relations } from "drizzle-orm";
-import type { TableDescriptor } from "@rebasepro/types";
-import { declaredSchemaOf, keyForColumn, resolveTableJunctions } from "@rebasepro/common";
-import { toWireKey } from "@rebasepro/utils";
+import type { TableDescriptor } from "@corabase/types";
+import { declaredSchemaOf, keyForColumn, resolveTableJunctions } from "@corabase/common";
+import { toWireKey } from "@corabase/utils";
 
 import { buildDrizzleRelationsFromSchema, buildDrizzleTablesFromSchema, type ColumnKeyResolver } from "./dynamic-tables";
 import { bareTableName, buildDrizzleRelationsFromTables } from "./config-relations";

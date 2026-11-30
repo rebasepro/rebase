@@ -14,7 +14,7 @@ const translatePath = useTranslatedPath(lang);
 // The one thing this page exists to show: two layers, what is in each, and
 // which page goes deeper. Backend first — see website/SITE-STORY.md.
 const backendParts = ["rest", "sdk", "realtime", "auth", "storage", "functions", "rls", "openapi"].map(
-    (k, i) => ({ k, meta: ["/api/data/:table", "@rebasepro/client", "listen()", "/api/auth/*", "/api/storage/*", "functions/", "rls", "/api/docs"][i] })
+    (k, i) => ({ k, meta: ["/api/data/:table", "@corabase/client", "listen()", "/api/auth/*", "/api/storage/*", "functions/", "rls", "/api/docs"][i] })
 );
 
 const adminParts = ["views", "forms", "react", "roles", "studio"].map(

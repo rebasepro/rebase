@@ -1,5 +1,5 @@
 ---
-sourceHash: 8e6d7b5d495d9275
+sourceHash: 5ca4ea54391f6fcf
 title: Disposition du formulaire
 sidebar_label: Disposition du formulaire
 description: "Organisez le formulaire d'un enregistrement : largeurs de champs sur une grille à quatre colonnes, sections titrées et repliables, rail de métadonnées et composant remplaçant le formulaire généré."
@@ -14,7 +14,7 @@ Un champ ayant un libellé long, un texte d'aide de plus de 60 caractères, des 
 
 ```ts
 // backend/schema/orders.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -34,7 +34,7 @@ export const orders = defineTable("orders", {
 
 ```tsx
 // frontend/src/cms/orders.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { orders } from "../../../backend/schema/orders";
 
 export const ordersCms = customizeTable<typeof orders>("orders", {
@@ -84,8 +84,8 @@ Chaque entrée est vérifiée par rapport à la table. Une entrée que le serveu
 
 ```tsx
 import React from "react";
-import { customizeTable } from "@rebasepro/cms";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import { customizeTable } from "@corabase/cms";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 import type { orders } from "../../../backend/schema/orders";
 
 function OrderForm({ row, modifiedValues }: EntityCustomViewParams) {

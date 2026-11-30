@@ -1,4 +1,4 @@
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const openTickets = defineView("open_tickets", {
     query: "SELECT id, subject FROM tickets WHERE subject IS NOT NULL",

@@ -4,8 +4,8 @@
 
 Built on `fix/triptelier-feedback`: item 3 (`defineRpc`, `POST /api/rpc/<name>`,
 `rebase.rpc`), item 8 (static-app `redirects` and `cleanUrls`), item 10
-(`rebase users import`, `POST /api/admin/users/import`), item 17
-(`defineFunction(…, { timeoutMs })`), and the later feedback: `rebase apps add
+(`corabase users import`, `POST /api/admin/users/import`), item 17
+(`defineFunction(…, { timeoutMs })`), and the later feedback: `corabase apps add
 admin`, `db push --prune-policies`, the admin's defaults (title, JSON summary,
 `listFields`, `hidden`, computed fields, kanban hint), `KpiTile` links, and the
 cloud CLI items (linked org, `env set --prompt`, domains and certificates,
@@ -18,7 +18,7 @@ Still open, and why:
 - **C5:** release a runtime image with every framework release; until then a bundle using `defineRpc` or `timeoutMs` on an older runtime fails to boot or ignores the option.
 - **C7, `cloud db import`:** a control-plane job.
 - **Control plane:** invitations by email for people with no account (saas `sweep/2026-10-24` has the `invites` function), a certificate state on domain rows (the CLI does a TLS handshake meanwhile), an email when a rollout rebuilds an app, and static-app redirects and `cleanUrls` for a static app deployed on its own (the front door in `saas/backend/src/static/`).
-- **`rebase migrate supabase`:** its pieces now exist; the command that runs them in order does not.
+- **`corabase migrate supabase`:** its pieces now exist; the command that runs them in order does not.
 
 What is left from the feedback written during the Triptelier migration
 (Supabase + Vercel → Corabase Cloud, 2026-11-18). The bugs found there are fixed
@@ -29,7 +29,7 @@ reproduced. Each says what was found, what to build, and what to decide first.
 ## C1. `users delete` answers 500 on Corabase Cloud. Cause is in the control plane
 
 **Found.** The 500 does not come from the tenant. The tenant's runtime log
-(`rebase cloud logs --runtime --project triptelier --since 24h`) has a request
+(`corabase cloud logs --runtime --project triptelier --since 24h`) has a request
 line for every call in that window, including the failing ones (`503
 EMAIL_NOT_CONFIGURED`, a function's 500), with the error code. The three
 `GET /api/admin/users` calls that `users delete` makes first (`resolveUid`) are
@@ -57,7 +57,7 @@ PATCH only. Nothing was changed in `saas/` from this branch.
 
 ## C5. A fresh project's first deploy warns about version skew
 
-`rebase init` scaffolds the CLI's own release (0.33.2) while the managed
+`corabase init` scaffolds the CLI's own release (0.33.2) while the managed
 runtime image ships the framework it was built with (runtime 1.102.0 →
 0.33.0). The warning (`frameworkAheadNotice` in `saas/backend/src/managed/intake.ts`)
 is accurate. The fix is in the release process, not in `init`: release a
@@ -69,9 +69,9 @@ release checklist (`stable-release-gates-and-traps`), and until then soften the
 notice to say "a newer runtime is on its way; nothing to do" when only the
 patch differs.
 
-## C7. `rebase cloud db import --from <url>`
+## C7. `corabase cloud db import --from <url>`
 
-`rebase cloud db query --file` (added on this branch) applies SQL with no local
+`corabase cloud db query --file` (added on this branch) applies SQL with no local
 client, but a data import needs `COPY`, which the simple query protocol over
 the tunnel cannot stream from a file. Build `cloud db import` as a control-plane
 job, not a CLI loop: the control plane already reaches the tenant database, so
@@ -84,13 +84,13 @@ during the import.
 ## Item 2. A home for SQL functions, triggers and CHECKs
 
 `schema introspect` now writes the objects it cannot carry to
-`backend/sql/introspected-left-behind.sql`, and `rebase cloud db query --file`
+`backend/sql/introspected-left-behind.sql`, and `corabase cloud db query --file`
 applies it. What is missing is the lifecycle: nothing applies `backend/sql/`
 on `db push`, at boot, or when a preview database is made, and nothing checks
 it was applied.
 
 Proposal: `backend/sql/*.sql`, applied in file-name order after the tables, by
-`db push`, by the provisioning boot (not by `REBASE_PROVISION=false`
+`db push`, by the provisioning boot (not by `CORABASE_PROVISION=false`
 processes), and by preview creation; each file recorded by name and hash in
 `rebase.sql_files`, re-applied when its hash changes, so files must be
 idempotent (`CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS … CREATE TRIGGER`).
@@ -134,17 +134,17 @@ Two remain:
 
 `vercel.json` / Netlify `_redirects` are host- and query-conditional, which
 the static mount cannot express. Proposal: a `redirects` array on a static app
-entry in `rebase.json`,
+entry in `corabase.json`,
 `{ "from": "/old/:path*", "to": "/new/:path*", "status": 308, "host"?: "…", "query"?: { "k": "v" } }`,
 compiled into the bundle manifest and applied by `serveSPA` before files, and
 on Corabase Cloud at the edge. Decide the matching syntax (Vercel's `:param*` is
-the most familiar) and whether `rebase migrate` converts `vercel.json`.
+the most familiar) and whether `corabase migrate` converts `vercel.json`.
 
 ## Item 10 (rest). Bulk user import keeping ids
 
-`rebase users create --no-invite` (this branch) covers one account. An import
+`corabase users create --no-invite` (this branch) covers one account. An import
 needs ids kept, so foreign keys to the users table still match. Proposal:
-`rebase users import users.csv|json` → `POST /api/admin/users/import` (admin
+`corabase users import users.csv|json` → `POST /api/admin/users/import` (admin
 only), accepting `id`, `email`, `displayName`, `createdAt`, `emailVerified`,
 never a password hash from another system unless its algorithm is declared,
 and sending no email. `CreateUserData` needs an optional `id` across both
@@ -163,14 +163,14 @@ per assistant, so a teammate on another tool gets them), and the block written
 into an enclosing repository's `CLAUDE.md` / `AGENTS.md` is deliberate (an
 assistant started at the repository root otherwise never sees the project's
 rules; see `utils/root-pointer.ts`). This branch makes `init` say that the
-root block is outside the project and that `REBASE_ROOT_RULES=0` skips it.
+root block is outside the project and that `CORABASE_ROOT_RULES=0` skips it.
 Decide: whether `--yes` with no `--agent` should ship only `AGENTS.md` (the
-cross-tool file) and leave the per-assistant files to `rebase skills install`.
+cross-tool file) and leave the per-assistant files to `corabase skills install`.
 
 ## Item 17. The 30 s function timeout
 
 Kept as the default: it bounds what a wedged handler holds. The 504 now names
-`REBASE_FUNCTIONS_TIMEOUT_MS`, and the migration guide says to raise it for an
+`CORABASE_FUNCTIONS_TIMEOUT_MS`, and the migration guide says to raise it for an
 edge function that calls an LLM (Supabase allows 150 s). Decide whether a
 function file may declare its own timeout (`defineFunction(…, { timeoutMs })`),
 which is what ported LLM functions want.
@@ -178,22 +178,22 @@ which is what ported LLM functions want.
 ## Item 18. Dev port moved from 3082 to 3083
 
 Not reproduced: one sighting, after a fast stop/start, when the old process may
-still have held the port. `rebase dev` already prints the move
-(`portMovedNotice`), and `rebase dev --port` pins it. No change.
+still have held the port. `corabase dev` already prints the move
+(`portMovedNotice`), and `corabase dev --port` pins it. No change.
 
 ## Item 19 (2026-11-20). A refused deploy was reported as exiting 0
 
-Reported: `pnpm exec rebase cloud deploy --project <slug> --yes -m "…"` on CLI
+Reported: `pnpm exec corabase cloud deploy --project <slug> --yes -m "…"` on CLI
 0.33.2 printed the control plane's `FRAMEWORK_DOWNGRADE` refusal (a platform
 upgrade had rebuilt the project on 0.34.2), deployed nothing, and exited 0.
 
-**Not reproduced.** I installed `@rebasepro/cli@0.33.2` from npm and ran it with
+**Not reproduced.** I installed `@corabase/cli@0.33.2` from npm and ran it with
 `pnpm exec` against a local stand-in control plane that sends the real 400
 envelope (`saas/backend/functions/deploy.ts`, `intakeCode: FRAMEWORK_DOWNGRADE`).
 It exits 1, and with `--json` prints `{"error":{"code":"FRAMEWORK_DOWNGRADE",…}}`.
 Every refusal in `cloud deploy` (intake, 402, 409, upload, timeout, failed build)
 ends in `fail()` or `process.exit(1)`, on 0.33.2 and on main. The CLI also prints
-a remedy line of its own under the server's hint (`Run \`rebase upgrade\` to move
+a remedy line of its own under the server's hint (`Run \`corabase upgrade\` to move
 this project's…`), and that line is missing from the reported output, so the
 output had been cut. Most likely the exit status read was that of a pipe's last
 command (`… | tail`). A test now sends the real envelope through the SDK
@@ -218,11 +218,11 @@ same statements once as superuser on the tenant clusters that already exist,
 since `postInitApplicationSQL` only runs at initdb. Decide whether that runs as
 a rollout step or a one-off.
 
-## `rebase migrate supabase`
+## `corabase migrate supabase`
 
 The pieces now exist separately: Supabase-aware `schema introspect` with the
 left-behind report, `cloud db query --file`, `users create --no-invite`,
-`MAGIC_LINK_URL` templates, the migration guide. A `rebase migrate supabase
+`MAGIC_LINK_URL` templates, the migration guide. A `corabase migrate supabase
 --from <db-url>` would run them in order (introspect into a fresh project,
 write `backend/sql/`, port edge functions with a codemod for `Deno.serve`,
 `Deno.env.get` and `createClient(…service_role…)`, import data keeping user ids,

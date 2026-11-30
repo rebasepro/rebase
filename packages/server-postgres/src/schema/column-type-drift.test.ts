@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { columnTypeDriftMessage, typeFamily, typesAgree } from "./column-type-drift";
 import { planTableSchemaEnsure, type ExistingSchema } from "./ensure-tables";
 import { compileSet } from "../../test/helpers/plan-tables";

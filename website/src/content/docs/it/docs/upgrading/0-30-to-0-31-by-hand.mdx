@@ -1,16 +1,16 @@
 ---
-sourceHash: 4b6454ad4316209d
+sourceHash: 49a9c1ed270e0536
 slug: it/docs/upgrading/0-30-to-0-31-by-hand
 title: Cosa hanno modificato a mano i progetti per la 0.31
 sidebar_label: Modifiche manuali 0.31
-description: "Le modifiche richieste dai progetti reali dopo rebase migrate collections-to-tables: i requisiti minimi della toolchain per progetti precedenti alla 0.30, codice admin basato su righe, relazioni rinominate in include, oggetti collection modificati a runtime, chiamate SDK non rilevate dal type checker e controllo accessi dello storage."
+description: "Le modifiche richieste dai progetti reali dopo corabase migrate collections-to-tables: i requisiti minimi della toolchain per progetti precedenti alla 0.30, codice admin basato su righe, relazioni rinominate in include, oggetti collection modificati a runtime, chiamate SDK non rilevate dal type checker e controllo accessi dello storage."
 ---
 
 # Cosa hanno modificato a mano i progetti per la 0.31
 
 <span class="since-badge" data-since="0.31">Dalla 0.31</span>
 
-Nove progetti esistenti sono stati migrati alla 0.31 con `rebase migrate collections-to-tables`, lavorando su copie, per poi essere installati, controllati a livello di tipi, compilati, avviati su un database usa e getta e testati. Il codemod ha svolto la maggior parte del lavoro e ciò che sbagliava è stato corretto al suo interno. Questa pagina elenca ciò che è stato comunque fatto a mano: le modifiche imposte dal type checker, dalla build o dai test, e che nessuna sezione della [guida all'aggiornamento](/docs/upgrading/0-30-to-0-31/) menziona singolarmente. Leggila dopo aver completato i passaggi manuali del codemod, prima di effettuare il deploy.
+Nove progetti esistenti sono stati migrati alla 0.31 con `corabase migrate collections-to-tables`, lavorando su copie, per poi essere installati, controllati a livello di tipi, compilati, avviati su un database usa e getta e testati. Il codemod ha svolto la maggior parte del lavoro e ciò che sbagliava è stato corretto al suo interno. Questa pagina elenca ciò che è stato comunque fatto a mano: le modifiche imposte dal type checker, dalla build o dai test, e che nessuna sezione della [guida all'aggiornamento](/docs/upgrading/0-30-to-0-31/) menziona singolarmente. Leggila dopo aver completato i passaggi manuali del codemod, prima di effettuare il deploy.
 
 ## Un progetto su una release precedente alla 0.30
 
@@ -20,15 +20,15 @@ I pacchetti della 0.31 richiedono inoltre una toolchain che un progetto vincolat
 
 | Cosa | Richiesto da 0.31 | Richiesto da |
 |---|---|---|
-| Node | `>=22.22.0` | `engines` di `@rebasepro/server` e della CLI |
-| TypeScript | `^6.0.0` | `@rebasepro/app` |
-| React, React DOM | `^19.2.7` | `@rebasepro/cms`, `app`, `ui`, `forms`, `cms-types` |
-| React Router | `^8.3.0` (`react-router-dom` non esiste più) | `@rebasepro/cms`, `app`, `studio` |
-| Vite | `^8.0.0`, con `@vitejs/plugin-react` 6 e `vite-plugin-svgr` 5 come utilizzato dallo scaffold | `@rebasepro/app` (peer opzionale) |
-| Hono | `^4.13.5` | `@rebasepro/server` |
-| `nodemailer`, `ts-morph`, `google-auth-library`, il client AWS S3 | `^9.1.1`, esattamente `28.0.0`, `^10.7.0`, `^3.1068.0`, quando utilizzati | `@rebasepro/server` (peer opzionali) |
+| Node | `>=22.22.0` | `engines` di `@corabase/server` e della CLI |
+| TypeScript | `^6.0.0` | `@corabase/app` |
+| React, React DOM | `^19.2.7` | `@corabase/cms`, `app`, `ui`, `forms`, `cms-types` |
+| React Router | `^8.3.0` (`react-router-dom` non esiste più) | `@corabase/cms`, `app`, `studio` |
+| Vite | `^8.0.0`, con `@vitejs/plugin-react` 6 e `vite-plugin-svgr` 5 come utilizzato dallo scaffold | `@corabase/app` (peer opzionale) |
+| Hono | `^4.13.5` | `@corabase/server` |
+| `nodemailer`, `ts-morph`, `google-auth-library`, il client AWS S3 | `^9.1.1`, esattamente `28.0.0`, `^10.7.0`, `^3.1068.0`, quando utilizzati | `@corabase/server` (peer opzionali) |
 
-`@rebasepro/server` dipende da `@hono/node-server` 2: una voce in `overrides` che lo blocca a 1.x danneggia il server. React Router 8 ha spostato `RouterProvider` e rimosso il pacchetto DOM:
+`@corabase/server` dipende da `@hono/node-server` 2: una voce in `overrides` che lo blocca a 1.x danneggia il server. React Router 8 ha spostato `RouterProvider` e rimosso il pacchetto DOM:
 
 ```diff tsx no-verify
 -import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -109,7 +109,7 @@ grep -rnE "\.collection\(|collection\s*:|typeof [A-Za-z_.]+\.collection" \
   --include="*.ts" --include="*.tsx" --exclude-dir=node_modules --exclude-dir=dist .
 ```
 
-Ogni riscontro che non appartiene all'SDK di Firebase o Firestore diventa `.table(` (il membro di un double `collection:` diventa `table:`). Il codice esterno alla root del progetto — un sito che include il client da un altro repository, una copia vendorizzata di `@rebasepro/client` — non viene mai letto dal codemod: esegui `rebase migrate sdk-calls <dir>` su di esso, o la stessa ricerca manuale, quindi ricompila la copia vendorizzata.
+Ogni riscontro che non appartiene all'SDK di Firebase o Firestore diventa `.table(` (il membro di un double `collection:` diventa `table:`). Il codice esterno alla root del progetto — un sito che include il client da un altro repository, una copia vendorizzata di `@corabase/client` — non viene mai letto dal codemod: esegui `corabase migrate sdk-calls <dir>` su di esso, o la stessa ricerca manuale, quindi ricompila la copia vendorizzata.
 
 ## I tuoi moduli `config/` e il controllo accessi dello storage
 
@@ -122,6 +122,6 @@ La versione 0.31 legge `storageAuthorize` unicamente da `backend/storage.ts`. Qu
 +export { storageAuthorize } from "../config/storage-authorize";
 ```
 
-## Cosa potrebbe segnalare `rebase verify` già presente nella 0.30
+## Cosa potrebbe segnalare `corabase verify` già presente nella 0.30
 
 La maggior parte dei progetti migrati ha riscontrato errori di tipo `cms-hidden-required`: un campo escluso dal form tramite personalizzazione (`readOnly`, `hiddenInForm`) la cui colonna è `NOT NULL` senza un valore predefinito, impedendo così la creazione di quel record dal pannello. La 0.30 falliva allo stesso modo (una proprietà `readOnly` e `required`); la 0.31 lo segnala esplicitamente. Per ciascuno di essi, contrassegna il campo come `filledByServer` se un hook o un valore predefinito lo compila alla creazione, oppure rendilo modificabile.

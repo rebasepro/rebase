@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { AdditionalFieldDelegate, Entity } from "@rebasepro/cms-types";
+import type { AdditionalFieldDelegate, Entity } from "@corabase/cms-types";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -68,7 +68,7 @@ jest.mock("react-use-measure", () => {
     };
 });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const ReactActual = jest.requireActual("react") as typeof React;
     const translation = { t: (key: string) => key };
     const data = { table: () => ({ count: async () => ROWS, find: async () => ({ data: [] }) }) };
@@ -82,7 +82,7 @@ jest.mock("@rebasepro/app", () => {
         mockState.listeners.add(listener);
         return () => mockState.listeners.delete(listener);
     };
-    const actualApp = jest.requireActual("@rebasepro/app") as { isDisabled: (p: unknown) => boolean };
+    const actualApp = jest.requireActual("@corabase/app") as { isDisabled: (p: unknown) => boolean };
     const overrides: Record<string, unknown> = {
         isDisabled: (property: unknown) => {
             mockState.cellRendererRuns++;
@@ -132,7 +132,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/components/SelectableTable/SelectableTableContext", () => {

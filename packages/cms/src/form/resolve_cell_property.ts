@@ -1,5 +1,5 @@
-import type { AuthController, PropertyConfig, Properties, Property, Entity } from "@rebasepro/cms-types";
-import { isPropertyBuilder } from "@rebasepro/cms-types";
+import type { AuthController, PropertyConfig, Properties, Property, Entity } from "@corabase/cms-types";
+import { isPropertyBuilder } from "@corabase/cms-types";
 import { resolveFormProperty, resolvePropertiesForValidation } from "./resolve_form_properties";
 
 /**

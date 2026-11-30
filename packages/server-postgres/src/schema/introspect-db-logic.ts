@@ -8,10 +8,10 @@
  * and consumed directly by tests.
  */
 import type { LeftBehind } from "./introspect-foreign";
-import { columnTypeLabel, type ColumnType, type TableDescriptor } from "@rebasepro/types";
-import { compileSchema, printIndexModule, printTableModule, tableIdentifier } from "@rebasepro/common";
+import { columnTypeLabel, type ColumnType, type TableDescriptor } from "@corabase/types";
+import { compileSchema, printIndexModule, printTableModule, tableIdentifier } from "@corabase/common";
 import { defaultAuthTable } from "./default-auth-table";
-import { toWireKey } from "@rebasepro/utils";
+import { toWireKey } from "@corabase/utils";
 import { inferColumnHints } from "./introspect-db-inference";
 import { mapPgType } from "./introspect-db-types";
 import { printCustomizationModule, type CustomizationValue } from "./introspect-db-customization";
@@ -581,14 +581,14 @@ export interface SchemaGenerationInput {
     /** Tables not to generate, which nothing may then point at (a name that is no file name). */
     leaveOut?: ReadonlySet<string>;
     /**
-     * Present when the project has a frontend that imports `@rebasepro/cms`:
+     * Present when the project has a frontend that imports `@corabase/cms`:
      * the import path from a `frontend/src/cms/<table>.tsx` to the table's
      * schema module. Absent, no customization is written.
      */
     cms?: { tableImport: (table: string) => string };
     /** `schema introspect --from supabase`: see `DescribeTablesOptions.from`. */
     from?: "supabase";
-    /** Where the builders are imported from. `@rebasepro/server/schema` when omitted. */
+    /** Where the builders are imported from. `@corabase/server/schema` when omitted. */
     specifier?: string;
 }
 
@@ -603,7 +603,7 @@ export interface GeneratedTable {
     schemaModule: string;
     /** `frontend/src/cms/<table>.tsx`, when a presentation heuristic fired and the project has a frontend. */
     customization?: string;
-    /** What `rebase db push` would not reproduce exactly, each also at the top of the module. */
+    /** What `corabase db push` would not reproduce exactly, each also at the top of the module. */
     notes: string[];
     /** Decisions the module states that the reader may want to undo (`index: false`, …), each also at its top. */
     remarks: string[];
@@ -751,8 +751,8 @@ function customizationOf(
 function rlsOffComment(table: TableRow | undefined): string[] {
     if (table?.rls_enabled !== false) return [];
     return [
-        "⚠ Row-level security is off on this table, so every request reaches every row. The first `rebase dev`",
-        "(or `rebase db push`) switches it on: then the server and admins reach its rows, and anyone else what `rls` grants."
+        "⚠ Row-level security is off on this table, so every request reaches every row. The first `corabase dev`",
+        "(or `corabase db push`) switches it on: then the server and admins reach its rows, and anyone else what `rls` grants."
     ];
 }
 
@@ -761,7 +761,7 @@ const commentLines = (lines: readonly string[]): string =>
     lines.map(line => `// ${line.replace(/\s*[\r\n]+\s*/g, " ")}`.trimEnd()).join("\n");
 
 /**
- * The source `rebase schema introspect` writes for a database: one
+ * The source `corabase schema introspect` writes for a database: one
  * `backend/schema/<table>.ts` per table through the one table printer
  * (`printTableModule`), and a `frontend/src/cms/<table>.tsx` beside a table
  * whose structure suggested how the panel should show it.
@@ -852,7 +852,7 @@ export function generateSchemaModules(input: SchemaGenerationInput): SchemaGener
             ...(classification && classification.role !== "entity"
                 ? [`Introspected as ${/^[aeiou]/.test(classification.role) ? "an" : "a"} ${classification.role}: ${classification.reason}.`]
                 : []),
-            ...(notes.length > 0 ? ["⚠ Not reproduced exactly by `rebase db push` — read before pushing:", ...notes.map(note => `  - ${note}`)] : []),
+            ...(notes.length > 0 ? ["⚠ Not reproduced exactly by `corabase db push` — read before pushing:", ...notes.map(note => `  - ${note}`)] : []),
             ...(remarks.length > 0 ? ["Introspection notes:", ...remarks.map(remark => `  - ${remark}`)] : []),
             ...rlsOffComment(row)
         ];
@@ -896,14 +896,14 @@ export function mergeIndexModule(existing: string, tables: readonly { identifier
 }
 
 /**
- * What `rebase db push` does to tables whose row-level security is off, for
+ * What `corabase db push` does to tables whose row-level security is off, for
  * the introspection to say once — or `undefined` when there are none.
  */
 export function describeRlsOffTables(tableNames: readonly string[]): string | undefined {
     if (tableNames.length === 0) return undefined;
     return `${tableNames.length} table(s) have row-level security off, so every request reaches every row: ` +
         `${[...tableNames].sort().join(", ")}.\n` +
-        "The first `rebase dev` switches it on (so does `rebase db push`): from then on the server and admins reach " +
+        "The first `corabase dev` switches it on (so does `corabase db push`): from then on the server and admins reach " +
         "their rows, and anyone else what each table's `rls` grants.";
 }
 

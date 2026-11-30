@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-`@rebasepro/ui` — the Corabase design system. Inherits
+`@corabase/ui` — the Corabase design system. Inherits
 [`/PRODUCT.md`](../../docs/PRODUCT.md) for shared Corabase truth. This file records only
 what is specific to the library.
 
@@ -16,7 +16,7 @@ web
    primary audience: this is the library their custom fields are meant to be
    built with, and `corabase.dev/ui` is its public gallery. They are strangers to
    the monorepo and read the exports, not the source.
-2. **Corabase's own packages** — `@rebasepro/cms`, `@rebasepro/studio`, the
+2. **Corabase's own packages** — `@corabase/cms`, `@corabase/studio`, the
    console, and the marketing site — which consume it as a workspace dependency
    and are its highest-volume caller.
 

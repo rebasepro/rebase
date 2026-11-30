@@ -9,7 +9,7 @@
  * does not, and the consumer gets ERR_MODULE_NOT_FOUND on first import. Nothing
  * in the pipeline could see the difference: it type-checks, it builds, it tests.
  *
- * That is how `@rebasepro/firebase` shipped importing seven `@firebase/*`
+ * That is how `@corabase/firebase` shipped importing seven `@firebase/*`
  * subpackages it only had as devDependencies, while declaring the `firebase`
  * umbrella as its peer.
  *
@@ -42,22 +42,22 @@ const NC = "\x1b[0m";
  */
 const ALLOWED = new Map([
     [
-        "@rebasepro/cli::typescript",
+        "@corabase/cli::typescript",
         "Resolved with createRequire() against the *user's* project root, to read "
         + "their tsconfig with their TypeScript. Wrapped in try/catch with a "
         + "documented JSON fallback, so an absent TypeScript is a supported state."
     ],
     [
-        "@rebasepro/server::@rebasepro/mcp-apps",
+        "@corabase/server::@corabase/mcp-apps",
         "A private workspace package, never published. packages/server/vite.config.ts "
-        + "inlines every @rebasepro/* import, so the view's HTML ships as a chunk of "
+        + "inlines every @corabase/* import, so the view's HTML ships as a chunk of "
         + "the server's own dist (loaded with import(\"./dist-….js\")) and no bare "
         + "specifier reaches a consumer. It is a devDependency so the build finds it."
     ],
     [
-        "@rebasepro/server::@rebasepro/rls-check",
+        "@corabase/server::@corabase/rls-check",
         "The Database view's security advisor runs rls-check's checks. "
-        + "packages/server/vite.config.ts inlines every @rebasepro/* import that is "
+        + "packages/server/vite.config.ts inlines every @corabase/* import that is "
         + "neither runtime-provided nor a consumer external, so its code ships inside "
         + "the server's dist and no bare specifier reaches a consumer; its one runtime "
         + "dependency, pg, is a dependency of the server already. It is a "
@@ -164,7 +164,7 @@ function majorSpan(range) {
 /**
  * Two publishable packages asking for majors that cannot both be satisfied.
  *
- * A user installing `@rebasepro/{server,server-postgres,client,cli}` got
+ * A user installing `@corabase/{server,server-postgres,client,cli}` got
  * `chalk@4.1.2` AND `chalk@5.6.2` in their tree, because the CLI moved to 5 and
  * the driver stayed on 4. Nothing was broken by it and nothing could see it
  * either: each package's own manifest is internally consistent, every gate here
@@ -185,7 +185,7 @@ function disjointMajorRanges() {
             for (const [dep, range] of Object.entries(manifest[block] || {})) {
                 // Framework packages travel in lockstep and are `workspace:*`
                 // in the tree; `check:publishable-set` owns that invariant.
-                if (dep.startsWith("@rebasepro/")) continue;
+                if (dep.startsWith("@corabase/")) continue;
                 const span = majorSpan(range);
                 if (!span) continue;
                 if (!declarations.has(dep)) declarations.set(dep, []);
@@ -236,7 +236,7 @@ function main() {
         // A test may import a dev-only package — that is what devDependencies are
         // for — but it may not import one the package never declares at all. That
         // hole was real: `packages/cms/test/form/undoable_discard.test.tsx` imported
-        // `notistack`, which only `@rebasepro/app` declared, so the suite resolved
+        // `notistack`, which only `@corabase/app` declared, so the suite resolved
         // it by hoisting on some layouts and failed with "Cannot find module" on
         // pnpm's isolated one. `Tests: 823 passed` alongside `Test Suites: 1 failed`
         // is what that looks like, and it is easy to read past.

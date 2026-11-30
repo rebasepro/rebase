@@ -1,5 +1,5 @@
 ---
-sourceHash: 78ee353c05b95d09
+sourceHash: 98e4a8dfad9c7277
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable definisce come la collection di una tabella si differenzia da ciò che il CMS ricava: etichette, icona, viste, kanban, display slot, layout del form, azioni e opzioni per campo con componenti React importati per valore. Tutte le opzioni, con relativo tipo ed effetto."
@@ -14,7 +14,7 @@ che importi come qualsiasi altro.
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { CustomMarkdownEditor } from "../../../../../components/CustomMarkdownEditor";
 
@@ -433,7 +433,7 @@ oppure assegna al campo un componente `Preview`.
 | Opzione | Tipo | Effetto |
 |---|---|---|
 | `previewFields` | `string[]` | I campi della destinazione mostrati nel chip per una riga correlata. Ne possono rientrare al massimo tre. |
-| `defaultValue` | `EntityRelation \| EntityRelation[]` | La riga correlata (o le righe) con cui si avvia il form di un nuovo record: `new EntityRelation(id, "<target slug>")` (`EntityRelation` da `@rebasepro/cms-types`), o un elenco per una relazione uno-a-molti. Scritto solo quando il form viene salvato. Il valore predefinito intrinseco di una colonna è definito con `.default()` sulla colonna stessa. |
+| `defaultValue` | `EntityRelation \| EntityRelation[]` | La riga correlata (o le righe) con cui si avvia il form di un nuovo record: `new EntityRelation(id, "<target slug>")` (`EntityRelation` da `@corabase/cms-types`), o un elenco per una relazione uno-a-molti. Scritto solo quando il form viene salvato. Il valore predefinito intrinseco di una colonna è definito con `.default()` sulla colonna stessa. |
 | `widget` | `"select" \| "dialog"` | Come viene selezionata una riga correlata. |
 | `fixedFilter` | `FilterValues` | Propone solo le righe che soddisfano questo filtro. |
 | `includeId` | `boolean` | Mostra l'id della riga correlata nelle anteprime. |
@@ -465,7 +465,7 @@ fisso, dove ogni livello si sovrappone al precedente:
 Un file `App.tsx` generato automaticamente include già il collegamento al file:
 
 ```tsx
-import { RebaseCMS } from "@rebasepro/cms";
+import { RebaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
@@ -478,7 +478,7 @@ etichette e colori degli enum, kanban e impostazioni predefinite delle query. Un
 dato relativo allo schema non finisce mai lì; quelli risiedono in
 `backend/schema`.
 
-`rebase build` include `frontend/src/cms/ui-config.json` nel bundle
+`corabase build` include `frontend/src/cms/ui-config.json` nel bundle
 (`entry.uiConfig`), in modo che anche un backend distribuito lo conosca: `GET
 /api/admin/ui-config` lo fornisce come `shipped` accanto ai livelli del workspace
 e dell'utente, e le viste MCP e `describe_table` uniscono gli stessi tre livelli
@@ -486,12 +486,12 @@ e dell'utente, e le viste MCP e `describe_table` uniscono gli stessi tre livelli
 API) — affinché un agent veda le etichette, l'ordine, le colonne nascoste e le
 etichette degli enum che una persona vede nel pannello.
 
-`rebase verify` analizza ogni chiamata a `customizeTable` in `frontend/src/cms`
+`corabase verify` analizza ogni chiamata a `customizeTable` in `frontend/src/cms`
 rispetto alle tabelle, senza eseguirla: individua personalizzazioni per tabelle o
 campi inesistenti, colonne obbligatorie nascoste dal form, tabelle
 personalizzate due volte, un `ui-config.json` che non viene passato ad alcun
 `<RebaseCMS>` e configurazioni Vite prive di `rebaseBackendGuard()`. Vedi
-[`rebase verify`](/docs/cli/#rebase-verify).
+[`corabase verify`](/docs/cli/#corabase-verify).
 
 ## Passaggi successivi
 

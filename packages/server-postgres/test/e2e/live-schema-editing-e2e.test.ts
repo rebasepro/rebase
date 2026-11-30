@@ -28,12 +28,12 @@ import { FixtureTableRegistry } from "../helpers/tables";
 import { compiledFromLegacy } from "../helpers/edited-tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 
-// Relative, not by package name: inside a git worktree `@rebasepro/server`
+// Relative, not by package name: inside a git worktree `@corabase/server`
 // resolves through node_modules into the PRIMARY checkout, which would verify
 // code that is not the code under test.
 import { applySchemaChange } from "../../../server/src/schema-edit/apply-schema-change.js";
 import { createLocalGitRepository } from "../../../server/src/schema-edit/local-git-repository.js";
-import type { LegacyCollectionConfig, LegacyPostgresProperties, LegacyPostgresProperty } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresProperties, LegacyPostgresProperty } from "@corabase/common/migrate";
 
 const posts = (properties: LegacyPostgresProperties): LegacyCollectionConfig => ({
     slug: "posts",

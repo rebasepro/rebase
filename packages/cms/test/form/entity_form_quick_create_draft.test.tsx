@@ -12,7 +12,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import type { AdminCollection, EntityCustomViewParams, FormContext, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityCustomViewParams, FormContext, Entity } from "@corabase/cms-types";
 
 class ResizeObserverStub {
     observe() {}
@@ -25,7 +25,7 @@ type Row = Record<string, unknown>;
 
 const create = jest.fn<(data: Row) => Promise<Entity<Row>>>();
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const data = { table: () => ({ create, update: create }) };
     const overrides: Record<string, unknown> = {
         useRebaseContext: () => ({}),
@@ -40,7 +40,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useSidePanel", () => ({ useSidePanel: () => ({ close: () => undefined }) }));
@@ -50,7 +50,7 @@ jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () =>
     return { useCollectionRegistryController: () => registry };
 });
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { EntityFormBinding } from "../../src/form/EntityFormBinding";
 
 const collection: AdminCollection = { slug: "tags", name: "Tags", singularName: "Tag", properties: { name: { type: "string", name: "Name" } } };

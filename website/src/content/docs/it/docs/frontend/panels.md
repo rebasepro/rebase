@@ -1,5 +1,5 @@
 ---
-sourceHash: 4ae915920069971c
+sourceHash: 09903b2d132b9a13
 title: Pannelli in una pagina personalizzata
 sidebar_label: Pannelli nelle tue pagine
 description: "Mostra una tabella, il form di un record, un record o un singolo valore in una pagina personalizzata: CollectionPanel, RecordForm, RecordDetail, FieldValue e CollectionsProvider, senza alcuna shell di amministrazione attorno."
@@ -10,8 +10,8 @@ una tabella tramite il suo slug e funziona ovunque sotto `<Rebase>` e un router
 di React Router, senza la necessità di `<RebaseCMS>`, `<RebaseNavigation>` o `<RebaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { CollectionPanel } from "@rebasepro/cms";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { CollectionPanel } from "@corabase/cms";
 // Più BrowserRouter, o qualsiasi altro router, da "react-router".
 
 export function App() {
@@ -44,8 +44,8 @@ insieme a qualsiasi `customizeTable` tu abbia registrato. Queste prop la restrin
 serve alla tua pagina; nessuna di esse modifica la pagina della tabella nell'admin.
 
 ```tsx
-import { CollectionPanel } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 <CollectionPanel
     collection="orders"
@@ -165,7 +165,7 @@ sostituiscono i campi generati con il tuo JSX personalizzato, nel quale
 form generato:
 
 ```tsx
-import { RecordForm, FormField } from "@rebasepro/cms";
+import { RecordForm, FormField } from "@corabase/cms";
 
 <RecordForm collection="orders" id={orderId}>
     <div className="grid grid-cols-2 gap-4">
@@ -201,7 +201,7 @@ che il form omette: quelli nascosti per questo record da una regola `conditions.
 quelli che l'utente autenticato non ha i permessi di visualizzare.
 
 ```tsx
-import { RecordDetail } from "@rebasepro/cms";
+import { RecordDetail } from "@corabase/cms";
 
 <RecordDetail
     collection="orders"
@@ -218,8 +218,8 @@ produce lo stesso risultato. Richiede che la tabella sia nota nel contesto super
 indicandone il nome.
 
 ```tsx
-import { useRows } from "@rebasepro/app";
-import { FieldValue } from "@rebasepro/cms";
+import { useRows } from "@corabase/app";
+import { FieldValue } from "@corabase/cms";
 
 function OrderList() {
     const { rows } = useRows("orders", { limit: 20 });
@@ -241,7 +241,7 @@ più pannelli, o per usare le parti a livello inferiore (`CollectionViewBinding`
 `useSidePanel`) sotto di esso. Accetta gli stessi input di `<RebaseCMS>`:
 
 ```tsx
-import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
+import { CollectionPanel, CollectionsProvider } from "@corabase/cms";
 import { postsCms } from "./cms/posts";
 
 const tableCustomizations = [postsCms];

@@ -251,7 +251,7 @@ answers **400 `INVALID_STORAGE_KEY`**: every access rule in the product —
 *source* key, and a rendition served under its own path would answer a question
 nobody asked.
 
-`_rebase/maintenance/` is reserved the same way. `rebase storage orphans` keeps
+`_rebase/maintenance/` is reserved the same way. `corabase storage orphans` keeps
 each scan's record there, in the source it scanned, so that the process that
 runs the scan and the one that answers its status read the same record. A
 caller who could write a record could choose what a later delete removes, so
@@ -305,7 +305,7 @@ protocol, what it answers and how it behaves across instances.
 | Variable | Description |
 |----------|-------------|
 | `STORAGE_TYPE` | `"local"`, `"s3"`, or `"gcs"` |
-| `STORAGE_PATH` | Local storage directory (default: `<project>/uploads`, under `rebase dev` and in a server `rebase eject` wrote alike). A relative path is read from the directory the server runs in, which after `rebase eject` is `backend/`. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>`, unless `STORAGE_PATH__<KEY>` names its own |
+| `STORAGE_PATH` | Local storage directory (default: `<project>/uploads`, under `corabase dev` and in a server `corabase eject` wrote alike). A relative path is read from the directory the server runs in, which after `corabase eject` is `backend/`. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>`, unless `STORAGE_PATH__<KEY>` names its own |
 | `S3_BUCKET` | S3 bucket name |
 | `S3_REGION` | AWS region (default: `"auto"`) |
 | `S3_ACCESS_KEY_ID` | AWS access key |
@@ -329,13 +329,13 @@ A project can have more than one bucket. Declare each one in `backend/resources.
 — the one place the platform, the runtime and the console all read:
 
 ```ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Then run `rebase resources --write`, which regenerates `rebase.resources.json`
+Then run `corabase resources --write`, which regenerates `rebase.resources.json`
 so a host can read your topology without running a build. See
 [Multiple Sources](/docs/backend/multiple-sources) for databases, buckets and
 topics together.
@@ -409,7 +409,7 @@ export const media = bucket("media", { orphanSweep: true }); // a week, daily at
 
 Each declared sweep is a cron job, `storage-orphan-sweep-<bucket>`
 (`storage-orphan-sweep-default` for the default bucket). It runs the scan behind
-`rebase storage orphans --delete`. That scan reads every row of every
+`corabase storage orphans --delete`. That scan reads every row of every
 table and every history entry, and it keeps:
 
 - a file that anything still names;
@@ -428,7 +428,7 @@ with a warning.
 The frontend learns the server's sources from `GET /api/storage/sources`, so a `server` source needs no entry. Pass `storageSources` to the `<Rebase>` provider for a `direct` source, which uploads straight to its provider, or to set a label or transport yourself:
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 
 <Rebase
     apiUrl="https://api.example.com"

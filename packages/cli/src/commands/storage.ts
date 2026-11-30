@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase storage <action>
+ * CLI command: corabase storage <action>
  *
  * Whole-store maintenance through the running backend's `/api/admin/storage`,
  * authenticated with the service key from `.env`.
@@ -10,7 +10,7 @@
  */
 import chalk from "chalk";
 import readline from "node:readline/promises";
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 import { PROJECT_TARGET_FLAGS } from "../utils/project-target";
 import { projectTarget, startProjectCommand } from "../utils/project-command";
 import { confirmDestructive } from "./cloud/context";
@@ -21,7 +21,7 @@ import { describeFailure } from "./api-keys";
 /** Everything the switch below dispatches, for the did-you-mean. */
 export const STORAGE_SUBCOMMANDS = ["orphans", "move", "ls", "cp", "rm", "url", "stat"] as const;
 
-/** The flags `rebase storage orphans` takes. */
+/** The flags `corabase storage orphans` takes. */
 export const ORPHANS_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--source": String,
@@ -29,7 +29,7 @@ export const ORPHANS_FLAGS = {
     "--delete": Boolean
 } as const;
 
-/** The flags `rebase storage move` takes. */
+/** The flags `corabase storage move` takes. */
 export const MOVE_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--from": String,
@@ -101,7 +101,7 @@ interface Backend {
  * The project's backend, holding the service key — the `admin` role, every
  * scope — or whatever credential the target flags name, resolved the way
  * every project command resolves it (`utils/project-target.ts`): the local
- * `rebase dev`, `--url`, `REBASE_BASE_URL`, or `--project` for Corabase Cloud.
+ * `corabase dev`, `--url`, `CORABASE_BASE_URL`, or `--project` for Corabase Cloud.
  */
 async function connect(flags: Readonly<Record<string, unknown>>, command: string): Promise<Backend> {
     const target = await projectTarget(flags, { command });
@@ -539,10 +539,10 @@ export async function storageCommand(subcommand: string | undefined, rawArgs: st
 
 function printStorageHelp(): void {
     console.log(`
-${chalk.bold("rebase storage")} — Stored files, through the running backend
+${chalk.bold("corabase storage")} — Stored files, through the running backend
 
 ${chalk.green.bold("Usage")}
-  rebase storage ${chalk.blue("<command>")} [options]
+  corabase storage ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("ls")} ${chalk.gray("[:prefix]")}       List stored files and folders
@@ -577,9 +577,9 @@ ${chalk.green.bold("move Options")}
 ${chalk.green.bold("Target options")}  ${chalk.gray("(every command)")}
   ${chalk.blue("--project <slug>")}  A Corabase Cloud project, through the console's Studio proxy
   ${chalk.blue("--cloud")}           The Corabase Cloud project this directory is linked to
-  ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else REBASE_BASE_URL, then \`rebase dev\`)")}
+  ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else CORABASE_BASE_URL, then \`corabase dev\`)")}
   ${chalk.blue("--token <bearer>")}  Send this bearer instead of the service key
-  ${chalk.blue("--session")}         Send the session \`rebase auth login\` stored
+  ${chalk.blue("--session")}         Send the session \`corabase auth login\` stored
   ${chalk.blue("--anon")}            Send no credential
 
 ${chalk.green.bold("Notes")}
@@ -594,6 +594,6 @@ ${chalk.green.bold("Notes")}
   CLI shows its progress until it is done. ${chalk.blue("--delete")} deletes from that scan
   only; the backend reads every row again and asks for each file again first.
 
-  They send ${chalk.blue("REBASE_SERVICE_KEY")} from .env unless a target option says otherwise, and need the backend running.
+  They send ${chalk.blue("CORABASE_SERVICE_KEY")} from .env unless a target option says otherwise, and need the backend running.
 `);
 }

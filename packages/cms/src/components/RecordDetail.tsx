@@ -1,8 +1,8 @@
 import React, { useContext, useMemo, useRef } from "react";
 import { deepEqual as equal } from "fast-equals";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { CenteredView, CircularProgressCenter } from "@rebasepro/ui";
-import { CollectionScopeProvider, ErrorView, useFetch } from "@rebasepro/app";
+import type { AdminCollection } from "@corabase/cms-types";
+import { CenteredView, CircularProgressCenter } from "@corabase/ui";
+import { CollectionScopeProvider, ErrorView, useFetch } from "@corabase/app";
 
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useNavigationStateController } from "../hooks/navigation/contexts/NavigationStateContext";
@@ -13,7 +13,7 @@ import { PanelNotFound } from "./PanelNotFound";
 import { collectionPropOf, type ScopedRecordPanelProps } from "./collection_prop";
 import type { RecordPanelCollection } from "./RecordForm";
 
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 /** A collection handed over as a value is shown on its own: no served table beside it. */
 const NO_TABLES: readonly TableDescriptor[] = [];

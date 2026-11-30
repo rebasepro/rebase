@@ -1,5 +1,5 @@
 import { createCustomAuthAdapter } from "../src/auth/custom-auth-adapter";
-import type { AuthenticatedUser, AuthResponsePayload, UserManagementAdapter } from "@rebasepro/types";
+import type { AuthenticatedUser, AuthResponsePayload, UserManagementAdapter } from "@corabase/types";
 
 const TEST_USER: AuthenticatedUser = {
     uid: "user-123",

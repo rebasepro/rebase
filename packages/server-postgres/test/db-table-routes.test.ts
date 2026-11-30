@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { createDbAdminRoutes } from "../../server/src/baas";
 import { ensureBaasCatalogTables } from "../../server/src/baas";
 import { buildRowsQuery, buildWhere } from "../../server/src/baas/db-table-rows";

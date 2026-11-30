@@ -4,8 +4,8 @@ import path from "node:path";
 
 /**
  * Studio is the BaaS console: it renders every schema-aware view from the
- * tables the server serves (`useTableDescriptors` in `@rebasepro/app`), and
- * `@rebasepro/cms` is an optional peer it never imports. What only a CMS can
+ * tables the server serves (`useTableDescriptors` in `@corabase/app`), and
+ * `@corabase/cms` is an optional peer it never imports. What only a CMS can
  * do — open a row in its record editor — reaches Studio over the Studio
  * bridge, which is a no-op without one.
  */
@@ -35,22 +35,22 @@ function specifiers(source: string): string[] {
     return found;
 }
 
-const isCms = (specifier: string) => specifier === "@rebasepro/cms" || specifier.startsWith("@rebasepro/cms/");
+const isCms = (specifier: string) => specifier === "@corabase/cms" || specifier.startsWith("@corabase/cms/");
 
 describe("Studio without the CMS", () => {
-    it("imports nothing from @rebasepro/cms or @rebasepro/cms-types anywhere in its source", () => {
+    it("imports nothing from @corabase/cms or @corabase/cms-types anywhere in its source", () => {
         const files = sourceFiles(SRC);
         expect(files.length).toBeGreaterThan(20);
-        const isCmsOrTypes = (specifier: string) => isCms(specifier) || specifier === "@rebasepro/cms-types" || specifier.startsWith("@rebasepro/cms-types/");
+        const isCmsOrTypes = (specifier: string) => isCms(specifier) || specifier === "@corabase/cms-types" || specifier.startsWith("@corabase/cms-types/");
         const offenders = files.flatMap(file =>
             specifiers(fs.readFileSync(file, "utf8")).filter(isCmsOrTypes).map(specifier => `${path.relative(SRC, file)}: ${specifier}`));
         expect(offenders).toEqual([]);
     });
 
     it("tells the cms-types package apart from the CMS", () => {
-        expect(isCms("@rebasepro/cms-types")).toBe(false);
-        expect(specifiers(`import { x } from "@rebasepro/cms";\nconst y = await import("@rebasepro/cms/editor");`).filter(isCms))
-            .toEqual(["@rebasepro/cms", "@rebasepro/cms/editor"]);
+        expect(isCms("@corabase/cms-types")).toBe(false);
+        expect(specifiers(`import { x } from "@corabase/cms";\nconst y = await import("@corabase/cms/editor");`).filter(isCms))
+            .toEqual(["@corabase/cms", "@corabase/cms/editor"]);
     });
 
     it("declares the CMS as an optional peer and never as a dependency", () => {
@@ -59,13 +59,13 @@ describe("Studio without the CMS", () => {
             peerDependencies?: Record<string, string>;
             peerDependenciesMeta?: Record<string, { optional?: boolean }>;
         };
-        expect(manifest.dependencies?.["@rebasepro/cms"]).toBeUndefined();
-        if (manifest.peerDependencies?.["@rebasepro/cms"] !== undefined) {
-            expect(manifest.peerDependenciesMeta?.["@rebasepro/cms"]?.optional).toBe(true);
+        expect(manifest.dependencies?.["@corabase/cms"]).toBeUndefined();
+        if (manifest.peerDependencies?.["@corabase/cms"] !== undefined) {
+            expect(manifest.peerDependenciesMeta?.["@corabase/cms"]?.optional).toBe(true);
         }
     });
 
-    it("reads its tables from @rebasepro/app, not from the bridge's collection registry", () => {
+    it("reads its tables from @corabase/app, not from the bridge's collection registry", () => {
         const schemaViews = ["components/SchemaVisualizer/SchemaDiagramView.tsx", "components/SchemaVisualizer/TablesDiagram.tsx", "components/RLSEditor/TablePolicies.tsx", "components/RLSEditor/RLSEditor.tsx", "components/ApiKeys/CreateApiKeyDialog.tsx"];
         for (const view of schemaViews) {
             const source = fs.readFileSync(path.join(SRC, view), "utf8");

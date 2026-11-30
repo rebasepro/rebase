@@ -6,21 +6,21 @@ import { assertReadRequestReadable } from "./services/read-field-access";
 import { isNestedPath, resolveNestedPath } from "./services/nested-path";
 import type { PostgresTableRegistry } from "./model/PostgresTableRegistry";
 import type { RuntimeTable } from "./model/runtime-table";
-import type { DataDriver, DeleteProps, FetchCollectionProps, TableDescriptor, FetchOneProps, SaveProps, TableMetadata, BranchInfo, AuthAdapter, DataRateLimitCaller, RealtimeProvider, RealtimeSocketOptions, WebSocketMessage } from "@rebasepro/types";
-import type { SqlScriptResult, SqlStatementResult } from "@rebasepro/types";
-import { deserializeFilter, redactSqlLiterals, relationOf, UnknownFilterOperatorError } from "@rebasepro/common";
+import type { DataDriver, DeleteProps, FetchCollectionProps, TableDescriptor, FetchOneProps, SaveProps, TableMetadata, BranchInfo, AuthAdapter, DataRateLimitCaller, RealtimeProvider, RealtimeSocketOptions, WebSocketMessage } from "@corabase/types";
+import type { SqlScriptResult, SqlStatementResult } from "@corabase/types";
+import { deserializeFilter, redactSqlLiterals, relationOf, UnknownFilterOperatorError } from "@corabase/common";
 import { budgetSendBuffers, reapSilentSockets, terminateIfBacklogged } from "./services/socket-liveness";
 import { closerOf, noteServerClose, socketStats } from "./services/socket-stats";
 import { DEFAULT_HEARTBEAT_INTERVAL_MS, HEARTBEAT_FRAME, helloFrame, requestedOptIns, startHeartbeats, type SocketOptIn } from "./socket-opt-ins";
-import { ANONYMOUS_USER_ID, hasAdminRole, isSQLAdmin, isSchemaAdmin, resolveClientListLimit, ListLimitError, scopeGrants, scopesForRoles, type AccessModel, type AdminScope } from "@rebasepro/types";
-import type { CallerCredential, User } from "@rebasepro/types";
+import { ANONYMOUS_USER_ID, hasAdminRole, isSQLAdmin, isSchemaAdmin, resolveClientListLimit, ListLimitError, scopeGrants, scopesForRoles, type AccessModel, type AdminScope } from "@corabase/types";
+import type { CallerCredential, User } from "@corabase/types";
 
 import { WebSocketServer, WebSocket, type RawData } from "ws";
 import type { Server, IncomingMessage } from "http";
 import type { Duplex } from "stream";
 import { inspect } from "util";
-import { extractUserFromToken, AccessTokenPayload, safeCompare, resolveRequireAuth, assertWriteRequestValid, assertFieldOpsValid, assertNoFieldOpsOnCreate, declaredErrorAnswer, RUNTIME_DEFAULT_MAX_BODY_SIZE, ApiError, resolveConflictTarget, assertNestedWriteAllowed, assertNoUserUpsert, assertUserCreationBodyValid, createUserThroughAuthTable, isAuthTable, assertRelationReadScopes, assertRelationWriteScopes, type NestedWriteKind, type ServedTable } from "@rebasepro/server";
-import { logger, getAccessModel, decideImpersonation, isDatabaseUnreachable, DATABASE_UNAVAILABLE_MESSAGE, type ImpersonationCredential } from "@rebasepro/server";
+import { extractUserFromToken, AccessTokenPayload, safeCompare, resolveRequireAuth, assertWriteRequestValid, assertFieldOpsValid, assertNoFieldOpsOnCreate, declaredErrorAnswer, RUNTIME_DEFAULT_MAX_BODY_SIZE, ApiError, resolveConflictTarget, assertNestedWriteAllowed, assertNoUserUpsert, assertUserCreationBodyValid, createUserThroughAuthTable, isAuthTable, assertRelationReadScopes, assertRelationWriteScopes, type NestedWriteKind, type ServedTable } from "@corabase/server";
+import { logger, getAccessModel, decideImpersonation, isDatabaseUnreachable, DATABASE_UNAVAILABLE_MESSAGE, type ImpersonationCredential } from "@corabase/server";
 
 /**
  * What this socket calls on the realtime side, and all of it.
@@ -154,7 +154,7 @@ interface WsUserIdentity {
  */
 const SERVICE_KEY_UID = "service";
 
-/** The `id` of the built-in auth adapter (`createBuiltinAuthAdapter` in `@rebasepro/server`). */
+/** The `id` of the built-in auth adapter (`createBuiltinAuthAdapter` in `@corabase/server`). */
 const BUILTIN_AUTH_ADAPTER_ID = "rebase-builtin";
 
 interface ClientSession {

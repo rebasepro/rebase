@@ -7,7 +7,7 @@ description: Guide for scheduling recurring background tasks with Corabase's bui
 
 > **IMPORTANT FOR AGENTS**: Corabase has a **built-in cron scheduler** — do NOT install external libraries (`node-cron`, `agenda`, `bull`) or set up separate worker processes. Drop a TypeScript file in the `backend/crons/` directory.
 
-> **IMPORTANT FOR AGENTS**: Every cron handler receives `ctx.rebase` — the server-side Corabase singleton, the same object `import { rebase } from "@rebasepro/server"` returns inside the run: the backend running the job (0.25+; with several backends in one process, each job sees its own). `ctx.rebase.dataAsAdmin` is **THE** primary way cron jobs read/write data. Always use it in examples, never raw SQL or direct DB imports. `ctx.client` was the old name for the same object and has been removed — a handler that destructures `client` no longer compiles.
+> **IMPORTANT FOR AGENTS**: Every cron handler receives `ctx.rebase` — the server-side Corabase singleton, the same object `import { rebase } from "@corabase/server"` returns inside the run: the backend running the job (0.25+; with several backends in one process, each job sees its own). `ctx.rebase.dataAsAdmin` is **THE** primary way cron jobs read/write data. Always use it in examples, never raw SQL or direct DB imports. `ctx.client` was the old name for the same object and has been removed — a handler that destructures `client` no longer compiles.
 
 ## Overview
 
@@ -23,15 +23,15 @@ Corabase includes a built-in cron job scheduler for running recurring background
 
 ## Setup
 
-**Nothing to enable in a scaffolded project.** Create `backend/crons/` and drop a file in it: `rebase dev`, `rebase build` and the runtime discover that directory on their own, and the backend app's `crons` key in `rebase.json` moves it if you need to. There is no `backend/src/index.ts` to edit.
+**Nothing to enable in a scaffolded project.** Create `backend/crons/` and drop a file in it: `corabase dev`, `corabase build` and the runtime discover that directory on their own, and the backend app's `crons` key in `corabase.json` moves it if you need to. There is no `backend/src/index.ts` to edit.
 
 Only an **ejected** project, or a server you wire yourself, hands the jobs to
 the backend — as values, or as a directory:
 
 ```typescript
 import path from "node:path";
-import { defineCron, initializeRebaseBackend, loadCrons } from "@rebasepro/server";
-import { createPostgresAdapter, createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+import { defineCron, initializeRebaseBackend, loadCrons } from "@corabase/server";
+import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 
 const { db, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
 
@@ -62,7 +62,7 @@ await initializeRebaseBackend({
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `crons` | `Record<string, CronJobDefinition>` | — | New in 0.25. Jobs as values, keyed by job id. `await loadCrons(dir)` returns this shape. |
-| `cronsDir` | `string` | — | Absolute path to the directory containing cron job files. The same as `crons: await loadCrons(dir)`. The runtime sets it from `rebase.json`; pass it yourself only on a hand-wired server. Passing both `crons` and `cronsDir` is refused at boot. |
+| `cronsDir` | `string` | — | Absolute path to the directory containing cron job files. The same as `crons: await loadCrons(dir)`. The runtime sets it from `corabase.json`; pass it yourself only on a hand-wired server. Passing both `crons` and `cronsDir` is refused at boot. |
 | `cronPersistence` | `boolean` | `true` | Enable/disable database persistence for execution logs. When `false`, logs are kept in-memory only. |
 
 **Building the backend registers the jobs; `start()` schedules them.**
@@ -72,10 +72,10 @@ leave it out on a process that should serve requests but not run the schedule.
 
 **Loading declares nothing** (0.25+). `loadCrons(dir)` returns the definitions
 as written. To record them in the project's resource graph — what
-`rebase resources` lists — call `declareCrons(crons)` on them:
+`corabase resources` lists — call `declareCrons(crons)` on them:
 
 ```typescript
-import { declareCrons, loadCrons } from "@rebasepro/server";
+import { declareCrons, loadCrons } from "@corabase/server";
 
 const problems: string[] = [];
 declareCrons(await loadCrons("backend/crons", { onSkip: (problem) => problems.push(problem) }));
@@ -103,7 +103,7 @@ Create a file in your `backend/crons/` directory that default-exports a `CronJob
 
 ```typescript
 // backend/crons/cleanup-sessions.ts
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 
 const job: CronJobDefinition = {
     schedule: "0 3 * * *",         // daily at 3 AM
@@ -144,7 +144,7 @@ The **filename** (without extension) becomes the job's unique ID — e.g., `clea
 
 ```typescript
 // backend/crons/sync-exchange-rates.ts
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 
 const job: CronJobDefinition = {
     schedule: "0 */6 * * *",       // every 6 hours
@@ -191,7 +191,7 @@ export default job;
 
 ```typescript
 // backend/crons/daily-digest.ts
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 
 const job: CronJobDefinition = {
     schedule: "0 8 * * 1-5",      // 8 AM weekdays
@@ -446,7 +446,7 @@ On startup, the scheduler seeds `totalRuns`, `totalFailures`, and `lastRunAt` co
 <!-- docs-verify: ignore -->
 All routes are mounted at `/api/admin/cron`. `GET` routes need the **`cron:read`** scope; `POST /:id/trigger` and `PUT /:id` need **`cron:write`**. `/api/cron` is kept alive as a legacy alias and answers with a `Deprecation` header; write the `/api/admin` path.
 
-> **IMPORTANT FOR AGENTS**: The caller needs the scope, whoever it is: an admin (holds every scope), a person whose role declares `cron:read`/`cron:write` under `auth.roles` on the users table, the service key, or an API key minted with them — the right credential for an external scheduler: `rebase api-keys create --name "Scheduler" --scopes cron:read,cron:write`. Unauthenticated requests get 401; a caller without the scope gets `403 SCOPE_MISSING` with `details.requiredScope`.
+> **IMPORTANT FOR AGENTS**: The caller needs the scope, whoever it is: an admin (holds every scope), a person whose role declares `cron:read`/`cron:write` under `auth.roles` on the users table, the service key, or an API key minted with them — the right credential for an external scheduler: `corabase api-keys create --name "Scheduler" --scopes cron:read,cron:write`. Unauthenticated requests get 401; a caller without the scope gets `403 SCOPE_MISSING` with `details.requiredScope`.
 
 ### List All Jobs
 
@@ -704,7 +704,7 @@ interface CronJobLogEntry {
 The Corabase client SDK provides typed methods for all cron operations. Reads need the `cron:read` scope; `triggerJob` and `toggleJob` need `cron:write`.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({
     baseUrl: "http://localhost:3001",
@@ -725,7 +725,7 @@ const client = createRebaseClient({
 ### Usage Examples
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 // List all jobs
 const { jobs } = await client.cron.listJobs();

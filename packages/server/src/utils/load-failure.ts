@@ -34,7 +34,7 @@ export class FilesFailedToLoadError extends Error {
     constructor(failures: string[]) {
         super(
             `Failed to load ${failures.join("; ")}. ` +
-            "requireFilesLoaded (REBASE_REQUIRE_FILES_LOADED) stops the boot rather than serve without them."
+            "requireFilesLoaded (CORABASE_REQUIRE_FILES_LOADED) stops the boot rather than serve without them."
         );
         this.name = "FilesFailedToLoadError";
     }

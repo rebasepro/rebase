@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import { act, render } from "@testing-library/react";
-import { getRowHeight } from "@rebasepro/app";
+import { getRowHeight } from "@corabase/app";
 
 /**
  * A table cell taller than its row fades out at the bottom (or scrolls, where

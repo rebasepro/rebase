@@ -1,5 +1,5 @@
 ---
-sourceHash: 90144b2f12a026b7
+sourceHash: 97d169851914ab71
 title: Sincronizzazione offline e local-first
 sidebar_label: Offline
 description: "Abilita il motore di sincronizzazione local-first dell'SDK tipizzato di Corabase: un database locale di righe, scritture offline istantanee con rollback e live query reattive."
@@ -46,7 +46,7 @@ Offline, questo filtra e ordina le righe conservate dal client. Ciò include le 
 Se non c'è davvero nulla con cui rispondere (una tabella che l'app non ha mai letto), la lettura genera un errore riconoscibile anziché un semplice `TypeError`:
 
 ```typescript
-import { isOfflineError } from "@rebasepro/client";
+import { isOfflineError } from "@corabase/client";
 
 try {
     await client.data.posts.find();
@@ -268,7 +268,7 @@ createRebaseClient({
 Qualsiasi ambiente può persistere il database locale implementando `OfflineStore`: una superficie chiave/valore con namespace dotata di un'area cache di lettura e di un'area di coda. Ecco come supportarla con AsyncStorage in React Native o con il file system in Electron:
 
 ```typescript no-verify
-import type { OfflineStore } from "@rebasepro/client";
+import type { OfflineStore } from "@corabase/client";
 
 class AsyncStorageOfflineStore implements OfflineStore {
     // Read cache: getCache, setCache, setCacheMany, deleteCache,
@@ -300,7 +300,7 @@ Il client non è una replica del tuo database e non pretende di esserlo:
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@rebasepro/client";
+import type { CreateRebaseClientResult } from "@corabase/client";
 
 export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
     const offline = client.offline!;

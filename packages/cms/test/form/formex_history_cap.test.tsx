@@ -7,7 +7,7 @@
  * elsewhere re-merged every one of those snapshots onto the new baseline.
  */
 import { act, renderHook } from "@testing-library/react";
-import { useCreateFormex, FORMEX_MAX_UNDO_STEPS } from "@rebasepro/forms";
+import { useCreateFormex, FORMEX_MAX_UNDO_STEPS } from "@corabase/forms";
 
 type Doc = { title: string };
 

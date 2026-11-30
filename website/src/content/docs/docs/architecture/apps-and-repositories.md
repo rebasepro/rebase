@@ -24,7 +24,7 @@ type:
 | `runtime` | What it means |
 | --- | --- |
 | `managed` | The platform's runtime image runs your bundle. You supply tables, functions, crons and schema. |
-| `custom` | You supply the server: your own Dockerfile and entrypoint. `rebase eject` sets this up. |
+| `custom` | You supply the server: your own Dockerfile and entrypoint. `corabase eject` sets this up. |
 
 This is independent of *where* it runs. Both run on Corabase Cloud and both
 self-host — the destination lives in `.rebase/cloud.json`, not in the manifest.
@@ -35,14 +35,14 @@ need to know about each other — they only need to know the project. That is wh
 makes a separate frontend repository, or a mobile app with no repository
 relationship at all, an ordinary thing rather than a special case.
 
-## `rebase.json`
+## `corabase.json`
 
 The manifest declares topology, and nothing else. Schema, security rules, hooks
 and functions stay in TypeScript where a type system can check them.
 
 ```jsonc
 {
-  "rebase": "^1",
+  "corabase": "^1",
   "apps": {
     "backend": { "type": "backend", "runtime": "managed" },
     "site": {
@@ -98,14 +98,14 @@ What knows it, does something with it:
   address on the project's overview — on the app's own hostname when it has
   one. Without `cms`, the console can offer only the project host — which
   reaches the CMS only if the CMS happens to sit at the root of it.
-- **`rebase dev`** prints the CMS URL in its startup banner when it is not
+- **`corabase dev`** prints the CMS URL in its startup banner when it is not
   simply the frontend's home page.
-- **`rebase apps list`** shows it beside the app that serves it.
+- **`corabase apps list`** shows it beside the app that serves it.
 
 Three shapes, and all of them are ordinary.
 
 ```jsonc
-// The whole app is the CMS — what `rebase init` scaffolds.
+// The whole app is the CMS — what `corabase init` scaffolds.
 "admin": { "type": "static", "root": "frontend", "output": "frontend/dist", "path": "/", "cms": "/" }
 
 // The CMS is one route of a bigger app, sharing its session and its client.
@@ -124,13 +124,13 @@ second is an error rather than a coin toss over which one the console links to.
 
 `path` is a **build-time** input as well as a serving one. An app mounted at
 `/admin` has to be *built* for `/admin`, or `index.html` loads and every asset
-404s — a blank page with no error anywhere. `rebase build` passes the value as
-`REBASE_APP_BASE`, which your bundler reads as its base path:
+404s — a blank page with no error anywhere. `corabase build` passes the value as
+`CORABASE_APP_BASE`, which your bundler reads as its base path:
 
 ```ts
 // vite.config.ts
 export default defineConfig({
-  base: process.env.REBASE_APP_BASE ?? "/",
+  base: process.env.CORABASE_APP_BASE ?? "/",
   // …
 });
 ```
@@ -138,19 +138,19 @@ export default defineConfig({
 and refuses to ship a build that ignored it.
 
 An existing project does not need one. The CLI infers the same layout from the
-directory structure, and `rebase apps init` writes it down when you want it
+directory structure, and `corabase apps init` writes it down when you want it
 explicit:
 
 ```bash
-rebase apps list      # what this repository contributes
-rebase apps init      # write an inferred rebase.json
+corabase apps list      # what this repository contributes
+corabase apps init      # write an inferred corabase.json
 ```
 
-Inference cannot know two things a scaffold's `rebase.json` declares. It names
+Inference cannot know two things a scaffold's `corabase.json` declares. It names
 the static app `web`, where a scaffold names it `admin`, and it cannot know the
 app's `cms` route. The name does not change: Corabase Cloud registered `web` for
-every project that deployed without a `rebase.json`.
-`rebase apps init --force` keeps the names, `path`, `cms`, `routes`,
+every project that deployed without a `corabase.json`.
+`corabase apps init --force` keeps the names, `path`, `cms`, `routes`,
 `frameAncestors`, `redirects` and `cleanUrls` of the apps the file it replaces
 declares, and names an app it no longer finds as removed.
 
@@ -161,7 +161,7 @@ own:
 
 ```jsonc
 {
-  "rebase": "^1",
+  "corabase": "^1",
   "apps": {
     "backend": { "type": "backend", "runtime": "managed" },
     "web": {
@@ -213,18 +213,18 @@ they are on their own: `https://admin.example.com/api` is no more valid than
 
 Everything else about `path` applies to the part after the hostname. The app
 is still built for it: `https://admin.example.com` is built with
-`REBASE_APP_BASE` set to `/`, `https://admin.example.com/cms` with `/cms/`, and
+`CORABASE_APP_BASE` set to `/`, `https://admin.example.com/cms` with `/cms/`, and
 a bundler that ignores it still gives you a blank page. `cms` is a path on the
 app's hostname, inside that path part. The URL must be `https://` and carry a
 hostname and a path and nothing else — no port, query or fragment. A bare
 `admin.example.com` is refused, with the URL it should have been.
 
-Under `rebase dev`, nothing is routed by hostname. It runs the app in
+Under `corabase dev`, nothing is routed by hostname. It runs the app in
 `frontend/` at the root of a localhost port, as it always has, and for an app
 with a hostname its banner also prints the `https://` address it will have
 once deployed.
 
-`rebase start` is different, because it runs the built bundle through the same
+`corabase start` is different, because it runs the built bundle through the same
 runtime a deployment does — hostname routing included. An app with a hostname
 answers only to requests whose `Host` is that hostname, so
 `http://localhost:3001/` shows the app without one, and a bundle whose only app
@@ -250,8 +250,8 @@ because any client can send one.
 
 ### On Corabase Cloud
 
-`rebase cloud deploy` registers the hostname on the project — what
-`rebase cloud domains add` does — so there is no separate step to forget. What
+`corabase cloud deploy` registers the hostname on the project — what
+`corabase cloud domains add` does — so there is no separate step to forget. What
 happens next depends on DNS:
 
 - **The records already exist.** The deploy verifies the hostname, and it is
@@ -263,10 +263,10 @@ happens next depends on DNS:
 Once the records are published:
 
 ```bash
-rebase cloud domains verify admin.example.com
+corabase cloud domains verify admin.example.com
 ```
 
-`rebase cloud domains list` prints the records again if you lose them. A
+`corabase cloud domains list` prints the records again if you lose them. A
 hostname that is not verified within 7 days of being registered is released,
 and the next deploy registers it again. When
 verification passes, the platform issues the HTTPS certificate for the
@@ -282,13 +282,13 @@ A hostname that another project has verified fails the deploy before anything
 rolls out, and so does one under the platform's own domain. One that another
 project registered and never verified does not stand in your way: the refusal
 gives you a TXT record for your project, and once it exists the next deploy (or
-`rebase cloud domains add`) takes the hostname. Adding a hostname
+`corabase cloud domains add`) takes the hostname. Adding a hostname
 the project does not have yet changes the project's domains, which an access
 token made with `--can deploy` may not do: from CI, add the hostname once with
-`rebase cloud domains add` while signed in, and the token then deploys it like
+`corabase cloud domains add` while signed in, and the token then deploys it like
 any hostname already on the project. Taking the app out
-of `rebase.json` leaves the hostname registered on the project; remove it with
-`rebase cloud domains remove admin.example.com`.
+of `corabase.json` leaves the hostname registered on the project; remove it with
+`corabase cloud domains remove admin.example.com`.
 
 ### A hostname belongs to an app, not to a route
 
@@ -340,33 +340,33 @@ the hostname is the site's build, as before.
   same path in the build, so a stale `public/sitemap.xml` cannot hide it.
 - **Only where the app answers.** A route applies to requests the app itself
   would answer — on its hostname, if it has one, and not under another app's
-  path. `rebase.json` is refused when a route sits where another app answers.
+  path. `corabase.json` is refused when a route sits where another app answers.
 - **Inside the app, and never the backend's.** A route's path is absolute,
   inside the app's `path`, and cannot be under `/api`, `/health`, `/healthz`,
   `/livez`, `/readyz` or `/metrics`, nor have a segment starting with `.`. A
   wildcard cannot cover the whole app, which would leave its build unserved.
 
 Routes are served by the backend process the app is folded into, because that
-is where the functions run: `rebase build` and `rebase cloud deploy` fold every
+is where the functions run: `corabase build` and `corabase cloud deploy` fold every
 static app into the backend's bundle, and the build fails if a route names a
 function the backend does not have. A static app deployed on its own has no
-functions to call, so `rebase cloud deploy` refuses one with routes, and the
+functions to call, so `corabase cloud deploy` refuses one with routes, and the
 runtime refuses to boot a static-only bundle that declares them.
 
 A routed response that sends no `Content-Security-Policy` gets the app's own,
 so the origins in its [`frameAncestors`](/docs/deployment/self-hosting/#letting-another-origin-frame-an-app)
 can frame a server-rendered page as they can frame the rest of the site.
 
-Under `rebase dev` the app is served by its own dev server, which knows nothing
+Under `corabase dev` the app is served by its own dev server, which knows nothing
 of the routes; call the function at `/api/functions/<name>` there, or try the
-routes against a build with `rebase start`.
+routes against a build with `corabase start`.
 
 ## Redirects and clean URLs
 
 A static app takes `redirects` (`{ "from": "/blog/:slug", "to": "/posts/:slug" }`,
 including to another domain) and `cleanUrls: true` (`/x` serves `x.html`). See
 [Redirects and clean URLs](/docs/architecture/redirects-and-clean-urls/), which
-also maps a `vercel.json` onto `rebase.json`.
+also maps a `vercel.json` onto `corabase.json`.
 
 ## App Links, Universal Links and other `/.well-known` files
 
@@ -406,16 +406,16 @@ site/dist/
   publish different files.
 
 The files are served by the backend process the app is folded into
-(`rebase start`, a self-hosted or Cloud deployment), as the rest of the build
+(`corabase start`, a self-hosted or Cloud deployment), as the rest of the build
 is. A route's path cannot be under `/.well-known`; to generate one of these
 documents, write it into the build.
 
 ## Building and deploying apps
 
 ```bash
-rebase build              # every app in this repository
-rebase build backend      # just the bundle
-rebase build admin        # just that app's static assets
+corabase build              # every app in this repository
+corabase build backend      # just the bundle
+corabase build admin        # just that app's static assets
 ```
 
 The backend builds first, because a client app's build may consume an SDK
@@ -424,16 +424,16 @@ generated from its tables.
 ## Multiple repositories
 
 The monorepo stays the default: one repository with a backend and an admin panel
-is the simplest thing that works, and `rebase init` scaffolds it. Splitting up is
+is the simplest thing that works, and `corabase init` scaffolds it. Splitting up is
 the graduation step, not a requirement.
 
 In a separate frontend repository you need two things — a manifest declaring
 what this repository contributes, and a link to the project:
 
 ```jsonc
-// rebase.json
+// corabase.json
 {
-  "rebase": "^1",
+  "corabase": "^1",
   "apps": {
     "marketing": {
       "type": "static",
@@ -446,8 +446,8 @@ what this repository contributes, and a link to the project:
 ```
 
 ```bash
-rebase cloud link https://api.example.com   # a self-hosted project
-rebase cloud link                           # or pick a Corabase Cloud project
+corabase cloud link https://api.example.com   # a self-hosted project
+corabase cloud link                           # or pick a Corabase Cloud project
 ```
 
 The link is written to `.rebase/cloud.json` and is **not committed** — it is
@@ -459,8 +459,8 @@ This is the mechanism that makes multi-repo work. A repository that contains no
 tables generates its typed SDK from the project itself:
 
 ```bash
-rebase generate-sdk --from link
-rebase generate-sdk --from https://api.example.com --token $REBASE_SERVICE_KEY
+corabase generate-sdk --from link
+corabase generate-sdk --from https://api.example.com --token $CORABASE_SERVICE_KEY
 ```
 
 The CLI fetches `/api/meta/contract` and reads its `tables` — the compiled
@@ -502,7 +502,7 @@ changes, so it does not cry wolf.
 ## Client configuration
 
 ```bash
-rebase apps config web
+corabase apps config web
 ```
 
 Prints what a client needs to reach the project. It never prints a secret: the
@@ -512,6 +512,6 @@ end up in a committed `.env`.
 
 ## Related
 
-- [Runtime & Bundles](/docs/architecture/runtime-and-bundles/) — what `rebase build` produces and what boots it
+- [Runtime & Bundles](/docs/architecture/runtime-and-bundles/) — what `corabase build` produces and what boots it
 - [Split Processes](/docs/deployment/split-processes/) — running one bundle as several processes
-- [CLI Commands](/docs/cli/) — `rebase apps` and the rest
+- [CLI Commands](/docs/cli/) — `corabase apps` and the rest

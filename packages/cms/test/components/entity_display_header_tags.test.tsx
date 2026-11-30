@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { AdminCollection, Property, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, Property, Entity } from "@corabase/cms-types";
 
 /**
  * A record header's `tags` role, filled by a property, renders through that
@@ -35,7 +35,7 @@ jest.mock("../../src/hooks/useEntityDisplay", () => ({
         loading: false
     })
 }));
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useAuthController: () => ({ user: null }),
         useCustomizationController: () => ({ plugins: [], propertyConfigs: {}, locale: undefined }),
@@ -46,7 +46,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

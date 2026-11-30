@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, json } from "@rebasepro/types";
-import type { ColumnDescriptor } from "@rebasepro/types";
+import { col, defineTable, json } from "@corabase/types";
+import type { ColumnDescriptor } from "@corabase/types";
 
 import { compileTables } from "../src/schema/compile-tables";
 import { fieldOperationBounds } from "../src/table/field-operation-bounds";

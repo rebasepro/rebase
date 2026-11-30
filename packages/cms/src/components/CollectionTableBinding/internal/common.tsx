@@ -1,5 +1,5 @@
 
-import type { AdminCollection, ArrayProperty, DateProperty, Property } from "@rebasepro/cms-types";
+import type { AdminCollection, ArrayProperty, DateProperty, Property } from "@corabase/cms-types";
 import { DatePreviewFormatOptions, formatDatePreview } from "../../../preview/components/DatePreview";
 import { getDatePropertyMode, getDatePropertyTimezone } from "../../../preview/util";
 

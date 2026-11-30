@@ -2,19 +2,19 @@
 
 import React, { Suspense } from "react";
 
-import { useTranslation, useSlot } from "@rebasepro/app";
-import { CollectionActionsProps, EntityTableController, EntitySelectionController, AdminCollection } from "@rebasepro/cms-types";
-import { Button, IconButton, Tooltip, Popover, iconSize, lazyChunk } from "@rebasepro/ui";
-import { ErrorBoundary, Link2Icon, MoreVerticalIcon, Trash2Icon, Unlink2Icon } from "@rebasepro/ui";
-import { usePermissions } from "@rebasepro/app";
-import { toArray } from "@rebasepro/utils";
+import { useTranslation, useSlot } from "@corabase/app";
+import { CollectionActionsProps, EntityTableController, EntitySelectionController, AdminCollection } from "@corabase/cms-types";
+import { Button, IconButton, Tooltip, Popover, iconSize, lazyChunk } from "@corabase/ui";
+import { ErrorBoundary, Link2Icon, MoreVerticalIcon, Trash2Icon, Unlink2Icon } from "@corabase/ui";
+import { usePermissions } from "@corabase/app";
+import { toArray } from "@corabase/utils";
 // Lazy-load import/export — pulls in exceljs only on demand
 const ImportCollectionAction = lazyChunk(() => import("../../data_import/import").then(m => ({ default: m.ImportCollectionAction })));
 const ExportCollectionAction = lazyChunk(() => import("../../data_export/export").then(m => ({ default: m.ExportCollectionAction })));
 import { useAdminContext } from "../../hooks/useAdminContext";
 import { useToolbarLabels } from "../CollectionTableBinding/internal/CollectionTableToolbar";
 import { CollectionAddButton } from "./CollectionAddButton";
-import { selectionControllerOf, tableControllerOf } from "@rebasepro/app";
+import { selectionControllerOf, tableControllerOf } from "@corabase/app";
 
 export type CollectionViewActionsProps<M extends Record<string, unknown>> = {
     collection: AdminCollection<M>;

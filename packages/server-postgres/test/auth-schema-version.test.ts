@@ -8,8 +8,8 @@ import {
     resolveAuthSchema
 } from "../src/auth/schema-version";
 import { authUidSqlType, ensureAuthTablesExist } from "../src/auth/ensure-tables";
-import { col, defineAuthTable, type AnyColumn, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineAuthTable, type AnyColumn, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import type { PgSqlDatabase } from "../src/interfaces";
 import { answerStatements, queryResult, spiedDrizzle } from "./helpers/spg-a-db";
 

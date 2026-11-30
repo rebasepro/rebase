@@ -13,12 +13,12 @@
  * This reporter keeps the set of suites in flight and, on a timer:
  *
  *   - prints every suite that has been running longer than the threshold
- *     (REBASE_JEST_WATCHDOG_MINUTES, default 3), with how long;
- *   - on CI (or with REBASE_JEST_WATCHDOG_HEARTBEAT=1) prints a one-line
+ *     (CORABASE_JEST_WATCHDOG_MINUTES, default 3), with how long;
+ *   - on CI (or with CORABASE_JEST_WATCHDOG_HEARTBEAT=1) prints a one-line
  *     heartbeat every minute: suites done, suites in flight, free system
  *     memory, and the resident memory of the jest process tree (the workers
  *     and any PGlite/Postgres children they started). The period is
- *     REBASE_JEST_WATCHDOG_INTERVAL_SECONDS (default 60).
+ *     CORABASE_JEST_WATCHDOG_INTERVAL_SECONDS (default 60).
  *
  * The timer is unref'd, so it never keeps jest alive on its own. Add it next to
  * the default reporter:
@@ -88,9 +88,9 @@ class SuiteWatchdogReporter {
         this.done = 0;
         this.total = 0;
         this.started = Date.now();
-        this.thresholdMs = Number(process.env.REBASE_JEST_WATCHDOG_MINUTES || 3) * 60000;
-        this.heartbeat = Boolean(process.env.CI) || process.env.REBASE_JEST_WATCHDOG_HEARTBEAT === "1";
-        this.intervalMs = Number(process.env.REBASE_JEST_WATCHDOG_INTERVAL_SECONDS || 60) * 1000;
+        this.thresholdMs = Number(process.env.CORABASE_JEST_WATCHDOG_MINUTES || 3) * 60000;
+        this.heartbeat = Boolean(process.env.CI) || process.env.CORABASE_JEST_WATCHDOG_HEARTBEAT === "1";
+        this.intervalMs = Number(process.env.CORABASE_JEST_WATCHDOG_INTERVAL_SECONDS || 60) * 1000;
         this.timer = null;
     }
 

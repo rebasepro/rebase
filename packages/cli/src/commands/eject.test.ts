@@ -1,5 +1,5 @@
 /**
- * `rebase eject` — the supported route from the managed runtime to a custom one.
+ * `corabase eject` — the supported route from the managed runtime to a custom one.
  *
  * The behaviour worth pinning is not "it copies files": it is that the three
  * things that have to change together — entrypoint, image, manifest — do change
@@ -14,7 +14,7 @@ import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ejectCommand, renderPayload } from "./eject";
 import { loadManifest, writeManifest } from "../manifest";
-import type { RebaseProjectManifest } from "@rebasepro/types";
+import type { RebaseProjectManifest } from "@corabase/types";
 
 let scratch: string;
 let cwd: string;
@@ -51,7 +51,7 @@ function scaffold(): void {
 }
 
 /**
- * The same project as `rebase init --headless` leaves it.
+ * The same project as `corabase init --headless` leaves it.
  *
  * No tables to declare, so no schema directory and no generated schema, and
  * no frontend.
@@ -81,7 +81,7 @@ function unresolvedImports(modulePath: string): string[] {
 /**
  * Every name a package's barrel re-exports, following one level of `export *`.
  *
- * Textual rather than an `import()` of the package: importing @rebasepro/server
+ * Textual rather than an `import()` of the package: importing @corabase/server
  * here would drag its whole module graph, and side effects, into a test about
  * a template's text.
  */
@@ -174,7 +174,7 @@ force: true });
 
 function manifestWith(runtime: "managed" | "custom"): void {
     const manifest: RebaseProjectManifest = {
-        rebase: "^1",
+        corabase: "^1",
         apps: {
             backend: runtime === "custom"
                 ? { type: "backend",
@@ -193,9 +193,9 @@ path: "/" }
 }
 
 /** Run the command the way the CLI does: argv, with the command at index 2. */
-const run = (...flags: string[]) => ejectCommand(["node", "rebase", "eject", ...flags]);
+const run = (...flags: string[]) => ejectCommand(["node", "corabase", "eject", ...flags]);
 
-describe("rebase eject", () => {
+describe("corabase eject", () => {
     it("writes the entrypoint, the Dockerfile and the manifest change together", async () => {
         manifestWith("managed");
 
@@ -215,7 +215,7 @@ describe("rebase eject", () => {
     });
 
     it("writes a compose file that builds the image, and leaves the managed one alone", async () => {
-        // Going back should stay a one-line change in rebase.json, not a
+        // Going back should stay a one-line change in corabase.json, not a
         // restore from git — so the scaffolded docker-compose.yml is untouched
         // and the ejected shape lands beside it.
         fs.writeFileSync(path.join(scratch, "docker-compose.yml"), "# managed shape\n");
@@ -268,7 +268,7 @@ describe("rebase eject", () => {
         // flag in front, the app read as the word "eject".
         manifestWith("managed");
 
-        await ejectCommand(["node", "rebase", "--debug", "eject", "backend"]);
+        await ejectCommand(["node", "corabase", "--debug", "eject", "backend"]);
 
         expect(loadManifest(scratch).manifest.apps.backend).toMatchObject({ runtime: "custom" });
     });
@@ -370,9 +370,9 @@ describe("the ejected payload", () => {
     });
 
     it("emits a headless entrypoint that does not import the files --headless deleted", async () => {
-        // `rebase init --headless` has no backend/schema, no generated
+        // `corabase init --headless` has no backend/schema, no generated
         // schema and the frontend; the BaaS backend tsconfig then tells the user
-        // their entrypoint "lives behind `rebase eject`". Ejecting used to hand
+        // their entrypoint "lives behind `corabase eject`". Ejecting used to hand
         // them two TS2307s and, past tsc, an ERR_MODULE_NOT_FOUND at boot.
         makeHeadless();
         manifestWith("managed");
@@ -409,7 +409,7 @@ describe("the ejected payload", () => {
     it("keeps local uploads in the project's uploads/, from source and compiled alike", async () => {
         // `path.resolve(__dirname, "../../uploads")` is `<project>/uploads` from
         // `backend/src` and `backend/dist/uploads` from the compiled file, which
-        // the next `pnpm run build` wipes. The root is found by its rebase.json.
+        // the next `pnpm run build` wipes. The root is found by its corabase.json.
         manifestWith("managed");
 
         await run();
@@ -430,7 +430,7 @@ describe("the ejected payload", () => {
         const findProjectRoot = exported.findProjectRoot!;
 
         const project = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-eject-root-"));
-        fs.writeFileSync(path.join(project, "rebase.json"), "{}");
+        fs.writeFileSync(path.join(project, "corabase.json"), "{}");
         const sourceDir = path.join(project, "backend", "src");
         const compiledDir = path.join(project, "backend", "dist", "backend", "src");
         fs.mkdirSync(sourceDir, { recursive: true });
@@ -454,7 +454,7 @@ describe("the ejected payload", () => {
     it("imports only symbols the runtime packages actually export", async () => {
         // Nothing type-checks this template: it carries `{{…}}` markers and
         // resolves `../resources` against a project that does not exist here.
-        // So a symbol renamed or removed in @rebasepro/server reaches a user as
+        // So a symbol renamed or removed in @corabase/server reaches a user as
         // a TS2305 in the file they were just handed. This is the check the
         // compiler cannot run.
         manifestWith("managed");
@@ -463,8 +463,8 @@ describe("the ejected payload", () => {
 
         const source = fs.readFileSync(path.join(scratch, "backend/src/index.ts"), "utf8");
         const barrels: Record<string, string> = {
-            "@rebasepro/server": path.join(cliRoot, "..", "server", "src", "index.ts"),
-            "@rebasepro/types": path.join(cliRoot, "..", "types", "src", "index.ts")
+            "@corabase/server": path.join(cliRoot, "..", "server", "src", "index.ts"),
+            "@corabase/types": path.join(cliRoot, "..", "types", "src", "index.ts")
         };
 
         for (const [pkg, barrel] of Object.entries(barrels)) {
@@ -555,7 +555,7 @@ describe("the ejected payload", () => {
         expect(path.resolve(COMPILED_DIR, declared![1])).toBe("/app/backend/dist/crons");
 
         // Which only exists if the project's own build compiles that directory:
-        // `rebase build` uses a generated tsconfig, but an ejected project
+        // `corabase build` uses a generated tsconfig, but an ejected project
         // builds with the scaffolded one.
         for (const flavour of ["template/backend", "overlays/baas/backend"]) {
             const tsconfig = readJsonc(path.join(cliRoot, "templates", flavour, "tsconfig.json"));
@@ -583,15 +583,15 @@ exists: true });
         }
 
         const builderSources = builder.flatMap(copy => copy.sources);
-        // The entrypoint's first statement reads rebase.json for the storage
+        // The entrypoint's first statement reads corabase.json for the storage
         // topology. Absent and "declared nothing" are indistinguishable by
         // design, so the image has to carry it.
-        expect(builderSources).toContain("rebase.json");
+        expect(builderSources).toContain("corabase.json");
         // And it serves the frontend itself, which means building it here.
         expect(builderSources).toContain("frontend");
 
         const runtimeSources = runtime.flatMap(copy => copy.sources);
-        expect(runtimeSources).toContain("/app/rebase.json");
+        expect(runtimeSources).toContain("/app/corabase.json");
         expect(runtimeSources).toContain("/app/frontend/dist");
     });
 
@@ -609,7 +609,7 @@ exists: fs.existsSync(path.join(scratch, source)) }).toEqual({ source,
 exists: true });
             }
         }
-        expect(copies.flatMap(copy => copy.sources)).toContain("rebase.json");
+        expect(copies.flatMap(copy => copy.sources)).toContain("corabase.json");
         expect(copies.flatMap(copy => copy.sources).join(" ")).not.toContain("frontend");
     });
 });
@@ -661,7 +661,7 @@ describe("an entrypoint that is already there", () => {
 
     it("refuses to replace it, and writes nothing at all", async () => {
         // `runtime: "custom"` means "already ejected", not "nobody wrote a
-        // server here" — and `rebase dev` runs backend/src/index.ts by file
+        // server here" — and `corabase dev` runs backend/src/index.ts by file
         // existence, so this file is very often the server someone is editing.
         // The CLI's own managed-project warning used to point people straight
         // at the command that destroyed it.

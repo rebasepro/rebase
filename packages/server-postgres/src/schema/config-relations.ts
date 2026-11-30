@@ -20,7 +20,7 @@
  */
 import { getTableColumns, relations, type AnyColumn, type Relation, type Relations } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
-import type { RelationDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { RelationDescriptor, TableDescriptor } from "@corabase/types";
 
 import { servedKeyOf, tableRelationName } from "./relation-names";
 

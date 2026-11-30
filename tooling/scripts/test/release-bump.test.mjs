@@ -20,7 +20,7 @@ import {
 } from "../check-release-bump.mjs";
 
 const SURFACE_BEFORE = [
-    "## @rebasepro/server",
+    "## @corabase/server",
     "const rebase { auth, dataAsAdmin, email }",
     "function defineFunction"
 ].join("\n");
@@ -231,7 +231,7 @@ test("a template naming something the release does not publish stops it", () => 
 
 const PKG = "packages/client/package.json";
 const NEW_PKG = "packages/brand-new/package.json";
-const manifest = floor => JSON.stringify({ name: "@rebasepro/x", engines: { node: floor } });
+const manifest = floor => JSON.stringify({ name: "@corabase/x", engines: { node: floor } });
 const BREAKING_NOTE = "# Changelog\n\n## [Unreleased]\n\n### Breaking\n\n- a break\n";
 const FLOOR_NOTE =
     "# Changelog\n\n## [Unreleased]\n\n### Breaking\n\n"

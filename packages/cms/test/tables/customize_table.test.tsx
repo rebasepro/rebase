@@ -1,8 +1,8 @@
 import React, { forwardRef, memo } from "react";
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable, rel } from "@rebasepro/types";
-import type { FieldProps, TableCustomization } from "@rebasepro/cms-types";
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { col, defineTable, rel } from "@corabase/types";
+import type { FieldProps, TableCustomization } from "@corabase/cms-types";
+import { customizeTable, updateRecord } from "@corabase/cms";
 
 /**
  * `customizeTable`'s runtime half: the brand, the freeze, and the refusals

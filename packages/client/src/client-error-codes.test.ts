@@ -1,5 +1,5 @@
 import { createRebaseClient } from "./index";
-import { RebaseApiError, RebaseClientError } from "@rebasepro/types";
+import { RebaseApiError, RebaseClientError } from "@corabase/types";
 
 /**
  * Every client-side failure carries a code.

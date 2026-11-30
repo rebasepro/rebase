@@ -8,14 +8,14 @@ import {
     declareResource,
     registerResourceKind,
     resetDeclaredResources
-} from "@rebasepro/types";
-import { resolveDataSources, resourceResolver } from "@rebasepro/server";
+} from "@corabase/types";
+import { resolveDataSources, resourceResolver } from "@corabase/server";
 import { computeStatus } from "./status";
 import { projectResourceGraph, withImplicitDefaults } from "./derive";
 
 /**
  * Judged as production unless a test says otherwise: that is the deployment
- * `rebase status` exists to warn about, and the one where "declared, not
+ * `corabase status` exists to warn about, and the one where "declared, not
  * configured" is a 501 rather than a directory.
  */
 const resolvers = (production: boolean) => ({
@@ -163,13 +163,13 @@ describe("what a project declares, against what the environment binds", () => {
 });
 
 /**
- * The documented first run: `rebase init` comments `DATABASE_URL` out and the
+ * The documented first run: `corabase init` comments `DATABASE_URL` out and the
  * managed PGlite fills the vacuum.
  *
  * Judged by the environment alone, that state rendered as
  * `○ (default) postgres · DATABASE_URL not set` with the remedy "set
- * DATABASE_URL" — at the same moment `rebase db url` was printing a working
- * connection string for the same project and `rebase dev` was serving from it.
+ * DATABASE_URL" — at the same moment `corabase db url` was printing a working
+ * connection string for the same project and `corabase dev` was serving from it.
  * The view was reading the one place the answer deliberately is not.
  */
 describe("a project on the managed development database", () => {
@@ -199,7 +199,7 @@ describe("a project on the managed development database", () => {
 
         expect(db.state).toBe("ready");
         expect(db.detail).toContain("not running");
-        expect(db.detail).toContain("rebase dev");
+        expect(db.detail).toContain("corabase dev");
     });
 
     it("does not run the whole-set check against a daemon that is not running", () => {
@@ -261,11 +261,11 @@ describe("a project on the managed development database", () => {
 });
 
 /**
- * `rebase dev --docker`, remembered: the compose `db` service serves the
+ * `corabase dev --docker`, remembered: the compose `db` service serves the
  * default database, and `.env` leaves `DATABASE_URL` commented out.
  *
  * Judged by `.env` alone that was `○ (default) postgres · DATABASE_URL not set`
- * with the remedy "set DATABASE_URL" — printed while `rebase dev --docker`
+ * with the remedy "set DATABASE_URL" — printed while `corabase dev --docker`
  * served the project from that very database. And a second database bound by
  * its own `DATABASE_URL__ANALYTICS` was marked ✗ for the default's sake.
  */
@@ -303,7 +303,7 @@ describe("a project on Postgres in Docker", () => {
     });
 
     it("stands in for the default only: a second database still needs its own", () => {
-        // `rebase dev --docker` hands the backend DATABASE_URL and nothing
+        // `corabase dev --docker` hands the backend DATABASE_URL and nothing
         // else, so an unbound `analytics` is what boot refuses.
         database("analytics");
 
@@ -319,7 +319,7 @@ describe("a project on Postgres in Docker", () => {
 });
 
 /**
- * `rebase status` and `rebase resources` answer the same question and used to
+ * `corabase status` and `corabase resources` answer the same question and used to
  * answer it differently.
  *
  * On the stock scaffold `status` listed `buckets ✓ (default) local · implicit`
@@ -345,7 +345,7 @@ describe("status and resources project the same set", () => {
 
     it("agrees on the stock scaffold, which declares nothing", () => {
         // The implicit default database and the implicit default bucket. This
-        // is the project `rebase init` creates.
+        // is the project `corabase init` creates.
         expect(keysOfResources()).toEqual(["bucket:(default)", "database:(default)"]);
         expect(keysOfStatus()).toEqual(keysOfResources());
     });

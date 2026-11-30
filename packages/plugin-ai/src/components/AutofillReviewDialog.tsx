@@ -11,7 +11,7 @@ import {
     DialogTitle,
     Separator,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 import { ProposedField } from "../types/data_enhancement_controller";
 import { useDataEnhancementController } from "./DataEnhancementControllerProvider";

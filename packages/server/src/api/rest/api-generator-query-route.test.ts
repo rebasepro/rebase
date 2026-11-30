@@ -1,7 +1,7 @@
 import { Hono } from "hono";
-import { encodeCursor } from "@rebasepro/common";
-import type { DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { encodeCursor } from "@corabase/common";
+import type { DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { RestApiGenerator } from "./api-generator";
 import { errorHandler } from "../errors";
 import type { HonoEnv } from "../types";

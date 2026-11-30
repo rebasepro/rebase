@@ -15,9 +15,9 @@ This week it said clean, and six of the claims in those files were wrong anyway.
 
 Symbols are tractable. Four nets, and between them they close the original class properly:
 
-**Named imports** are resolved through the TypeScript API against the real export surface, so re-exports across barrels work and `import { Foo } from "@rebasepro/server"` fails when `Foo` is not there. When another workspace package exports the name, the report says which — usually the actual fix.
+**Named imports** are resolved through the TypeScript API against the real export surface, so re-exports across barrels work and `import { Foo } from "@corabase/server"` fails when `Foo` is not there. When another workspace package exports the name, the report says which — usually the actual fix.
 
-**Subpath imports** are checked against each package's `exports` map. This is the one worth stealing. In-repo, `tsconfig` maps `@rebasepro/x/*` straight to source, so `@rebasepro/server/services/webhook-service` resolves perfectly on your machine and throws `ERR_PACKAGE_PATH_NOT_EXPORTED` for everyone who installed from npm. A typechecker structurally cannot see that class, because the thing that is wrong is the packaging, not the types.
+**Subpath imports** are checked against each package's `exports` map. This is the one worth stealing. In-repo, `tsconfig` maps `@corabase/x/*` straight to source, so `@corabase/server/services/webhook-service` resolves perfectly on your machine and throws `ERR_PACKAGE_PATH_NOT_EXPORTED` for everyone who installed from npm. A typechecker structurally cannot see that class, because the thing that is wrong is the packaging, not the types.
 
 **Member access on typed receivers** — `channel.x` — counting public members only. Counting private ones would have let the original bug straight through, since `send` exists, privately.
 
@@ -62,7 +62,7 @@ The point of a claim gate is that it only knows about facts somebody already fou
 
 **Every built-in email template was documented as Spanish.** *"The default welcome email template is in Spanish… override this template if you need a different language."* They are all English and have been for a while. An agent reading that adds a translation layer to fix a problem that does not exist.
 
-**Eleven CLI subcommands documented as seven.** Two skills carried an enumeration of `rebase db` subcommands, one as a sentence and one as a table, both ending in a claim of completeness. `url`, `pull`, `stop` and `reset` were missing from both. An agent told those seven are "the whole list — anything else exits 1" reads `rebase db url` as a typo and invents its own way to find the connection string.
+**Eleven CLI subcommands documented as seven.** Two skills carried an enumeration of `corabase db` subcommands, one as a sentence and one as a table, both ending in a claim of completeness. `url`, `pull`, `stop` and `reset` were missing from both. An agent told those seven are "the whole list — anything else exits 1" reads `corabase db url` as a typo and invents its own way to find the connection string.
 
 **And an index headed "every route the server mounts" was missing six of them**, including the entire bulk-write surface: `POST /bulk`, `PATCH /bulk`, `POST /bulk/delete`. Three routes that write, absent from the table whose first sentence claims to be exhaustive.
 
@@ -72,7 +72,7 @@ This is the part I would want to read.
 
 **A gate's blind spot is exactly the shape of its regex.** The route scanner matched `router.get("/path", …)` and required a literal `/` immediately after the quote. The data API registers everything as `` this.router.get(`${basePath}/count`, …) ``, because the prefix is a collection slug. Those paths start with `$`. So the surface that serves most of the traffic contributed *zero* routes to the completeness check, and the index quietly went stale in six places while the gate reported success. It now reads the generator's static tails — the prefix is unknowable, the tail is not — and it fails loudly if it ever stops matching anything, because "found nothing" and "nothing is wrong" must never render identically.
 
-**The opt-out was a line range, and it swallowed a checkable claim next to an uncheckable one.** Both stale subcommand lists sat inside `<!-- docs-verify: ignore -->` blocks. They had to: the same paragraph names `rebase db studio` in order to say it does not exist, and the command checker would flag the name. The opt-out silenced that sentence and the enumeration in the same blockquote along with it. Silencing a true negative also silenced a false positive we wanted. The new rule reads the file whole and ignores those markers deliberately, because it is asking a question the opt-out was never meant to answer — *is this subcommand named anywhere on the page* — rather than *is this line runnable*.
+**The opt-out was a line range, and it swallowed a checkable claim next to an uncheckable one.** Both stale subcommand lists sat inside `<!-- docs-verify: ignore -->` blocks. They had to: the same paragraph names `corabase db studio` in order to say it does not exist, and the command checker would flag the name. The opt-out silenced that sentence and the enumeration in the same blockquote along with it. Silencing a true negative also silenced a false positive we wanted. The new rule reads the file whole and ignores those markers deliberately, because it is asking a question the opt-out was never meant to answer — *is this subcommand named anywhere on the page* — rather than *is this line runnable*.
 
 **Markdown wraps, and regexes do not.** One completeness claim read "the driver accepts exactly / the subcommands above", split across two lines. A per-line test saw neither half.
 
@@ -80,7 +80,7 @@ This is the part I would want to read.
 
 Every new rule got mutation-tested: put the wrong claim back, confirm the checker names it, restore. Five mutations, and **two did not fire on the first attempt**.
 
-The subcommand rule accepted a bare `` `url` `` anywhere on the page as evidence that `rebase db url` was documented — and those pages discuss URLs constantly, so deleting the actual table row changed nothing. The wrapped sentence was the other. Both would have shipped as gates that check nothing and report green, which is worse than no gate, because a green check is something people rely on.
+The subcommand rule accepted a bare `` `url` `` anywhere on the page as evidence that `corabase db url` was documented — and those pages discuss URLs constantly, so deleting the actual table row changed nothing. The wrapped sentence was the other. Both would have shipped as gates that check nothing and report green, which is worse than no gate, because a green check is something people rely on.
 
 There is no substitute for this step. A checker that cannot find its spec must not conclude the spec is empty.
 

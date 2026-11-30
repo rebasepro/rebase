@@ -11,7 +11,7 @@
  * @module
  */
 import type { Pool } from "pg";
-import type { DatabaseHealthSample, DatabasePoolStats } from "@rebasepro/types";
+import type { DatabaseHealthSample, DatabasePoolStats } from "@corabase/types";
 import { readReplicaLagMs, type RowsQueryable } from "./read-routing";
 
 /** The three counts `pg.Pool` keeps, as a stats row for `pool`. */

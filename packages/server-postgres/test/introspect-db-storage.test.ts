@@ -8,7 +8,7 @@
  * then `db push --dry-run`, against a real Postgres).
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { serialSequenceName } from "../src/schema/introspect-db-storage";
 import { reconstructSearchBlock } from "../src/schema/introspect-db-search";
 import { readSchemaMetadata } from "../src/schema/introspect-db-queries";

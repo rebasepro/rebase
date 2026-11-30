@@ -1,10 +1,10 @@
 /**
  * Every table this backend serves. A `defineTable` that is not exported from
- * here is refused at boot and by `rebase db generate`.
+ * here is refused at boot and by `corabase db generate`.
  *
  * Add a table as `backend/schema/<name>.ts`:
  *
- *     import { defineTable, col } from "@rebasepro/server/schema";
+ *     import { defineTable, col } from "@corabase/server/schema";
  *
  *     export const notes = defineTable("notes", {
  *         columns: {

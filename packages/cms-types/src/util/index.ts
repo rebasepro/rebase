@@ -2,7 +2,7 @@
  * The panel's view-model helpers: property resolution, enum labels, defaults,
  * conditions, storage paths, client-side permission checks. They read the
  * collection / property view model and nothing on the backend calls them, which
- * is why they live here and not in `@rebasepro/common`.
+ * is why they live here and not in `@corabase/common`.
  */
 export * from "./child_views";
 export * from "./collection_keys";

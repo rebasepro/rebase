@@ -6,13 +6,13 @@ import {
     type AnyViewDef,
     type ColumnDef,
     type SecurityRule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type LegacyCollectionConfig,
     type LegacyEnumValues,
     type LegacyPostgresCollectionConfig,
     type LegacyPostgresProperty
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 
 import { collectionToTableDef, collectionsToTableDefs, type LegacyVectorIndexConfig, type LiftNote } from "../../src/migrate";
 import { isSchemaDefinitionError } from "../../src/schema/errors";

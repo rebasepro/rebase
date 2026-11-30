@@ -1,20 +1,20 @@
 /**
- * `rebase db url` and `rebase console -e` after `rebase dev --docker`, with the
+ * `corabase db url` and `corabase console -e` after `corabase dev --docker`, with the
  * container stopped.
  *
  * `db url` prints the connection string "and nothing else, so it pipes" — and
  * that held only while the container was up. Stopped (any reboot, any Docker
  * restart), `db url` starts it first, and the start-up lines went to stdout:
  *
- *     $ rebase db url 2>/dev/null
+ *     $ corabase db url 2>/dev/null
  *       Database not running — starting it…
  *       ✓ Database ready on port 5508
  *     postgresql://rebase_app:…@127.0.0.1:5508/rebase?…
  *
- * so `psql "$(rebase db url)"` failed on `missing "=" after "Database"`, and
- * `DATABASE_URL="$(rebase db url)"` held three lines — the line `rebase start`
+ * so `psql "$(corabase db url)"` failed on `missing "=" after "Database"`, and
+ * `DATABASE_URL="$(corabase db url)"` held three lines — the line `corabase start`
  * prints, and the restore-then-pull route `db restore` prints, both use it.
- * `rebase console -e … | jq` broke the same way, through the same step. The
+ * `corabase console -e … | jq` broke the same way, through the same step. The
  * second run worked, because the container was up by then, which made it look
  * flaky.
  *
@@ -56,7 +56,7 @@ vi.mock("./db", async importOriginal => ({
 const { dbCommand } = await import("./db");
 const { consoleCommand } = await import("./console");
 
-const composeProject = `${process.env.REBASE_E2E_CONTAINER_PREFIX || "rebase-db-url-it-"}${crypto.randomUUID().slice(0, 8)}`;
+const composeProject = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-db-url-it-"}${crypto.randomUUID().slice(0, 8)}`;
 let port = 0;
 
 const compose = (...args: string[]) => execa("docker", ["compose", ...args], { cwd: state.root });
@@ -64,12 +64,12 @@ const compose = (...args: string[]) => execa("docker", ["compose", ...args], { c
 beforeAll(async () => {
     state.root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-db-url-docker-"));
     port = await findFreePort();
-    fs.writeFileSync(path.join(state.root, "rebase.json"), "{}\n");
+    fs.writeFileSync(path.join(state.root, "corabase.json"), "{}\n");
     // On server-postgres, so `db push` is the driver's and its flags are judged by its check.
     fs.mkdirSync(path.join(state.root, "backend"));
     fs.writeFileSync(path.join(state.root, "backend", "package.json"), JSON.stringify({
         name: "backend",
-        dependencies: { "@rebasepro/server-postgres": "workspace:*" }
+        dependencies: { "@corabase/server-postgres": "workspace:*" }
     }));
     fs.writeFileSync(path.join(state.root, "docker-compose.yml"), [
         `name: ${composeProject}`,
@@ -84,7 +84,7 @@ beforeAll(async () => {
         `      - "${port}:5432"`,
         ""
     ].join("\n"));
-    // What `rebase dev --docker` leaves behind: the remembered choice.
+    // What `corabase dev --docker` leaves behind: the remembered choice.
     fs.mkdirSync(path.join(state.root, ".rebase"));
     fs.writeFileSync(path.join(state.root, ".rebase", "dev-database.json"), JSON.stringify({ kind: "docker" }));
 
@@ -135,8 +135,8 @@ describe("with the remembered container stopped", () => {
         await compose("stop", "db");
     }, 60_000);
 
-    it("rebase db url starts it and prints the URL, and only the URL, on stdout", async () => {
-        const { stdout, stderr } = await captured(() => dbCommand("url", ["node", "rebase", "db", "url"]));
+    it("corabase db url starts it and prints the URL, and only the URL, on stdout", async () => {
+        const { stdout, stderr } = await captured(() => dbCommand("url", ["node", "corabase", "db", "url"]));
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toHaveLength(1);
@@ -145,10 +145,10 @@ describe("with the remembered container stopped", () => {
 
     // The driver refuses `--dry-rn`, and used to be asked only after the
     // container had been started for it.
-    it("rebase db push with a misspelt flag refuses it and leaves the container stopped", async () => {
+    it("corabase db push with a misspelt flag refuses it and leaves the container stopped", async () => {
         const { stdout, stderr } = await captured(async () => {
-            await expect(dbCommand("push", ["node", "rebase", "db", "push", "--dry-rn"]))
-                .rejects.toThrow("`rebase db push` has no option --dry-rn — did you mean --dry-run? Nothing was run.");
+            await expect(dbCommand("push", ["node", "corabase", "db", "push", "--dry-rn"]))
+                .rejects.toThrow("`corabase db push` has no option --dry-rn — did you mean --dry-run? Nothing was run.");
         });
 
         expect([...stdout, ...stderr].join("\n")).not.toContain("starting it");
@@ -156,9 +156,9 @@ describe("with the remembered container stopped", () => {
         expect(running.trim()).toBe("");
     }, 120_000);
 
-    it("rebase console -e starts it and leaves stdout to the result", async () => {
+    it("corabase console -e starts it and leaves stdout to the result", async () => {
         const { stdout, stderr } = await captured(() =>
-            consoleCommand(["node", "rebase", "console", "-e", "rebase.sql('select 1')"]));
+            consoleCommand(["node", "corabase", "console", "-e", "rebase.sql('select 1')"]));
 
         await expectStartedOnStderr(stderr);
         expect(stdout).toEqual([JSON.stringify({ count: 1 })]);

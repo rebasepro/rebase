@@ -51,7 +51,7 @@ registerResourceKind({
     kind: "database",
     engines: ["postgres", "mongodb", "firestore", "sqlite"],
     defaultEngine: "postgres",
-    envBases: ["DATABASE_URL", "REBASE_DRIVER", "REBASE_DB_POOL_MAX"],
+    envBases: ["DATABASE_URL", "CORABASE_DRIVER", "CORABASE_DB_POOL_MAX"],
     optionKeys: ["databaseId", "migrations", "extensions"],
     implicitDefault: true
 });
@@ -68,7 +68,7 @@ amendResourceKind("database", {
         "DATABASE_DIRECT_URL",
         "DATABASE_POOLED",
         "ADMIN_CONNECTION_STRING",
-        "REBASE_DRIVER",
+        "CORABASE_DRIVER",
         "DB_POOL_MAX",
         "DB_POOL_IDLE_TIMEOUT",
         "DB_POOL_CONNECT_TIMEOUT"
@@ -117,14 +117,14 @@ export interface DatabaseOptions extends DeclareOptions {
      * How row-level security runs on this database — the request role and
      * everything around it. Every default is what Corabase did before the option
      * existed. Declared here rather than only on the driver because the policy
-     * settings shape the SQL `rebase db generate` writes, and the CLI reads
-     * this declaration as the server does. The `REBASE_RLS_*` variables win.
+     * settings shape the SQL `corabase db generate` writes, and the CLI reads
+     * this declaration as the server does. The `CORABASE_RLS_*` variables win.
      *
      * ```ts
      * export const main = database({ rls: { requestRole: "acme_user" } });
      * ```
      *
-     * See `PostgresRlsConfig` in `@rebasepro/server-postgres` for each setting,
+     * See `PostgresRlsConfig` in `@corabase/server-postgres` for each setting,
      * and the forms only code can give (a function for the role or identity).
      */
     rls?: DatabaseRlsOptions;
@@ -186,7 +186,7 @@ export function database(
  * The extensions the project's databases gave Corabase leave to install.
  *
  * A flat union rather than a per-database answer, because the surfaces that ask
- * — `rebase db push` and the boot schema-ensure — drive one connection and
+ * — `corabase db push` and the boot schema-ensure — drive one connection and
  * generate one `schema.sql` for every collection regardless of `dataSource`.
  * Splitting the permission by data source would be a distinction the rest of
  * that pipeline does not make, and a false precision is worse than none.
@@ -215,9 +215,9 @@ export function declaredDatabaseRls(key: string = DEFAULT_DATA_SOURCE_KEY): Data
 
 /**
  * The policy settings every compile path must agree on — the boot's policy
- * ensure, `rebase db generate`, the drift check — read from the one place all
- * of them can see: the database declaration, with `REBASE_RLS_POLICY_TARGET` /
- * `REBASE_RLS_ADMIN_POLICIES` / `REBASE_RLS_DEFAULT_POLICIES` over it. Defaults
+ * ensure, `corabase db generate`, the drift check — read from the one place all
+ * of them can see: the database declaration, with `CORABASE_RLS_POLICY_TARGET` /
+ * `CORABASE_RLS_ADMIN_POLICIES` / `CORABASE_RLS_DEFAULT_POLICIES` over it. Defaults
  * are what Corabase compiled before these existed, except `adminPolicies`, whose
  * default (`"adminRole"`) changed what the server-or-admin policies are `TO`.
  *
@@ -230,9 +230,9 @@ export function declaredRlsPolicyShape(dataSource: string = DEFAULT_DATA_SOURCE_
 } {
     const declared = declaredDatabaseRls(dataSource);
     const env = typeof process !== "undefined" ? process.env : undefined;
-    const envTarget = env?.REBASE_RLS_POLICY_TARGET?.trim();
-    const envAdmin = env?.REBASE_RLS_ADMIN_POLICIES?.trim();
-    const envDefaults = env?.REBASE_RLS_DEFAULT_POLICIES?.trim().toLowerCase();
+    const envTarget = env?.CORABASE_RLS_POLICY_TARGET?.trim();
+    const envAdmin = env?.CORABASE_RLS_ADMIN_POLICIES?.trim();
+    const envDefaults = env?.CORABASE_RLS_DEFAULT_POLICIES?.trim().toLowerCase();
     return {
         policyTarget: envTarget === "requestRole" || envTarget === "public"
             ? envTarget
@@ -400,14 +400,14 @@ registerResourceKind({
     // a failure is a row somebody can look at rather than a lost message.
     engines: ["jobs"],
     defaultEngine: "jobs",
-    envBases: ["REBASE_TOPIC_URL"],
+    envBases: ["CORABASE_TOPIC_URL"],
     optionKeys: ["delivery", "maxAttempts"],
     implicitDefault: false
 });
 // Nothing. A topic on the `jobs` engine is rows in the project's own database
 // and binds from no variable of its own. The literal above says
-// `REBASE_TOPIC_URL` — a name nothing in either repository read, which
-// `rebase status` then printed as a variable somebody could set — and it has to
+// `CORABASE_TOPIC_URL` — a name nothing in either repository read, which
+// `corabase status` then printed as a variable somebody could set — and it has to
 // keep saying it, because a driver ≤ 0.17.3 compares that object and throws.
 // The gate in `resource-env-bases.test.ts` covers every registered kind through
 // the amended view, so a phantom name fails a build rather than reaching a
@@ -454,7 +454,7 @@ export interface TopicSubscription<T = unknown> {
 /**
  * What a topic publishes through.
  *
- * Installed by `@rebasepro/server` at boot. Absent — in the CLI evaluating
+ * Installed by `@corabase/server` at boot. Absent — in the CLI evaluating
  * config to derive the graph, or in a unit test — publishing throws a message
  * naming the cause, rather than resolving and dropping the event. A publish
  * that silently does nothing is the failure mode a queue exists to prevent.
@@ -468,7 +468,7 @@ export interface TopicRuntime {
  * `globalThis` under a shared symbol, never in module locals.
  *
  * A module local is one per COPY of this package, and two copies in one
- * process is the normal layout rather than an accident: `@rebasepro/server`
+ * process is the normal layout rather than an accident: `@corabase/server`
  * inlines this package into its own dist, while `config/resources.ts` imports
  * it from `node_modules`. With locals, a project's `.handler()` and
  * `.subscription()` went into the project's copy and the worker read the
@@ -483,7 +483,7 @@ export interface TopicRuntime {
  * The version is in the symbol: a change to this object's SHAPE takes a new
  * suffix, so no copy ever reads a shape it does not know.
  */
-const WORK_KEY = Symbol.for("@rebasepro/types.workRegistry.v1");
+const WORK_KEY = Symbol.for("@corabase/types.workRegistry.v1");
 
 interface WorkRegistry {
     topicRuntime: TopicRuntime | null;
@@ -505,10 +505,10 @@ function work(): WorkRegistry {
 }
 
 /**
- * Where `@rebasepro/server` publishes its client once it has booted (its
+ * Where `@corabase/server` publishes its client once it has booted (its
  * `singleton.ts`). Read only to tell the two causes of a missing runtime apart.
  */
-const SERVER_INSTANCE_SLOT = Symbol.for("@rebasepro/server:singleton-instance");
+const SERVER_INSTANCE_SLOT = Symbol.for("@corabase/server:singleton-instance");
 
 type GlobalWithServer = typeof globalThis & { [SERVER_INSTANCE_SLOT]?: unknown };
 
@@ -531,8 +531,8 @@ function missingRuntimeCause(kind: "queue" | "topic"): string {
     }
     return `A Corabase backend is running in this process but installed no ${kind} runtime. It installs one at boot ` +
         `when config/resources.ts declares a ${kind}, so either this ${kind} is declared somewhere boot does not ` +
-        "read, or the backend's copy of @rebasepro/types predates the shared runtime slot this copy reads — keep " +
-        "@rebasepro/server and @rebasepro/types on the same version.";
+        "read, or the backend's copy of @corabase/types predates the shared runtime slot this copy reads — keep " +
+        "@corabase/server and @corabase/types on the same version.";
 }
 
 /** Install the transport topics publish through. Called by the server at boot. */
@@ -665,7 +665,7 @@ export interface CronResourceOptions extends DeclareOptions {
 /**
  * Declare a cron, as the scheduler's `defineCron` does on its way through.
  *
- * Projects do not call this: `defineCron` in `@rebasepro/server` does, so a
+ * Projects do not call this: `defineCron` in `@corabase/server` does, so a
  * cron file is both the handler and the declaration — one file, one name, and
  * the graph derived from it says what a host needs to know without evaluating
  * the handler. Exported so the derive step and the scheduler spell the
@@ -753,7 +753,7 @@ export interface QueueEnqueueOptions {
 /**
  * What a queue enqueues through.
  *
- * Installed by `@rebasepro/server` at boot, alongside the topic runtime.
+ * Installed by `@corabase/server` at boot, alongside the topic runtime.
  * Absent — config evaluated by the CLI, a unit test — enqueueing throws with
  * the cause named, rather than resolving and dropping the job.
  */
@@ -851,7 +851,7 @@ export function queue<T = unknown>(key: string, options: QueueOptions = {}): Que
  * There is exactly one of these per kind, and everything that needs a
  * definition goes through it — the frontend, the managed runtime's boot path,
  * and an ejected project's own entrypoint. That is not tidiness: the mapping
- * used to exist twice, once here and once in `@rebasepro/server`'s
+ * used to exist twice, once here and once in `@corabase/server`'s
  * `graphToStorageSources`, and the two disagreed. The server's copy carried a
  * bucket's `account`; this one dropped it, so a bucket declared with shared
  * credentials resolved them on the managed runtime and resolved *nothing* in an
@@ -924,7 +924,7 @@ function orphanSweepOf(option: unknown): { orphanSweep?: OrphanSweepOptions } {
  *
  * ```tsx
  * import "../config/resources";                 // registers them
- * import { declaredDataSources, declaredStorageSources } from "@rebasepro/types";
+ * import { declaredDataSources, declaredStorageSources } from "@corabase/types";
  *
  * <Rebase dataSources={declaredDataSources()} storageSources={declaredStorageSources()} />
  * ```

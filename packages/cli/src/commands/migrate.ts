@@ -1,5 +1,5 @@
 /**
- * CLI command group: `rebase migrate <subcommand>` — one-way moves of a
+ * CLI command group: `corabase migrate <subcommand>` — one-way moves of a
  * project from a layout this release no longer reads.
  *
  * - `collections-to-tables [dir]` — `config/collections` → `backend/schema`
@@ -9,7 +9,7 @@
  *   the first, and on its own for a project already migrated.
  *
  * The work lives in `../codemod/collections-to-tables`, loaded only when the
- * command runs (it brings ts-morph), so `rebase --help` and every other command
+ * command runs (it brings ts-morph), so `corabase --help` and every other command
  * start as fast as before.
  */
 import chalk from "chalk";
@@ -17,10 +17,10 @@ import chalk from "chalk";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { unknownCommandMessage } from "../utils/unknown-command";
 
-/** The subcommands `rebase migrate` dispatches. The CLI's vocabulary and the docs verifier read this. */
+/** The subcommands `corabase migrate` dispatches. The CLI's vocabulary and the docs verifier read this. */
 export const MIGRATE_SUBCOMMANDS = ["collections-to-tables", "sdk-calls"] as const;
 
-/** Every flag `rebase migrate collections-to-tables` accepts. Its help page and the docs verifier read this. */
+/** Every flag `corabase migrate collections-to-tables` accepts. Its help page and the docs verifier read this. */
 export const COLLECTIONS_TO_TABLES_FLAGS = {
     "--check": Boolean,
     "--dry-run": Boolean,
@@ -30,7 +30,7 @@ export const COLLECTIONS_TO_TABLES_FLAGS = {
     "--accept-rule-changes": Boolean
 } as const;
 
-/** Every flag `rebase migrate sdk-calls` accepts. Its help page and the docs verifier read this. */
+/** Every flag `corabase migrate sdk-calls` accepts. Its help page and the docs verifier read this. */
 export const SDK_CALLS_FLAGS = {
     "--dry-run": Boolean,
     "--json": Boolean,
@@ -39,10 +39,10 @@ export const SDK_CALLS_FLAGS = {
 
 function printHelp(): void {
     console.log(`
-${chalk.bold("rebase migrate")} — move a project from a layout this release no longer reads
+${chalk.bold("corabase migrate")} — move a project from a layout this release no longer reads
 
 ${chalk.bold("Usage")}
-  rebase migrate <subcommand> [dir] [options]
+  corabase migrate <subcommand> [dir] [options]
 
 ${chalk.bold("Subcommands")}
   ${chalk.blue.bold("collections-to-tables")} ${chalk.gray("[dir]")}   config/collections → backend/schema + frontend/src/cms, SQL-checked.
@@ -50,7 +50,7 @@ ${chalk.bold("Subcommands")}
                                 It runs sdk-calls too, unless --skip-sdk-calls.
   ${chalk.blue.bold("sdk-calls")} ${chalk.gray("[dir]")}               data.collection("x") → data.table("x"), the rule keys (existsIn / membership:
                                 collection → table) and the other renames, in your own code — including imports
-                                of names that moved package (@rebasepro/types / common → @rebasepro/cms-types, …),
+                                of names that moved package (@corabase/types / common → @corabase/cms-types, …),
                                 adding that package to your package.json. Run it alone on a project already
                                 migrated, or after a migration run with --skip-sdk-calls.
 
@@ -68,12 +68,12 @@ ${chalk.bold("Manual steps")}
   it did not read, repoint an import of config/, regenerate the SDK, refresh the agent skills.
   The migration is finished when the list is done and config/ is removed.
 
-Run ${chalk.cyan("rebase migrate <subcommand> --help")} for the rest.
+Run ${chalk.cyan("corabase migrate <subcommand> --help")} for the rest.
 `);
 }
 
 /**
- * Run `rebase migrate <subcommand>`.
+ * Run `corabase migrate <subcommand>`.
  *
  * @param subcommand the word after `migrate`
  * @param rawArgs the whole command line
@@ -123,7 +123,7 @@ export async function migrateCommand(subcommand: string | undefined, rawArgs: st
             }, positionals[1]);
             return;
         }
-        // Bare `rebase migrate`: the CLI hands a group with no subcommand
+        // Bare `corabase migrate`: the CLI hands a group with no subcommand
         // `"--help"` as its subcommand, and that printed "Unknown migrate
         // command" for the one line most likely to be typed first.
         case undefined:

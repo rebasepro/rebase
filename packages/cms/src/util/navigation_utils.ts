@@ -1,10 +1,10 @@
 
-import type { UrlController, SidePanelBindingProps, SidePanelController, NavigateOptions, AdminCollection } from "@rebasepro/cms-types";
+import type { UrlController, SidePanelBindingProps, SidePanelController, NavigateOptions, AdminCollection } from "@corabase/cms-types";
 import { hasEntityId } from "./identity";
 import { withListState } from "./view_mode";
 
-// Canonical path utilities — single source of truth in @rebasepro/common
-export { removeInitialAndTrailingSlashes, removeInitialSlash, removeTrailingSlash, addInitialSlash, getLastSegment, resolveCollectionPathIds, getCollectionBySlugWithin, getCollectionPathsCombinations } from "@rebasepro/app";
+// Canonical path utilities — single source of truth in @corabase/common
+export { removeInitialAndTrailingSlashes, removeInitialSlash, removeTrailingSlash, addInitialSlash, getLastSegment, resolveCollectionPathIds, getCollectionBySlugWithin, getCollectionPathsCombinations } from "@corabase/app";
 
 /**
  * Navigate to a entity using either a side panel or full-screen mode.

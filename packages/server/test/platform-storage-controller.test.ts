@@ -204,7 +204,7 @@ describe("platform storage at boot", () => {
         STORAGE_TYPE: "platform",
         STORAGE_BROKER_URL: "http://cp.rebase-saas.svc.cluster.local:3003",
         STORAGE_BROKER_PROJECT: PLATFORM_PROJECT,
-        REBASE_SERVICE_KEY: PLATFORM_KEY
+        CORABASE_SERVICE_KEY: PLATFORM_KEY
     };
 
     it("resolves STORAGE_TYPE=platform into a config naming the source, and builds the controller", async () => {
@@ -223,7 +223,7 @@ source: "media" });
 
     it("refuses an explicit platform type missing what the platform sets, naming it", () => {
         expect(() => resolveStorageBackend({ STORAGE_TYPE: "platform",
-REBASE_SERVICE_KEY: "k" }, "(default)", undefined, "/uploads"))
+CORABASE_SERVICE_KEY: "k" }, "(default)", undefined, "/uploads"))
             .toThrow(/STORAGE_BROKER_URL, STORAGE_BROKER_PROJECT are unset/);
     });
 

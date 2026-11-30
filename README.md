@@ -30,9 +30,9 @@
 <p align="center">
   <a href="https://github.com/rebasepro/rebase/stargazers"><img src="https://img.shields.io/github/stars/rebasepro/rebase?style=flat-square&logo=github&label=Stars&color=yellow" alt="GitHub stars" /></a>
   <a href="https://github.com/rebasepro/rebase/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/rebasepro/rebase/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
-  <a href="https://www.npmjs.com/package/@rebasepro/app"><img src="https://img.shields.io/npm/v/@rebasepro/app.svg?style=flat-square&color=orange" alt="NPM Version" /></a>
+  <a href="https://www.npmjs.com/package/@corabase/app"><img src="https://img.shields.io/npm/v/@corabase/app.svg?style=flat-square&color=orange" alt="NPM Version" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-purple.svg?style=flat-square" alt="License: MIT" /></a>
-  <a href="https://www.npmjs.com/package/@rebasepro/app"><img src="https://img.shields.io/npm/dw/@rebasepro/app?style=flat-square&color=blue" alt="NPM Downloads" /></a>
+  <a href="https://www.npmjs.com/package/@corabase/app"><img src="https://img.shields.io/npm/dw/@corabase/app?style=flat-square&color=blue" alt="NPM Downloads" /></a>
   <a href="https://discord.gg/fxy7xsQm3m"><img src="https://img.shields.io/discord/1013768502458470442?style=flat-square&logo=discord&logoColor=white&label=Discord" alt="Discord" /></a>
 </p>
 
@@ -66,7 +66,7 @@ Three modes, same packages, wired differently — see [MODULAR-ARCHITECTURE.md](
 
 - 🔓 **No Vendor Lock-in** — Self-host anywhere. Full control over your infrastructure, code, and database.
 - 🧱 **Modular** — Start as a pure API and add the admin panel later, or never. Nothing is bundled that you didn't ask for.
-- ⚡ **Instant Setup** — `pnpm dlx @rebasepro/cli init` scaffolds a complete project in seconds.
+- ⚡ **Instant Setup** — `pnpm dlx @corabase/cli init` scaffolds a complete project in seconds.
 - 🗄️ **PostgreSQL First** — First-class Postgres support with Drizzle ORM, schema introspection, and automatic migrations.
 - 🔒 **Secure by Default** — Authorization is Postgres RLS, not application code. Tables without row-level security aren't served.
 - 🧩 **Radical Extensibility** — Not constrained to pre-built widgets. If you can build it in React, you can build it in Corabase.
@@ -80,20 +80,20 @@ Three modes, same packages, wired differently — see [MODULAR-ARCHITECTURE.md](
 Scaffold a complete, self-hosted Corabase application connected to your database:
 
 ```bash
-pnpm dlx @rebasepro/cli init my-rebase-app
+pnpm dlx @corabase/cli init my-rebase-app
 cd my-rebase-app
 pnpm install
 pnpm run dev
 ```
 
 That is the whole first run — no database to install, no schema step. With no
-`DATABASE_URL` set, `rebase dev` starts a managed PostgreSQL (PGlite) that lives
+`DATABASE_URL` set, `corabase dev` starts a managed PostgreSQL (PGlite) that lives
 in the project directory, generates the schema from your tables, and creates
 the tables at boot.
 
-**Read the URLs from its output.** `rebase dev` picks a free port per project
+**Read the URLs from its output.** `corabase dev` picks a free port per project
 rather than fixed ones, so they differ between projects. `PORT` and
-`VITE_API_URL` in `.env` apply to `rebase start`, not here.
+`VITE_API_URL` in `.env` apply to `corabase start`, not here.
 
 Useful flags: `--yes` (required when there is no terminal to prompt, such as CI),
 `--headless` (see below), `--template <name>`, and `--install` / `--no-install`
@@ -110,7 +110,7 @@ entirely.
 Corabase is modular — take only the parts you want:
 
 ```bash
-pnpm dlx @rebasepro/cli init my-api --headless
+pnpm dlx @corabase/cli init my-api --headless
 ```
 
 That scaffolds a headless backend: REST, auth, storage, realtime and backups over
@@ -141,14 +141,14 @@ An incredibly fast, windowed spreadsheet view to manage your database with inlin
 
 ### 🔒 Typed Schema & Database Migrations
 
-Declare your tables in TypeScript with `defineTable` — columns, relations and a required `rls`. Corabase automatically generates your Drizzle ORM schema, handles PostgreSQL migrations, and keeps your live database perfectly in sync using built-in tooling like `rebase doctor`.
+Declare your tables in TypeScript with `defineTable` — columns, relations and a required `rls`. Corabase automatically generates your Drizzle ORM schema, handles PostgreSQL migrations, and keeps your live database perfectly in sync using built-in tooling like `corabase doctor`.
 
 ### 💾 Backups & Restore
 
 First-class database backups for self-hosted Postgres, built on `pg_dump` / `pg_restore`:
 
-- `rebase db backup --out <path|s3://…>` — compressed, custom-format dumps
-- `rebase db restore <backup>` — confirmation-gated, with `--create-db` / `--target-db` to restore into a fresh database
+- `corabase db backup --out <path|s3://…>` — compressed, custom-format dumps
+- `corabase db restore <backup>` — confirmation-gated, with `--create-db` / `--target-db` to restore into a fresh database
 - **Scheduled backups** via the built-in cron system, uploading to your configured storage backend with retention pruning
 - **Studio Backups panel** — browse and download backups from the admin UI
 
@@ -206,7 +206,7 @@ Drop custom Hono routes or scheduled tasks into `backend/functions/` and `backen
 Auto-generate fully typed **TypeScript SDKs** from your tables. Use them in any frontend, script, or service to interact with your Corabase backend with complete type safety.
 
 ```bash
-pnpm dlx @rebasepro/cli generate-sdk
+pnpm dlx @corabase/cli generate-sdk
 ```
 
 ### 🤖 MCP Server
@@ -235,7 +235,7 @@ Extend the admin experience with first-party plugins:
 
 ### 📜 Standalone Scripting
 
-Write standalone data manipulation scripts that connect directly to your running backend using the `@rebasepro/client` SDK. The CLI persists the dev server URL to `.rebase-dev-url` for zero-config local development.
+Write standalone data manipulation scripts that connect directly to your running backend using the `@corabase/client` SDK. The CLI persists the dev server URL to `.rebase-dev-url` for zero-config local development.
 
 ### 🧩 Custom Views & React Extensibility
 
@@ -266,30 +266,30 @@ Corabase is structured as a modular monorepo — install only the layers you nee
 
 | Package | Description |
 |---|---|
-| `@rebasepro/types` | Core TypeScript type definitions |
-| `@rebasepro/cms-types` | The `admin` block — presentation types, declared as an augmentation so a headless project pays nothing |
-| `@rebasepro/utils` | Shared utility functions |
-| `@rebasepro/common` | Common modules shared across packages |
-| `@rebasepro/forms` | Lightweight form management library |
-| `@rebasepro/ui` | Standalone React component library (Tailwind + Radix) |
-| `@rebasepro/app` | Core app logic, controllers, and the auth/login views |
-| `@rebasepro/client` | Client-side data access layer |
-| `@rebasepro/firebase` | Firebase/Firestore client adapter |
-| `@rebasepro/server` | Server framework and middleware (Hono) |
-| `@rebasepro/server-postgres` | PostgreSQL server adapter with Drizzle |
-| `@rebasepro/cms` | Full admin panel interface |
-| `@rebasepro/studio` | SQL editor, RLS editor, schema visualizer, API explorer |
-| `@rebasepro/cli` | CLI for project scaffolding and management |
-| `@rebasepro/codegen` | TypeScript SDK code generation |
-| `@rebasepro/mcp` | MCP server for AI integrations |
-| `@rebasepro/inference` | Infers admin-panel field types from sample data, for the CMS data import |
-| `@rebasepro/rls-check` | Static audit of a database's row-level security |
-| `@rebasepro/plugin-ai` | AI-powered data enhancement plugin |
-| `@rebasepro/plugin-insights` | Analytics and insights plugin |
+| `@corabase/types` | Core TypeScript type definitions |
+| `@corabase/cms-types` | The `admin` block — presentation types, declared as an augmentation so a headless project pays nothing |
+| `@corabase/utils` | Shared utility functions |
+| `@corabase/common` | Common modules shared across packages |
+| `@corabase/forms` | Lightweight form management library |
+| `@corabase/ui` | Standalone React component library (Tailwind + Radix) |
+| `@corabase/app` | Core app logic, controllers, and the auth/login views |
+| `@corabase/client` | Client-side data access layer |
+| `@corabase/firebase` | Firebase/Firestore client adapter |
+| `@corabase/server` | Server framework and middleware (Hono) |
+| `@corabase/server-postgres` | PostgreSQL server adapter with Drizzle |
+| `@corabase/cms` | Full admin panel interface |
+| `@corabase/studio` | SQL editor, RLS editor, schema visualizer, API explorer |
+| `@corabase/cli` | CLI for project scaffolding and management |
+| `@corabase/codegen` | TypeScript SDK code generation |
+| `@corabase/mcp` | MCP server for AI integrations |
+| `@corabase/inference` | Infers admin-panel field types from sample data, for the CMS data import |
+| `@corabase/rls-check` | Static audit of a database's row-level security |
+| `@corabase/plugin-ai` | AI-powered data enhancement plugin |
+| `@corabase/plugin-insights` | Analytics and insights plugin |
 
 ### ESM only
 
-Every `@rebasepro/*` package ships ES modules and nothing else — `"type":
+Every `@corabase/*` package ships ES modules and nothing else — `"type":
 "module"`, no CommonJS build, no `require()` entry point. A CommonJS project
 reaches them with a dynamic `await import()`, or with `require()` on the Node
 floor, which loads ES modules. There is no dual build to fall back to.
@@ -317,7 +317,7 @@ cloud. See **[docs/compatibility.md](docs/compatibility.md)**.
 Corabase exposes its design system as a completely independent library. Fully typed, accessible, and customizable via Tailwind CSS v4:
 
 ```bash
-pnpm add @rebasepro/ui
+pnpm add @corabase/ui
 ```
 
 ---
@@ -335,29 +335,29 @@ Explore a live interactive sandbox with all features — data resets periodicall
 Corabase is designed from the ground up to be **AI-agent ready**. When developing a Corabase project using AI coding assistants (like Cursor, Windsurf, or Copilot):
 
 ### 1. Built-in Agent Guidelines (`ai-instructions.md`)
-Every project scaffolded with `rebase init` carries its agent rules in `ai-instructions.md`, plus a short pointer file for each assistant that reads its own — `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules` and `.github/copilot-instructions.md`. Each pointer names `ai-instructions.md` and the `rebase skills install --agent <name>` command for that assistant. The rules cover:
+Every project scaffolded with `corabase init` carries its agent rules in `ai-instructions.md`, plus a short pointer file for each assistant that reads its own — `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules` and `.github/copilot-instructions.md`. Each pointer names `ai-instructions.md` and the `corabase skills install --agent <name>` command for that assistant. The rules cover:
 - Using the **Corabase SDK** instead of raw SQL / direct Drizzle queries against application tables (which skip validation, hooks and row-level security).
 - Applying a schema change: while `pnpm dev` runs, saving a file in `backend/schema/` is the whole step; `db:push` is for what boot leaves alone, and production uses `db:generate` then `db:migrate`.
 - Guarding custom functions, and what an agent must never do — deploy, edit `.env`, or hand-edit generated files.
 
 ### 2. Built-in MCP Server
-`rebase init` writes `.mcp.json`, so Claude Code, Cursor and any other MCP client can drive the project the moment it is scaffolded:
+`corabase init` writes `.mcp.json`, so Claude Code, Cursor and any other MCP client can drive the project the moment it is scaffolded:
 
 ```json
 {
   "mcpServers": {
-    "rebase": {
+    "corabase": {
       "command": "pnpm",
-      "args": ["exec", "rebase-mcp"],
+      "args": ["exec", "corabase-mcp"],
       "env": {
-        "REBASE_PROJECT_DIR": "."
+        "CORABASE_PROJECT_DIR": "."
       }
     }
   }
 }
 ```
 
-It speaks MCP over stdio and needs no login: while `rebase dev` is running it reads the backend URL and service key from `.rebase/state.json`. Write tools are refused against anything that is not on the loopback interface, which is the single most valuable thing in the package.
+It speaks MCP over stdio and needs no login: while `corabase dev` is running it reads the backend URL and service key from `.rebase/state.json`. Write tools are refused against anything that is not on the loopback interface, which is the single most valuable thing in the package.
 
 [**Setup, the tool list, and what the server can reach →**](https://corabase.dev/docs/ai/mcp) — copy-paste blocks for Claude Code, Cursor, Gemini CLI, Codex and Kiro, and the credential model to read before pointing an assistant at a database you care about.
 

@@ -33,7 +33,7 @@ import * as path from "node:path";
 import ts from "typescript";
 import { generateSchema } from "../src/schema/generate-drizzle-schema-logic";
 import { everything, groups } from "./fixtures/property-matrix-collections";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { compileSet } from "./helpers/plan-tables";
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..");

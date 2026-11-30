@@ -1,6 +1,6 @@
 /**
  * Where storage maintenance keeps its own records inside a source: the state
- * and result of an orphan scan (`rebase storage orphans`), which a worker
+ * and result of an orphan scan (`corabase storage orphans`), which a worker
  * writes and any server process reads back.
  *
  * Reserved at the route layer like the rendition space, in both directions. A

@@ -1,6 +1,6 @@
 import React from "react";
-import { Button, Card, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Button, Card, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { useDdlConfirm } from "../DdlConfirm";
 import { formatBytes, formatCount, type DbTableInfo, type TableDetails } from "../tableModel";
 

@@ -1,5 +1,5 @@
-import type { SQLAdmin } from "@rebasepro/types";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import type { SQLAdmin } from "@corabase/types";
+import { revokeInternalTableSql } from "@corabase/common";
 import { logger } from "../utils/logger";
 
 /** Postgres LISTEN/NOTIFY channel fired whenever DDL or catalog metadata changes. */
@@ -105,7 +105,7 @@ export async function ensureBaasCatalogTables(admin: SQLAdmin): Promise<void> {
     // webhooks and rewrite the roles and storage policies: `rls:check` called
     // all five `[critical] rls-disabled`. Revoked on every boot, as
     // `metric_samples` is, which also repairs a database provisioned before.
-    // Not added to REBASE_INTERNAL_TABLES: those names are unqualified, and
+    // Not added to CORABASE_INTERNAL_TABLES: those names are unqualified, and
     // `roles` or `webhooks` in a project's own schema are its data.
     for (const table of BAAS_CATALOG_TABLES) {
         await admin.executeSql(revokeInternalTableSql("rebase", table));

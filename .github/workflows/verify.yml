@@ -128,7 +128,7 @@ jobs:
       # ── The console, which this repository can break from here ─────────────
       #
       # `saas/` is a separate, private repository and an importer of THIS
-      # workspace: its frontend resolves `@rebasepro/*` to `packages/*/src` in
+      # workspace: its frontend resolves `@corabase/*` to `packages/*/src` in
       # this checkout. So a change made here is a change to the console, and on
       # 2026-09-05 one was — `useTranslation` grew an `i18n` member, and the
       # control plane's CI went red for three consecutive runs from a commit

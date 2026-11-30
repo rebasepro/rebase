@@ -25,7 +25,7 @@ import {
     StorageReference,
     UploadFileProps,
     UploadFileResult
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 let _s3Module: typeof import("@aws-sdk/client-s3") | undefined;
 let _presignerModule: typeof import("@aws-sdk/s3-request-presigner") | undefined;

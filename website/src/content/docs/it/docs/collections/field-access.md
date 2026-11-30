@@ -1,5 +1,5 @@
 ---
-sourceHash: caf07251f2cb579f
+sourceHash: d15af5cc592e52e0
 title: Accesso ai campi
 sidebar_label: Accesso ai campi
 description: "Permessi di lettura e scrittura per colonna in base al ruolo con .access(), colonne che non lasciano mai il server con .private() e colonne che i client non possono scrivere con .readOnly(). Un chiamante autorizzato dalle policy della riga non riceve comunque una colonna che i suoi ruoli non possono leggere."
@@ -16,7 +16,7 @@ La [sicurezza a livello di riga](/docs/collections/security-rules/) decide a qua
 Le relazioni accettano le stesse regole come opzioni: `rel.*(target, { access: { read, write } })` e `rel.*(target, { private: true })`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const staff = defineTable("staff", {
     columns: {

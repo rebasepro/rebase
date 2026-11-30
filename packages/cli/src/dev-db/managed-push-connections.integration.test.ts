@@ -1,6 +1,6 @@
 /**
- * `rebase db push` and `rebase db migrate` on the managed database while
- * `rebase dev` runs.
+ * `corabase db push` and `corabase db migrate` on the managed database while
+ * `corabase dev` runs.
  *
  * The first push after `dev` started failed with a bare `Error: EOF` and
  * `✗ atlas schema apply … --dry-run failed`; the next ones passed. The managed
@@ -39,10 +39,10 @@ const REPO = path.resolve(__dirname, "..", "..", "..", "..");
 const DRIVER_CLI = path.join(REPO, "packages", "server-postgres", "src", "cli.ts");
 const TSX = path.join(REPO, "node_modules", ".bin", "tsx");
 
-// From `@rebasepro/types`, which exports the builders and which the driver's
+// From `@corabase/types`, which exports the builders and which the driver's
 // tsx resolves to source through the repository's typecheck config.
 const tasks = `
-import { defineTable, col } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/types";
 export const tasks = defineTable("tasks", {
     columns: {
         id: col.uuid().primaryKey().defaultRandom(),
@@ -80,7 +80,7 @@ describe("db push against the managed database while a dev server holds connecti
         await proxy.start();
         url = managedUrl(listenPort);
 
-        // A running `rebase dev`: its pool's connection and a LISTEN one.
+        // A running `corabase dev`: its pool's connection and a LISTEN one.
         for (let i = 0; i < 2; i++) {
             const client = new pg.Client({ connectionString: url });
             await client.connect();
@@ -112,8 +112,8 @@ describe("db push against the managed database while a dev server holds connecti
         all: true,
         env: {
             DATABASE_URL: url,
-            REBASE_DEV_DATABASE_KIND: "managed",
-            REBASE_ATLAS_DEV_URL: dev.url,
+            CORABASE_DEV_DATABASE_KIND: "managed",
+            CORABASE_ATLAS_DEV_URL: dev.url,
             // The code under test, not the last build.
             TSX_TSCONFIG_PATH: path.join(REPO, "tsconfig.typecheck.json")
         }
@@ -150,12 +150,12 @@ describe("db push against the managed database while a dev server holds connecti
         const version = newestVersion();
         expect(version).not.toBe("");
         // What it ends on says so before `db migrate` has to.
-        expect(generated.all).toContain(`rebase db migrate --baseline ${version}`);
+        expect(generated.all).toContain(`corabase db migrate --baseline ${version}`);
 
         const failed = await driver("db", "migrate");
         expect(failed.all).not.toContain("EOF");
         expect(failed.all).toContain("already exists");
-        expect(failed.all).toContain(`rebase db migrate --baseline ${version}`);
+        expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
         expect(failed.exitCode).toBe(1);
         // It stops before Atlas runs, so no revisions table exists anywhere yet.
         expect(failed.all).toContain("Nothing was run.");
@@ -209,7 +209,7 @@ describe("db push against the managed database while a dev server holds connecti
         expect(before).not.toContain(version);
 
         const failed = await driver("db", "migrate");
-        expect(failed.all).toContain(`rebase db migrate --baseline ${version}`);
+        expect(failed.all).toContain(`corabase db migrate --baseline ${version}`);
         expect(failed.exitCode).toBe(1);
 
         const baselined = await driver("db", "migrate", "--baseline", version);

@@ -1,5 +1,5 @@
 import { Hono, type Context } from "hono";
-import type { BackupDownloadLink, BackupListing, BackupScheduleStatus } from "@rebasepro/types";
+import type { BackupDownloadLink, BackupListing, BackupScheduleStatus } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { jwtOf, type JwtService } from "../auth/jwt";

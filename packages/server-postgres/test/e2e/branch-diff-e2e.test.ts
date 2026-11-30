@@ -18,11 +18,11 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import type { DatabaseAdmin } from "@rebasepro/types";
+import type { DatabaseAdmin } from "@corabase/types";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { DatabasePoolManager } from "../../src/databasePoolManager.js";
 import { BranchService } from "../../src/services/BranchService.js";
-import { ApiError } from "@rebasepro/server";
+import { ApiError } from "@corabase/server";
 import { diffDatabaseBranch, mergeDatabaseBranch } from "../../src/branching/branch-diff.js";
 
 const MAIN = "rebase";

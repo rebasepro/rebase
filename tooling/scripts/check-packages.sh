@@ -48,7 +48,7 @@ if [ "$(error_count)" = "$PREV" ]; then
 fi
 
 # ──────────────────────────────────────────────────────────────
-section "2. Missing @rebasepro/* deps in package.json"
+section "2. Missing @corabase/* deps in package.json"
 # ──────────────────────────────────────────────────────────────
 PREV=$(error_count)
 for pkg_dir in "$PACKAGES_DIR"/*/; do
@@ -58,22 +58,22 @@ for pkg_dir in "$PACKAGES_DIR"/*/; do
     [ -d "$src_dir" ] || continue
     [ -f "$pkg_json" ] || continue
 
-    # Collect unique @rebasepro/* imports from source (not from test files).
+    # Collect unique @corabase/* imports from source (not from test files).
     # -E: in a basic regex `+` is a literal character, so this matched nothing
     # and the section passed over any tree at all.
     #
     # Only statements count: a line that starts an `import`/`export … from`, or
     # closes a multi-line one (`} from "…"`), in a source module. Code a
     # package WRITES is not code it imports — the CLI's codemod emits
-    # `import { customizeTable } from "@rebasepro/cms";` into a user's project
+    # `import { customizeTable } from "@corabase/cms";` into a user's project
     # as a string, and its `__fixtures__/` hold whole projects as `.txt` — and
     # matching those reported four "missing" dependencies the CLI never loads.
     imports=$(grep -rhE --include="*.ts" --include="*.tsx" --include="*.mts" --include="*.cts" \
             --include="*.js" --include="*.mjs" --include="*.cjs" \
             --exclude="*.test.*" --exclude="*.spec.*" --exclude-dir="__fixtures__" \
-            '^[[:space:]]*((import|export)[[:space:]].*|\}[[:space:]]*)from "@rebasepro/[a-zA-Z0-9_-]+"' "$src_dir" 2>/dev/null \
-        | grep -oE 'from "@rebasepro/[a-zA-Z0-9_-]+"' \
-        | grep -oE '@rebasepro/[a-zA-Z0-9_-]+' \
+            '^[[:space:]]*((import|export)[[:space:]].*|\}[[:space:]]*)from "@corabase/[a-zA-Z0-9_-]+"' "$src_dir" 2>/dev/null \
+        | grep -oE 'from "@corabase/[a-zA-Z0-9_-]+"' \
+        | grep -oE '@corabase/[a-zA-Z0-9_-]+' \
         | sort -u || true)
 
     for imp in $imports; do
@@ -87,7 +87,7 @@ for pkg_dir in "$PACKAGES_DIR"/*/; do
     done
 done
 if [ "$(error_count)" = "$PREV" ]; then
-    ok "All @rebasepro/* imports have matching package.json entries"
+    ok "All @corabase/* imports have matching package.json entries"
 fi
 
 # ──────────────────────────────────────────────────────────────
@@ -123,9 +123,9 @@ section "4. Vite build check (server packages)"
 # ──────────────────────────────────────────────────────────────
 # Into a directory of its own, never the package's `dist/`: a bare `vite build`
 # empties `dist/` and writes only the main entry, so the second build of
-# `@rebasepro/server` (`dist/functions/`) and every `.d.ts` were gone after
+# `@corabase/server` (`dist/functions/`) and every `.d.ts` were gone after
 # this check — and the next thing to read them (a scaffold typechecking
-# against `@rebasepro/server/functions`, the CLI e2e) failed as if the code
+# against `@corabase/server/functions`, the CLI e2e) failed as if the code
 # were broken.
 BUILD_DIR=$(mktemp -d)
 for pkg in "${SERVER_PKGS[@]}"; do

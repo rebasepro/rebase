@@ -47,7 +47,7 @@ force: true });
 
 describe("detectPackageManager", () => {
     describe("the tool that started the CLI", () => {
-        // `npx @rebasepro/cli init` used to suggest npm in one place and set the
+        // `npx @corabase/cli init` used to suggest npm in one place and set the
         // project up with pnpm in another. Following the launcher keeps them one.
         it("follows npm when started with npx", () => {
             expect(detectPackageManager(tmpDir, { npm_config_user_agent: "npm/10.2.0 node/v20.11.0 darwin arm64" })).toBe("npm");
@@ -179,8 +179,8 @@ describe("getPMCommands", () => {
         });
 
         it("produces correct view command", () => {
-            expect(cmds.view("@rebasepro/cli", "version")).toEqual([
-                "pnpm", "view", "@rebasepro/cli", "version"
+            expect(cmds.view("@corabase/cli", "version")).toEqual([
+                "pnpm", "view", "@corabase/cli", "version"
             ]);
         });
 
@@ -227,8 +227,8 @@ describe("getPMCommands", () => {
         });
 
         it("produces correct view command", () => {
-            expect(cmds.view("@rebasepro/cli", "version")).toEqual([
-                "npm", "view", "@rebasepro/cli", "version"
+            expect(cmds.view("@corabase/cli", "version")).toEqual([
+                "npm", "view", "@corabase/cli", "version"
             ]);
         });
 

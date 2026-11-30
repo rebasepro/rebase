@@ -1,7 +1,7 @@
 /**
  * SDK usage from a BaaS project — isomorphic client, no UI packages.
  */
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 import type { Post } from "./table";
 

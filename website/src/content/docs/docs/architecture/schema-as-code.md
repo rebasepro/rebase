@@ -56,7 +56,7 @@ and plans the change:
                                   │
             ┌─────────────────────┴─────────────────────┐
             ▼                                           ▼
-   rebase schema generate                   (db push and db generate write
+   corabase schema generate                   (db push and db generate write
             │                               the SQL below on every run, into
             ▼                               .rebase/sql/, which is not committed)
   backend/src/schema.generated.ts                       │
@@ -68,12 +68,12 @@ and plans the change:
                                                         │
                                           ┌─────────────┴─────────────┐
                                           ▼                           ▼
-                                   rebase db push              rebase db generate
+                                   corabase db push              corabase db generate
                                    Atlas plans the diff        Atlas writes the diff
                                    and applies it now          to drizzle/migrations/
                                           │                           │
                                           │                           ▼
-                                          │                    rebase db migrate
+                                          │                    corabase db migrate
                                           │                    applies them in order
                                           └─────────────┬─────────────┘
                                                         ▼
@@ -93,7 +93,7 @@ Given this table:
 
 <!-- schema-sample: table -->
 ```ts
-import { defineTable, col, sql } from "@rebasepro/server/schema";
+import { defineTable, col, sql } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -176,7 +176,7 @@ When Corabase updates the database schema, it maps the tables you declare to dat
 1. **Unmapped Table Exclusion**: Before every push, the CLI lists every table and view in the database and hands Atlas an `--exclude` for each one that no declared table (or a declared table's junction) maps to, so Atlas never plans a change to it. If the database cannot be read, the push aborts rather than run with a partial list.
 2. **Schemas You Do Not Declare**: The `rebase` schema (auth tables, RLS helper functions, Atlas's revision table), any `auth` schema, and every other schema no declared table lives in — another application's, or a Supabase database's `storage`, `realtime` and `extensions` — are excluded whole, so a push can never plan a `DROP SCHEMA … CASCADE`. An enum (or domain) type an unmapped table's column uses is excluded with it, unless a declared table uses it too.
 3. **Objects Atlas Cannot Model**: Search columns, vector indexes and triggers are excluded from Atlas too, and applied from their own generated files.
-4. **Destructive-Change Gate**: `rebase db push` dry-runs the plan first. A statement that destroys data — a dropped column or table, a lossy type change — stops the push: in a terminal it asks you to type `yes`, and without one (CI, scripts, agents) it refuses unless you pass `--allow-destructive`.
+4. **Destructive-Change Gate**: `corabase db push` dry-runs the plan first. A statement that destroys data — a dropped column or table, a lossy type change — stops the push: in a terminal it asks you to type `yes`, and without one (CI, scripts, agents) it refuses unless you pass `--allow-destructive`.
 5. **Index Ownership by Name**: Indexes are the one object that lives *on* a mapped table, so table filtering cannot protect them — and a push used to plan `DROP INDEX` for any index missing from the desired state, which meant every hand-written one. Corabase now names the indexes it generates `<table>_<columns>_ix_<7 hex>` (`_ux_` when unique), a shape no other namer here produces, and excludes everything else from the diff by name. An index you wrote by hand, or that came in through introspection, is never touched; a declaration you delete still drops, which is the intent. See **[Indexes](/docs/backend/indexes)**.
 
 ## Next Steps

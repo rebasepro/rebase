@@ -25,8 +25,8 @@ import {
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { RelationalQueryBuilder } from "drizzle-orm/pg-core/query-builders/query";
-import { col, defineTable, rel, type AnyTableDef } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineTable, rel, type AnyTableDef } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 
 import { columnKeysFromTables } from "./catalogue-schema";
 import { buildDrizzleRelationsFromTables } from "./config-relations";

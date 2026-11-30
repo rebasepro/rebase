@@ -14,9 +14,9 @@ import { checkFilm, Editor, Headline, lines, Log, useBodyFor, useCue, useStage, 
  *
  * Real: functions are files under backend/functions, mounted at
  * /api/functions/<name> (the template's hello.ts); a cron file default-exports
- * defineCron from @rebasepro/server (cron-loader.ts) and the scheduler logs
+ * defineCron from @corabase/server (cron-loader.ts) and the scheduler logs
  * "⏰ Loaded cron job: …"; queues are declared in config/resources.ts with
- * queue<T>() from @rebasepro/types, their jobs are Postgres rows with retries,
+ * queue<T>() from @corabase/types, their jobs are Postgres rows with retries,
  * and the worker logs "failed on attempt 1/3; retrying"; storage is a
  * property's `storage` block, on local disk, S3 or GCS. Not claimed: Redis
  * (there is none to claim), "serverless".

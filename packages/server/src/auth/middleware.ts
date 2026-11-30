@@ -1,6 +1,6 @@
 import { MiddlewareHandler, Context } from "hono";
 import { accessTokenRefusalError, judgeAccessToken, type AccessJudgeRepository } from "./token-revocation";
-import { ANONYMOUS_USER_ID, DataDriver, hasAdminRole, isPublicStorageKey } from "@rebasepro/types";
+import { ANONYMOUS_USER_ID, DataDriver, hasAdminRole, isPublicStorageKey } from "@corabase/types";
 import { jwtOf, processJwtService, AccessTokenPayload, type DownloadTokenPayload, type JwtService } from "./jwt";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler, isDatabaseUnreachable } from "../api/errors";
@@ -13,7 +13,7 @@ import { logger } from "../utils/logger";
 import { extractBearerToken } from "./bearer-token";
 import { applyImpersonation, type ImpersonationCredential } from "./impersonation";
 import { applySimulation } from "./simulation";
-// Leaf modules (`@rebasepro/types` only), so these do not close an import cycle
+// Leaf modules (`@corabase/types` only), so these do not close an import cycle
 // with `storage/routes.ts` — which is the point: the route, the public check and
 // both sides of the token comparison derive the object, and the source it
 // belongs to, with the same functions, not with copies of one rule.
@@ -66,7 +66,7 @@ export interface AuthMiddlewareOptions {
      * via `withAuth()` with the service identity.
      *
      * This is the Corabase equivalent of a Service Account key.
-     * Set via `REBASE_SERVICE_KEY` in `.env` and pass through the backend config.
+     * Set via `CORABASE_SERVICE_KEY` in `.env` and pass through the backend config.
      *
      * **Security:** The comparison uses constant-time equality to prevent
      * timing attacks. The key must be at least 32 characters.

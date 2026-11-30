@@ -5,7 +5,7 @@ import { errorHandler } from "../src/api/errors";
 import { rowETag } from "../src/api/rest/etag";
 import type { HonoEnv } from "../src/api/types";
 import type { DataDriver } from "../../types/src/controllers/data_driver";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections, tableFrom } from "./helpers/tables";
 
 /**

@@ -1,7 +1,7 @@
 import { jest } from "@jest/globals";
 import { createTableClient } from "./table";
 import type { Transport } from "./transport";
-import { RebaseClientError } from "@rebasepro/types";
+import { RebaseClientError } from "@corabase/types";
 import { createMockTransport as createSharedMockTransport, type RequestAnswer } from "../test/support/fake-transport";
 import { mockRealtime } from "../test/support/fake-realtime";
 

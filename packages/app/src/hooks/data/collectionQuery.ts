@@ -1,4 +1,4 @@
-import type { FindParams, FilterValues, LogicalCondition, OrderBySpec } from "@rebasepro/types";
+import type { FindParams, FilterValues, LogicalCondition, OrderBySpec } from "@corabase/types";
 
 /**
  * The one place a collection read's parameters are assembled.

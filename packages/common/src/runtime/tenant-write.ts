@@ -7,7 +7,7 @@
  *
  * @module
  */
-import { isTenantClaimSource, type EntityStatus, type TenantDescriptor } from "@rebasepro/types";
+import { isTenantClaimSource, type EntityStatus, type TenantDescriptor } from "@corabase/types";
 
 /**
  * Why a write was refused by tenancy.

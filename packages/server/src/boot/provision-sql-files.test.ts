@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals
 import fs from "fs";
 import os from "os";
 import path from "path";
-import type { BackendBootstrapper, SqlFilesOutcome } from "@rebasepro/types";
+import type { BackendBootstrapper, SqlFilesOutcome } from "@corabase/types";
 import { fakeBootstrapper } from "../../test/helpers/server-b-fakes";
 
 import { provisionSqlFiles, provisionTargetFor } from "./provision";
@@ -62,7 +62,7 @@ describe("provisionSqlFiles", () => {
     it.each([
         ["this process does not provision", { provision: false, env: {} }],
         ["provisioning is off", { provision: false, skipReason: "provisioning is off", env: {} }],
-        ["REBASE_MIGRATE_ON_BOOT=none", { env: { REBASE_MIGRATE_ON_BOOT: "none" } }]
+        ["CORABASE_MIGRATE_ON_BOOT=none", { env: { CORABASE_MIGRATE_ON_BOOT: "none" } }]
     ])("applies nothing when %s, and says so", async (_label, options) => {
         const { target, calls } = targetWith(async () => NONE);
         expect(await provisionSqlFiles("/b/sql", target, options)).toBeUndefined();
@@ -83,7 +83,7 @@ describe("provisionSqlFiles", () => {
     });
 });
 
-describe("rebase dev's source bundle", () => {
+describe("corabase dev's source bundle", () => {
     it("points at backend/sql beside the tables, when it is there", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-source-sql-"));
         expect(createSourceBundle({ projectRoot: root }).sqlDir).toBeUndefined();

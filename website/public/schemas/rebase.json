@@ -4,7 +4,9 @@
     "title": "Corabase project manifest",
     "description": "Declares which runtime major a project targets and which apps this repository contributes to it. Topology only — tables, security rules, hooks and functions stay in TypeScript under backend/.",
     "type": "object",
-    "required": ["rebase", "apps"],
+    "required": [
+        "apps"
+    ],
     "additionalProperties": false,
     "properties": {
         "$schema": {
@@ -15,7 +17,11 @@
             "type": "string",
             "description": "Runtime contract major this project targets, as a semver range (e.g. \"^1\"). The platform upgrades patches and minors underneath a project; it never crosses a major. Named \"rebase\" so that \"runtime\" means exactly one thing — who owns the backend process.",
             "minLength": 1,
-            "examples": ["^1", "~1.4", "1.4.2"]
+            "examples": [
+                "^1",
+                "~1.4",
+                "1.4.2"
+            ]
         },
         "apps": {
             "type": "object",
@@ -26,28 +32,65 @@
             },
             "additionalProperties": {
                 "type": "object",
-                "required": ["type"],
+                "required": [
+                    "type"
+                ],
                 "properties": {
                     "type": {
-                        "enum": ["backend", "static"],
+                        "enum": [
+                            "backend",
+                            "static"
+                        ],
                         "description": "Which kind of app this is. Everything else an entry may declare follows from it."
                     }
                 },
                 "allOf": [
                     {
-                        "if": { "properties": { "type": { "const": "backend" } }, "required": ["type"] },
-                        "then": { "$ref": "#/$defs/backendApp" }
+                        "if": {
+                            "properties": {
+                                "type": {
+                                    "const": "backend"
+                                }
+                            },
+                            "required": [
+                                "type"
+                            ]
+                        },
+                        "then": {
+                            "$ref": "#/$defs/backendApp"
+                        }
                     },
                     {
-                        "if": { "properties": { "type": { "const": "static" } }, "required": ["type"] },
-                        "then": { "$ref": "#/$defs/staticApp" }
+                        "if": {
+                            "properties": {
+                                "type": {
+                                    "const": "static"
+                                }
+                            },
+                            "required": [
+                                "type"
+                            ]
+                        },
+                        "then": {
+                            "$ref": "#/$defs/staticApp"
+                        }
                     }
                 ]
             }
         },
         "telemetry": {
             "type": "boolean",
-            "description": "Repository-wide opt-out from anonymous CLI usage sharing. Only `false` does anything: it suppresses sharing for everyone who clones this repository, overriding each developer's own opt-in. `true` is deliberately ignored — this file is committed, so a `true` here would answer a privacy question on behalf of every colleague who later clones the repo. Individuals opt in with `rebase telemetry enable`."
+            "description": "Repository-wide opt-out from anonymous CLI usage sharing. Only `false` does anything: it suppresses sharing for everyone who clones this repository, overriding each developer's own opt-in. `true` is deliberately ignored — this file is committed, so a `true` here would answer a privacy question on behalf of every colleague who later clones the repo. Individuals opt in with `corabase telemetry enable`."
+        },
+        "corabase": {
+            "type": "string",
+            "description": "Runtime contract major this project targets, as a semver range (e.g. \"^1\"). The platform upgrades patches and minors underneath a project; it never crosses a major. Named \"rebase\" so that \"runtime\" means exactly one thing — who owns the backend process.",
+            "minLength": 1,
+            "examples": [
+                "^1",
+                "~1.4",
+                "1.4.2"
+            ]
         }
     },
     "$defs": {
@@ -66,12 +109,20 @@
         "backendApp": {
             "type": "object",
             "description": "The tables, hooks and functions that define the project's API. Exactly one per project.",
-            "required": ["type", "runtime"],
+            "required": [
+                "type",
+                "runtime"
+            ],
             "additionalProperties": false,
             "properties": {
-                "type": { "const": "backend" },
+                "type": {
+                    "const": "backend"
+                },
                 "runtime": {
-                    "enum": ["managed", "custom"],
+                    "enum": [
+                        "managed",
+                        "custom"
+                    ],
                     "description": "Who owns the process. \"managed\": the platform runtime image boots this project's bundle. \"custom\": this repository builds its own image and entrypoint. Independent of where it runs — both run on Corabase Cloud and both self-host."
                 },
                 "tables": {
@@ -92,7 +143,7 @@
                 },
                 "registerDatabase": {
                     "type": "boolean",
-                    "description": "Type server-side data from the generated Database. When true, every `rebase generate-sdk` (`rebase dev`'s included, and the first one on a fresh clone) writes the types and the Register declaration to backend/generated/. `rebase generate-sdk --register` sets it. Default false."
+                    "description": "Type server-side data from the generated Database. When true, every `corabase generate-sdk` (`corabase dev`'s included, and the first one on a fresh clone) writes the types and the Register declaration to backend/generated/. `corabase generate-sdk --register` sets it. Default false."
                 },
                 "dockerfile": {
                     "$ref": "#/$defs/relativePath",
@@ -112,15 +163,33 @@
             "allOf": [
                 {
                     "if": {
-                        "properties": { "runtime": { "const": "managed" } },
-                        "required": ["runtime"]
+                        "properties": {
+                            "runtime": {
+                                "const": "managed"
+                            }
+                        },
+                        "required": [
+                            "runtime"
+                        ]
                     },
                     "then": {
                         "not": {
                             "anyOf": [
-                                { "required": ["dockerfile"] },
-                                { "required": ["context"] },
-                                { "required": ["port"] }
+                                {
+                                    "required": [
+                                        "dockerfile"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "context"
+                                    ]
+                                },
+                                {
+                                    "required": [
+                                        "port"
+                                    ]
+                                }
                             ]
                         }
                     }
@@ -130,16 +199,26 @@
         "staticApp": {
             "type": "object",
             "description": "A pre-built client bundle — an SPA or static site — served at its declared path. The admin panel is one of these.",
-            "required": ["type", "root", "output"],
+            "required": [
+                "type",
+                "root",
+                "output"
+            ],
             "additionalProperties": false,
             "properties": {
-                "type": { "const": "static" },
-                "root": { "$ref": "#/$defs/relativePath" },
+                "type": {
+                    "const": "static"
+                },
+                "root": {
+                    "$ref": "#/$defs/relativePath"
+                },
                 "build": {
                     "type": "string",
-                    "description": "Command producing `output`. Run from the repository root, with REBASE_APP_BASE set from `path`."
+                    "description": "Command producing `output`. Run from the repository root, with CORABASE_APP_BASE set from `path`."
                 },
-                "output": { "$ref": "#/$defs/relativePath" },
+                "output": {
+                    "$ref": "#/$defs/relativePath"
+                },
                 "path": {
                     "type": "string",
                     "default": "/",
@@ -153,9 +232,16 @@
                             "description": "An https URL, e.g. \"https://admin.example.com\": the app answers only on that hostname, at the path after it (\"/\" when there is none)."
                         }
                     ],
-                    "not": { "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]://[^/]+)?/(api|health|healthz|livez|readyz|metrics)(/|$)" },
-                    "description": "Where this app is served: a path, e.g. \"/admin\", or an https URL that also gives it a hostname of its own, e.g. \"https://admin.example.com\" or \"https://admin.example.com/cms\". The path part is a build-time input as well as a serving concern: the app must be built for it (Vite's `base`, from REBASE_APP_BASE), or every asset 404s. A URL takes no port, query or fragment — the platform serves each hostname over TLS — and on Corabase Cloud the deploy registers its hostname on the project, which goes live once its DNS records verify. No two static apps may share a hostname and path (an app with no hostname is its own case; on a hostname, the app naming it wins at an equal path). On every hostname, the path part must not be one the backend owns (/api, /health, /healthz, /livez, /readyz, /metrics) — the API's routes answer first, so an app declared there would answer the API's requests with its own index.html.",
-                    "examples": ["/", "/admin", "https://admin.example.com", "https://admin.example.com/cms"]
+                    "not": {
+                        "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]://[^/]+)?/(api|health|healthz|livez|readyz|metrics)(/|$)"
+                    },
+                    "description": "Where this app is served: a path, e.g. \"/admin\", or an https URL that also gives it a hostname of its own, e.g. \"https://admin.example.com\" or \"https://admin.example.com/cms\". The path part is a build-time input as well as a serving concern: the app must be built for it (Vite's `base`, from CORABASE_APP_BASE), or every asset 404s. A URL takes no port, query or fragment — the platform serves each hostname over TLS — and on Corabase Cloud the deploy registers its hostname on the project, which goes live once its DNS records verify. No two static apps may share a hostname and path (an app with no hostname is its own case; on a hostname, the app naming it wins at an equal path). On every hostname, the path part must not be one the backend owns (/api, /health, /healthz, /livez, /readyz, /metrics) — the API's routes answer first, so an app declared there would answer the API's requests with its own index.html.",
+                    "examples": [
+                        "/",
+                        "/admin",
+                        "https://admin.example.com",
+                        "https://admin.example.com/cms"
+                    ]
                 },
                 "spa": {
                     "type": "boolean",
@@ -165,15 +251,21 @@
                 "cms": {
                     "type": "string",
                     "pattern": "^(?!.*//)/(?!.*\\.\\.)(?!.*/$).*$|^/$",
-                    "description": "Where this app mounts the Corabase CMS, as a URL path — the address you would type, not a path relative to `path`. The CMS is a component inside your own app, so its address is a client-side route that nothing on the server can observe: declaring it here is what lets Corabase Cloud and `rebase apps list` link straight to it. Must be the path part of `path` or something beneath it. Always a path, even when `path` is a URL: the CMS is served on this app's own hostname. Omit it if this app does not mount the CMS.",
-                    "examples": ["/", "/admin"]
+                    "description": "Where this app mounts the Corabase CMS, as a URL path — the address you would type, not a path relative to `path`. The CMS is a component inside your own app, so its address is a client-side route that nothing on the server can observe: declaring it here is what lets Corabase Cloud and `corabase apps list` link straight to it. Must be the path part of `path` or something beneath it. Always a path, even when `path` is a URL: the CMS is served on this app's own hostname. Omit it if this app does not mount the CMS.",
+                    "examples": [
+                        "/",
+                        "/admin"
+                    ]
                 },
                 "routes": {
                     "type": "array",
                     "description": "Paths on this app's address that a custom function answers instead of the build — a sitemap, a feed, a server-rendered page. The function's response, whatever its content type, is served at the route's path, on this app's hostname when `path` names one; the function sees the request as if called at /api/functions/<name>. The most specific route wins (an exact path before a wildcard, a longer wildcard before a shorter), and a route wins over a file of the same path in the build. Served by the backend this app is folded into: a static app deployed on its own has no functions to call.",
                     "items": {
                         "type": "object",
-                        "required": ["path", "function"],
+                        "required": [
+                            "path",
+                            "function"
+                        ],
                         "additionalProperties": false,
                         "properties": {
                             "path": {
@@ -183,13 +275,19 @@
                                     "pattern": "^/(api|health|healthz|livez|readyz|metrics)(/|$)"
                                 },
                                 "description": "The URL path, absolute and inside the app's `path`: exact, e.g. \"/sitemap.xml\", or a prefix ending in \"/*\", e.g. \"/blog/*\", which matches \"/blog\" and everything beneath it and hands the function the rest (\"/blog/hello\" → its \"/hello\" route). No segment may start with \".\", and no path the backend owns (/api, /health, /healthz, /livez, /readyz, /metrics) may be routed.",
-                                "examples": ["/sitemap.xml", "/feed.xml", "/blog/*"]
+                                "examples": [
+                                    "/sitemap.xml",
+                                    "/feed.xml",
+                                    "/blog/*"
+                                ]
                             },
                             "function": {
                                 "type": "string",
                                 "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*$",
                                 "description": "The custom function that answers it, by name — its file name without the extension: \"sitemap\" for functions/sitemap.ts, served at /api/functions/sitemap.",
-                                "examples": ["sitemap"]
+                                "examples": [
+                                    "sitemap"
+                                ]
                             }
                         }
                     }
@@ -201,32 +299,60 @@
                         "type": "string",
                         "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?![0-9]+(?::|$))[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::(?!443$)[0-9]{1,5})?$|^https://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::(?!443$)[0-9]{1,5})?$|^http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::(?!80$)[0-9]{1,5})?$"
                     },
-                    "examples": [["https://admin.example.com"]]
+                    "examples": [
+                        [
+                            "https://admin.example.com"
+                        ]
+                    ]
                 },
                 "redirects": {
                     "type": "array",
                     "description": "Requests this app answers with a redirect instead of a file — moved pages, a renamed section, a whole hostname sent to another. Checked in declaration order, before the build's files; the first match answers. The request's query string is kept unless `to` has one of its own. A path `routes` sends to a function is the function's, and is not redirected. An app at \"https://example.com\" whose only redirect is { \"from\": \"/:path*\", \"to\": \"https://www.example.com/:path*\" } sends the bare domain to www.",
                     "items": {
                         "type": "object",
-                        "required": ["from", "to"],
-                        "not": { "required": ["host", "notHost"] },
+                        "required": [
+                            "from",
+                            "to"
+                        ],
+                        "not": {
+                            "required": [
+                                "host",
+                                "notHost"
+                            ]
+                        },
                         "additionalProperties": false,
                         "properties": {
                             "from": {
                                 "type": "string",
                                 "pattern": "^/$|^(?=/)(?:/(?:(?!(?:%2[eE]|\\.){1,2}(?:/|$))[^/?#\\\\*:.\\s\\u0000-\\u001f\\u007f][^/?#\\\\*:\\s\\u0000-\\u001f\\u007f]*|:[A-Za-z_][A-Za-z0-9_]*))*(?:/:[A-Za-z_][A-Za-z0-9_]*\\*)?$",
-                                "not": { "pattern": "^/(api|health|healthz|livez|readyz|metrics)(/|$)" },
+                                "not": {
+                                    "pattern": "^/(api|health|healthz|livez|readyz|metrics)(/|$)"
+                                },
                                 "description": "The path it matches, absolute and inside the app's `path` (the path part, when `path` is a URL): literal segments, \":name\" for one segment, and \":name*\" as the last segment for the rest of the path, none included. A trailing slash on the request is ignored; matching is case-sensitive. No empty segment, no trailing slash, no segment starting with \".\", and a \":\" only to start a parameter. Never under a path the backend owns (/api, /health, /healthz, /livez, /readyz, /metrics). A query string is matched with `query`, a hostname with `host`.",
-                                "examples": ["/old", "/blog/:slug", "/docs/:path*", "/:path*"]
+                                "examples": [
+                                    "/old",
+                                    "/blog/:slug",
+                                    "/docs/:path*",
+                                    "/:path*"
+                                ]
                             },
                             "to": {
                                 "type": "string",
                                 "pattern": "^(?:/(?![/\\\\])|[Hh][Tt][Tt][Pp][Ss]?://)[^\\s\\\\\\u0000-\\u001f\\u007f]*$",
                                 "description": "Where it sends the request: a path on the same address, e.g. \"/new\", or an absolute http:// or https:// URL. \":name\" and \":name*\" are replaced by what `from` captured, in the path and query only, and must be parameters `from` declares. A redirect to a path its own `from` matches again is refused, since it would loop.",
-                                "examples": ["/new", "/posts/:slug", "https://www.example.com/:path*"]
+                                "examples": [
+                                    "/new",
+                                    "/posts/:slug",
+                                    "https://www.example.com/:path*"
+                                ]
                             },
                             "status": {
-                                "enum": [301, 302, 307, 308],
+                                "enum": [
+                                    301,
+                                    302,
+                                    307,
+                                    308
+                                ],
                                 "default": 308,
                                 "description": "The redirect's status: 301 or 308 for a permanent move (308 keeps the method), 302 or 307 for a temporary one (307 keeps the method)."
                             },
@@ -234,20 +360,32 @@
                                 "type": "string",
                                 "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?![0-9]+$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
                                 "description": "Only for requests to this hostname, lowercase, with no scheme, port or path. On an app whose `path` names a hostname, it can only be that one.",
-                                "examples": ["example.com"]
+                                "examples": [
+                                    "example.com"
+                                ]
                             },
                             "notHost": {
                                 "type": "string",
                                 "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?![0-9]+$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
                                 "description": "Only for requests to any hostname but this one, lowercase, with no scheme, port or path: what vercel.json writes as `missing` with \"type\": \"host\". Not with `host`, and never the hostname the app's `path` names.",
-                                "examples": ["app.example.com"]
+                                "examples": [
+                                    "app.example.com"
+                                ]
                             },
                             "query": {
                                 "type": "object",
-                                "propertyNames": { "minLength": 1 },
-                                "additionalProperties": { "type": "string" },
+                                "propertyNames": {
+                                    "minLength": 1
+                                },
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
                                 "description": "Only for requests whose query string holds each of these parameters with exactly this value, compared after decoding. \"\" matches the parameter present with no value (?k or ?k=); there is no wildcard.",
-                                "examples": [{ "lang": "es" }]
+                                "examples": [
+                                    {
+                                        "lang": "es"
+                                    }
+                                ]
                             }
                         }
                     }
@@ -259,5 +397,17 @@
                 }
             }
         }
-    }
+    },
+    "anyOf": [
+        {
+            "required": [
+                "rebase"
+            ]
+        },
+        {
+            "required": [
+                "corabase"
+            ]
+        }
+    ]
 }

@@ -1,4 +1,4 @@
-import type { BranchSchemaChange } from "@rebasepro/types";
+import type { BranchSchemaChange } from "@corabase/types";
 import { summarizeBranchSchemaDiff } from "../src/components/Branches/summarizeBranchDiff";
 import { isNoisyLogEntry } from "../src/components/LogsExplorer/logEntryView";
 

@@ -1,15 +1,15 @@
 ---
-sourceHash: b14125a72276830d
+sourceHash: f43516e59b6d88f3
 title: "Receta: Dashboard personalizado"
 sidebar_label: Dashboard personalizado
-description: "Cree una página de dashboard con mosaicos de KPI y gráficos: números calculados en SQL, dibujados con los bloques de @rebasepro/ui."
+description: "Cree una página de dashboard con mosaicos de KPI y gráficos: números calculados en SQL, dibujados con los bloques de @corabase/ui."
 ---
 
 ## Visión general
 
 Un dashboard consta de tres partes: una función de backend que calcula los números en
 SQL, un componente que los carga con `useInsightData` y los dibuja con los
-bloques de `@rebasepro/ui`, y un lugar donde mostrarlo —aquí, una página
+bloques de `@corabase/ui`, y un lugar donde mostrarlo —aquí, una página
 propia en el menú lateral (drawer)—.
 
 Calcule en el servidor. Obtener filas en el navegador y sumarlas solo es correcto
@@ -23,7 +23,7 @@ iniciada, para que los permisos y la seguridad a nivel de fila también se apliq
 
 ```ts
 // functions/dashboard.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.use("/*", requireAuth);
@@ -68,10 +68,10 @@ componente que lee la misma clave comparte el resultado. Los bloques dibujan sus
 propios estados de carga, error y vacío:
 
 ```tsx
-import { useRebaseClient } from "@rebasepro/app";
-import type { createRebaseClient } from "@rebasepro/client";
-import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@rebasepro/ui";
-import { useInsightData } from "@rebasepro/plugin-insights";
+import { useRebaseClient } from "@corabase/app";
+import type { createRebaseClient } from "@corabase/client";
+import { ChartCard, KpiGrid, KpiTile, TimeSeriesChart } from "@corabase/ui";
+import { useInsightData } from "@corabase/plugin-insights";
 
 type RebaseClient = ReturnType<typeof createRebaseClient>;
 type Summary = { orders: number; previousOrders: number; revenue: number };
@@ -171,10 +171,10 @@ ya que el menú lateral ordena grupos en lugar de vistas individuales.
 
 Un componente de vista no recibe props. Para enrutar a algún lugar —otra vista personalizada, una
 colección, una entidad—, utilice `useUrlController`, que se exporta desde
-`@rebasepro/cms`:
+`@corabase/cms`:
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
+import { useUrlController } from "@corabase/cms";
 
 function DashboardView() {
     const urlController = useUrlController();
@@ -208,8 +208,8 @@ es lo que se busca para una fila en una lista.
 cuenta la barra, o un único registro en el panel lateral.
 
 ```tsx
-import { useUrlController } from "@rebasepro/cms";
-import { BarChart, ChartCard } from "@rebasepro/ui";
+import { useUrlController } from "@corabase/cms";
+import { BarChart, ChartCard } from "@corabase/ui";
 
 function OrdersByStatus({ counts, loading }: { counts?: Record<string, number>; loading: boolean }) {
     const urls = useUrlController();

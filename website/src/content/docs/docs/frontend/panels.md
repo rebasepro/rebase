@@ -9,8 +9,8 @@ a table by its slug and works anywhere under `<Rebase>` and a React Router
 router, with no `<RebaseCMS>`, `<RebaseNavigation>` or `<RebaseShell>`:
 
 ```tsx
-import { Rebase, useRebaseAuthController } from "@rebasepro/app";
-import { CollectionPanel } from "@rebasepro/cms";
+import { Rebase, useRebaseAuthController } from "@corabase/app";
+import { CollectionPanel } from "@corabase/cms";
 // Plus BrowserRouter, or any other router, from "react-router".
 
 export function App() {
@@ -44,8 +44,8 @@ serves, with any `customizeTable` you registered. These props narrow it to what
 your page needs; none of them changes the table's own page in the admin.
 
 ```tsx
-import { CollectionPanel } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 <CollectionPanel
     collection="orders"
@@ -166,7 +166,7 @@ replace the generated fields with your own JSX, in which
 generated form gives it:
 
 ```tsx
-import { RecordForm, FormField } from "@rebasepro/cms";
+import { RecordForm, FormField } from "@corabase/cms";
 
 <RecordForm collection="orders" id={orderId}>
     <div className="grid grid-cols-2 gap-4">
@@ -202,7 +202,7 @@ the form leaves out: one a `conditions.hidden` rule hides for this record, and
 one the signed-in user may not read.
 
 ```tsx
-import { RecordDetail } from "@rebasepro/cms";
+import { RecordDetail } from "@corabase/cms";
 
 <RecordDetail
     collection="orders"
@@ -219,8 +219,8 @@ does the same. It needs the table known above it, by `<RebaseCMS>` or a
 that names it.
 
 ```tsx
-import { useRows } from "@rebasepro/app";
-import { FieldValue } from "@rebasepro/cms";
+import { useRows } from "@corabase/app";
+import { FieldValue } from "@corabase/cms";
 
 function OrderList() {
     const { rows } = useRows("orders", { limit: 20 });
@@ -242,7 +242,7 @@ several panels, or to use the lower-level pieces (`CollectionViewBinding`,
 `useSidePanel`) under it. It takes the same inputs as `<RebaseCMS>`:
 
 ```tsx
-import { CollectionPanel, CollectionsProvider } from "@rebasepro/cms";
+import { CollectionPanel, CollectionsProvider } from "@corabase/cms";
 import { postsCms } from "./cms/posts";
 
 const tableCustomizations = [postsCms];

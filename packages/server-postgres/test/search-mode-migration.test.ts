@@ -21,7 +21,7 @@
  * touches a table, which the last two tests check.
  */
 import { describe, it, expect } from "@jest/globals";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { planTableSchemaEnsure, type ExistingSchema } from "../src/schema/ensure-tables";
 import {
     searchColumnStamps,

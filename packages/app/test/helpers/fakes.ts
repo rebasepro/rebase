@@ -18,14 +18,14 @@ import {
     type TrashClient,
     type User,
     unsupportedMethod
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type TableAccessor,
     type Entity,
     type FindResponse,
     type RebaseData
-} from "@rebasepro/cms-types";
-import type { AuthController } from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
+import type { AuthController } from "@corabase/cms-types";
 import type { ClientAuth } from "../../src/auth/types";
 
 /** A member the test did not stub: calling it fails the test, saying which. */

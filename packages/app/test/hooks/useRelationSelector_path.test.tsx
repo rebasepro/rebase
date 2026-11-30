@@ -1,7 +1,7 @@
 import React from "react";
 import { render, waitFor } from "@testing-library/react";
 import { useRelationSelector } from "../../src/hooks/data/useRelationSelector";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A picker kept mounted while its `path` changes read its options from the

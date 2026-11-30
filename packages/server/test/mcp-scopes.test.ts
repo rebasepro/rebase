@@ -11,8 +11,8 @@
  * - A token minted before the vocabulary changed keeps exactly its reach.
  */
 import { describe, it, expect, beforeAll } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { col, defineTable } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { configureJwt, generateMcpAccessToken } from "../src/auth/jwt";
 import { buildApp, rpc, schemaOf, stubDriver, COLLECTIONS, PUBLIC_URL } from "./helpers/mcp-harness";
 import type { ApiKeyIdentity } from "../src/auth/api-keys/api-key-middleware";

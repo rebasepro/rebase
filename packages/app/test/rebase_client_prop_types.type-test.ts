@@ -1,4 +1,4 @@
-import type { RebaseClient, User } from "@rebasepro/types";
+import type { RebaseClient, User } from "@corabase/types";
 import type { RebaseProps } from "../src/core/RebaseProps";
 
 /**

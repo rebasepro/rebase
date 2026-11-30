@@ -1,7 +1,7 @@
-import type { TableDescriptor, FilterValues, ListLimitBounds, LogicalCondition, NullsPlacement, OrderByTuple, VectorSearchParams } from "@rebasepro/types";
+import type { TableDescriptor, FilterValues, ListLimitBounds, LogicalCondition, NullsPlacement, OrderByTuple, VectorSearchParams } from "@corabase/types";
 import type { TableLookup } from "./served-table";
-import { toCanonicalOp, resolveClientListLimit, ListLimitError, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, AGGREGATE_FUNCTIONS, AGGREGATE_GROUP_TRANSFORMS, FIELDLESS_AGGREGATES, aggregateAlias, aggregateGroupKey, isPercentileFraction, isTimeZoneName, type DriverAggregate, type DriverAggregateGroup } from "@rebasepro/types";
-import type { DecodedCursor } from "@rebasepro/common";
+import { toCanonicalOp, resolveClientListLimit, ListLimitError, DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, AGGREGATE_FUNCTIONS, AGGREGATE_GROUP_TRANSFORMS, FIELDLESS_AGGREGATES, aggregateAlias, aggregateGroupKey, isPercentileFraction, isTimeZoneName, type DriverAggregate, type DriverAggregateGroup } from "@corabase/types";
+import type { DecodedCursor } from "@corabase/common";
 import {
     CursorError,
     CursorMismatchError,
@@ -17,7 +17,7 @@ import {
     reconcileCursorOrder,
     RESERVED_QUERY_KEYS,
     UnknownFilterOperatorError
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { QueryOptions } from "../types";
 import { ApiError } from "../errors";
 import { DELETED_QUERY_PARAM, parseWithDeleted } from "./soft-delete-params";
@@ -49,7 +49,7 @@ function invalidParam(message: string, code: string, details?: unknown): ApiErro
 /**
  * Decode a filter, turning the shared codec's operator rejection into a 400.
  *
- * `deserializeFilter` lives in `@rebasepro/common`, which cannot throw an
+ * `deserializeFilter` lives in `@corabase/common`, which cannot throw an
  * `ApiError` — it does not depend on this package, and the browser SDK decodes
  * through the same function and has nothing to render one with. So it throws
  * `UnknownFilterOperatorError`, and the HTTP boundary is where that becomes a
@@ -84,7 +84,7 @@ function getLastValue(val: unknown): unknown {
  *
  * The wire carries the inner conditions wrapped in parens (e.g.
  * `(status.eq.active,age.gte.18)`); we re-attach the `or`/`and` prefix and
- * delegate to the canonical filter dialect (`@rebasepro/common`). Values are
+ * delegate to the canonical filter dialect (`@corabase/common`). Values are
  * preserved as strings — type coercion is the schema-aware driver's job, so
  * this path stays byte-for-byte consistent with the SDK/admin path (which
  * also parses via the shared dialect).
@@ -500,9 +500,9 @@ function parseOrderByParam(raw: unknown): OrderByEntry[] | undefined {
 }
 
 // Re-exported for callers/tests that reference the REST list bounds. The
-// numbers and the rule live in `@rebasepro/types` so the REST parser and the
+// numbers and the rule live in `@corabase/types` so the REST parser and the
 // WebSocket ingress enforce ONE shared guarantee. See `resolveClientListLimit`.
-export { DEFAULT_LIST_LIMIT, DEFAULT_VECTOR_LIST_LIMIT, MAX_LIST_LIMIT } from "@rebasepro/types";
+export { DEFAULT_LIST_LIMIT, DEFAULT_VECTOR_LIST_LIMIT, MAX_LIST_LIMIT } from "@corabase/types";
 
 /**
  * Overridable list-pagination bounds for {@link parseQueryOptions}. Without
@@ -709,7 +709,7 @@ export function parseQueryOptions(
     // per-relation `limit`/`where`/`orderBy`/`fields`, and inventing a
     // punctuation for those (`comments(limit:5)`) would be a third grammar to
     // learn beside the two this API already has. Both compile to the same
-    // request — `deserializeInclude` in `@rebasepro/common` is the codec, and
+    // request — `deserializeInclude` in `@corabase/common` is the codec, and
     // the SDK serialises through its inverse.
     const includeVal = getLastValue(query.include);
     if (includeVal !== undefined && includeVal !== null) {

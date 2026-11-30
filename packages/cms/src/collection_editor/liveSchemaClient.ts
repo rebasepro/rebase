@@ -16,7 +16,7 @@
  * comments, hooks and every other rule stay as written.
  */
 
-import type { SchemaChangeVerdict, TablePatch } from "@rebasepro/types";
+import type { SchemaChangeVerdict, TablePatch } from "@corabase/types";
 
 /** A constraint the change asks for that the statements will not carry. */
 export interface WithheldConstraint {

@@ -28,7 +28,7 @@ export type RpcArgsShape = Record<string, AnyJsonField>;
 /**
  * A per-caller limit on one RPC: `limit` calls per `windowMs`, counted where
  * the backend counts its function rate limits (`rateLimit` in
- * `@rebasepro/server/functions`).
+ * `@corabase/server/functions`).
  *
  * @group Schema
  */
@@ -180,7 +180,7 @@ function assertRateLimit(name: string, rateLimit: unknown): void {
  *
  * ```ts
  * // backend/schema/rpc.ts
- * import { defineRpc, json } from "@rebasepro/server/schema";
+ * import { defineRpc, json } from "@corabase/server/schema";
  *
  * export const getPublicProposal = defineRpc("get_public_proposal", {
  *     access: "public",

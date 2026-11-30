@@ -8,7 +8,7 @@
 # checks that work from outside.
 set -u
 CP="${1:-88.99.35.49}"
-KCFG="${REBASE_FSN1_KUBECONFIG:-$HOME/.kube/rebase-fsn1-admin.yaml}"
+KCFG="${CORABASE_FSN1_KUBECONFIG:-$HOME/.kube/rebase-fsn1-admin.yaml}"
 # printf %q keeps jsonpath brackets and quotes intact through the remote shell.
 K_ssh() { ssh -o BatchMode=yes -o ConnectTimeout=10 "root@$CP" "$(printf '%q ' kubectl "$@")" 2>&1; }
 K_api() { kubectl --kubeconfig "$KCFG" --request-timeout=20s "$@" 2>&1; }

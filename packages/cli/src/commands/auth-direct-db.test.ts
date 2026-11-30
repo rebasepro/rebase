@@ -1,5 +1,5 @@
 /**
- * The direct-database fallback of `rebase auth reset-password`.
+ * The direct-database fallback of `corabase auth reset-password`.
  *
  * Reached whenever no backend is running to take the reset through its API —
  * which on a fresh scaffold is the ordinary case. Two things were wrong with it,
@@ -7,7 +7,7 @@
  *
  *   - It never asked which database the project is on. A stock scaffold leaves
  *     `DATABASE_URL` commented out and runs on the managed database that
- *     `rebase dev` and the `db` family start and hand to their children, so the
+ *     `corabase dev` and the `db` family start and hand to their children, so the
  *     script connected with libpq's defaults — localhost:5432 as the OS user —
  *     which is somebody else's Postgres or nothing at all.
  *   - The script ended in `resetPassword().catch(console.error)`, so any
@@ -34,7 +34,7 @@ vi.mock("../dev-db/prepare", () => ({
     prepareDatabaseEnv: vi.fn(async () => ({
         database: state.database,
         description: "the managed development database (PGlite)",
-        env: { DATABASE_URL: "postgresql://postgres@127.0.0.1:54329/managed", REBASE_DB_POOL_MAX: "1" }
+        env: { DATABASE_URL: "postgresql://postgres@127.0.0.1:54329/managed", CORABASE_DB_POOL_MAX: "1" }
     }))
 }));
 
@@ -93,22 +93,22 @@ describe("the direct-database reset", () => {
         state.connectError = null;
         state.database = { kind: "managed", source: "managed" };
         state.ensured.length = 0;
-        savedBaseUrl = process.env.REBASE_BASE_URL;
-        savedServiceKey = process.env.REBASE_SERVICE_KEY;
-        delete process.env.REBASE_BASE_URL;
-        delete process.env.REBASE_SERVICE_KEY;
+        savedBaseUrl = process.env.CORABASE_BASE_URL;
+        savedServiceKey = process.env.CORABASE_SERVICE_KEY;
+        delete process.env.CORABASE_BASE_URL;
+        delete process.env.CORABASE_SERVICE_KEY;
         vi.spyOn(console, "log").mockImplementation(() => undefined);
     });
 
     afterEach(() => {
         vi.restoreAllMocks();
         fs.rmSync(state.root, { recursive: true, force: true });
-        if (savedBaseUrl !== undefined) process.env.REBASE_BASE_URL = savedBaseUrl;
-        if (savedServiceKey !== undefined) process.env.REBASE_SERVICE_KEY = savedServiceKey;
+        if (savedBaseUrl !== undefined) process.env.CORABASE_BASE_URL = savedBaseUrl;
+        if (savedServiceKey !== undefined) process.env.CORABASE_SERVICE_KEY = savedServiceKey;
     });
 
     it("connects to the database the project is on, not to libpq's defaults", async () => {
-        await authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+        await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
 
         expect(prepareDatabaseEnv).toHaveBeenCalledWith(state.root, expect.anything());
         expect(state.spawned).toHaveLength(1);
@@ -116,7 +116,7 @@ describe("the direct-database reset", () => {
     });
 
     it("starts the remembered Docker database first, as every db command does", async () => {
-        await authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+        await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
 
         expect(state.ensured).toEqual([state.root]);
     });
@@ -135,7 +135,7 @@ describe("the direct-database reset", () => {
             throw new Error(`process.exit(${String(code)})`);
         });
 
-        await expect(authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]))
+        await expect(authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]))
             .rejects.toThrow("process.exit(1)");
 
         const said = errors.join("\n");
@@ -149,8 +149,8 @@ describe("the direct-database reset", () => {
     });
 
     it("does not go round a backend that refused the reset — a weak password stays refused", async () => {
-        process.env.REBASE_BASE_URL = "http://127.0.0.1:1";
-        process.env.REBASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
+        process.env.CORABASE_BASE_URL = "http://127.0.0.1:1";
+        process.env.CORABASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
         const errors: string[] = [];
         vi.spyOn(console, "error").mockImplementation((line: unknown) => { errors.push(String(line)); });
         vi.spyOn(console, "warn").mockImplementation(() => undefined);
@@ -159,7 +159,7 @@ describe("the direct-database reset", () => {
             : new Response(JSON.stringify({ users: [{ uid: "u1", email: "admin@example.com" }] }), { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
         try {
-            await authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "short"]);
+            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "short"]);
         } finally {
             vi.unstubAllGlobals();
             process.exitCode = undefined;
@@ -170,8 +170,8 @@ describe("the direct-database reset", () => {
     });
 
     it("says what the backend refused in its own words, not as the raw JSON body", async () => {
-        process.env.REBASE_BASE_URL = "http://127.0.0.1:1";
-        process.env.REBASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
+        process.env.CORABASE_BASE_URL = "http://127.0.0.1:1";
+        process.env.CORABASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
         const errors: string[] = [];
         vi.spyOn(console, "error").mockImplementation((line: unknown) => { errors.push(String(line)); });
         const body = { error: { message: "Password must be at least 8 characters.", code: "WEAK_PASSWORD" } };
@@ -179,7 +179,7 @@ describe("the direct-database reset", () => {
             ? new Response(JSON.stringify(body), { status: 400, statusText: "Bad Request" })
             : new Response(JSON.stringify({ users: [{ uid: "u1", email: "admin@example.com" }] }), { status: 200 })));
         try {
-            await authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "short"]);
+            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "short"]);
             expect(process.exitCode).toBe(1);
         } finally {
             vi.unstubAllGlobals();
@@ -195,7 +195,7 @@ describe("the direct-database reset", () => {
      * The API path sends the project's service key — the `admin` role, every
      * scope — to the address it finds. It took `.rebase/state.json`'s `baseUrl`
      * without asking whether the backend that wrote it was still running, and
-     * then `.rebase-dev-url`, which a killed `rebase dev` leaves behind: the key
+     * then `.rebase-dev-url`, which a killed `corabase dev` leaves behind: the key
      * went to whatever had taken that port since. It asks
      * `resolveBackendAddress` now, as `api-keys` and `storage` do.
      */
@@ -205,11 +205,11 @@ describe("the direct-database reset", () => {
         fs.writeFileSync(path.join(state.root, ".rebase", "state.json"),
             JSON.stringify({ baseUrl: "http://127.0.0.1:1", port: 1, pid: exited.pid }));
         fs.writeFileSync(path.join(state.root, ".rebase-dev-url"), "http://127.0.0.1:2");
-        process.env.REBASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
+        process.env.CORABASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
         const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
         try {
-            await authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
         } finally {
             vi.unstubAllGlobals();
         }
@@ -222,13 +222,13 @@ describe("the direct-database reset", () => {
         fs.mkdirSync(path.join(state.root, ".rebase"));
         fs.writeFileSync(path.join(state.root, ".rebase", "state.json"),
             JSON.stringify({ baseUrl: "http://127.0.0.1:1", port: 1, pid: process.pid }));
-        process.env.REBASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
+        process.env.CORABASE_SERVICE_KEY = "service-key-that-is-long-enough-0123456789";
         const fetchMock = vi.fn(async (url: string) => String(url).includes("/reset-password")
             ? new Response("{}", { status: 200 })
             : new Response(JSON.stringify({ users: [{ uid: "u1", email: "admin@example.com" }] }), { status: 200 }));
         vi.stubGlobal("fetch", fetchMock);
         try {
-            await authCommand("reset-password", ["node", "rebase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
+            await authCommand("reset-password", ["node", "corabase", "auth", "reset-password", "admin@example.com", "N3w-Passw0rd!"]);
         } finally {
             vi.unstubAllGlobals();
         }
@@ -261,7 +261,7 @@ describe("the direct-database reset", () => {
                 for (const [file, source] of Object.entries(files)) fs.writeFileSync(path.join(pkg, file), source);
             };
             const log = path.join(dir, "statements.json");
-            stub("@rebasepro/server-postgres", {
+            stub("@corabase/server-postgres", {
                 "index.js": `
                     import fs from "fs";
                     const recorded = [];
@@ -278,7 +278,7 @@ describe("the direct-database reset", () => {
                     }
                 `
             });
-            stub("@rebasepro/server", { "index.js": "export async function hashPassword() { return \"hash\"; }" });
+            stub("@corabase/server", { "index.js": "export async function hashPassword() { return \"hash\"; }" });
             stub("drizzle-orm", {
                 "index.js": "export function eq() { return undefined; }",
                 "pg-core.js": "export function getTableConfig(table) { return table[Symbol.for(\"stub:table\")]; }"
@@ -290,7 +290,7 @@ describe("the direct-database reset", () => {
             const run = spawnSync(process.execPath, [TSX_CLI, script], {
                 cwd: dir,
                 encoding: "utf8",
-                env: { ...process.env, REBASE_RESET_EMAIL: "Admin@Example.com", REBASE_RESET_PASSWORD: "x" }
+                env: { ...process.env, CORABASE_RESET_EMAIL: "Admin@Example.com", CORABASE_RESET_PASSWORD: "x" }
             });
             const statements = fs.existsSync(log) ? JSON.parse(fs.readFileSync(log, "utf8")) : [];
             return { status: run.status, stderr: run.stderr, statements };
@@ -333,7 +333,7 @@ describe("the direct-database reset", () => {
         expect(run.status).toBe(1);
         expect(run.stderr).toContain("\"rebase\".\"users\" does not exist in this database");
         expect(run.stderr).toContain("Nothing was changed");
-        expect(run.stderr).toContain("rebase dev");
+        expect(run.stderr).toContain("corabase dev");
         expect(run.stderr).not.toMatch(/\n\s+at /);
         expect(run.statements.some(s => /^UPDATE/.test(s.text))).toBe(false);
     });

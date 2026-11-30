@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import { de } from "./de";
 import { en, type ReviewTranslationKey, type ReviewTranslations } from "./en";
 import { es } from "./es";

@@ -1,5 +1,5 @@
 ---
-sourceHash: 84bd0f15d2a016c7
+sourceHash: 2431797374edff59
 title: Validación y condiciones
 sidebar_label: Validación y condiciones
 description: "Cómo el formulario del CMS muestra las reglas de una columna (obligatorio, longitud, patrón, límites, único), dónde se comprueban esas reglas y los campos condicionales que pasan a ser obligatorios, deshabilitados u ocultos a partir de los propios valores del registro."
@@ -12,7 +12,7 @@ que un operador ve el error en el campo, no como una petición rechazada.
 
 ```ts
 // backend/schema/events.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const events = defineTable("events", {
     columns: {
@@ -73,7 +73,7 @@ deshabilitado, de solo lectura u oculto. Hay dos formas, ambas en `customizeTabl
 
 ```tsx
 // frontend/src/cms/events.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { events } from "../../../backend/schema/events";
 
 export const eventsCms = customizeTable<typeof events>("events", {

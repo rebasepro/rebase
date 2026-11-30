@@ -1,7 +1,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MAX_LIST_LIMIT } from "@rebasepro/types";
-import { EntityTableController, EntitySelectionController, AdminCollection, resolveEnumValues, EnumValueConfig, Entity } from "@rebasepro/cms-types";
+import { MAX_LIST_LIMIT } from "@corabase/types";
+import { EntityTableController, EntitySelectionController, AdminCollection, resolveEnumValues, EnumValueConfig, Entity } from "@corabase/cms-types";
 import { BoardCardBinding } from "./BoardCardBinding";
 import {
     Alert,
@@ -23,7 +23,7 @@ import {
     BoardItem,
     BoardItemViewProps,
     ColumnLoadingState
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { getPropertyInPath } from "../../util/property_utils";
 import {
     saveEntityWithCallbacks,
@@ -34,9 +34,9 @@ import {
     useRebaseContext,
     useTranslation,
     useSlot
-} from "@rebasepro/app";
-import { useAnalyticsController } from "@rebasepro/app";
-import { setIn } from "@rebasepro/forms";
+} from "@corabase/app";
+import { useAnalyticsController } from "@corabase/app";
+import { setIn } from "@corabase/forms";
 import { useBoardDataController } from "./useBoardDataController";
 import { isValidOrderKey, ORDER_KEY_DIGITS, useKanbanDragAndDrop } from "./hooks/useKanbanDragAndDrop";
 import { useSidePanel } from "../../hooks/useSidePanel";

@@ -1,4 +1,4 @@
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 /**
  * The read-only slice of authentication state that property resolution needs.
@@ -7,7 +7,7 @@ import type { User } from "@rebasepro/types";
  * same one thing: who is asking. They used to be handed the entire
  * {@link AuthController} — `signOut`, `googleLogin`, `authLoading`, thirty-odd
  * members of frontend machinery — which meant `properties.ts` named a frontend
- * controller, and so did `resolveProperty` in `@rebasepro/common`, which the
+ * controller, and so did `resolveProperty` in `@corabase/common`, which the
  * Postgres schema generator calls at build time. A backend generating DDL had to
  * satisfy a type with a login method in it.
  *

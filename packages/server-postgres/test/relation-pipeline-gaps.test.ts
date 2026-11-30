@@ -22,7 +22,7 @@ import { RelationService } from "../src/services/RelationService";
 import { RelationWriteService } from "../src/services/RelationWriteService";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { relationOfTable } from "./helpers/relation-descriptors";
-import { LegacyCollectionConfig, LegacyRelation, LegacyRelationProperty, resolveLegacyCollectionRelations, resolveLegacyRelation } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyRelation, LegacyRelationProperty, resolveLegacyCollectionRelations, resolveLegacyRelation } from "@corabase/common/migrate";
 import { integer, pgTable, text } from "drizzle-orm/pg-core";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 

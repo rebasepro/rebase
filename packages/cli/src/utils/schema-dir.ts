@@ -1,9 +1,9 @@
 /**
  * Where this project's tables are declared: one answer for every command.
  *
- * `rebase.json`'s `apps.<backend>.tables` names the directory whose `index.ts`
+ * `corabase.json`'s `apps.<backend>.tables` names the directory whose `index.ts`
  * exports the tables (default `backend/schema`). Every command that reads the
- * schema — the dev runtime and watcher, `rebase build`, `verify`, `doctor`,
+ * schema — the dev runtime and watcher, `corabase build`, `verify`, `doctor`,
  * `generate-sdk`, `generate view`, `console`, and the driver's `db` / `schema`
  * commands — asks here, so a project that moves the directory moves it for all
  * of them. The previous layout had one resolver too, and still grew five
@@ -17,7 +17,7 @@ import path from "path";
 import { DEFAULT_TABLES_DIR, findBackendApp, loadManifest, resolveBackendPaths } from "../manifest";
 
 /**
- * The flag that hands the driver CLI (`@rebasepro/server-postgres`) the schema
+ * The flag that hands the driver CLI (`@corabase/server-postgres`) the schema
  * directory, as an absolute path.
  *
  * The receiving end is the driver's own argument spec: when the driver slice
@@ -32,7 +32,7 @@ export function resolveTablesDir(projectRoot: string): string {
         const backend = findBackendApp(loadManifest(projectRoot).manifest);
         if (backend) return resolveBackendPaths(backend.app, projectRoot).tables;
     } catch {
-        // A malformed rebase.json is reported by the commands that own it; the
+        // A malformed corabase.json is reported by the commands that own it; the
         // conventional layout is the answer until then.
     }
     return DEFAULT_TABLES_DIR;

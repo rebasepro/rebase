@@ -1,5 +1,5 @@
 import React from "react";
-import { CircularProgress, Typography } from "@rebasepro/ui";
+import { CircularProgress, Typography } from "@corabase/ui";
 
 export const Sizes = () => (
     <div className="flex gap-6 items-end p-4">

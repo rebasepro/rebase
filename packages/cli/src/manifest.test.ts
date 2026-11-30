@@ -3,7 +3,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { RebaseBackendAppConfig } from "@rebasepro/types";
+import type { RebaseBackendAppConfig } from "@corabase/types";
 import {
     assessManagedCompatibility,
     buildableApps,
@@ -13,6 +13,7 @@ import {
     findTablesIndex,
     formatAppAddress,
     loadManifest,
+    manifestPath,
     ManifestError,
     resolveBackendPaths,
     selectDeployApp,
@@ -48,7 +49,7 @@ function mkdir(relative: string): void {
 describe("validateManifest", () => {
     it("accepts a minimal manifest", () => {
         const { manifest, issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { backend: { type: "backend",
 runtime: "managed" } }
         });
@@ -59,7 +60,7 @@ runtime: "managed" } }
 
     it("requires the rebase range", () => {
         const { issues } = validateManifest({ apps: {} });
-        expect(issues.some(i => i.path === "rebase")).toBe(true);
+        expect(issues.some(i => i.path === "corabase")).toBe(true);
     });
 
     it("names the rename when the old top-level `runtime` key is used", () => {
@@ -71,7 +72,7 @@ runtime: "managed" } }
 runtime: "managed" } }
         });
 
-        const issue = issues.find(i => i.path === "rebase");
+        const issue = issues.find(i => i.path === "corabase");
         expect(issue?.message).toMatch(/renamed/);
     });
 
@@ -79,7 +80,7 @@ runtime: "managed" } }
         // A config file that surfaces its mistakes one run at a time is a bad
         // config file.
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 web: { type: "static" },
                 backend: { type: "backend" }
@@ -94,7 +95,7 @@ runtime: "managed" } }
 
     it("rejects an unknown app type", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { thing: { type: "wat" } }
         });
         expect(issues[0].path).toBe("apps.thing.type");
@@ -110,7 +111,7 @@ runtime: "managed" } }
             ["mobile", /no longer declared/]
         ])("%s", (type, expected) => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { thing: { type } }
             });
             expect(issues[0].path).toBe("apps.thing.type");
@@ -125,7 +126,7 @@ runtime: "managed" } }
         // looks perfectly healthy.
         it.each(["/api", "/api/v2", "/health", "/metrics"])("rejects %s", (appPath) => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     web: { type: "static",
 root: "frontend",
@@ -142,7 +143,7 @@ path: appPath }
             // can act on without rethinking their topology, so it is the one
             // reported — and reporting both would be two issues for one typo.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     web: { type: "static",
 root: "frontend",
@@ -157,7 +158,7 @@ path: "/api/" }
             // The router matches at segment boundaries, and a check stricter
             // than the router rejects paths that would have worked.
             const { manifest, issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     docs: { type: "static",
 root: "docs",
@@ -172,7 +173,7 @@ path: "/apidocs" }
 
     it("rejects app names that would not survive being put in a URL", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { "My App": { type: "backend",
 runtime: "managed" } }
         });
@@ -181,7 +182,7 @@ runtime: "managed" } }
 
     it("rejects reserved app names", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { api: { type: "backend",
 runtime: "managed" } }
         });
@@ -190,7 +191,7 @@ runtime: "managed" } }
 
     it("allows at most one backend per project", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 one: { type: "backend",
 runtime: "managed" },
@@ -203,7 +204,7 @@ runtime: "managed" }
 
     it("refuses paths that escape the project directory", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static",
 root: "../../etc",
 output: "dist" } }
@@ -213,7 +214,7 @@ output: "dist" } }
 
     it("refuses absolute paths", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static",
 root: "/etc",
 output: "dist" } }
@@ -224,7 +225,7 @@ output: "dist" } }
     describe("backend.runtime", () => {
         it("is required", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { backend: { type: "backend" } }
             });
             expect(issues.find(i => i.path === "apps.backend.runtime")?.message)
@@ -233,7 +234,7 @@ output: "dist" } }
 
         it("rejects a value that is neither", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { backend: { type: "backend",
 runtime: "hosted" } }
             });
@@ -242,7 +243,7 @@ runtime: "hosted" } }
 
         it("accepts the image fields under a custom runtime", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     backend: {
                         type: "backend",
@@ -260,7 +261,7 @@ runtime: "hosted" } }
             // Accepting them silently would be accepting a Dockerfile that never
             // gets built.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     backend: { type: "backend",
 runtime: "managed",
@@ -275,7 +276,7 @@ dockerfile: "Dockerfile" }
     describe("backend.registerDatabase", () => {
         it("is carried through the parse, so a rewrite keeps it", () => {
             const { manifest, issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { backend: { type: "backend", runtime: "managed", registerDatabase: true } }
             });
             expect(issues).toEqual([]);
@@ -284,7 +285,7 @@ dockerfile: "Dockerfile" }
 
         it("must be a boolean", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { backend: { type: "backend", runtime: "managed", registerDatabase: "yes" } }
             });
             expect(issues.find(i => i.path === "apps.backend.registerDatabase")?.message).toBe("must be a boolean");
@@ -297,7 +298,7 @@ dockerfile: "Dockerfile" }
         ["usersCollection", "collections/users", /defineAuthTable in backend\/schema/]
     ])("refuses backend.%s (%j) with the codemod in the message", (field, value, why) => {
         const { manifest, issues } = validateManifest({
-            rebase: "^2",
+            corabase: "^2",
             apps: { backend: { type: "backend", runtime: "managed", [field]: value } }
         });
         expect(manifest).toBeUndefined();
@@ -309,7 +310,7 @@ dockerfile: "Dockerfile" }
 
     it("refuses a legacy key even beside the new one, rather than letting either win", () => {
         const { issues } = validateManifest({
-            rebase: "^2",
+            corabase: "^2",
             apps: { backend: { type: "backend", runtime: "managed", tables: "backend/schema", config: "config" } }
         });
         expect(issues.map(i => i.path)).toEqual(["apps.backend.config"]);
@@ -317,7 +318,7 @@ dockerfile: "Dockerfile" }
 
     it("accepts tables and carries it through", () => {
         const { manifest, issues } = validateManifest({
-            rebase: "^2",
+            corabase: "^2",
             apps: { backend: { type: "backend", runtime: "managed", tables: "db/tables" } }
         });
         expect(issues).toEqual([]);
@@ -326,7 +327,7 @@ dockerfile: "Dockerfile" }
 
     it("holds tables to the path rules", () => {
         const { issues } = validateManifest({
-            rebase: "^2",
+            corabase: "^2",
             apps: { backend: { type: "backend", runtime: "managed", tables: "../elsewhere" } }
         });
         expect(issues.find(i => i.path === "apps.backend.tables")?.message).toBe("must stay inside the project directory");
@@ -334,7 +335,7 @@ dockerfile: "Dockerfile" }
 
     it("reports backend.mode as removed rather than ignoring it", () => {
         const { issues } = validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: { backend: { type: "backend",
 runtime: "managed",
 mode: "baas" } }
@@ -346,7 +347,7 @@ mode: "baas" } }
     describe("static.path", () => {
         it("accepts an absolute sub-path", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static",
 root: "a",
 output: "a/dist",
@@ -357,7 +358,7 @@ path: "/admin" } }
 
         it.each(["admin", "../admin", "/admin/.."])("rejects %s", (bad) => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static",
 root: "a",
 output: "a/dist",
@@ -369,7 +370,7 @@ path: bad } }
 
         it("rejects a trailing slash, so mounting has one shape to reason about", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static",
 root: "a",
 output: "a/dist",
@@ -383,7 +384,7 @@ path: "/admin/" } }
             // The first one mounted swallows the other's URLs, and the loser
             // looks like it deployed fine.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     site: { type: "static",
 root: "s",
@@ -400,7 +401,7 @@ path: "/" }
 
         it("treats an omitted path as the root when checking uniqueness", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     site: { type: "static",
 root: "s",
@@ -416,7 +417,7 @@ path: "/admin" }
 
         it("rejects a value that is not a string, naming both forms", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: 42 } }
             });
             expect(issues.find(i => i.path === "apps.admin.path")?.message)
@@ -425,7 +426,7 @@ path: "/admin" }
 
         it("refuses an empty segment, which no router serves as written", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: "/admin//panel" } }
             });
             expect(issues.find(i => i.path === "apps.admin.path")?.message).toMatch(/no empty segment/);
@@ -435,7 +436,7 @@ path: "/admin" }
     /**
      * A static app on a hostname of its own: `path` written as an https URL.
      *
-     * The split is `parseAppAddress` in `@rebasepro/types`, shared with the
+     * The split is `parseAppAddress` in `@corabase/types`, shared with the
      * control plane and the runtime. What the CLI adds is the path rules on the
      * path part, the (host, path) uniqueness rule, and errors that name the
      * field and give the fix in the form the author wrote it — the one place a
@@ -444,7 +445,7 @@ path: "/admin" }
     describe("static.path as a URL", () => {
         function pathIssue(value: unknown): string | undefined {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: value } }
             });
             return issues.find(i => i.path === "apps.admin.path")?.message;
@@ -453,7 +454,7 @@ path: "/admin" }
         it("accepts a site on the project host beside an admin on its own hostname", () => {
             // The shape the feature exists for: both at "/", told apart by host.
             const { manifest, issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     backend: { type: "backend", runtime: "managed" },
                     web: { type: "static", root: "frontend", output: "frontend/dist", path: "/", spa: true },
@@ -517,7 +518,7 @@ path: "/admin" }
 
         it("refuses two apps at one hostname and path, whatever case the hostname was written in", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     admin: { type: "static", root: "a", output: "a/dist", path: "https://admin.example.com" },
                     panel: { type: "static", root: "p", output: "p/dist", path: "https://Admin.Example.com/" }
@@ -536,7 +537,7 @@ path: "/admin" }
             // equal path, the one naming the request's hostname wins there and
             // the other answers everywhere else.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     one: { type: "static", root: "a", output: "a/dist", path: first },
                     two: { type: "static", root: "b", output: "b/dist", path: second }
@@ -588,7 +589,7 @@ path: "/admin" }
     describe("static.cms", () => {
         it("accepts a route inside the app that serves it", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { web: { type: "static",
 root: "a",
 output: "a/dist",
@@ -599,10 +600,10 @@ cms: "/admin" } }
         });
 
         it("accepts an app that is entirely the CMS", () => {
-            // What `rebase init` scaffolds: one frontend, at the root, and the
+            // What `corabase init` scaffolds: one frontend, at the root, and the
             // whole of it is the panel.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static",
 root: "a",
 output: "a/dist",
@@ -614,7 +615,7 @@ cms: "/" } }
 
         it("accepts a CMS nested under a non-root app", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { app: { type: "static",
 root: "a",
 output: "a/dist",
@@ -629,7 +630,7 @@ cms: "/app/admin" } }
             // beneath its own path. The console would offer a confident link to
             // a 404, which is worse than the missing link it replaces.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { app: { type: "static",
 root: "a",
 output: "a/dist",
@@ -644,7 +645,7 @@ cms: "/admin" } }
             // `/adm` is not a prefix of `/admin` in any sense that matters — a
             // `startsWith` check would say it is.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { app: { type: "static",
 root: "a",
 output: "a/dist",
@@ -657,7 +658,7 @@ cms: "/admin" } }
 
         it("rejects a relative path with the same message `path` gets", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { web: { type: "static",
 root: "a",
 output: "a/dist",
@@ -669,10 +670,10 @@ cms: "admin" } }
 
         it("refuses a second CMS, naming the app that already has one", () => {
             // Everything downstream says "the project's CMS" — the console
-            // button, the app row, `rebase apps list`. Two would make each of
+            // button, the app row, `corabase apps list`. Two would make each of
             // them pick one arbitrarily.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: {
                     site: { type: "static",
 root: "s",
@@ -692,7 +693,7 @@ cms: "/staff/admin" }
 
         it("accepts a CMS at the root of an app on its own hostname", () => {
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: "https://admin.example.com", cms: "/" } }
             });
             expect(issues).toEqual([]);
@@ -700,7 +701,7 @@ cms: "/staff/admin" }
 
         it("measures containment against the path part of a URL", () => {
             const accepted = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: "https://admin.example.com/cms", cms: "/cms/panel" } }
             });
             expect(accepted.issues).toEqual([]);
@@ -708,7 +709,7 @@ cms: "/staff/admin" }
             // Nothing on admin.example.com answers "/other" for this app — it
             // mounts at "/cms" there — so a console link to it would be a 404.
             const refused = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: "https://admin.example.com/cms", cms: "/other" } }
             });
             expect(refused.issues.find(i => i.path === "apps.admin.cms")?.message)
@@ -723,7 +724,7 @@ cms: "/staff/admin" }
             // The app's `path` already says which hostname it answers on; a
             // second one here could only disagree with it.
             const { issues } = validateManifest({
-                rebase: "^1",
+                corabase: "^1",
                 apps: { admin: { type: "static", root: "a", output: "a/dist", path: "https://admin.example.com/cms", cms } }
             });
             expect(issues.find(i => i.path === "apps.admin.cms")?.message).toMatch(reason);
@@ -733,7 +734,7 @@ cms: "/staff/admin" }
 
 describe("static.routes", () => {
     const site = (over: Record<string, unknown> = {}) => ({ type: "static", root: "site", output: "site/dist", ...over });
-    const validate = (apps: Record<string, unknown>) => validateManifest({ rebase: "^1", apps });
+    const validate = (apps: Record<string, unknown>) => validateManifest({ corabase: "^1", apps });
 
     it("accepts exact and wildcard routes, and carries them onto the app", () => {
         const routes = [{ path: "/sitemap.xml", function: "sitemap" }, { path: "/blog/*", function: "blog" }];
@@ -816,7 +817,7 @@ describe("static.routes", () => {
 
 describe("static.redirects and static.cleanUrls", () => {
     const site = (over: Record<string, unknown> = {}) => ({ type: "static", root: "site", output: "site", ...over });
-    const validate = (apps: Record<string, unknown>) => validateManifest({ rebase: "^1", apps });
+    const validate = (apps: Record<string, unknown>) => validateManifest({ corabase: "^1", apps });
 
     it("accepts redirects and cleanUrls, and carries them onto the app", () => {
         const redirects = [
@@ -850,7 +851,7 @@ describe("static.redirects and static.cleanUrls", () => {
         const redirects = [{ from: "/old", to: "/new" }];
         const { manifest } = validate({ site: site({ redirects, cleanUrls: false }) });
         writeManifest(scratch, manifest!);
-        const written = JSON.parse(fs.readFileSync(path.join(scratch, "rebase.json"), "utf8"));
+        const written = JSON.parse(fs.readFileSync(path.join(scratch, "corabase.json"), "utf8"));
         expect(written.apps.site).toMatchObject({ redirects, cleanUrls: false });
     });
 
@@ -951,7 +952,7 @@ describe("static.redirects and static.cleanUrls", () => {
 
 describe("static.frameAncestors", () => {
     const site = (frameAncestors: unknown) => ({ type: "static", root: "site", output: "site/dist", frameAncestors });
-    const validate = (frameAncestors: unknown) => validateManifest({ rebase: "^1", apps: { site: site(frameAncestors) } });
+    const validate = (frameAncestors: unknown) => validateManifest({ corabase: "^1", apps: { site: site(frameAncestors) } });
 
     it("accepts a list of origins and carries it onto the app", () => {
         const origins = ["https://admin.example.com", "http://localhost:5173"];
@@ -1000,7 +1001,7 @@ describe("unknown fields", () => {
     afterEach(() => { console.warn = warn; });
 
     const validate = (app: Record<string, unknown>) =>
-        validateManifest({ rebase: "^1",
+        validateManifest({ corabase: "^1",
 apps: { admin: app } });
 
     it("does not also call a refused legacy field unknown", () => {
@@ -1039,7 +1040,7 @@ pathh: "/admin" });
     it("says nothing about a manifest that uses only known fields", () => {
         // A guard that cries wolf gets ignored, and then it is not a guard.
         validateManifest({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: { type: "backend",
 runtime: "custom",
@@ -1086,13 +1087,13 @@ describe("synthesizeManifest", () => {
 
         const manifest = synthesizeManifest(scratch);
 
-        expect(manifest.rebase).toBe(CURRENT_RUNTIME_RANGE);
+        expect(manifest.corabase).toBe(CURRENT_RUNTIME_RANGE);
         expect(manifest.apps.backend).toMatchObject({ type: "backend",
 runtime: "managed" });
         expect(manifest.apps.web.type).toBe("static");
     });
 
-    it("writes only what differs from a default, as the scaffold's rebase.json does", () => {
+    it("writes only what differs from a default, as the scaffold's corabase.json does", () => {
         mkdir("backend/schema");
         mkdir("backend/functions");
         mkdir("backend/crons");
@@ -1174,7 +1175,7 @@ describe("loadManifest", () => {
 
     it("reads a real file when present", () => {
         writeManifest(scratch, {
-            rebase: "^1",
+            corabase: "^1",
             apps: { backend: { type: "backend",
 runtime: "managed" } }
         });
@@ -1182,17 +1183,17 @@ runtime: "managed" } }
         const loaded = loadManifest(scratch);
 
         expect(loaded.source).toBe("file");
-        expect(loaded.filePath).toBe(path.join(scratch, "rebase.json"));
+        expect(loaded.filePath).toBe(path.join(scratch, "corabase.json"));
     });
 
     it("throws on a malformed manifest instead of silently building something else", () => {
-        fs.writeFileSync(path.join(scratch, "rebase.json"), "{ nope");
+        fs.writeFileSync(path.join(scratch, "corabase.json"), "{ nope");
         expect(() => loadManifest(scratch)).toThrow(ManifestError);
     });
 
     it("carries the validation issues on the error", () => {
         fs.writeFileSync(
-            path.join(scratch, "rebase.json"),
+            path.join(scratch, "corabase.json"),
             JSON.stringify({ apps: { web: { type: "static" } } })
         );
 
@@ -1207,7 +1208,7 @@ runtime: "managed" } }
 
     it("round-trips through writeManifest", () => {
         const original = {
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: { type: "backend" as const,
 runtime: "managed" as const },
@@ -1225,12 +1226,12 @@ runtime: "managed" as const },
     });
 
     it("keeps a URL path as written through a rewrite", () => {
-        // `rebase eject` loads the manifest and writes it back. A load that
+        // `corabase eject` loads the manifest and writes it back. A load that
         // stored the split pieces would have that rewrite turn
         // "https://admin.example.com" into "/" — the app silently moved off
         // its hostname, in a commit about the backend's runtime.
         const original = {
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 admin: {
                     type: "static" as const,
@@ -1241,11 +1242,11 @@ runtime: "managed" as const },
                 }
             }
         };
-        fs.writeFileSync(path.join(scratch, "rebase.json"), JSON.stringify(original));
+        fs.writeFileSync(path.join(scratch, "corabase.json"), JSON.stringify(original));
 
         writeManifest(scratch, loadManifest(scratch).manifest);
 
-        expect(JSON.parse(fs.readFileSync(path.join(scratch, "rebase.json"), "utf8")).apps).toEqual(original.apps);
+        expect(JSON.parse(fs.readFileSync(path.join(scratch, "corabase.json"), "utf8")).apps).toEqual(original.apps);
     });
 });
 
@@ -1254,8 +1255,8 @@ runtime: "managed" as const },
  *
  * `writeManifest` emitted exactly `$schema`, `rebase` and `apps`, and two
  * commands with no visible relationship to either key rewrite this file:
- * `rebase eject` (whose output announces `rebase.json … runtime: custom`) and
- * `rebase apps init --force`. So an organisation's committed
+ * `corabase eject` (whose output announces `corabase.json … runtime: custom`) and
+ * `corabase apps init --force`. So an organisation's committed
  * `"telemetry": false` — the only repository-wide privacy control the CLI
  * honours, which overrides every developer's own opt-in — was silently deleted,
  * and with it a multi-bucket project's whole `storage` topology.
@@ -1277,12 +1278,13 @@ describe("writeManifest preserves the whole file", () => {
         const body = /export interface RebaseProjectManifest \{([\s\S]*?)\n\}/.exec(source)?.[1];
         expect(body, "RebaseProjectManifest not found — did the interface move?").toBeTruthy();
         // Top-level members only: nested object literals are indented deeper.
-        return [...(body as string).matchAll(/^ {4}(\$?[a-zA-Z]+)\??:/gm)].map(m => m[1]);
+        // `rebase` is the deprecated pre-0.39 spelling of `corabase`: read, never written.
+        return [...(body as string).matchAll(/^ {4}(\$?[a-zA-Z]+)\??:/gm)].map(m => m[1]).filter(key => key !== "rebase");
     }
 
     const full = {
-        $schema: "https://corabase.dev/schemas/rebase.json",
-        rebase: "^1",
+        $schema: "https://corabase.dev/schemas/corabase.json",
+        corabase: "^1",
         apps: {
             backend: {
                 type: "backend" as const,
@@ -1303,15 +1305,15 @@ describe("writeManifest preserves the whole file", () => {
     });
 
     it("keeps the telemetry opt-out a rewrite did not model", () => {
-        // `rebase apps init --force` writes a *synthesized* manifest: it cannot
+        // `corabase apps init --force` writes a *synthesized* manifest: it cannot
         // know either key, because both are authored rather than inferred.
         fs.writeFileSync(
-            path.join(scratch, "rebase.json"),
+            path.join(scratch, "corabase.json"),
             `${JSON.stringify(full, null, 4)}\n`
         );
 
         writeManifest(scratch, {
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: {
                     type: "backend",
@@ -1329,7 +1331,7 @@ describe("writeManifest preserves the whole file", () => {
 
     it("carries a key it has never heard of", () => {
         fs.writeFileSync(
-            path.join(scratch, "rebase.json"),
+            path.join(scratch, "corabase.json"),
             `${JSON.stringify({
                 ...full,
                 someFutureKey: { kept: true }
@@ -1338,7 +1340,7 @@ describe("writeManifest preserves the whole file", () => {
 
         writeManifest(scratch, full);
 
-        const raw = JSON.parse(fs.readFileSync(path.join(scratch, "rebase.json"), "utf8"));
+        const raw = JSON.parse(fs.readFileSync(path.join(scratch, "corabase.json"), "utf8"));
         expect(raw.someFutureKey).toEqual({ kept: true });
     });
 
@@ -1346,7 +1348,7 @@ describe("writeManifest preserves the whole file", () => {
         // `generate-sdk --register` adds `registerDatabase` and writes the
         // validated manifest back, whose apps are constructed field by field:
         // `futureField` and the typo `pathh` used to vanish from the file.
-        fs.writeFileSync(path.join(scratch, "rebase.json"), `${JSON.stringify({
+        fs.writeFileSync(path.join(scratch, "corabase.json"), `${JSON.stringify({
             ...full,
             apps: {
                 backend: { type: "backend", runtime: "managed", futureField: { on: true } },
@@ -1359,18 +1361,18 @@ describe("writeManifest preserves the whole file", () => {
             apps: { ...loaded.apps, backend: { ...loaded.apps.backend, registerDatabase: true } as RebaseBackendAppConfig }
         });
 
-        const raw = JSON.parse(fs.readFileSync(path.join(scratch, "rebase.json"), "utf8"));
+        const raw = JSON.parse(fs.readFileSync(path.join(scratch, "corabase.json"), "utf8"));
         expect(raw.apps.backend).toEqual({ type: "backend", runtime: "managed", registerDatabase: true, futureField: { on: true } });
         expect(raw.apps.admin.pathh).toBe("/admin");
     });
 
     it("does not carry an old app's fields onto an app of another type, or one the caller removed", () => {
-        fs.writeFileSync(path.join(scratch, "rebase.json"), `${JSON.stringify({
+        fs.writeFileSync(path.join(scratch, "corabase.json"), `${JSON.stringify({
             ...full,
             apps: { backend: { type: "backend", runtime: "managed", futureField: 1 }, gone: { type: "backend", runtime: "managed", x: 1 } }
         }, null, 4)}\n`);
-        writeManifest(scratch, { rebase: "^1", apps: { backend: { type: "static", root: "web", output: "web/dist" } } });
-        const raw = JSON.parse(fs.readFileSync(path.join(scratch, "rebase.json"), "utf8"));
+        writeManifest(scratch, { corabase: "^1", apps: { backend: { type: "static", root: "web", output: "web/dist" } } });
+        const raw = JSON.parse(fs.readFileSync(path.join(scratch, "corabase.json"), "utf8"));
         expect(raw.apps.backend).not.toHaveProperty("futureField");
         expect(raw.apps).not.toHaveProperty("gone");
     });
@@ -1379,7 +1381,7 @@ describe("writeManifest preserves the whole file", () => {
         // `"telemetry": "false"` is the mistake that leaves sharing on while
         // looking like it is off.
         fs.writeFileSync(
-            path.join(scratch, "rebase.json"),
+            path.join(scratch, "corabase.json"),
             JSON.stringify({
                 ...full,
                 telemetry: "false"
@@ -1392,7 +1394,7 @@ describe("writeManifest preserves the whole file", () => {
 
 describe("selectDeployApp", () => {
     const manifest = (apps: Record<string, unknown>) =>
-        validateManifest({ rebase: "^1",
+        validateManifest({ corabase: "^1",
 apps }).manifest!;
 
     const BACKEND = { type: "backend",
@@ -1441,7 +1443,7 @@ admin: STATIC("/admin") });
     });
 
     it("says so when there is nothing to deploy at all", () => {
-        expect(() => selectDeployApp({ rebase: "^1",
+        expect(() => selectDeployApp({ corabase: "^1",
 apps: {} })).toThrow(/no apps/);
     });
 });
@@ -1449,7 +1451,7 @@ apps: {} })).toThrow(/no apps/);
 describe("cmsMountOf", () => {
     it("finds the app that mounts the CMS and where", () => {
         const mount = cmsMountOf({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: { type: "backend", runtime: "managed" },
                 web: { type: "static", root: "f", output: "f/dist", path: "/", cms: "/admin" }
@@ -1463,7 +1465,7 @@ describe("cmsMountOf", () => {
         // A caller holding a local or project URL must not append the app's
         // `path` to it — that is how `http://localhost:5173https://…` happens.
         const mount = cmsMountOf({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 web: { type: "static", root: "frontend", output: "frontend/dist", path: "/" },
                 admin: { type: "static", root: "admin", output: "admin/dist", path: "https://Admin.Dadaki.com", cms: "/" }
@@ -1476,7 +1478,7 @@ describe("cmsMountOf", () => {
         // Not "the CMS is at /" — the project has not said, and every caller
         // renders not-knowing as nothing rather than as a guess.
         expect(cmsMountOf({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static", root: "f", output: "f/dist", path: "/" } }
         })).toBeUndefined();
     });
@@ -1504,7 +1506,7 @@ describe("compareMountOrder", () => {
 describe("buildableApps", () => {
     it("builds the backend before anything that might consume its SDK", () => {
         const order = buildableApps({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 site: { type: "static",
 root: "site",
@@ -1526,7 +1528,7 @@ path: "/admin" }
 describe("assessManagedCompatibility", () => {
     it("accepts a backend that declares the managed runtime", () => {
         const result = assessManagedCompatibility({
-            rebase: "^1",
+            corabase: "^1",
             apps: {
                 backend: { type: "backend",
 runtime: "managed" },
@@ -1542,7 +1544,7 @@ output: "f/dist" }
 
     it("reads the declared value rather than deducing one", () => {
         const result = assessManagedCompatibility({
-            rebase: "^1",
+            corabase: "^1",
             apps: { backend: { type: "backend",
 runtime: "custom",
 dockerfile: "Dockerfile" } }
@@ -1556,7 +1558,7 @@ dockerfile: "Dockerfile" } }
         // A frontend-only repository is a normal thing in a multi-repo project;
         // it simply is not the repository that selects the runtime.
         const result = assessManagedCompatibility({
-            rebase: "^1",
+            corabase: "^1",
             apps: { web: { type: "static",
 root: "f",
 output: "f/dist" } }
@@ -1637,5 +1639,25 @@ describe("findTablesIndex", () => {
 
     it("is undefined for a directory with no index, or no directory", () => {
         expect(findTablesIndex(path.join(scratch, "backend/schema"))).toBeUndefined();
+    });
+});
+
+describe("a manifest from before the rename to Corabase", () => {
+    let dir: string;
+    beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), "legacy-manifest-")); });
+    afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
+
+    it("still loads from rebase.json, with its range under `rebase`", () => {
+        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify({ rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
+        const loaded = loadManifest(dir);
+        expect(loaded.manifest.corabase).toBe("^1");
+        expect(manifestPath(dir)).toBe(path.join(dir, "rebase.json"));
+    });
+
+    it("prefers corabase.json when both are there", () => {
+        fs.writeFileSync(path.join(dir, "rebase.json"), JSON.stringify({ rebase: "^1", apps: {} }));
+        fs.writeFileSync(path.join(dir, "corabase.json"), JSON.stringify({ corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" } } }));
+        expect(manifestPath(dir)).toBe(path.join(dir, "corabase.json"));
+        expect(Object.keys(loadManifest(dir).manifest.apps)).toEqual(["backend"]);
     });
 });

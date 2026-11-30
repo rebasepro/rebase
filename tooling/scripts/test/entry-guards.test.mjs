@@ -2,7 +2,7 @@
  * Tests for `check-entry-guards.mjs`.
  *
  * The driver CLI's `import.meta.url === \`file://${argv1Real}\`` never held in a
- * project whose path had a space, so every `rebase db | schema | doctor`
+ * project whose path had a space, so every `corabase db | schema | doctor`
  * command exited 0 having done nothing. The gate refuses that comparison and
  * its `endsWith` cousin, and lets through the two that compare like with like.
  *

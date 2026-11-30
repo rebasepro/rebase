@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 import { etagOf } from "../src/table";
 import { OfflineManager, type OfflineConfig } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";

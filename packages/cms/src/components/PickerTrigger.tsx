@@ -1,5 +1,5 @@
 import * as React from "react";
-import { PopoverPrimitive } from "@rebasepro/ui";
+import { PopoverPrimitive } from "@corabase/ui";
 
 /**
  * The trigger of a picker's popover, or — given an anchor — a plain child

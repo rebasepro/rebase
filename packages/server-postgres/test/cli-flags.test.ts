@@ -6,10 +6,10 @@
  * undeclared flag into `_`. So the flag was accepted, ignored, and never
  * mentioned:
  *
- *  - `rebase db push --alow-destructive` pushed with the destructive gate still
+ *  - `corabase db push --alow-destructive` pushed with the destructive gate still
  *    shut, and the refusal that followed read as Corabase ignoring the flag the
  *    developer had just typed.
- *  - `rebase schema generate --ouput src/schema.ts` wrote the default path and
+ *  - `corabase schema generate --ouput src/schema.ts` wrote the default path and
  *    said nothing, so the next build compiled a schema nobody had regenerated.
  *
  * These assert both directions, because the risk of the fix is the other one:
@@ -40,20 +40,20 @@ const line = (...args: string[]) => args;
 /**
  * The `--help` usage lines, read out of the CLI's own help pages.
  *
- * The help lives in `packages/cli` and the specs live here, because `rebase db
+ * The help lives in `packages/cli` and the specs live here, because `corabase db
  * --help` must answer without *running* the driver. Two packages, two lists,
  * one contract — so the test reads the other package's source rather than
  * restating it, the way `help-coverage.test.ts` reads a dispatcher's cases.
  *
  * Keyed the way {@link DRIVER_FLAG_SPECS} is, off the usage string itself:
- * every one of them opens `rebase <domain> <subcommand>`.
+ * every one of them opens `corabase <domain> <subcommand>`.
  */
 function usageStrings(): Record<string, string> {
     const cliCommands = path.resolve(__dirname, "..", "..", "cli", "src", "commands");
     const usages: Record<string, string> = {};
     for (const file of ["db.ts", "schema.ts"]) {
         const source = fs.readFileSync(path.join(cliCommands, file), "utf8");
-        for (const [, usage] of source.matchAll(/^\s+usage: "(rebase [^"]+)",?$/gm)) {
+        for (const [, usage] of source.matchAll(/^\s+usage: "(corabase [^"]+)",?$/gm)) {
             const [, domain, subcommand] = usage.split(" ");
             if (subcommand && !subcommand.startsWith("<") && !subcommand.startsWith("[")) {
                 usages[`${domain} ${subcommand}`] = usage;
@@ -70,7 +70,7 @@ function usageStrings(): Record<string, string> {
 describe("assertKnownFlags", () => {
     it("rejects a misspelled --allow-destructive", () => {
         expect(() => assertKnownFlags("db", "push", line("db", "push", "--alow-destructive")))
-            .toThrow(/`rebase db push` has no option --alow-destructive — did you mean --allow-destructive\? Nothing was run\./);
+            .toThrow(/`corabase db push` has no option --alow-destructive — did you mean --allow-destructive\? Nothing was run\./);
     });
 
     // The sentence `db backup`, `restore`, `branch` and the CLI's own parser
@@ -78,12 +78,12 @@ describe("assertKnownFlags", () => {
     // mean --y?) — run …`.
     it("says it in the words every other command does, and lists the options when nothing is near", () => {
         expect(() => assertKnownFlags("db", "migrate", line("db", "migrate", "--zzz")))
-            .toThrow("`rebase db migrate` has no option --zzz — it takes --schema-dir, --database, --all-databases, --baseline, --refuse-destructive. Nothing was run. See `rebase db --help`.");
+            .toThrow("`corabase db migrate` has no option --zzz — it takes --schema-dir, --database, --all-databases, --baseline, --refuse-destructive. Nothing was run. See `corabase db --help`.");
     });
 
     it("points at the help for the command that was named", () => {
         expect(() => assertKnownFlags("db", "push", line("db", "push", "--alow-destructive")))
-            .toThrow(/rebase db --help/);
+            .toThrow(/corabase db --help/);
     });
 
     it("rejects a misspelled --output on schema generate", () => {
@@ -184,7 +184,7 @@ describe("assertKnownFlags", () => {
 /**
  * The help page and the spec are one contract, checked in both directions.
  *
- * `rebase db push --help` documented `[--dry-run]`; the spec did not list it;
+ * `corabase db push --help` documented `[--dry-run]`; the spec did not list it;
  * `assertKnownFlags` then answered `unknown or unexpected option: --dry-run` to
  * a line the command's own help had just offered. Nothing failed — the test
  * that was supposed to cover this hand-listed three flags and was green.
@@ -199,7 +199,7 @@ describe("the help page and the flag spec", () => {
         // is the exact shape of the `--dry-run` drift.
         const problems = assertSpecMatchesUsage(
             { "db push": { "--yes": Boolean } },
-            { "db push": "rebase db push [--dry-run] [--yes]" }
+            { "db push": "corabase db push [--dry-run] [--yes]" }
         );
         expect(problems).toEqual(["`db push` documents --dry-run in its usage line but the spec rejects it"]);
     });
@@ -207,7 +207,7 @@ describe("the help page and the flag spec", () => {
     it("reports a flag the spec accepts and no help mentions", () => {
         const problems = assertSpecMatchesUsage(
             { "db push": { "--yes": Boolean, "--force": Boolean } },
-            { "db push": "rebase db push [--yes]" }
+            { "db push": "corabase db push [--yes]" }
         );
         expect(problems).toEqual(["`db push` accepts --force but no usage line documents it"]);
     });
@@ -215,22 +215,22 @@ describe("the help page and the flag spec", () => {
     it("does not ask for a line per alias, or per flag the CLI relays", () => {
         const problems = assertSpecMatchesUsage(
             { "db push": { "--yes": Boolean, "-y": "--yes", "--docker": Boolean } },
-            { "db push": "rebase db push [--yes]" }
+            { "db push": "corabase db push [--yes]" }
         );
         expect(problems).toEqual([]);
     });
 
     it("says nothing about a command that parses its own line", () => {
-        expect(assertSpecMatchesUsage({}, { "db branch": "rebase db branch <create|list> [--force]" })).toEqual([]);
+        expect(assertSpecMatchesUsage({}, { "db branch": "corabase db branch <create|list> [--force]" })).toEqual([]);
     });
 });
 
 /**
  * One destination flag, two spellings, accepted everywhere either is.
  *
- * `--out` is the primary name on `rebase build`, an alias on `generate-sdk`,
+ * `--out` is the primary name on `corabase build`, an alias on `generate-sdk`,
  * `db backup` and `cloud env pull`, and was refused outright by all three
- * `schema` commands — so `rebase schema generate --out /tmp/x.ts`, typed by
+ * `schema` commands — so `corabase schema generate --out /tmp/x.ts`, typed by
  * someone who had just used `--out` on `build`, answered "unknown or unexpected
  * option". Neither name can be retired: both are shipped. The rule is that a
  * spec naming one names both, and it is checked over the specs rather than
@@ -292,8 +292,8 @@ describe("a switch given a value", () => {
     it.each(["--yes=no", "--dry-run=maybe", "--debug="])("is refused on db push when it is not true, false, 1 or 0: %s", (typed) => {
         const flag = typed.slice(0, typed.indexOf("="));
         expect(() => assertKnownFlags("db", "push", line("db", "push", typed))).toThrow(
-            `\`rebase db push\` cannot read ${typed}: ${flag} is a switch, and after its = it takes true or 1 to turn it on, ` +
-            "false or 0 to turn it off. Nothing was run. See `rebase db --help`."
+            `\`corabase db push\` cannot read ${typed}: ${flag} is a switch, and after its = it takes true or 1 to turn it on, ` +
+            "false or 0 to turn it off. Nothing was run. See `corabase db --help`."
         );
     });
 
@@ -307,10 +307,10 @@ describe("a switch given a value", () => {
         expect(parseCommandFlags({ "--clean": Boolean }, ["x.dump", "--clean=false"], "db restore")["--clean"]).toBeUndefined();
         expect(parseCommandFlags({ "--clean": Boolean }, ["x.dump", "--clean=true"], "db restore")["--clean"]).toBe(true);
         expect(() => parseCommandFlags({ "--clean": Boolean }, ["x.dump", "--clean=maybe"], "db restore"))
-            .toThrow("`rebase db restore` cannot read --clean=maybe: --clean is a switch, and after its = it takes true or 1 to turn it on, false or 0 to turn it off. Nothing was run. See `rebase db restore --help`.");
+            .toThrow("`corabase db restore` cannot read --clean=maybe: --clean is a switch, and after its = it takes true or 1 to turn it on, false or 0 to turn it off. Nothing was run. See `corabase db restore --help`.");
         expect(() => unexpectedBranchArgs(["create", "x", "--force=false"])).not.toThrow();
         expect(() => unexpectedBranchArgs(["create", "x", "--force=maybe"]))
-            .toThrow(/`rebase db branch create` cannot read --force=maybe: .* See `rebase db branch --help`\./);
+            .toThrow(/`corabase db branch create` cannot read --force=maybe: .* See `corabase db branch --help`\./);
     });
 
     // `prune` parses permissively, and `arg` read `--yes=false` as a yes.
@@ -334,7 +334,7 @@ describe("a switch given a value", () => {
 
 /**
  * One argument holding a flag and its value, quoted together, as
- * `rebase db branch create x "--from postgres://u:pw@h/db"`: the driver's
+ * `corabase db branch create x "--from postgres://u:pw@h/db"`: the driver's
  * parsers matched arg's message up to the first space, found nothing, and
  * rethrew arg's own error, which quotes the argument whole, password and all.
  */
@@ -343,9 +343,9 @@ describe("an argument holding a flag and its value", () => {
 
     it("is refused by db push as that, masked", () => {
         expect(() => assertKnownFlags("db", "push", line("db", "push", `--schema-di ${URL_WITH_PASSWORD}`))).toThrow(
-            "`rebase db push` has no option \"--schema-di postgres://app:***@db.example.com/prod?sslmode=require\": " +
+            "`corabase db push` has no option \"--schema-di postgres://app:***@db.example.com/prod?sslmode=require\": " +
             "that is a flag and a value in one argument, quoted together. " +
-            "Write them as two arguments, --schema-dir <value>, or as --schema-dir=<value>. Nothing was run. See `rebase db --help`."
+            "Write them as two arguments, --schema-dir <value>, or as --schema-dir=<value>. Nothing was run. See `corabase db --help`."
         );
     });
 

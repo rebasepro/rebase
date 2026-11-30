@@ -1,7 +1,7 @@
 import { isSyncedPlan } from "./schema/destructive-sql";
 
 /**
- * The steps `rebase db push` takes once the dry-run has been read and gated.
+ * The steps `corabase db push` takes once the dry-run has been read and gated.
  *
  * Callbacks rather than calls, so the order is testable without a database or
  * an Atlas binary: `cli.ts` itself cannot be loaded by the jest suite.

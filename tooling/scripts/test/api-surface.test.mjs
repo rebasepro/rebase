@@ -180,7 +180,7 @@ test("a removal is never banked, even beside an addition", () => {
  *
  * The parser skipped the `## <pkg>` headers and keyed every line on
  * `kind Name` alone, so the second package's line overwrote the first's. With
- * `const rebase` in both `@rebasepro/server` and `@rebasepro/server/functions`,
+ * `const rebase` in both `@corabase/server` and `@corabase/server/functions`,
  * deleting it from `/functions` — the entry point tenant functions import —
  * printed "API surface unchanged". The real baseline has ~90 such names.
  */
@@ -206,17 +206,17 @@ test("a removal from one package is not hidden by the same export in another", (
     assert.deepEqual(moved.added, ["@fixture/b: function helper"]);
 });
 
-test("the committed baseline reports a removal from @rebasepro/server/functions", () => {
+test("the committed baseline reports a removal from @corabase/server/functions", () => {
     const baseline = fs.readFileSync(path.join(ROOT, "contracts/server.api.txt"), "utf8");
-    const section = baseline.indexOf("\n## @rebasepro/server/functions\n");
+    const section = baseline.indexOf("\n## @corabase/server/functions\n");
     assert.ok(section > 0, "the baseline tracks the functions entry point");
     const line = baseline.slice(section).split("\n").find(l => l.startsWith("const rebase"));
     assert.ok(line, "the functions entry point exports the singleton");
     assert.ok(baseline.slice(0, section).split("\n").some(l => l.startsWith("const rebase")),
-        "and so does @rebasepro/server — the duplicate this test is about");
+        "and so does @corabase/server — the duplicate this test is about");
 
     const without = baseline.slice(0, section) + baseline.slice(section).replace(`\n${line}\n`, "\n");
-    assert.deepEqual(classify(baseline, without).removed, ["@rebasepro/server/functions: const rebase"]);
+    assert.deepEqual(classify(baseline, without).removed, ["@corabase/server/functions: const rebase"]);
 });
 
 test("mustHaveMembers refuses a render that went blind again", () => {

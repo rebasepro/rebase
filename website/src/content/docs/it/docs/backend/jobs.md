@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e21b0515cf58869
+sourceHash: fed3b383148859df
 title: Job in background
 sidebar_label: Job in background
 description: "Una coda di job persistente basata su Postgres: lavoro che sopravvive a un riavvio, ritentato con backoff, con i fallimenti conservati anziché scartati."
@@ -22,7 +22,7 @@ Utilizzalo per le attività che non devono andare perdute e non devono essere es
 ## Abilitazione
 
 :::note[Dove va inserito]
-**Runtime gestito** — da nessuna parte. `jobs` accetta *funzioni* di gestione (handler), che nessuna variabile d'ambiente e nessun export di `backend/storage.ts` o `backend/hooks.ts` può contenere, quindi un progetto generato tramite scaffold non può abilitare la coda. Esegui `rebase eject` (o scrivi un [server personalizzato](/docs/backend/custom-server/)) per accedervi. `REBASE_JOB_WORKERS` nel file `.env` decide solo se i worker di una coda già abilitata vengono eseguiti in *questo* processo.
+**Runtime gestito** — da nessuna parte. `jobs` accetta *funzioni* di gestione (handler), che nessuna variabile d'ambiente e nessun export di `backend/storage.ts` o `backend/hooks.ts` può contenere, quindi un progetto generato tramite scaffold non può abilitare la coda. Esegui `corabase eject` (o scrivi un [server personalizzato](/docs/backend/custom-server/)) per accedervi. `CORABASE_JOB_WORKERS` nel file `.env` decide solo se i worker di una coda già abilitata vengono eseguiti in *questo* processo.
 
 **Ejected** — il blocco `jobs` in `initializeRebaseBackend({ … })`, come mostrato di seguito.
 
@@ -74,7 +74,7 @@ Un handler fallisce lanciando un'eccezione. Non esiste `return false` — un boo
 
 - **Tentativi rimanenti** → torna a `pending`, con `run_at` posticipato dal backoff (1s, 5s, 25s … limitato a un'ora; sovrascrivibile con `backoff`).
 - **Nessun tentativo rimasto** → `failed`, e la riga *rimane*. Una coda che scarta silenziosamente ciò che non è riuscita a consegnare è indistinguibile da una che non ha nulla da fare.
-- **Un fallimento che nessun retry può risolvere** → lancia `PermanentJobError`, da `@rebasepro/server`: il job passa a `failed` a questo tentativo, con il messaggio impostato come `last_error`, invece di consumare i tentativi rimanenti.
+- **Un fallimento che nessun retry può risolvere** → lancia `PermanentJobError`, da `@corabase/server`: il job passa a `failed` a questo tentativo, con il messaggio impostato come `last_error`, invece di consumare i tentativi rimanenti.
 
 ```sql
 SELECT task, attempts, last_error, updated_at
@@ -128,14 +128,14 @@ Un'istanza prende in carico solo i task per cui possiede un handler. Durante un 
 
 ## Scansione degli orfani dello storage
 
-`rebase storage orphans` viene eseguito su questa coda quando è attiva: ogni scansione, e ogni eliminazione derivante da una scansione, è un job `storage.orphans`, con un solo tentativo. Il backend registra autonomamente l'handler in ogni processo con lo storage configurato, e viene eseguito solo dai processi in cui i job worker sono attivi. Una scansione è vincolata da `timeoutMs` come qualsiasi altro job, quindi una sorgente troppo grande per essere esaminata in 15 minuti richiede un `timeoutMs` più alto, oppure 0. In assenza della coda, il server esegue invece la scansione all'interno del proprio processo. Consulta [la CLI](/docs/cli/#rebase-storage).
+`corabase storage orphans` viene eseguito su questa coda quando è attiva: ogni scansione, e ogni eliminazione derivante da una scansione, è un job `storage.orphans`, con un solo tentativo. Il backend registra autonomamente l'handler in ogni processo con lo storage configurato, e viene eseguito solo dai processi in cui i job worker sono attivi. Una scansione è vincolata da `timeoutMs` come qualsiasi altro job, quindi una sorgente troppo grande per essere esaminata in 15 minuti richiede un `timeoutMs` più alto, oppure 0. In assenza della coda, il server esegue invece la scansione all'interno del proprio processo. Consulta [la CLI](/docs/cli/#corabase-storage).
 
 ## Webhook persistenti
 
 [`WebhookDispatcher`](/docs/recipes/webhooks) accoda le proprie consegne in memoria per impostazione predefinita, il che significa che un crash o un deploy tra la modifica e la consegna provoca la perdita dell'evento. Assegnagli la coda e ciascuna consegna diventerà una riga nel database:
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@rebasepro/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
 const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
 

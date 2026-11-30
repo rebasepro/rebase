@@ -1,5 +1,5 @@
 ---
-sourceHash: 293c14de9200de9f
+sourceHash: 5127612e4327ac4b
 title: Inférence de types
 sidebar_label: Inférence de types
 description: "InferRow, InferInsert et InferUpdate lisent les colonnes et les modificateurs d'une table pour typer les lignes qu'elle renvoie et les écritures qu'elle accepte — dans les hooks, dans le code serveur et dans un frontend qui importe le type de la table."
@@ -9,7 +9,7 @@ Les types TypeScript d'une table sont déduits de sa déclaration. Rien n'est é
 deux fois : modifiez une colonne, et chaque type qui en découle change avec elle.
 
 ```ts
-import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@rebasepro/server/schema";
+import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -69,7 +69,7 @@ la colonne lorsque vous souhaitez son type exact ; les types générés par le S
 dans les deux cas.
 
 ```ts
-import { defineTable, col, rel, type InferRow } from "@rebasepro/server/schema";
+import { defineTable, col, rel, type InferRow } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const comments = defineTable("comments", {
@@ -92,11 +92,11 @@ type Comment = InferRow<typeof comments>;
 `ColumnKeyOf<typeof posts>` est l'union des clés de colonne d'une table, et
 `RelationKeyOf<typeof posts>` l'union des noms de ses relations. Les deux fonctionnent
 également sur les vues. Utilisez-les pour typer le code qui prend une colonne ou une relation par son nom.
-Ils proviennent de `@rebasepro/types`, d'où `@rebasepro/server/schema` ne
+Ils proviennent de `@corabase/types`, d'où `@corabase/server/schema` ne
 les réexporte pas :
 
 ```ts
-import type { ColumnKeyOf, RelationKeyOf } from "@rebasepro/types";
+import type { ColumnKeyOf, RelationKeyOf } from "@corabase/types";
 import type { posts } from "./posts";
 
 type PostColumn = ColumnKeyOf<typeof posts>;     // "id" | "title" | "status" | …
@@ -117,7 +117,7 @@ d'un champ JSON reçoit `T | undefined`, ou `T` après `.required()`.
 Un frontend peut importer le **type** d'une table depuis `backend/schema`, jamais sa valeur :
 
 ```ts
-import type { InferRow } from "@rebasepro/server/schema";
+import type { InferRow } from "@corabase/server/schema";
 import type { posts } from "../../backend/schema/posts";
 
 export function PostTitle({ post }: { post: InferRow<typeof posts> }) {

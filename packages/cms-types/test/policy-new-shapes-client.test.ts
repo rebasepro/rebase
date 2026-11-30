@@ -2,16 +2,16 @@
  * The panel's client-side evaluator (`checkOperation`) on the two rule shapes
  * the Postgres-first spec's `rls` example added — a `PolicyShorthand`
  * condition and `access` combined with a condition. The compiler, policy
- * names and import path are tested in `@rebasepro/common`
+ * names and import path are tested in `@corabase/common`
  * (`policy-new-shapes.test.ts`).
  */
 import {
     type PolicyCondition,
     type SecurityRule,
     type User
-} from "@rebasepro/types";
-import { evaluatePolicy, securityRuleToConditions } from "@rebasepro/common";
-import { checkOperation, compileRulePolicies, type CollectionConfig, type AuthState, type Entity } from "@rebasepro/cms-types";
+} from "@corabase/types";
+import { evaluatePolicy, securityRuleToConditions } from "@corabase/common";
+import { checkOperation, compileRulePolicies, type CollectionConfig, type AuthState, type Entity } from "@corabase/cms-types";
 
 const SIGNED_IN = "(SELECT rebase.uid()) IS NOT NULL AND (SELECT rebase.uid()) NOT IN ('anonymous', 'anon')";
 

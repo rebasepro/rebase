@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import MarkdownField from "../MarkdownField";
 import CoverPreview from "../CoverPreview";

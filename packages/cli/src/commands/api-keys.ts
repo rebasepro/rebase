@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase api-keys <action>
+ * CLI command: corabase api-keys <action>
  *
  * The project's service keys, through `/api/admin/api-keys`, authenticated with
  * the service key from `.env`.
@@ -13,7 +13,7 @@
  */
 import chalk from "chalk";
 import arg from "arg";
-import { createRebaseClient, RebaseApiError } from "@rebasepro/client";
+import { createRebaseClient, RebaseApiError } from "@corabase/client";
 import {
     ADMIN_SCOPES,
     DATA_PLANE_SCOPES,
@@ -24,7 +24,7 @@ import {
     type CreateApiKeyRequest,
     type UpdateApiKeyRequest,
     type ScopeSummary
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { findProjectRoot } from "../utils/project";
 import { PROJECT_TARGET_FLAGS, cloudTargetNote, projectServiceKey, resolveBackendAddress } from "../utils/project-target";
 import { projectTarget } from "../utils/project-command";
@@ -41,7 +41,7 @@ export const API_KEYS_SUBCOMMANDS = ["list", "get", "create", "update", "revoke"
    Where the backend is — shared with every project command
    ═══════════════════════════════════════════════════════════════ */
 
-// The address rules (REBASE_BASE_URL, then a live `rebase dev`, nothing
+// The address rules (CORABASE_BASE_URL, then a live `corabase dev`, nothing
 // guessed) moved to `utils/project-target.ts` with the other project
 // commands; re-exported here for the callers and tests that import them
 // from this module.
@@ -77,7 +77,7 @@ interface Connection {
 }
 
 /** Where a service key is read from: the name a scaffold writes, or the older one. */
-type ServiceKeyVariable = "REBASE_SERVICE_KEY" | "SERVICE_KEY";
+type ServiceKeyVariable = "CORABASE_SERVICE_KEY" | "SERVICE_KEY";
 
 /**
  * An SDK client for this project's backend, holding the service key — or the
@@ -107,7 +107,7 @@ async function connect(rawArgs: string[]): Promise<Connection> {
     return {
         client,
         baseUrl: target.label,
-        keyVariable: keyVariable === "SERVICE_KEY" ? "SERVICE_KEY" : "REBASE_SERVICE_KEY"
+        keyVariable: keyVariable === "SERVICE_KEY" ? "SERVICE_KEY" : "CORABASE_SERVICE_KEY"
     };
 }
 
@@ -122,7 +122,7 @@ export function describeFailure(
     action: string,
     error: unknown,
     baseUrl: string,
-    keyVariable: ServiceKeyVariable = "REBASE_SERVICE_KEY"
+    keyVariable: ServiceKeyVariable = "CORABASE_SERVICE_KEY"
 ): string[] {
     if (!(error instanceof RebaseApiError)) {
         return [`✗ ${action}: ${error instanceof Error ? error.message : String(error)}`];
@@ -168,8 +168,8 @@ function fail(action: string, error: unknown, connection: Connection): never {
 export async function apiKeysCommand(subcommand: string | undefined, rawArgs: string[]): Promise<void> {
     // `--help` is answered before dispatch, never by a handler. `cli.ts` only
     // rewrites the subcommand to `"--help"` when none was named, so
-    // `rebase api-keys list --help` used to *list the keys* and
-    // `rebase api-keys revoke --help` sent `DELETE /api/admin/api-keys/--help`.
+    // `corabase api-keys list --help` used to *list the keys* and
+    // `corabase api-keys revoke --help` sent `DELETE /api/admin/api-keys/--help`.
     if (!subcommand || subcommand === "--help" || wantsHelp(rawArgs)) {
         printApiKeysHelp();
         return;
@@ -248,7 +248,7 @@ export function describeKey(key: ApiKeyMasked, now: Date = new Date()): string[]
    list
    ═══════════════════════════════════════════════════════════════ */
 
-/** The flags `rebase api-keys list` takes: none of its own. */
+/** The flags `corabase api-keys list` takes: none of its own. */
 export const LIST_KEYS_FLAGS = { ...PROJECT_TARGET_FLAGS } as const;
 
 async function listKeys(rawArgs: string[]): Promise<void> {
@@ -290,7 +290,7 @@ async function listKeys(rawArgs: string[]): Promise<void> {
    get
    ═══════════════════════════════════════════════════════════════ */
 
-/** The flags `rebase api-keys get` takes. */
+/** The flags `corabase api-keys get` takes. */
 export const GET_KEY_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--id": String
@@ -316,7 +316,7 @@ export function resolveGetKeyArgs(rawArgs: string[]): { id?: string } {
 async function getKey(rawArgs: string[]): Promise<void> {
     const { id } = resolveGetKeyArgs(rawArgs);
     if (!id) {
-        throw new UsageError("Key ID is required: rebase api-keys get <key-id> (`rebase api-keys list` shows them).");
+        throw new UsageError("Key ID is required: corabase api-keys get <key-id> (`corabase api-keys list` shows them).");
     }
 
     const connection = await connect(rawArgs);
@@ -337,7 +337,7 @@ async function getKey(rawArgs: string[]): Promise<void> {
    create
    ═══════════════════════════════════════════════════════════════ */
 
-/** The flags `rebase api-keys create` takes. */
+/** The flags `corabase api-keys create` takes. */
 export const CREATE_KEY_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--name": String,
@@ -359,7 +359,7 @@ export const CREATE_KEY_FLAGS = {
 export const RETIRED_CREATE_OPTIONS: Readonly<Record<string, string>> = {
     "--permissions":
         "--permissions is gone: name what the key may do with --scopes, e.g. " +
-        "--scopes data:read:posts,data:write:posts (`rebase api-keys scopes` lists them).",
+        "--scopes data:read:posts,data:write:posts (`corabase api-keys scopes` lists them).",
     "--admin":
         "--admin is gone: give the key the RLS role with --roles admin, and the admin-plane scopes it needs " +
         "with --scopes, e.g. --scopes users:read,schema:read.",
@@ -421,7 +421,7 @@ function resolveExpiry(expiresIn: string | undefined, expiresAt: string | undefi
     return null;
 }
 
-/** What `rebase api-keys create` was asked to mint. */
+/** What `corabase api-keys create` was asked to mint. */
 export interface CreateKeyPlan {
     name: string;
     /** The scopes named with `--scopes`, or `"held"` for `--full-access`. */
@@ -437,7 +437,7 @@ export interface CreateKeyPlan {
  *
  * The name may be given either way — `--name "My Key"` or as the single
  * positional — and under the old permissive parse an undeclared flag became
- * that positional: `rebase api-keys create --debug --full-access` created a
+ * that positional: `corabase api-keys create --debug --full-access` created a
  * key called `--debug` with access to everything, and `--debug` is what the
  * CLI prints after every failure as the thing to re-run with. Strict parsing
  * makes the flag an error instead of a name.
@@ -461,7 +461,7 @@ export function resolveCreateKeyArgs(rawArgs: string[], now: Date = new Date()):
 
     const name = (flags["--name"] || positionals[0] || "").trim();
     if (!name) {
-        throw new UsageError('A key needs a name: rebase api-keys create "CI" --scopes data:read');
+        throw new UsageError('A key needs a name: corabase api-keys create "CI" --scopes data:read');
     }
 
     const named = splitList(flags["--scopes"]);
@@ -472,7 +472,7 @@ export function resolveCreateKeyArgs(rawArgs: string[], now: Date = new Date()):
     if (!fullAccess && named.length === 0) {
         throw new UsageError(
             "Name what the key may do: --scopes data:read:posts,data:write:posts, or --full-access for every " +
-            "scope you hold. `rebase api-keys scopes` lists them."
+            "scope you hold. `corabase api-keys scopes` lists them."
         );
     }
 
@@ -553,7 +553,7 @@ async function createKey(rawArgs: string[]): Promise<void> {
    update
    ═══════════════════════════════════════════════════════════════ */
 
-/** The flags `rebase api-keys update` takes. */
+/** The flags `corabase api-keys update` takes. */
 export const UPDATE_KEY_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--id": String,
@@ -604,7 +604,7 @@ export function resolveUpdateKeyArgs(rawArgs: string[], now: Date = new Date()):
 async function updateKey(rawArgs: string[]): Promise<void> {
     const { id, change } = resolveUpdateKeyArgs(rawArgs);
     if (!id) {
-        throw new UsageError("Key ID is required: rebase api-keys update <key-id> --scopes … (`rebase api-keys list` shows them).");
+        throw new UsageError("Key ID is required: corabase api-keys update <key-id> --scopes … (`corabase api-keys list` shows them).");
     }
     const connection = await connect(rawArgs);
     let key: ApiKeyMasked;
@@ -624,7 +624,7 @@ async function updateKey(rawArgs: string[]): Promise<void> {
    revoke
    ═══════════════════════════════════════════════════════════════ */
 
-/** The flags `rebase api-keys revoke` takes. */
+/** The flags `corabase api-keys revoke` takes. */
 export const REVOKE_KEY_FLAGS = {
     ...PROJECT_TARGET_FLAGS,
     "--id": String
@@ -634,8 +634,8 @@ export const REVOKE_KEY_FLAGS = {
  * Which key this invocation names.
  *
  * The id is a positional, so the permissive parse handed one straight to the
- * DELETE: `rebase api-keys revoke --foo` sent
- * `DELETE /api/admin/api-keys/--foo`, and `rebase --debug api-keys revoke <id>`
+ * DELETE: `corabase api-keys revoke --foo` sent
+ * `DELETE /api/admin/api-keys/--foo`, and `corabase --debug api-keys revoke <id>`
  * shifted the words along and revoked the key named `revoke`.
  *
  * Exported so its tests can drive the real parser rather than a copy of it.
@@ -656,7 +656,7 @@ async function revokeKey(rawArgs: string[]): Promise<void> {
     const { id, yes } = resolveRevokeKeyArgs(rawArgs);
 
     if (!id) {
-        throw new UsageError("Key ID is required: rebase api-keys revoke <key-id> (`rebase api-keys list` shows them).");
+        throw new UsageError("Key ID is required: corabase api-keys revoke <key-id> (`corabase api-keys list` shows them).");
     }
 
     const connection = await connect(rawArgs);
@@ -680,7 +680,7 @@ async function revokeKey(rawArgs: string[]): Promise<void> {
    scopes
    ═══════════════════════════════════════════════════════════════ */
 
-/** The flags `rebase api-keys scopes` takes: none of its own. */
+/** The flags `corabase api-keys scopes` takes: none of its own. */
 export const SCOPES_LIST_FLAGS = { ...PROJECT_TARGET_FLAGS } as const;
 
 const PLANES: ReadonlyArray<{ plane: ScopeSummary["plane"]; title: string; note: string }> = [
@@ -747,10 +747,10 @@ async function listScopes(rawArgs: string[]): Promise<void> {
 function printApiKeysHelp() {
     const keyable = ADMIN_SCOPES.filter(scope => !(KEY_MANAGEMENT_SCOPES as readonly string[]).includes(scope));
     console.log(`
-${chalk.bold("rebase api-keys")} — Manage service API keys
+${chalk.bold("corabase api-keys")} — Manage service API keys
 
 ${chalk.green.bold("Usage")}
-  rebase api-keys ${chalk.blue("<command>")} [options]
+  corabase api-keys ${chalk.blue("<command>")} [options]
 
 ${chalk.green.bold("Commands")}
   ${chalk.blue.bold("list")}              List the service keys: kind, scopes, roles
@@ -783,9 +783,9 @@ ${chalk.green.bold("get / update / revoke Options")}
 ${chalk.green.bold("Target options")}  ${chalk.gray("(every command)")}
   ${chalk.blue("--project <slug>")}  A Corabase Cloud project, through the console's Studio proxy
   ${chalk.blue("--cloud")}           The Corabase Cloud project this directory is linked to
-  ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else REBASE_BASE_URL, then \`rebase dev\`)")}
+  ${chalk.blue("--url <server>")}    A server at this address ${chalk.gray("(else CORABASE_BASE_URL, then \`corabase dev\`)")}
   ${chalk.blue("--token <bearer>")}  Send this bearer instead of the service key ${chalk.gray("(an rk_ key is always refused here)")}
-  ${chalk.blue("--session")}         Send the session \`rebase auth login\` stored ${chalk.gray("(an admin's)")}
+  ${chalk.blue("--session")}         Send the session \`corabase auth login\` stored ${chalk.gray("(an admin's)")}
   ${chalk.blue("--anon")}            Send no credential
   ${chalk.blue("--json")}            Accepted; these commands print text
   ${chalk.blue("--yes")}             Skip the revoke prompt
@@ -796,16 +796,16 @@ ${chalk.green.bold("Scopes")}
   Data   ${DATA_PLANE_SCOPES.join(", ")}
          ${chalk.gray("target: a table slug, a storage source id (default), a function name")}
   Admin  ${keyable.join(", ")}
-  App    whatever the app declares under auth.scopes ${chalk.gray("(rebase api-keys scopes)")}
+  App    whatever the app declares under auth.scopes ${chalk.gray("(corabase api-keys scopes)")}
 
 ${chalk.green.bold("Examples")}
-  rebase api-keys list
-  rebase api-keys create "Analytics" --scopes data:read:events
-  rebase api-keys create -n "Blog CI" --scopes data:read:posts,data:write:posts --expires-in 90
-  rebase api-keys create -n "Mailer" --scopes "functions:invoke:send-email,storage:read:(default)"
-  rebase api-keys create -n "Ops" --full-access --roles admin --expires-at 2027-01-31
-  rebase api-keys get abc123-def456
-  rebase api-keys update abc123-def456 --scopes data:read:posts --expires-in 30
-  rebase api-keys revoke abc123-def456 --yes
+  corabase api-keys list
+  corabase api-keys create "Analytics" --scopes data:read:events
+  corabase api-keys create -n "Blog CI" --scopes data:read:posts,data:write:posts --expires-in 90
+  corabase api-keys create -n "Mailer" --scopes "functions:invoke:send-email,storage:read:(default)"
+  corabase api-keys create -n "Ops" --full-access --roles admin --expires-at 2027-01-31
+  corabase api-keys get abc123-def456
+  corabase api-keys update abc123-def456 --scopes data:read:posts --expires-in 30
+  corabase api-keys revoke abc123-def456 --yes
 `);
 }

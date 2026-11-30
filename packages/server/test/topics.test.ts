@@ -15,7 +15,7 @@ import {
     resetDeclaredSubscriptions,
     topic,
     type ResourceDeclaration
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** A job's context, as the queue hands one to a task: the payload and attempt a test names. */
 function jobContext(ctx: Pick<JobContext, "payload" | "attempt">): JobContext {

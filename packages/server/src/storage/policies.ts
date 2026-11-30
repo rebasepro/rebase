@@ -39,7 +39,7 @@ import type {
     StorageAuthorize,
     StorageAuthorizeContext,
     StorageOperation
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     compileStoragePattern,
     matchStoragePattern,

@@ -8,7 +8,7 @@ job, the backend serving it; anywhere else, the **process default**, which
 sets to one built with `createRebaseBackend` (which sets nothing itself):
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 ```
 
 > **WARNING FOR AGENTS:** The singleton is a **lazy proxy** — accessing it at module import time (top-level) will throw. Only use it inside request handlers, cron jobs, hooks, or functions that run after the server has started.
@@ -57,7 +57,7 @@ privileged plane has exactly one name. It is not there at runtime either:
 ### Usage Examples
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 // In a cron job, custom function, or hook:
 
@@ -81,7 +81,7 @@ if (rebase.sql) {
 ### Testing
 
 ```typescript no-verify
-import { _setRebaseMock, _resetRebaseMock } from "@rebasepro/server";
+import { _setRebaseMock, _resetRebaseMock } from "@corabase/server";
 
 // Only works when NODE_ENV=test
 beforeEach(() => {

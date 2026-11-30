@@ -37,7 +37,7 @@ services:
         scope: RUN_TIME
         type: SECRET
         value: CHANGE_ME_openssl_rand_hex_32
-      - key: REBASE_SERVICE_KEY
+      - key: CORABASE_SERVICE_KEY
         scope: RUN_TIME
         type: SECRET
         value: CHANGE_ME_openssl_rand_hex_32
@@ -67,11 +67,11 @@ services:
       - key: DISABLE_SELF_REGISTRATION
         scope: RUN_TIME
         value: "true"
-      - key: REBASE_ADMIN_EMAIL
+      - key: CORABASE_ADMIN_EMAIL
         scope: RUN_TIME
         value: CHANGE_ME_your_email
       # At least 12 characters. Change it after the first sign-in.
-      - key: REBASE_ADMIN_PASSWORD
+      - key: CORABASE_ADMIN_PASSWORD
         scope: RUN_TIME
         type: SECRET
         value: CHANGE_ME_openssl_rand_hex_16

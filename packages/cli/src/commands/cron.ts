@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase cron <action>
+ * CLI command: corabase cron <action>
  *
  * A running app's scheduled jobs (`backend/crons/*`): list them, read a job's
  * run history, run one now, switch one off or back on. Through the app's
@@ -10,11 +10,11 @@
  * which any member who may read the project's logs holds, and runs or
  * switches ask for `cron:write`, which an organization owner or admin holds on
  * a project whose Studio switch is on. Nothing long-lived is kept.
- * `rebase cloud cron` is the older, read-only spelling of `list` and `logs`.
+ * `corabase cloud cron` is the older, read-only spelling of `list` and `logs`.
  */
 import type arg from "arg";
 import chalk from "chalk";
-import type { CronJobLogEntry, CronJobStatus } from "@rebasepro/types";
+import type { CronJobLogEntry, CronJobStatus } from "@corabase/types";
 
 import { parseCommandArgs, UsageError, wantsHelp } from "../utils/args";
 import { unknownCommand } from "../utils/unknown-command";
@@ -107,7 +107,7 @@ function printJob(job: CronJobStatus): void {
 }
 
 function requireJobId(positionals: string[], command: string): string {
-    if (!positionals[0]) throw new UsageError(`rebase ${command} needs a job id: rebase ${command} <job> (\`rebase cron list\` names them).`);
+    if (!positionals[0]) throw new UsageError(`corabase ${command} needs a job id: corabase ${command} <job> (\`corabase cron list\` names them).`);
     return positionals[0];
 }
 
@@ -219,7 +219,7 @@ async function runJob(rawArgs: string[]): Promise<void> {
     });
     const log = isRecord(body) && isLogEntry(body.log) ? body.log : undefined;
     emit(() => {
-        if (flags["--async"]) return success(`Started ${id}; \`rebase cron logs ${id}\` shows how it ends.`);
+        if (flags["--async"]) return success(`Started ${id}; \`corabase cron logs ${id}\` shows how it ends.`);
         if (log && !log.success) {
             console.log(chalk.red(`  ✗ ${id} failed after ${shortDuration(log.durationMs)}: ${log.error ?? "no message"}`));
             for (const line of log.logs ?? []) console.log(`      ${line}`);
@@ -288,8 +288,8 @@ function printCronHelp(): void {
         notes: [
             "On a Corabase Cloud project, reads need log access and run/enable/disable/reset need an organization owner or admin with Studio switched on.",
             "Examples:",
-            "  rebase cron run cleanup-sessions --yes",
-            "  rebase cron logs nightly-backup -n 5 --project acme"
+            "  corabase cron run cleanup-sessions --yes",
+            "  corabase cron logs nightly-backup -n 5 --project acme"
         ]
     });
 }

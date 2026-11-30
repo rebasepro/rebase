@@ -1,6 +1,6 @@
 
 import { useEffect, useRef } from "react";
-import type { RebasePlugin, RebaseContext } from "@rebasepro/cms-types";
+import type { RebasePlugin, RebaseContext } from "@corabase/cms-types";
 
 /**
  * Render-less component that manages plugin lifecycle hooks.

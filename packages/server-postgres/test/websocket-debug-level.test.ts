@@ -16,7 +16,7 @@ jest.mock("ws", () => ({
  * The REAL logger, deliberately — the claim under test is the level gate, and a
  * stubbed `logger.debug` would report only that something was called.
  */
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     extractUserFromToken: () => ({ uid: "u-1", roles: [] }),
     safeCompare: (a: string, b: string) => a === b,
     // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -1,5 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
-import type { AuthChangeEvent, AuthClient, RebaseSession, User } from "@rebasepro/types";
+import type { AuthChangeEvent, AuthClient, RebaseSession, User } from "@corabase/types";
 import { useRebaseAuthController } from "../../src/auth/useRebaseAuthController";
 import { useAuthSubscription } from "../../src/hooks/useAuthSubscription";
 import { clearSessionCaches } from "../../src/auth/session_caches";

@@ -1,7 +1,7 @@
 
 import { useEffect, useState, useMemo } from "react";
-import { FilterValues, User } from "@rebasepro/types";
-import { Entity } from "@rebasepro/cms-types";
+import { FilterValues, User } from "@corabase/types";
+import { Entity } from "@corabase/cms-types";
 import { useData } from "./useData";
 import { isSchemaDriftError, useSchemaDriftContext } from "../../components/SchemaDriftBanner";
 import { toFindParams } from "./collectionQuery";
@@ -9,7 +9,7 @@ import { getRelationIncludeParams } from "../../util/previews";
 import { isConnectionLostError } from "../../util/realtime";
 import { useStableFilterValues } from "./useStableFilterValues";
 import { useDataChangeVersion } from "./dataChanges";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 /**
  * @internal
  */

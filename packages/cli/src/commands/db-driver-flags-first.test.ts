@@ -1,19 +1,19 @@
 /**
- * A `rebase db …` line the driver refuses is refused before a database is
+ * A `corabase db …` line the driver refuses is refused before a database is
  * started for it.
  *
  * The driver checks its flags, but it is spawned only once the CLI has a
  * database to hand it, and getting one means starting one. So with the
  * remembered compose container stopped, or the managed database not running:
  *
- *     $ rebase db push --dry-rn
+ *     $ corabase db push --dry-rn
  *       Database not running — starting it…
  *       ✓ Database ready on port 5461
- *     ✗ `rebase db push` has no option --dry-rn — did you mean --dry-run?
+ *     ✗ `corabase db push` has no option --dry-rn — did you mean --dry-run?
  *
  * The refusal was right and came after the work it said had not been done.
  * The CLI now runs the driver's own check (`assertDbCommandLine` from
- * `@rebasepro/server-postgres`, the real one here, not a stand-in) first. The
+ * `@corabase/server-postgres`, the real one here, not a stand-in) first. The
  * steps that start a database are stood in for and counted.
  */
 import fs from "fs";
@@ -58,17 +58,17 @@ class Exit extends Error {
     }
 }
 
-const argv = (...words: string[]) => ["node", "rebase", "db", ...words];
+const argv = (...words: string[]) => ["node", "corabase", "db", ...words];
 
 let printed: string[];
 
-/** A scaffold on server-postgres; `remembered` is what the last `rebase dev` chose. */
+/** A scaffold on server-postgres; `remembered` is what the last `corabase dev` chose. */
 function project(remembered: "docker" | "managed"): void {
-    fs.writeFileSync(path.join(state.root, "rebase.json"), "{}\n");
+    fs.writeFileSync(path.join(state.root, "corabase.json"), "{}\n");
     fs.mkdirSync(path.join(state.root, "backend"));
     fs.writeFileSync(path.join(state.root, "backend", "package.json"), JSON.stringify({
         name: "backend",
-        dependencies: { "@rebasepro/server": "0.25.0", "@rebasepro/server-postgres": "0.25.0" }
+        dependencies: { "@corabase/server": "0.25.0", "@corabase/server-postgres": "0.25.0" }
     }));
     fs.mkdirSync(path.join(state.root, "backend", "schema"), { recursive: true });
     if (remembered === "docker") {
@@ -111,12 +111,12 @@ describe.each(["docker", "managed"] as const)("with the %s database not running"
     beforeEach(() => project(remembered));
 
     it.each([
-        [["push", "--dry-rn"], "`rebase db push` has no option --dry-rn — did you mean --dry-run? Nothing was run."],
-        [["migrate", "--baselin", "1"], "`rebase db migrate` has no option --baselin — did you mean --baseline?"],
-        [["branch", "create", "x", "--froce"], "`rebase db branch create` has no option --froce — did you mean --force?"],
-        [["restore", "x.dump", "--targt-db", "y", "--yes"], "`rebase db restore` has no option --targt-db — did you mean --target-db?"],
+        [["push", "--dry-rn"], "`corabase db push` has no option --dry-rn — did you mean --dry-run? Nothing was run."],
+        [["migrate", "--baselin", "1"], "`corabase db migrate` has no option --baselin — did you mean --baseline?"],
+        [["branch", "create", "x", "--froce"], "`corabase db branch create` has no option --froce — did you mean --force?"],
+        [["restore", "x.dump", "--targt-db", "y", "--yes"], "`corabase db restore` has no option --targt-db — did you mean --target-db?"],
         [["backup", "--exclude-schema", "rebase"], "--exclude-schema rebase leaves out the rebase schema"],
-        [["backups", "list", "--ot", "x"], "`rebase db backups list` has no option --ot — did you mean --out?"]
+        [["backups", "list", "--ot", "x"], "`corabase db backups list` has no option --ot — did you mean --out?"]
     ])("refuses db %j and starts nothing", async (words, message) => {
         const refused = await dbCommand(words[0], argv(...words)).catch((error: unknown) => error);
 
@@ -127,7 +127,7 @@ describe.each(["docker", "managed"] as const)("with the %s database not running"
     });
 
     it("refuses a flag after a global one, judged on the line the driver would get", async () => {
-        const refused = await dbCommand("push", ["node", "rebase", "--debug", "db", "push", "--dry-rn"])
+        const refused = await dbCommand("push", ["node", "corabase", "--debug", "db", "push", "--dry-rn"])
             .catch((error: unknown) => error);
 
         expect((refused as Error).message).toContain("has no option --dry-rn");
@@ -137,7 +137,7 @@ describe.each(["docker", "managed"] as const)("with the %s database not running"
     it("refuses branch switch's own typo before starting anything", async () => {
         const refused = await dbCommand("branch", argv("branch", "switch", "--of")).catch((error: unknown) => error);
 
-        expect((refused as Error).message).toContain("`rebase db branch switch` has no option --of — did you mean --off?");
+        expect((refused as Error).message).toContain("`corabase db branch switch` has no option --of — did you mean --off?");
         expect(state.ensured + state.prepared).toBe(0);
     });
 
@@ -161,7 +161,7 @@ it("leaves a driver other than server-postgres to judge its own line", async () 
     fs.writeFileSync(path.join(state.root, "backend", "package.json"), JSON.stringify({
         name: "backend",
         // A driver package the CLI does not ship — a fork, or a third party's.
-        dependencies: { "@rebasepro/server": "0.25.0", "@rebasepro/server-custom": "0.25.0" }
+        dependencies: { "@corabase/server": "0.25.0", "@corabase/server-custom": "0.25.0" }
     }));
 
     await expect(dbCommand("push", argv("push", "--dry-rn"))).rejects.toThrow(Exit);

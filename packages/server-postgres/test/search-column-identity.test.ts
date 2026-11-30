@@ -21,7 +21,7 @@
  * column object that reports `varchar` from `getSQLType()` but is an instance of
  * nothing this module imported is exactly what the second copy hands over.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, PgDialect, uuid, varchar, text } from "drizzle-orm/pg-core";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 import type { PgTable } from "drizzle-orm/pg-core";

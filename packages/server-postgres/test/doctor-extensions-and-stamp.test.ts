@@ -1,10 +1,10 @@
-import { computeSchemaVersion, LEGACY_SCHEMA_VERSION_PREFIX, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { collectionsToTableDefs, type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { computeSchemaVersion, LEGACY_SCHEMA_VERSION_PREFIX, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { collectionsToTableDefs, type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { missingExtensionIssues, schemaStampIssues } from "../src/schema/doctor";
 
 /**
- * Two things `rebase doctor` could not see, both of which stop a first run.
+ * Two things `corabase doctor` could not see, both of which stop a first run.
  *
  * A `col.vector()` column plans a column of a type that does not exist
  * until pgvector is installed — and installing it is a deployment decision
@@ -124,7 +124,7 @@ describe("the schema stamp", () => {
         expect(issues).toHaveLength(1);
         expect(issues[0].message).toContain("before 0.31");
         expect(issues[0].message).toContain("says nothing about drift");
-        expect(issues[0].fix).toContain("rebase db push");
+        expect(issues[0].fix).toContain("corabase db push");
     });
 
     it("changes when the tables change", () => {

@@ -1,5 +1,5 @@
 ---
-sourceHash: 56c7fa4e2a1de122
+sourceHash: 009bff56e8a0888d
 title: Globale Backend-Hooks
 sidebar_label: Globale Hooks
 description: "Wenden Sie übergreifende Lifecycle-Hooks auf Serverebene auf jede Tabelle an: Exportieren Sie Hooks aus backend/hooks.ts in derselben TableHooks-Struktur, die auch die tabelleneigenen Hooks verwenden."
@@ -8,7 +8,7 @@ description: "Wenden Sie übergreifende Lifecycle-Hooks auf Serverebene auf jede
 ## Übersicht
 
 Corabase führt Tabellen-Hooks auf zwei Ebenen aus, beide vom Typ `TableHooks` aus
-`@rebasepro/server/schema`:
+`@corabase/server/schema`:
 
 - **[Tabellen-Hooks](/docs/collections/callbacks)**: Der `hooks`-Schlüssel eines `defineTable`. Sie werden nur für diese Tabelle ausgeführt.
 - **Globale Hooks**: Exportiert als `hooks` aus `backend/hooks.ts`. Sie werden bei **jeder** Tabelle auf jedem Datenpfad ausgelöst (REST-API, WebSocket / Realtime, MCP, serverseitiges `rebase.dataAsAdmin`). Der einzige Writer, den sie nicht erfassen, ist das Auth-System: Registrierung (Sign-up), OAuth-Anmeldung und die Benutzerverwaltung des Admins schreiben Benutzerzeilen direkt und führen stattdessen die [Auth-Hooks](/docs/backend/authentication/) (`afterUserCreate`, …) aus.
@@ -39,7 +39,7 @@ Die vollständige Zuordnung finden Sie in der [Backend-Übersicht](/docs/backend
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values }) {
@@ -53,7 +53,7 @@ export const hooks: TableHooks = {
 };
 ```
 
-`hooks` akzeptiert ein einzelnes Set. Um verschiedene Anliegen voneinander zu trennen, schreiben Sie jedes als eigenes Set und übergeben Sie `composeTableHooks(tenantScope, auditTrail)` aus `@rebasepro/common`: Sie kombinieren sich genau wie die oben genannten Schichten. Siehe [Kombinieren von Hook-Sets](/docs/collections/callbacks/#combining-hook-sets).
+`hooks` akzeptiert ein einzelnes Set. Um verschiedene Anliegen voneinander zu trennen, schreiben Sie jedes als eigenes Set und übergeben Sie `composeTableHooks(tenantScope, auditTrail)` aus `@corabase/common`: Sie kombinieren sich genau wie die oben genannten Schichten. Siehe [Kombinieren von Hook-Sets](/docs/collections/callbacks/#combining-hook-sets).
 Dasselbe gilt für `backend.setTableHooks(slug, hooks)`, welches die von einer Tabelle deklarierten Hooks ersetzt: Übergeben Sie `composeTableHooks(declared, yours)`, um sie beizubehalten.
 
 ---
@@ -137,7 +137,7 @@ Jeder Hook empfängt ein einzelnes Props-Objekt. Gemeinsame Felder:
 
 **Jeder Hook in der folgenden Liste wird mit `await` abgewartet, und alle außer `afterSaveError` laufen innerhalb der Transaktion, die den Schreibvorgang ausführt.** Es gibt keine "Fire-and-Forget"-Ebene: Die Zeile und alles, was ihre Hooks getan haben, werden gemeinsam committet oder gar nicht.
 
-- **`beforeSave`, `beforeDelete`** — Wenn der Hook einen Fehler wirft, wird die Operation mit einem HTTP 400 abgelehnt, der Ihre Nachricht und den Code `CALLBACK_REJECTED` enthält, und der Schreibvorgang in der Datenbank findet niemals statt. Werfen Sie einen `RebaseApiError` aus `@rebasepro/types`, um den Status selbst zu wählen — siehe [Tabellen-Hooks](/docs/collections/callbacks#beforesave). Ein `beforeDelete`, das `false` *zurückgibt*, ist dieselbe Ablehnung ohne Nachricht und antwortet mit **403** und diesem Code.
+- **`beforeSave`, `beforeDelete`** — Wenn der Hook einen Fehler wirft, wird die Operation mit einem HTTP 400 abgelehnt, der Ihre Nachricht und den Code `CALLBACK_REJECTED` enthält, und der Schreibvorgang in der Datenbank findet niemals statt. Werfen Sie einen `RebaseApiError` aus `@corabase/types`, um den Status selbst zu wählen — siehe [Tabellen-Hooks](/docs/collections/callbacks#beforesave). Ein `beforeDelete`, das `false` *zurückgibt*, ist dieselbe Ablehnung ohne Nachricht und antwortet mit **403** und diesem Code.
 - **`afterRead`** — Die zurückgegebene (oder transformierte) Zeile ist das, was der Aufrufer erhält, und zwar ausschließlich der Aufrufer: Bei einem Schreibvorgang formt sie die Antwort, während `afterSave`, `beforeDelete`, `afterDelete` und der Verlauf die Zeile so erhalten, wie sie gespeichert ist — ein maskierter Wert wird niemals in der Spalte erfasst oder dorthin zurückgesetzt. Seine Transaktion ist `READ ONLY` — siehe [unten](#afterread-kann-nicht-schreiben).
 - **`afterSave`, `afterDelete`** — Werden *vor* dem Commit ausgeführt und abgewartet. Ein Fehler hier rollt die Zeile zurück und liefert denselben Fehler **400 `CALLBACK_REJECTED`**, wobei `details.stage` den Hook benennt. Sie halten die Transaktion während ihrer Ausführung offen, ein langsamer Hook blockiert also mit einem Lock.
 - **`afterSaveError`** — Wird ausgeführt, wenn das Speichern fehlgeschlagen ist, auf dem Rückweg. Bei einer Anfrage läuft er, nachdem die Transaktion des fehlgeschlagenen Schreibvorgangs zurückgerollt wurde, mit einem `context`, bei dem jeder Aufruf eine eigene Transaktion darstellt, sodass ein Job, den er zur Meldung des Fehlers einreiht, erhalten bleibt. Ein von ihm geworfener Fehler wird protokolliert; der Aufrufer erhält den eigentlichen Fehler des Speichervorgangs.
@@ -168,7 +168,7 @@ Alles, was langsam ist oder nicht rückgängig gemacht werden kann, wenn die Tra
 |---|---|
 | Drittanbieter aufrufen, E-Mails senden, Dateien generieren | [Einen Job in die Warteschlange einreihen](/docs/backend/jobs). Ein Job, der in einer zurückgerollten Transaktion eingereiht wurde, wurde nie eingereiht — genau das gewünschte Verhalten. |
 | Andere Prozesse über ein Ereignis informieren | Nach Rückkehr des Schreibvorgangs auf einem [Realtime-Kanal](/docs/backend/realtime) veröffentlichen, nicht innerhalb des Hooks. |
-| Arbeiten in einer [Custom Function](/docs/backend/custom-functions), auf die der Aufrufer nicht warten muss | `waitUntil(c, promise)` aus `@rebasepro/server/functions` — läuft nach der Antwort, und der Host wartet darauf, bevor er herunterfährt. |
+| Arbeiten in einer [Custom Function](/docs/backend/custom-functions), auf die der Aufrufer nicht warten muss | `waitUntil(c, promise)` aus `@corabase/server/functions` — läuft nach der Antwort, und der Host wartet darauf, bevor er herunterfährt. |
 
 Die Faustregel: Wenn die Arbeit auch dann stattfinden soll, wenn der Schreibvorgang rückgängig gemacht wird, ist sie nicht Teil des Schreibvorgangs und gehört daher nicht in den Hook.
 
@@ -199,7 +199,7 @@ export const hooks: TableHooks = {
 ```typescript
 // backend/functions/read-article.ts — served at /api/functions/read-article/:id
 // ✓ The read and the audit row are two operations, and only the second writes.
-import { defineFunction, getUserId, requireAuth, requireDriver } from "@rebasepro/server/functions";
+import { defineFunction, getUserId, requireAuth, requireDriver } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/:id", requireAuth, async (c) => {
@@ -222,7 +222,7 @@ E-Mail-Adressen für Nicht-Admin-Aufrufer über alle Tabellen hinweg unkenntlich
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values, context }) {
@@ -241,7 +241,7 @@ Jeden Löschvorgang über alle Tabellen hinweg in einer `audit_log`-Tabelle erfa
 
 ```typescript no-verify
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     async afterDelete({ table, id, values, context }) {
@@ -266,7 +266,7 @@ Beachten Sie die Vor- und Nachteile: Kann der Audit-Eintrag nicht geschrieben we
 Globale Hooks werden für alle Tabellen ausgelöst. Um Logik auf eine einzelne Tabelle zu beschränken, prüfen Sie `table.slug` oder `path`:
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     beforeSave({ table, values }) {

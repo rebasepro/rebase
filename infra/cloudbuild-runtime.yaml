@@ -116,7 +116,7 @@ steps:
         HELD=$(docker run --rm --entrypoint cat "$_REPO:$_TAG" /app/.framework-version)
         CLAIMED="$${TAG_NAME%%-*}"
         if [ "$$HELD" != "$$CLAIMED" ]; then
-          echo "Tag says @rebasepro $$CLAIMED; the image contains $$HELD."
+          echo "Tag says @corabase $$CLAIMED; the image contains $$HELD."
           echo
           echo "The control plane reads framework_version off the tag's version"
           echo "prefix, so this tag would register a version the artifact does not"
@@ -124,7 +124,7 @@ steps:
           echo "  _TAG=$$HELD-\$(git rev-parse --short=9 HEAD)"
           exit 1
         fi
-        echo "tag and contents agree: @rebasepro $$HELD"
+        echo "tag and contents agree: @corabase $$HELD"
 
   - name: 'gcr.io/cloud-builders/docker'
     id: push-fleet

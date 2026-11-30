@@ -6,9 +6,9 @@ import type {
     PolicyExpression,
     PolicyOperand,
     SecurityRule
-} from "@rebasepro/types";
-import { columnTypeLabel } from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+} from "@corabase/types";
+import { columnTypeLabel } from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 import { customSqlTypeProblem } from "./custom-sql-type";
 import type { SchemaDefinitionProblem } from "./errors";

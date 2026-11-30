@@ -21,7 +21,7 @@ beforeAll(() => {
 const CLIENT = { baseUrl: "http://api.test" };
 const AUTH = { getAuthToken: async () => "token" };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     apiBaseOf: () => "http://api.test/api",
     useTranslation: () => ({ t: (key: string) => key }),
     useRebaseClient: () => CLIENT,

@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { Hono } from "hono";
-import type { StorageSourceDefinition } from "@rebasepro/types";
+import type { StorageSourceDefinition } from "@corabase/types";
 
 import { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
@@ -38,14 +38,14 @@ describe("the default storage source, when a named bucket is declared", () => {
     });
 
     afterEach(async () => {
-        const { resetDeclaredResources } = await import("@rebasepro/types");
+        const { resetDeclaredResources } = await import("@corabase/types");
         resetDeclaredResources();
         await fs.promises.rm(root, { recursive: true, force: true });
     });
 
     /** What `config/resources.ts` declares, evaluated the way boot evaluates it. */
-    const declare = async (body: (types: typeof import("@rebasepro/types")) => void): Promise<StorageSourceDefinition[] | undefined> => {
-        const types = await import("@rebasepro/types");
+    const declare = async (body: (types: typeof import("@corabase/types")) => void): Promise<StorageSourceDefinition[] | undefined> => {
+        const types = await import("@corabase/types");
         types.resetDeclaredResources();
         body(types);
         const defs = graphToStorageSources(types.buildResourceGraph());

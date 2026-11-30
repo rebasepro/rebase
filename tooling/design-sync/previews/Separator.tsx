@@ -1,5 +1,5 @@
 import React from "react";
-import { Separator, Typography } from "@rebasepro/ui";
+import { Separator, Typography } from "@corabase/ui";
 
 export const Horizontal = () => (
     <div className="p-4 w-64">

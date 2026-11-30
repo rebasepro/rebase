@@ -10,7 +10,7 @@
  * answer until the first policy exists, and only where it was the answer.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { StorageAuthorizeContext } from "@rebasepro/types";
+import type { StorageAuthorizeContext } from "@corabase/types";
 import { storeBackedStorageAuthorize } from "../src/baas/storage-policies-store";
 
 const member: StorageAuthorizeContext = {

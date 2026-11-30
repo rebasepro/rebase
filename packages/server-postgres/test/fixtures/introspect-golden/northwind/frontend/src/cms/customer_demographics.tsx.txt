@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { customerDemographics } from "../../../backend/schema/customer_demographics";
 
 export const customerDemographicsCms = customizeTable<typeof customerDemographics>("customer_demographics", {

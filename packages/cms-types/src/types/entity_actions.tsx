@@ -2,10 +2,10 @@ import React from "react";
 
 import type { SelectionController } from "../collections";
 import type { FormContext } from "./entity_views";
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import type { RebaseContext } from "../rebase_context";
 import type { SidePanelController } from "../controllers/side_panel_controller";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A entity action is a custom action that can be performed on a entity.

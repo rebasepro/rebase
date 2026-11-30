@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { EditorBubbleItem } from "../components/editor-bubble-item";
-import { Button, CheckIcon, ChevronDownIcon, Popover } from "@rebasepro/ui";
+import { Button, CheckIcon, ChevronDownIcon, Popover } from "@corabase/ui";
 import { useProseMirrorContext } from "../hooks/useProseMirrorContext";
 import { isMarkActive, getMarkAttributes, setMark, unsetMark } from "../utils/prosemirror-utils";
 import { schema } from "../schema";

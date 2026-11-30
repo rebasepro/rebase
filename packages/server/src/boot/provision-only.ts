@@ -1,5 +1,5 @@
 /**
- * `REBASE_PROVISION_ONLY`, read the one way every caller reads it.
+ * `CORABASE_PROVISION_ONLY`, read the one way every caller reads it.
  *
  * Its own module, with nothing imported, so `tooling/scripts/chart-unit-roles.mts`
  * can ask the same question of a rendered chart unit without loading the boot.
@@ -14,12 +14,12 @@
  * runtime, and the failure mode of it drifting is a schema applied by a version
  * that is not the one about to run against it.
  *
- * A blank value is *unset*: `REBASE_PROVISION_ONLY=${SOMETHING}` with SOMETHING
+ * A blank value is *unset*: `CORABASE_PROVISION_ONLY=${SOMETHING}` with SOMETHING
  * undefined is the ordinary way to write a compose file or a Helm template, and
  * reading it as true would turn an ordinary deployment into one that migrates
  * and then refuses to serve.
  */
-export function resolveProvisionOnly(env: { REBASE_PROVISION_ONLY?: string }): boolean {
-    const raw = (env.REBASE_PROVISION_ONLY ?? "").trim().toLowerCase();
+export function resolveProvisionOnly(env: { CORABASE_PROVISION_ONLY?: string }): boolean {
+    const raw = (env.CORABASE_PROVISION_ONLY ?? "").trim().toLowerCase();
     return raw === "1" || raw === "true";
 }

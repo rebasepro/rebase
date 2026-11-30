@@ -19,9 +19,9 @@
  * are deployment decisions, so none of them is taken here. Being loud about the
  * gap is not a decision — it is the difference between a refusal and a lie.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, serial, text, vector } from "drizzle-orm/pg-core";
-import { ApiError } from "@rebasepro/server";
+import { ApiError } from "@corabase/server";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 import { ensureTables, type Queryable } from "../src/schema/ensure-tables";
 import { RealtimeService } from "../src/services/realtimeService";

@@ -14,10 +14,10 @@ const mcpConfigCode = `<span class="text-tone-500">// .cursor/mcp.json — or Cl
   <span class="text-blue-400">"mcpServers"</span>: {
     <span class="text-blue-400">"rebase"</span>: {
       <span class="text-blue-400">"command"</span>: <span class="text-emerald-400">"npx"</span>,
-      <span class="text-blue-400">"args"</span>: [<span class="text-emerald-400">"@rebasepro/mcp"</span>],
+      <span class="text-blue-400">"args"</span>: [<span class="text-emerald-400">"@corabase/mcp"</span>],
       <span class="text-blue-400">"env"</span>: {
-        <span class="text-blue-400">"REBASE_BASE_URL"</span>: <span class="text-emerald-400">"https://api.example.com"</span>,
-        <span class="text-blue-400">"REBASE_API_TOKEN"</span>: <span class="text-emerald-400">"rk_live_…"</span>
+        <span class="text-blue-400">"CORABASE_BASE_URL"</span>: <span class="text-emerald-400">"https://api.example.com"</span>,
+        <span class="text-blue-400">"CORABASE_API_TOKEN"</span>: <span class="text-emerald-400">"rk_live_…"</span>
       }
     }
   }
@@ -36,7 +36,7 @@ const keyCode = `<span class="text-tone-500">// The key behind that token. Scope
   <span class="text-blue-400">"expires_at"</span>: <span class="text-emerald-400">"2026-12-31"</span>
 }`;
 
-// The tool surface, taken from the exported tool names in @rebasepro/mcp.
+// The tool surface, taken from the exported tool names in @corabase/mcp.
 // If that package gains or loses a tool, this list is wrong — keep them together.
 const toolGroups = [
     {

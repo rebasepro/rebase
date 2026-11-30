@@ -1,5 +1,5 @@
 ---
-sourceHash: bb773efde0ceaefa
+sourceHash: e03787ed1b94ee4e
 title: Cron-Jobs
 sidebar_label: Cron-Jobs
 description: Planen Sie wiederkehrende Hintergrundaufgaben mit dem integrierten Cron-Job-System von Corabase. Definieren Sie Jobs als TypeScript-Dateien, überwachen Sie sie in Studio und verwalten Sie sie über die REST-API.
@@ -19,11 +19,11 @@ Cron-Jobs folgen demselben Muster der **dateibasierten Erkennung** wie benutzerd
 
 ## Definieren eines Cron-Jobs
 
-Erstellen Sie eine Datei in Ihrem `backend/crons/`-Verzeichnis, die eine Cron-Definition als Default-Export exportiert. Verwenden Sie den `defineCron`-Helper aus `@rebasepro/server` für Typinferenz und Autovervollständigung:
+Erstellen Sie eine Datei in Ihrem `backend/crons/`-Verzeichnis, die eine Cron-Definition als Default-Export exportiert. Verwenden Sie den `defineCron`-Helper aus `@corabase/server` für Typinferenz und Autovervollständigung:
 
 ```typescript
 // backend/crons/health-check.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "*/5 * * * *",     // every 5 minutes
@@ -47,7 +47,7 @@ export default defineCron({
 });
 ```
 
-`rebase dev` überwacht das Crons-Verzeichnis. Ein Job, der während der Laufzeit hinzugefügt wird, wird beim nächsten Neuladen registriert – kein Neustart erforderlich. (Es muss mitgeteilt werden: Das Verzeichnis wird gescannt statt importiert, daher kann der Watcher dies nicht ableiten.)
+`corabase dev` überwacht das Crons-Verzeichnis. Ein Job, der während der Laufzeit hinzugefügt wird, wird beim nächsten Neuladen registriert – kein Neustart erforderlich. (Es muss mitgeteilt werden: Das Verzeichnis wird gescannt statt importiert, daher kann der Watcher dies nicht ableiten.)
 
 :::note
 `defineCron` ist eine Identitätsfunktion – sie gibt dasselbe Objekt zurück, das Sie übergeben. Ein einfaches, standardmäßig exportiertes `CronJobDefinition`-Objekt funktioniert identisch; `defineCron` bietet lediglich Typüberprüfung zur Kompilierzeit und Editor-Autovervollständigung.
@@ -59,7 +59,7 @@ Der **Dateiname** (ohne Erweiterung) wird zur eindeutigen ID des Jobs – z. B. 
 ## Konfiguration
 
 :::note[Wo dies hingehört]
-**Managed Runtime** — legen Sie die Dateien in `backend/crons/` ab; die Runtime erkennt dieses Verzeichnis von selbst, und `entry.crons` in `rebase.json` ist nur erforderlich, wenn Sie es verschoben haben. `REBASE_CRON_SCHEDULER` in `.env` bestimmt, ob *dieser* Prozess die Timer ausführt.
+**Managed Runtime** — legen Sie die Dateien in `backend/crons/` ab; die Runtime erkennt dieses Verzeichnis von selbst, und `entry.crons` in `corabase.json` ist nur erforderlich, wenn Sie es verschoben haben. `CORABASE_CRON_SCHEDULER` in `.env` bestimmt, ob *dieser* Prozess die Timer ausführt.
 
 **Ejected** — `cronsDir` bei `initializeRebaseBackend({ … })`, wie unten gezeigt, oder `crons` mit den Jobs als Werten.
 
@@ -90,7 +90,7 @@ Das ist alles. Corabase wird:
 
 ```typescript
 import path from "path";
-import { defineCron, initializeRebaseBackend, loadCrons } from "@rebasepro/server";
+import { defineCron, initializeRebaseBackend, loadCrons } from "@corabase/server";
 
 const nightlyReport = defineCron({
     schedule: "0 3 * * *",
@@ -193,7 +193,7 @@ interface CronJobContext {
     signal: AbortSignal;
 
     // The server-side Corabase singleton — the same object `import { rebase }
-    // from "@rebasepro/server"` returns, and the same one `defineFunction`
+    // from "@corabase/server"` returns, and the same one `defineFunction`
     // hands its callback.
     rebase: RebaseServerClient;
 }
@@ -237,7 +237,7 @@ Es war ein zweiter Name für `ctx.rebase`, und sein Typ legte `client.data` erne
 
 ```typescript
 // backend/crons/expire-users.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 0 * * *", // Daily at midnight
@@ -399,8 +399,8 @@ Einmal pro Stunde sowie beim Start löscht der Scheduler Verlaufseinträge, die 
 
 ```typescript
 // backend/crons/cleanup-sessions.ts
-import type { CronJobDefinition } from "@rebasepro/types";
-import { rebase } from "@rebasepro/server";
+import type { CronJobDefinition } from "@corabase/types";
+import { rebase } from "@corabase/server";
 
 const job: CronJobDefinition = {
     schedule: "0 3 * * *",  // daily at 3 AM
@@ -430,9 +430,9 @@ export default job;
 
 ## Crons im Ressourcengraphen
 
-Jede Cron-Datei ist auch eine Deklaration. `rebase resources` listet sie unter dem Namen der Datei auf – derselben ID, unter der der Scheduler sie ausführt und die Studio anzeigt – mit ihrem Zeitplan und ihrer Zeitzone, sodass ein Host die Zeitpläne eines Projekts liest, bevor er irgendetwas ausführt. Ein Cron bindet sich an keine Umgebungsvariable; `rebase status` zeigt ihn grün an, ohne dass etwas konfiguriert werden müsste.
+Jede Cron-Datei ist auch eine Deklaration. `corabase resources` listet sie unter dem Namen der Datei auf – derselben ID, unter der der Scheduler sie ausführt und die Studio anzeigt – mit ihrem Zeitplan und ihrer Zeitzone, sodass ein Host die Zeitpläne eines Projekts liest, bevor er irgendetwas ausführt. Ein Cron bindet sich an keine Umgebungsvariable; `corabase status` zeigt ihn grün an, ohne dass etwas konfiguriert werden müsste.
 
-Das Lesen des Zeitplans erfordert das Importieren der Datei, und `rebase resources` ist ein Build-Schritt: keine `.env`, keine Secrets. Halten Sie daher den **Modul-Scope** eines Crons frei von allem, was beim Import Konfiguration liest – ein Datenbank-Client am Anfang eines Helpers, eine `env.ts`, die `DATABASE_URL` validiert. Importieren Sie diese Aufgaben stattdessen innerhalb des Handlers:
+Das Lesen des Zeitplans erfordert das Importieren der Datei, und `corabase resources` ist ein Build-Schritt: keine `.env`, keine Secrets. Halten Sie daher den **Modul-Scope** eines Crons frei von allem, was beim Import Konfiguration liest – ein Datenbank-Client am Anfang eines Helpers, eine `env.ts`, die `DATABASE_URL` validiert. Importieren Sie diese Aufgaben stattdessen innerhalb des Handlers:
 
 ```ts
 async handler({ log }) {
@@ -447,7 +447,7 @@ Der Handler wird im Deployment ausgeführt, wo diese Variablen existieren. Ein I
 Das Laden eines Crons deklariert nichts. Ein eigener Build-Schritt, der Crons im Graphen haben möchte, gibt dies mit `declareCrons` an:
 
 ```ts
-import { declareCrons, loadCrons } from "@rebasepro/server";
+import { declareCrons, loadCrons } from "@corabase/server";
 
 declareCrons(await loadCrons("./crons", { onSkip: (problem) => console.warn(problem) }));
 ```

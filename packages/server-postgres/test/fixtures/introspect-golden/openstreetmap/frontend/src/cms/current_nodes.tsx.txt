@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { currentNodes } from "../../../backend/schema/current_nodes";
 
 export const currentNodesCms = customizeTable<typeof currentNodes>("current_nodes", {

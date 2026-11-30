@@ -1,5 +1,5 @@
 ---
-sourceHash: 82a980153b52c78c
+sourceHash: b654a43e57373140
 title: Consultar datos
 sidebar_label: Consultar datos
 description: Operaciones CRUD, constructor de consultas fluido, operadores de filtrado, ordenación, selección de columnas y agregaciones con el SDK tipado de Corabase.
@@ -52,7 +52,7 @@ product.name;    // Row, not Row | undefined
 ```
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 async function loadProduct(id: string) {
     try {
@@ -205,7 +205,7 @@ await client.data.products.find({
 Cada campo en `where` se une con AND. Para unir condiciones con OR, o para negar un grupo, construye una **condición lógica** con las funciones de ayuda `or`, `and`, `not` y `cond` que exporta el SDK:
 
 ```typescript
-import { or, and, not, cond } from "@rebasepro/client";
+import { or, and, not, cond } from "@corabase/client";
 
 const { data } = await client.data.products.find({
     logical: or(

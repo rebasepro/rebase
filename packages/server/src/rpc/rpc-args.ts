@@ -11,7 +11,7 @@
  *
  * @module
  */
-import { describeJsonShape, type AnyRpcDef, type JsonShape } from "@rebasepro/types";
+import { describeJsonShape, type AnyRpcDef, type JsonShape } from "@corabase/types";
 import { ApiError } from "../api/errors";
 import { jsonShapeViolations, type WriteViolation } from "../api/rest/write-validation";
 

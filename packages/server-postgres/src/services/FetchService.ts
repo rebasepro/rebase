@@ -1,12 +1,12 @@
 import { and, asc, count, desc, eq, getTableColumns, gt, is, isNotNull, isNull, lt, or, sql, SQL } from "drizzle-orm";
 import { AnyPgColumn, PgTable, PgTimestamp, PgTimestampString } from "drizzle-orm/pg-core";
-import { FilterValues, INCLUDE_COUNT_KEY, isPercentileFraction, JUNCTION_PIVOT_KEY, MAX_INCLUDE_DEPTH, OrderByTuple, type RelationDescriptor, LogicalCondition, parseRelationAggregateSort } from "@rebasepro/types";
-import { isTimeZoneName } from "@rebasepro/types";
-import type { ColumnDescriptor } from "@rebasepro/types";
-import { isJsNumberType } from "@rebasepro/common";
-import type { DriverAggregate, DriverAggregateGroup, IncludeSpec, NullsPlacement, ReadOperation, ReadQuery, VectorSearchParams } from "@rebasepro/types";
-import { apiHiddenKeys, includableRelations, type RelatedTables, queryableColumnKeys, unknownAggregateField, unknownIncludeRelation, unknownOrderByField, unknownProjectionField, normalizeDriverOrderBy, normalizeInclude, encodeCursor, type IncludeNode, type NormalizedInclude } from "@rebasepro/common";
-import { generateForeignKeyName, toWireKey } from "@rebasepro/utils";
+import { FilterValues, INCLUDE_COUNT_KEY, isPercentileFraction, JUNCTION_PIVOT_KEY, MAX_INCLUDE_DEPTH, OrderByTuple, type RelationDescriptor, LogicalCondition, parseRelationAggregateSort } from "@corabase/types";
+import { isTimeZoneName } from "@corabase/types";
+import type { ColumnDescriptor } from "@corabase/types";
+import { isJsNumberType } from "@corabase/common";
+import type { DriverAggregate, DriverAggregateGroup, IncludeSpec, NullsPlacement, ReadOperation, ReadQuery, VectorSearchParams } from "@corabase/types";
+import { apiHiddenKeys, includableRelations, type RelatedTables, queryableColumnKeys, unknownAggregateField, unknownIncludeRelation, unknownOrderByField, unknownProjectionField, normalizeDriverOrderBy, normalizeInclude, encodeCursor, type IncludeNode, type NormalizedInclude } from "@corabase/common";
+import { generateForeignKeyName, toWireKey } from "@corabase/utils";
 import { DrizzleConditionBuilder, getUnknownFilterFieldsMode, listedColumnKeys, type FilterCompilationOptions } from "../utils/drizzle-conditions";
 import { currentFieldViewer, namesHiddenFromCaller } from "./field-viewer";
 import { assertReadRequestReadable } from "./read-field-access";
@@ -38,7 +38,7 @@ import { relatedRowsOrder } from "./relation-tables";
 // One rule, one place. See `soft-delete.ts` for why every read has to ask.
 import { andSoftDelete, withSoftDelete, type WithDeleted } from "./soft-delete";
 import { beforeQueryCondition, beforeQueryConditions, hasBeforeQuery, type ReadCallContextProvider } from "./read-scope";
-import { ApiError, logger } from "@rebasepro/server";
+import { ApiError, logger } from "@corabase/server";
 import { reachedDatabase } from "../utils/pg-error-utils";
 
 

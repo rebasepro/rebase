@@ -35,7 +35,7 @@ import { logger } from "../utils/logger";
  * `../singleton.ts`: two copies of this module in one process must not each
  * hold half the work, or shutdown drains one half and drops the other.
  */
-const PENDING_SLOT = Symbol.for("@rebasepro/server:pending-background-work");
+const PENDING_SLOT = Symbol.for("@corabase/server:pending-background-work");
 
 type GlobalWithPending = typeof globalThis & {
     [PENDING_SLOT]?: Set<Promise<unknown>>;
@@ -186,7 +186,7 @@ export async function drainBackgroundWork(timeoutMs = 5_000): Promise<number> {
         timer = setTimeout(() => resolve("timeout"), timeoutMs);
         // Do not hold the event loop open just to observe a deadline.
         //
-        // Written out rather than calling `unref` from `@rebasepro/utils`,
+        // Written out rather than calling `unref` from `@corabase/utils`,
         // which is what every other caller in the repository does. This file is
         // in the portable graph — `functions/index.ts` re-exports `waitUntil`
         // from it — and that graph may import `hono` and nothing else, a

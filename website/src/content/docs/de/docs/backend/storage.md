@@ -1,5 +1,5 @@
 ---
-sourceHash: ca9183c91cec0f0c
+sourceHash: 3eefdbce71d8a75d
 title: Speicher-Konfiguration
 sidebar_label: Speicher-Konfiguration
 description: Konfigurieren Sie lokales Dateisystem, S3-kompatible oder GCS/Firebase Storage-Backends für Datei-Uploads, Bilder und Medien.
@@ -183,7 +183,7 @@ Drei Dinge sollten Sie wissen, bevor Sie dies aktivieren:
 
 Das Präfix ist über die API nicht adressierbar. Ein direkter Lese- oder Schreibzugriff darauf antwortet mit **400 `INVALID_STORAGE_KEY`**: Jede Zugriffsregel im Produkt — `storageAuthorize` ebenso wie die deklarativen Richtlinien — wird gegen den *Quell*-Schlüssel geschrieben, und eine unter ihrem eigenen Pfad ausgelieferte Rendition würde eine Frage beantworten, die niemand gestellt hat.
 
-`_rebase/maintenance/` ist auf dieselbe Weise reserviert. `rebase storage orphans` speichert das Protokoll jedes Scans dort, in der gescannten Quelle, sodass der Prozess, der den Scan durchführt, und derjenige, der seinen Status abfragt, dasselbe Protokoll lesen. Ein Aufrufer, der ein Protokoll schreiben könnte, könnte auswählen, was ein späterer Löschvorgang entfernt. Daher führt das Lesen, Schreiben oder Auflisten dieses Präfixes ebenfalls zu einem 400-Fehler. Protokolle werden 7 Tage nach ihrem letzten Schreibvorgang gelöscht, wenn der nächste Scan dieser Quelle startet.
+`_rebase/maintenance/` ist auf dieselbe Weise reserviert. `corabase storage orphans` speichert das Protokoll jedes Scans dort, in der gescannten Quelle, sodass der Prozess, der den Scan durchführt, und derjenige, der seinen Status abfragt, dasselbe Protokoll lesen. Ein Aufrufer, der ein Protokoll schreiben könnte, könnte auswählen, was ein späterer Löschvorgang entfernt. Daher führt das Lesen, Schreiben oder Auflisten dieses Präfixes ebenfalls zu einem 400-Fehler. Protokolle werden 7 Tage nach ihrem letzten Schreibvorgang gelöscht, wenn der nächste Scan dieser Quelle startet.
 
 ### Was ausgeliefert wird
 
@@ -207,7 +207,7 @@ Wie viel von einer Datei der Server gleichzeitig im Speicher hält, hängt vom Z
 | Variable | Beschreibung |
 |----------|-------------|
 | `STORAGE_TYPE` | `"local"`, `"s3"` oder `"gcs"` |
-| `STORAGE_PATH` | Lokales Speicherverzeichnis (Standard: `<project>/uploads`, sowohl unter `rebase dev` als auch in einem von `rebase eject` erstellten Server). Ein relativer Pfad wird ausgehend von dem Verzeichnis gelesen, in dem der Server ausgeführt wird, was nach `rebase eject` `backend/` ist. Ein benannter lokaler Bucket speichert seine Dateien daneben in `<STORAGE_PATH>__<key>`, es sei denn, `STORAGE_PATH__<KEY>` definiert einen eigenen Pfad |
+| `STORAGE_PATH` | Lokales Speicherverzeichnis (Standard: `<project>/uploads`, sowohl unter `corabase dev` als auch in einem von `corabase eject` erstellten Server). Ein relativer Pfad wird ausgehend von dem Verzeichnis gelesen, in dem der Server ausgeführt wird, was nach `corabase eject` `backend/` ist. Ein benannter lokaler Bucket speichert seine Dateien daneben in `<STORAGE_PATH>__<key>`, es sei denn, `STORAGE_PATH__<KEY>` definiert einen eigenen Pfad |
 | `S3_BUCKET` | S3-Bucket-Name |
 | `S3_REGION` | AWS-Region (Standard: `"auto"`) |
 | `S3_ACCESS_KEY_ID` | AWS-Access-Key |
@@ -230,13 +230,13 @@ Wie viel von einer Datei der Server gleichzeitig im Speicher hält, hängt vom Z
 Ein Projekt kann mehr als einen Bucket besitzen. Deklarieren Sie jeden einzelnen in `backend/resources.ts` — der zentralen Stelle, die Plattform, Runtime und Konsole gleichermaßen auslesen:
 
 ```ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Führen Sie dann `rebase resources --write` aus, wodurch `rebase.resources.json` neu generiert wird, sodass ein Host Ihre Topologie ohne Build auslesen kann. Siehe [Mehrere Quellen](/docs/backend/multiple-sources) für Datenbanken, Buckets und Topics zusammen.
+Führen Sie dann `corabase resources --write` aus, wodurch `rebase.resources.json` neu generiert wird, sodass ein Host Ihre Topologie ohne Build auslesen kann. Siehe [Mehrere Quellen](/docs/backend/multiple-sources) für Datenbanken, Buckets und Topics zusammen.
 
 Jede Quelle wird über **dieselben Variablennamen konfiguriert, die ihr eigenes Suffix tragen**. Die Standardquelle erhält kein Suffix, sodass ein Projekt mit nur einem Bucket weiterhin die einfachen obigen Namen verwendet und gar nichts deklarieren muss. Das Deklarieren benannter Buckets daneben ändert daran nichts ([Details](/docs/backend/multiple-sources/#which-bucket-receives-an-unqualified-upload)):
 
@@ -285,7 +285,7 @@ export const voice = bucket("voice", { engine: "s3", orphanSweep: { olderThanHou
 export const media = bucket("media", { orphanSweep: true }); // a week, daily at 04:17 UTC
 ```
 
-Jeder deklarierte Sweep ist ein Cron-Job namens `storage-orphan-sweep-<bucket>` (`storage-orphan-sweep-default` für den Standard-Bucket). Er führt den Scan hinter `rebase storage orphans --delete` aus. Dieser Scan liest jede Zeile jeder Tabelle und jeden Verlaufseintrag und behält Folgendes:
+Jeder deklarierte Sweep ist ein Cron-Job namens `storage-orphan-sweep-<bucket>` (`storage-orphan-sweep-default` für den Standard-Bucket). Er führt den Scan hinter `corabase storage orphans --delete` aus. Dieser Scan liest jede Zeile jeder Tabelle und jeden Verlaufseintrag und behält Folgendes:
 
 - eine Datei, die noch irgendwo referenziert wird;
 - eine Datei, die neuer ist als `olderThanHours` (mindestens 24, standardmäßig eine Woche);
@@ -298,7 +298,7 @@ Anschließend prüft er jede Datei unmittelbar vor dem Löschen erneut. Setzen S
 Das Frontend erfährt die Quellen des Servers über `GET /api/storage/sources`, sodass eine `server`-Quelle keinen Eintrag benötigt. Übergeben Sie `storageSources` an den `<Rebase>`-Provider für eine `direct`-Quelle, die direkt zu ihrem Provider hochlädt, oder um ein Label bzw. den Transport selbst festzulegen:
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 
 <Rebase
     apiUrl="https://api.example.com"

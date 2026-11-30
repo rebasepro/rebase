@@ -2,10 +2,10 @@
  * A project's database size changes, its maintenance window, and its events —
  * from the terminal.
  *
- *   rebase cloud compute apply [--yes]          apply a confirmed database change again (pending or failed)
- *   rebase cloud compute window                 show the weekly window
- *   rebase cloud compute window --day sun --hour 3   move it (UTC)
- *   rebase cloud events [--limit 20]            what happened to the backend, newest first
+ *   corabase cloud compute apply [--yes]          apply a confirmed database change again (pending or failed)
+ *   corabase cloud compute window                 show the weekly window
+ *   corabase cloud compute window --day sun --hour 3   move it (UTC)
+ *   corabase cloud events [--limit 20]            what happened to the backend, newest first
  *
  * A database size change restarts the database, so the control plane takes it
  * only with the owner's consent on the same write (`acknowledgeDatabaseRestart:
@@ -80,14 +80,14 @@ export function parseDay(value: string): number | undefined {
 /** What a command says on a control plane that has no `maintenance` function yet. */
 export const MAINTENANCE_UNSERVED: Unserved = {
     what: "maintenance windows",
-    hint: "Nothing was changed. On this control plane a database change from `rebase cloud compute set` applies when you confirm it, "
-        + "so there is no window to show or move; `rebase cloud compute apply` applies one that is waiting or failed again."
+    hint: "Nothing was changed. On this control plane a database change from `corabase cloud compute set` applies when you confirm it, "
+        + "so there is no window to show or move; `corabase cloud compute apply` applies one that is waiting or failed again."
 };
 
 /** What `events` says on a control plane that has no `maintenance` function yet. */
 export const EVENTS_UNSERVED: Unserved = {
     what: "project events",
-    hint: "`rebase cloud deployments` lists the project's deploys, and `rebase cloud metrics` what it runs now."
+    hint: "`corabase cloud deployments` lists the project's deploys, and `corabase cloud metrics` what it runs now."
 };
 
 /**
@@ -228,7 +228,7 @@ export function describeDatabaseApplied(applied: DatabaseApplied | undefined): s
     ].filter(Boolean).join(", ");
     if (applied.failedAt) {
         return `the database still runs ${size}: applying the new size failed${applied.error ? ` (${applied.error})` : ""}. `
-            + "Try again with `rebase cloud compute apply`";
+            + "Try again with `corabase cloud compute apply`";
     }
     return `the database runs ${size} until its restart at the new size finishes; billed at that size until then`;
 }
@@ -265,7 +265,7 @@ export async function computeApplyCommand(rawArgs: string[]): Promise<void> {
     emit(
         () => {
             success("Applying the database change.");
-            note(`The database restarts first, then the app (${DATABASE_RESTART_IMPACT}). \`rebase cloud compute\` shows when it is done.`);
+            note(`The database restarts first, then the app (${DATABASE_RESTART_IMPACT}). \`corabase cloud compute\` shows when it is done.`);
         },
         { status: "applying", databaseApplied: applied }
     );
@@ -291,7 +291,7 @@ export async function computeWindowCommand(rawArgs: string[]): Promise<void> {
                 console.log("");
                 noteBlank();
                 note("Move it with:");
-                note(chalk.cyan("  rebase cloud compute window --day sun --hour 3"));
+                note(chalk.cyan("  corabase cloud compute window --day sun --hour 3"));
                 console.log("");
             },
             { window: status.window, open: status.open }
@@ -300,7 +300,7 @@ export async function computeWindowCommand(rawArgs: string[]): Promise<void> {
     }
 
     if (dayFlag === undefined || hourFlag === undefined) {
-        fail("Give both --day and --hour.", "e.g. `rebase cloud compute window --day sun --hour 3` (UTC)", "bad_request");
+        fail("Give both --day and --hour.", "e.g. `corabase cloud compute window --day sun --hour 3` (UTC)", "bad_request");
     }
     const day = parseDay(dayFlag);
     if (day === undefined) fail(`--day ${dayFlag} is not a day.`, "Use sun, mon, … sat, or 0 (Sunday) to 6.", "bad_request");

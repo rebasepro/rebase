@@ -18,7 +18,7 @@
  * table that publishes them and cannot say which row changed, so publishing it
  * would break writes to it. It is reported and left uncaptured.
  */
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import type { RawSqlRunner } from "../../security/rls-enforcement";
 import { BOOT_LOCK_ATTEMPTS, BOOT_LOCK_TIMEOUT_MS, isLockTimeout, sleep } from "../../schema/boot-ddl";
 import type { CdcTableRef } from "./trigger-cdc";

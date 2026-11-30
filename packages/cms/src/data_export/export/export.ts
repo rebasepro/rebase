@@ -1,5 +1,5 @@
-import { Properties, Property, EntityReference, EntityRelation, Entity } from "@rebasepro/cms-types";
-import { type ArrayValuesCount, escapeCsvFormula, getArrayValuesCount, getValueInPath, unescapeCsvFormula } from "@rebasepro/utils";
+import { Properties, Property, EntityReference, EntityRelation, Entity } from "@corabase/cms-types";
+import { type ArrayValuesCount, escapeCsvFormula, getArrayValuesCount, getValueInPath, unescapeCsvFormula } from "@corabase/utils";
 
 interface Header {
     key: string;
@@ -566,7 +566,7 @@ function processValuesForExport<M extends Record<string, unknown>>
 }
 
 // One rule for every CSV the product writes — here, the SQL console's export
-// and the server's streamed download: `@rebasepro/utils`' csv helpers.
+// and the server's streamed download: `@corabase/utils`' csv helpers.
 export { escapeCsvFormula, unescapeCsvFormula };
 
 function toCSVCell(v: unknown): string {

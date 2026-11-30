@@ -13,8 +13,8 @@ import { COLUMN_TYPES_SQL, type ExistingColumnType } from "./schema/destructive-
 import { UNDECLARABLE_CONSTRAINTS_SQL, undeclaredConstraintExcludes, type ExistingConstraint } from "./schema/undeclarable-constraints";
 import { atlasExcludePattern, excludePatternParts } from "./schema/atlas-exclude";
 import { out, outWarn } from "./cli-output";
-import type { CompiledTable, TableDescriptor } from "@rebasepro/types";
-import { resolveTableJunctions } from "@rebasepro/common";
+import type { CompiledTable, TableDescriptor } from "@corabase/types";
+import { resolveTableJunctions } from "@corabase/common";
 import { moduleDir as __helpersDirname } from "./module-dir";
 import { generatedSqlDir } from "./generated-sql";
 
@@ -95,13 +95,13 @@ export function describeBuildScriptRemedy(
     switch (manager) {
         case "npm":
             // npm 12 blocks dependency install scripts unless the root
-            // package.json allowlists them. `rebase init` scaffolds the entry;
+            // package.json allowlists them. `corabase init` scaffolds the entry;
             // a project that predates it, or one that vendored its own
             // package.json, needs to add it.
             return [
                 `    npm install-scripts approve ${packageName}`,
                 "",
-                "  or, to record it in the project (what `rebase init` scaffolds):",
+                "  or, to record it in the project (what `corabase init` scaffolds):",
                 "",
                 "    // package.json",
                 `    "allowScripts": { "${packageName}": true }`,
@@ -127,7 +127,7 @@ export function describeBuildScriptRemedy(
             return [
                 "    pnpm approve-builds",
                 "",
-                "  or, to record it in the project (what `rebase init` scaffolds):",
+                "  or, to record it in the project (what `corabase init` scaffolds):",
                 "",
                 "    // package.json",
                 `    "pnpm": { "onlyBuiltDependencies": ["${packageName}"] }`,
@@ -241,7 +241,7 @@ export function describeAtlasWindowsInstall(version: string = ATLAS_WINDOWS_VERS
         "    [Environment]::SetEnvironmentVariable(\"Path\", [Environment]::GetEnvironmentVariable(\"Path\", \"User\") + \";$dir\", \"User\")",
         "",
         "  Then open a new terminal, check it with `atlas version`, and run the command again.",
-        "  Only `db push`, `db generate` and `db migrate` need Atlas; `rebase dev` does not.",
+        "  Only `db push`, `db generate` and `db migrate` need Atlas; `corabase dev` does not.",
         "  Guide: https://corabase.dev/docs/getting-started/windows/"
     ];
 }
@@ -398,7 +398,7 @@ async function tablesIn(schemaDir: string): Promise<CompiledTable[]> {
 /**
  * The app database connections this process has open, by URL — one each.
  *
- * `rebase db push` used to open a connection per step: the auth bootstrap, the
+ * `corabase db push` used to open a connection per step: the auth bootstrap, the
  * connectivity probe, each catalogue read behind the Atlas excludes, the
  * column types, the generated-column edges, and then every post-step — RLS
  * lock, auth tables, vector, search, triggers, policies, reconcile, role,
@@ -495,11 +495,11 @@ export async function closeAppClients(): Promise<void> {
  * which assumes a server that holds more than one. PGlite — the managed
  * development database — serves exactly one: the CREATE succeeds and creates
  * nothing, so Atlas connected straight back to the database it was comparing
- * and refused it as "not clean". `rebase db push` on the managed database now
+ * and refused it as "not clean". `corabase db push` on the managed database now
  * starts a second, throwaway PGlite and names it here. Anyone can name their
  * own the same way; a named database is neither created nor dropped.
  */
-export const ATLAS_DEV_URL_ENV = "REBASE_ATLAS_DEV_URL";
+export const ATLAS_DEV_URL_ENV = "CORABASE_ATLAS_DEV_URL";
 
 /**
  * The database Atlas replays the desired schema into: the one
@@ -611,7 +611,7 @@ export function describeDevDatabaseFailure(err: unknown, devDbName: string): str
  *
  * It is a full copy of the schema — no rows, but every table, type and index —
  * and it was left behind per target forever. The only notice anyone got was
- * `rebase db branch prune` reporting "3 Atlas scratch database(s) left over
+ * `corabase db branch prune` reporting "3 Atlas scratch database(s) left over
  * from db push", and on a provider that bills per database it is a silent cost.
  *
  * Deliberately NOT called on the failure path: after a failed push the scratch
@@ -638,7 +638,7 @@ export async function dropDevDatabase(databaseUrl: string, devDatabaseUrl: strin
         // worst case is one database left where `prune` can find it.
         outWarn(chalk.gray(
             `  ⚠  Could not remove the Atlas scratch database: ${err instanceof Error ? err.message : String(err)}\n` +
-            "     `rebase db branch prune --include-dev-diff` clears them."
+            "     `corabase db branch prune --include-dev-diff` clears them."
         ));
     }
 }

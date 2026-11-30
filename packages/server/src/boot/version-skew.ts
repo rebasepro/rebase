@@ -2,9 +2,9 @@
  * Telling a *stale* driver apart from a driver that never had the feature.
  *
  * The managed runtime is two halves that version independently. The image
- * supplies `@rebasepro/server` — `infra/docker/entrypoint.mjs` symlinks it over
+ * supplies `@corabase/server` — `infra/docker/entrypoint.mjs` symlinks it over
  * whatever the bundle installed, so the boot harness is always the image's. The
- * **driver** is not redirected: `@rebasepro/server-postgres` comes from the
+ * **driver** is not redirected: `@corabase/server-postgres` comes from the
  * bundle's `deps.declared`, pinned to whatever the project's `package.json`
  * asked npm for. Shipping a new image therefore does not ship a new driver, and
  * a fix that spans both packages reaches a tenant only after an npm publish AND
@@ -24,7 +24,7 @@ import fs from "fs";
 import path from "path";
 
 /** The package whose version defines "the runtime" for skew purposes. */
-const RUNTIME_PACKAGE = "@rebasepro/server";
+const RUNTIME_PACKAGE = "@corabase/server";
 
 /**
  * Locate a package by walking `node_modules` up from a directory.
@@ -97,7 +97,7 @@ export interface DriverSkew {
      * someone taking a fix early, and warning about it would train people to
      * ignore the line — the reason this direction was silent to begin with. A
      * *minor* ahead is a different animal: pre-1.0 the minor is where breaking
-     * change lives, and it is the axis a feature spanning `@rebasepro/server`
+     * change lives, and it is the axis a feature spanning `@corabase/server`
      * and a driver moves on. When the bundle's half of such a feature is present
      * and the image's half is not, the half that landed runs against a harness
      * that never learned to drive it, and the result is a subsystem that is
@@ -143,7 +143,7 @@ function leadsByMinorOrMore(version: string, against: string): boolean | undefin
  * runtime lacks capabilities the runtime will ask for, and reports their absence
  * in language indistinguishable from a driver that never had them. A driver
  * **ahead** by a minor carries half of a feature whose other half lives in
- * `@rebasepro/server` — and the image supplies that half, so the bundle's code
+ * `@corabase/server` — and the image supplies that half, so the bundle's code
  * runs against a harness that does not know about it.
  *
  * Returns both flags false whenever it cannot tell: an unknown version, an
@@ -177,7 +177,7 @@ export function describeDriverSkew(
 /**
  * How to get a project's schema applied, written once and owned by the runtime.
  *
- * This text lives in `@rebasepro/server` on purpose. The equivalent guidance in
+ * This text lives in `@corabase/server` on purpose. The equivalent guidance in
  * the Postgres driver's schema-drift warning can only ever be as current as the
  * driver a tenant pinned — so the tenants who most need to be told "your driver
  * is too old" are exactly the ones whose driver still prints the old advice.
@@ -193,17 +193,17 @@ export function schemaRecoveryGuidance(options: { staleDriver?: boolean } = {}):
     const lines = [
         "  To apply this project's schema:",
         "    • Managed cloud: the runtime applies tables and RLS at boot (unless",
-        "      REBASE_MIGRATE_ON_BOOT=none). `rebase db push` cannot reach a tenant's",
+        "      CORABASE_MIGRATE_ON_BOOT=none). `corabase db push` cannot reach a tenant's",
         "      in-cluster database — redeploy instead."
     ];
     if (options.staleDriver) {
         lines.push(
             "      Because the driver is pinned by your bundle, bump the",
-            "      `@rebasepro/server-postgres` version in your project's package.json",
+            "      `@corabase/server-postgres` version in your project's package.json",
             "      and redeploy — a newer platform image alone will NOT update it."
         );
     }
-    lines.push("    • Self-host: run `rebase db push` (dev) or `rebase db migrate` (prod).");
+    lines.push("    • Self-host: run `corabase db push` (dev) or `corabase db migrate` (prod).");
     return lines.join("\n");
 }
 
@@ -226,11 +226,11 @@ export function readPackageVersion(packageDir: string): string | undefined {
 }
 
 /**
- * The version of `@rebasepro/server` this deployment is actually running.
+ * The version of `@corabase/server` this deployment is actually running.
  *
  * Resolved from the same roots the drivers are, and that is the point rather
  * than a convenience. In a managed container `infra/docker/entrypoint.mjs` replaces
- * `/bundle/node_modules/@rebasepro/server` with a link to the image's copy, so
+ * `/bundle/node_modules/@corabase/server` with a link to the image's copy, so
  * reading the manifest *through the bundle* reports the version that will
  * really execute — which is exactly the number the driver has to be compared
  * against. Reading this package's own manifest by module path would report the

@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/ui",
+  "name": "@corabase/ui",
   "version": "0.38.1",
   "description": "Design system of Corabase, the open-source Postgres BaaS — React components and tokens on Radix UI, Tailwind CSS and lucide-react",
   "keywords": [
@@ -35,7 +35,7 @@
   "main": "./dist/index.es.js",
   "module": "./dist/index.es.js",
   "types": "./dist/index.d.ts",
-  "//sideEffects": "The stylesheet is the side effect. The CSS this package emits is imported for what it does, not for what it exports, so a bundler told this package is side-effect-free would drop it and ship an unstyled admin panel. One glob is enough: bundlers match this list against the RESOLVED file path, and `@rebasepro/ui/index.css` resolves through `exports` to `dist/index.css`, which `**/*.css` already claims. A second `./index.css` entry used to sit beside it, naming a package-root file that no tarball has ever contained.",
+  "//sideEffects": "The stylesheet is the side effect. The CSS this package emits is imported for what it does, not for what it exports, so a bundler told this package is side-effect-free would drop it and ship an unstyled admin panel. One glob is enough: bundlers match this list against the RESOLVED file path, and `@corabase/ui/index.css` resolves through `exports` to `dist/index.css`, which `**/*.css` already claims. A second `./index.css` entry used to sit beside it, naming a package-root file that no tarball has ever contained.",
   "sideEffects": [
     "**/*.css"
   ],

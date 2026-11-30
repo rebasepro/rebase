@@ -17,7 +17,7 @@
  * blocked. Temporary tables and Corabase's own schemas are left alone.
  */
 
-import { REBASE_INTERNAL_SCHEMAS, isRebaseInternalTable } from "../table-classification";
+import { CORABASE_INTERNAL_SCHEMAS, isRebaseInternalTable } from "../table-classification";
 
 /** One statement that changes the shape of an application table. */
 export interface TableDdl {
@@ -114,7 +114,7 @@ export function findTableDdl(sqlText: string): TableDdl[] {
             if (match[1] && /^temp/i.test(match[1])) break;
             const parts = match[2].split(/\s*\.\s*(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(unquote);
             const [schema, table] = parts.length === 2 ? parts : ["public", parts[0]];
-            if (schema === "pg_temp" || REBASE_INTERNAL_SCHEMAS.includes(schema) || isRebaseInternalTable(table, schema)) break;
+            if (schema === "pg_temp" || CORABASE_INTERNAL_SCHEMAS.includes(schema) || isRebaseInternalTable(table, schema)) break;
             found.push({ statement: kind, schema, table });
             break;
         }

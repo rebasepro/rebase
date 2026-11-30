@@ -65,8 +65,8 @@ describe("writeMcpConfig", () => {
                 [key]: {
                     [MCP_SERVER_NAME]: {
                         command: "pnpm",
-                        args: ["exec", "rebase-mcp"],
-                        env: { REBASE_PROJECT_DIR: dir }
+                        args: ["exec", "corabase-mcp"],
+                        env: { CORABASE_PROJECT_DIR: dir }
                     }
                 }
             });
@@ -75,18 +75,18 @@ describe("writeMcpConfig", () => {
 
     it("gives VS Code the explicit stdio transport its format requires", () => {
         writeMcpConfig("copilot", scratch, "pnpm");
-        expect(readJson(".vscode/mcp.json")).toMatchObject({ servers: { rebase: { type: "stdio" } } });
+        expect(readJson(".vscode/mcp.json")).toMatchObject({ servers: { corabase: { type: "stdio" } } });
     });
 
     it("writes Codex's project config as TOML", () => {
         expect(writeMcpConfig("codex", scratch, "pnpm")).toEqual({ file: ".codex/config.toml", status: "added" });
         expect(fs.readFileSync(path.join(scratch, ".codex/config.toml"), "utf-8")).toBe([
-            "[mcp_servers.rebase]",
+            "[mcp_servers.corabase]",
             "command = \"pnpm\"",
-            "args = [\"exec\", \"rebase-mcp\"]",
+            "args = [\"exec\", \"corabase-mcp\"]",
             "",
-            "[mcp_servers.rebase.env]",
-            "REBASE_PROJECT_DIR = \".\"",
+            "[mcp_servers.corabase.env]",
+            "CORABASE_PROJECT_DIR = \".\"",
             ""
         ].join("\n"));
     });
@@ -108,13 +108,13 @@ describe("writeMcpConfig", () => {
             theme: "dark",
             mcpServers: {
                 github: { command: "gh-mcp" },
-                rebase: { command: "pnpm", args: ["exec", "rebase-mcp"], env: { REBASE_PROJECT_DIR: "." } }
+                corabase: { command: "pnpm", args: ["exec", "corabase-mcp"], env: { CORABASE_PROJECT_DIR: "." } }
             }
         });
     });
 
     it("leaves an existing rebase entry exactly as the developer wrote it", () => {
-        const mine = `${JSON.stringify({ mcpServers: { rebase: { command: "node", env: { REBASE_API_TOKEN: "rk_live_x" } } } })}\n`;
+        const mine = `${JSON.stringify({ mcpServers: { corabase: { command: "node", env: { CORABASE_API_TOKEN: "rk_live_x" } } } })}\n`;
         fs.writeFileSync(path.join(scratch, ".mcp.json"), mine);
 
         expect(writeMcpConfig("claude", scratch, "pnpm")?.status).toBe("present");
@@ -138,14 +138,14 @@ describe("writeMcpConfig", () => {
         expect(writeMcpConfig("codex", scratch, "pnpm")?.status).toBe("added");
         const after = fs.readFileSync(path.join(scratch, ".codex/config.toml"), "utf-8");
         expect(after.startsWith(existing)).toBe(true);
-        expect(after).toContain("\n[mcp_servers.rebase]\n");
+        expect(after).toContain("\n[mcp_servers.corabase]\n");
 
         expect(writeMcpConfig("codex", scratch, "pnpm")?.status).toBe("present");
         expect(fs.readFileSync(path.join(scratch, ".codex/config.toml"), "utf-8")).toBe(after);
     });
 
     it("is already satisfied by the .mcp.json the scaffold ships", () => {
-        // `rebase init` copies the template's `.mcp.json` before this runs. If
+        // `corabase init` copies the template's `.mcp.json` before this runs. If
         // the two ever named the server differently, Claude Code would get two.
         fs.copyFileSync(path.join(TEMPLATE, ".mcp.json"), path.join(scratch, ".mcp.json"));
         expect(writeMcpConfig("claude", scratch, "pnpm")?.status).toBe("present");
@@ -153,10 +153,10 @@ describe("writeMcpConfig", () => {
 });
 
 describe("the MCP server is the project's own, pinned copy", () => {
-    // `npx -y @rebasepro/mcp` fetched the newest release on every first start,
+    // `npx -y @corabase/mcp` fetched the newest release on every first start,
     // ahead of the CLI and the backend the project pins — the server drives the
     // first and calls the second.
-    it("runs the bin @rebasepro/mcp declares, through the project's package manager", () => {
+    it("runs the bin @corabase/mcp declares, through the project's package manager", () => {
         const manifest = JSON.parse(fs.readFileSync(MCP_MANIFEST, "utf-8")) as { name: string; bin: Record<string, string> };
         expect(manifest.name).toBe(MCP_PACKAGE);
         expect(Object.keys(manifest.bin)).toContain(MCP_BIN);
@@ -166,7 +166,7 @@ describe("the MCP server is the project's own, pinned copy", () => {
         expect(mcpLaunch("npm")).toEqual({ command: "npx", args: ["--no", MCP_BIN] });
     });
 
-    it("is a devDependency of the scaffold, pinned with the other @rebasepro packages", () => {
+    it("is a devDependency of the scaffold, pinned with the other @corabase packages", () => {
         const manifest = JSON.parse(fs.readFileSync(path.join(TEMPLATE, "package.json"), "utf-8")) as {
             devDependencies: Record<string, string>;
         };
@@ -179,17 +179,17 @@ describe("the MCP server is the project's own, pinned copy", () => {
 
     it("writes the npm spelling for an npm project, the scaffold's included", () => {
         expect(writeMcpConfig("cursor", scratch, "npm")?.status).toBe("added");
-        expect(readJson(".cursor/mcp.json")).toMatchObject({ mcpServers: { rebase: mcpLaunch("npm") } });
+        expect(readJson(".cursor/mcp.json")).toMatchObject({ mcpServers: { corabase: mcpLaunch("npm") } });
 
         fs.copyFileSync(path.join(TEMPLATE, ".mcp.json"), path.join(scratch, ".mcp.json"));
         retargetScaffoldMcpConfig(scratch, "npm");
         expect(readJson(".mcp.json")).toMatchObject({
-            mcpServers: { rebase: { ...mcpLaunch("npm"), env: { REBASE_PROJECT_DIR: "." } } }
+            mcpServers: { corabase: { ...mcpLaunch("npm"), env: { CORABASE_PROJECT_DIR: "." } } }
         });
     });
 
     it("leaves a .mcp.json the developer changed alone", () => {
-        const mine = `${JSON.stringify({ mcpServers: { rebase: { command: "node", args: ["x.js"] } } })}\n`;
+        const mine = `${JSON.stringify({ mcpServers: { corabase: { command: "node", args: ["x.js"] } } })}\n`;
         fs.writeFileSync(path.join(scratch, ".mcp.json"), mine);
         retargetScaffoldMcpConfig(scratch, "npm");
         expect(fs.readFileSync(path.join(scratch, ".mcp.json"), "utf-8")).toBe(mine);

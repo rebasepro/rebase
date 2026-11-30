@@ -1,6 +1,6 @@
 import { describe, it, expect, jest } from "@jest/globals";
 
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn() }
 }));
 

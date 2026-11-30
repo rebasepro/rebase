@@ -30,7 +30,7 @@ function outsideCode(line) {
 
 test("a note's angle brackets and braces reach MDX as text, not markup", () => {
     const block = renderMovedImports([
-        { symbol: "Gone", from: "@rebasepro/types", to: null, instead: "Read InferRow<typeof table> with col.varchar({ length })." }
+        { symbol: "Gone", from: "@corabase/types", to: null, instead: "Read InferRow<typeof table> with col.varchar({ length })." }
     ]);
     const row = block.split("\n").find((line) => line.startsWith("| `Gone`"));
     assert.ok(row, "the removed export has a row");
@@ -41,7 +41,7 @@ test("a note's angle brackets and braces reach MDX as text, not markup", () => {
 
 test("code spans in a note are left as they are", () => {
     const block = renderMovedImports([
-        { symbol: "Gone", from: "@rebasepro/types", to: null, instead: "Use `InferRow<typeof t>` instead." }
+        { symbol: "Gone", from: "@corabase/types", to: null, instead: "Use `InferRow<typeof t>` instead." }
     ]);
     assert.match(block, /`InferRow<typeof t>`/);
 });

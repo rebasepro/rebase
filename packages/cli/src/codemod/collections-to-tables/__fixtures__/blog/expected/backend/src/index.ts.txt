@@ -1,5 +1,5 @@
 import path from "node:path";
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 import { storageAuthorize } from "../storage";
 
 // A custom backend entry: the collections directory, the auth collection, the storage rule.

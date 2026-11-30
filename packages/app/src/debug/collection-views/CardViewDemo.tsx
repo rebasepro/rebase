@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import {
     Card, Typography, Chip, cls, defaultBorderMixin, SearchBar, ToggleButtonGroup,
     LayoutGridIcon, ListIcon, FolderKanbanIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { SAMPLE_PROJECTS, STATUS_CONFIG, PRIORITY_CONFIG } from "./sample_data";
 import type { SampleProject } from "./sample_data";
 

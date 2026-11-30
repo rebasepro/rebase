@@ -33,7 +33,7 @@ import { FixtureTableRegistry } from "../helpers/tables";
 import { RealtimeService } from "../../src/services/realtimeService.js";
 import { ChannelHistoryStore } from "../../src/services/channel-history.js";
 import { createPostgresWebSocket } from "../../src/websocket.js";
-import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@rebasepro/client";
+import { RebaseWebSocketClient, RebaseRealtimeChannel, type BroadcastEvent } from "@corabase/client";
 import { PostgresBackendDriver } from "../../src/PostgresBackendDriver.js";
 
 /** A retained channel and an ephemeral one, to prove the opt-in actually gates. */

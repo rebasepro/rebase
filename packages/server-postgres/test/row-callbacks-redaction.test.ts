@@ -3,8 +3,8 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { RealtimeService } from "../src/services/realtimeService";
 import { DataService } from "../src/services/dataService";
-import type { TableHooks } from "@rebasepro/types";
-import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { TableHooks } from "@corabase/types";
+import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { registryOf } from "./helpers/spg-c-registry";
 
 /**

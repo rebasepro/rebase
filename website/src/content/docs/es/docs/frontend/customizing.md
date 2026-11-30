@@ -1,5 +1,5 @@
 ---
-sourceHash: dc366d3a64025ba2
+sourceHash: da8961fd309e7602
 title: Personalizar el Admin
 sidebar_label: Personalizar el Admin
 description: Cómo personalizar el panel de administración de Corabase — bloques de construcción, hooks y ubicaciones, con recetas probadas para singletons, configuraciones por usuario, acciones en lote, vistas de calendario, paneles de control y pantallas de inicio de sesión personalizadas.
@@ -19,8 +19,8 @@ opciones de [`customizeTable`](/docs/frontend/customize-table/).
 
 ## Recetas
 
-Se incluyen ejemplos funcionales y probados dentro de `@rebasepro/cms`, por lo que los que están en
-`node_modules/@rebasepro/cms/recipes` siempre coinciden con tu versión instalada. Solo
+Se incluyen ejemplos funcionales y probados dentro de `@corabase/cms`, por lo que los que están en
+`node_modules/@corabase/cms/recipes` siempre coinciden con tu versión instalada. Solo
 importan paquetes públicos: copia uno en tu proyecto tal cual.
 
 | Receta | Qué muestra |
@@ -41,8 +41,8 @@ siempre abre la misma fila. Al pasarle un id, `RecordForm` edita ese registro y
 lo crea bajo ese id la primera vez, por lo que no es necesario inicializar datos (seeding).
 
 ```ts
-// backend/schema/site_settings.ts: `rebase db push` creates the table.
-import { defineTable, col } from "@rebasepro/server/schema";
+// backend/schema/site_settings.ts: `corabase db push` creates the table.
+import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
     columns: {
@@ -57,9 +57,9 @@ export const siteSettings = defineTable("site_settings", {
 ```tsx
 // frontend/src/cms/site_settings.tsx
 import React from "react";
-import { customizeTable, RecordForm } from "@rebasepro/cms";
-import type { AppView } from "@rebasepro/cms-types";
-import { Container, Typography } from "@rebasepro/ui";
+import { customizeTable, RecordForm } from "@corabase/cms";
+import type { AppView } from "@corabase/cms-types";
+import { Container, Typography } from "@corabase/ui";
 import type { siteSettings } from "../../../backend/schema/site_settings";
 
 // Reachable only through the page below, not from the drawer.
@@ -120,19 +120,19 @@ valida únicamente lo que muestra; consulta
 
 | Hook | Paquete | Te proporciona |
 |---|---|---|
-| `useRows` / `useRow` | `@rebasepro/app` | Una lista reactiva de filas / una sola fila reactiva, tal como las envía el servidor. |
-| `useRowWrites` | `@rebasepro/app` | `create / update / remove`, a través del servidor, aplicando así los hooks de tabla y la seguridad a nivel de fila (RLS). |
-| `useRebaseContext` | `@rebasepro/app` | `context.data.orders.find / findById / create / update / delete`, para código fuera del estado de React; las mismas filas y operaciones de escritura que ejecutan los mismos hooks. |
-| `useAuthController` | `@rebasepro/app` | El `user` autenticado (uid, roles), inicio de sesión y cierre de sesión. |
-| `useSnackbarController` | `@rebasepro/app` | `open({ type, message })` para una notificación toast. |
-| `useSidePanel` | `@rebasepro/cms` | Abre cualquier registro en el panel lateral. |
-| `useUrlController` | `@rebasepro/cms` | URLs y navegación del admin. |
-| `resolveSelection` | `@rebasepro/cms` | Una selección de tabla (filas marcadas o "todas las coincidentes") como filas y sus identificadores: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
+| `useRows` / `useRow` | `@corabase/app` | Una lista reactiva de filas / una sola fila reactiva, tal como las envía el servidor. |
+| `useRowWrites` | `@corabase/app` | `create / update / remove`, a través del servidor, aplicando así los hooks de tabla y la seguridad a nivel de fila (RLS). |
+| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, para código fuera del estado de React; las mismas filas y operaciones de escritura que ejecutan los mismos hooks. |
+| `useAuthController` | `@corabase/app` | El `user` autenticado (uid, roles), inicio de sesión y cierre de sesión. |
+| `useSnackbarController` | `@corabase/app` | `open({ type, message })` para una notificación toast. |
+| `useSidePanel` | `@corabase/cms` | Abre cualquier registro en el panel lateral. |
+| `useUrlController` | `@corabase/cms` | URLs y navegación del admin. |
+| `resolveSelection` | `@corabase/cms` | Una selección de tabla (filas marcadas o "todas las coincidentes") como filas y sus identificadores: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
 
 ## Copiar una parte integrada
 
 Cuando una parte integrada se aproxima a lo que necesitas, copia su código fuente desde el
-repositorio `@rebasepro/cms` (o `@rebasepro/app`) en tu proyecto, redirige sus importaciones
+repositorio `@corabase/cms` (o `@corabase/app`) en tu proyecto, redirige sus importaciones
 relativas hacia los paquetes, modifícala y regístrala con su nombre en
 `<Rebase components>`. Todo lo que importa una parte es una exportación pública, por lo que la copia
 compila, para todas las partes excepto tres, y estas tres excepciones son deliberadas:

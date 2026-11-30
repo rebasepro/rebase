@@ -1,5 +1,5 @@
-import { FindParams } from "@rebasepro/types";
-import { Entity } from "@rebasepro/cms-types";
+import { FindParams } from "@corabase/types";
+import { Entity } from "@corabase/cms-types";
 
 /**
  * One page as a walk reads it. A collection accessor's `FindResponse` is one;

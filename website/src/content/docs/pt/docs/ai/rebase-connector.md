@@ -1,5 +1,5 @@
 ---
-sourceHash: ac69ac2fc8ec14ff
+sourceHash: 972ae30a19192357
 title: Conectar o Claude ao Corabase
 sidebar_label: Conector do Corabase
 description: Um conector MCP para todos os seus projetos Corabase, no Corabase Cloud ou auto-hospedados — adicione-o uma vez no Claude, faça login com sua conta Corabase e leia, implante e altere seus projetos com o acesso que você tem no console, com cada alteração confirmada primeiro.
@@ -26,14 +26,14 @@ Seus projetos do Corabase Cloud já estarão lá. Essa é toda a configuração 
 Execute isso uma vez para cada servidor que você mesmo hospeda:
 
 ```bash
-rebase cloud connect https://admin.example.com
+corabase cloud connect https://admin.example.com
 ```
 
 Isso adiciona a instância à sua conta do Corabase e exibe duas variáveis. Defina-as nesse servidor e reinicie-o; o comando aguarda até que o servidor responda e, em seguida, informa que ele está conectado. Dentro da pasta do projeto, ele oferece gravá-las no `.env` para você.
 
 ```bash
-REBASE_PLATFORM_TOKEN_KEY=…
-REBASE_PLATFORM_TOKEN_AUDIENCE=linked:…
+CORABASE_PLATFORM_TOKEN_KEY=…
+CORABASE_PLATFORM_TOKEN_AUDIENCE=linked:…
 ```
 
 A partir daí, o Claude lista a instância ao lado dos seus projetos do Cloud, e você se refere a ela da mesma forma: "mostre-me os pedidos em admin.example.com". Em uma instância auto-hospedada, o conector lê e altera dados, lê seu esquema e executa suas tarefas cron. Implantações, variáveis de ambiente e logs permanecem em seu próprio servidor.
@@ -41,9 +41,9 @@ A partir daí, o Claude lista a instância ao lado dos seus projetos do Cloud, e
 - **O servidor precisa do Corabase 0.28.1 ou posterior**, acessível via https em um endereço público. O Corabase Cloud se comunica com ele, portanto, um servidor localizado apenas em uma rede privada não pode ser conectado.
 - **As variáveis não contêm segredos.** A chave é a chave pública do Corabase Cloud; o audience identifica esta instância. Com elas, o servidor aceita tokens de curta duração que o Corabase Cloud assina exclusivamente para esta instância, concedendo a eles, no máximo, o que o Studio concederia: dados, sob sua segurança em nível de linha (row-level security), e cron.
 - **As chamadas passam pelo Corabase Cloud.** O Claude fala com o conector, e o conector fala com o seu servidor. Um servidor que você nunca conectar mantém seu próprio [remote MCP endpoint](/docs/ai/remote-mcp/), sem intermediários.
-- **Para desconectar um servidor**, execute `rebase cloud connect --remove https://admin.example.com` ou remova as duas variáveis do servidor.
+- **Para desconectar um servidor**, execute `corabase cloud connect --remove https://admin.example.com` ou remova as duas variáveis do servidor.
 
-Adicionar uma instância exige a função de proprietário (owner) ou administrador (admin) da organização, da mesma forma que o acesso aos dados de um projeto. O comando `rebase cloud connect --list` mostra as instâncias que você adicionou.
+Adicionar uma instância exige a função de proprietário (owner) ou administrador (admin) da organização, da mesma forma que o acesso aos dados de um projeto. O comando `corabase cloud connect --list` mostra as instâncias que você adicionou.
 
 ## O que o Claude pode fazer com ele
 
@@ -73,11 +73,11 @@ As outras quatro alteram a produção, e cada uma delas pede confirmação prime
 | `env` | Define ou remove variáveis de ambiente; a alteração é aplicada na próxima implantação |
 | `cron` | Executa uma tarefa cron agora, ou ativa/desativa uma tarefa |
 
-A implantação de código a partir da sua máquina continua sendo feita pela CLI (`rebase cloud deploy`) e pelo [servidor MCP local](/docs/ai/mcp/), que também abrange desenvolvimento local, geração de esquemas e branches de banco de dados.
+A implantação de código a partir da sua máquina continua sendo feita pela CLI (`corabase cloud deploy`) e pelo [servidor MCP local](/docs/ai/mcp/), que também abrange desenvolvimento local, geração de esquemas e branches de banco de dados.
 
 ## Skills
 
-O conector também fornece as 24 [skills de agente do Corabase](/docs/ai/skills/), as mesmas que o comando `rebase skills install` copia para um projeto. O Claude carrega uma quando a tarefa exige: como definir uma tabela, escrever um hook, configurar autenticação, fazer deploy. Nada precisa ser instalado. O Claude Code as lista como `<connector>:rebase-tables` e assim por diante, sob o nome que você atribuiu ao conector. Skills via MCP requerem um cliente na revisão de protocolo 2026-07-28 ou posterior e estão em beta público no Claude Code.
+O conector também fornece as 24 [skills de agente do Corabase](/docs/ai/skills/), as mesmas que o comando `corabase skills install` copia para um projeto. O Claude carrega uma quando a tarefa exige: como definir uma tabela, escrever um hook, configurar autenticação, fazer deploy. Nada precisa ser instalado. O Claude Code as lista como `<connector>:rebase-tables` e assim por diante, sob o nome que você atribuiu ao conector. Skills via MCP requerem um cliente na revisão de protocolo 2026-07-28 ou posterior e estão em beta público no Claude Code.
 
 ## Cada alteração é confirmada
 

@@ -7,7 +7,7 @@ description: "Apply cross-cutting lifecycle hooks to every table at the server l
 ## Overview
 
 Corabase runs table hooks at two levels, both of the `TableHooks` type from
-`@rebasepro/server/schema`:
+`@corabase/server/schema`:
 
 - **[Table hooks](/docs/collections/callbacks)**: the `hooks` key of a `defineTable`. They run only for that table.
 - **Global hooks**: exported as `hooks` from `backend/hooks.ts`. They fire on **every** table, on every data path (REST API, WebSocket / realtime, MCP, server-side `rebase.dataAsAdmin`). The one writer they do not see is the auth system: sign-up, OAuth sign-in and the admin's user management write user rows directly and run the [auth hooks](/docs/backend/authentication/) (`afterUserCreate`, …) instead.
@@ -40,7 +40,7 @@ The full map is in [Backend Overview](/docs/backend/#where-each-option-lives).
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values }) {
@@ -56,7 +56,7 @@ export const hooks: TableHooks = {
 
 `hooks` takes one set. To keep several concerns apart, write each as its own
 set and pass `composeTableHooks(tenantScope, auditTrail)` from
-`@rebasepro/common`: they combine exactly as the tiers above do. See
+`@corabase/common`: they combine exactly as the tiers above do. See
 [Combining hook sets](/docs/collections/callbacks/#combining-hook-sets).
 The same goes for `backend.setTableHooks(slug, hooks)`, which replaces the
 hooks a table declared: pass `composeTableHooks(declared, yours)` to keep them.
@@ -151,7 +151,7 @@ exception, so it is not on offer.
 no "fire and forget" tier: the row and everything its hooks did commit
 together or not at all.
 
-- **`beforeSave`, `beforeDelete`** — if the hook throws, the operation is rejected with an HTTP 400 carrying your message and the code `CALLBACK_REJECTED`, and the database write never happens. Throw a `RebaseApiError` from `@rebasepro/types` to pick the status yourself — see [Table hooks](/docs/collections/callbacks#beforesave). A `beforeDelete` that *returns* `false` is the same refusal with no message, and answers **403** with that code.
+- **`beforeSave`, `beforeDelete`** — if the hook throws, the operation is rejected with an HTTP 400 carrying your message and the code `CALLBACK_REJECTED`, and the database write never happens. Throw a `RebaseApiError` from `@corabase/types` to pick the status yourself — see [Table hooks](/docs/collections/callbacks#beforesave). A `beforeDelete` that *returns* `false` is the same refusal with no message, and answers **403** with that code.
 - **`afterRead`** — the returned row (or transformed row) is what the caller receives, and only the caller: on a write it shapes the response, while `afterSave`, `beforeDelete`, `afterDelete` and history get the row as stored — a masked value is never recorded or reverted into the column. Its transaction is `READ ONLY` — see [below](#afterread-cannot-write).
 - **`afterSave`, `afterDelete`** — run *before* the commit, awaited. A throw here rolls the row back and answers the same **400 `CALLBACK_REJECTED`**, with `details.stage` naming the hook. They hold the transaction open while they run, so a slow one is a lock held.
 - **`afterSaveError`** — runs when the save failed, on the way out. On a request it runs after the failed write's transaction has rolled back, with a `context` whose every call is a transaction of its own, so a job it enqueues to report the failure is kept. A throw from it is logged; the caller gets the save's own error.
@@ -190,7 +190,7 @@ does not belong in the hook body:
 |---|---|
 | Call a third party, send mail, generate a file | [Enqueue a job](/docs/backend/jobs). A job enqueued in a transaction that rolls back was never enqueued — which is the behaviour you want. |
 | Tell other processes something happened | Publish on a [realtime channel](/docs/backend/realtime) after the write returns, not from inside the hook. |
-| Work in a [custom function](/docs/backend/custom-functions) that the caller need not wait for | `waitUntil(c, promise)` from `@rebasepro/server/functions` — it runs after the response, and the host waits for it before shutting down. |
+| Work in a [custom function](/docs/backend/custom-functions) that the caller need not wait for | `waitUntil(c, promise)` from `@corabase/server/functions` — it runs after the response, and the host waits for it before shutting down. |
 
 The rule of thumb: if the work should still happen when the write is undone, it
 is not part of the write, so it does not go in the hook.
@@ -231,7 +231,7 @@ export const hooks: TableHooks = {
 ```typescript
 // backend/functions/read-article.ts — served at /api/functions/read-article/:id
 // ✓ The read and the audit row are two operations, and only the second writes.
-import { defineFunction, getUserId, requireAuth, requireDriver } from "@rebasepro/server/functions";
+import { defineFunction, getUserId, requireAuth, requireDriver } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/:id", requireAuth, async (c) => {
@@ -255,7 +255,7 @@ Redact email addresses for non-admin callers across every table:
 
 ```typescript
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     afterRead({ values, context }) {
@@ -277,7 +277,7 @@ other:
 
 ```typescript no-verify
 // backend/hooks.ts
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     async afterDelete({ table, id, values, context }) {
@@ -304,7 +304,7 @@ If it is not, catch the error in the hook and say so in a comment.
 Global hooks fire for all tables. To scope logic to a single table, check `table.slug` or `path`:
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 export const hooks: TableHooks = {
     beforeSave({ table, values }) {

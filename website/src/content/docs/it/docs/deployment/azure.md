@@ -1,5 +1,5 @@
 ---
-sourceHash: 5357b4e1a5e8e5f0
+sourceHash: e804c9bbce153a91
 title: Distribuzione di Corabase su Microsoft Azure
 description: Distribuisci la tua istanza Corabase in modo sicuro su Azure utilizzando Azure Database for PostgreSQL e Azure Container Apps.
 sidebar_label: Azure
@@ -9,7 +9,7 @@ Microsoft Azure offre integrazioni avanzate e conformità aziendale di livello e
 
 Per rispettare la conformità europea sui dati e garantire tempi di risposta locali rapidi, esegui il provisioning delle risorse in regioni come **West Europe (Amsterdam)**, **North Europe (Ireland)** o **France Central (Paris)**.
 
-Nulla in questa pagina riguarda nello specifico Azure per quanto concerne il tuo progetto. Un deployment di Corabase è composto da due parti separabili — l'immagine di runtime pubblicata e il **bundle** generato da `rebase build` — e lo stesso bundle può essere eseguito con Docker Compose su un portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) o qui.
+Nulla in questa pagina riguarda nello specifico Azure per quanto concerne il tuo progetto. Un deployment di Corabase è composto da due parti separabili — l'immagine di runtime pubblicata e il **bundle** generato da `corabase build` — e lo stesso bundle può essere eseguito con Docker Compose su un portatile, su Corabase Cloud, tramite l'[Helm chart](/docs/deployment/kubernetes) o qui.
 
 ## 1. Effettua il provisioning di PostgreSQL Flexible Server
 
@@ -26,10 +26,10 @@ Se le tue tabelle dichiarano una colonna `col.vector()`, abilita l'estensione un
 
 ## 2. Crea il bundle e integralo in un'immagine
 
-Non c'è **alcuna immagine dell'applicazione da compilare a partire dal tuo codice sorgente**. `rebase build` genera una directory `dist-bundle` contenente tabelle, funzioni, cron compilati e — se il tuo progetto dichiara un'app statica — il frontend compilato. L'immagine di runtime pubblicata la eseguirà:
+Non c'è **alcuna immagine dell'applicazione da compilare a partire dal tuo codice sorgente**. `corabase build` genera una directory `dist-bundle` contenente tabelle, funzioni, cron compilati e — se il tuo progetto dichiara un'app statica — il frontend compilato. L'immagine di runtime pubblicata la eseguirà:
 
 ```bash
-rebase build
+corabase build
 ```
 
 Container Apps esegue il pull da un registry, quindi integra il bundle in un'immagine derivata. Tre righe, e definisce esattamente cosa viene eseguito:
@@ -65,13 +65,13 @@ Azure Container Apps fornisce un ambiente per container serverless con ingress H
 |------|-------|
 | `DATABASE_URL` | La stringa di connessione ad Azure Postgres |
 | `JWT_SECRET` | Una stringa casuale e sicura di oltre 32 caratteri |
-| `REBASE_SERVICE_KEY` | Una stringa casuale e sicura di oltre 32 caratteri |
+| `CORABASE_SERVICE_KEY` | Una stringa casuale e sicura di oltre 32 caratteri |
 | `NODE_ENV` | `production` |
 | `CORS_ORIGINS` | Il dominio del tuo frontend (es. `https://yourdomain.com`) |
 | `FRONTEND_URL` | L'URL del tuo frontend (utilizzato per i link nelle email e come fallback CORS) |
 | `DISABLE_SELF_REGISTRATION` | `true` |
-| `REBASE_ADMIN_EMAIL` | L'indirizzo del primo amministratore, impostato **prima del primo avvio** |
-| `REBASE_ADMIN_PASSWORD` | Almeno 12 caratteri |
+| `CORABASE_ADMIN_EMAIL` | L'indirizzo del primo amministratore, impostato **prima del primo avvio** |
+| `CORABASE_ADMIN_PASSWORD` | Almeno 12 caratteri |
 
 Le ultime tre variabili definiscono il modo in cui questo deployment ottiene un amministratore iniziale: in produzione il primo account che si registra non viene promosso, pertanto nient'altro genererà il primo utente autenticato. Consulta [Il tuo primo amministratore](/docs/getting-started/deployment/#your-first-admin). Salva i segreti come secret di Container Apps e referenziali, anziché inserirli come valori di ambiente in chiaro.
 
@@ -82,19 +82,19 @@ Le ultime tre variabili definiscono il modo in cui questo deployment ottiene un 
 
 ## 4. Lo schema
 
-**Il runtime crea le tabelle mancanti all'avvio, incluse quelle dichiarate in `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` è impostato di default su `ensure`, che è additivo per l'intero schema — crea tabelle, colonne e tipi enum mancanti e applica la loro row-level security — in modo che il primo avvio su un server vuoto sia subito pronto a gestire le tue tabelle.
+**Il runtime crea le tabelle mancanti all'avvio, incluse quelle dichiarate in `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` è impostato di default su `ensure`, che è additivo per l'intero schema — crea tabelle, colonne e tipi enum mancanti e applica la loro row-level security — in modo che il primo avvio su un server vuoto sia subito pronto a gestire le tue tabelle.
 
 Ciò che `ensure` non fa mai è modificare qualcosa che esiste già: non altera il tipo di una colonna, non elimina nulla e non modifica le etichette di un enum esistente, poiché il riavvio di un container non deve rimodellare uno schema come effetto collaterale di un deploy.
 
 Un'operazione richiede quindi ancora la CLI, eseguita da un checkout locale o da un job CI con `DATABASE_URL` puntato al tuo Flexible Server (se necessario, aggiungi una regola firewall che consenta il tuo IP client):
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Qualsiasi modifica che non sia puramente additiva — una colonna rinominata, un tipo ristretto, un campo rimosso.
 
-L'immagine di runtime viene distribuita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container. Per migrazioni con controllo di versione, esegui il commit dei file di migrazione con `rebase db generate` ed esegui invece `rebase db migrate` come passaggio della release.
+L'immagine di runtime viene distribuita senza la CLI, quindi questo comando non viene mai eseguito all'interno del container. Per migrazioni con controllo di versione, esegui il commit dei file di migrazione con `corabase db generate` ed esegui invece `corabase db migrate` come passaggio della release.
 
 ## Archiviazione file
 

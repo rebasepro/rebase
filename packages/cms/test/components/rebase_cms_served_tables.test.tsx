@@ -32,15 +32,15 @@ import type {
     RebaseClient,
     SchemaAPI,
     TableDescriptor
-} from "@rebasepro/types";
-import { col, defineAuthTable, defineTable, RebaseApiError, rel } from "@rebasepro/types";
-import { buildSdkData, compileTables } from "@rebasepro/common";
-import type { AuthController, FieldProps } from "@rebasepro/cms-types";
-import { Rebase, RebaseAuth } from "@rebasepro/app";
+} from "@corabase/types";
+import { col, defineAuthTable, defineTable, RebaseApiError, rel } from "@corabase/types";
+import { buildSdkData, compileTables } from "@corabase/common";
+import type { AuthController, FieldProps } from "@corabase/cms-types";
+import { Rebase, RebaseAuth } from "@corabase/app";
 // The module itself, not the package root: the root also loads the Firebase
 // SDK's auth and storage, which want a browser's `fetch` before any test runs.
 import { defineFirestoreCollection } from "../../../firebase/src/collections/defineFirestoreCollection";
-import { customizeTable, RebaseCMS, RebaseShell } from "@rebasepro/cms";
+import { customizeTable, RebaseCMS, RebaseShell } from "@corabase/cms";
 import { clearFetchCache } from "../../../app/src/hooks/data/useFetch";
 import { fakeStorageSource } from "../helpers/fakes";
 import { fakeFetch, jsonResponse } from "../helpers/http";

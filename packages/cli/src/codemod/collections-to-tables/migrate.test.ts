@@ -8,7 +8,7 @@
  * print, write, read back, SQL check — and compares every file it wrote, and
  * the report, with `__fixtures__/<name>/expected/`.
  *
- * `REBASE_WRITE_CODEMOD_FIXTURES=1` rewrites the expected trees. Review the
+ * `CORABASE_WRITE_CODEMOD_FIXTURES=1` rewrites the expected trees. Review the
  * diff: an expected file is the contract for what a user's project becomes.
  */
 import { spawnSync } from "node:child_process";
@@ -25,16 +25,16 @@ import type { MigrationReport } from "./types";
 
 const FIXTURES = path.join(__dirname, "__fixtures__");
 const REPO = path.resolve(__dirname, "..", "..", "..", "..", "..");
-const UPDATE = process.env.REBASE_WRITE_CODEMOD_FIXTURES === "1";
+const UPDATE = process.env.CORABASE_WRITE_CODEMOD_FIXTURES === "1";
 
-/** Every `@rebasepro/*` the fixtures import, at its source: the run never reads a stale `dist`. */
+/** Every `@corabase/*` the fixtures import, at its source: the run never reads a stale `dist`. */
 function workspaceAliases(): Record<string, string> {
     const aliases: Record<string, string> = {};
     for (const name of fs.readdirSync(path.join(REPO, "packages"))) {
         const source = path.join(REPO, "packages", name, "src", "index.ts");
-        if (fs.existsSync(source)) aliases[`@rebasepro/${name}`] = source;
+        if (fs.existsSync(source)) aliases[`@corabase/${name}`] = source;
     }
-    aliases["@rebasepro/server/schema"] = path.join(REPO, "packages", "server", "src", "schema", "index.ts");
+    aliases["@corabase/server/schema"] = path.join(REPO, "packages", "server", "src", "schema", "index.ts");
     return aliases;
 }
 const ALIASES = workspaceAliases();
@@ -246,9 +246,10 @@ describe("a backend tsconfig that reached ../config without a rootDir", () => {
 });
 
 describe("a second static app beside the panel", () => {
-    it("is told to add the backend guard, which rebase build requires of every static app", async () => {
+    it("is told to add the backend guard, which corabase build requires of every static app", async () => {
         const dir = materialize("blog");
-        const manifest = path.join(dir, "rebase.json");
+        // The fixture is a project from before the rename, so its manifest is rebase.json.
+        const manifest = [path.join(dir, "corabase.json"), path.join(dir, "rebase.json")].find(file => fs.existsSync(file)) ?? path.join(dir, "corabase.json");
         const json = JSON.parse(fs.readFileSync(manifest, "utf8"));
         json.apps.web = { type: "static", root: "web", output: "web/dist", path: "/site" };
         fs.writeFileSync(manifest, JSON.stringify(json, null, 4));
@@ -258,7 +259,7 @@ describe("a second static app beside the panel", () => {
         const report = await run(dir, { dryRun: true });
         const step = report.manualSteps.find(entry => entry.file === "web/vite.config.ts");
         expect(step?.title).toBe("Add the backend guard to the Vite config");
-        expect(step?.detail).toContain("Add `@rebasepro/app` to its devDependencies (web/package.json)");
+        expect(step?.detail).toContain("Add `@corabase/app` to its devDependencies (web/package.json)");
         expect(report.manualSteps.filter(entry => entry.file === "frontend/vite.config.ts")).toEqual([]);
     }, 120_000);
 });
@@ -304,7 +305,7 @@ describe("a relation field's form default", () => {
         const dir = materialize("blog");
         const file = path.join(dir, "config", "collections", "posts.ts");
         const source = fs.readFileSync(file, "utf8")
-            .replace("import { defineCollection } from \"@rebasepro/cms-types\";", "import { defineCollection } from \"@rebasepro/cms-types\";\nimport { EntityRelation } from \"@rebasepro/types\";")
+            .replace("import { defineCollection } from \"@corabase/cms-types\";", "import { defineCollection } from \"@corabase/cms-types\";\nimport { EntityRelation } from \"@corabase/types\";")
             .replace("            name: \"Author\",\n            type: \"relation\",", "            name: \"Author\",\n            type: \"relation\",\n            defaultValue: new EntityRelation(\"a1\", \"authors\"),");
         fs.writeFileSync(file, source);
         const report = await run(dir, { dryRun: true });
@@ -312,8 +313,8 @@ describe("a relation field's form default", () => {
         expect(report.notes.filter(entry => entry.message.includes("defaultValue"))).toEqual([]);
         const content = report.files.find(entry => entry.path === "frontend/src/cms/posts.tsx")?.content;
         expect(content).toContain("defaultValue: new EntityRelation(\"a1\", \"authors\")");
-        // A 0.30 file imports it from @rebasepro/types, where 0.31 no longer has it: it loads (the shim) and the import moves.
-        expect(content).toContain("import { EntityRelation } from \"@rebasepro/cms-types\";");
+        // A 0.30 file imports it from @corabase/types, where 0.31 no longer has it: it loads (the shim) and the import moves.
+        expect(content).toContain("import { EntityRelation } from \"@corabase/cms-types\";");
     }, 120_000);
 });
 
@@ -321,7 +322,7 @@ describe("a relation field's form default", () => {
  * A project whose collections import each other as Node ESM does
  * (`./authors.js`) builds its backend with a plain `tsc` (NodeNext) and runs it
  * on Node, which resolves no extensionless relative import: an index
- * re-exporting `./posts` boots nowhere but under tsx or `rebase build`.
+ * re-exporting `./posts` boots nowhere but under tsx or `corabase build`.
  */
 describe("collections that import with Node ESM specifiers (`./x.js`)", () => {
     /** Every relative specifier of a TypeScript module's imports and re-exports. */
@@ -412,9 +413,9 @@ describe("rules that change meaning", () => {
         expect(fs.readFileSync(path.join(dir, "backend", "schema", "customers.ts"), "utf8")).toContain('access: "authenticated"');
 
         const heading = printed.indexOf("Review before deploying: these rules change meaning");
-        expect(heading).toBeGreaterThan(printed.indexOf("rebase db push --dry-run"));
+        expect(heading).toBeGreaterThan(printed.indexOf("corabase db push --dry-run"));
         expect(printed.slice(heading)).toContain("customers securityRules[0]");
-        expect(printed).toContain("rebase doctor --policies");
+        expect(printed).toContain("corabase doctor --policies");
     }, 180_000);
 
     it("make --check fail unless --accept-rule-changes acknowledges them", async () => {
@@ -584,11 +585,11 @@ describe("modes", () => {
     it("prints the backend guard as a manual step, with the exact lines, when the Vite config is not the scaffold's", async () => {
         const dir = materialize("blog");
         const vite = path.join(dir, "frontend", "vite.config.ts");
-        fs.writeFileSync(vite, "import { defineConfig } from \"vite\";\nimport { rebaseMcpViewPlugin } from \"@rebasepro/app/vitePlugin\";\n\nexport default defineConfig({ plugins: [rebaseMcpViewPlugin()] });\n");
+        fs.writeFileSync(vite, "import { defineConfig } from \"vite\";\nimport { rebaseMcpViewPlugin } from \"@corabase/app/vitePlugin\";\n\nexport default defineConfig({ plugins: [rebaseMcpViewPlugin()] });\n");
         const report = await run(dir, { dryRun: true });
         const step = report.manualSteps.find(entry => entry.title === "Add the backend guard to the Vite config");
         expect(step?.file).toBe("frontend/vite.config.ts");
-        expect(step?.snippet).toContain("import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";");
+        expect(step?.snippet).toContain("import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";");
         expect(step?.snippet).toContain("rebaseBackendGuard()");
         expect(report.files.map(file => file.path)).not.toContain("frontend/vite.config.ts");
     }, 120_000);
@@ -648,7 +649,7 @@ describe("admin hands that destructure ({ entity })", () => {
         fs.writeFileSync(posts, fs.readFileSync(posts, "utf8").replace("onClick: ({ id }) => notify(`published ${id}`)", "onClick: ({ entity }) => notify(`published ${entity.id}: ${String(entity.values.title)}`)"));
         fs.mkdirSync(path.join(dir, "frontend", "src", "views"), { recursive: true });
         fs.writeFileSync(path.join(dir, "frontend", "src", "views", "PostStats.tsx"), [
-            "import type { EntityCustomViewParams } from \"@rebasepro/cms\";",
+            "import type { EntityCustomViewParams } from \"@corabase/cms\";",
             "",
             "export function PostStats({ entity, formContext }: EntityCustomViewParams) {",
             "    return `${String(entity.values.title)} ${entity.id} ${String(formContext)}`;",
@@ -687,10 +688,10 @@ describe("an additional field named in a column list", () => {
         expect(report.refusals).toEqual([]);
         const cms = report.files.find(file => file.path === "frontend/src/cms/posts.tsx")?.content ?? "";
         expect(cms).toContain("\"wordCount\" as AdditionalFieldKey");
-        expect(cms).toContain("import type { AdditionalFieldKey } from \"@rebasepro/cms-types\";");
+        expect(cms).toContain("import type { AdditionalFieldKey } from \"@corabase/cms-types\";");
         expect(cms).not.toContain("\"title\" as AdditionalFieldKey");
         const manifest = report.files.find(file => file.path === "frontend/package.json")?.content ?? "{}";
-        expect(Object.keys((JSON.parse(manifest) as { dependencies?: Record<string, string> }).dependencies ?? {})).toContain("@rebasepro/cms-types");
+        expect(Object.keys((JSON.parse(manifest) as { dependencies?: Record<string, string> }).dependencies ?? {})).toContain("@corabase/cms-types");
     }, 120_000);
 
     it("and in a converted Firestore collection", async () => {
@@ -702,7 +703,7 @@ describe("an additional field named in a column list", () => {
         expect(report.refusals).toEqual([]);
         const converted = report.files.find(file => file.path === "frontend/src/cms/visits.ts")?.content ?? "";
         expect(converted).toContain("propertiesOrder: [\"when\", \"age\" as AdditionalFieldKey, \"store\"]");
-        expect(converted).toContain("import type { AdditionalFieldKey } from \"@rebasepro/cms-types\";");
+        expect(converted).toContain("import type { AdditionalFieldKey } from \"@corabase/cms-types\";");
     }, 120_000);
 });
 
@@ -757,18 +758,18 @@ describe("tests that read what config/ loses", () => {
 describe("a package only config/ declared", () => {
     it("is added to the package that now imports it, when carried code names it", async () => {
         const dir = materialize("blog");
-        fs.writeFileSync(path.join(dir, "config", "package.json"), JSON.stringify({ name: "blog-config", private: true, type: "module", dependencies: { "@rebasepro/cms-types": "^0.30.1" } }, null, 2) + "\n");
+        fs.writeFileSync(path.join(dir, "config", "package.json"), JSON.stringify({ name: "blog-config", private: true, type: "module", dependencies: { "@corabase/cms-types": "^0.30.1" } }, null, 2) + "\n");
         const posts = path.join(dir, "config", "collections", "posts.ts");
         fs.writeFileSync(posts, fs.readFileSync(posts, "utf8")
-            .replace("import { defineCollection } from \"@rebasepro/cms-types\";", "import { defineCollection } from \"@rebasepro/cms-types\";\nimport type { RebaseContext } from \"@rebasepro/cms-types\";")
+            .replace("import { defineCollection } from \"@corabase/cms-types\";", "import { defineCollection } from \"@corabase/cms-types\";\nimport type { RebaseContext } from \"@corabase/cms-types\";")
             .replace("onClick: ({ id }) => notify(`published ${id}`)", "onClick: ({ id, context }: { id: string; context: RebaseContext }) => notify(`published ${id} by ${String(context.authController.user?.uid)}`)"));
         const report = await run(dir, { dryRun: true });
         expect(report.refusals).toEqual([]);
         const cms = report.files.find(file => file.path === "frontend/src/cms/posts.tsx")?.content ?? "";
         expect(cms).toContain("RebaseContext");
-        expect(cms).toContain("@rebasepro/cms-types");
+        expect(cms).toContain("@corabase/cms-types");
         const manifest = report.files.find(file => file.path === "frontend/package.json")?.content ?? "{}";
-        expect(Object.keys((JSON.parse(manifest) as { dependencies?: Record<string, string> }).dependencies ?? {})).toContain("@rebasepro/cms-types");
+        expect(Object.keys((JSON.parse(manifest) as { dependencies?: Record<string, string> }).dependencies ?? {})).toContain("@corabase/cms-types");
     }, 120_000);
 });
 
@@ -829,7 +830,7 @@ describe("Firestore collections built by a function", () => {
         expect(firestore.find(outcome => outcome.slug === "pages_en")?.frontendFile).toBeUndefined();
 
         const visits = fs.readFileSync(path.join(dir, "frontend/src/cms/remote/visits.ts"), "utf8");
-        expect(visits).toContain('import { defineFirestoreCollection } from "@rebasepro/firebase";');
+        expect(visits).toContain('import { defineFirestoreCollection } from "@corabase/firebase";');
         expect(visits).toContain("defineFirestoreCollection({");
         expect(visits).toContain('target: "customers"');
         expect(visits).not.toContain("engine:");

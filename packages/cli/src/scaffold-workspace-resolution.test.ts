@@ -21,7 +21,7 @@ describe.each([
         const manifest = JSON.parse(fs.readFileSync(path.join(templates, file), "utf8")) as {
             devDependencies: Record<string, string>;
         };
-        expect(manifest.devDependencies).toHaveProperty(["@rebasepro/mcp"]);
+        expect(manifest.devDependencies).toHaveProperty(["@corabase/mcp"]);
     });
 });
 

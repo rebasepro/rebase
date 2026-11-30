@@ -1,4 +1,4 @@
-import type { Locale as LocaleKey } from "@rebasepro/cms-types";
+import type { Locale as LocaleKey } from "@corabase/cms-types";
 import type { Locale as DateFnsLocale } from "date-fns";
 
 /**

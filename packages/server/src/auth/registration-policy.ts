@@ -62,8 +62,8 @@ export interface RegistrationPolicy {
  * before the operator has typed anything, `GET /auth/config` advertises
  * `needsSetup`, and whoever reaches `POST /auth/register` first owns the
  * deployment. So the window is open outside production and closed inside it,
- * where the operator names the first admin with `REBASE_ADMIN_EMAIL` /
- * `REBASE_ADMIN_PASSWORD` (see `seed-admin.ts`) or assigns the role with the
+ * where the operator names the first admin with `CORABASE_ADMIN_EMAIL` /
+ * `CORABASE_ADMIN_PASSWORD` (see `seed-admin.ts`) or assigns the role with the
  * service key — two ways in, neither of which is a race.
  */
 export function isBootstrapWindowOpen(env: { NODE_ENV?: string } = process.env): boolean {
@@ -107,8 +107,8 @@ export async function isOnlyUser(repo: UserPresenceRepository, uid: string): Pro
 export const SETUP_REQUIRED_MESSAGE =
     "This deployment has no administrator yet, and in production the first account is not " +
     "promoted automatically. On Corabase Cloud, open the admin from the project's page in the " +
-    "console, which signs the project's owners in. Self-hosted, set REBASE_ADMIN_EMAIL and " +
-    "REBASE_ADMIN_PASSWORD before the first boot, or assign the admin role with the service key.";
+    "console, which signs the project's owners in. Self-hosted, set CORABASE_ADMIN_EMAIL and " +
+    "CORABASE_ADMIN_PASSWORD before the first boot, or assign the admin role with the service key.";
 
 /** The full predicate, for callers that already know whether setup is needed. */
 export function isRegistrationOpen(policy: RegistrationPolicy): boolean {

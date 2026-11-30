@@ -1,4 +1,4 @@
-import type { AdminCollection, AdminPostgresCollection, PostgresProperties } from "@rebasepro/cms-types";
+import type { AdminCollection, AdminPostgresCollection, PostgresProperties } from "@corabase/cms-types";
 import { readOnlyFieldKeys } from "../../src/components/EntityViewBinding";
 import { HEADER_DISPLAY_ROLES } from "../../src/components/EntityDisplayHeader";
 

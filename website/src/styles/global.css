@@ -5,8 +5,8 @@
    layered import — the layer wraps the whole file transitively — so pulling
    both from index.css silently dropped the design tokens and every consumer
    ended up re-declaring the font stacks in its own @theme. See ui/theme.css. */
-@import "@rebasepro/ui/theme.css";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/theme.css";
+@import "@corabase/ui/index.css" layer(base);
 
 /* ── Tone: the site's theme-aware ramp (2026-11-18) ───────────────────────────
    The site was dark-only, and every page spelled its copy, rules and wells in
@@ -204,7 +204,7 @@ html[data-theme="light"]:not([data-scrolled], [data-menu-open]):has(.hero-under-
        own cool family (docs/design/BRAND.md, "The ribbon's colours"); these
        six are no longer "what Neat draws".
 
-       MARKETING ONLY, and deliberately not in @rebasepro/ui. The admin panel,
+       MARKETING ONLY, and deliberately not in @corabase/ui. The admin panel,
        the console and every customer app share that system, and none of them
        has any use for a coral field — a chroma hue is how a page makes an
        argument, and product UI does not make arguments. Keeping the tokens here
@@ -1222,7 +1222,7 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
    None of them was the product's field, so a page of demos read as a page of
    near-misses of the thing it was selling.
 
-   These mirror @rebasepro/ui exactly — `fieldBackgroundMixin` in
+   These mirror @corabase/ui exactly — `fieldBackgroundMixin` in
    packages/ui/src/styles.ts and the shrunk `InputLabel` on a `size="large"`
    TextField, measured off the rendered component. The site is dark-only for
    product surfaces, so only the dark half is written down. If the toolkit's
@@ -1563,7 +1563,7 @@ section:has(> .hero-backdrop) .chapter-index { color: rgb(var(--tone-max-rgb) / 
 
 
 /* Site-only overrides. Fonts, the type scale and the surface ramp all come from
-   @rebasepro/ui/theme.css — do not restate them here. What stays is the pair of
+   @corabase/ui/theme.css — do not restate them here. What stays is the pair of
    primary tints the site sets by hand: ui derives them in oklch, the site wants
    these exact hexes. */
 @theme {
@@ -1581,7 +1581,7 @@ body {
 }
 
 /* Heading weight follows RENDERED SIZE, not tag depth — the same three tiers
-   @rebasepro/ui applies to .typography-*, expressed for bare elements because
+   @corabase/ui applies to .typography-*, expressed for bare elements because
    that is how the marketing pages are written.
 
    Keying off the tag was the bug: on this site h3 alone spans 16px to 30px —
@@ -1597,7 +1597,7 @@ h1, h2, h3, h4, h5, h6 {
     @apply font-headers font-medium tracking-heading;
 }
 
-/* 600, matching `.typography-h1`/`h2` in @rebasepro/ui — see the ladder note
+/* 600, matching `.typography-h1`/`h2` in @corabase/ui — see the ladder note
    there. This was 500, and 500 is what corabase.dev actually served; every local
    preview showed 600 because the dev-only TypeDevPanel injects `wd: 600` with
    !important. The two now agree, so what you see on localhost is what ships. */

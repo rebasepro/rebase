@@ -1,5 +1,5 @@
 ---
-sourceHash: 5cf29033686089f0
+sourceHash: 2e363f5ac3839c6a
 title: Custom Functions
 sidebar_label: Custom Functions
 description: Fügen Sie benutzerdefinierte Hono-API-Endpunkte neben Ihren Corabase-CRUD-Routen hinzu. Automatisch aus einem Verzeichnis erkannt, mit vollem Zugriff auf die Backend-Instanz.
@@ -22,7 +22,7 @@ Erstellen Sie eine Datei in Ihrem Verzeichnis `backend/functions/`, die eine Hon
 
 ```typescript
 // backend/functions/hello.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post("/", async (c) => {
@@ -36,12 +36,12 @@ Dies wird unter **`/api/functions/hello`** eingebunden. Der Dateiname (ohne Date
 
 `POST`, da das SDK dies standardmäßig sendet – siehe [Aufruf über den Client](#aufruf-über-den-client). Eine `GET`-Route ist genauso zulässig; der Aufrufer muss dann `{ method: "GET" }` angeben.
 
-`rebase dev` überwacht das Functions-Verzeichnis. Eine Datei, die hinzugefügt wird, während der Prozess läuft, wird beim nächsten Reload eingebunden – kein Neustart erforderlich. (Dies muss explizit mitgeteilt werden: Das Verzeichnis wird gescannt statt importiert, weshalb der Watcher dies nicht ableiten kann.)
+`corabase dev` überwacht das Functions-Verzeichnis. Eine Datei, die hinzugefügt wird, während der Prozess läuft, wird beim nächsten Reload eingebunden – kein Neustart erforderlich. (Dies muss explizit mitgeteilt werden: Das Verzeichnis wird gescannt statt importiert, weshalb der Watcher dies nicht ableiten kann.)
 
 ## Aufruf über den Client
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "http://localhost:3000" });
 
@@ -77,7 +77,7 @@ const csv = await client.functions.invoke<string>("export-orders", undefined, { 
 :::
 
 :::important
-Importieren Sie aus **`@rebasepro/server/functions`**, nicht aus `@rebasepro/server`.
+Importieren Sie aus **`@corabase/server/functions`**, nicht aus `@corabase/server`.
 
 Beides funktioniert. Der Subpfad ist die *portable* Authoring-Oberfläche: Er bindet nichts ein, was Node erfordert, sodass eine dagegen geschriebene Funktion auf jeder JavaScript-Laufzeitumgebung ausgeführt werden kann. Das Paket-Root greift auf das gesamte Framework zu – die Boot-Sequenz, die Datei-Loader, den WebSocket-Layer –, was für einen Server-Einstiegspunkt passend ist, aber mehr als ein Route-Handler benötigt. Zudem bietet er Ihnen typisierte Kontext-Accessoren (`getUser`, `getDriver`), anstatt `c.get("user")` manuell casten zu müssen.
 
@@ -87,7 +87,7 @@ Siehe [Laufzeit-Portabilität](#laufzeit-portabilität) für den vollständigen 
 ## Konfiguration
 
 :::note[Wo dies hingehört]
-**Verwaltete Laufzeitumgebung (Managed Runtime):** Nichts zu konfigurieren – die Laufzeitumgebung erkennt `backend/functions/` von selbst (`functions` im `rebase.json`-Eintrag der Backend-App, falls Sie es verschoben haben). `REBASE_FUNCTIONS_ONLY` / `REBASE_FUNCTIONS_EXCLUDE` schränken ein, welche Funktionen ein `REBASE_ROLE=functions`-Prozess bedient; jede andere Rolle verweigert den Start, wenn diese gesetzt sind.
+**Verwaltete Laufzeitumgebung (Managed Runtime):** Nichts zu konfigurieren – die Laufzeitumgebung erkennt `backend/functions/` von selbst (`functions` im `corabase.json`-Eintrag der Backend-App, falls Sie es verschoben haben). `CORABASE_FUNCTIONS_ONLY` / `CORABASE_FUNCTIONS_EXCLUDE` schränken ein, welche Funktionen ein `CORABASE_ROLE=functions`-Prozess bedient; jede andere Rolle verweigert den Start, wenn diese gesetzt sind.
 **Ausgegliedert (Ejected):** `initializeRebaseBackend({ functionsDir })` oder `functions` (unten) in `backend/src/index.ts`.
 :::
 
@@ -115,7 +115,7 @@ Ein Verzeichnis ist eine Möglichkeit, bereitzustellen, was der Server ausliefer
 
 ```typescript
 import path from "path";
-import { initializeRebaseBackend, loadFunctions } from "@rebasepro/server";
+import { initializeRebaseBackend, loadFunctions } from "@corabase/server";
 import sendInvoice from "../functions/send-invoice";
 
 await initializeRebaseBackend({ app, server, functions: { "send-invoice": sendInvoice } }); // → /api/functions/send-invoice
@@ -133,7 +133,7 @@ Geben Sie entweder `functions` oder `functionsDir` an, nicht beides: Der Boot-Vo
 | `functions/send-invoice.ts` | `/api/functions/send-invoice/*` |
 | `functions/webhooks.ts` | `/api/functions/webhooks/*` |
 
-Funktionen werden **nur auf der obersten Ebene des Verzeichnisses** erkannt – es gibt keine Rekursion. `functions/admin/users.ts` wird von `rebase build` kompiliert, aber niemals eingebunden; flachen Sie stattdessen den Namen ab (`functions/admin-users.ts`). Ein Unterverzeichnis wird beim Booten gemeldet und im Listing-Endpunkt gezählt, anstatt stillschweigend ignoriert zu werden.
+Funktionen werden **nur auf der obersten Ebene des Verzeichnisses** erkannt – es gibt keine Rekursion. `functions/admin/users.ts` wird von `corabase build` kompiliert, aber niemals eingebunden; flachen Sie stattdessen den Namen ab (`functions/admin-users.ts`). Ein Unterverzeichnis wird beim Booten gemeldet und im Listing-Endpunkt gezählt, anstatt stillschweigend ignoriert zu werden.
 
 Dateien, die **übersprungen** werden:
 
@@ -142,7 +142,7 @@ Dateien, die **übersprungen** werden:
 - `*.d.ts` – Typdeklarationen
 - Unterverzeichnisse sowie `.mts`- / `.cts`- / `.tsx`- / `.jsx`- / `.mjs`- / `.cjs`-Dateien – werden als Probleme gemeldet, da der Build mehr kompiliert, als die Laufzeitumgebung lädt
 
-Der Name ist auch überall sonst die Identität der Funktion: Er ist das URL-Segment, das Ziel des `functions:invoke:<name>`-Scopes, den ein Key für den Aufruf benötigt, und der Wert, nach dem `REBASE_FUNCTIONS_ONLY` filtert, wenn Sie einer Funktion ihren eigenen Prozess zuweisen.
+Der Name ist auch überall sonst die Identität der Funktion: Er ist das URL-Segment, das Ziel des `functions:invoke:<name>`-Scopes, den ein Key für den Aufruf benötigt, und der Wert, nach dem `CORABASE_FUNCTIONS_ONLY` filtert, wenn Sie einer Funktion ihren eigenen Prozess zuweisen.
 
 ## Export-Formate
 
@@ -152,7 +152,7 @@ Der Loader akzeptiert neben `defineFunction` zwei Export-Formate:
 
 ```typescript
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server/functions";
+import type { HonoEnv } from "@corabase/server/functions";
 
 const app = new Hono<HonoEnv>();
 app.get("/status", (c) => c.json({ ok: true }));
@@ -163,7 +163,7 @@ export default app;
 
 ```typescript
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server/functions";
+import type { HonoEnv } from "@corabase/server/functions";
 
 export default function () {
     const app = new Hono<HonoEnv>();
@@ -199,7 +199,7 @@ Ein Aufrufer, der ein *ungültiges* Token vorlegt, erreicht Ihren Handler niemal
 ### Den Aufrufer auslesen
 
 ```typescript
-import { defineFunction, getUser, getUserId, getRoles, getScopes, isAdmin } from "@rebasepro/server/functions";
+import { defineFunction, getUser, getUserId, getRoles, getScopes, isAdmin } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/me", (c) => {
@@ -217,7 +217,7 @@ export default defineFunction((app) => {
 `getUser(c)` liest das Access-Token aus, und das Token enthält die ID, die Rollen und die Adresse des Aufrufers. Es gibt keinen Aufschluss darüber, wie sich das Konto anmeldet oder wie sein Anzeigename lautet. `getUserProfile(c)` liest diese Angaben aus dem Auth-Speicher:
 
 ```typescript
-import { defineFunction, getUserProfile } from "@rebasepro/server/functions";
+import { defineFunction, getUserProfile } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/whoami", async (c) => {
@@ -238,7 +238,7 @@ Es gibt `undefined` für einen anonymen Aufrufer zurück, für einen Aufrufer mi
 ### Routen schützen
 
 ```typescript
-import { defineFunction, requireAuth, requireAdmin, requireRole, getUserId } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireAdmin, requireRole, getUserId } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     // Public endpoint — no guard, so anyone can call it.
@@ -266,7 +266,7 @@ Das Auslesen von `getUser(c)` ist **kein** Guard. Ein anonymer Aufrufer erhält 
 `requireAdmin` lässt die Rolle `admin` zu und niemanden sonst. Für eine Aktion, die eine spezifischere Rolle oder ein API-Schlüssel erreichen können soll, sichern Sie die Route mit `requireScope` ab. Es akzeptiert einen integrierten [Scope](/docs/backend/roles-and-scopes/) oder einen, den die App unter `auth.scopes` in der Users-Collection deklariert, wie beispielsweise `"project:deploy": { label: "Deploy projects", target: "project" }`:
 
 ```typescript
-import { defineFunction, requireAuth, requireScope, hasScope } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, hasScope } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     // 403 SCOPE_MISSING unless the caller holds project:deploy, or project:deploy:<this project>.
@@ -287,7 +287,7 @@ Eine Route, die pro Aufruf Ressourcen verbraucht oder Kosten verursacht, nutzt d
 
 ### Service-Key-Authentifizierung
 
-Corabase unterstützt einen statischen `REBASE_SERVICE_KEY`, der in Ihrer `.env` für Skripte oder Server-zu-Server-Aufrufe definiert wird.
+Corabase unterstützt einen statischen `CORABASE_SERVICE_KEY`, der in Ihrer `.env` für Skripte oder Server-zu-Server-Aufrufe definiert wird.
 
 Wenn eine externe Anfrage den Service-Key über den Authorization-Header (`Authorization: Bearer <service_key>`) übergibt, führt die Auth-Middleware automatisch Folgendes aus:
 1. Validiert den Schlüssel mittels Constant-Time-Vergleich, um Timing-Angriffe zu verhindern.
@@ -296,7 +296,7 @@ Wenn eine externe Anfrage den Service-Key über den Authorization-Header (`Autho
 
 ### Interne Selbst-Authentifizierung
 
-Wenn Sie keinen `REBASE_SERVICE_KEY` konfiguriert haben, generiert Corabase einen zufälligen **internen Schlüssel pro Boot-Vorgang**. Das `rebase`-Singleton verwendet diesen Schlüssel automatisch beim Aufruf der servereigenen Control-Plane-APIs (wie `rebase.auth` oder `rebase.storage`). Das bedeutet, dass Ihre serverseitige Logik auch ohne manuell konfigurierten Service-Key jederzeit administrative Aufgaben ausführen kann.
+Wenn Sie keinen `CORABASE_SERVICE_KEY` konfiguriert haben, generiert Corabase einen zufälligen **internen Schlüssel pro Boot-Vorgang**. Das `rebase`-Singleton verwendet diesen Schlüssel automatisch beim Aufruf der servereigenen Control-Plane-APIs (wie `rebase.auth` oder `rebase.storage`). Das bedeutet, dass Ihre serverseitige Logik auch ohne manuell konfigurierten Service-Key jederzeit administrative Aufgaben ausführen kann.
 
 ## Zugriff auf Datenbank & Services
 
@@ -305,7 +305,7 @@ Wenn Sie keinen `REBASE_SERVICE_KEY` konfiguriert haben, generiert Corabase eine
 `getDriver(c)` gibt den Driver zurück, der **auf den Aufrufer beschränkt** ist, sodass jeder Lese- und Schreibvorgang anhand Ihrer Row-Level-Security-Richtlinien als dieser Benutzer ausgewertet wird:
 
 ```typescript
-import { defineFunction, requireAuth, requireDriver } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireDriver } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/", requireAuth, async (c) => {
@@ -323,7 +323,7 @@ export default defineFunction((app) => {
 ### 2. `rebase.dataAsAdmin` – für vertrauenswürdige Hintergrundarbeiten
 
 ```typescript
-import { defineFunction, requireAuth, requireAdmin } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireAdmin } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/:id/approve", requireAuth, requireAdmin, async (c) => {
@@ -362,7 +362,7 @@ Bei den meisten Projekten fällt dieser Unterschied nie auf, da die Standardrich
 Wenn das SDK eine Abfrage oder einen Schreibvorgang nicht sauber abbildet – etwa ein bedingtes Upsert, ein Compare-and-Swap-`UPDATE … WHERE rev = $3 RETURNING`, `count(*) FILTER (…)`, eine CTE –, schreiben Sie das SQL und führen Sie es als Aufrufer aus:
 
 ```typescript
-import { defineFunction, getSql, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, getSql, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/my-stats", requireAuth, async (c) => {
@@ -391,7 +391,7 @@ Aus einem Skript heraus bietet [`openRebase`](/docs/backend/embedding-postgres-d
 Eine Funktion, die eigene Regeln (ein Ticket pro Tag, eine Zeitprüfung) über Tabellen erzwingt, die nur Admins lesen dürfen, kann `getSql(c)` nicht nutzen: Der Aufrufer bräuchte Richtlinien, die ihn zulassen, und dieselben Richtlinien würden die Tabellen auch in der öffentlichen Daten-API öffnen. `rebase.sqlAsAdmin` führt das Statement als `{ uid: "service", roles: ["admin"] }` aus – die Identität, die auch `rebase.dataAsAdmin` nutzt –, unter derselben Row-Level Security:
 
 ```typescript
-import { defineFunction, rebase } from "@rebasepro/server/functions";
+import { defineFunction, rebase } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post("/claim", async (c) => {
@@ -414,7 +414,7 @@ Wenn Sie wirklich einen bedingungslosen Bypass benötigen, ist `rebase.sql()` ge
 Es ist nicht zum Erstellen von Tabellen gedacht. Eine Tabelle wird mit `defineTable` in `backend/schema/` [deklariert](/docs/schema/) und beim Booten erstellt; eine Tabelle, die mit `CREATE TABLE` in einer Funktion angelegt wird, verfügt über keinerlei Validierung, Hooks, Row-Level-Security-Konfiguration, Admin-Ansicht oder SDK-Typisierung. `rebase.sql()` führt eine solche Anweisung zwar aus, protokolliert jedoch eine Warnung mit dem Hinweis, welche Tabelle stattdessen deklariert werden sollte.
 
 ```typescript
-import { defineFunction, requireAuth, requireAdmin } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireAdmin } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/stats", requireAuth, requireAdmin, async (c) => {
@@ -440,7 +440,7 @@ Es lohnt sich jedoch zu wissen, was dies mit sich bringt: Eine Funktion, die `dr
 Lesen Sie die Konfiguration **innerhalb** des Handlers aus, niemals auf Modulebene:
 
 ```typescript
-import { defineFunction, requireEnv, lazyResource } from "@rebasepro/server/functions";
+import { defineFunction, requireEnv, lazyResource } from "@corabase/server/functions";
 
 // Built once, on the first request that needs it — not at import time.
 const apiKey = lazyResource((env) => env.PRICING_API_KEY ?? "");
@@ -472,7 +472,7 @@ Ein Auslesen auf Modulebene wird ausgewertet, wenn die Datei importiert wird –
 - `requireEnv(c, "NAME")` – dasselbe, wirft jedoch einen Fehler mit dem Namen der Variablen
 - `lazyResource(factory)` – erstellt einen aufwendigen Client einmalig bei der ersten Verwendung
 
-`rebase doctor` meldet `process.env`-Zugriffe auf Modulebene in Ihrem Functions-Verzeichnis.
+`corabase doctor` meldet `process.env`-Zugriffe auf Modulebene in Ihrem Functions-Verzeichnis.
 
 ## Hintergrundaufgaben
 
@@ -480,7 +480,7 @@ Auf eine eigene Seite verschoben: [Hintergrundaufgaben](/docs/backend/background
 
 ## Laufzeit-Portabilität
 
-Eine Custom Function ist eine Hono-App. Ob sie außerhalb eines Node-Prozesses ausgeführt werden kann, hängt also davon ab, was ihre eigene Datei importiert. `rebase.sql()`, ein direkt importierter Datenbank-Client und Node-Built-ins binden sie an Node; der Rest von `rebase` und der Web-Plattform tun dies nicht, und keines von beiden führt heute zu Fehlern. Unter [Laufzeit-Portabilität](/docs/backend/runtime-portability/) ist aufgelistet, was portabel ist, wie `rebase build` und `rebase doctor` dies melden und wie Sie nach Laufzeitumgebung verzweigen.
+Eine Custom Function ist eine Hono-App. Ob sie außerhalb eines Node-Prozesses ausgeführt werden kann, hängt also davon ab, was ihre eigene Datei importiert. `rebase.sql()`, ein direkt importierter Datenbank-Client und Node-Built-ins binden sie an Node; der Rest von `rebase` und der Web-Plattform tun dies nicht, und keines von beiden führt heute zu Fehlern. Unter [Laufzeit-Portabilität](/docs/backend/runtime-portability/) ist aufgelistet, was portabel ist, wie `corabase build` und `corabase doctor` dies melden und wie Sie nach Laufzeitumgebung verzweigen.
 
 ## Reihenfolge der Routen-Registrierung
 
@@ -507,13 +507,13 @@ const instance = await initializeRebaseBackend({ app, /* ... */ });
 ```
 
 :::caution
-Routen, die Sie Ihrer eigenen App auf diese Weise hinzufügen, liegen **außerhalb** jedes Corabase-Routers, sodass für sie keine Auth-Middleware ausgeführt wurde und `getDriver(c)` nicht gesetzt ist. Sichern Sie diese mit `requireAuth` / `requireAdmin` ab, die aus **`@rebasepro/server`** – dem Paket-Root – importiert werden, da diese das Token selbst verifizieren. Die Guards auf dem Subpfad `/functions` lesen eine Identität aus, die bereits von einem Corabase-Router aufgelöst wurde, und antworten mit 500, anstatt vorzutäuschen, dass eine existiert.
+Routen, die Sie Ihrer eigenen App auf diese Weise hinzufügen, liegen **außerhalb** jedes Corabase-Routers, sodass für sie keine Auth-Middleware ausgeführt wurde und `getDriver(c)` nicht gesetzt ist. Sichern Sie diese mit `requireAuth` / `requireAdmin` ab, die aus **`@corabase/server`** – dem Paket-Root – importiert werden, da diese das Token selbst verifizieren. Die Guards auf dem Subpfad `/functions` lesen eine Identität aus, die bereits von einem Corabase-Router aufgelöst wurde, und antworten mit 500, anstatt vorzutäuschen, dass eine existiert.
 :::
 
 ## Beispiel: Webhook-Handler
 
 ```typescript
-import { defineFunction, requireEnv, waitUntil, lazyResource } from "@rebasepro/server/functions";
+import { defineFunction, requireEnv, waitUntil, lazyResource } from "@corabase/server/functions";
 
 /** Constructed on the first request, from that request's configuration. */
 const secret = lazyResource((env) => env.STRIPE_WEBHOOK_SECRET ?? "");
@@ -552,7 +552,7 @@ declare function notifyFulfilment(url: string, session: Record<string, string>):
 
 ## Debugging
 
-Protokollieren Sie aus einer Funktion mit `logger` aus `@rebasepro/server/functions`, nicht mit `console.log`: siehe [Logging](/docs/backend/logging/). Beim Laden der Funktionen protokolliert der Boot-Vorgang `Loaded custom functions` mit deren Anzahl. Für jede Funktion wird eine eigene Zeile auf `debug`-Ebene (`LOG_LEVEL=debug`) ausgegeben:
+Protokollieren Sie aus einer Funktion mit `logger` aus `@corabase/server/functions`, nicht mit `console.log`: siehe [Logging](/docs/backend/logging/). Beim Laden der Funktionen protokolliert der Boot-Vorgang `Loaded custom functions` mit deren Anzahl. Für jede Funktion wird eine eigene Zeile auf `debug`-Ebene (`LOG_LEVEL=debug`) ausgegeben:
 
 ```
 Loaded function route: hello
@@ -565,7 +565,7 @@ Wenn das Laden fehlschlägt, liefert der Loader Diagnoseausgaben:
   export type: object (SomeClass)
   prototype methods: constructor, someMethod
   Hint: ensure the function exports a Hono app created with the same hono version as the server.
-  Author with `defineFunction(...)` from @rebasepro/server/functions for a typed, checked contract.
+  Author with `defineFunction(...)` from @corabase/server/functions for a typed, checked contract.
   The loader checks for .fetch() and .routes — any Hono-compatible app will work.
 ```
 
@@ -575,10 +575,10 @@ Der Router wird für das **Verzeichnis** eingebunden, nicht für die darin entha
 
 Für `/api/functions/*` gelten zwei Obergrenzen:
 
-- **Request-Timeout** – standardmäßig 30 Sekunden, antwortet mit `504` und dem Code `FUNCTION_TIMEOUT`. Konfigurieren Sie dies für alle Funktionen über `functionsTimeoutMs` (oder `REBASE_FUNCTIONS_TIMEOUT_MS`); `0` deaktiviert das Limit. Eine Funktion, die auf einen langsamen Dienst wie ein LLM wartet, deklariert ihr eigenes Limit als zweites Argument von `defineFunction`: `defineFunction((app) => { … }, { timeoutMs: 150_000 })`. Dies ersetzt das serverweite Timeout nur für diese Funktion – egal ob länger oder kürzer –, zählt ab dem Moment, in dem die Anfrage den Functions-Router erreicht hat, und gilt selbst dann, wenn das serverweite Timeout `0` beträgt; der Server begrenzt es auf `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (standardmäßig 300000 bzw. 5 Minuten), und es darf nicht `0` sein. Die Nachricht des 504-Fehlers gibt an, welches Limit gegriffen hat und wo es gesetzt wurde; `error.details` enthält dies als `{ timeoutMs, source }` (`source` ist `default`, `env`, `option` oder `function`). Der Handler kann nicht von außen gestoppt werden, wird jedoch benachrichtigt: `getSignal(c)` aus `@rebasepro/server/functions` wird im Moment des 504 abgebrochen. Übergeben Sie dieses Signal daher an `fetch` und alles andere, was ein Signal akzeptiert (`fetch(url, { signal: getSignal(c) })`). Arbeiten, denen das Signal nicht übergeben wurde, laufen weiter – das Timeout gibt den Client und den Socket frei, nicht die eigentliche Arbeit. Dass der Handler nach dem 504 *weiterläuft*, ist eine Eigenschaft langlebiger Node-Prozesse, keine vertragliche Garantie; alles, was zwingend abgeschlossen werden muss, gehört in [`waitUntil`](#hintergrundaufgaben).
+- **Request-Timeout** – standardmäßig 30 Sekunden, antwortet mit `504` und dem Code `FUNCTION_TIMEOUT`. Konfigurieren Sie dies für alle Funktionen über `functionsTimeoutMs` (oder `CORABASE_FUNCTIONS_TIMEOUT_MS`); `0` deaktiviert das Limit. Eine Funktion, die auf einen langsamen Dienst wie ein LLM wartet, deklariert ihr eigenes Limit als zweites Argument von `defineFunction`: `defineFunction((app) => { … }, { timeoutMs: 150_000 })`. Dies ersetzt das serverweite Timeout nur für diese Funktion – egal ob länger oder kürzer –, zählt ab dem Moment, in dem die Anfrage den Functions-Router erreicht hat, und gilt selbst dann, wenn das serverweite Timeout `0` beträgt; der Server begrenzt es auf `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS` (standardmäßig 300000 bzw. 5 Minuten), und es darf nicht `0` sein. Die Nachricht des 504-Fehlers gibt an, welches Limit gegriffen hat und wo es gesetzt wurde; `error.details` enthält dies als `{ timeoutMs, source }` (`source` ist `default`, `env`, `option` oder `function`). Der Handler kann nicht von außen gestoppt werden, wird jedoch benachrichtigt: `getSignal(c)` aus `@corabase/server/functions` wird im Moment des 504 abgebrochen. Übergeben Sie dieses Signal daher an `fetch` und alles andere, was ein Signal akzeptiert (`fetch(url, { signal: getSignal(c) })`). Arbeiten, denen das Signal nicht übergeben wurde, laufen weiter – das Timeout gibt den Client und den Socket frei, nicht die eigentliche Arbeit. Dass der Handler nach dem 504 *weiterläuft*, ist eine Eigenschaft langlebiger Node-Prozesse, keine vertragliche Garantie; alles, was zwingend abgeschlossen werden muss, gehört in [`waitUntil`](#hintergrundaufgaben).
 - **Rate-Limit** – Aufrufer mit API-Schlüssel und angemeldete Benutzer teilen sich die Kontingente der Daten-API. Anonyme Aufrufer erhalten ein eigenes, deutlich großzügigeres Kontingent (3000 pro Zeitfenster), da dieser Router für Webhook-Empfänger standardmäßig öffentlich ist. Überschreiben Sie dies mit `rateLimit.anonymousFunctions`; `null` schaltet es ab.
 
-Nicht behandelte Promise-Rejections werden protokolliert und sind nicht fatal: Ein Fire-and-Forget-Aufruf in einer Funktion würde andernfalls den gesamten Prozess beenden. Setzen Sie `REBASE_EXIT_ON_UNHANDLED_REJECTION=1`, um das Standardverhalten von Node wiederherzustellen.
+Nicht behandelte Promise-Rejections werden protokolliert und sind nicht fatal: Ein Fire-and-Forget-Aufruf in einer Funktion würde andernfalls den gesamten Prozess beenden. Setzen Sie `CORABASE_EXIT_ON_UNHANDLED_REJECTION=1`, um das Standardverhalten von Node wiederherzustellen.
 
 In Corabase Cloud hat das vorgeschaltete Edge-Netzwerk eigene Limits, und modulweiter Zustand, das Dateisystem sowie ausgehende Ports verhalten sich auf eine Weise, die man vor der Architekturplanung kennen sollte. Siehe [Managed backend runtime](/docs/deployment/managed-runtime/).
 

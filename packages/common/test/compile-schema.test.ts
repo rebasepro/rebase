@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, defineView, json, rel } from "@rebasepro/types";
-import type { ColumnTransform, TableHooks } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, defineView, json, rel } from "@corabase/types";
+import type { ColumnTransform, TableHooks } from "@corabase/types";
 
 import { compileSchema, compileDescribedTables, listTransforms } from "../src/schema/compile-schema";
 import { compileTables } from "../src/schema/compile-tables";

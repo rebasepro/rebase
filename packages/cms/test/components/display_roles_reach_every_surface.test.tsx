@@ -7,7 +7,7 @@ import {
     resolveEntitySlots,
     type EntityPreviewSlots
 } from "../../src/components/CollectionViewBinding/usePreviewSlots";
-import type { AdminCollection, EntityDisplay, Entity } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityDisplay, Entity } from "@corabase/cms-types";
 import { fakeAuthController } from "../helpers/fakes";
 
 /**

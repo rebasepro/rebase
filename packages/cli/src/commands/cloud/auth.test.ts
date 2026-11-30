@@ -1,5 +1,5 @@
 /**
- * `rebase cloud login --password` says what it just did.
+ * `corabase cloud login --password` says what it just did.
  *
  * A password written as an argument is in the shell's history file and in the
  * process table for as long as the command runs, and neither is something this
@@ -9,7 +9,7 @@
  * already written down, and a warning after that is advice about something that
  * has already happened.
  *
- * `REBASE_CLOUD_EMAIL` / `REBASE_CLOUD_PASSWORD` are the route that does not
+ * `CORABASE_CLOUD_EMAIL` / `CORABASE_CLOUD_PASSWORD` are the route that does not
  * touch the command line. The same stance `rls-check` takes for its connection
  * string, which carries a password too.
  */
@@ -110,7 +110,7 @@ describe("login in a directory whose link names the control plane", () => {
         vi.unstubAllGlobals();
         delete process.env[EMAIL_ENV];
         delete process.env[PASSWORD_ENV];
-        delete process.env.REBASE_CLOUD_URL;
+        delete process.env.CORABASE_CLOUD_URL;
     });
 
     it("refuses a host the user has never signed in to, before anything is sent", async () => {

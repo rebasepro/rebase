@@ -1,4 +1,4 @@
-import { RebaseApiError } from "@rebasepro/types";
+import { RebaseApiError } from "@corabase/types";
 
 /**
  * The code a write carries when a collection callback rejected it and did not
@@ -47,7 +47,7 @@ export const CALLBACK_REJECTED = "CALLBACK_REJECTED";
  * ### What passes through untouched
  *
  * Anything that already carries a status: `RebaseApiError` from
- * `@rebasepro/types` (the browser-safe class a `config/collections/*.ts` file
+ * `@corabase/types` (the browser-safe class a `config/collections/*.ts` file
  * can import — the collection file is bundled into the admin SPA, so it may not
  * import the server package), and the server's own `ApiError`, recognised
  * structurally rather than by `instanceof` because a monorepo can resolve two

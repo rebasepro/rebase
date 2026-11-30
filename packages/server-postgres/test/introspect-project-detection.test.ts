@@ -3,7 +3,7 @@
  * and where.
  *
  * Only into a project whose frontend can resolve the import the file opens
- * with (`@rebasepro/cms`): a headless project gets its `backend/schema` and
+ * with (`@corabase/cms`): a headless project gets its `backend/schema` and
  * nothing it could not compile. The rule is the manifests on the path the file
  * resolves bare specifiers along — the frontend's, then the project root's.
  */
@@ -30,7 +30,7 @@ function project(options: {
     rootDeps?: Record<string, string>;
     frontendManifest?: string;
 } = {}): string {
-    if (options.rebaseJson !== false) fs.writeFileSync(path.join(root, "rebase.json"), JSON.stringify({ rebase: "^1" }), "utf-8");
+    if (options.rebaseJson !== false) fs.writeFileSync(path.join(root, "corabase.json"), JSON.stringify({ corabase: "^1" }), "utf-8");
     const schemaDir = path.join(root, "backend", "schema");
     fs.mkdirSync(schemaDir, { recursive: true });
     if (options.frontendDeps !== undefined || options.frontendManifest !== undefined) {
@@ -45,12 +45,12 @@ function project(options: {
 }
 
 describe("detectCmsDir", () => {
-    it("is frontend/src/cms for a project whose frontend declares @rebasepro/cms", () => {
-        expect(detectCmsDir(project({ frontendDeps: { "@rebasepro/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
+    it("is frontend/src/cms for a project whose frontend declares @corabase/cms", () => {
+        expect(detectCmsDir(project({ frontendDeps: { "@corabase/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
     });
 
     it("reads the root manifest too (a workspace that declares it there)", () => {
-        expect(detectCmsDir(project({ frontendDeps: null, rootDeps: { "@rebasepro/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
+        expect(detectCmsDir(project({ frontendDeps: null, rootDeps: { "@corabase/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
     });
 
     it("is nothing for a headless project, frontend directory or not", () => {
@@ -61,20 +61,20 @@ describe("detectCmsDir", () => {
     });
 
     it("is nothing when only the backend declares the package — there is no frontend to write into", () => {
-        expect(detectCmsDir(project({ rootDeps: { "@rebasepro/cms": "*" } }))).toBeUndefined();
+        expect(detectCmsDir(project({ rootDeps: { "@corabase/cms": "*" } }))).toBeUndefined();
     });
 
     it("survives a malformed manifest", () => {
         expect(detectCmsDir(project({ frontendManifest: "{ not json" }))).toBeUndefined();
     });
 
-    it("finds the root above backend/ when there is no rebase.json", () => {
-        expect(detectCmsDir(project({ rebaseJson: false, frontendDeps: { "@rebasepro/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
+    it("finds the root above backend/ when there is no corabase.json", () => {
+        expect(detectCmsDir(project({ rebaseJson: false, frontendDeps: { "@corabase/cms": "*" } }))).toBe(path.join(root, "frontend", "src", "cms"));
     });
 });
 
 describe("findProjectRoot", () => {
-    it("is the first ancestor holding a rebase.json", () => {
+    it("is the first ancestor holding a corabase.json", () => {
         const schemaDir = project();
         expect(findProjectRoot(schemaDir)).toBe(root);
     });

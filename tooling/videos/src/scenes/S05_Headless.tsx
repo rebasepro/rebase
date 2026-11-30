@@ -26,7 +26,7 @@ import { useTone } from "../Plane";
  * generated, so a collection is a type rather than a string in a path.
  */
 
-const SDK = `import { createRebaseClient } from "@rebasepro/client";
+const SDK = `import { createRebaseClient } from "@corabase/client";
 import { collectionsDictionary, type Database }
     from "./generated/sdk/database.types";
 

@@ -2,12 +2,12 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { NavigationEntry } from "@rebasepro/cms-types";
+import type { NavigationEntry } from "@corabase/cms-types";
 import { describe, expect, test, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     IconForView: () => <svg data-testid="entry-icon"/>,
     // Mirrors the real helper's contract: a name resolves to an element, nothing
     // resolves to undefined — which is the switch the group renders on.

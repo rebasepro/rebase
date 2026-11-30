@@ -13,7 +13,7 @@
  *
  * So: frozen bundles, checked into `fixtures/bundles/`, booted for real against
  * a real Postgres. They are recorded once and frozen by hand, never regenerated
- * by `rebase build`, and that is deliberate — a fixture the builder regenerates moves whenever the
+ * by `corabase build`, and that is deliberate — a fixture the builder regenerates moves whenever the
  * builder moves, which is the one thing a regression corpus must not do. A
  * fixture here is a historical artifact. When one stops working, the finding is
  * that a bundle already deployed would stop working.
@@ -40,7 +40,7 @@
  * rather than passing on refusals alone.
  *
  * Like `verify-selfhost.mts`, this imports runtime source BY PATH rather than by
- * package name: in a git worktree `@rebasepro/*` resolves through node_modules
+ * package name: in a git worktree `@corabase/*` resolves through node_modules
  * into the primary checkout, so a package-name import would verify the wrong code.
  */
 import fs from "fs";
@@ -137,24 +137,24 @@ const { LEGACY_LAYOUT_REMEDY } = await import(`${ROOT}/packages/types/src/index.
 // lands on a database some earlier runtime already wrote to.
 process.env.DATABASE_URL = DATABASE_URL;
 process.env.JWT_SECRET ??= "bundle-corpus-jwt-secret-at-least-32-chars";
-process.env.REBASE_SERVICE_KEY ??= "bundle-corpus-service-key-at-least-32-chars";
+process.env.CORABASE_SERVICE_KEY ??= "bundle-corpus-service-key-at-least-32-chars";
 process.env.NODE_ENV = "development";
-process.env.REBASE_SERVE_STATIC = "true";
+process.env.CORABASE_SERVE_STATIC = "true";
 process.env.PORT = "0";
 // The managed path, stated rather than inherited: the runtime image's entrypoint
 // defaults to `ensure`, and boot-time provisioning is precisely what a fleet
 // upgrade relies on — an old bundle landing on a new runtime has to arrive at
 // its own tables and policies without anyone running a migration.
-process.env.REBASE_MIGRATE_ON_BOOT = "ensure";
+process.env.CORABASE_MIGRATE_ON_BOOT = "ensure";
 
-const asService = { authorization: `Bearer ${process.env.REBASE_SERVICE_KEY}` };
+const asService = { authorization: `Bearer ${process.env.CORABASE_SERVICE_KEY}` };
 
 /**
  * A deployable copy of a fixture.
  *
  * A checked-in bundle has no `node_modules`; a deployed one does, because the
  * container npm-installs the bundle's dependencies into it on first start and
- * `rebase start` links already-installed ones in. Booting the fixture in place
+ * `corabase start` links already-installed ones in. Booting the fixture in place
  * would therefore be testing something no deployment ever looks like — and would
  * also mean writing symlinks into the corpus, which must stay pristine.
  *
@@ -172,13 +172,13 @@ function stage(bundleDir: string, name: string): string {
     const staged = fs.mkdtempSync(path.join(os.tmpdir(), `rebase-corpus-${name}-`));
     fs.cpSync(bundleDir, staged, { recursive: true });
 
-    const donor = DONOR_MODULES.find(d => fs.existsSync(path.join(d, "@rebasepro", "server-postgres")));
+    const donor = DONOR_MODULES.find(d => fs.existsSync(path.join(d, "@corabase", "server-postgres")));
     if (!donor) {
         // Loudly, rather than booting without a driver and reporting the
         // resulting failure as if the BUNDLE were broken. A missing install is
         // an environment problem and has to read as one.
         throw new Error(
-            "No node_modules containing @rebasepro/server-postgres was found to lend the staged bundle.\n" +
+            "No node_modules containing @corabase/server-postgres was found to lend the staged bundle.\n" +
             `Looked in:\n${DONOR_MODULES.map(d => `  ${d}`).join("\n")}\n` +
             "Run an install first (and in a git worktree, symlink app/backend/node_modules from the primary checkout)."
         );
@@ -260,8 +260,8 @@ function gte(a: string, b: string): boolean {
  *
  * The list is mirrored here as `RUNTIME_PROVIDED` and held to the entrypoint's
  * by `tooling/scripts/test/runtime-provided.test.mjs`. It used to be
- * hand-written as "only `@rebasepro/server`", which was true once and then
- * silently wasn't: the driver's own `@rebasepro/types` stayed in place beside
+ * hand-written as "only `@corabase/server`", which was true once and then
+ * silently wasn't: the driver's own `@corabase/types` stayed in place beside
  * the checkout's, two resource-kind registries met, and the corpus failed a
  * pairing production had stopped producing.
  *
@@ -288,7 +288,7 @@ function stageWithDriver(fixtureDir: string, name: string, driverVersion: string
     execFileSync(
         "npm",
         ["install", "--no-save", "--no-audit", "--no-fund", "--loglevel=error",
-            `@rebasepro/server-postgres@${driverVersion}`],
+            `@corabase/server-postgres@${driverVersion}`],
         { cwd: dir, stdio: "pipe", encoding: "utf8" }
     );
 
@@ -297,12 +297,12 @@ function stageWithDriver(fixtureDir: string, name: string, driverVersion: string
     // is touched — the driver in particular stays the version npm resolved, which
     // is the whole point of this axis. Framework packages come from this
     // checkout's `packages/`; `zod`, `hono` and the rest are whichever copy
-    // `@rebasepro/server` itself resolves, because that is the one the image
+    // `@corabase/server` itself resolves, because that is the one the image
     // ships beside it.
     for (const pkg of RUNTIME_PROVIDED) {
         const target = path.join(dir, "node_modules", pkg);
-        const source = pkg.startsWith("@rebasepro/")
-            ? path.join(ROOT, "packages", pkg.slice("@rebasepro/".length))
+        const source = pkg.startsWith("@corabase/")
+            ? path.join(ROOT, "packages", pkg.slice("@corabase/".length))
             : installedPackageDir(pkg, path.join(ROOT, "packages", "server"));
         if (!fs.existsSync(source)) {
             throw new Error(`RUNTIME_PROVIDED names ${pkg}, but this checkout has nothing at ${source} to stitch in.`);
@@ -336,11 +336,11 @@ function installedPackageDir(pkg: string, fromDir: string): string {
  * `runtime-provided.test.mjs` fails if this drifts from `infra/docker/entrypoint.mjs`.
  */
 const RUNTIME_PROVIDED = [
-    "@rebasepro/server",
-    "@rebasepro/types",
-    "@rebasepro/client",
-    "@rebasepro/common",
-    "@rebasepro/utils",
+    "@corabase/server",
+    "@corabase/types",
+    "@corabase/client",
+    "@corabase/common",
+    "@corabase/utils",
     "zod",
     "hono",
     "@hono/node-server"
@@ -453,14 +453,14 @@ async function runSkewPass(): Promise<void> {
     for (const driverVersion of DRIVER_SKEW) {
         console.log(
             `\n\x1b[1m▸ ${SKEW_FIXTURE} on driver ${driverVersion}\x1b[0m ` +
-            `\x1b[2mtoday's @rebasepro/server over a bundle built with server-postgres ${driverVersion}\x1b[0m`
+            `\x1b[2mtoday's @corabase/server over a bundle built with server-postgres ${driverVersion}\x1b[0m`
         );
         let bundleDir: string;
         try {
             bundleDir = stageWithDriver(fixtureDir, SKEW_FIXTURE, driverVersion);
             staged.push(bundleDir);
         } catch (err) {
-            check(`installs @rebasepro/server-postgres@${driverVersion}`, false,
+            check(`installs @corabase/server-postgres@${driverVersion}`, false,
                 err instanceof Error ? err.message.split("\n")[0] : String(err));
             continue;
         }
@@ -527,14 +527,14 @@ async function runSkewPass(): Promise<void> {
             // driver of this era does neither, and one before the floor cannot
             // rewrite them either, so its admins would be refused by policies no
             // project of its era ever had.
-            const adminPolicies = process.env.REBASE_RLS_ADMIN_POLICIES;
-            process.env.REBASE_RLS_ADMIN_POLICIES = "public";
+            const adminPolicies = process.env.CORABASE_RLS_ADMIN_POLICIES;
+            process.env.CORABASE_RLS_ADMIN_POLICIES = "public";
             try {
                 const seed = await bootFromBundle({ bundleDir: seedDir, listen: false, handleSignals: false });
                 await seed.shutdown?.().catch(() => {});
             } finally {
-                if (adminPolicies === undefined) delete process.env.REBASE_RLS_ADMIN_POLICIES;
-                else process.env.REBASE_RLS_ADMIN_POLICIES = adminPolicies;
+                if (adminPolicies === undefined) delete process.env.CORABASE_RLS_ADMIN_POLICIES;
+                else process.env.CORABASE_RLS_ADMIN_POLICIES = adminPolicies;
             }
 
             await verifyBundle(entry, bundleDir);

@@ -19,10 +19,10 @@ nothing for a client to know about: the URLs do not change.
 One environment variable decides what a process is:
 
 ```bash
-REBASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
-REBASE_ROLE=functions  # custom functions only
-REBASE_ROLE=worker     # no HTTP surface: cron and the job queue
-REBASE_ROLE=all        # the default: everything, one process
+CORABASE_ROLE=api        # data, auth, admin, storage, meta — everything but functions
+CORABASE_ROLE=functions  # custom functions only
+CORABASE_ROLE=worker     # no HTTP surface: cron and the job queue
+CORABASE_ROLE=all        # the default: everything, one process
 ```
 
 ## What each role serves
@@ -39,7 +39,7 @@ REBASE_ROLE=all        # the default: everything, one process
 | Runs the cron scheduler | ✅ | ✅ | — | ✅ |
 | Runs job-queue workers | ✅ | ✅ | — | ✅ |
 
-Health and metrics are on every role without exception; `/metrics` answers only with `REBASE_METRICS=true`. A process an
+Health and metrics are on every role without exception; `/metrics` answers only with `CORABASE_METRICS=true`. A process an
 orchestrator cannot probe is a process it cannot roll.
 
 `GET /api/auth/config`,
@@ -72,11 +72,11 @@ services:
   api:
     image: rebasepro/server:latest
     environment:
-      REBASE_ROLE: api
-      REBASE_FUNCTIONS_UPSTREAM: http://functions:8080
+      CORABASE_ROLE: api
+      CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
       DATABASE_URL: postgres://rebase:${POSTGRES_PASSWORD}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
     volumes:
       - ./dist-bundle:/bundle
@@ -86,12 +86,12 @@ services:
   functions:
     image: rebasepro/server:latest
     environment:
-      REBASE_ROLE: functions
-      REBASE_MIGRATE_ON_BOOT: none
+      CORABASE_ROLE: functions
+      CORABASE_MIGRATE_ON_BOOT: none
       TRUSTED_PROXY_HOPS: 1
       DATABASE_URL: postgres://rebase:${POSTGRES_PASSWORD}@db:5432/rebase
       JWT_SECRET: ${JWT_SECRET}
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS}
     volumes:
       - ./dist-bundle:/bundle
@@ -102,14 +102,14 @@ docker compose up --scale functions=3
 ```
 
 Both processes need the same `DATABASE_URL`, the same `JWT_SECRET` and the same
-`REBASE_SERVICE_KEY` — they are one deployment, and a token minted by one has to
-be accepted by the other. A process with `REBASE_FUNCTIONS_UPSTREAM` and no
-`REBASE_SERVICE_KEY` refuses to boot: its own `rebase.functions.invoke(...)`
+`CORABASE_SERVICE_KEY` — they are one deployment, and a token minted by one has to
+be accepted by the other. A process with `CORABASE_FUNCTIONS_UPSTREAM` and no
+`CORABASE_SERVICE_KEY` refuses to boot: its own `rebase.functions.invoke(...)`
 calls, from a hook or a cron job, reach the functions process with that key.
 
 ## Keeping the URLs the same
 
-`REBASE_FUNCTIONS_UPSTREAM` tells the `api` process to forward `/api/functions/*`
+`CORABASE_FUNCTIONS_UPSTREAM` tells the `api` process to forward `/api/functions/*`
 to the functions process rather than serve it. It must be an `http://` or
 `https://` URL; anything else stops the boot. Only `api` and `worker` read it
 (see [Cron and background jobs](#cron-and-background-jobs) for the worker). Clients, generated SDKs and API
@@ -117,7 +117,7 @@ keys see exactly the surface they saw before the split, so no application code
 changes and you do not have to stand up a reverse proxy to try one.
 
 A production deployment may prefer to route the path at its ingress instead, in
-which case leave `REBASE_FUNCTIONS_UPSTREAM` unset — the `api` process then
+which case leave `CORABASE_FUNCTIONS_UPSTREAM` unset — the `api` process then
 answers 404 for those paths and the proxy in front decides where they go.
 
 ### Proxy hops
@@ -148,7 +148,7 @@ policies at boot, and that is the `api` (or `all`) one. Every other process must
 set:
 
 ```bash
-REBASE_MIGRATE_ON_BOOT=none
+CORABASE_MIGRATE_ON_BOOT=none
 ```
 
 This is **required**, not advisory: a `functions` or `worker` process left on the
@@ -161,7 +161,7 @@ In a
 [custom server](/docs/backend/custom-server/), the same decision is the
 `provision` option of `createRebaseBackend`: `true` in the process that owns the
 schema, and `{ tables: false, realtime: false }` in every other one, which
-still keeps the framework's own tables. `REBASE_MIGRATE_ON_BOOT=none` turns the
+still keeps the framework's own tables. `CORABASE_MIGRATE_ON_BOOT=none` turns the
 table schema off there as well. Background work is decided the same way:
 a process that never calls `start()` runs no cron scheduler and no job workers,
 and one that does runs those its `ownership` option gives it.
@@ -172,8 +172,8 @@ A process can serve a named subset, which is how one expensive function gets its
 own replica count without its code moving anywhere:
 
 ```bash
-REBASE_FUNCTIONS_ONLY=send-invoice
-REBASE_FUNCTIONS_EXCLUDE=debug-tools
+CORABASE_FUNCTIONS_ONLY=send-invoice
+CORABASE_FUNCTIONS_EXCLUDE=debug-tools
 ```
 
 Names are filenames without the extension — the same name the function is mounted
@@ -195,16 +195,16 @@ turn it off on the API:
 ```yaml
   api:
     environment:
-      REBASE_CRON_SCHEDULER: "false"
-      REBASE_JOB_WORKERS: "false"
+      CORABASE_CRON_SCHEDULER: "false"
+      CORABASE_JOB_WORKERS: "false"
 
   worker:
     environment:
-      REBASE_ROLE: worker
-      REBASE_MIGRATE_ON_BOOT: none
-      REBASE_SERVICE_KEY: ${REBASE_SERVICE_KEY}
+      CORABASE_ROLE: worker
+      CORABASE_MIGRATE_ON_BOOT: none
+      CORABASE_SERVICE_KEY: ${CORABASE_SERVICE_KEY}
       # Only if a job calls rebase.functions:
-      REBASE_FUNCTIONS_UPSTREAM: http://functions:8080
+      CORABASE_FUNCTIONS_UPSTREAM: http://functions:8080
 ```
 
 A job that moves to a worker keeps `rebase.dataAsAdmin`, `rebase.sql`,
@@ -214,11 +214,11 @@ the mail server directly. It also keeps:
 - **`rebase.admin`** (users, roles, password resets) **and `rebase.cron`.** A
   worker serves no admin surface on its port, but carries these two in-process,
   for its own jobs only.
-- **`rebase.functions`, with `REBASE_FUNCTIONS_UPSTREAM`.** A worker serves no
+- **`rebase.functions`, with `CORABASE_FUNCTIONS_UPSTREAM`.** A worker serves no
   functions. With the upstream set, its own `rebase.functions.invoke(...)`
   calls are forwarded to the functions process, where the function sees the
   call as the service. The worker still answers nothing under `/api/functions`
-  on its port. The worker needs the deployment's `REBASE_SERVICE_KEY` for this,
+  on its port. The worker needs the deployment's `CORABASE_SERVICE_KEY` for this,
   like the `api`.
 
 It loses `rebase.auth`: those are a person's sign-in flows, and a worker
@@ -240,7 +240,7 @@ the second is what a role turns off.
 
 **Shared rate limits, unless you ask.** The default store is per process, so N
 processes multiply every caller's allowance by N with nothing in any log to say
-so. Set `REBASE_RATE_LIMIT_STORE=sql` on every process that serves HTTP — it
+so. Set `CORABASE_RATE_LIMIT_STORE=sql` on every process that serves HTTP — it
 counts in Postgres, so the limit is the limit however many replicas there are.
 (The Helm chart sets it for you and refuses to render a multi-process topology
 that leaves it on `memory`.)
@@ -306,7 +306,7 @@ compares. On a disagreement it says so, naming both:
 
 It warns and serves, because during a rollout that disagreement is *correct* —
 the units that have not rolled yet are supposed to be behind. Set
-`REBASE_REQUIRE_SCHEMA_MATCH=true` (or `sharedState.requireSchemaMatch` in the
+`CORABASE_REQUIRE_SCHEMA_MATCH=true` (or `sharedState.requireSchemaMatch` in the
 chart) to refuse the boot instead, on a deployment that would rather not serve
 at all than serve wrong.
 
@@ -329,5 +329,5 @@ the other processes run against it: a unit may lag, never lead (see
 ## Related
 
 - [Deployment Guide](/docs/getting-started/deployment/) — the single-process deployment this splits
-- [Environment & Configuration](/docs/getting-started/configuration/) — `REBASE_ROLE`, `REBASE_CRON_SCHEDULER` and `REBASE_MIGRATE_ON_BOOT`
+- [Environment & Configuration](/docs/getting-started/configuration/) — `CORABASE_ROLE`, `CORABASE_CRON_SCHEDULER` and `CORABASE_MIGRATE_ON_BOOT`
 - [Kubernetes](/docs/deployment/kubernetes/) — one deployment per role

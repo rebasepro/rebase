@@ -11,7 +11,7 @@ set the link.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { tags } from "./tags";
 
@@ -81,7 +81,7 @@ The relation either **binds** to a column you declared, or **derives** one:
   relation apply to this derived column.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 // Derived: an `author_id` column, served as `authorId`.
@@ -131,7 +131,7 @@ same link with at most one row on the far side. Neither adds a column here: the
 target declares the `belongsTo` that holds the key.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { posts } from "./posts";
 import { profiles } from "./profiles";
 
@@ -172,7 +172,7 @@ joined on something else (an external identity id, a SKU), `sourceKey` names
 the column on this table:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { applications } from "./applications";
 
 export const talents = defineTable("talents", {
@@ -199,7 +199,7 @@ row-level security of its own. Removing a link deletes the junction row, never
 the target.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const projects = defineTable("projects", {
@@ -235,7 +235,7 @@ with `targetKey`; a self-link whose two columns resolve to the same name is
 refused when the schema compiles:
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 
 export const tracks = defineTable("tracks", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text().notNull() },
@@ -250,7 +250,7 @@ export const tracks = defineTable("tracks", {
 ```
 
 The target may also be a view (`defineView`): `db push`, boot and `schema
-generate` create the junction table for it, and `rebase doctor` counts that
+generate` create the junction table for it, and `corabase doctor` counts that
 junction as managed. A view declares no `manyToMany` of its own.
 
 ### `_pivot`: the junction's own columns
@@ -288,7 +288,7 @@ row-level security. See
 condition that is not a plain foreign key.
 
 ```ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { permissions } from "./permissions";
 
 export const members = defineTable("members", {

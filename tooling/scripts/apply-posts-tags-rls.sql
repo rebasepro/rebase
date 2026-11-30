@@ -4,11 +4,11 @@
 -- collections after the junction-RLS change, validated end-to-end against a
 -- scratch Postgres (caller matrix: server/anonymous/user/admin, plus the
 -- delegation proof — making posts private hides the edges with no junction
--- change). New databases get these from `rebase db push` automatically; this
+-- change). New databases get these from `corabase db push` automatically; this
 -- file exists to close the hole on databases pushed before the fix.
 --
 -- The policies call `rebase.uid()` / `rebase.roles()`, which a boot or a
--- `rebase db push` creates. On a database still carrying only the pre-1.0
+-- `corabase db push` creates. On a database still carrying only the pre-1.0
 -- `auth` helpers, start the backend once before applying this — otherwise
 -- CREATE POLICY fails with "function rebase.uid() does not exist".
 --

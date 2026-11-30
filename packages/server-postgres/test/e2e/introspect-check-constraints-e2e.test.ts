@@ -1,6 +1,6 @@
 /**
  * Adopting a database keeps the rules it enforces that a collection cannot
- * declare: `rebase schema introspect`, then `rebase db push`, leaves every
+ * declare: `corabase schema introspect`, then `corabase db push`, leaves every
  * CHECK and EXCLUDE constraint, trigger and function as it was.
  *
  * The collection model has no way to declare a CHECK or an EXCLUDE
@@ -65,8 +65,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The generated modules import `@rebasepro/server/schema` from outside the
-    // workspace: the typecheck config maps every `@rebasepro/*` onto source.
+    // The generated modules import `@corabase/server/schema` from outside the
+    // workspace: the typecheck config maps every `@corabase/*` onto source.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }
@@ -120,7 +120,7 @@ describe("introspect, then push: CHECK and EXCLUDE constraints, triggers and fun
         const base = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-introspect-checks-"));
         backend = path.join(base, "backend");
         schemaDir = path.join(backend, "schema");
-        fs.writeFileSync(path.join(base, "rebase.json"), JSON.stringify({ rebase: "^1" }));
+        fs.writeFileSync(path.join(base, "corabase.json"), JSON.stringify({ corabase: "^1" }));
         fs.mkdirSync(schemaDir, { recursive: true });
         fs.writeFileSync(path.join(backend, "package.json"), JSON.stringify({ name: "introspect-checks-backend", type: "module" }));
     }, 120_000);

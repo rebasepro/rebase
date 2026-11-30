@@ -1,7 +1,7 @@
 /**
  * Which backend the code running right now is running for.
  *
- * A function file imports `rebase` from `@rebasepro/server/functions`; a topic
+ * A function file imports `rebase` from `@corabase/server/functions`; a topic
  * handle from `config/resources.ts` publishes with `signups.publish(event)`.
  * Neither names a backend — they are module-level values, written once and
  * shared by every backend in the process. So the backend serving a request
@@ -12,7 +12,7 @@
  * installs.
  *
  * The scope is an `AsyncLocalStorage`, which is why this module is host-side
- * and never reachable from `@rebasepro/server/functions`: the portable entry
+ * and never reachable from `@corabase/server/functions`: the portable entry
  * reads the scope only through the resolver hook in `../singleton.ts`, which
  * needs nothing from Node.
  *
@@ -29,7 +29,7 @@ import {
     type QueueRuntime,
     type RebaseServerClient,
     type TopicRuntime
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { _setRebaseResolver } from "../singleton";
 
 /** What module-level handles reach for, on one backend's behalf. */

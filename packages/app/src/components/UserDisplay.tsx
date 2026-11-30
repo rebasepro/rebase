@@ -1,5 +1,5 @@
-import { CircleUserIcon, cls, defaultBorderMixin } from "@rebasepro/ui";
-import { User } from "@rebasepro/types";
+import { CircleUserIcon, cls, defaultBorderMixin } from "@corabase/ui";
+import { User } from "@corabase/types";
 
 /**
  * Component to render a single user with name and email

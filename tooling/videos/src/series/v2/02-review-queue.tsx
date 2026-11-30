@@ -8,7 +8,7 @@ import { Body, checkFilm, Editor, Headline, lines, useBodyFor, useCue, type Film
 /**
  * 02 — AGENTS PROPOSE, HUMANS APPROVE (`review-queue`).
  *
- * `@rebasepro/plugin-review` removes direct `data:write` scopes from runtime
+ * `@corabase/plugin-review` removes direct `data:write` scopes from runtime
  * agents. Agents only hold `functions:invoke:review`, routing proposals into
  * `rebase.staged_changes` where regular end-user roles cannot read them. Ops
  * inspects the cell-level diff (`diffStagedChange`) in the admin panel and
@@ -30,7 +30,7 @@ const SCRIPT = lines([
     ["close", "Agents do the legwork, people make the call. Self-hosted Corabase or Corabase Cloud."],
 ]);
 
-const REVIEW_CONFIG_CODE = `import type { ReviewConfig } from "@rebasepro/plugin-review/config";
+const REVIEW_CONFIG_CODE = `import type { ReviewConfig } from "@corabase/plugin-review/config";
 
 export const review: ReviewConfig = {
   collections: {
@@ -1014,7 +1014,7 @@ export const REVIEW_QUEUE: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "tide",
-    endCommand: "pnpm add @rebasepro/plugin-review",
+    endCommand: "pnpm add @corabase/plugin-review",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

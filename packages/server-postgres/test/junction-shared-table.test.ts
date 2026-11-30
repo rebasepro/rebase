@@ -10,7 +10,7 @@
  * (`posts.tags` and `tags.posts`) are the legitimate way to share a junction,
  * and they name the same two columns.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { planTableSchemaEnsure } from "../src/schema/ensure-tables";
 import { compileSet, planCollections } from "./helpers/plan-tables";

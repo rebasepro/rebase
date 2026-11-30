@@ -14,16 +14,16 @@ Under 0.x the minor is the breaking position — `^0.16.0` resolves
 `>=0.16.0 <0.17.0` — so none of it reaches a project until you deliberately move
 to 0.17.
 
-## 14. `@rebasepro/admin` is `@rebasepro/cms`
+## 14. `@corabase/admin` is `@corabase/cms`
 
-And `@rebasepro/admin-types` is `@rebasepro/cms-types`. "Admin" named two things
+And `@corabase/admin-types` is `@corabase/cms-types`. "Admin" named two things
 at once: the whole panel, and the content-management half of it.
 
 ```diff lang="ts"
-- import { RebaseAdmin } from "@rebasepro/admin";
-- import { defineCollection } from "@rebasepro/admin-types";
-+ import { RebaseCMS } from "@rebasepro/cms";
-+ import { defineCollection } from "@rebasepro/cms-types";
+- import { RebaseAdmin } from "@corabase/admin";
+- import { defineCollection } from "@corabase/admin-types";
++ import { RebaseCMS } from "@corabase/cms";
++ import { defineCollection } from "@corabase/cms-types";
 ```
 
 Change the specifier and `RebaseAdmin` to `RebaseCMS`. There is no alias: a shim
@@ -41,15 +41,15 @@ persisted per browser and migrates on read, so an existing browser keeps working
 ## 15. Resources are declared, not configured
 
 `dataSources` and `storageSources` are gone from `RebaseBackendConfig`. Declare
-them in `rebase.json` and the config package instead.
+them in `corabase.json` and the config package instead.
 
 **A bundle built before this will not boot on a current runtime.** Rebuild it:
 
 ```bash
-rebase build
+corabase build
 ```
 
-`rebase eject infra` is gone too, along with `rebase.infra.json` and the
+`corabase eject infra` is gone too, along with `rebase.infra.json` and the
 `{"$env": "..."}` indirection. Resources bind from the environment on the
 `<BASE>__<KEY>` convention, which is what every deployment already used.
 
@@ -86,8 +86,8 @@ The `--legacy` flag on `build` and `start` is now `--workspace`. The mode is
 supported, not retired, and the old name said otherwise.
 
 ```diff
-- rebase build --legacy
-+ rebase build --workspace
+- corabase build --legacy
++ corabase build --workspace
 ```
 
 Worth grepping your scripts and CI for: `arg` runs permissively on these two

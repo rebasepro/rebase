@@ -1,6 +1,6 @@
 import { findCommonInitialStringInPath } from "../strings";
 import { extractEnumFromValues } from "../util";
-import { FileType, Property, StringProperty } from "@rebasepro/cms-types";
+import { FileType, Property, StringProperty } from "@corabase/cms-types";
 import { InferencePropertyBuilderProps, ValuesCountEntry } from "../types";
 
 const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"];
@@ -62,7 +62,7 @@ export function buildStringProperty({
             .filter((value) => typeof value === "string" && value.length === 28 && !value.includes(" "))
             .length > totalDocsCount / 3 * 2;
         // No `admin.readOnly` here. This package is core — the field does not exist in
-        // `@rebasepro/types`, because `@rebasepro/cms-types` declares it — and a
+        // `@corabase/types`, because `@corabase/cms-types` declares it — and a
         // guess about whether a form should be editable is presentation, not schema.
         // (It also would not have enforced anything: nothing on the server reads
         // `readOnly`.) The inferred `isId` below is the part that carries meaning.

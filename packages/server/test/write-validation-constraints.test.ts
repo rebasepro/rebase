@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { assertKnownWriteFields, assertWriteValuesValid, type WriteViolation } from "../src/api/rest/write-validation";
 import { tableFrom } from "./helpers/tables";
 

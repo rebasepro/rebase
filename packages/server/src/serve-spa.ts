@@ -14,7 +14,7 @@ import {
     compileStaticRedirects,
     isContentHashedFileName,
     type RebaseStaticRedirect
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * Configuration for serving a Single Page Application
@@ -98,7 +98,7 @@ export interface ServeSPAConfig {
      * none, which is `frame-ancestors 'self'`).
      *
      * Each must be exactly one origin, as `parseFrameAncestor` in
-     * `@rebasepro/types` accepts it — `https://admin.example.com` — and the
+     * `@corabase/types` accepts it — `https://admin.example.com` — and the
      * mount throws on one that is not, because each is written into a header.
      *
      * @example ["https://admin.example.com"]
@@ -108,7 +108,7 @@ export interface ServeSPAConfig {
     /**
      * Requests under `basePath` answered with a redirect before any file
      * (default: none). The first that matches answers, in declaration order;
-     * see `RebaseStaticAppConfig.redirects` in `@rebasepro/types`.
+     * see `RebaseStaticAppConfig.redirects` in `@corabase/types`.
      *
      * Each must have passed `validateStaticRedirect`; the mount throws on one
      * that would not. Applied whether or not the build directory exists, so an
@@ -604,7 +604,7 @@ function isAssetRequest(requestPath: string, destination: string | undefined): b
  * Erring toward "not hashed" is therefore the safe direction: the cost is a
  * revalidation that usually answers 304, against serving a year-stale file with
  * no way to recall it. So this demands positive evidence of a hash rather than
- * assuming one, by the rule `rebase build` precompresses with
+ * assuming one, by the rule `corabase build` precompresses with
  * (`isContentHashedFileName`): Vite's eight base64url characters after a `-`,
  * or 8+ after the last `-`, with a digit or a capital in them. A hand-written
  * `vendor-analytics.js` has neither, and gets revalidated.
@@ -631,7 +631,7 @@ const REVALIDATE_CACHE = "no-cache";
  * Serve a Single Page Application from an Hono app.
  *
  * @internal Not part of the stable public API. Exported only because the
- * entrypoint `rebase eject` writes
+ * entrypoint `corabase eject` writes
  * (`packages/cli/templates/eject/backend/src/index.ts`) and `app/backend/src/index.ts`
  * call it to serve the built frontend in production — the scaffolded template
  * has no entrypoint of its own. Its request-handling behavior is an

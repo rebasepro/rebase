@@ -1,6 +1,6 @@
 import { buildSdkData } from "../src/data/sdk-data";
 import { resolveFindWindow } from "../src/data/paginate";
-import { DataDriver, FetchCollectionProps, RebaseSdkData, SDKTableClient } from "@rebasepro/types";
+import { DataDriver, FetchCollectionProps, RebaseSdkData, SDKTableClient } from "@corabase/types";
 
 /**
  * `page` and `offset` name one window twice. `page` used to win silently, so a

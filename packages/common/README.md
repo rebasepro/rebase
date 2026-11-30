@@ -1,11 +1,11 @@
-# @rebasepro/common
+# @corabase/common
 
 The schema compiler, the table helpers, the data driver adapter and the fluent query builder shared across Corabase packages.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/common
+pnpm add @corabase/common
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -14,7 +14,7 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/common` is the lowest-level shared logic layer in the Corabase frontend stack. It provides:
+`@corabase/common` is the lowest-level shared logic layer in the Corabase frontend stack. It provides:
 
 - **The schema compiler** — `compileTables` / `compileSchema` turn `defineTable` results into the descriptors the backend serves
 - **Table helpers** — column codecs, write defaults and stamps, storage and user-column positions, field-operation bounds, read over a `TableDescriptor`
@@ -70,12 +70,12 @@ New in 0.31, each reading a `TableDescriptor`:
 | `storagePositions`, `storageAt`, `userReferencePositions`, `referencesUsers` | Where a table holds storage keys and user ids |
 | `checkTableOperation` | Whether a role may run an operation on a table |
 
-### Migration (`@rebasepro/common/migrate`)
+### Migration (`@corabase/common/migrate`)
 
 The lift from the 0.30 collection model (`collectionsToTableDefs`,
 `collectionToTableDef`, `LiftNote`, `LiftResult`, `LiftOptions`), a frozen copy
 of that model (`Legacy…` types) and `defineLegacyCollection`. What
-`rebase migrate collections-to-tables` runs; nothing on a runtime path imports
+`corabase migrate collections-to-tables` runs; nothing on a runtime path imports
 it. New in 0.31.
 
 ### Utilities
@@ -92,13 +92,13 @@ it. New in 0.31.
 The panel's helpers over the collection view model — conditions, permissions,
 property resolution, relation resolution, the collection-shaped policy
 helpers, `CollectionRegistry`, `composeCallbacks` — moved to
-[`@rebasepro/cms-types`](https://www.npmjs.com/package/@rebasepro/cms-types)
+[`@corabase/cms-types`](https://www.npmjs.com/package/@corabase/cms-types)
 in 0.31. Backend code composes a table's hooks with `composeTableHooks`.
 
 ## Quick Start
 
 ```ts
-import { buildSdkData, or, cond } from "@rebasepro/common";
+import { buildSdkData, or, cond } from "@corabase/common";
 
 // The SDK's data surface over a DataDriver
 const data = buildSdkData(myDriver);
@@ -125,8 +125,8 @@ const { data: filtered } = await data.products
 
 ## Related Packages
 
-- [`@rebasepro/types`](../types) — `DataDriver`, `SDKTableClient`, `FindResult`, etc.
-- [`@rebasepro/cms-types`](../cms-types) — the admin panel's accessor and view model: `buildRebaseData`, `QueryBuilder`, `Entity`, `TableAccessor`, `RebaseData` (moved here in 0.31)
-- [`@rebasepro/utils`](../utils) — Low-level utilities (`toSnakeCase`, etc.)
-- [`@rebasepro/app`](../app) — Runtime layer that consumes `@rebasepro/common`
-- [`@rebasepro/client`](../client) — the HTTP client: the same SDK surface over REST
+- [`@corabase/types`](../types) — `DataDriver`, `SDKTableClient`, `FindResult`, etc.
+- [`@corabase/cms-types`](../cms-types) — the admin panel's accessor and view model: `buildRebaseData`, `QueryBuilder`, `Entity`, `TableAccessor`, `RebaseData` (moved here in 0.31)
+- [`@corabase/utils`](../utils) — Low-level utilities (`toSnakeCase`, etc.)
+- [`@corabase/app`](../app) — Runtime layer that consumes `@corabase/common`
+- [`@corabase/client`](../client) — the HTTP client: the same SDK surface over REST

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { eq, SQL } from "drizzle-orm";
 import { integer, pgTable, PgDialect, PgTable, primaryKey, serial, varchar, text } from "drizzle-orm/pg-core";
-import { type JoinStep, WhereFilterOp } from "@rebasepro/types";
-import { LegacyCollectionConfig, resolveLegacyRelation } from "@rebasepro/common/migrate";
+import { type JoinStep, WhereFilterOp } from "@corabase/types";
+import { LegacyCollectionConfig, resolveLegacyRelation } from "@corabase/common/migrate";
 import { manyToMany, via } from "./helpers/relation-descriptors";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
@@ -190,7 +190,7 @@ describe("DrizzleConditionBuilder - Many-to-Many Relations", () => {
                 // The name AND the way out of it: the same absence means either
                 // a stale generated schema or a table that was never created,
                 // and the message names the command for each.
-            }).toThrow(/"nonexistent_table".*rebase schema generate.*rebase db push/s);
+            }).toThrow(/"nonexistent_table".*corabase schema generate.*corabase db push/s);
         });
 
         it("should throw error when source column is not found in junction table", () => {

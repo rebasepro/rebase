@@ -1,7 +1,7 @@
 /**
  * `updateRecord`: the write an entity action most often makes.
  */
-import type { CustomizableTable, RebaseContext, TableUpdate } from "@rebasepro/cms-types";
+import type { CustomizableTable, RebaseContext, TableUpdate } from "@corabase/cms-types";
 
 /**
  * Writes `patch` onto one record through the panel's data layer, then says so.

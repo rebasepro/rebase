@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Typography, Button } from "@rebasepro/ui";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Typography, Button } from "@corabase/ui";
 
 // DialogContent only makes sense inside an open Dialog — full parent
 // composition, same portal-escape issue. Needs cfg.overrides.DialogContent

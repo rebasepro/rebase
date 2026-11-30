@@ -1,5 +1,5 @@
 import React from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 import type { CollectionSize, SelectionController, TableController, ViewMode } from "../collections";
 

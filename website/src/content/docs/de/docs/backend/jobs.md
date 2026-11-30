@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e21b0515cf58869
+sourceHash: fed3b383148859df
 title: Hintergrund-Jobs
 sidebar_label: Hintergrund-Jobs
 description: Eine dauerhafte, Postgres-gestützte Job-Queue – Arbeit, die einen Neustart übersteht, mit Backoff wiederholt wird und bei Fehlschlägen erhalten bleibt, anstatt verworfen zu werden.
@@ -22,7 +22,7 @@ Nutzen Sie dies für Aufgaben, die nicht verloren gehen dürfen und nicht innerh
 ## Aktivierung
 
 :::note[Wo dies platziert wird]
-**Managed Runtime** – nirgends. `jobs` akzeptiert Handler-*Funktionen*, die weder über eine Umgebungsvariable noch über einen Export aus `backend/storage.ts` oder `backend/hooks.ts` übergeben werden können, sodass ein scaffolded Projekt die Queue nicht aktivieren kann. Führen Sie `rebase eject` aus (oder schreiben Sie einen [Custom Server](/docs/backend/custom-server/)), um darauf zuzugreifen. `REBASE_JOB_WORKERS` in `.env` bestimmt lediglich, ob die Worker einer bereits aktivierten Queue in *diesem* Prozess ausgeführt werden.
+**Managed Runtime** – nirgends. `jobs` akzeptiert Handler-*Funktionen*, die weder über eine Umgebungsvariable noch über einen Export aus `backend/storage.ts` oder `backend/hooks.ts` übergeben werden können, sodass ein scaffolded Projekt die Queue nicht aktivieren kann. Führen Sie `corabase eject` aus (oder schreiben Sie einen [Custom Server](/docs/backend/custom-server/)), um darauf zuzugreifen. `CORABASE_JOB_WORKERS` in `.env` bestimmt lediglich, ob die Worker einer bereits aktivierten Queue in *diesem* Prozess ausgeführt werden.
 
 **Ejected** – der `jobs`-Block in `initializeRebaseBackend({ … })`, wie unten dargestellt.
 
@@ -74,7 +74,7 @@ Ein Handler schlägt fehl, indem er einen Fehler wirft (`throw`). Es gibt kein `
 
 - **Verbleibende Versuche** → zurück auf `pending`, wobei `run_at` durch den Backoff nach hinten verschoben wird (1s, 5s, 25s … gedeckelt auf eine Stunde; überschreibbar mit `backoff`).
 - **Keine Versuche mehr** → `failed`, und die Zeile *bleibt bestehen*. Eine Queue, die stillschweigend verwirft, was sie nicht zustellen konnte, ist nicht von einer zu unterscheiden, die nichts zu tun hat.
-- **Ein Fehler, den kein erneuter Versuch beheben kann** → werfen Sie `PermanentJobError` aus `@rebasepro/server`: Der Job wechselt bei diesem Versuch direkt zu `failed`, mit der Meldung als `last_error`, anstatt seine verbleibenden Versuche aufzubrauchen.
+- **Ein Fehler, den kein erneuter Versuch beheben kann** → werfen Sie `PermanentJobError` aus `@corabase/server`: Der Job wechselt bei diesem Versuch direkt zu `failed`, mit der Meldung als `last_error`, anstatt seine verbleibenden Versuche aufzubrauchen.
 
 ```sql
 SELECT task, attempts, last_error, updated_at
@@ -127,14 +127,14 @@ Eine Instanz beansprucht nur die Tasks, für die sie einen Handler hat. Während
 
 ## Scans verwaister Storage-Dateien
 
-`rebase storage orphans` wird über diese Queue ausgeführt, wenn sie aktiviert ist: Jeder Scan und jeder Löschvorgang aus einem Scan ist ein `storage.orphans`-Job mit einem Versuch. Das Backend registriert den Handler selbst in jedem Prozess, in dem Storage konfiguriert ist, und nur Prozesse mit aktivierten Job-Workern führen ihn aus. Ein Scan ist wie jeder Job an `timeoutMs` gebunden, daher benötigt eine Quelle, die zu groß ist, um in 15 Minuten gescannt zu werden, ein höheres `timeoutMs` oder 0. Ohne die Queue führt der Server den Scan stattdessen in seinem eigenen Prozess aus. Siehe [die CLI](/docs/cli/#rebase-storage).
+`corabase storage orphans` wird über diese Queue ausgeführt, wenn sie aktiviert ist: Jeder Scan und jeder Löschvorgang aus einem Scan ist ein `storage.orphans`-Job mit einem Versuch. Das Backend registriert den Handler selbst in jedem Prozess, in dem Storage konfiguriert ist, und nur Prozesse mit aktivierten Job-Workern führen ihn aus. Ein Scan ist wie jeder Job an `timeoutMs` gebunden, daher benötigt eine Quelle, die zu groß ist, um in 15 Minuten gescannt zu werden, ein höheres `timeoutMs` oder 0. Ohne die Queue führt der Server den Scan stattdessen in seinem eigenen Prozess aus. Siehe [die CLI](/docs/cli/#corabase-storage).
 
 ## Dauerhafte Webhooks
 
 [`WebhookDispatcher`](/docs/recipes/webhooks) reiht seine Zustellungen standardmäßig im Arbeitsspeicher ein, was bedeutet, dass ein Absturz oder ein Deployment zwischen der Änderung und der Zustellung das Event verwirft. Übergeben Sie ihm die Queue, wird jede Zustellung zu einer Zeile:
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@rebasepro/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
 const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
 

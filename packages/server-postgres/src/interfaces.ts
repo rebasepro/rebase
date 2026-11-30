@@ -23,7 +23,7 @@ import {
     BackendConfig,
     BackendInstance,
     BackendFactory
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { Assume } from "drizzle-orm";
 import { PgDatabase, PgTransaction, type PgQueryResultHKT } from "drizzle-orm/pg-core";

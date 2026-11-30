@@ -14,7 +14,7 @@
  * this test runs the edit.
  *
  * Three ways the table comes to exist, each with its own row written:
- *  - boot's additive ensure on an empty database (`rebase dev`, a managed deploy);
+ *  - boot's additive ensure on an empty database (`corabase dev`, a managed deploy);
  *  - boot's ensure on a table an older Corabase created with the no-default
  *    implicit key, which must gain the default rather than stay unwritable
  *    (that table's key is the implicit one, so it is declared here, not read
@@ -32,9 +32,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
-import * as schemaBuilders from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
-import { createRebaseClient } from "@rebasepro/client";
+import * as schemaBuilders from "@corabase/types";
+import { compileSchema } from "@corabase/common";
+import { createRebaseClient } from "@corabase/client";
 
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderDrizzleSchema } from "../src/schema/plan/render-drizzle";
@@ -83,7 +83,7 @@ function quickstartTableDef(): schemaBuilders.AnyTableDef {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true }
     });
     const load = (specifier: string): unknown => {
-        if (specifier === "@rebasepro/server/schema") return schemaBuilders;
+        if (specifier === "@corabase/server/schema") return schemaBuilders;
         throw new Error(`the quickstart's table imports "${specifier}", which this guard does not provide`);
     };
     const module = { exports: {} as Record<string, unknown> };

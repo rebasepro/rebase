@@ -1,4 +1,4 @@
-import type { AdditionalFieldDelegate, EntityAction, AdminCollection, Property } from "@rebasepro/cms-types";
+import type { AdditionalFieldDelegate, EntityAction, AdminCollection, Property } from "@corabase/cms-types";
 import {
     CollectionSize,
     EntitySelection,
@@ -7,9 +7,9 @@ import {
     ViewMode,
     getEntityChildViews,
     Entity
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { serializeSelectionQuery } from "../../selection";
-import type { UiFieldPreferences, UiTablePreferences } from "@rebasepro/types";
+import type { UiFieldPreferences, UiTablePreferences } from "@corabase/types";
 import { userPreferencesOverlay } from "../../hooks/navigation/user_preferences_overlay";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -38,7 +38,7 @@ import {
     useTranslation,
     useUserConfigurationPersistence,
     saveEntityWithCallbacks
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { CollectionViewActions } from "./CollectionViewActions";
 import { KanbanPropertyOption } from "./ViewModeToggle";
 import { DefaultCollectionEmptyState } from "./DefaultCollectionEmptyState";
@@ -47,7 +47,7 @@ import {
     Button,
     iconSize,
     VirtualTableColumn
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { getSubcollectionColumnId } from "../CollectionTableBinding/internal/common";
 import { copyEntityAction, deleteEntityAction, editEntityAction, unlinkEntityAction } from "../common/default_entity_actions";
 import { GetPropertyForProps } from "../CollectionTableBinding/CollectionTableBindingProps";
@@ -55,7 +55,7 @@ import { resolveCellProperty } from "../../form/resolve_cell_property";
 import { useEntitySelectionController } from "./useSelectionController";
 import { addRecentId } from "./utils";
 import { isViewMode, resolveOpenEntityMode, VIEW_MODE_PARAM, VIEW_MODES } from "../../util/view_mode";
-import { mergeDeep } from "@rebasepro/utils";
+import { mergeDeep } from "@corabase/utils";
 import { useAdminContext } from "../../hooks/useAdminContext";
 import { useCollectionRegistryController } from "../../hooks/navigation/contexts/CollectionRegistryContext";
 import { useSidePanel } from "../../hooks/useSidePanel";
@@ -67,7 +67,7 @@ import { EMPTY_ARRAY, HeaderActionsScope, PluginAddColumnComponents } from "./Pl
 import type { CollectionViewBindingProps } from "./CollectionViewBinding";
 import { columnsForFields, restrictCollectionToFields, savedColumnOrder } from "./fields";
 import type { EntityActionsScope } from "./CollectionEntityActions";
-import { entityOfRow, entitySelectionControllerOf, rowOfEntity, selectionControllerOf, tableControllerOf } from "@rebasepro/app";
+import { entityOfRow, entitySelectionControllerOf, rowOfEntity, selectionControllerOf, tableControllerOf } from "@corabase/app";
 
 /** The collections already warned about a foreign `admin.selectionController`: the warning is said once, not on every render. */
 const warnedForeignSelection = new Set<string>();

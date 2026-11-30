@@ -1,5 +1,5 @@
 import React from "react";
-import { Autocomplete, AutocompleteItem, TextField } from "@rebasepro/ui";
+import { Autocomplete, AutocompleteItem, TextField } from "@corabase/ui";
 
 export const Basic = () => (
     <div className="p-4 h-[320px]">

@@ -9,7 +9,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
-import type { BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
+import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 

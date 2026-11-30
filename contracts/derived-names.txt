@@ -16,7 +16,7 @@
 # On an authored line the load-bearing part is the tag, not the name.
 #
 # The [push,boot] tag is which producer emits it. Both, or it is a bug:
-# `rebase db push` and the managed runtime's boot compile the same
+# `corabase db push` and the managed runtime's boot compile the same
 # collections and must describe the same database.
 #
 # One documented exception: `schema` lines are push-only. Boot does create

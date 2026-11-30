@@ -3,12 +3,12 @@ import {
     compileTable,
     compiledTable,
     type SchemaDefinitionProblem
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     collectionsToTableDefs,
     resolveLegacyCollectionRelations
-} from "@rebasepro/common/migrate";
-import { isTableDef, isViewDef } from "@rebasepro/types";
+} from "@corabase/common/migrate";
+import { isTableDef, isViewDef } from "@corabase/types";
 import type {
     AnyTableDef,
     AnyViewDef,
@@ -17,11 +17,11 @@ import type {
     SecurityRule,
     TableDescriptor,
     TableHooks
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     LegacyAnyCollectionConfig,
     LegacyCollectionConfig
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 import { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry";
 import type { RuntimeTable } from "../../src/model/runtime-table";
 
@@ -88,8 +88,8 @@ function compileFixtures(
     options: { defaultSecurityRules?: readonly SecurityRule[] }
 ): { defs: (AnyTableDef | AnyViewDef)[]; defaultRls?: DefaultRls; tables: CompiledTable[] } {
     const { tables: defs, defaultRls } = tablesFrom(withCanonicalTargets(collections), options);
-    // `compileSchemaDefs` (`@rebasepro/server`) composed the same way, without
-    // the server (several suites mock `@rebasepro/server` wholesale), and with
+    // `compileSchemaDefs` (`@corabase/server`) composed the same way, without
+    // the server (several suites mock `@corabase/server` wholesale), and with
     // relation targets resolved by slug: a fixture often holds two copies of
     // one collection, and the lift gives each its own definition.
     const bySlug = new Map(defs.map(def => [def.config.slug ?? def.name, def]));

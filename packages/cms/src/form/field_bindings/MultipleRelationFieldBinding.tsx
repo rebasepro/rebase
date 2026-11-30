@@ -1,16 +1,16 @@
 import { useEntitySelectionDialog } from "../../hooks/useSelectionDialog";
 import type { FieldProps } from "../../types/fields";
-import type { RelationProperty } from "@rebasepro/cms-types";
-import { getDataSourceCapabilities } from "@rebasepro/types";
+import type { RelationProperty } from "@corabase/cms-types";
+import { getDataSourceCapabilities } from "@corabase/types";
 import React, { useCallback } from "react";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { ArrayContainer, ArrayEntryParams } from "../../components/ArrayContainer";
 import { getIconForProperty } from "../../util/property_utils";
-import { getRelationFrom, resolveRelationProperty, getCollectionDataPath, Entity } from "@rebasepro/cms-types";
+import { getRelationFrom, resolveRelationProperty, getCollectionDataPath, Entity } from "@corabase/cms-types";
 
-import { ErrorView, useTranslation } from "@rebasepro/app";
-import { Button, cls, ExpandablePanel, fieldBackgroundMixin, PencilIcon, Typography } from "@rebasepro/ui";
+import { ErrorView, useTranslation } from "@corabase/app";
+import { Button, cls, ExpandablePanel, fieldBackgroundMixin, PencilIcon, Typography } from "@corabase/ui";
 import { RelationPreview } from "../../preview";
 
 /**

@@ -1,5 +1,5 @@
 /**
- * `rebase cloud storage` for Corabase Storage, run through the real dispatcher
+ * `corabase cloud storage` for Corabase Storage, run through the real dispatcher
  * against a fake control plane: what each action sends to `rebase-storage`,
  * what it prints, and what it refuses before sending anything.
  */
@@ -14,7 +14,7 @@ vi.mock("../../telemetry", async (importOriginal) => {
 });
 
 import { cloudCommand } from "./index";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import {
     GB,
     egressThisMonth,
@@ -122,14 +122,14 @@ beforeEach(() => {
     process.chdir(home);
     savedEnv = {
         HOME: process.env.HOME,
-        REBASE_TOKEN: process.env.REBASE_TOKEN,
-        REBASE_JSON: process.env.REBASE_JSON,
-        REBASE_IMPORT_SECRET_ACCESS_KEY: process.env.REBASE_IMPORT_SECRET_ACCESS_KEY
+        CORABASE_TOKEN: process.env.CORABASE_TOKEN,
+        CORABASE_JSON: process.env.CORABASE_JSON,
+        CORABASE_IMPORT_SECRET_ACCESS_KEY: process.env.CORABASE_IMPORT_SECRET_ACCESS_KEY
     };
     process.env.HOME = home;
-    process.env.REBASE_TOKEN = "rk_live_token";
-    process.env.REBASE_JSON = "0";
-    delete process.env.REBASE_IMPORT_SECRET_ACCESS_KEY;
+    process.env.CORABASE_TOKEN = "rk_live_token";
+    process.env.CORABASE_JSON = "0";
+    delete process.env.CORABASE_IMPORT_SECRET_ACCESS_KEY;
 
     sent = [];
     stdout = [];
@@ -165,10 +165,10 @@ afterEach(() => {
     fs.rmSync(home, { recursive: true, force: true });
 });
 
-/** Run `rebase cloud storage <words>` against the fake control plane; never throws on exit. */
+/** Run `corabase cloud storage <words>` against the fake control plane; never throws on exit. */
 async function storage(...words: string[]): Promise<void> {
     try {
-        await cloudCommand("storage", ["node", "rebase", "cloud", "storage", ...words, "--project", "shop", "--url", CP]);
+        await cloudCommand("storage", ["node", "corabase", "cloud", "storage", ...words, "--project", "shop", "--url", CP]);
     } catch (error) {
         if (!(error instanceof Error && error.message.startsWith("exit "))) throw error;
     }
@@ -182,7 +182,7 @@ describe("storage create <bucket>", () => {
         await storage("create", "new-bucket");
         expect(sent[0]).toMatchObject({ method: "POST", path: "/buckets", body: { name: "new-bucket" } });
         expect(out()).toContain("https://s3.rebase.example");
-        expect(out()).toContain("rebase cloud storage keys create --bucket new-bucket");
+        expect(out()).toContain("corabase cloud storage keys create --bucket new-bucket");
         expect(out()).not.toMatch(/deprecated/i);
     });
 
@@ -219,7 +219,7 @@ describe("storage create with no name (deprecated)", () => {
         expect(out()).toContain("tenant-1");
         const warnings = stderr.filter(line => /Deprecated/.test(line));
         expect(warnings).toHaveLength(1);
-        expect(warnings[0]).toContain("rebase cloud storage create <bucket>");
+        expect(warnings[0]).toContain("corabase cloud storage create <bucket>");
     });
 });
 
@@ -420,7 +420,7 @@ describe("storage import", () => {
     const start = ["import", "--from", "s3://old/uploads", "--region", "eu-west-1", "--access-key-id", "AKIA1", "--to", "shop-assets"];
 
     it("starts a platform-run import, with the secret from the variable, and never echoes it", async () => {
-        process.env.REBASE_IMPORT_SECRET_ACCESS_KEY = SECRET;
+        process.env.CORABASE_IMPORT_SECRET_ACCESS_KEY = SECRET;
         await storage(...start, "--switch-app", "--json");
         expect(sent[0]).toMatchObject({
             method: "POST",
@@ -432,7 +432,7 @@ describe("storage import", () => {
             }
         });
         expect(out()).not.toContain(SECRET);
-        expect(jsonOut()).toMatchObject({ importId: "imp_1", status: "queued", follow: "rebase cloud storage import --status imp_1 --wait" });
+        expect(jsonOut()).toMatchObject({ importId: "imp_1", status: "queued", follow: "corabase cloud storage import --status imp_1 --wait" });
     });
 
     it("--from-app-storage and --from-import send no source and no secret: the platform holds the key", async () => {
@@ -489,14 +489,14 @@ describe("storage import", () => {
 describe("--help", () => {
     it("prints the three-word page for `storage keys create --help`", async () => {
         await storage("keys", "create", "--help");
-        expect(out()).toContain("rebase cloud storage keys create");
+        expect(out()).toContain("corabase cloud storage keys create");
         expect(out()).toContain("--read-only");
         expect(sent).toEqual([]);
     });
 
     it("falls back to the action's page when the third word is an argument", async () => {
         await storage("create", "my-bucket", "--help");
-        expect(out()).toContain("rebase cloud storage create");
+        expect(out()).toContain("corabase cloud storage create");
         expect(sent).toEqual([]);
     });
 });

@@ -1,9 +1,9 @@
 
-import type { AppView, UrlController, RebasePlugin, NavigationEntry, NavigationGroupMapping, NavigationResult, AdminCollection } from "@rebasepro/cms-types";
+import type { AppView, UrlController, RebasePlugin, NavigationEntry, NavigationGroupMapping, NavigationResult, AdminCollection } from "@corabase/cms-types";
 import { useCallback, useMemo, useRef } from "react";
 import { deepEqual as equal } from "fast-equals";
 
-import { CollectionRegistryController, CollectionRegistry } from "@rebasepro/cms-types";
+import { CollectionRegistryController, CollectionRegistry } from "@corabase/cms-types";
 
 import { computeNavigationGroups, getGroup, isBottomPinnedGroupName, NAVIGATION_ADMIN_GROUP_NAME, NAVIGATION_DEFAULT_GROUP_NAME } from "./utils";
 

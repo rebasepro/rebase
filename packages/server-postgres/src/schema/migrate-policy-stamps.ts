@@ -1,5 +1,5 @@
 /**
- * The stamps `rebase db migrate` leaves on the policies it applied.
+ * The stamps `corabase db migrate` leaves on the policies it applied.
  *
  * A boot leaves a table's policies alone only when each carries the stamp a
  * boot or a push writes (`COMMENT ON POLICY … IS 'rebase:<hash>'`, see
@@ -21,7 +21,7 @@
  * stamp, and the boot re-applies its table, as before.
  */
 import chalk from "chalk";
-import type { CompiledTable } from "@rebasepro/types";
+import type { CompiledTable } from "@corabase/types";
 import type { Queryable } from "../security/policy-drift";
 import { withAppClient } from "../cli-helpers";
 import { out, outWarn } from "../cli-output";
@@ -32,7 +32,7 @@ import { underSearchPath } from "./push-policy-plan";
 import { loadTables } from "./load-tables";
 
 /**
- * `rebase db migrate`'s last step: stamp what the migration left as its rules
+ * `corabase db migrate`'s last step: stamp what the migration left as its rules
  * make it, on this process's connection. Never fatal — a policy left
  * unstamped costs the next boot a re-apply of its table, which is what every
  * boot after a migrate did before this.
@@ -113,7 +113,7 @@ export async function stampPoliciesStoredAsRendered(
  * know the database it will run on. Left `TO rebase_admin` while admin requests
  * still run as the request role, those policies refuse every admin caller —
  * `dataAsAdmin` in crons, jobs and functions included — and a boot with
- * `REBASE_PROVISION=false` never puts them right.
+ * `CORABASE_PROVISION=false` never puts them right.
  *
  * This is the boot's own ensure under the fallback plan, so a table whose
  * policies are already what that plan makes is left alone.

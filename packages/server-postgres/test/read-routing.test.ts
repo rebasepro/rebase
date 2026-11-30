@@ -1,6 +1,6 @@
 import { describe, it, expect, jest } from "@jest/globals";
 
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn() }
 }));
 
@@ -173,12 +173,12 @@ describe("routing options from the environment", () => {
     });
 
     it("reads both variables", () => {
-        expect(readRoutingOptionsFromEnv({ REBASE_READ_STICKY_MS: "0", REBASE_READ_MAX_LAG_MS: " 250 " }))
+        expect(readRoutingOptionsFromEnv({ CORABASE_READ_STICKY_MS: "0", CORABASE_READ_MAX_LAG_MS: " 250 " }))
             .toEqual({ stickyMs: 0, maxLagMs: 250 });
     });
 
     it("throws on a malformed value, naming the variable", () => {
-        expect(() => parseReadRoutingMs("5s", "REBASE_READ_STICKY_MS")).toThrow(/REBASE_READ_STICKY_MS/);
-        expect(() => readRoutingOptionsFromEnv({ REBASE_READ_MAX_LAG_MS: "-1" })).toThrow(/REBASE_READ_MAX_LAG_MS/);
+        expect(() => parseReadRoutingMs("5s", "CORABASE_READ_STICKY_MS")).toThrow(/CORABASE_READ_STICKY_MS/);
+        expect(() => readRoutingOptionsFromEnv({ CORABASE_READ_MAX_LAG_MS: "-1" })).toThrow(/CORABASE_READ_MAX_LAG_MS/);
     });
 });

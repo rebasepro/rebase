@@ -2,14 +2,14 @@
 slug: docs/upgrading/0-30-to-0-31-by-hand
 title: What projects changed by hand for 0.31
 sidebar_label: 0.31 hand edits
-description: "The edits real projects needed after rebase migrate collections-to-tables: the toolchain floors of a project older than 0.30, row-shaped admin code, renamed relations in include, collection objects changed at run time, SDK calls no type checker sees, and storage access control."
+description: "The edits real projects needed after corabase migrate collections-to-tables: the toolchain floors of a project older than 0.30, row-shaped admin code, renamed relations in include, collection objects changed at run time, SDK calls no type checker sees, and storage access control."
 ---
 
 # What projects changed by hand for 0.31
 
 <span class="since-badge" data-since="0.31">Since 0.31</span>
 
-Nine existing projects were moved to 0.31 with `rebase migrate collections-to-tables`, on copies, then installed, type-checked, built, booted on a throwaway database and tested. The codemod did most of the work, and what it got wrong was fixed in it. This page lists what was still done by hand: the edits the type checker, the build or the tests forced, and which no section of the [upgrade guide](/docs/upgrading/0-30-to-0-31/) names on its own. Read it after the codemod's manual steps, before you deploy.
+Nine existing projects were moved to 0.31 with `corabase migrate collections-to-tables`, on copies, then installed, type-checked, built, booted on a throwaway database and tested. The codemod did most of the work, and what it got wrong was fixed in it. This page lists what was still done by hand: the edits the type checker, the build or the tests forced, and which no section of the [upgrade guide](/docs/upgrading/0-30-to-0-31/) names on its own. Read it after the codemod's manual steps, before you deploy.
 
 ## A project on a release before 0.30
 
@@ -19,15 +19,15 @@ The 0.31 packages also require a toolchain that a project pinned to an older rel
 
 | What | 0.31 needs | Required by |
 |---|---|---|
-| Node | `>=22.22.0` | `engines` of `@rebasepro/server` and the CLI |
-| TypeScript | `^6.0.0` | `@rebasepro/app` |
-| React, React DOM | `^19.2.7` | `@rebasepro/cms`, `app`, `ui`, `forms`, `cms-types` |
-| React Router | `^8.3.0` (`react-router-dom` no longer exists) | `@rebasepro/cms`, `app`, `studio` |
-| Vite | `^8.0.0`, with `@vitejs/plugin-react` 6 and `vite-plugin-svgr` 5 as the scaffold uses | `@rebasepro/app` (optional peer) |
-| Hono | `^4.13.5` | `@rebasepro/server` |
-| `nodemailer`, `ts-morph`, `google-auth-library`, the AWS S3 client | `^9.1.1`, exactly `28.0.0`, `^10.7.0`, `^3.1068.0`, when you use them | `@rebasepro/server` (optional peers) |
+| Node | `>=22.22.0` | `engines` of `@corabase/server` and the CLI |
+| TypeScript | `^6.0.0` | `@corabase/app` |
+| React, React DOM | `^19.2.7` | `@corabase/cms`, `app`, `ui`, `forms`, `cms-types` |
+| React Router | `^8.3.0` (`react-router-dom` no longer exists) | `@corabase/cms`, `app`, `studio` |
+| Vite | `^8.0.0`, with `@vitejs/plugin-react` 6 and `vite-plugin-svgr` 5 as the scaffold uses | `@corabase/app` (optional peer) |
+| Hono | `^4.13.5` | `@corabase/server` |
+| `nodemailer`, `ts-morph`, `google-auth-library`, the AWS S3 client | `^9.1.1`, exactly `28.0.0`, `^10.7.0`, `^3.1068.0`, when you use them | `@corabase/server` (optional peers) |
 
-`@rebasepro/server` depends on `@hono/node-server` 2: an `overrides` entry that pins it to 1.x breaks the server. React Router 8 moved `RouterProvider` and dropped the DOM package:
+`@corabase/server` depends on `@hono/node-server` 2: an `overrides` entry that pins it to 1.x breaks the server. React Router 8 moved `RouterProvider` and dropped the DOM package:
 
 ```diff tsx no-verify
 -import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -108,7 +108,7 @@ grep -rnE "\.collection\(|collection\s*:|typeof [A-Za-z_.]+\.collection" \
   --include="*.ts" --include="*.tsx" --exclude-dir=node_modules --exclude-dir=dist .
 ```
 
-Every hit that is not the Firebase or Firestore SDK becomes `.table(` (a double's member `collection:` becomes `table:`). Code outside the project root — a site that bundles the client from another repository, a vendored copy of `@rebasepro/client` — is never read by the codemod: run `rebase migrate sdk-calls <dir>` on it, or the same search, then rebuild the vendored copy.
+Every hit that is not the Firebase or Firestore SDK becomes `.table(` (a double's member `collection:` becomes `table:`). Code outside the project root — a site that bundles the client from another repository, a vendored copy of `@corabase/client` — is never read by the codemod: run `corabase migrate sdk-calls <dir>` on it, or the same search, then rebuild the vendored copy.
 
 ## Your `config/` modules, and storage access control
 
@@ -121,6 +121,6 @@ Your own modules in `config/` may stay ([section 109](/docs/upgrading/0-30-to-0-
 +export { storageAuthorize } from "../config/storage-authorize";
 ```
 
-## What `rebase verify` may report that 0.30 also had
+## What `corabase verify` may report that 0.30 also had
 
 Most migrated projects got `cms-hidden-required` errors: a field the customization keeps off the form (`readOnly`, `hiddenInForm`) whose column is `NOT NULL` with no default, so creating that record from the panel fails. 0.30 failed the same way (a `readOnly` and `required` property); 0.31 says so. For each, mark the field `filledByServer` when a hook or stamp fills it on create, or make it editable.

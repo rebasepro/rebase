@@ -4,7 +4,7 @@
  * `database.ts`, which renders these.
  *
  * Its own module, with no imports, because the error handler is part of the
- * portable `@rebasepro/server/functions` entry: whatever it imports has to load
+ * portable `@corabase/server/functions` entry: whatever it imports has to load
  * on a runtime without Node.
  *
  * @module

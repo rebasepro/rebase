@@ -46,7 +46,7 @@ import {
     upgradeStoredMcpScope,
     verifyPkce
 } from "./oauth-metadata.js";
-import { intersectScopes, parseScope } from "@rebasepro/types";
+import { intersectScopes, parseScope } from "@corabase/types";
 import { renderConsentPage, consentPageHeaders } from "./consent-page.js";
 import { publicUrlForRequest } from "./public-origins.js";
 
@@ -82,7 +82,7 @@ export interface OAuthRoutesConfig {
     /** The externally reachable origin of this deployment. */
     publicUrl: string;
     /**
-     * Its other public origins (`REBASE_PUBLIC_URL_ALIASES`). A request to one
+     * Its other public origins (`CORABASE_PUBLIC_URL_ALIASES`). A request to one
      * is answered as that origin: the issuer in redirects and tokens, and the
      * resource a grant may name. See `public-origins.ts`.
      */
@@ -153,7 +153,7 @@ export function createOAuthRoutes(config: OAuthRoutesConfig): Hono<HonoEnv> {
     const router = new Hono<HonoEnv>();
     const { store, mcpPath } = config;
     const jwt = config.jwt ?? processJwtService;
-    // Read from `config` on every request, not once here: under `rebase dev`
+    // Read from `config` on every request, not once here: under `corabase dev`
     // the public URL is the port the server bound, which is not known until
     // after these routes are built (`devLoopbackOrigin`).
     /** The configured origin this request was sent to; the primary otherwise. */

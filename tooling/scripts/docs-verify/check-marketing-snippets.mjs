@@ -18,14 +18,14 @@
  *
  * The check strips the markup back to source and then applies three tests:
  *
- *   1. Named imports from `@rebasepro/*` must be exported by that package.
+ *   1. Named imports from `@corabase/*` must be exported by that package.
  *   2. A small list of APIs that are *known* not to exist — the shapes above —
  *      must not appear. This is deliberately a denylist rather than a full
  *      parse: marketing snippets are elided and abbreviated on purpose, so
  *      compiling them would be all false positives. Naming the specific wrong
  *      spellings costs nothing and catches the regression that actually
  *      happens, which is someone copying an old snippet forward.
- *   3. Every `rebase <cmd> <sub>` shown must dispatch. The command tree comes
+ *   3. Every `corabase <cmd> <sub>` shown must dispatch. The command tree comes
  *      from `cli-commands.mjs`, which is derived from the CLI source; it lived
  *      here until the agent skills and the example READMEs needed the same
  *      thing (`check-doc-commands.mjs`).
@@ -50,7 +50,7 @@ const MARKETING_GLOBS = [
  * PACKAGE_ENTRIES, so the export map cannot answer for them. Checking the
  * subpath itself is `check-api-names.mjs`'s job on the docs side.
  */
-const UNCHECKED_SPECIFIERS = [/^@rebasepro\/[a-z-]+\//];
+const UNCHECKED_SPECIFIERS = [/^@corabase\/[a-z-]+\//];
 
 /** Wrong spellings that have each actually shipped to the marketing site. */
 const FORBIDDEN = [
@@ -77,15 +77,15 @@ const FORBIDDEN = [
         message: "`channel.on()` does not exist — use `channel.onBroadcast(event, handler)`, then `channel.join()`."
     },
     {
-        pattern: /@rebasepro\/sdk_generator/,
-        message: "there is no `@rebasepro/sdk_generator` package — the command is `rebase generate-sdk`."
+        pattern: /@corabase\/sdk_generator/,
+        message: "there is no `@corabase/sdk_generator` package — the command is `corabase generate-sdk`."
     }
 ];
 
 /**
  * The dev ports nobody has.
  *
- * `rebase dev` derives both from a hash of the project path
+ * `corabase dev` derives both from a hash of the project path
  * (`packages/cli/src/commands/dev.ts`: `3001 + |hash| % 999` and
  * `5173 + |hash| % 200`), so `localhost:3001` is the one URL a reader is
  * guaranteed NOT to be served on. The docs say so outright; the home terminal
@@ -131,7 +131,7 @@ export function checkMarketingSnippets(root) {
             const text = decode(readFileSync(path.join(root, rel), "utf8"));
 
             // 1. Named imports must exist.
-            for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@rebasepro\/[^"']+)["']/g)) {
+            for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@corabase\/[^"']+)["']/g)) {
                 const specifier = m[2];
                 if (UNCHECKED_SPECIFIERS.some(re => re.test(specifier))) continue;
                 const exported = byPackage.get(specifier);
@@ -168,7 +168,7 @@ export function checkMarketingSnippets(root) {
                     file: rel,
                     line: index + 1,
                     message:
-                        "`rebase dev` derives its ports from the project path — no reader is " +
+                        "`corabase dev` derives its ports from the project path — no reader is " +
                         "served on :3001 or :5173. Show a sample port and say it is derived, " +
                         "or read the URL the command printed."
                 });
@@ -183,10 +183,10 @@ export function checkMarketingSnippets(root) {
                     let message = null;
 
                     if (!cli.top.has(command)) {
-                        message = `\`rebase ${command}\` is not a CLI command — it exits 1 with "Unknown command"`;
+                        message = `\`corabase ${command}\` is not a CLI command — it exits 1 with "Unknown command"`;
                     } else if (subs && subcommand && !subs.has(subcommand)) {
                         message =
-                            `\`rebase ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
+                            `\`corabase ${command} ${subcommand}\` is not a subcommand of \`${command}\` — ` +
                             `it exits 1. Known: ${[...subs].sort().join(", ")}`;
                     }
                     if (!message) continue;

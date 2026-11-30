@@ -6,7 +6,7 @@
  * that file has never existed — the stylesheet is `packages/ui/src/index.css`,
  * published as `dist/index.css`:
  *
- *   - `app/frontend/vite.config.ts` aliased `@rebasepro/ui/index.css` to it,
+ *   - `app/frontend/vite.config.ts` aliased `@corabase/ui/index.css` to it,
  *     under a comment asserting that package-name aliases do not cover
  *     subpaths. They do. Vite matches an alias against the prefix up to a `/`
  *     boundary and `entries.find()` takes the first hit, so the spread above it
@@ -70,7 +70,7 @@ const SKIP = new Set(["node_modules", "dist", "build", ".git", ".claude", ".astr
 /**
  * Configs this repository cannot load, each for a reason that is not a defect.
  *
- * The scaffold template's plugins are dependencies of the project `rebase init`
+ * The scaffold template's plugins are dependencies of the project `corabase init`
  * writes, not of this workspace, so they are deliberately absent here;
  * `check:templates` compiles that tree with them installed. Astro's config is
  * out of reach of Vite's loader entirely — Starlight ships `.ts` inside
@@ -93,7 +93,7 @@ function hasOwnCheckout(dir) {
 
 /**
  * `vite.config.ts`, and a named second config beside it —
- * `vite.config.functions.ts` builds `@rebasepro/server/functions`, and the
+ * `vite.config.functions.ts` builds `@corabase/server/functions`, and the
  * bare-name pattern this replaced never loaded it. A declaration file is not
  * a config.
  *

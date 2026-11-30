@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { EntityAction, Entity } from "@rebasepro/cms-types";
+import type { EntityAction, Entity } from "@corabase/cms-types";
 
 /**
  * The built-in record actions are named in the admin's language.
@@ -21,7 +21,7 @@ jest.mock("../../src/hooks/useAdminContext", () => {
     return { useAdminContext: () => context };
 });
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useSlot: () => [],
         getIcon: () => null,
@@ -32,11 +32,11 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 import { CollectionRowActions } from "../../src/components/CollectionTableBinding/CollectionRowActions";
 import { copyEntityAction, editEntityAction } from "../../src/components/common/default_entity_actions";
 import { mergeEntityActions } from "../../src/util/entity_actions";

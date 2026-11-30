@@ -1,4 +1,4 @@
-import type { EffectiveRoleController } from "@rebasepro/cms-types";
+import type { EffectiveRoleController } from "@corabase/cms-types";
 import React from "react";
 ;
 

@@ -1,20 +1,20 @@
 /**
- * A scaffold may only import what the versions `rebase init` pins actually ship.
+ * A scaffold may only import what the versions `corabase init` pins actually ship.
  *
- * `init` pins every `@rebasepro/*` dependency to the CLI's own version
- * (`commands/init.ts`, "Pinning N @rebasepro package(s) to X"). That version is
+ * `init` pins every `@corabase/*` dependency to the CLI's own version
+ * (`commands/init.ts`, "Pinning N @corabase package(s) to X"). That version is
  * a *published* one for most of a release cycle: `main` sits at 0.17.3 with
  * 0.17.3 already on npm, and every change merged after the tag is invisible to
  * anything a scaffold installs. So the working tree and the registry disagree,
  * and the template is the one file where that disagreement is fatal:
  *
- *     rebase init t && cd t && pnpm install && rebase dev
+ *     corabase init t && cd t && pnpm install && corabase dev
  *     ✗ Could not load resource declarations from config/resources.ts:
- *       The requested module '@rebasepro/types' does not provide an export named 'queue'
+ *       The requested module '@corabase/types' does not provide an export named 'queue'
  *
- * That shipped. `queue` was added to `@rebasepro/types` after v0.17.3, the
+ * That shipped. `queue` was added to `@corabase/types` after v0.17.3, the
  * template imported it, and nothing could see the problem: `check:templates`
- * maps every `@rebasepro` specifier through tsconfig `paths` to that package's
+ * maps every `@corabase` specifier through tsconfig `paths` to that package's
  * `src`, so it compiles the template against the working tree; the first-run e2e calls
  * `linkLocalPackages()`, which rewrites the pins to `link:` before installing,
  * so the pin under test is never the pin that ships; and `init`'s release probe
@@ -47,20 +47,20 @@
  *
  *   1. `contracts/<pkg>.api.txt` at the tag — a rendered surface, if one exists.
  *   2. `contracts/server.api.txt` at the tag — the multi-package baseline, whose
- *      `## @rebasepro/<name>` sections cover the runtime-provided set and the
- *      `@rebasepro/server/functions` entry point.
+ *      `## @corabase/<name>` sections cover the runtime-provided set and the
+ *      `@corabase/server/functions` entry point.
  *   3. The tag's own source, walked from the entry module through its
  *      re-exports. Less exact than a rendered `.d.ts`, and the only thing
  *      available for the admin-side packages, which no contract tracks.
  *
  * ## The other half: the compose contract
  *
- * A scaffold's `docker-compose.yml` pins `rebasepro/server:${REBASE_VERSION}`,
+ * A scaffold's `docker-compose.yml` pins `rebasepro/server:${CORABASE_VERSION}`,
  * and `init` writes its own version there too. Every `${VAR:?…}` in that file is
  * a variable compose *refuses to start without* — so if the image at that
  * version never reads it, the operator is made to set a value that does nothing.
- * 0.17.3 shipped exactly that: the compose file requires `REBASE_ADMIN_EMAIL`
- * and `REBASE_ADMIN_PASSWORD`, the 0.17.3 image has never heard of either, and
+ * 0.17.3 shipped exactly that: the compose file requires `CORABASE_ADMIN_EMAIL`
+ * and `CORABASE_ADMIN_PASSWORD`, the 0.17.3 image has never heard of either, and
  * `DISABLE_SELF_REGISTRATION` defaults to `true` in the same file — a self-host
  * that boots with no admin account and no way to make one.
  *
@@ -102,7 +102,7 @@ export const COMPOSE = "packages/cli/templates/template/docker-compose.yml";
 /**
  * Template imports held back until a release exports them — the remedy the
  * header names, made something the release cannot forget. Each was taken out
- * of the template because the version `rebase init` pins does not export it
+ * of the template because the version `corabase init` pins does not export it
  * yet; once the version being measured does (the release preflight passes
  * `--released-as`), a template still without it fails here, so the release
  * that ships the export ships the template line with it. Put the import back
@@ -139,7 +139,7 @@ function tagExists(tag) {
 }
 
 /**
- * Every named import of an `@rebasepro/*` specifier under `dir`.
+ * Every named import of an `@corabase/*` specifier under `dir`.
  *
  * Default and namespace imports are collected too, as `default` and `*`: a
  * package that stops having a default export breaks them the same way. `import
@@ -151,8 +151,8 @@ export function templateImports(files) {
     // The clause is either plain identifiers or one brace group, and may contain
     // neither a quote nor a `;` — which is what keeps a lazy match from spanning
     // an intervening statement and reading `defineConfig } from "vite"` as a
-    // symbol of the next `@rebasepro` import down the file.
-    const IMPORT = /(?:^|\n)[ \t]*(?:import|export)\s*((?:[^;"'{}]|\{[^}]*\})*?)\s*from\s*["'](@rebasepro\/[^"']+)["']/g;
+    // symbol of the next `@corabase` import down the file.
+    const IMPORT = /(?:^|\n)[ \t]*(?:import|export)\s*((?:[^;"'{}]|\{[^}]*\})*?)\s*from\s*["'](@corabase\/[^"']+)["']/g;
 
     for (const { file, source } of files) {
         for (const match of source.matchAll(IMPORT)) {
@@ -178,9 +178,9 @@ export function templateImports(files) {
     return found;
 }
 
-/** `@rebasepro/app/vitePlugin` → { pkg: "app", subpath: "./vitePlugin" }. */
+/** `@corabase/app/vitePlugin` → { pkg: "app", subpath: "./vitePlugin" }. */
 export function splitSpecifier(spec) {
-    const rest = spec.slice("@rebasepro/".length);
+    const rest = spec.slice("@corabase/".length);
     const slash = rest.indexOf("/");
     return slash === -1
         ? { pkg: rest, subpath: "." }
@@ -189,7 +189,7 @@ export function splitSpecifier(spec) {
 
 /**
  * Export names in a rendered API surface, optionally within one
- * `## @rebasepro/<name>` section.
+ * `## @corabase/<name>` section.
  *
  * The format is `<kind> <Name>` or `<kind> <Name> { member, member }`, written
  * by `api-surface.mjs`. Only the name is wanted here; members are a level below
@@ -312,11 +312,11 @@ export function exportsAtTag(tag, spec) {
 
     // A per-package surface — unless the file named after the package is the
     // multi-package baseline itself (`contracts/server.api.txt` is named after
-    // `server` and holds six `## @rebasepro/…` sections). Read whole, it answered
-    // for `@rebasepro/server/schema` with every name of every package in it; the
+    // `server` and holds six `## @corabase/…` sections). Read whole, it answered
+    // for `@corabase/server/schema` with every name of every package in it; the
     // section below is the only part of it that speaks for one entry point.
     const own = read(`contracts/${pkg}.api.txt`);
-    const dedicated = own && !/^## @rebasepro\//m.test(own) ? surfaceExports(own) : null;
+    const dedicated = own && !/^## @corabase\//m.test(own) ? surfaceExports(own) : null;
     if (dedicated) return { names: dedicated, unresolved: [], source: `contracts/${pkg}.api.txt@${at}` };
 
     const shared = surfaceExports(read("contracts/server.api.txt"), spec);
@@ -440,7 +440,7 @@ export function checkTemplatePins({
             const { version, tag } = baselineFor(pkg);
             if (!version) {
                 problems.push(`${spec} is imported by the templates but packages/${pkg}/package.json does not exist — `
-                    + "the pin `rebase init` writes would name a package this repository does not build.");
+                    + "the pin `corabase init` writes would name a package this repository does not build.");
                 continue;
             }
             const surface = exportsAt(tag, spec);
@@ -460,7 +460,7 @@ export function checkTemplatePins({
                         : "";
                     problems.push(
                         `${file} imports { ${symbol} } from "${spec}", which ${version} does not export.\n`
-                        + `      \`rebase init\` pins ${spec}@${version}, so this is what a scaffold installs — and\n`
+                        + `      \`corabase init\` pins ${spec}@${version}, so this is what a scaffold installs — and\n`
                         + `      the import fails at boot, not at build. Either stop using ${symbol} in the template,\n`
                         + "      or bump the version so the pin names a release that has it.\n"
                         + `      Checked against ${surface.source}.${trail}`
@@ -483,7 +483,7 @@ export function checkTemplatePins({
                 if (readsEnvAt(tag, name)) continue;
                 problems.push(
                     `${COMPOSE} refuses to start without ${name}, and rebasepro/server:${version} never reads it.\n`
-                    + `      \`rebase init\` writes REBASE_VERSION=${version}, so that is the image a scaffold runs.\n`
+                    + `      \`corabase init\` writes CORABASE_VERSION=${version}, so that is the image a scaffold runs.\n`
                     + `      ${name} appears nowhere under ${SERVER_SRC} at ${where(tag)}: the operator is made to set\n`
                     + "      a value the container ignores. Drop the requirement, or bump the version so the image has it."
                 );
@@ -495,7 +495,7 @@ export function checkTemplatePins({
 
     if (problems.length === 0) {
         if (axes.includes("imports")) {
-            console.log(green(`  ok   template imports resolve against the versions \`rebase init\` pins (${checked} specifier(s))`));
+            console.log(green(`  ok   template imports resolve against the versions \`corabase init\` pins (${checked} specifier(s))`));
         }
         if (axes.includes("compose")) {
             console.log(green("  ok   the scaffold's compose file requires only variables its pinned image reads"));

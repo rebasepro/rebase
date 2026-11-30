@@ -1,4 +1,4 @@
-import type { UiPreferences, UiTablePreferences } from "@rebasepro/types";
+import type { UiPreferences, UiTablePreferences } from "@corabase/types";
 
 /**
  * The signed-in user's own preferences, and the panel's per-browser state.

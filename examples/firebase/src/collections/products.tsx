@@ -1,4 +1,4 @@
-import { defineFirestoreCollection } from "@rebasepro/firebase";
+import { defineFirestoreCollection } from "@corabase/firebase";
 
 /**
  * Product categories enum matching the Corabase demo data.

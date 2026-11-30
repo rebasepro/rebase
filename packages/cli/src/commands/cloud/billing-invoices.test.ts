@@ -1,5 +1,5 @@
 /**
- * `rebase cloud billing invoices` / `upcoming`: the organization's invoices and
+ * `corabase cloud billing invoices` / `upcoming`: the organization's invoices and
  * the next one, read from the control plane — what the console's Billing page
  * shows, for a terminal or an agent.
  *
@@ -104,7 +104,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe("rebase cloud billing invoices", () => {
+describe("corabase cloud billing invoices", () => {
     it("--json is one JSON value with the control plane's invoices, read from the org's route", async () => {
         const { out, exited } = await stdoutOf(() => billingCommand(argv("billing", "invoices", "--json")));
         expect(exited).toBe(false);
@@ -143,7 +143,7 @@ describe("rebase cloud billing invoices", () => {
     });
 });
 
-describe("rebase cloud billing upcoming", () => {
+describe("corabase cloud billing upcoming", () => {
     it("--json carries each subscription's preview unchanged", async () => {
         const { out } = await stdoutOf(() => billingCommand(argv("billing", "upcoming", "--json")));
         expect(JSON.parse(out)).toEqual({ org: "org-1", upcoming: [UPCOMING], truncated: false, billingUnavailable: false });

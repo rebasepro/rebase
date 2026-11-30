@@ -1,8 +1,8 @@
 /**
  * Two copies of this package in one process must share every registry.
  *
- * That is the normal layout, not an edge case. `@rebasepro/server`'s build
- * inlines `@rebasepro/types` into its own dist, while a project's
+ * That is the normal layout, not an edge case. `@corabase/server`'s build
+ * inlines `@corabase/types` into its own dist, while a project's
  * `config/resources.ts` imports the package from `node_modules` — so the
  * runtime that boots and the config it boots are always two copies. A registry
  * held in a module local is one per copy: the project declares a queue handler
@@ -42,9 +42,9 @@ function loadCopy(): Kinds {
     return copy;
 }
 
-describe("two copies of @rebasepro/types share queues and topics", () => {
+describe("two copies of @corabase/types share queues and topics", () => {
     // `project` stands for the copy config/resources.ts imports; `server` for
-    // the copy inlined into @rebasepro/server, which wires workers and
+    // the copy inlined into @corabase/server, which wires workers and
     // installs the runtimes.
     let project: Kinds;
     let server: Kinds;
@@ -116,8 +116,8 @@ describe("two copies of @rebasepro/types share queues and topics", () => {
     });
 
     describe("with no runtime installed, the error names the cause it can see", () => {
-        // Where @rebasepro/server publishes its client once it has booted.
-        const SERVER_SLOT = Symbol.for("@rebasepro/server:singleton-instance");
+        // Where @corabase/server publishes its client once it has booted.
+        const SERVER_SLOT = Symbol.for("@corabase/server:singleton-instance");
         const g = globalThis as typeof globalThis & { [SERVER_SLOT]?: unknown };
         afterEach(() => { delete g[SERVER_SLOT]; });
 
@@ -264,7 +264,7 @@ function sourceFiles(dir: string): string[] {
     return out;
 }
 
-describe("no other module-level registry in @rebasepro/types splits across copies", () => {
+describe("no other module-level registry in @corabase/types splits across copies", () => {
     const srcRoot = path.join(__dirname, "..", "src");
 
     it("the scan sees a module-local registry for what it is", () => {

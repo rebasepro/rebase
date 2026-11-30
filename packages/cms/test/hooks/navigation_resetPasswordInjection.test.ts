@@ -1,11 +1,11 @@
 import { jest } from "@jest/globals";
 import { resolveCollections } from "../../src/hooks/navigation/useNavigationResolution";
-import type { EntityStatus } from "@rebasepro/types";
-import type { AfterSaveProps } from "@rebasepro/cms-types";
-import { resolveAdminCollection, type AdminCollection, type AuthCapabilities, type AuthController } from "@rebasepro/cms-types";
+import type { EntityStatus } from "@corabase/types";
+import type { AfterSaveProps } from "@corabase/cms-types";
+import { resolveAdminCollection, type AdminCollection, type AuthCapabilities, type AuthController } from "@corabase/cms-types";
 import { fakeAuthController, fakeDialogsController, fakeRebaseContext, fakeSdkData, fakeUser } from "../helpers/fakes";
-import { col, defineAuthTable } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
+import { col, defineAuthTable } from "@corabase/types";
+import { compileTables } from "@corabase/common";
 import { composeCollections } from "../../src/hooks/navigation/compose_collections";
 import { customizeTable } from "../../src/tables/customize_table";
 

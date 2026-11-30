@@ -100,7 +100,7 @@ describe("buildBuiltinAuthCapabilities", () => {
 
     it("says which switched-on sign-in cannot work for lack of email, and nothing when email is there", () => {
         // An app whose only sign-in is the magic link, deployed with no SMTP:
-        // live, and nobody can sign in. `rebase cloud status` reads this.
+        // live, and nobody can sign in. `corabase cloud status` reads this.
         const off = buildBuiltinAuthCapabilities({ ...base, enableMagicLink: true, enableEmailOtp: true, emailConfigured: false });
         expect(off.magicLink).toBe(false);
         expect(off.unavailable).toEqual({ magicLink: "EMAIL_NOT_CONFIGURED", emailOtp: "EMAIL_NOT_CONFIGURED" });
@@ -111,7 +111,7 @@ describe("buildBuiltinAuthCapabilities", () => {
     it("answers with exactly these keys", () => {
         // The wire contract. A client reads these names; renaming or dropping
         // one is a breaking change and has to fail here first. `AuthConfig` in
-        // `@rebasepro/client` and `AuthConfigResponse` in `@rebasepro/app` are
+        // `@corabase/client` and `AuthConfigResponse` in `@corabase/app` are
         // both aliases of `AuthAdapterCapabilities`, so the types cannot drift
         // from each other — only this can drift from the types.
         expect(Object.keys(buildBuiltinAuthCapabilities(base)).sort()).toEqual([

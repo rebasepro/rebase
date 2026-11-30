@@ -1,4 +1,4 @@
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     name: "Refresh product stats",

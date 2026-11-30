@@ -8,8 +8,8 @@
  * a `require` that serves the edited text for every module of the schema
  * directory and the disk for everything else.
  *
- * The builders a schema module imports (`@rebasepro/server/schema`, which
- * only re-exports `@rebasepro/types`) are served from this process's own
+ * The builders a schema module imports (`@corabase/server/schema`, which
+ * only re-exports `@corabase/types`) are served from this process's own
  * copy, so a definition evaluated here is the same kind of object the server
  * runs — the definitions it yields are what the server is refreshed with after
  * an apply.
@@ -19,12 +19,12 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import vm from "node:vm";
 import { ts } from "ts-morph";
-import * as schemaBuilders from "@rebasepro/types";
+import * as schemaBuilders from "@corabase/types";
 
 import type { SchemaModuleImporter } from "../schema/load-schema";
 
 /** The module specifiers served from this process's builders. */
-const BUILDER_SPECIFIERS = new Set(["@rebasepro/server/schema", "@rebasepro/types"]);
+const BUILDER_SPECIFIERS = new Set(["@corabase/server/schema", "@corabase/types"]);
 
 /** What a module file may be named, in the order an extensionless import tries them. */
 const RESOLVE_SUFFIXES = [".ts", ".mts", ".tsx", ".js", ".mjs", ".cjs", ".json", "/index.ts", "/index.mts", "/index.js", "/index.mjs"];

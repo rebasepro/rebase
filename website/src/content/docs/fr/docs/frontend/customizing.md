@@ -1,5 +1,5 @@
 ---
-sourceHash: dc366d3a64025ba2
+sourceHash: da8961fd309e7602
 title: Personnaliser l'administration
 sidebar_label: Personnaliser l'administration
 description: Comment personnaliser l'administration Corabase — blocs de construction, hooks et emplacements, avec des recettes testées pour les singletons, les paramètres par utilisateur, les actions groupées, les vues calendrier, les tableaux de bord et les écrans de connexion personnalisés.
@@ -15,7 +15,7 @@ Si un bloc de construction ne répond pas entièrement à vos besoins, copiez so
 
 ## Recettes
 
-Des exemples fonctionnels et testés sont intégrés dans `@rebasepro/cms`, de sorte que ceux situés dans `node_modules/@rebasepro/cms/recipes` correspondent toujours à votre version installée. Ils importent uniquement des paquets publics : copiez-en un dans votre projet tel quel.
+Des exemples fonctionnels et testés sont intégrés dans `@corabase/cms`, de sorte que ceux situés dans `node_modules/@corabase/cms/recipes` correspondent toujours à votre version installée. Ils importent uniquement des paquets publics : copiez-en un dans votre projet tel quel.
 
 | Recette | Ce qu'elle illustre |
 |---|---|
@@ -33,8 +33,8 @@ Le fichier `README.md` situé à côté constitue la référence complète des b
 Un singleton n'est pas un type de table spécial. C'est une table ordinaire dont la page ouvre toujours la même ligne. Lorsqu'on lui transmet un identifiant, `RecordForm` modifie cet enregistrement, et le crée avec cet identifiant la première fois, évitant ainsi tout besoin de pré-remplissage (seeding).
 
 ```ts
-// backend/schema/site_settings.ts: `rebase db push` creates the table.
-import { defineTable, col } from "@rebasepro/server/schema";
+// backend/schema/site_settings.ts: `corabase db push` creates the table.
+import { defineTable, col } from "@corabase/server/schema";
 
 export const siteSettings = defineTable("site_settings", {
     columns: {
@@ -49,9 +49,9 @@ export const siteSettings = defineTable("site_settings", {
 ```tsx
 // frontend/src/cms/site_settings.tsx
 import React from "react";
-import { customizeTable, RecordForm } from "@rebasepro/cms";
-import type { AppView } from "@rebasepro/cms-types";
-import { Container, Typography } from "@rebasepro/ui";
+import { customizeTable, RecordForm } from "@corabase/cms";
+import type { AppView } from "@corabase/cms-types";
+import { Container, Typography } from "@corabase/ui";
 import type { siteSettings } from "../../../backend/schema/site_settings";
 
 // Reachable only through the page below, not from the drawer.
@@ -107,18 +107,18 @@ Pour n'afficher que certains champs, passez `fields={["siteName"]}`. Pour les or
 
 | Hook | Paquet | Vous fournit |
 |---|---|---|
-| `useRows` / `useRow` | `@rebasepro/app` | Une liste de lignes en direct / une seule ligne en direct, telle que le serveur les envoie. |
-| `useRowWrites` | `@rebasepro/app` | `create / update / remove`, via le serveur, afin que les hooks de table et la sécurité au niveau des lignes (RLS) s'appliquent. |
-| `useRebaseContext` | `@rebasepro/app` | `context.data.orders.find / findById / create / update / delete`, pour le code en dehors de l'état React ; les mêmes lignes, et des écritures qui exécutent les mêmes hooks. |
-| `useAuthController` | `@rebasepro/app` | L'`user` connecté (uid, rôles), la connexion et la déconnexion. |
-| `useSnackbarController` | `@rebasepro/app` | `open({ type, message })` pour une notification toast. |
-| `useSidePanel` | `@rebasepro/cms` | Ouvre n'importe quel enregistrement dans le panneau latéral. |
-| `useUrlController` | `@rebasepro/cms` | URL et navigation de l'administration. |
-| `resolveSelection` | `@rebasepro/cms` | Une sélection de table — lignes cochées ou "toutes les correspondances" — sous forme de lignes et de leurs identifiants : `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
+| `useRows` / `useRow` | `@corabase/app` | Une liste de lignes en direct / une seule ligne en direct, telle que le serveur les envoie. |
+| `useRowWrites` | `@corabase/app` | `create / update / remove`, via le serveur, afin que les hooks de table et la sécurité au niveau des lignes (RLS) s'appliquent. |
+| `useRebaseContext` | `@corabase/app` | `context.data.orders.find / findById / create / update / delete`, pour le code en dehors de l'état React ; les mêmes lignes, et des écritures qui exécutent les mêmes hooks. |
+| `useAuthController` | `@corabase/app` | L'`user` connecté (uid, rôles), la connexion et la déconnexion. |
+| `useSnackbarController` | `@corabase/app` | `open({ type, message })` pour une notification toast. |
+| `useSidePanel` | `@corabase/cms` | Ouvre n'importe quel enregistrement dans le panneau latéral. |
+| `useUrlController` | `@corabase/cms` | URL et navigation de l'administration. |
+| `resolveSelection` | `@corabase/cms` | Une sélection de table — lignes cochées ou "toutes les correspondances" — sous forme de lignes et de leurs identifiants : `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
 
 ## Copier un élément intégré
 
-Lorsqu'un élément intégré est proche de ce que vous souhaitez, copiez son code source depuis le dépôt `@rebasepro/cms` (ou `@rebasepro/app`) dans votre projet, faites pointer ses imports relatifs vers les paquets, modifiez-le, et enregistrez-le sous son nom dans `<Rebase components>`. Tout ce qu'un composant importe est un export public, donc la copie se compile — pour tous les éléments sauf trois, et cette exception est intentionnelle :
+Lorsqu'un élément intégré est proche de ce que vous souhaitez, copiez son code source depuis le dépôt `@corabase/cms` (ou `@corabase/app`) dans votre projet, faites pointer ses imports relatifs vers les paquets, modifiez-le, et enregistrez-le sous son nom dans `<Rebase components>`. Tout ce qu'un composant importe est un export public, donc la copie se compile — pour tous les éléments sauf trois, et cette exception est intentionnelle :
 
 - **`Collection.View`** est la composition de chaque mode de vue — liste, table, cartes, tableau (board), vue fractionnée (split) — avec l'édition en ligne, l'éditeur de champ contextuel, la boîte de dialogue de suppression et l'état d'URL du mode de vue. Ce qu'il importe correspond aux détails internes de ces modes. Remplacez plutôt une de ses sous-parties (`Collection.Table`, `Collection.Card`, `Collection.Actions`, `Collection.EmptyState`, qui sont toutes copiables), ajoutez votre propre [mode de vue](/docs/frontend/view-modes), ou enveloppez-le avec `wrap: true`.
 - **`DetailView`** est la composition de la vue d'enregistrement : barre d'identité, onglets, inspecteur et boutons de la liste fractionnée, autour d'identifiants d'onglets qui sont des valeurs d'URL. Personnalisez un enregistrement avec les [vues d'entité](/docs/frontend/entity-views), les [actions d'entité](/docs/frontend/entity-actions), les [slots](/docs/frontend/slots) `form.*`, ou les surcharges `Entity.Form` et `EditView.FormActions`, qui sont copiables.

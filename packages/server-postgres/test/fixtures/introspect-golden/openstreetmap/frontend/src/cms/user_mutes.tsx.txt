@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { userMutes } from "../../../backend/schema/user_mutes";
 
 export const userMutesCms = customizeTable<typeof userMutes>("user_mutes", {

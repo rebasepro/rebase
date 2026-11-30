@@ -1,6 +1,6 @@
 import React from "react";
 import { act, render } from "@testing-library/react";
-import type { AnalyticsController } from "@rebasepro/cms-types";
+import type { AnalyticsController } from "@corabase/cms-types";
 import { Rebase } from "../src/core/Rebase";
 import { useAnalyticsController } from "../src/hooks/useAnalyticsController";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";

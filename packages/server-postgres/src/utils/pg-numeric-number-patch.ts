@@ -1,6 +1,6 @@
 import { getTableColumns } from "drizzle-orm";
 import { PgArray, PgNumeric, PgTable } from "drizzle-orm/pg-core";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 /**
  * Serve NUMERIC columns as JavaScript numbers.

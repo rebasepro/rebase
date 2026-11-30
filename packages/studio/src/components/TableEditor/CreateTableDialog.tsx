@@ -16,10 +16,10 @@ import {
     TextField,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
-import { compilePolicyExpression } from "@rebasepro/common";
-import { policy as policyExpr } from "@rebasepro/types";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
+import { compilePolicyExpression } from "@corabase/common";
+import { policy as policyExpr } from "@corabase/types";
 import { asStringArray, isRecord, useAdminFetch } from "../../utils/adminFetch";
 import { SIGNED_IN_SQL } from "../RLSEditor/policy-presets";
 import { SQL_TYPES } from "./tabs/StructureTab";

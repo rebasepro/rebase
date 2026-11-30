@@ -5,7 +5,7 @@ import React from "react";
 import { act } from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { StorageListResult } from "@rebasepro/types";
+import type { StorageListResult } from "@corabase/types";
 import { useEnTranslation } from "./en-translation";
 
 /**
@@ -39,7 +39,7 @@ const mediaSource = {
     deleteObject: jest.fn(async (_path: string) => undefined)
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useStorageSource: () => defaultSource,
     useStorageSources: () => ({

@@ -1,5 +1,5 @@
 ---
-sourceHash: 7388f52715d2a5f1
+sourceHash: e00ce5d63a28ead5
 title: Armazenamento e Uploads de Arquivos
 sidebar_label: Armazenamento e Uploads de Arquivos
 description: Adicione campos de upload de arquivos às suas coleções, gerencie arquivos programaticamente e direcione uploads para diferentes backends de armazenamento.
@@ -43,7 +43,7 @@ image: {
 Para backends de armazenamento **diretos** (por exemplo, Firebase Storage, onde o navegador faz o upload diretamente para a nuvem), registre-os através da prop `storageSources` no `<Rebase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@rebasepro/app";
+import type { RebaseStorageSource } from "@corabase/app";
 
 <Rebase
     client={rebaseClient}
@@ -70,7 +70,7 @@ O sistema resolve automaticamente a fonte correta por propriedade — propriedad
 Para operações de arquivo programáticas fora dos formulários de coleção:
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 // Returns the default storage source
 const storageSource = useStorageSource();

@@ -1,6 +1,6 @@
 /**
  * The one reader of which databases a project declares beyond the default —
- * shared by `rebase dev` and every command that starts the managed database,
+ * shared by `corabase dev` and every command that starts the managed database,
  * so the two can never disagree about which `DATABASE_URL__<KEY>` exist.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

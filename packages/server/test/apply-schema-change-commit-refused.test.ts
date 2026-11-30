@@ -5,7 +5,7 @@
  * `applySchemaChange` writes the collection source and the generated schema,
  * stages them, and commits. When the commit was refused it threw with both
  * files rewritten and staged: the panel said the change failed while the
- * source had changed (and, under `rebase dev`, the watcher restarted the
+ * source had changed (and, under `corabase dev`, the watcher restarted the
  * backend and boot-ensure applied the DDL anyway). Every retry then met its own
  * leftovers as somebody else's work — 409 SCHEMA_EDIT_DIRTY_TREE — forever.
  *
@@ -15,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import type { SchemaChangePlan } from "@rebasepro/types";
+import type { SchemaChangePlan } from "@corabase/types";
 import { applySchemaChange } from "../src/schema-edit/apply-schema-change";
 import { createLocalGitRepository } from "../src/schema-edit/local-git-repository";
 

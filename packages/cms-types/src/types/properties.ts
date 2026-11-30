@@ -1,4 +1,4 @@
-import type { ResourceRef, User } from "@rebasepro/types";
+import type { ResourceRef, User } from "@corabase/types";
 
 import type { EntityReference, EntityRelation, GeoPoint, Vector } from "./entity_values";
 import type { Relation, ResolvedRelation } from "./relation_kinds";
@@ -106,7 +106,7 @@ export type PostgresProperties = {
 // Firestore is a document store: it uses references (stored pointers), not
 // SQL-style relations/joins.
 //
-// `vector` goes with them: it is pgvector-shaped, only `@rebasepro/server-postgres`
+// `vector` goes with them: it is pgvector-shaped, only `@corabase/server-postgres`
 // reads it, and `supportsVectors` on the engine's capabilities says so.
 export type FirebaseProperty = DistributiveOmit<Exclude<Property, RelationProperty | VectorProperty>, SqlColumnFields>;
 export type FirebaseProperties = {
@@ -359,7 +359,7 @@ export interface BaseProperty<CustomProps = unknown> {
      * for the SQL column name, bypassing any snake_case conversion of
      * the property key.
      *
-     * This is automatically populated by `rebase schema introspect`
+     * This is automatically populated by `corabase schema introspect`
      * to guarantee an exact match with the live database schema.
      *
      * For manually-authored collections you can omit this — the framework
@@ -445,10 +445,10 @@ export interface BaseProperty<CustomProps = unknown> {
      *
      * Give the expression, in the template form `isId` takes
      * (``databaseDefault: "sql`gen_random_uuid()`"``), and the schema planner
-     * writes it as the column's `DEFAULT`, so `rebase db push` keeps it. `true`
+     * writes it as the column's `DEFAULT`, so `corabase db push` keeps it. `true`
      * declares a DEFAULT someone else wrote: the planner writes none, and
-     * `rebase db push` leaves the one the database holds as it is. "Import
-     * from table" and `rebase schema introspect` set the expression they read.
+     * `corabase db push` leaves the one the database holds as it is. "Import
+     * from table" and `corabase schema introspect` set the expression they read.
      */
     databaseDefault?: boolean | SqlExpression;
 
@@ -1062,9 +1062,9 @@ export interface MapProperty extends BaseProperty {
      *
      * Stays on the property rather than moving to the `admin` block, unlike the
      * rest of the map's presentation options: `sortProperties` in
-     * `@rebasepro/common` reads it recursively, and `@rebasepro/firebase` calls
+     * `@corabase/common` reads it recursively, and `@corabase/firebase` calls
      * that when it builds collections. A core package cannot read the admin
-     * block — the field exists only once `@rebasepro/cms-types` is installed.
+     * block — the field exists only once `@corabase/cms-types` is installed.
      */
     propertiesOrder?: string[];
     /**

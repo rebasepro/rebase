@@ -11,7 +11,7 @@ serves the table over REST, realtime and MCP, and types the SDK.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const posts = defineTable("posts", {
@@ -69,7 +69,7 @@ and nothing else.
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { users } from "./users";
 export { posts } from "./posts";
@@ -84,7 +84,7 @@ export const defaultRls: DefaultRls = [
 `defaultRls` is optional. It is only read by tables that say
 `rls: "inherit"`; a project that never writes `"inherit"` does not need it.
 
-The directory is `backend/schema` unless `rebase.json` names another one with
+The directory is `backend/schema` unless `corabase.json` names another one with
 the `tables` key. The `schema` key keeps its old meaning: the generated Drizzle
 module.
 
@@ -105,7 +105,7 @@ then reads the tables from the live database at boot, and serves only those
 with row-level security enabled. See [Backend only](/docs/getting-started/headless/).
 
 The schema files are plain TypeScript with no server dependencies:
-`@rebasepro/server/schema` loads nothing of the server. A frontend can
+`@corabase/server/schema` loads nothing of the server. A frontend can
 `import type { posts } from "../../backend/schema/posts"` to type its own code
 against a table, without pulling backend code into the browser bundle.
 
@@ -113,7 +113,7 @@ against a table, without pulling backend code into the browser bundle.
 
 | From the declaration | Corabase generates |
 |---|---|
-| `columns`, `relations`, `indexes` | the `CREATE TABLE`, foreign keys, junction tables and indexes, written to `schema.sql` by `rebase db push` and `rebase db generate` |
+| `columns`, `relations`, `indexes` | the `CREATE TABLE`, foreign keys, junction tables and indexes, written to `schema.sql` by `corabase db push` and `corabase db generate` |
 | `rls`, `tenant`, the auth table | `ENABLE ROW LEVEL SECURITY` and one `CREATE POLICY` per rule and operation, in `policies.sql` |
 | `search`, vector columns | the generated `tsvector` column and the GIN and ANN indexes |
 | the slug | the REST routes under `/api/data/<slug>`, realtime subscriptions, the MCP tools and the OpenAPI document |
@@ -189,7 +189,7 @@ There is no implicit `id` column. Every table marks at least one column
 `.primaryKey()`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {
@@ -227,8 +227,8 @@ database. It is refused at three points:
    a column that is not a `col.*` builder, a relation that is not a `rel.*`
    result, a relation with the same key as a column, or no usable `rls`. This
    also catches JavaScript code and casts that the types cannot see.
-3. **When the schema is compiled.** `rebase db generate`, `rebase db push`,
-   `rebase doctor` and server boot compile every table together and stop with
+3. **When the schema is compiled.** `corabase db generate`, `corabase db push`,
+   `corabase doctor` and server boot compile every table together and stop with
    a `SchemaDefinitionError` that lists every problem, each with the table, the
    column or relation, and what to write instead:
 

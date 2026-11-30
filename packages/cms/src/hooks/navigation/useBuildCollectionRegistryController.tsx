@@ -1,8 +1,8 @@
-import type { DataSourceDefinition } from "@rebasepro/types";
+import type { DataSourceDefinition } from "@corabase/types";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
-import { getParentReferencesFromPath as commonGetParentReferencesFromPath, removeInitialAndTrailingSlashes } from "@rebasepro/app";
-import { UserConfigurationPersistence, resolveAdminCollection, AdminCollection, CollectionRegistryController, CollectionRegistry, getSubcollections, EntityReference } from "@rebasepro/cms-types";
-import { mergeDeep } from "@rebasepro/utils";
+import { getParentReferencesFromPath as commonGetParentReferencesFromPath, removeInitialAndTrailingSlashes } from "@corabase/app";
+import { UserConfigurationPersistence, resolveAdminCollection, AdminCollection, CollectionRegistryController, CollectionRegistry, getSubcollections, EntityReference } from "@corabase/cms-types";
+import { mergeDeep } from "@corabase/utils";
 import { userPreferencesOverlay } from "./user_preferences_overlay";
 
 export function useBuildCollectionRegistryController(props: {

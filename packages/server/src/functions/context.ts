@@ -21,13 +21,13 @@
  * tested. They are also **runtime-neutral by construction** — no crypto, no
  * token parsing, no I/O, nothing but property reads on an object another
  * middleware already populated. That is what lets them live in
- * `@rebasepro/server/functions` and run unchanged on a host that has no Node
+ * `@corabase/server/functions` and run unchanged on a host that has no Node
  * built-ins.
  *
  * @module
  */
 import type { Context } from "hono";
-import type { CallerSqlOptions, DataDriver } from "@rebasepro/types";
+import type { CallerSqlOptions, DataDriver } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import type { ApiKeyMasked } from "../auth/api-keys/api-key-types";
 import { heldScopesGrant, holdsAdminRole } from "../auth/admin-roles";

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useRebaseClient, useRebaseContext, type SelectableUser } from "@rebasepro/app";
-import { hasAdminRole, type RebaseClient } from "@rebasepro/types";
+import { useRebaseClient, useRebaseContext, type SelectableUser } from "@corabase/app";
+import { hasAdminRole, type RebaseClient } from "@corabase/types";
 
 /** How many users one search of a "Run as" picker lists. */
 const USER_PAGE_SIZE = 50;

@@ -1,4 +1,4 @@
-import type { StorageSourceDefinition } from "@rebasepro/types";
+import type { StorageSourceDefinition } from "@corabase/types";
 import { resolveStorageBackend, resolveStorageSources } from "../src/boot/sources";
 import { BundleError } from "../src/boot/bundle";
 
@@ -144,7 +144,7 @@ describe("account survives the whole path, declaration to reader", () => {
         // site, pass every type check, and never arrive. That is the failure
         // this model exists to remove, and it is one line away at all times.
         const { bucket, buildResourceGraph, resetDeclaredResources } =
-            await import("@rebasepro/types");
+            await import("@corabase/types");
         const { graphToStorageSources } = await import("../src/boot/resource-adapters");
 
         // Not `resetResourceRegistry?.()`, which is what this said: no such

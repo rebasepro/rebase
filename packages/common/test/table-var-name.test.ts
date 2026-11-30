@@ -4,9 +4,9 @@
  * `getTableVarName` camel-cased underscores and stopped there, so a table name
  * that is legal in Postgres and not in JavaScript produced a
  * `schema.generated.ts` that does not parse. That file is imported by the
- * server, so the consequence is not one broken collection — `rebase build` and
+ * server, so the consequence is not one broken collection — `corabase build` and
  * `db push` fail at tsc for the whole directory — and it is reachable from a
- * documented flow: `rebase init` against a database holding `2024_archive`
+ * documented flow: `corabase init` against a database holding `2024_archive`
  * writes a collection file that parses and a schema file that does not.
  */
 import { getTableVarName, getEnumVarName } from "../src/util/relations";

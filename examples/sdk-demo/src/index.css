@@ -1,5 +1,5 @@
 :root {
-  /* Color palette — mirrors the @rebasepro/ui theme (see packages/ui/src/index.css
+  /* Color palette — mirrors the @corabase/ui theme (see packages/ui/src/index.css
      and the /debug/ui UIReferenceView): blue primary, Graphite neutrals (every grey on the brand hue). */
   --bg-primary: #0f1114;      /* surface-800: dark main content */
   --bg-secondary: #090a0c;    /* surface-900: drawer / paper */

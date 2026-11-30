@@ -22,7 +22,7 @@ export * from "./PropertyConfigBadge";
 export * from "./PropertyKeyHint";
 
 export * from "./CollectionTableBinding";
-// VirtualTable is exported from @rebasepro/ui
+// VirtualTable is exported from @corabase/ui
 export * from "./ArrayContainer";
 export * from "./ReferenceWidget";
 export * from "./SearchIconsView";

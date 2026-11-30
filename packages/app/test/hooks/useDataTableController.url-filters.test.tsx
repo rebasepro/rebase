@@ -3,8 +3,8 @@
  */
 import React from "react";
 import { renderHook } from "@testing-library/react";
-import { EntityReference } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { EntityReference } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A filter URL written by something that is not this hook.
@@ -43,7 +43,7 @@ jest.mock("../../src/hooks/data/useData", () => ({
 jest.mock("../../src/hooks/data/useFetch", () => ({ populateFetchCache: jest.fn() }));
 
 import { act } from "@testing-library/react";
-import { FilterValues } from "@rebasepro/types";
+import { FilterValues } from "@corabase/types";
 import { useDataTableController } from "../../src/components/common/useDataTableController";
 
 const collection: AdminCollection = {

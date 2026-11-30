@@ -1,11 +1,11 @@
 import { hasEntityId } from "../util/identity";
-import type { EntityCustomViewParams, AdminCollection } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams, AdminCollection } from "@corabase/cms-types";
 import type { FormContext } from "../types/fields";
-import type { PluginFormActionProps } from "@rebasepro/cms-types";
+import type { PluginFormActionProps } from "@corabase/cms-types";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EntityStatus } from "@rebasepro/types";
-import { Property, Entity } from "@rebasepro/cms-types";
-import { PluginProviderStack, useComponentOverride, CollectionScopeProvider, getAdminEntityChildViews } from "@rebasepro/app";
+import { EntityStatus } from "@corabase/types";
+import { Property, Entity } from "@corabase/cms-types";
+import { PluginProviderStack, useComponentOverride, CollectionScopeProvider, getAdminEntityChildViews } from "@corabase/app";
 
 import { CollectionViewBinding } from "./CollectionViewBinding/CollectionViewBinding";
 import { EntityViewBody, useReadOnlyFormContext } from "./EntityViewBody";
@@ -14,7 +14,7 @@ import { SplitListCloseButton } from "./CollectionViewBinding/SplitListCloseButt
 import { SplitListShowButton } from "./CollectionViewBinding/SplitListShowButton";
 import { EntityInspector, InspectorTab } from "./EntityInspector";
 import { EntityFormSkeleton } from "../form/components/EntityFormSkeleton";
-import { CircularProgressCenter, iconSize } from "@rebasepro/ui";
+import { CircularProgressCenter, iconSize } from "@corabase/ui";
 import {
     Alert,
     Button,
@@ -30,21 +30,21 @@ import {
     Tabs,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { ErrorView, usePermissions, useTranslation, getIcon } from "@rebasepro/app";
+} from "@corabase/ui";
+import { ErrorBoundary } from "@corabase/ui";
+import { ErrorView, usePermissions, useTranslation, getIcon } from "@corabase/app";
 
-import { removeInitialAndTrailingSlashes, resolveDefaultSelectedView } from "@rebasepro/app";
+import { removeInitialAndTrailingSlashes, resolveDefaultSelectedView } from "@corabase/app";
 import { withListState } from "../util/view_mode";
 import { resolvedSelectedEntityView } from "../util/resolutions";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 import {
     useCustomizationController,
     useFetch,
     useRebaseContext,
     useLargeLayout,
     useSlot
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useNavigate } from "react-router";

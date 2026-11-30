@@ -1,5 +1,5 @@
 ---
-sourceHash: 7b184bd2f66df9a1
+sourceHash: 92419e44c3899e83
 title: Extender Corabase
 sidebar_label: Extender Corabase
 description: "Una guía de decisión para elegir el mecanismo de extensión adecuado: plugins, slots, reemplazos de componentes, vistas de entidad, acciones y más."
@@ -15,7 +15,7 @@ Esta guía te ayuda a elegir el mecanismo adecuado para tu caso de uso y luego t
 En el fondo, cada mecanismo que se describe a continuación es lo mismo: un componente de React ubicado en un lugar. [Personalizar la administración](/docs/frontend/customizing) explica ese modelo en una sola página (bloques de construcción, hooks, ubicaciones) con recetas probadas para un singleton de configuración, ajustes por usuario, una acción por lotes, una vista de calendario, un panel de control (dashboard) y una pantalla de inicio de sesión personalizada. Léelo primero y regresa aquí para elegir el lugar.
 :::
 
-Todo lo que se describe aquí corresponde al **panel de administración**. Para el servidor —restringir una lectura, añadir una ruta, embeber el driver en tu propio proceso, `rebase eject`— consulta [Corabase no hace X](/docs/backend/extending), que ofrece un cuadro similar para el backend.
+Todo lo que se describe aquí corresponde al **panel de administración**. Para el servidor —restringir una lectura, añadir una ruta, embeber el driver en tu propio proceso, `corabase eject`— consulta [Corabase no hace X](/docs/backend/extending), que ofrece un cuadro similar para el backend.
 
 ## Tabla de decisiones
 
@@ -38,10 +38,10 @@ Todo lo que se describe aquí corresponde al **panel de administración**. Para 
 | Mostrar una cifra en la tarjeta de la página de inicio de una colección | Slot `home.card.widget` | app/plugin | [Slots](/docs/frontend/slots) |
 | Inyectar UI en una ubicación específica del chrome | `slots` | app/plugin | [Slots](/docs/frontend/slots) |
 | Distribuir varias extensiones como una sola unidad instalable | `plugins` | app | [Plugins](/docs/plugins) |
-| Aplicar estilos a lo que acabo de construir | `@rebasepro/ui` + tokens de tema | cualquiera | [Estilos de UI personalizada](/docs/frontend/styling) |
+| Aplicar estilos a lo que acabo de construir | `@corabase/ui` + tokens de tema | cualquiera | [Estilos de UI personalizada](/docs/frontend/styling) |
 
 :::tip[Elijas lo que elijas, constrúyelo a partir del kit]
-Cada mecanismo a continuación te entrega un componente de React sin imponer cómo completarlo. Utiliza los componentes de `@rebasepro/ui` y los tokens de color del tema en lugar de CSS escrito a mano: una vista personalizada sigue siendo una vista de administración, y un color fijado a mano (hardcoded) resultará invisible en uno de los dos temas. Consulta [Estilos de UI personalizada](/docs/frontend/styling).
+Cada mecanismo a continuación te entrega un componente de React sin imponer cómo completarlo. Utiliza los componentes de `@corabase/ui` y los tokens de color del tema en lugar de CSS escrito a mano: una vista personalizada sigue siendo una vista de administración, y un color fijado a mano (hardcoded) resultará invisible en uno de los dos temas. Consulta [Estilos de UI personalizada](/docs/frontend/styling).
 :::
 
 ## Mecanismos en detalle
@@ -131,7 +131,7 @@ Un mapa, un calendario, una galería, una línea de tiempo: otra forma de render
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 import { MapView } from "../../../../../components/MapView";
 
@@ -154,7 +154,7 @@ O registra el componente una vez y haz referencia a él por su clave (`key`):
 ```
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -176,8 +176,8 @@ function MapView({ tableController, onRowClick }: CollectionCustomViewParams) {
 Las filas son las del servidor, con la misma estructura que devuelve `useRows`: fechas como cadenas ISO, un `belongsTo` como su columna de clave foránea y una relación que la vista cargó anidada bajo su nombre. Una fila tiene una columna `id` solo donde su tabla la tenga; su id está junto a ella, `tableController.ids[i]` para `tableController.rows[i]`. `highlightedIds` son los identificadores de las filas que la vista dibuja como seleccionadas, y `selectionController` también maneja identificadores y filas:
 
 ```tsx
-import type { CollectionCustomViewParams } from "@rebasepro/cms-types";
-import { Card, Typography } from "@rebasepro/ui";
+import type { CollectionCustomViewParams } from "@corabase/cms-types";
+import { Card, Typography } from "@corabase/ui";
 
 function CardsView({ tableController, highlightedIds, onRowClick }: CollectionCustomViewParams) {
     return <div className="grid grid-cols-3 gap-4 p-4">
@@ -233,7 +233,7 @@ Si lo que quieres cambiar es lo que hace el servidor en lugar de lo que muestra 
 | Ocultar un valor en la salida | Hook `afterRead` | [Hooks de tabla](/docs/collections/callbacks) |
 | Añadir un endpoint propio | Función personalizada | [Funciones personalizadas](/docs/backend/custom-functions) |
 | Hacer que la búsqueda encuentre subcadenas *y* normalice acentos | `search.mode: "hybrid"` | [Búsqueda](/docs/backend/search) |
-| Tomar control del proceso del servidor | Servidor personalizado, luego `rebase eject` | [Extender el servidor](/docs/backend/extending) |
+| Tomar control del proceso del servidor | Servidor personalizado, luego `corabase eject` | [Extender el servidor](/docs/backend/extending) |
 
 → [Corabase no hace X](/docs/backend/extending)
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { Paper, Typography, Separator } from "@rebasepro/ui";
+import { Paper, Typography, Separator } from "@corabase/ui";
 
 export const Basic = () => (
     <div className="p-4 w-72">

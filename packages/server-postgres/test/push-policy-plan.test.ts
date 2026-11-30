@@ -1,5 +1,5 @@
 /**
- * `rebase db push --dry-run` says what the push will do to row-level security,
+ * `corabase db push --dry-run` says what the push will do to row-level security,
  * and the push does exactly that.
  *
  * After `schema introspect` on a database whose tables had their own policies
@@ -14,8 +14,8 @@
  * what changed in the catalogue is held to what the plan said, item by item.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { SecurityOperation, SecurityRule } from "@rebasepro/types";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { SecurityOperation, SecurityRule } from "@corabase/types";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { applyPoliciesFile, stampableTables } from "../src/cli-push";
 import { lockTables, policyStampSql } from "../src/schema/ensure-policies";
 import { generatePostgresPoliciesDdl, planTablePolicies } from "../src/schema/generate-postgres-ddl-logic";
@@ -98,7 +98,7 @@ async function catalogue(db: PGlite): Promise<Catalogue> {
     };
 }
 
-/** What `rebase db push` does after Atlas, to row-level security, in its order. */
+/** What `corabase db push` does after Atlas, to row-level security, in its order. */
 async function push(client: Queryable, collections: LegacyCollectionConfig[]): Promise<void> {
     await lockTables(client, compileSet(collections));
     const policiesSql = generatePostgresPoliciesDdl(compileSet(collections));

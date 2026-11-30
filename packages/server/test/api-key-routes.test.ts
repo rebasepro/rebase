@@ -15,7 +15,7 @@
 import { describe, it, expect, beforeAll, afterEach, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createHash } from "crypto";
-import { EMPTY_ACCESS_MODEL, type AccessModel } from "@rebasepro/types";
+import { EMPTY_ACCESS_MODEL, type AccessModel } from "@corabase/types";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";
 import { configureAccess } from "../src/auth/access";
 import { createApiKeyPreAuth } from "../src/auth/api-keys/api-key-middleware";
@@ -26,7 +26,7 @@ import { maskedApiKey } from "./helpers/server-a-g1-fakes";
 import type { ApiKey } from "../src/auth/api-keys/api-key-types";
 import type { KeyTargets } from "../src/auth/api-keys/key-grant";
 import type { HonoEnv } from "../src/api/types";
-import type { ApiKeyMasked } from "@rebasepro/types";
+import type { ApiKeyMasked } from "@corabase/types";
 
 const TEST_SECRET = "test-secret-for-api-key-self-management-1234567890";
 const SERVICE_KEY = "service-key-for-api-key-self-management-1234567890";

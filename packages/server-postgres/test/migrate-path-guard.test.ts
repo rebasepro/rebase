@@ -1,5 +1,5 @@
 /**
- * `rebase db migrate` stops before Atlas runs on a database boot or `db push`
+ * `corabase db migrate` stops before Atlas runs on a database boot or `db push`
  * set up without migrations, and names the `--baseline` to run; `db push` says
  * so in one line on a database that records migrations.
  *
@@ -58,7 +58,7 @@ describe("provisionedWithoutHistoryProblem", () => {
             "This database already has the tables your migrations create, and records no migration as applied. Nothing was run."
         );
         expect(lines[1]).toContain("\"authors\" and \"posts\" are there");
-        expect(lines).toContain("  rebase db migrate --baseline 20261122101530");
+        expect(lines).toContain("  corabase db migrate --baseline 20261122101530");
     });
 
     it("names three tables and counts the rest", () => {
@@ -80,7 +80,7 @@ describe("pushOnMigratedDatabaseNote", () => {
     it("is one sentence naming the migration path on a migrated database", () => {
         const note = pushOnMigratedDatabaseNote("20261122101530");
         expect(note).toContain("newest recorded: 20261122101530");
-        expect(note).toContain("`rebase db generate` and `rebase db migrate`");
+        expect(note).toContain("`corabase db generate` and `corabase db migrate`");
         expect(note?.split(". ").length).toBe(1);
     });
 

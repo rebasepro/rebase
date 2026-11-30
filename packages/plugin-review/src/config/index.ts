@@ -1,5 +1,5 @@
 /**
- * `@rebasepro/plugin-review/config` — what a review is, with no runtime
+ * `@corabase/plugin-review/config` — what a review is, with no runtime
  * attached: the configuration types, the policy a state-field review compiles
  * to, the checks a configuration must pass, and the diff a reviewer reads.
  *

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { Hono } from "hono";
 import { createServer } from "node:http";
 import path from "node:path";
-import { declaredResources, resetDeclaredResources, type BackendBootstrapper, type CronJobDefinition, type DataDriver, type InitializedDriver } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { declaredResources, resetDeclaredResources, type BackendBootstrapper, type CronJobDefinition, type DataDriver, type InitializedDriver } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { declareCrons, defineCron, defineFunction, initializeRebaseBackend, loadCrons, loadFunctions } from "../src/index";
 import { _resetRebaseMock } from "../src/singleton";

@@ -14,20 +14,20 @@ import { afterAll, beforeAll, describe, expect, it } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { sql as drizzleSql } from "drizzle-orm";
-import { adminRequestRoleFor, type SecurityRule } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { adminRequestRoleFor, type SecurityRule } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { compileRulePolicies } from "./helpers/legacy-policies";
 
 import { RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
-import { applyAuthContext, REBASE_USER_ROLE, type AuthContext } from "../src/security/rls-enforcement";
+import { applyAuthContext, CORABASE_USER_ROLE, type AuthContext } from "../src/security/rls-enforcement";
 import type { RequestIdentity } from "../src/security/rls-settings";
 
 class Rollback extends Error {}
 
 const IDENTITY: RequestIdentity = {
-    roleFor: () => REBASE_USER_ROLE,
+    roleFor: () => CORABASE_USER_ROLE,
     settingsFor: () => [],
-    adminRoleFor: () => adminRequestRoleFor(REBASE_USER_ROLE)
+    adminRoleFor: () => adminRequestRoleFor(CORABASE_USER_ROLE)
 };
 
 const rowsOf = (result: unknown): Record<string, unknown>[] =>
@@ -54,12 +54,12 @@ describe("access: \"registered\" in Postgres", () => {
     beforeAll(async () => {
         db = new PGlite();
         for (const statement of RLS_BOOTSTRAP_STATEMENTS) await db.exec(statement);
-        await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;`);
-        await db.exec(`GRANT USAGE ON SCHEMA public, rebase TO ${REBASE_USER_ROLE};`);
+        await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;`);
+        await db.exec(`GRANT USAGE ON SCHEMA public, rebase TO ${CORABASE_USER_ROLE};`);
         for (const name of ["reviews_registered", "reviews_authenticated"]) {
             await db.exec(`CREATE TABLE ${name} (id text PRIMARY KEY, body text);`);
             await db.exec(`ALTER TABLE ${name} ENABLE ROW LEVEL SECURITY;`);
-            await db.exec(`GRANT SELECT, INSERT ON ${name} TO ${REBASE_USER_ROLE};`);
+            await db.exec(`GRANT SELECT, INSERT ON ${name} TO ${CORABASE_USER_ROLE};`);
             await db.exec(`INSERT INTO ${name} VALUES ('r1', 'hello');`);
         }
         for (const statement of [

@@ -10,7 +10,7 @@ import { logger } from "../src/utils/logger";
  * Live schema editing from a built bundle is configured by environment
  * variables, because a bundle deployment has no code of its own to pass
  * `liveSchema.repository` from. It is opt-in: nothing is on unless
- * `REBASE_LIVE_SCHEMA_REPOSITORY` names where the commit goes, and a setting
+ * `CORABASE_LIVE_SCHEMA_REPOSITORY` names where the commit goes, and a setting
  * that names a target but cannot reach it fails the boot rather than serving a
  * button that fails on press.
  */
@@ -30,8 +30,8 @@ describe("resolveLiveSchemaOptions", () => {
 
     it("builds the repository from a token", () => {
         expect(resolveLiveSchemaOptions(env({
-            REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
-            REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x"
+            CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
+            CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x"
         }))).toEqual({
             repository: {
                 kind: "github",
@@ -46,10 +46,10 @@ describe("resolveLiveSchemaOptions", () => {
 
     it("takes the branch and the schema path", () => {
         const options = resolveLiveSchemaOptions(env({
-            REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
-            REBASE_LIVE_SCHEMA_BRANCH: "schema-edits",
-            REBASE_LIVE_SCHEMA_PATH: "app/backend/schema/",
-            REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x"
+            CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
+            CORABASE_LIVE_SCHEMA_BRANCH: "schema-edits",
+            CORABASE_LIVE_SCHEMA_PATH: "app/backend/schema/",
+            CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x"
         }));
         expect(options?.repository).toMatchObject({
             branch: "schema-edits",
@@ -57,10 +57,10 @@ describe("resolveLiveSchemaOptions", () => {
         });
     });
 
-    it("fails the boot on the removed REBASE_LIVE_SCHEMA_COLLECTIONS_PATH, naming what replaced it", () => {
-        for (const repository of [{}, { REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop", REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x" }]) {
-            expect(() => resolveLiveSchemaOptions(env({ ...repository, REBASE_LIVE_SCHEMA_COLLECTIONS_PATH: "config/collections" })))
-                .toThrow(/REBASE_LIVE_SCHEMA_COLLECTIONS_PATH was removed[\s\S]*REBASE_LIVE_SCHEMA_PATH/);
+    it("fails the boot on the removed CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH, naming what replaced it", () => {
+        for (const repository of [{}, { CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop", CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x" }]) {
+            expect(() => resolveLiveSchemaOptions(env({ ...repository, CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH: "config/collections" })))
+                .toThrow(/CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH was removed[\s\S]*CORABASE_LIVE_SCHEMA_PATH/);
         }
     });
 
@@ -71,10 +71,10 @@ describe("resolveLiveSchemaOptions", () => {
             publicKeyEncoding: { type: "spki", format: "pem" }
         });
         const options = resolveLiveSchemaOptions(env({
-            REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_ID: "123",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID: "456",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: Buffer.from(privateKey).toString("base64")
+            CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_ID: "123",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID: "456",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: Buffer.from(privateKey).toString("base64")
         }));
         expect(options?.repository?.auth).toEqual({
             kind: "app",
@@ -85,50 +85,50 @@ describe("resolveLiveSchemaOptions", () => {
     });
 
     it("fails the boot when the repository is named with no credential", () => {
-        expect(() => resolveLiveSchemaOptions(env({ REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop" })))
+        expect(() => resolveLiveSchemaOptions(env({ CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop" })))
             .toThrow(BundleError);
-        expect(() => resolveLiveSchemaOptions(env({ REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop" })))
-            .toThrow(/REBASE_LIVE_SCHEMA_GITHUB_TOKEN/);
+        expect(() => resolveLiveSchemaOptions(env({ CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop" })))
+            .toThrow(/CORABASE_LIVE_SCHEMA_GITHUB_TOKEN/);
     });
 
     it("fails the boot on a repository that is not owner/name", () => {
         for (const value of ["shop", "https://github.com/acme/shop", "acme/shop/extra", "acme/"]) {
             expect(() => resolveLiveSchemaOptions(env({
-                REBASE_LIVE_SCHEMA_REPOSITORY: value,
-                REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x"
+                CORABASE_LIVE_SCHEMA_REPOSITORY: value,
+                CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x"
             }))).toThrow(/owner\/name/);
         }
     });
 
     it("fails the boot on half a GitHub App, naming what is missing", () => {
         expect(() => resolveLiveSchemaOptions(env({
-            REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_ID: "123"
-        }))).toThrow(/REBASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID.*REBASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY/s);
+            CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_ID: "123"
+        }))).toThrow(/CORABASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID.*CORABASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY/s);
     });
 
     it("fails the boot when both a token and an app are set", () => {
         expect(() => resolveLiveSchemaOptions(env({
-            REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
-            REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_ID: "123",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID: "456",
-            REBASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: "-----BEGIN RSA PRIVATE KEY-----\\nx\\n-----END RSA PRIVATE KEY-----"
+            CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
+            CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_ID: "123",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID: "456",
+            CORABASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: "-----BEGIN RSA PRIVATE KEY-----\\nx\\n-----END RSA PRIVATE KEY-----"
         }))).toThrow(/both/);
     });
 
     it("refuses a schema path that leaves the repository", () => {
         expect(() => resolveLiveSchemaOptions(env({
-            REBASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
-            REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x",
-            REBASE_LIVE_SCHEMA_PATH: "../elsewhere"
-        }))).toThrow(/REBASE_LIVE_SCHEMA_PATH must be a path inside the repository/);
+            CORABASE_LIVE_SCHEMA_REPOSITORY: "acme/shop",
+            CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x",
+            CORABASE_LIVE_SCHEMA_PATH: "../elsewhere"
+        }))).toThrow(/CORABASE_LIVE_SCHEMA_PATH must be a path inside the repository/);
     });
 
     it("warns, and stays off, when a credential is set without a repository", () => {
         const warn = jest.spyOn(logger, "warn").mockImplementation(() => undefined);
-        expect(resolveLiveSchemaOptions(env({ REBASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x" }))).toBeUndefined();
-        expect(warn.mock.calls.flat().join(" ")).toMatch(/REBASE_LIVE_SCHEMA_REPOSITORY/);
+        expect(resolveLiveSchemaOptions(env({ CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: "github_pat_x" }))).toBeUndefined();
+        expect(warn.mock.calls.flat().join(" ")).toMatch(/CORABASE_LIVE_SCHEMA_REPOSITORY/);
     });
 });
 

@@ -25,7 +25,7 @@
     // the virtual store, where packages hoisted for peer resolution live —
     // `dompurify` among them, pulled in transitively by the admin editor. The
     // backend has no dependency on it and cannot resolve its entry point, so
-    // `rebase build` failed the whole bundle with:
+    // `corabase build` failed the whole bundle with:
     //
     //     error TS2688: Cannot find type definition file for 'dompurify'
     //
@@ -39,12 +39,12 @@
   // `schema/` holds the tables, and `resources.ts` / `storage.ts` what the
   // runtime reads beside them. `functions/` are your routes — the one place
   // you write server code by hand, so the one place a type error must not wait
-  // until runtime. `crons/`: `rebase build` compiles it through a generated
+  // until runtime. `crons/`: `corabase build` compiles it through a generated
   // tsconfig, but an ejected project builds with *this* file, so leaving it out
   // meant an ejected server had no compiled jobs and stopped every schedule.
   // `scripts/` because that is where the Scripts page puts a script that opens
   // the project with `openRebase`, typed by the same `Database` as a function.
-  // `generated/` holds `register.ts`, which `rebase generate-sdk --register`
+  // `generated/` holds `register.ts`, which `corabase generate-sdk --register`
   // writes so `Database` is the generated one everywhere this program compiles.
   "include": ["src/**/*", "schema/**/*", "functions/**/*", "crons/**/*", "scripts/**/*", "generated/**/*", "resources.ts", "storage.ts", "hooks.ts"]
 }

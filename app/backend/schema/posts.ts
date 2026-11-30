@@ -1,4 +1,4 @@
-import { defineTable, col, rel, json } from "@rebasepro/server/schema";
+import { defineTable, col, rel, json } from "@corabase/server/schema";
 import { authors } from "./authors";
 import { tags } from "./tags";
 

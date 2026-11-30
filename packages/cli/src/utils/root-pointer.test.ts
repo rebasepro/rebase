@@ -37,7 +37,7 @@ describe("root pointer", () => {
 
     beforeEach(() => {
         // TEST_ENV turns the writer off for every other suite.
-        vi.stubEnv("REBASE_ROOT_RULES", "1");
+        vi.stubEnv("CORABASE_ROOT_RULES", "1");
         repo = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-root-pointer-"));
         gitInit(repo);
         project = path.join(repo, "cloud");
@@ -50,9 +50,9 @@ describe("root pointer", () => {
         fs.rmSync(repo, { recursive: true, force: true });
     });
 
-    it("writes nothing with REBASE_ROOT_RULES off, in any spelling", () => {
+    it("writes nothing with CORABASE_ROOT_RULES off, in any spelling", () => {
         for (const off of ["0", "false", "off"]) {
-            vi.stubEnv("REBASE_ROOT_RULES", off);
+            vi.stubEnv("CORABASE_ROOT_RULES", off);
             expect(changedNames(project)).toEqual([]);
         }
         expect(fs.existsSync(path.join(repo, "CLAUDE.md"))).toBe(false);
@@ -121,7 +121,7 @@ describe("root pointer", () => {
     });
 
     it("writes nothing at the home directory, or above it", () => {
-        // A dotfiles repository at ~, and `rebase init ~/code/app` before the
+        // A dotfiles repository at ~, and `corabase init ~/code/app` before the
         // app has a repository of its own.
         const app = path.join(repo, "code", "app");
         fs.mkdirSync(app, { recursive: true });

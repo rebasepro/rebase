@@ -1,6 +1,6 @@
 import { buildQueryString, FindParams, RebaseApiError } from "./transport";
-import { FindAllParams, FindResult, IterateParams, LogicalCondition, SDKTableClient, WhereFilterOp, WhereValueFor, WriteOptions, hasFieldOperation, isUnsupported, type ByIdReadOptions, type FilteredWriteParams, type UpdateValues, type UpsertOptions } from "@rebasepro/types";
-import { collectAllPages, normalizeOrderBy, paginateFind, withETag } from "@rebasepro/common";
+import { FindAllParams, FindResult, IterateParams, LogicalCondition, SDKTableClient, WhereFilterOp, WhereValueFor, WriteOptions, hasFieldOperation, isUnsupported, type ByIdReadOptions, type FilteredWriteParams, type UpdateValues, type UpsertOptions } from "@corabase/types";
+import { collectAllPages, normalizeOrderBy, paginateFind, withETag } from "@corabase/common";
 import { TableClient, LiveResult, ObserveOptions, RowSnapshotMeta, byIdRead, etagOf, invalidBulkBody, type ObserveByIdOptions, type RestoreOptions, type TrashClient } from "./table";
 import { SDKQueryBuilder } from "./sdk_query_builder";
 import { dehydrateMutation, dehydrateRow, hydrateMutation, hydrateRow, setOwn } from "./offline-codec";
@@ -29,7 +29,7 @@ import {
     runLocalQuery,
     sortRows
 } from "./offline-query";
-import { unref } from "@rebasepro/utils";
+import { unref } from "@corabase/utils";
 import { browserLeaseStorage, withStorageLease } from "./offline-lease";
 
 /**

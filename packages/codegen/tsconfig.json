@@ -22,10 +22,10 @@
     "types": ["node", "jest"],
     "jsx": "react-jsx",
     "paths": {
-      "@rebasepro/types": ["../types/src"],
-      "@rebasepro/common": ["../common/src"],
-      "@rebasepro/common/migrate": ["../common/src/migrate"],
-      "@rebasepro/client": ["../client/src"]
+      "@corabase/types": ["../types/src"],
+      "@corabase/common": ["../common/src"],
+      "@corabase/common/migrate": ["../common/src/migrate"],
+      "@corabase/client": ["../client/src"]
     }
   },
   "include": [

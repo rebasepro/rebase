@@ -13,7 +13,7 @@
  *   `skills/get` answer entries whose manifest digests match the bytes
  *   `resources/read` serves; hidden files are neither listed nor served; a
  *   skill that breaks a rule is left out, and the rest are served.
- * - The skills shipped in `@rebasepro/agent-skills` all pass the rules.
+ * - The skills shipped in `@corabase/agent-skills` all pass the rules.
  */
 import { describe, it, expect, beforeAll } from "@jest/globals";
 import { createHash } from "node:crypto";
@@ -384,7 +384,7 @@ describe("the catalog's rules", () => {
         expect(warnings).toHaveLength(3);
     });
 
-    it("serves every skill shipped in @rebasepro/agent-skills, without a warning", async () => {
+    it("serves every skill shipped in @corabase/agent-skills, without a warning", async () => {
         const warnings: McpSkillWarning[] = [];
         const root = path.resolve(__dirname, "../../../tooling/rebase-agent-skills/skills");
         const catalog = await loadSkillCatalog(nodeSkillFiles(root), { onWarning: warning => warnings.push(warning) });

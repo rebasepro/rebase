@@ -1,7 +1,7 @@
 /**
  * What the collection editor sends, against the real schema editor.
  *
- * `splitEdit` (in `@rebasepro/cms`) turns one save of the collection editor
+ * `splitEdit` (in `@corabase/cms`) turns one save of the collection editor
  * into `TablePatch` operations. Its own suite checks each operation's shape;
  * this one hands them to `TableSourceEditor` over a real `backend/schema`
  * directory and checks that every edit the editor makes is one the server
@@ -11,8 +11,8 @@
  * this suite does not load the panel's UI kit.
  */
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
-import type { AdminPostgresCollection } from "@rebasepro/cms-types";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { AdminPostgresCollection } from "@corabase/cms-types";
+import type { TableDescriptor } from "@corabase/types";
 
 import { TableSourceEditor } from "../src/api/table-source-editor";
 import { splitEdit } from "../../cms/src/collection_editor/split_edit";

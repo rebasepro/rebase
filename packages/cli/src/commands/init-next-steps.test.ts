@@ -1,10 +1,10 @@
 /**
- * The "Next steps" `rebase init` closes on, for every flavour it scaffolds.
+ * The "Next steps" `corabase init` closes on, for every flavour it scaffolds.
  *
  * `init --headless --database-url` — the documented BaaS path — opened on
  * `pnpm run db:push`. The headless scaffold has no such script (it declares no
  * schema: its tables are the developer's own), so the first thing a new user
- * ran failed with `ERR_PNPM_NO_SCRIPT`, and `rebase db push` after it failed on
+ * ran failed with `ERR_PNPM_NO_SCRIPT`, and `corabase db push` after it failed on
  * an Atlas the flavour does not install. The branch for "a database URL was
  * given" was checked before the one for "headless", so the CMS steps were
  * printed for a headless project.
@@ -81,9 +81,9 @@ describe("every command init prints works in the scaffold it is printed for", ()
                         // ERR_PNPM_NO_SCRIPT on the user's first command.
                         expect(Object.keys(manifest.scripts), `${command.join(" ")} — no such script`).toContain(rest[0]);
                     } else if (verb === "exec" || bin === "npx") {
-                        // `pnpm exec rebase …` / `npx rebase …` runs the project's own CLI.
-                        expect(bin === "npx" ? verb : rest[0]).toBe("rebase");
-                        expect(Object.keys(manifest.devDependencies)).toContain("@rebasepro/cli");
+                        // `pnpm exec corabase …` / `npx corabase …` runs the project's own CLI.
+                        expect(bin === "npx" ? verb : rest[0]).toBe("corabase");
+                        expect(Object.keys(manifest.devDependencies)).toContain("@corabase/cli");
                     } else {
                         expect(verb, command.join(" ")).toBe("install");
                     }
@@ -126,7 +126,7 @@ describe("the steps, per flavour", () => {
             "  # To use a Postgres of your own, uncomment DATABASE_URL in .env first.",
             "",
             "  # Sign in: the first account you register becomes the admin",
-            "  # (under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead).",
+            "  # (under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead).",
             "",
             "Once it is running:",
             "",
@@ -153,7 +153,7 @@ describe("the steps, per flavour", () => {
             "  pnpm run dev",
             "",
             "  # Sign in: the first account you register becomes the admin",
-            "  # (under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead).",
+            "  # (under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead).",
             "",
             "Once it is running:",
             "",
@@ -174,14 +174,14 @@ describe("the steps, per flavour", () => {
             "  pnpm install",
             "",
             "  # Introspection did not run — finish it with:",
-            "  pnpm exec rebase schema introspect --force",
-            "  pnpm exec rebase schema generate",
+            "  pnpm exec corabase schema introspect --force",
+            "  pnpm exec corabase schema generate",
             "",
             "  # Then start the development server:",
             "  pnpm run dev",
             "",
             "  # Sign in: the first account you register becomes the admin",
-            "  # (under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead).",
+            "  # (under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead).",
             "",
             "Once it is running:",
             "",
@@ -207,7 +207,7 @@ describe("the steps, per flavour", () => {
             "",
             "  # 2. Create your tables (migrations, SQL, any tool you like).",
             "  #    With psql, against the database dev started:",
-            "  psql "$(pnpm exec rebase db url)"",
+            "  psql "$(pnpm exec corabase db url)"",
             "  #    A table is served once row-level security is enabled on it, and a",
             "  #    policy is what opens its rows:",
             "  ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;",
@@ -216,10 +216,10 @@ describe("the steps, per flavour", () => {
             "  #    The API logs any table it skips, and why.",
             "",
             "  # There is no sign-in screen here: with dev running, create the first admin:",
-            "  pnpm exec rebase users create you@example.com --role admin --password <a password>",
-            "  # (under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead).",
+            "  pnpm exec corabase users create you@example.com --role admin --password <a password>",
+            "  # (under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead).",
             "",
-            "This starts a headless API (Hono + PostgreSQL). There is no backend/schema: the API is derived from your database schema. Once it serves a table, its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set REBASE_ENABLE_SWAGGER=true).",
+            "This starts a headless API (Hono + PostgreSQL). There is no backend/schema: the API is derived from your database schema. Once it serves a table, its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set CORABASE_ENABLE_SWAGGER=true).",
             "",
             "Once it is running:",
             "",
@@ -251,10 +251,10 @@ describe("the steps, per flavour", () => {
             "  #    The API logs any table it skips, and why.",
             "",
             "  # There is no sign-in screen here: with dev running, create the first admin:",
-            "  pnpm exec rebase users create you@example.com --role admin --password <a password>",
-            "  # (under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead).",
+            "  pnpm exec corabase users create you@example.com --role admin --password <a password>",
+            "  # (under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead).",
             "",
-            "This starts a headless API (Hono + PostgreSQL). There is no backend/schema: the API is derived from your database schema. Once it serves a table, its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set REBASE_ENABLE_SWAGGER=true).",
+            "This starts a headless API (Hono + PostgreSQL). There is no backend/schema: the API is derived from your database schema. Once it serves a table, its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set CORABASE_ENABLE_SWAGGER=true).",
             "",
             "Once it is running:",
             "",
@@ -277,10 +277,10 @@ describe("the steps, per flavour", () => {
             "  pnpm run dev",
             "",
             "  # There is no sign-in screen here: with dev running, create the first admin:",
-            "  pnpm exec rebase users create you@example.com --role admin --password <a password>",
-            "  # (under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead).",
+            "  pnpm exec corabase users create you@example.com --role admin --password <a password>",
+            "  # (under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead).",
             "",
-            "This starts a headless API (Hono + PostgreSQL) over the tables just generated from your database in backend/schema. Edit them to change what the API exposes; its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set REBASE_ENABLE_SWAGGER=true).",
+            "This starts a headless API (Hono + PostgreSQL) over the tables just generated from your database in backend/schema. Edit them to change what the API exposes; its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set CORABASE_ENABLE_SWAGGER=true).",
             "",
             "Once it is running:",
             "",

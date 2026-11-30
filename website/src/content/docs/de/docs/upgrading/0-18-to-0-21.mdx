@@ -1,5 +1,5 @@
 ---
-sourceHash: abe345c2c37dab70
+sourceHash: 5f28a520feca92d7
 slug: de/docs/upgrading/0-18-to-0-21
 title: Upgrade von 0.18 auf 0.21
 sidebar_label: 0.18 → 0.21
@@ -59,7 +59,7 @@ die bereits geladenen Zeilen. Daher gibt `SelectionController` kein `Entity[]` m
 von denen die meisten noch gar nicht gelesen wurden.
 
 **Was zu ändern ist:** Eine benutzerdefinierte Aktion, die die Auswahl ausliest, wandelt diese
-mit `resolveSelection` aus `@rebasepro/cms` in Zeilen um. Dies gibt die angehakten Zeilen
+mit `resolveSelection` aus `@corabase/cms` in Zeilen um. Dies gibt die angehakten Zeilen
 sofort zurück und liest eine Query-Auswahl seitenweise ein – mit einem optionalen
 Fortschritts-Callback. Wenn die Query mehr als 20.000 Zeilen umfasst, wird ein Fehler geworfen,
 anstatt nur ein Präfix zurückzugeben.

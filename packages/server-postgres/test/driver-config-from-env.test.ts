@@ -1,7 +1,7 @@
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
 import { postgresDriverConfigFromEnv } from "../src/PostgresBootstrapper";
 import { resolveChannelBusSetting } from "../src/services/channel-bus";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 /**
  * The environment is read in one place — where the server's boot builds the
@@ -87,14 +87,14 @@ describe("postgresDriverConfigFromEnv", () => {
     });
 
     it("reads DATABASE_POOLED for the default source only, and the read-routing variables when set", () => {
-        const env = { DATABASE_POOLED: "true", REBASE_READ_STICKY_MS: "2500" };
+        const env = { DATABASE_POOLED: "true", CORABASE_READ_STICKY_MS: "2500" };
         expect(postgresDriverConfigFromEnv({}, env, "(default)")).toMatchObject({
             pooled: true,
             readRouting: { stickyMs: 2500, maxLagMs: 1000 }
         });
         expect(postgresDriverConfigFromEnv({}, env, "analytics").pooled).toBeUndefined();
         expect(postgresDriverConfigFromEnv({ pooled: false }, env, "(default)").pooled).toBe(false);
-        expect(() => postgresDriverConfigFromEnv({}, { REBASE_READ_MAX_LAG_MS: "1s" })).toThrow(/REBASE_READ_MAX_LAG_MS/);
+        expect(() => postgresDriverConfigFromEnv({}, { CORABASE_READ_MAX_LAG_MS: "1s" })).toThrow(/CORABASE_READ_MAX_LAG_MS/);
     });
 
     it("refuses a mistyped number, naming the variable", () => {

@@ -12,8 +12,8 @@
  */
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { col, defineTable, isSQLAdmin, type DataDriver, type UiPreferences, type UiTablePreferences } from "@rebasepro/types";
-import { mergeUiTablePreferences } from "@rebasepro/types";
+import { col, defineTable, isSQLAdmin, type DataDriver, type UiPreferences, type UiTablePreferences } from "@corabase/types";
+import { mergeUiTablePreferences } from "@corabase/types";
 
 import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";

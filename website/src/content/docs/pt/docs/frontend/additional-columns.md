@@ -1,5 +1,5 @@
 ---
-sourceHash: 94e108d0ceffac98
+sourceHash: 24d2129913aa6741
 title: Colunas Adicionais
 sidebar_label: Colunas Adicionais
 description: Adicione colunas computadas/virtuais a tabelas de coleção que derivam valores de dados da entidade.
@@ -16,8 +16,8 @@ Uma coluna computada pertence à tabela. O registro já exibe os valores a parti
 ```tsx
 // frontend/src/cms/products.tsx
 import React from "react";
-import { customizeTable } from "@rebasepro/cms";
-import type { AdditionalFieldKey } from "@rebasepro/cms-types";
+import { customizeTable } from "@corabase/cms";
+import type { AdditionalFieldKey } from "@corabase/cms-types";
 import type { products } from "../../../backend/schema/products";
 
 export const productsCms = customizeTable<typeof products>("products", {

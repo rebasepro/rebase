@@ -1,5 +1,5 @@
 ---
-sourceHash: 9cb7e5e254f5f30c
+sourceHash: 77da137d04b2b261
 title: Tabellen
 sidebar_label: Tabellen
 description: "Deklarieren Sie Postgres-Tabellen in backend/schema mit defineTable: Spalten, Relationen und eine obligatorische Row-Level-Security-Einstellung. Jede Tabelle wird zu SQL, Policies, REST-, Realtime- und MCP-Routen sowie SDK-Typen."
@@ -12,7 +12,7 @@ stellt die Tabelle über REST, Realtime und MCP bereit und typisiert das SDK.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const posts = defineTable("posts", {
@@ -70,7 +70,7 @@ und sonst nichts.
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { users } from "./users";
 export { posts } from "./posts";
@@ -85,7 +85,7 @@ export const defaultRls: DefaultRls = [
 `defaultRls` ist optional. Es wird nur von Tabellen gelesen, die
 `rls: "inherit"` angeben; ein Projekt, das niemals `"inherit"` verwendet, benötigt es nicht.
 
-Das Verzeichnis ist `backend/schema`, es sei denn, `rebase.json` benennt über
+Das Verzeichnis ist `backend/schema`, es sei denn, `corabase.json` benennt über
 den Schlüssel `tables` ein anderes. Der Schlüssel `schema` behält seine bisherige Bedeutung: das generierte Drizzle-Modul.
 
 ```json
@@ -105,7 +105,7 @@ liest die Tabellen dann beim Start aus der Live-Datenbank und stellt nur diejeni
 bereit, bei denen Row-Level-Security aktiviert ist. Siehe [Nur Backend](/docs/getting-started/headless/).
 
 Die Schema-Dateien sind reines TypeScript ohne Server-Abhängigkeiten:
-`@rebasepro/server/schema` lädt nichts vom Server. Ein Frontend kann
+`@corabase/server/schema` lädt nichts vom Server. Ein Frontend kann
 `import type { posts } from "../../backend/schema/posts"` verwenden, um seinen eigenen Code
 gegen eine Tabelle zu typisieren, ohne Backend-Code in das Browser-Bundle zu ziehen.
 
@@ -113,7 +113,7 @@ gegen eine Tabelle zu typisieren, ohne Backend-Code in das Browser-Bundle zu zie
 
 | Aus der Deklaration | Corabase generiert |
 |---|---|
-| `columns`, `relations`, `indexes` | das `CREATE TABLE`, Fremdschlüssel, Junction-Tabellen und Indizes, geschrieben nach `schema.sql` durch `rebase db push` und `rebase db generate` |
+| `columns`, `relations`, `indexes` | das `CREATE TABLE`, Fremdschlüssel, Junction-Tabellen und Indizes, geschrieben nach `schema.sql` durch `corabase db push` und `corabase db generate` |
 | `rls`, `tenant`, die Auth-Tabelle | `ENABLE ROW LEVEL SECURITY` und ein `CREATE POLICY` pro Regel und Operation in `policies.sql` |
 | `search`, Vektorspalten | die generierte `tsvector`-Spalte sowie die GIN- und ANN-Indizes |
 | der Slug | die REST-Routen unter `/api/data/<slug>`, Realtime-Abonnements, die MCP-Tools und das OpenAPI-Dokument |
@@ -189,7 +189,7 @@ Es gibt keine implizite `id`-Spalte. Jede Tabelle markiert mindestens eine Spalt
 mit `.primaryKey()`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {
@@ -227,8 +227,8 @@ die Datenbank. Es wird an drei Stellen abgelehnt:
    einer Spalte, die kein `col.*`-Builder ist, einer Relation, die kein `rel.*`-Ergebnis ist,
    einer Relation mit demselben Schlüssel wie eine Spalte oder ohne verwendbares `rls`. Dies
    fängt auch JavaScript-Code und Type-Casts ab, die das Typsystem nicht erkennen kann.
-3. **Beim Kompilieren des Schemas.** `rebase db generate`, `rebase db push`,
-   `rebase doctor` und der Serverstart kompilieren alle Tabellen gemeinsam und brechen mit
+3. **Beim Kompilieren des Schemas.** `corabase db generate`, `corabase db push`,
+   `corabase doctor` und der Serverstart kompilieren alle Tabellen gemeinsam und brechen mit
    einem `SchemaDefinitionError` ab, der jedes Problem auflistet – jeweils mit der Tabelle,
    der Spalte oder Relation und was stattdessen angegeben werden sollte:
 

@@ -1,14 +1,14 @@
 import React, { useMemo } from "react";
-import type { PropertyConfig, AdminCollection, EntityDisplayRole } from "@rebasepro/cms-types";
-import { getEntityImagePreviewPropertyKey } from "@rebasepro/app";
-import { getDisplayPropertyKey } from "@rebasepro/app";
-import { getTitlePropertyCandidates, looksLikeIdentifierValue } from "@rebasepro/app";
-import { getEntityFromCache } from "@rebasepro/app";
+import type { PropertyConfig, AdminCollection, EntityDisplayRole } from "@corabase/cms-types";
+import { getEntityImagePreviewPropertyKey } from "@corabase/app";
+import { getDisplayPropertyKey } from "@corabase/app";
+import { getTitlePropertyCandidates, looksLikeIdentifierValue } from "@corabase/app";
+import { getEntityFromCache } from "@corabase/app";
 import { getEntityPreviewKeys } from "../../util/previews";
-import { getValueInPath } from "@rebasepro/utils";
+import { getValueInPath } from "@corabase/utils";
 import { formatCollectionDate, type FormatCollectionDateOptions } from "../../util/format_collection_date";
-import type { AuthController, Property, RelationProperty, EntityRelation, Entity } from "@rebasepro/cms-types";
-import { ChipColorScheme, CHIP_COLORS, CHIP_SEED_KEYS, useUiLabels } from "@rebasepro/ui";
+import type { AuthController, Property, RelationProperty, EntityRelation, Entity } from "@corabase/cms-types";
+import { ChipColorScheme, CHIP_COLORS, CHIP_SEED_KEYS, useUiLabels } from "@corabase/ui";
 import { useEntityDisplay } from "../../hooks/useEntityDisplay";
 
 /** Whether an authored relation yields many rows. Derived from its kind. */

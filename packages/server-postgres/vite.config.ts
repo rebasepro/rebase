@@ -22,36 +22,36 @@ const CONSUMER_EXTERNALS = [
     "ts-morph"
 ];
 /**
- * `@rebasepro/*` packages the runtime image supplies. Kept in step with
+ * `@corabase/*` packages the runtime image supplies. Kept in step with
  * `RUNTIME_PROVIDED` in packages/cli/src/bundle.ts and docker/entrypoint.mjs by
  * `scripts/test/runtime-provided.test.mjs`.
  */
 const RUNTIME_PROVIDED_SCOPED = [
-    "@rebasepro/types",
-    "@rebasepro/common",
-    "@rebasepro/utils"
+    "@corabase/types",
+    "@corabase/common",
+    "@corabase/utils"
 ];
 const isExternal = (id: string) => {
     if (id.startsWith(".") || path.isAbsolute(id)) return false;
     // Externalize server to prevent singleton duplication (e.g. JWT config, etc)
-    if (id === "@rebasepro/server" || id.startsWith("@rebasepro/server/")) return true;
+    if (id === "@corabase/server" || id.startsWith("@corabase/server/")) return true;
     // …and the rest of what the runtime image provides, for the same reason.
     //
-    // Inlining `@rebasepro/types` put a whole second copy of the resource-kind
+    // Inlining `@corabase/types` put a whole second copy of the resource-kind
     // registry inside this driver's dist. A tenant's pod then held two: the
     // image's, and the one frozen into whatever driver the bundle was built
     // with. They register into shared process state, so the older copy — always
     // the second to load, because a driver is imported after the runtime — ran
     // ITS release's comparison rule against the current definition. Kinds now
     // live under a versioned symbol so that cannot throw (see
-    // `KINDS_KEY` in @rebasepro/types), but the duplication is the disease and
+    // `KINDS_KEY` in @corabase/types), but the duplication is the disease and
     // that is the antidote: one copy per process, so there is nothing to
     // reconcile.
     //
     // Safe to externalize precisely because each is declared in this package's
     // `dependencies` AND is in the CLI's RUNTIME_PROVIDED set: an npm consumer
     // installs them, a linked consumer resolves them through the workspace, and
-    // a managed bundle gets the image's. `@rebasepro/codegen` is in neither
+    // a managed bundle gets the image's. `@corabase/codegen` is in neither
     // list, so it stays inlined.
     if (RUNTIME_PROVIDED_SCOPED.some(pkg => id === pkg || id.startsWith(pkg + "/"))) return true;
 
@@ -77,14 +77,14 @@ export default defineConfig(() => ({
             /**
              * Two entries, and `cli` is not optional.
              *
-             * `rebase schema generate`, every `rebase db …` and `rebase
+             * `corabase schema generate`, every `corabase db …` and `rebase
              * introspect` shell into the driver's own CLI, which the parent CLI
              * locates as `<pkg>/dist/cli.js` or `<pkg>/src/cli.ts`. Only the
              * second ever existed, and it worked solely because `files` shipped
              * `src` — so removing `src` from the tarball to halve its size
              * (dff34e8688) deleted the driver's entire command surface from
              * every published copy, in silence. 0.18.0 shipped that way: a
-             * scaffolded project's first `rebase dev` could not regenerate its
+             * scaffolded project's first `corabase dev` could not regenerate its
              * schema, reported "Dependencies are not installed" at a project
              * that had just installed cleanly, and answered every
              * `GET /api/data/*` with `Table not found for collection 'posts'`.
@@ -157,10 +157,10 @@ export default defineConfig(() => ({
         // condition (not "browser"), e.g. unicorn-magic via execa/npm-run-path.
         conditions: [...defaultServerConditions],
         alias: {
-            "@rebasepro/common": path.resolve(__dirname, "../common/src"),
-            "@rebasepro/server": path.resolve(__dirname, "../server/src"),
-            "@rebasepro/types": path.resolve(__dirname, "../types/src"),
-            "@rebasepro/utils": path.resolve(__dirname, "../utils/src")
+            "@corabase/common": path.resolve(__dirname, "../common/src"),
+            "@corabase/server": path.resolve(__dirname, "../server/src"),
+            "@corabase/types": path.resolve(__dirname, "../types/src"),
+            "@corabase/utils": path.resolve(__dirname, "../utils/src")
         }
     },
     // A runtime holds this package's source in memory for as long as it runs,

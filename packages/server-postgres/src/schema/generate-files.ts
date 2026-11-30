@@ -1,7 +1,7 @@
 import { promises as fsPromises } from "fs";
 import * as fs from "fs";
 import path from "path";
-import { declaredDatabaseExtensions, parseEnvBoolean } from "@rebasepro/types";
+import { declaredDatabaseExtensions, parseEnvBoolean } from "@corabase/types";
 import { loadTables } from "./load-tables";
 import { loadDeclaredResources } from "./declared-resources";
 import { tablesStoredByDatabase } from "../database-target";
@@ -18,7 +18,7 @@ import { describeFailure, out, outError } from "../cli-output";
 import { nextStepAfterGenerate } from "./generate-next-step";
 
 /**
- * The two generators `rebase db push` runs as its step 1, as functions.
+ * The two generators `corabase db push` runs as its step 1, as functions.
  *
  * They used to exist only as scripts, each its own `tsx` process: the driver
  * (itself a `tsx` process) spawned one for the Drizzle schema and then one for
@@ -83,11 +83,11 @@ export async function writeDrizzleSchema(options: GenerateFileOptions): Promise<
             out(String(schemaContent));
         }
 
-        // Inside `rebase init`, which closes on its own next steps.
-        if (options.nextStep !== false && parseEnvBoolean(process.env.REBASE_INIT_SCAFFOLD) !== true) out(nextStepAfterGenerate());
+        // Inside `corabase init`, which closes on its own next steps.
+        if (options.nextStep !== false && parseEnvBoolean(process.env.CORABASE_INIT_SCAFFOLD) !== true) out(nextStepAfterGenerate());
     } catch (error) {
         outError(`Error generating schema: ${describeFailure(error)}`);
-        // `rebase db push` runs this as step 1 and must stop on it: going on
+        // `corabase db push` runs this as step 1 and must stop on it: going on
         // applied whatever `src/schema.generated.ts` was already there.
         throw new GenerationFailed("Drizzle schema generation failed", { cause: error });
     }
@@ -153,7 +153,7 @@ export async function writePostgresDdl(options: GenerateFileOptions): Promise<vo
 
         // `backend/schema` is the path this is given, so `backend/` — where
         // `resources.ts` lives — is its parent: the same relationship
-        // `rebase resources` and the boot loader assume.
+        // `corabase resources` and the boot loader assume.
         await loadDeclaredResources(path.dirname(resolvedPath));
 
         const loaded = await loadTables(resolvedPath);
@@ -245,9 +245,9 @@ export async function writePostgresDdl(options: GenerateFileOptions): Promise<vo
         }
     } catch (error) {
         outError(`Error generating DDL schema: ${describeFailure(error)}`);
-        // Step 1 of `rebase db push` is this, and a failure has to stop it.
+        // Step 1 of `corabase db push` is this, and a failure has to stop it.
         // Going on made a resources module that does not evaluate — the single
-        // most common cause here — report `✓ rebase db push completed
+        // most common cause here — report `✓ corabase db push completed
         // successfully` while Atlas applied whatever `drizzle/schema.sql`
         // happened to be on disk, sometimes minutes old. With no prior file the
         // same run died inside Atlas on `stat drizzle/schema.sql: no such file

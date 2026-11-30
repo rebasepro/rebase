@@ -9,19 +9,19 @@ Corabase includes a built-in entity history system that records entities of ever
 
 > **IMPORTANT FOR AGENTS:** Entity history requires **two** things to be enabled: (1) the global `history` flag in the backend config, AND (2) `history: true` on each individual table. If either is missing, no history is recorded for that table.
 >
-> Under the **runtime** (`rebase dev`, `rebase start`, the published image — the default) the global flag comes from `REBASE_HISTORY`, which **defaults to `true`**. So in a scaffolded project the global half is already on and the per-table `history: true` (in its `defineTable`) is the one you have to write. A hand-written `initializeRebaseBackend` call has to pass `history` itself.
+> Under the **runtime** (`corabase dev`, `corabase start`, the published image — the default) the global flag comes from `CORABASE_HISTORY`, which **defaults to `true`**. So in a scaffolded project the global half is already on and the per-table `history: true` (in its `defineTable`) is the one you have to write. A hand-written `initializeRebaseBackend` call has to pass `history` itself.
 
 ## Enabling History
 
 ### Step 1 — Enable History Globally (Backend Config)
 
-In a scaffolded project this is the `REBASE_HISTORY` environment variable,
+In a scaffolded project this is the `CORABASE_HISTORY` environment variable,
 which the runtime passes as the backend's `history` option and which defaults
 to `true`. An ejected server adds `history: true` (or a configuration object)
 to `initializeRebaseBackend()`:
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 await initializeRebaseBackend({
     app,
@@ -57,7 +57,7 @@ On each table that should be tracked, set `history: true` in its `defineTable`:
 
 ```typescript
 // backend/schema/products.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -73,7 +73,7 @@ export const products = defineTable("products", {
 });
 ```
 
-> **WARNING FOR AGENTS:** Setting `history: true` on a table has **no effect** if the backend's `history` is off (`REBASE_HISTORY=false`, or an ejected server that leaves the option out). Both must be enabled.
+> **WARNING FOR AGENTS:** Setting `history: true` on a table has **no effect** if the backend's `history` is off (`CORABASE_HISTORY=false`, or an ejected server that leaves the option out). Both must be enabled.
 
 ## How History Recording Works
 
@@ -321,7 +321,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_history_updated_at
     ON rebase.entity_history(updated_at);
 ```
 
-> **IMPORTANT FOR AGENTS:** The `rebase.entity_history` table is **auto-created** on server startup when history is enabled. You do NOT need to create it manually or include it in migrations. The `rebase` schema is also created automatically if it doesn't exist. The exception is a server running with `REBASE_PROVISION=false`, which changes nothing in its database: it uses the table an earlier provisioning boot created, and where there is none, writes to a collection with `history: true` are refused.
+> **IMPORTANT FOR AGENTS:** The `rebase.entity_history` table is **auto-created** on server startup when history is enabled. You do NOT need to create it manually or include it in migrations. The `rebase` schema is also created automatically if it doesn't exist. The exception is a server running with `CORABASE_PROVISION=false`, which changes nothing in its database: it uses the table an earlier provisioning boot created, and where there is none, writes to a collection with `history: true` are refused.
 
 ### Storage Characteristics
 
@@ -332,7 +332,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_history_updated_at
 
 ## Retention and Automatic Pruning
 
-The history service automatically prunes old entries to prevent unbounded storage growth: **non-blocking** after every insert the server makes, for that entity, and **once an hour** for every entity (since 0.25). Writes through `openRebase` / `rebase console` record history but never prune: a script cannot know the server's retention, so the server prunes on its next write to that entity and in the hourly sweep.
+The history service automatically prunes old entries to prevent unbounded storage growth: **non-blocking** after every insert the server makes, for that entity, and **once an hour** for every entity (since 0.25). Writes through `openRebase` / `corabase console` record history but never prune: a script cannot know the server's retention, so the server prunes on its next write to that entity and in the hourly sweep.
 
 ### Retention Configuration
 
@@ -402,12 +402,12 @@ For custom client applications, use `fetch()` directly against the REST endpoint
 ```typescript
 // backend/src/index.ts
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server";
+import type { HonoEnv } from "@corabase/server";
 import { getRequestListener } from "@hono/node-server";
 import { createServer } from "http";
-import { initializeRebaseBackend, loadEnv } from "@rebasepro/server";
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
-import { defineTable, defineAuthTable, col } from "@rebasepro/server/schema";
+import { initializeRebaseBackend, loadEnv } from "@corabase/server";
+import { createPostgresAdapter } from "@corabase/server-postgres";
+import { defineTable, defineAuthTable, col } from "@corabase/server/schema";
 import dotenv from "dotenv";
 
 dotenv.config({ path: "../../.env" });
@@ -458,7 +458,7 @@ await initializeRebaseBackend({
 
     auth: {
         jwtSecret: env.JWT_SECRET,
-        serviceKey: env.REBASE_SERVICE_KEY,
+        serviceKey: env.CORABASE_SERVICE_KEY,
     },
 });
 

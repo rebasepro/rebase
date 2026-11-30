@@ -9,7 +9,7 @@
  * `resources/list` and `resources/read` for the MCP App views (`mcp-apps.ts`)
  * when there are any, and `skills/list` and `skills/get` for the skills it
  * serves (`mcp-skills.ts`). It also keeps a dependency out of
- * `@rebasepro/server`, whose import graph feeds the portable functions bundle.
+ * `@corabase/server`, whose import graph feeds the portable functions bundle.
  *
  * Two protocol eras share the endpoint. A 2025-era client opens with
  * `initialize`. A 2026-07-28 client never does: every request carries the
@@ -36,8 +36,8 @@ import { Hono } from "hono";
 import type { Context, HonoRequest } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
-import type { AuthAdapter, DataDriver, TableDescriptor } from "@rebasepro/types";
-import { untrustedEnvelope } from "@rebasepro/common";
+import type { AuthAdapter, DataDriver, TableDescriptor } from "@corabase/types";
+import { untrustedEnvelope } from "@corabase/common";
 import type { HonoEnv } from "../api/types.js";
 import { declaredErrorAnswer } from "../api/errors.js";
 import { logger } from "../utils/logger.js";
@@ -203,7 +203,7 @@ export interface McpRoutesConfig {
     /** The externally reachable origin. */
     publicUrl: string;
     /**
-     * The deployment's other public origins (`REBASE_PUBLIC_URL_ALIASES`). A
+     * The deployment's other public origins (`CORABASE_PUBLIC_URL_ALIASES`). A
      * request to one of them is answered as that origin: its documents, its
      * challenge, its resource. See `public-origins.ts`.
      */
@@ -353,7 +353,7 @@ type McpCallerEnv = HonoEnv & { Variables: { mcpCaller: McpCaller } };
  */
 export function createMcpRoutes(config: McpRoutesConfig): Hono<HonoEnv> {
     const router = new Hono<HonoEnv>();
-    // Per request, not once: under `rebase dev` the public URL is the port the
+    // Per request, not once: under `corabase dev` the public URL is the port the
     // server bound, known only after these routes are built (`devLoopbackOrigin`).
     const canonicalResource = (): string => canonicalResourceUri(config.publicUrl, config.mcpPath);
     /** The configured origin this request was sent to; the primary otherwise. */

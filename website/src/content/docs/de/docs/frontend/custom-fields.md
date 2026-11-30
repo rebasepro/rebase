@@ -1,5 +1,5 @@
 ---
-sourceHash: feef9a5f5738153f
+sourceHash: bc6c3c65f7e20b6a
 title: Benutzerdefinierte Felder
 sidebar_label: Benutzerdefinierte Felder
 description: Erstellen Sie benutzerdefinierte Formularfelder für die Entitätsbearbeitung mit vollem Zugriff auf den Formularkontext, Entitätswerte und Corabase-Hooks.
@@ -31,8 +31,8 @@ Ein benutzerdefiniertes Feld ist eine React-Komponente, die `FieldProps` empfän
 ```tsx
 // frontend/src/fields/ColorPickerField.tsx
 import React from "react";
-import type { FieldProps } from "@rebasepro/cms";
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { FieldProps } from "@corabase/cms";
+import type { StringProperty } from "@corabase/cms-types";
 
 export function ColorPickerField({ value, setValue, error, showError, minimalistView }: FieldProps<StringProperty>) {
     return (
@@ -68,7 +68,7 @@ export function ColorPickerField({ value, setValue, error, showError, minimalist
 
 ```tsx
 // frontend/src/cms/brands.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { brands } from "../../../backend/schema/brands";
 import { ColorPickerField } from "../fields/ColorPickerField";
 import { ColorPreview } from "../fields/ColorPreview";
@@ -97,8 +97,8 @@ bearbeitet wird:
 
 ```tsx
 import React from "react";
-import type { FieldProps } from "@rebasepro/cms";
-import type { NumberProperty } from "@rebasepro/cms-types";
+import type { FieldProps } from "@corabase/cms";
+import type { NumberProperty } from "@corabase/cms-types";
 
 export function PriceWithTaxField({ value, setValue, context }: FieldProps<NumberProperty>) {
     const taxRate = Number(context.values.taxRate ?? 0.1);
@@ -134,7 +134,7 @@ des Felds.
 ```tsx
 // frontend/src/fields/ColorPreview.tsx
 import React from "react";
-import type { FieldPreviewProps } from "@rebasepro/cms-types";
+import type { FieldPreviewProps } from "@corabase/cms-types";
 
 export function ColorPreview({ value }: FieldPreviewProps) {
     const color = typeof value === "string" ? value : "transparent";

@@ -11,7 +11,7 @@ and change it — every component here is plain React over the hooks below.
 Each recipe in this folder is a working file with a test in the Corabase
 repository (`packages/cms/test/recipes`). They import only the packages listed
 here, so you can copy one into your project as-is. This folder ships inside
-`@rebasepro/cms`, so the recipes in `node_modules/@rebasepro/cms/recipes`
+`@corabase/cms`, so the recipes in `node_modules/@corabase/cms/recipes`
 always match the version you have installed.
 
 ## Recipes
@@ -49,41 +49,41 @@ Components you render anywhere under `<Rebase>` and a router.
 
 | Name | Package | What it is |
 |---|---|---|
-| `CollectionPanel` | `@rebasepro/cms` | A collection's table, cards, board or custom view, with its toolbar, filters and record panel. `collection="orders"` names it. `fields` picks what it shows, `where` which rows it holds (as `useRows` takes it, and following state), `orderBy` their order, `rowActions` your JSX on every row and card, `toolbar` replaces or removes its toolbar, `onRowClick` takes the clicked row, as `useRows` reads it, instead of opening it. It sizes to its rows. |
-| `CollectionToolbar` | `@rebasepro/cms` | A collection panel's toolbar, for its `toolbar` prop: the full one, or `start` / `end` holding `CollectionSearchBar`, `CollectionFiltersButton`, `CollectionViewModeToggle` and `CollectionAddButton`. |
-| `RecordForm` | `@rebasepro/cms` | One record's form: loads it, validates, saves. `collection="orders"` names a registered collection; a collection value works too. `FormField` children lay it out your way, and `compact` makes it dense. Given an id no record has yet, it creates it there. `fields` shows some fields, in order; `collectionOverrides` changes the collection for this form only. It validates only the fields it shows. |
-| `FormField` | `@rebasepro/cms` | One field of the record form it sits in, by property name: `<FormField name="status"/>`, inside `RecordForm`, as its children, or a `formView.Builder`. |
-| `RecordDetail` | `@rebasepro/cms` | One record, read-only, drawn as the admin's record page draws it. Takes `fields` and `collectionOverrides` like `RecordForm`, and leaves out what the form leaves out: a field a `conditions.hidden` rule hides for this record, or one the user may not read. |
-| `FieldValue` | `@rebasepro/cms` | One value of a row as the server sends it (`useRows`, `client.data`), drawn as the admin draws it: `<FieldValue collection="orders" field="status" value={order.status}/>`; a belongsTo's foreign key (`field="customer" value={order.customerId}`) draws the related record's title. An enum is its chip, a date is in its timezone, a belongsTo is read from its foreign-key column and shown as its target's title. |
-| `CollectionsProvider` | `@rebasepro/cms` | Makes collections known to the blocks in a page of your own that has no admin shell around it. |
-| `SplitView` | `@rebasepro/ui` | Master beside detail when its own container is wide (768px+), the detail over the master under a back bar when narrow. `master`, `detail` (absent or `false`: the master alone), `selected`, `onClearSelection`, `detailTitle`. Fills its parent, so give the parent a height. |
-| `KpiGrid` | `@rebasepro/ui` | Two to four `KpiTile`s across, as its own width allows. |
-| `KpiTile` | `@rebasepro/ui` | One headline figure: `label`, `value`, `loading`, `error` (an `Error`), and `previous` for the change. |
-| `ChartCard` | `@rebasepro/ui` | A chart's card: `title`, `icon`, `headline`, `action`. |
-| `BarChart` | `@rebasepro/ui` | Categories by size: `bars` (`{ key, label, value }[]`), `onBarClick` makes each bar a button. `loading` / `error` / no bars draw in its place. |
-| `TimeSeriesChart` | `@rebasepro/ui` | Values over time: `series` (`{ id, label, points: { at, value }[] }[]`), `at` a `Date` or an ISO string. |
-| `RebaseAuthGate` | `@rebasepro/cms` | Shows the login screen until someone is signed in, then its children. |
-| `LoginView` | `@rebasepro/app` | The built-in login screen, to frame or reuse. |
-| `Button` | `@rebasepro/ui` | And `Card`, `Typography`, `TextField`, `Select`, `Chip`, `Container`, … — the UI kit the admin is drawn with. Use it so your pages look like the rest. |
+| `CollectionPanel` | `@corabase/cms` | A collection's table, cards, board or custom view, with its toolbar, filters and record panel. `collection="orders"` names it. `fields` picks what it shows, `where` which rows it holds (as `useRows` takes it, and following state), `orderBy` their order, `rowActions` your JSX on every row and card, `toolbar` replaces or removes its toolbar, `onRowClick` takes the clicked row, as `useRows` reads it, instead of opening it. It sizes to its rows. |
+| `CollectionToolbar` | `@corabase/cms` | A collection panel's toolbar, for its `toolbar` prop: the full one, or `start` / `end` holding `CollectionSearchBar`, `CollectionFiltersButton`, `CollectionViewModeToggle` and `CollectionAddButton`. |
+| `RecordForm` | `@corabase/cms` | One record's form: loads it, validates, saves. `collection="orders"` names a registered collection; a collection value works too. `FormField` children lay it out your way, and `compact` makes it dense. Given an id no record has yet, it creates it there. `fields` shows some fields, in order; `collectionOverrides` changes the collection for this form only. It validates only the fields it shows. |
+| `FormField` | `@corabase/cms` | One field of the record form it sits in, by property name: `<FormField name="status"/>`, inside `RecordForm`, as its children, or a `formView.Builder`. |
+| `RecordDetail` | `@corabase/cms` | One record, read-only, drawn as the admin's record page draws it. Takes `fields` and `collectionOverrides` like `RecordForm`, and leaves out what the form leaves out: a field a `conditions.hidden` rule hides for this record, or one the user may not read. |
+| `FieldValue` | `@corabase/cms` | One value of a row as the server sends it (`useRows`, `client.data`), drawn as the admin draws it: `<FieldValue collection="orders" field="status" value={order.status}/>`; a belongsTo's foreign key (`field="customer" value={order.customerId}`) draws the related record's title. An enum is its chip, a date is in its timezone, a belongsTo is read from its foreign-key column and shown as its target's title. |
+| `CollectionsProvider` | `@corabase/cms` | Makes collections known to the blocks in a page of your own that has no admin shell around it. |
+| `SplitView` | `@corabase/ui` | Master beside detail when its own container is wide (768px+), the detail over the master under a back bar when narrow. `master`, `detail` (absent or `false`: the master alone), `selected`, `onClearSelection`, `detailTitle`. Fills its parent, so give the parent a height. |
+| `KpiGrid` | `@corabase/ui` | Two to four `KpiTile`s across, as its own width allows. |
+| `KpiTile` | `@corabase/ui` | One headline figure: `label`, `value`, `loading`, `error` (an `Error`), and `previous` for the change. |
+| `ChartCard` | `@corabase/ui` | A chart's card: `title`, `icon`, `headline`, `action`. |
+| `BarChart` | `@corabase/ui` | Categories by size: `bars` (`{ key, label, value }[]`), `onBarClick` makes each bar a button. `loading` / `error` / no bars draw in its place. |
+| `TimeSeriesChart` | `@corabase/ui` | Values over time: `series` (`{ id, label, points: { at, value }[] }[]`), `at` a `Date` or an ISO string. |
+| `RebaseAuthGate` | `@corabase/cms` | Shows the login screen until someone is signed in, then its children. |
+| `LoginView` | `@corabase/app` | The built-in login screen, to frame or reuse. |
+| `Button` | `@corabase/ui` | And `Card`, `Typography`, `TextField`, `Select`, `Chip`, `Container`, … — the UI kit the admin is drawn with. Use it so your pages look like the rest. |
 
 ## Hooks
 
 | Name | Package | What it gives you |
 |---|---|---|
-| `useRows` | `@rebasepro/app` | `useRows("orders", { where, orderBy, limit, searchString })` → `{ rows, total, hasMore, loadMore, loading, error, refresh }`. Rows in the server's shape (see the facts below), kept current after every write. |
-| `useRow` | `@rebasepro/app` | `useRow("orders", id)` → `{ row, loading, error, refresh }`. |
-| `useRowCount` | `@rebasepro/app` | `useRowCount("orders", where)` → `{ count, loading, error }`, counted by the data source. |
-| `useAggregate` | `@rebasepro/app` | `useAggregate("orders", { select: [{ fn: "count" }], groupBy: ["status"], orderBy: ["count", "desc"] })` → `{ result, loading, error }`: one row per group, each aggregate under its alias (`count`, `sum_total`). Computed by the data source; `error` says so where it cannot. |
-| `useRowWrites` | `@rebasepro/app` | `{ create, update, remove, saving, error }`: `update("orders", id, { status: "shipped" })`. Each write is the record form's save: the collection's `browserCallbacks` run, then the server's callbacks and rules, and every view of the collection reads it again. |
-| `useRebaseContext` | `@rebasepro/app` | The context: `context.data.table("orders").find / findById / create / update / delete`, outside React state. Rows as the hooks return them; a write runs the collection's `browserCallbacks` and refreshes its views, as `useRowWrites` does. |
-| `usePermissions` | `@rebasepro/app` | `canCreate(collection, path)`, `canEdit(collection, path, row)`, `canDelete(collection, path, row)`: what the signed-in user may do, by the collection's rules. |
-| `useAuthController` | `@rebasepro/app` | The signed-in `user` (uid, roles), and sign-in / sign-out. |
-| `useSnackbarController` | `@rebasepro/app` | `open({ type, message })` for a toast. |
-| `useSidePanel` | `@rebasepro/cms` | Open any record in the side panel: `open({ path, id })`. |
-| `useUrlController` | `@rebasepro/cms` | Admin URLs and navigation: `buildUrlCollectionPath`, `navigate`. |
-| `useCollectionRegistryController` | `@rebasepro/cms` | Look up a collection by slug: `getCollection("orders")`, once `initialised`. |
-| `resolveSelection` | `@rebasepro/cms` | Turn a table selection — ticked rows or "all matching" — into the rows and their ids: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
-| `useElementWidth` | `@rebasepro/ui` | `[ref, width]`: an element's own width, to lay out by its container rather than the window. |
+| `useRows` | `@corabase/app` | `useRows("orders", { where, orderBy, limit, searchString })` → `{ rows, total, hasMore, loadMore, loading, error, refresh }`. Rows in the server's shape (see the facts below), kept current after every write. |
+| `useRow` | `@corabase/app` | `useRow("orders", id)` → `{ row, loading, error, refresh }`. |
+| `useRowCount` | `@corabase/app` | `useRowCount("orders", where)` → `{ count, loading, error }`, counted by the data source. |
+| `useAggregate` | `@corabase/app` | `useAggregate("orders", { select: [{ fn: "count" }], groupBy: ["status"], orderBy: ["count", "desc"] })` → `{ result, loading, error }`: one row per group, each aggregate under its alias (`count`, `sum_total`). Computed by the data source; `error` says so where it cannot. |
+| `useRowWrites` | `@corabase/app` | `{ create, update, remove, saving, error }`: `update("orders", id, { status: "shipped" })`. Each write is the record form's save: the collection's `browserCallbacks` run, then the server's callbacks and rules, and every view of the collection reads it again. |
+| `useRebaseContext` | `@corabase/app` | The context: `context.data.table("orders").find / findById / create / update / delete`, outside React state. Rows as the hooks return them; a write runs the collection's `browserCallbacks` and refreshes its views, as `useRowWrites` does. |
+| `usePermissions` | `@corabase/app` | `canCreate(collection, path)`, `canEdit(collection, path, row)`, `canDelete(collection, path, row)`: what the signed-in user may do, by the collection's rules. |
+| `useAuthController` | `@corabase/app` | The signed-in `user` (uid, roles), and sign-in / sign-out. |
+| `useSnackbarController` | `@corabase/app` | `open({ type, message })` for a toast. |
+| `useSidePanel` | `@corabase/cms` | Open any record in the side panel: `open({ path, id })`. |
+| `useUrlController` | `@corabase/cms` | Admin URLs and navigation: `buildUrlCollectionPath`, `navigate`. |
+| `useCollectionRegistryController` | `@corabase/cms` | Look up a collection by slug: `getCollection("orders")`, once `initialised`. |
+| `resolveSelection` | `@corabase/cms` | Turn a table selection — ticked rows or "all matching" — into the rows and their ids: `const { rows, ids } = await resolveSelection({ selection, data: context.data, collection })`. |
+| `useElementWidth` | `@corabase/ui` | `[ref, width]`: an element's own width, to lay out by its container rather than the window. |
 
 ## Places
 
@@ -152,13 +152,13 @@ The override names are `Shell.AppBar`, `Shell.Drawer`, `HomePage`,
 `Collection.Table`, `Collection.Card`, `Collection.EmptyState`,
 `Collection.Actions`, `Entity.Form`, `EditView.FormActions`, `Entity.SidePanel`
 and a few more: the full list is the type `OverridableComponentName`,
-exported by `@rebasepro/cms`. A collection can override any `Collection.*` or
+exported by `@corabase/cms`. A collection can override any `Collection.*` or
 `Entity.*` part for itself alone with `admin.components`.
 
 ## Copying a built-in part
 
 A copy of a built-in part compiles in your project once its relative imports
-point at `@rebasepro/cms` and `@rebasepro/app`: everything it imports is a public
+point at `@corabase/cms` and `@corabase/app`: everything it imports is a public
 export. That holds for every part except three, and the three are deliberate.
 
 - **`Collection.View`** is the composition of every view mode — list, table,

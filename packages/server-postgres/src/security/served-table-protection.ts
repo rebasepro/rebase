@@ -5,8 +5,8 @@
  * A provisioning boot leaves each declared table with row-level security on
  * and its declared policies written (or, where Postgres refuses the `ENABLE`,
  * with the request role's privileges taken back). A backend that provisions
- * nothing — `REBASE_PROVISION=false`, `provisionSchema: false`,
- * `provision: { tables: false }`, `REBASE_MIGRATE_ON_BOOT=none` — trusts the
+ * nothing — `CORABASE_PROVISION=false`, `provisionSchema: false`,
+ * `provision: { tables: false }`, `CORABASE_MIGRATE_ON_BOOT=none` — trusts the
  * database to be in that state already, and the database may not be: a
  * hand-written migration, a `DISABLE ROW LEVEL SECURITY` left over from
  * debugging, a restore from a dump older than the policies. With RLS off,
@@ -38,7 +38,7 @@
  * A missing **permissive** policy only narrows access (Postgres ORs the
  * permissive policies), so the table is served and the boot log warns, naming
  * the policy. A policy the schema does not declare cannot be judged here — it
- * may be the database's own business — and is `rebase doctor`'s to report.
+ * may be the database's own business — and is `corabase doctor`'s to report.
  *
  * Withheld is what introspection does with a table that has RLS off: not
  * served, the statements that protect it in the log. A request for it is
@@ -46,10 +46,10 @@
  *
  * @module
  */
-import type { CompiledTable, TableDescriptor } from "@rebasepro/types";
-import { DEFAULT_DATA_SOURCE_KEY, declaredDatabaseRls } from "@rebasepro/types";
-import { viaJoinTableNames } from "@rebasepro/common";
-import { logger } from "@rebasepro/server";
+import type { CompiledTable, TableDescriptor } from "@corabase/types";
+import { DEFAULT_DATA_SOURCE_KEY, declaredDatabaseRls } from "@corabase/types";
+import { viaJoinTableNames } from "@corabase/common";
+import { logger } from "@corabase/server";
 import { planTablePolicies, quoteSqlLiteral } from "../schema/generate-postgres-ddl-logic";
 import { planSchema } from "../schema/plan/plan-schema";
 import type { PostgresTableRegistry } from "../model/PostgresTableRegistry";
@@ -420,7 +420,7 @@ export function withholdUnprotectedTables(
                 : what;
         logger.error(
             `🔒 [rls] Not serving "${table.slug}" (${table.junction !== undefined ? "through " : ""}${table.qualified}): ${subject}. This boot did not change that ` +
-            "(it provisions nothing, or Postgres refused it). Run, as part of your change process (or `rebase db push`):\n" +
+            "(it provisions nothing, or Postgres refused it). Run, as part of your change process (or `corabase db push`):\n" +
             table.remediationSql.split("\n").map(line => `      ${line}`).join("\n")
         );
     }
@@ -451,7 +451,7 @@ export function warnNarrowedTables(found: readonly NarrowedServedTable[]): void 
         logger.warn(
             `🔒 [rls] "${table.slug}" (${table.qualified}) is served without the polic${table.missingPolicies.length > 1 ? "ies" : "y"} ` +
             `${table.missingPolicies.map(name => `"${name}"`).join(", ")} it declares, so the callers ` +
-            (table.missingPolicies.length > 1 ? "they grant" : "it grants") + " are refused rows. Run (or `rebase db push`):\n" +
+            (table.missingPolicies.length > 1 ? "they grant" : "it grants") + " are refused rows. Run (or `corabase db push`):\n" +
             table.remediationSql.split("\n").map(line => `      ${line}`).join("\n")
         );
     }

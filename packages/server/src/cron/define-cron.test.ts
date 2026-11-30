@@ -3,7 +3,7 @@ import * as path from "path";
 import { defineCron } from "./define-cron";
 import { loadCrons } from "./cron-loader";
 import { requireImporter } from "../../test/helpers/require-importer";
-import type { CronJobDefinition } from "@rebasepro/types";
+import type { CronJobDefinition } from "@corabase/types";
 
 // ─── Unit: defineCron ───────────────────────────────────────────────
 

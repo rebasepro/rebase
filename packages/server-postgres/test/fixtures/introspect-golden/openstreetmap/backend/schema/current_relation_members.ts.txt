@@ -1,10 +1,10 @@
-import { defineTable, col, rel, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, rel, pgEnum } from "@corabase/server/schema";
 import { currentRelations } from "./current_relations";
 
 const nwrEnum = pgEnum("nwr_enum", ["Node", "Way", "Relation"]);
 
 // Introspected as an owned-child: belongs to current_relations (its only foreign key inside the primary key) and nothing else references it.
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "member_role" is a varchar with no length, declared as text: a push would convert it to text, which keeps every value.
 export const currentRelationMembers = defineTable("current_relation_members", {
     columns: {

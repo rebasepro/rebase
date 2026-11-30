@@ -17,13 +17,13 @@ import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { PgDialect, pgTable, varchar } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { RealtimeService } from "../src/services/realtimeService";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
-import type { RestFetchService } from "@rebasepro/types";
+import type { RestFetchService } from "@corabase/types";
 
 type RestReadOptions = Parameters<RestFetchService["fetchCollectionForRest"]>[1];
 

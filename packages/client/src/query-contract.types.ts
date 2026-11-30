@@ -23,8 +23,8 @@
  * generated SDK — where `M` is a concrete row type — the documented call was a
  * compile error. Nothing in this repo noticed; a downstream application did.
  */
-import type { AggregateParams, FindParams, FindResult, LogicalCondition, SDKTableClient, SDKQueryBuilderInterface, UpdateValues, WhereFilterOp } from "@rebasepro/types";
-import { and, cond, not, or } from "@rebasepro/common";
+import type { AggregateParams, FindParams, FindResult, LogicalCondition, SDKTableClient, SDKQueryBuilderInterface, UpdateValues, WhereFilterOp } from "@corabase/types";
+import { and, cond, not, or } from "@corabase/common";
 
 /**
  * A row shaped the way a **generated** SDK shapes one: a type alias with a

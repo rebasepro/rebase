@@ -19,9 +19,9 @@
  *
  * @module
  */
-import type { DataDriver, UiPreferenceScope, UiPreferences, UiTablePreferences } from "@rebasepro/types";
-import { isSQLAdmin, isUiTablePreferences, mergeUiTablePreferences } from "@rebasepro/types";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import type { DataDriver, UiPreferenceScope, UiPreferences, UiTablePreferences } from "@corabase/types";
+import { isSQLAdmin, isUiTablePreferences, mergeUiTablePreferences } from "@corabase/types";
+import { revokeInternalTableSql } from "@corabase/common";
 import { createDdlBootstrapper, provisioningExec, type SqlExec } from "../boot/ddl-bootstrap";
 import { logger } from "../utils/logger";
 import { ApiError } from "../api/errors";
@@ -87,7 +87,7 @@ export function createUiPreferencesStore(
     options: {
         /**
          * Default `true`. `false` is a backend that changes nothing in its
-         * database (`REBASE_PROVISION=false`): `ensureTables` creates nothing,
+         * database (`CORABASE_PROVISION=false`): `ensureTables` creates nothing,
          * and throws when the table is not already there.
          */
         provision?: boolean;

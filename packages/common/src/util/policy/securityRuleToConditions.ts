@@ -1,4 +1,4 @@
-import { PolicyExpression, SecurityRule, isRedactedSecurityRule, policy } from "@rebasepro/types";
+import { PolicyExpression, SecurityRule, isRedactedSecurityRule, policy } from "@corabase/types";
 import { sqlToPolicy } from "./sqlToPolicy";
 import { policyConditionToExpression, type PolicyConditionSite } from "./policyCondition";
 

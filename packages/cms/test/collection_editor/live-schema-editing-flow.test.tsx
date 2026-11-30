@@ -10,7 +10,7 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 
 import {
     useLiveSchemaEditing,
@@ -162,7 +162,7 @@ describe("reviewing a schema change", () => {
         expect(client.apply).not.toHaveBeenCalled();
     });
 
-    // REBASE_PROVISION=false: the server applies nothing, and says to commit
+    // CORABASE_PROVISION=false: the server applies nothing, and says to commit
     // the change as source only. An applicable change has to be able to.
     it("commits an applicable change as source only when the deployment provisions nothing", async () => {
         const client = fakeClient({

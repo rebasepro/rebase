@@ -8,7 +8,7 @@ description: Reference for all UI extension point slots available in Corabase �
 
 Slots are named UI extension points where you can inject custom React components. Each slot has typed props specific to its location in the UI. Corabase ships with 27 built-in slots covering the home page, navigation, collection views, entity forms, the app bar, and more.
 
-Every slot in the table below is rendered. If you register a component for one and see nothing, the fault is in your component or its props, not in the slot — `UNRENDERED_SLOTS` in `@rebasepro/cms-types` is empty, and a test derives that list by scanning for render sites, so a slot cannot be declared here without one again.
+Every slot in the table below is rendered. If you register a component for one and see nothing, the fault is in your component or its props, not in the slot — `UNRENDERED_SLOTS` in `@corabase/cms-types` is empty, and a test derives that list by scanning for render sites, so a slot cannot be declared here without one again.
 
 ## Usage
 
@@ -130,10 +130,10 @@ filter sidebar for it to render into.
 
 ## Slot Props Reference
 
-All slot prop types are exported from `@rebasepro/cms-types` and can be imported for type-safe slot components:
+All slot prop types are exported from `@corabase/cms-types` and can be imported for type-safe slot components:
 
 ```typescript
-import type { CollectionActionsProps, NavigationSlotProps } from "@rebasepro/cms-types";
+import type { CollectionActionsProps, NavigationSlotProps } from "@corabase/cms-types";
 ```
 
 Each props type provides access to the context relevant to the slot's location — collection metadata, entity data, navigation state, and more. Refer to the individual type definitions for full property details.

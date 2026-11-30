@@ -1,6 +1,6 @@
 
 import type { DefaultFieldConfig } from "../types/fields";
-import type { PropertyConfig, Property } from "@rebasepro/cms-types";
+import type { PropertyConfig, Property } from "@corabase/cms-types";
 import { ArrayCustomShapedFieldBinding } from "../form/field_bindings/ArrayCustomShapedFieldBinding";
 import { ArrayOfReferencesFieldBinding } from "../form/field_bindings/ArrayOfReferencesFieldBinding";
 import { BlockFieldBinding } from "../form/field_bindings/BlockFieldBinding";
@@ -38,10 +38,10 @@ import {
     UserCheckIcon,
     UserIcon,
     VoteIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { RelationFieldBinding } from "../form/field_bindings/RelationFieldBinding";
 import { UserSelectFieldBinding } from "../form/field_bindings/UserSelectFieldBinding";
-import { mergeDeep } from "@rebasepro/utils";
+import { mergeDeep } from "@corabase/utils";
 // Which widget a property gets is decided without the widgets: those two
 // functions live in a module that imports no field binding, so code that only
 // asks (the AI plugin, the import mapper) does not pull every field binding —

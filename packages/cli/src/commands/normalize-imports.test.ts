@@ -1,5 +1,5 @@
 /**
- * `rebase normalize-imports`, and above all its `--check`.
+ * `corabase normalize-imports`, and above all its `--check`.
  *
  * `--check` is documented as "report what would change and exit 1 if anything
  * would", for CI. It rewrote the files it was reporting on: the check ran the
@@ -48,10 +48,10 @@ const read = (relative: string): string => fs.readFileSync(path.join(dir, relati
 const text = (lines: string[]): string => lines.join("\n");
 
 async function run(...args: string[]): Promise<void> {
-    await normalizeImportsCommand(["node", "rebase", "normalize-imports", ...args]);
+    await normalizeImportsCommand(["node", "corabase", "normalize-imports", ...args]);
 }
 
-describe("rebase normalize-imports --check", () => {
+describe("corabase normalize-imports --check", () => {
     it("reports an incomplete import, exits non-zero, and writes nothing", async () => {
         write("dist/index.js", "import { a } from \"./sub/a\";\n");
         write("dist/sub/a.js", "export const a = 1;\n");
@@ -61,7 +61,7 @@ describe("rebase normalize-imports --check", () => {
         expect(process.exitCode).toBe(1);
         expect(read("dist/index.js")).toBe("import { a } from \"./sub/a\";\n");
         expect(text(err)).toMatch(/1 relative import\(s\) .*incomplete/);
-        expect(text(err)).toContain("rebase normalize-imports dist");
+        expect(text(err)).toContain("corabase normalize-imports dist");
     });
 
     it("leaves the work to the real run, which then has it to do", async () => {

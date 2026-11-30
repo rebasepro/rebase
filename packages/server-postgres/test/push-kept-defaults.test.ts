@@ -5,7 +5,7 @@
  * appends it to the desired state, so Atlas finds nothing to change.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import type { Queryable } from "../src/schema/ensure-tables";
 import { generatePostgresDdl } from "../src/schema/generate-postgres-ddl-logic";
 import {

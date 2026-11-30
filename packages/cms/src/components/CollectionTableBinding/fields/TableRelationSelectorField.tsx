@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { FilterValues } from "@rebasepro/types";
-import { Relation, EntityRelation } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { Relation, EntityRelation } from "@corabase/cms-types";
 import { RelationSelector } from "../../RelationSelector";
 
 interface RelationSelectorFieldProps {

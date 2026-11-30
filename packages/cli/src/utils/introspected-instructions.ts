@@ -1,5 +1,5 @@
 /**
- * The project's `ai-instructions.md`, once `rebase schema introspect` has made
+ * The project's `ai-instructions.md`, once `corabase schema introspect` has made
  * the code the schema.
  *
  * A headless scaffold ships the headless rules: "There is no `backend/schema/`",
@@ -84,7 +84,7 @@ export function adoptSchemaInCodeInstructions(projectRoot: string, templatesDir:
     return HEADLESS_CLAIMS.some(claim => current.includes(claim)) ? { kind: "stale", file } : { kind: "unchanged" };
 }
 
-/** The lines `rebase schema introspect` prints for each outcome, or none. */
+/** The lines `corabase schema introspect` prints for each outcome, or none. */
 export function instructionsAfterIntrospectLines(result: InstructionsAfterIntrospect, projectRoot: string): string[] {
     if (result.kind === "unchanged") return [];
     const name = path.relative(projectRoot, result.file) || INSTRUCTIONS_FILE;
@@ -96,6 +96,6 @@ export function instructionsAfterIntrospectLines(result: InstructionsAfterIntros
     return [
         `⚠ ${name} still describes a headless project ("the database is the schema", "there is no backend/schema/"), and you have edited it, so it was left as it is.`,
         "  Those rules no longer apply: the server now serves the tables backend/schema/index.ts exports. Change a table in its file, not with SQL.",
-        "  The schema-in-code rules this CLI writes for such a project are in @rebasepro/cli's templates/overlays/headless-schema/ai-instructions.md."
+        "  The schema-in-code rules this CLI writes for such a project are in @corabase/cli's templates/overlays/headless-schema/ai-instructions.md."
     ];
 }

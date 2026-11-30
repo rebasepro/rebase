@@ -19,7 +19,7 @@ field by field with `span`, and for the whole form with `form`.
 
 ```ts
 // backend/schema/orders.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -39,7 +39,7 @@ export const orders = defineTable("orders", {
 
 ```tsx
 // frontend/src/cms/orders.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { orders } from "../../../backend/schema/orders";
 
 export const ordersCms = customizeTable<typeof orders>("orders", {
@@ -115,8 +115,8 @@ Save and Discard in the record's bar while it is on screen.
 
 ```tsx
 import React from "react";
-import { customizeTable } from "@rebasepro/cms";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import { customizeTable } from "@corabase/cms";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 import type { orders } from "../../../backend/schema/orders";
 
 function OrderForm({ row, modifiedValues }: EntityCustomViewParams) {

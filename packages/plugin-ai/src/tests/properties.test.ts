@@ -2,7 +2,7 @@ import { TextEncoder, TextDecoder } from "util";
 Object.assign(global, { TextEncoder,
 TextDecoder });
 
-// The serializer asks `@rebasepro/app` which fields the form locks, and that
+// The serializer asks `@corabase/app` which fields the form locks, and that
 // module graph probes the viewport on load. Same stub as the other suites here.
 if (typeof window !== "undefined") {
     Object.defineProperty(window, "matchMedia", {
@@ -20,7 +20,7 @@ if (typeof window !== "undefined") {
 
 import { getSimplifiedProperties } from "../utils/properties";
 import { flatMapEntityValues, omitDisabledValues } from "../utils/values";
-import { Properties } from "@rebasepro/cms-types";
+import { Properties } from "@corabase/cms-types";
 
 /**
  * The schema serializer.
@@ -39,7 +39,7 @@ import { Properties } from "@rebasepro/cms-types";
  * `getFieldId` is mocked to something deterministic — the real one resolves
  * against the admin field registry, which is not what is under test here.
  */
-jest.mock("@rebasepro/cms", () => ({
+jest.mock("@corabase/cms", () => ({
     getFieldId: (property: { type?: string; admin?: { markdown?: boolean; multiline?: boolean } }) => {
         if (!property?.type) return undefined;
         if (property.type === "string" && property.admin?.markdown) return "markdown";

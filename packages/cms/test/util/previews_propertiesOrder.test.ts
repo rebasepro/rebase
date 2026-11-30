@@ -6,7 +6,7 @@ import {
     getEntityTitlePropertyKey
 } from "../../src/util/previews";
 import { resolveCollectionSlotKeys } from "../../src/components/CollectionViewBinding/usePreviewSlots";
-import type { AdminCollection, AuthController, PropertyConfig, CollectionConfig, Property, RelationProperty } from "@rebasepro/cms-types";
+import type { AdminCollection, AuthController, PropertyConfig, CollectionConfig, Property, RelationProperty } from "@corabase/cms-types";
 import { fakeAuthController, fakeCollection, fakeUser } from "../helpers/fakes";
 
 const mockAuthController = fakeAuthController({ user: fakeUser("test") });

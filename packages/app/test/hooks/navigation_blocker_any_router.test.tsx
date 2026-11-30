@@ -17,7 +17,7 @@
 import React from "react";
 import { act, render } from "@testing-library/react";
 import { BrowserRouter, createMemoryRouter, RouterProvider, useNavigate } from "react-router";
-import { NavigationBlockerProvider, useNavigationBlocker } from "@rebasepro/app";
+import { NavigationBlockerProvider, useNavigationBlocker } from "@corabase/app";
 
 let blocks = true;
 const seen: { state?: string; navigate?: (to: string) => void } = {};

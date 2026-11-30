@@ -1,5 +1,5 @@
 ---
-sourceHash: 7388f52715d2a5f1
+sourceHash: e00ce5d63a28ead5
 title: Almacenamiento y subida de archivos
 sidebar_label: Almacenamiento y subida de archivos
 description: Añade campos de subida de archivos a tus colecciones, gestiona archivos de forma programática y enruta subidas a diferentes backends de almacenamiento.
@@ -40,7 +40,7 @@ image: {
 Para backends de almacenamiento **directos** (por ejemplo, Firebase Storage, donde el navegador sube directamente a la nube), regístralos mediante la prop `storageSources` en `<Rebase>`:
 
 ```tsx
-import type { RebaseStorageSource } from "@rebasepro/app";
+import type { RebaseStorageSource } from "@corabase/app";
 
 <Rebase
     client={rebaseClient}
@@ -67,7 +67,7 @@ El sistema resuelve automáticamente la fuente correcta para cada propiedad: las
 Para operaciones de archivos programáticas fuera de los formularios de colecciones:
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 // Returns the default storage source
 const storageSource = useStorageSource();

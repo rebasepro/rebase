@@ -12,7 +12,7 @@ import { describe, it, expect, jest } from "@jest/globals";
  * segment not matching across a `/`, and the hook being unable to *narrow* what
  * a policy already granted.
  */
-import type { StorageAuthorize, StorageAuthorizeContext, StorageOperation } from "@rebasepro/types";
+import type { StorageAuthorize, StorageAuthorizeContext, StorageOperation } from "@corabase/types";
 import {
     compileStoragePolicies,
     resolveStorageAccessControl,

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { mapPropertyToZod } from "../../src/form/validation";
-import { type Property, EntityRelation } from "@rebasepro/cms-types";
+import { type Property, EntityRelation } from "@corabase/cms-types";
 
 /** Small form-validation mismatches (CMS-FORMS-27). */
 async function messages(property: Property, value: unknown): Promise<string[]> {

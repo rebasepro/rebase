@@ -15,11 +15,11 @@ Here is the example we kept coming back to while building this. Someone runs ful
 
 ```tsx
 import { useState } from "react";
-import { useAggregate, useRowCount, useRowWrites } from "@rebasepro/app";
-import { CollectionPanel, RecordForm } from "@rebasepro/cms";
+import { useAggregate, useRowCount, useRowWrites } from "@corabase/app";
+import { CollectionPanel, RecordForm } from "@corabase/cms";
 import {
   BarChart, Button, ChartCard, KpiGrid, KpiTile, SplitView,
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export function OrderDesk() {
   const [openId, setOpenId] = useState<string>();
@@ -83,13 +83,13 @@ Corabase has served MCP at `/mcp` for a while, so the people who use your app ca
 - `show_record` opens one record's form, or a form for a new record that starts from values Claude filled in, for the person to check and save.
 - `show_app` takes a React component Claude writes, and the collections it reads.
 
-That last one is where the parts come in. The app imports `@rebasepro/app`, `@rebasepro/cms` and `@rebasepro/ui` by their real names: the row hooks, `CollectionPanel` and its toolbar pieces, `RecordForm`, `FormField`, `RecordDetail`, `FieldValue`, and the whole UI kit. Ask Claude for the order desk and what it writes is a file like the one above, which you can paste into your project. The one thing to know is styling: the view ships Tailwind's standard utilities, so an arbitrary value like `h-[560px]` does nothing there, and an exact size is a `style`.
+That last one is where the parts come in. The app imports `@corabase/app`, `@corabase/cms` and `@corabase/ui` by their real names: the row hooks, `CollectionPanel` and its toolbar pieces, `RecordForm`, `FormField`, `RecordDetail`, `FieldValue`, and the whole UI kit. Ask Claude for the order desk and what it writes is a file like the one above, which you can paste into your project. The one thing to know is styling: the view ships Tailwind's standard utilities, so an arbitrary value like `h-[560px]` does nothing there, and an exact size is a `style`.
 
 The server compiles the app before it opens. A syntax error, or an import the view does not serve, comes back to Claude as the call's error, with its line. The first page and count of each collection the app names are read before the view opens, so its first render does not wait on the network.
 
 The boundary is the part I care about most. Every read and write the app makes is one of your server's own tools, called as the person, under their row-level security and the scopes their connection was granted. An app's code can do nothing Claude could not do with the same tools. `useRowWrites` asks the person before it writes, so an app does not change data without their click. A write the server refuses is shown in the view with the server's reason, and Claude is told, even if the app's code dropped the rejection. Confirmations name a row by its title, `ORD-2026-0126`, not by its id.
 
-It works against a self-hosted backend's `/mcp` (set `REBASE_MCP_ENABLED` and `REBASE_PUBLIC_URL`) and through the hosted connector. If you add `rebaseMcpViewPlugin()` from `@rebasepro/app/vitePlugin` to your frontend's Vite config (new projects have it), what Claude draws is your own admin app, with your custom fields, views, actions and plugins. The [remote MCP page](/docs/ai/remote-mcp/) has the details.
+It works against a self-hosted backend's `/mcp` (set `CORABASE_MCP_ENABLED` and `CORABASE_PUBLIC_URL`) and through the hosted connector. If you add `rebaseMcpViewPlugin()` from `@corabase/app/vitePlugin` to your frontend's Vite config (new projects have it), what Claude draws is your own admin app, with your custom fields, views, actions and plugins. The [remote MCP page](/docs/ai/remote-mcp/) has the details.
 
 ## The parts
 
@@ -99,7 +99,7 @@ Each of these works anywhere under `<Rebase>` and a router, without the admin sh
 - **`RecordForm`** takes `fields`, `compact`, and your own arrangement of `<FormField>`s as its children (below). A form that shows only some fields validates only those, and a form that creates a record but leaves out a required field with no default says which one, and does not save.
 - **`RecordDetail`** is the read-only twin: it loads a record by id and draws it as the admin's record page does.
 - **`FieldValue`** draws one value the way the admin draws it: an enum as its chip, a date in the property's timezone, a foreign key as the related record's title.
-- **`SplitView`**, **`KpiTile`**, **`ChartCard`**, **`BarChart`** and **`TimeSeriesChart`** are in `@rebasepro/ui`. The charts are SVG with no chart library, drawn in the kit's tokens in both themes, with a keyboard readout and a table for screen readers.
+- **`SplitView`**, **`KpiTile`**, **`ChartCard`**, **`BarChart`** and **`TimeSeriesChart`** are in `@corabase/ui`. The charts are SVG with no chart library, drawn in the kit's tokens in both themes, with a keyboard readout and a table for screen readers.
 
 A `<FormField>` places one field of a record form anywhere inside it, with the label, size and rules the generated form would give it, so the form can have your layout without losing the admin's behaviour:
 

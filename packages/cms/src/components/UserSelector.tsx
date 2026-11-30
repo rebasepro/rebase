@@ -16,12 +16,12 @@ import {
     Separator,
     usePortalContainer,
     XIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Command as CommandPrimitive } from "cmdk";
-import { User } from "@rebasepro/types";
-import { apiBaseOf, useRebaseClient, useAuthController, UserDisplay, useTranslation } from "@rebasepro/app";
+import { User } from "@corabase/types";
+import { apiBaseOf, useRebaseClient, useAuthController, UserDisplay, useTranslation } from "@corabase/app";
 import { EmptyValue } from "../preview";
 import { useResolvedUser } from "../hooks/useResolvedUsers";
 import { PickerTrigger } from "./PickerTrigger";

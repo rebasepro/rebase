@@ -20,7 +20,7 @@ the same fact was stated in several places and nothing said which one won.
 
 ```ts
 // config/resources.ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const uploads = bucket({ engine: "s3" });                    // (default)
 export const media   = bucket("media", { engine: "s3", label: "Media" });
@@ -35,18 +35,18 @@ must not be required to say so.
 `direct` (a provider SDK talks to the bucket and the backend is not in the upload
 path). `label` is what the console and admin UI show.
 
-**Why code and not `rebase.json`.** It used to be the JSON, on the argument that
+**Why code and not `corabase.json`.** It used to be the JSON, on the argument that
 a host must be able to read the topology before running a build. That argument
 was right and the conclusion was wrong: storage could then be declared in *both*
 places, and the merge silently kept the JSON's engine and discarded the code's.
-`rebase resources --write` generates `rebase.resources.json` from the
+`corabase resources --write` generates `rebase.resources.json` from the
 declarations instead, so a host still reads a file without running anything, and
 there is still exactly one place the fact is stated. A `storage` block in
-`rebase.json` is now **refused** by the manifest validator rather than ignored —
+`corabase.json` is now **refused** by the manifest validator rather than ignored —
 a key that still parses and no longer does anything is the same failure wearing
 a nicer hat.
 
-Run `rebase resources` to list what a project declares.
+Run `corabase resources` to list what a project declares.
 
 ## Configuring them
 
@@ -185,7 +185,7 @@ account buys, and it is unchanged.
 
 ## Local development
 
-`rebase dev` uses local disk by default. In **production** a `local` backend is
+`corabase dev` uses local disk by default. In **production** a `local` backend is
 dropped rather than honoured: a container filesystem is erased on every restart,
 so uploads would succeed into a disk about to be wiped. Set
 `FORCE_LOCAL_STORAGE=true` only where a durable volume really holds

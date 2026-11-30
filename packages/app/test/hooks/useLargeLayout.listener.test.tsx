@@ -5,7 +5,7 @@ import { useLargeLayout } from "../../src/hooks/useLargeLayout";
 /**
  * `useLargeLayout` used to add its `resize` listener to `window` when its
  * module was imported — before anything rendered, whether or not anything ever
- * would, and for the life of the page. Importing `@rebasepro/app` for one hook
+ * would, and for the life of the page. Importing `@corabase/app` for one hook
  * left a listener behind; a test environment without `matchMedia` threw on the
  * import itself.
  *

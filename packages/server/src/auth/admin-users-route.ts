@@ -17,9 +17,9 @@
  */
 
 import { Hono, type Context } from "hono";
-import { isAnonymousUid } from "@rebasepro/types";
+import { isAnonymousUid } from "@corabase/types";
 import { isBootstrapWindowOpen, SETUP_REQUIRED_MESSAGE } from "./registration-policy";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { ApiError, declaredErrorAnswer, errorHandler } from "../api/errors";
 import type { AuthRepository } from "./interfaces";
 import { createRequireAuth } from "./middleware";
@@ -41,7 +41,7 @@ import { replaceUserPassword, revokeAllSessions } from "./token-revocation";
 import { importUsers, readImportRequest } from "./import-users";
 import type { EmailService, EmailConfig } from "../email";
 import type { HonoEnv } from "../api/types";
-import type { AdminGuest, AdminUser, CompiledAuthHooks, DeleteGuestsResult, PickedUser } from "@rebasepro/types";
+import type { AdminGuest, AdminUser, CompiledAuthHooks, DeleteGuestsResult, PickedUser } from "@corabase/types";
 import { resolveListLimitParam } from "../api/rest/query-parser";
 import { logger } from "../utils/logger";
 

@@ -1,6 +1,6 @@
-import { resolveFilterOperators } from "@rebasepro/app";
-import type { RelationKind } from "@rebasepro/types";
-import type { Property, Relation } from "@rebasepro/cms-types";
+import { resolveFilterOperators } from "@corabase/app";
+import type { RelationKind } from "@corabase/types";
+import type { Property, Relation } from "@corabase/cms-types";
 import { renderableRelationOperators } from "../../src/components/SelectableTable/filters/RelationFilterField";
 import { fakeCollection } from "../helpers/fakes";
 

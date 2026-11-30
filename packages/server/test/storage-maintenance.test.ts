@@ -3,8 +3,8 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { Hono } from "hono";
-import type { DataDriver, FetchCollectionProps } from "@rebasepro/types";
-import { storageReference } from "@rebasepro/types";
+import type { DataDriver, FetchCollectionProps } from "@corabase/types";
+import { storageReference } from "@corabase/types";
 
 import { LocalStorageController } from "../src/storage/LocalStorageController";
 import { DefaultStorageRegistry } from "../src/storage/storage-registry";
@@ -16,7 +16,7 @@ import type { HonoEnv } from "../src/api/types";
 import { plainTable, servedTablesFor } from "./helpers/tables";
 
 /**
- * `rebase storage orphans` and `rebase storage move`.
+ * `corabase storage orphans` and `corabase storage move`.
  *
  * Nothing deletes a stored file when its field is cleared or its row deleted,
  * and changing a column's storage source leaves its files behind in the old one.

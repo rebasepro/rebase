@@ -59,7 +59,7 @@ function reachableFiles(entries) {
 for (const name of RUNTIME_PACKAGES) {
     const dir = path.join(ROOT, "packages", name);
     const entries = existsSync(path.join(dir, "dist")) ? exportTargets(dir) : [];
-    test(`@rebasepro/${name}: every built file a runtime can load is one byte per character`, { skip: entries.length === 0 && "not built" }, () => {
+    test(`@corabase/${name}: every built file a runtime can load is one byte per character`, { skip: entries.length === 0 && "not built" }, () => {
         const files = reachableFiles(entries);
         assert.ok(files.length > 0);
         const wide = files

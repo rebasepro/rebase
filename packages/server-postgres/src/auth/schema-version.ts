@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 import type { PgSqlDatabase } from "../interfaces";
 
 /**

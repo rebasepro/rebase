@@ -24,7 +24,7 @@
 
 import { Hono } from "hono";
 import { z } from "zod";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { ApiError } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import type { MiddlewareHandler } from "hono";

@@ -8,8 +8,8 @@
  * This test simulates the save flow to identify where the conversion happens.
  */
 import { describe, expect, it } from "@jest/globals";
-import { updateDateAutoValues, traverseValuesProperties, Properties, DateProperty, EntityReference, GeoPoint } from "@rebasepro/cms-types";
-import { mergeDeep, removeFunctions, removeUndefined } from "@rebasepro/utils";
+import { updateDateAutoValues, traverseValuesProperties, Properties, DateProperty, EntityReference, GeoPoint } from "@corabase/cms-types";
+import { mergeDeep, removeFunctions, removeUndefined } from "@corabase/utils";
 import { getEntityFromCache, saveEntityToCache } from "../src/util/entity_cache";
 
 // Helper to create a date property with autoValue

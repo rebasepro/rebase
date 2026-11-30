@@ -3,9 +3,9 @@
  * Every image a user is told to pull must have an automated publisher.
  *
  * This exists because 0.13.0 shipped with the self-host path dead. The
- * scaffolded `docker-compose.yml` presents `rebase build` + `docker compose up`
- * as *the* way to self-host, `.env` pins `REBASE_VERSION` to the released
- * version, and the compose file names `rebasepro/server:${REBASE_VERSION}`. That
+ * scaffolded `docker-compose.yml` presents `corabase build` + `docker compose up`
+ * as *the* way to self-host, `.env` pins `CORABASE_VERSION` to the released
+ * version, and the compose file names `rebasepro/server:${CORABASE_VERSION}`. That
  * repository did not exist on Docker Hub at any tag, so the first command in the
  * file a new project is handed ended at:
  *
@@ -46,7 +46,7 @@ const DIM = "\x1b[2m";
 const NC = "\x1b[0m";
 
 /**
- * Compose files a user either receives from `rebase init` or is pointed at by
+ * Compose files a user either receives from `corabase init` or is pointed at by
  * the docs. Their image references are promises made to someone who has no way
  * to know whether the artifact exists.
  */
@@ -61,7 +61,7 @@ const USER_FACING_COMPOSE = [
  * `helm install` with no `image.tag` resolves the tag from `appVersion`, so the
  * chart's own metadata *is* an image reference handed to a user — and the
  * chart's README calls that command the minimum viable install. It drifted the
- * week it was written: `appVersion` said 0.15.0 while `@rebasepro/server` was
+ * week it was written: `appVersion` said 0.15.0 while `@corabase/server` was
  * 0.14.1 and Docker Hub's newest tag was 0.14.1, so the documented install
  * rendered a tag nothing had ever built and landed in ImagePullBackOff.
  *
@@ -115,7 +115,7 @@ function automatedWorkflows() {
         .filter(w => /^on:/m.test(w.text) && /^\s*(push|release|schedule):/m.test(w.text));
 }
 
-/** `image: rebasepro/server:${REBASE_VERSION:-latest}` → `rebasepro/server` */
+/** `image: rebasepro/server:${CORABASE_VERSION:-latest}` → `rebasepro/server` */
 function imageRefsIn(text) {
     const refs = [];
     for (const line of text.split("\n")) {
@@ -294,7 +294,7 @@ if (!fs.existsSync(chartPath) || !fs.existsSync(valuesPath)) {
         problems.push(`${CHART} declares no appVersion — \`helm install\` then renders an image with an empty tag`);
     } else if (chartAppVersion !== serverVersion) {
         problems.push(
-            `${CHART} sets ${YELLOW}appVersion: ${chartAppVersion}${NC} but @rebasepro/server is ` +
+            `${CHART} sets ${YELLOW}appVersion: ${chartAppVersion}${NC} but @corabase/server is ` +
             `${YELLOW}${serverVersion}${NC}.\n` +
             `      appVersion IS the default image tag — \`helm install\` with no \`image.tag\` renders\n` +
             `      ${chartRepository ?? "<repository>"}:${chartAppVersion}. Ahead of the release it names a tag ` +
@@ -309,7 +309,7 @@ if (!fs.existsSync(chartPath) || !fs.existsSync(valuesPath)) {
     // never built — one command further back.
     if (chartVersion !== serverVersion) {
         problems.push(
-            `${CHART} sets ${YELLOW}version: ${chartVersion}${NC} but @rebasepro/server is ` +
+            `${CHART} sets ${YELLOW}version: ${chartVersion}${NC} but @corabase/server is ` +
             `${YELLOW}${serverVersion}${NC}.\n` +
             `      The chart ships with the runtime and is published at its version, so these are one number.`
         );

@@ -21,10 +21,10 @@ import {
  *
  * When a runtime agent script with a bad filter corrupts customer records,
  * Corabase already has the full before/after timeline in `rebase.entity_history`
- * (`REBASE_HISTORY=true` by default on managed runtime, `history: true` per
+ * (`CORABASE_HISTORY=true` by default on managed runtime, `history: true` per
  * table), enforces the table's exact RLS policy without embedding related
- * rows, and lets you inspect and rewind via `rebase data history` and
- * `rebase data revert`.
+ * rows, and lets you inspect and rewind via `corabase data history` and
+ * `corabase data revert`.
  */
 
 const ACCENT = CHROMA.cyan;
@@ -153,7 +153,7 @@ const On: React.FC = () => {
                         }}
                     />
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 15 : 17, color: INK.high }}>
-                        <span style={{ color: ACCENT, fontWeight: 600 }}>REBASE_HISTORY=true</span> by default
+                        <span style={{ color: ACCENT, fontWeight: 600 }}>CORABASE_HISTORY=true</span> by default
                     </span>
                 </div>
                 {!tall && (
@@ -642,7 +642,7 @@ interface HistoryLine {
     bad?: boolean;
 }
 
-/* `rebase data history` prints one line an entry — its id (a uuid) and its
+/* `corabase data history` prints one line an entry — its id (a uuid) and its
    action — newest first, then how to put one back (packages/cli/src/commands/data.ts). */
 const GOOD_ID = "7c1e4b20-5d3a-4f8e-9b61-2a0d7e93c4f5";
 const HISTORY_LINES: HistoryLine[] = [
@@ -666,7 +666,7 @@ const Cli: React.FC = () => {
             <Headline text={H_CLI} at={0} accent={ACCENT} mark={["every", "version"]} />
             <Body x={x} y={y} w={w}>
                 <Window title="zsh — production" at={-2} pad={tall ? "16px 20px" : "20px 26px"}>
-                    <Prompt command="rebase data history orders ord_8841" at={2} size={tall ? 20 : 24} rate={0.4} />
+                    <Prompt command="corabase data history orders ord_8841" at={2} size={tall ? 20 : 24} rate={0.4} />
                     <div style={{ marginTop: tall ? 10 : 14, display: "flex", flexDirection: "column", gap: tall ? 6 : 8 }}>
                         {HISTORY_LINES.map((row, idx) => {
                             const rowO = ramp(frame, 14 + idx * 8, 10, ENTER);
@@ -696,7 +696,7 @@ const Cli: React.FC = () => {
                     <div style={{ marginTop: tall ? 10 : 12 }}>
                         <Log
                             size={tall ? 15 : 18}
-                            lines={[{ text: "  Put one back with: rebase data revert orders ord_8841 <historyId>", at: 40, color: INK.muted }]}
+                            lines={[{ text: "  Put one back with: corabase data revert orders ord_8841 <historyId>", at: 40, color: INK.muted }]}
                         />
                     </div>
                 </Window>
@@ -797,7 +797,7 @@ const Revert: React.FC = () => {
             <Headline text={H_REVERT} at={0} accent={GREEN} mark={["rewinds"]} />
             <Body x={x} y={y} w={w}>
                 <Window title="zsh — production" at={-2} pad={tall ? "16px 20px" : "20px 26px"}>
-                    <Prompt command={`rebase data revert orders ord_8841 ${GOOD_ID} --yes`} at={2} size={tall ? 17 : 22} rate={0.3} />
+                    <Prompt command={`corabase data revert orders ord_8841 ${GOOD_ID} --yes`} at={2} size={tall ? 17 : 22} rate={0.3} />
                     <Log
                         size={tall ? 15 : 19}
                         lines={[
@@ -987,7 +987,7 @@ export const TIME_MACHINE: FilmSpec = checkFilm({
     accent: ACCENT,
     backdrop: "neat",
     palette: "ice",
-    endCommand: "rebase data revert orders <id> <historyId>",
+    endCommand: "corabase data revert orders <id> <historyId>",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

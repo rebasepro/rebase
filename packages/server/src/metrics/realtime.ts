@@ -20,7 +20,7 @@
  *
  * @module
  */
-import type { RealtimeProvider } from "@rebasepro/types";
+import type { RealtimeProvider } from "@corabase/types";
 import type { MetricsRegistry } from "./index.js";
 
 export const REALTIME_SOCKETS_METRIC = "rebase_realtime_sockets";

@@ -1,7 +1,7 @@
 import React from "react";
-import { VirtualTableWhereFilterOp } from "@rebasepro/ui";
-import { BooleanSwitchWithLabel } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { VirtualTableWhereFilterOp } from "@corabase/ui";
+import { BooleanSwitchWithLabel } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 interface BooleanFieldProps {
     name: string,

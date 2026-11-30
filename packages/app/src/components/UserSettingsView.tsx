@@ -16,7 +16,7 @@ import {
     TextField,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { useAuthController, useTranslation } from "../hooks";
 import { emailChangeErrorMessage } from "./email-change-message";
 

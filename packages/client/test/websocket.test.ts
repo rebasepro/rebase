@@ -3,8 +3,8 @@ import { RebaseWebSocketClient } from "../src/websocket";
 import { RebaseRealtimeChannel } from "../src/realtime-channel";
 // The WS client now throws the unified RebaseApiError. Aliased to `ApiError`
 // so the existing instanceof/code assertions below read unchanged.
-import { RebaseApiError as ApiError } from "@rebasepro/types";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { RebaseApiError as ApiError } from "@corabase/types";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 
 /**
  * The key columns the server sends alongside a collection's rows. Rows carry no

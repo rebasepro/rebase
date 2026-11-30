@@ -1,4 +1,4 @@
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 /**
  * No served tables: for a test that hands a panel scope ready collections

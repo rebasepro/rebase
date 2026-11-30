@@ -58,7 +58,7 @@ export * from "./StatusDot";
 export * from "./ToggleButtonGroup";
 export * from "./VirtualTable";
 
-// Re-exported Radix primitives — consume these from @rebasepro/ui instead of
+// Re-exported Radix primitives — consume these from @corabase/ui instead of
 // adding direct @radix-ui/* deps to every sub-package.
 import * as Portal from "@radix-ui/react-portal";
 import * as PopoverPrimitive from "@radix-ui/react-popover";

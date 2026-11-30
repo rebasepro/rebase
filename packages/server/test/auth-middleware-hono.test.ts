@@ -5,7 +5,7 @@ import { requireAuth, optionalAuth, requireAdmin, createAuthMiddleware, createRe
 import type { HonoEnv } from "../src/api/types";
 import type { ErrorResponse } from "../src/api/errors";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
-import { ANONYMOUS_USER_ID, type DataDriver } from "@rebasepro/types";
+import { ANONYMOUS_USER_ID, type DataDriver } from "@corabase/types";
 
 /** What a route answering `c.json({ user })` sends back. */
 interface UserBody {

@@ -4,12 +4,12 @@ import React, { useCallback, useEffect } from "react";
 import { deepEqual as equal } from "fast-equals"
 
 import { RelationPreview } from "../../../preview";
-import { FilterValues } from "@rebasepro/types";
-import { CollectionSize, AdminCollection, getRelationFrom, getCollectionDataPath, Relation, EntityRelation, normalizeToEntityRelation, Entity } from "@rebasepro/cms-types";
+import { FilterValues } from "@corabase/types";
+import { CollectionSize, AdminCollection, getRelationFrom, getCollectionDataPath, Relation, EntityRelation, normalizeToEntityRelation, Entity } from "@corabase/cms-types";
 
 import { getPreviewSizeFrom } from "../../../preview/util";
-import { } from "@rebasepro/app";
-import { ErrorView } from "@rebasepro/app";
+import { } from "@corabase/app";
+import { ErrorView } from "@corabase/app";
 import { TableMultipleRelationField } from "./TableMultipleRelationField";
 import { CompactEntityCellField } from "./CompactEntityCellField";
 

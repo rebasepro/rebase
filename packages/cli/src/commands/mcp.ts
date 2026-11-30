@@ -1,20 +1,20 @@
 /**
- * CLI command: rebase mcp <action>
+ * CLI command: corabase mcp <action>
  *
  * Connect an AI client — Claude Code, Cursor, VS Code, Claude, ChatGPT — to a
  * running Corabase app's MCP server (`/mcp`), in one step.
  *
  * This is the app's own endpoint: an agent that connects signs in as a person
  * and is held to that person's row-level security. It is not the
- * `@rebasepro/mcp` server `rebase init` writes into `.mcp.json`, which drives
- * the CLI for the coding agent in the repository (`rebase skills install
+ * `@corabase/mcp` server `corabase init` writes into `.mcp.json`, which drives
+ * the CLI for the coding agent in the repository (`corabase skills install
  * --mcp` sets that one up).
  *
  * The URL is never assembled here. The server publishes its OAuth
  * protected-resource document (`/.well-known/oauth-protected-resource/mcp`),
  * whose `resource` is the exact URL its tokens are minted for, so that is the
  * URL handed to every client: it is right behind a proxy, under a configured
- * `REBASE_PUBLIC_URL`, and on a `rebase dev` port that moved past a collision.
+ * `CORABASE_PUBLIC_URL`, and on a `corabase dev` port that moved past a collision.
  * A server that does not answer it has `/mcp` off, and the command says how to
  * switch it on rather than handing out a URL that 404s.
  */
@@ -39,7 +39,7 @@ import {
     mcpUrlFromMetadata,
     vscodeInstallLink,
     type McpClientKey
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { parseCommandArgs, wantsHelp } from "../utils/args";
 import { unknownCommand } from "../utils/unknown-command";
 import { findProjectRoot, readEnvFile } from "../utils/project";
@@ -99,7 +99,7 @@ export function connectStep(client: McpClientKey, name: string, mcpUrl: string):
         return {
             kind: "unreachable",
             reason: `${MCP_CLIENTS[client].label} connects from its own servers, which cannot reach ${new URL(mcpUrl).host} on this machine. `
-                + "Connect it to a deployed project (`rebase mcp connect --cloud`, or --url <server>); locally, use Claude Code, Cursor or VS Code."
+                + "Connect it to a deployed project (`corabase mcp connect --cloud`, or --url <server>); locally, use Claude Code, Cursor or VS Code."
         };
     }
     switch (client) {
@@ -151,13 +151,13 @@ function linkedCloudUrl(projectRoot: string): string | undefined {
 
 interface ResolvedServer {
     origin: string;
-    /** For messages: `http://localhost:3014 (rebase dev)`. */
+    /** For messages: `http://localhost:3014 (corabase dev)`. */
     label: string;
     local: boolean;
     projectRoot: string | null;
 }
 
-/** The server to ask, from `--url`, `--cloud`, else the project's own (`REBASE_BASE_URL`, then `rebase dev`). */
+/** The server to ask, from `--url`, `--cloud`, else the project's own (`CORABASE_BASE_URL`, then `corabase dev`). */
 function resolveServer(flags: { "--url"?: string; "--cloud"?: boolean }): ResolvedServer {
     const projectRoot = findProjectRoot();
     if (flags["--url"] && flags["--cloud"]) fail("--url names a server and --cloud the linked Cloud project; give one of them.", undefined, "usage");
@@ -170,20 +170,20 @@ function resolveServer(flags: { "--url"?: string; "--cloud"?: boolean }): Resolv
     }
     if (flags["--cloud"]) {
         const url = linkedCloudUrl(projectRoot);
-        if (!url) fail("This directory is not linked to a Corabase Cloud project.", "Link it with `rebase cloud init`, or pass --url <server>.", "no_target");
+        if (!url) fail("This directory is not linked to a Corabase Cloud project.", "Link it with `corabase cloud init`, or pass --url <server>.", "no_target");
         const origin = new URL(normalizeOrigin(url)).origin;
         return { origin, label: `${origin} (Corabase Cloud)`, local: false, projectRoot };
     }
     const address = resolveBackendAddress(readEnvFile(projectRoot), projectRoot);
     if (address.url === null) {
         fail("This project's server is not running, so there is no MCP server to connect to.",
-            "Start it with `rebase dev` (which switches /mcp on), then run this again. "
+            "Start it with `corabase dev` (which switches /mcp on), then run this again. "
             + "For a deployed project, pass --cloud or --url <server>.", "no_target");
     }
     const origin = new URL(normalizeOrigin(address.url)).origin;
     return {
         origin,
-        label: address.source === "running" ? `${origin} (rebase dev)` : origin,
+        label: address.source === "running" ? `${origin} (corabase dev)` : origin,
         local: isLoopbackUrl(origin),
         projectRoot
     };
@@ -199,7 +199,7 @@ async function discoverMcpUrl(server: ResolvedServer): Promise<string> {
         });
     } catch (e) {
         fail(`Could not reach ${server.label}: ${e instanceof Error ? e.message : String(e)}`,
-            server.local ? "Is `rebase dev` still running?" : "Check the address, and that the server is up.", "network_error");
+            server.local ? "Is `corabase dev` still running?" : "Check the address, and that the server is up.", "network_error");
     }
     if (res.status === 404) {
         fail(`${server.label} does not serve an MCP endpoint: /mcp is switched off there.`, mcpOffHint(server), "mcp_off");
@@ -220,11 +220,11 @@ async function discoverMcpUrl(server: ResolvedServer): Promise<string> {
 
 export function mcpOffHint(server: { local: boolean; projectRoot: string | null }): string {
     if (server.local) {
-        return "`rebase dev` switches it on unless REBASE_MCP_ENABLED is set in the shell or in .env. "
-            + "Remove that line (or set it to true), and restart `rebase dev`. A backend older than this CLI may not "
-            + "mount it in dev at all: run `rebase upgrade`.";
+        return "`corabase dev` switches it on unless CORABASE_MCP_ENABLED is set in the shell or in .env. "
+            + "Remove that line (or set it to true), and restart `corabase dev`. A backend older than this CLI may not "
+            + "mount it in dev at all: run `corabase upgrade`.";
     }
-    return "Set REBASE_MCP_ENABLED=true and REBASE_PUBLIC_URL=<the address people reach it at> on that server, and restart it. "
+    return "Set CORABASE_MCP_ENABLED=true and CORABASE_PUBLIC_URL=<the address people reach it at> on that server, and restart it. "
         + "Agents sign in as a person and are held to that person's row-level security.";
 }
 
@@ -407,7 +407,7 @@ async function connect(rawArgs: string[]): Promise<void> {
     noteBlank();
     const clients = named ?? await pickClients(mcpUrl);
     if (clients.length === 0) {
-        note(chalk.gray("Nothing picked. `rebase mcp connect --print` lists every way to connect."));
+        note(chalk.gray("Nothing picked. `corabase mcp connect --print` lists every way to connect."));
         return;
     }
     const results = clients.map(client => runStep(client, connectStep(client, name, mcpUrl), mcpUrl));
@@ -448,15 +448,15 @@ function printMcpHelp(): void {
         title: "Connect AI agents to your app",
         actions: MCP_ACTIONS,
         globalFlags: [
-            ["--url <server>", "The app's backend at this address (else REBASE_BASE_URL, then `rebase dev`)"],
+            ["--url <server>", "The app's backend at this address (else CORABASE_BASE_URL, then `corabase dev`)"],
             ["--cloud", "The Corabase Cloud project this directory is linked to"],
-            ["--json", "Machine-readable output (also when piped, or REBASE_JSON=1)"]
+            ["--json", "Machine-readable output (also when piped, or CORABASE_JSON=1)"]
         ],
         notes: [
             "An agent that connects signs in as a person, and sees and changes only what that person may (their row-level security).",
-            "`rebase dev` switches /mcp on for the local server. A deployment needs REBASE_MCP_ENABLED=true and REBASE_PUBLIC_URL.",
+            "`corabase dev` switches /mcp on for the local server. A deployment needs CORABASE_MCP_ENABLED=true and CORABASE_PUBLIC_URL.",
             "Claude and ChatGPT connect from their own servers, so they reach a deployed project only, not localhost.",
-            "This is the app's MCP server. The one for coding agents in this repository is `rebase skills install --mcp`."
+            "This is the app's MCP server. The one for coding agents in this repository is `corabase skills install --mcp`."
         ]
     });
 }

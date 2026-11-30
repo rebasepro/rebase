@@ -1,9 +1,9 @@
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
-import type { SchemaReconcilePlan } from "@rebasepro/types";
+import type { SchemaReconcilePlan } from "@corabase/types";
 import { describeReconcilePlan, parseReconcileArgs } from "./schema-reconcile";
 
-describe("rebase schema reconcile", () => {
+describe("corabase schema reconcile", () => {
     it("reads every --drop, and --yes", () => {
         expect(parseReconcileArgs(["schema", "reconcile", "--drop", "a.b", "--drop", "a.c", "-y"]))
             .toMatchObject({ drop: ["a.b", "a.c"], yes: true });

@@ -1,4 +1,4 @@
-import type { SidePanelController } from "@rebasepro/cms-types";
+import type { SidePanelController } from "@corabase/cms-types";
 import React, { useContext } from "react";
 
 export const SidePanelControllerContext = React.createContext<SidePanelController>({} as SidePanelController);

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { mapPropertyToZod } from "../../src/form/validation";
-import { type GeopointProperty, GeoPoint } from "@rebasepro/cms-types";
+import { type GeopointProperty, GeoPoint } from "@corabase/cms-types";
 
 /**
  * A geopoint out of range. The field showed "Latitude must be between -90 and

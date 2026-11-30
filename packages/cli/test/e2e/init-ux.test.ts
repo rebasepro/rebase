@@ -1,5 +1,5 @@
 /**
- * `rebase init` user-experience invariants.
+ * `corabase init` user-experience invariants.
  *
  * These drive the real binary but never install anything, so they run in
  * seconds and need no database. Each one pins a defect that shipped:
@@ -17,7 +17,7 @@ import { cliBin, getCleanEnv } from "./helpers.js";
 const env = getCleanEnv();
 let tempDir: string;
 
-/** Run `rebase init …` and return the combined output. */
+/** Run `corabase init …` and return the combined output. */
 async function init(args: string[], cwd = tempDir): Promise<string> {
     const res = await execa("node", [cliBin, "init", ...args], { cwd, env, reject: false });
     return `${res.stdout}\n${res.stderr}`;
@@ -33,10 +33,10 @@ afterAll(() => {
     }
 });
 
-describe("rebase init --help", () => {
+describe("corabase init --help", () => {
     it("prints init's own help rather than the global command list", async () => {
         const out = await init(["--help"]);
-        expect(out).toContain("rebase init");
+        expect(out).toContain("corabase init");
         expect(out).toContain("--template");
         // The global help lists other commands; init's help must not.
         expect(out).not.toContain("generate-sdk");

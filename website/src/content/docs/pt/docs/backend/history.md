@@ -1,5 +1,5 @@
 ---
-sourceHash: a0c661b1716664d6
+sourceHash: 2906a4b999af6674
 title: Histórico de Entidades
 sidebar_label: Histórico de Entidades
 description: Rastreie cada alteração em suas entidades com uma trilha de auditoria completa — quem alterou o quê, quando e a entidade completa antes/depois.
@@ -12,7 +12,7 @@ O histórico de entidades registra um snapshot dos valores da entidade a cada cr
 ## Ativando o Histórico
 
 :::note[Onde isso é configurado]
-**Runtime gerenciado** — ativado por padrão. `REBASE_HISTORY=false` no `.env` o desativa.
+**Runtime gerenciado** — ativado por padrão. `CORABASE_HISTORY=false` no `.env` o desativa.
 
 **Ejetado** — `history: true` em `initializeRebaseBackend({ … })`. A forma de objeto abaixo — `{ retention }` — é exclusiva para o modo ejetado; a variável de ambiente é um booleano.
 
@@ -22,7 +22,7 @@ O mapeamento completo está em [Visão Geral do Backend](/docs/backend/#where-ea
 ### Backend
 
 :::note[Onde isso é configurado]
-**Runtime gerenciado:** `REBASE_HISTORY` (`true` por padrão; defina como `false` para desativar). As configurações de retenção não possuem formato de variável de ambiente — ejete para alterá-las.
+**Runtime gerenciado:** `CORABASE_HISTORY` (`true` por padrão; defina como `false` para desativar). As configurações de retenção não possuem formato de variável de ambiente — ejete para alterá-las.
 **Ejetado:** `initializeRebaseBackend({ history })` em `backend/src/index.ts`.
 :::
 
@@ -48,7 +48,7 @@ history: {
 Marque quais tabelas rastreiam o histórico com `history: true`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -142,7 +142,7 @@ A retenção é aplicada em dois locais:
 GET /api/data/:slug/:entityId/history
 ```
 
-Retorna uma lista de entradas de histórico para uma entidade específica, ordenada a partir da mais recente. Entradas que uma transação registra — uma criação e a atualização seguinte em um único `_batch`, uma reversão e a reversão dela — retornam na ordem em que foram gravadas: o `updated_at` de cada entrada é posterior à entrada anterior da linha. Um banco de dados existente obtém isso em sua próxima inicialização de provisionamento, ou em uma execução com `REBASE_PROVISION_ONLY=true`, que substitui a função `rebase.record_history`; um deployment que nunca provisiona mantém a ordenação antiga até lá. Entradas registradas antes disso mantêm sua ordem.
+Retorna uma lista de entradas de histórico para uma entidade específica, ordenada a partir da mais recente. Entradas que uma transação registra — uma criação e a atualização seguinte em um único `_batch`, uma reversão e a reversão dela — retornam na ordem em que foram gravadas: o `updated_at` de cada entrada é posterior à entrada anterior da linha. Um banco de dados existente obtém isso em sua próxima inicialização de provisionamento, ou em uma execução com `CORABASE_PROVISION_ONLY=true`, que substitui a função `rebase.record_history`; um deployment que nunca provisiona mantém a ordenação antiga até lá. Entradas registradas antes disso mantêm sua ordem.
 
 ```json
 {
@@ -211,7 +211,7 @@ Após cada alteração que o servidor registra, a entidade que mudou passa por r
 entradas mais antigas que o período de retenção são removidas, e em seguida tudo o que estiver além de suas 200 mais
 recentes. Isso roda de forma assíncrona e não atrasa a gravação.
 
-Uma gravação feita por meio de [`openRebase` ou `rebase console`](/docs/backend/scripts/)
+Uma gravação feita por meio de [`openRebase` ou `corabase console`](/docs/backend/scripts/)
 registra sua entrada de histórico, mas não remove nada, porque um script não pode saber a
 retenção com a qual seu servidor está configurado. O servidor remove as entradas dessa entidade em sua
 próxima gravação nela, e na varredura horária descrita abaixo.

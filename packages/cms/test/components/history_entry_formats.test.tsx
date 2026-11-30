@@ -4,8 +4,8 @@
 import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
-import type { EntityHistoryEntry as HistoryEntry } from "@rebasepro/types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { EntityHistoryEntry as HistoryEntry } from "@corabase/types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A history entry used to store the whole row on both sides of an update.
@@ -16,7 +16,7 @@ import type { AdminCollection } from "@rebasepro/cms-types";
  * must draw the same entry.
  */
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useAuthController: () => ({ user: null })
 }));
 jest.mock("../../src/preview/PropertyPreview", () => ({

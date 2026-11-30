@@ -1,5 +1,5 @@
-import type { ColumnDescriptor, JoinStep, OrderByTuple, RelationDescriptor } from "@rebasepro/types";
-import type { RelationOfKind } from "@rebasepro/common";
+import type { ColumnDescriptor, JoinStep, OrderByTuple, RelationDescriptor } from "@corabase/types";
+import type { RelationOfKind } from "@corabase/common";
 
 import type { PostgresTableRegistry } from "../../src/model/PostgresTableRegistry";
 

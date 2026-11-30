@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import type { RebaseSession } from "@rebasepro/types";
+import type { RebaseSession } from "@corabase/types";
 import { createMemoryStorage, type AuthStorage } from "../src/auth";
 import { createRebaseClient } from "../src/index";
 

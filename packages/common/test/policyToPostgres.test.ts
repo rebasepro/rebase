@@ -2,8 +2,8 @@ import { describe, it, expect } from "@jest/globals";
 import { policyToPostgres } from "./helpers/legacy-policies";
 import { evaluatePolicy } from "../src/util/policy/evaluatePolicy";
 import { findAnonymousGrants, sqlToPolicy } from "../src/util/policy/sqlToPolicy";
-import { ANONYMOUS_USER_ID, policy } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { ANONYMOUS_USER_ID, policy } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 const documents: LegacyCollectionConfig = {
     slug: "documents",

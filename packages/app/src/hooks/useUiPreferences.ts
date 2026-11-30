@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { UiPreferencesController, UiPreferencesTarget, UserConfigurationPersistence } from "@rebasepro/cms-types";
-import type { UiPreferences, UiTablePreferences } from "@rebasepro/types";
-import { isUiTablePreferences, mergeUiTablePreferences } from "@rebasepro/types";
-import { stripCollectionPath } from "@rebasepro/cms-types";
+import type { UiPreferencesController, UiPreferencesTarget, UserConfigurationPersistence } from "@corabase/cms-types";
+import type { UiPreferences, UiTablePreferences } from "@corabase/types";
+import { isUiTablePreferences, mergeUiTablePreferences } from "@corabase/types";
+import { stripCollectionPath } from "@corabase/cms-types";
 import { DEFAULT_API_PATH } from "./ApiConfigContext";
 
 /** How the hook reaches the server: the Corabase client, or its parts. */

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "@jest/globals";
 import { generateOpenApiSpec } from "../src/api/openapi-generator";
 import { RestApiGenerator } from "../src/api/rest/api-generator";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 import { openApiDocument, operationOf } from "./helpers/server-b-g1-openapi";
 import { tablesFromCollections } from "./helpers/tables";

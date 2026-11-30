@@ -1,6 +1,6 @@
 # Firebase example
 
-A React app exercising the `@rebasepro/firebase` adapter — `RebaseFirebaseApp`,
+A React app exercising the `@corabase/firebase` adapter — `RebaseFirebaseApp`,
 a `FirebaseAccessGate`, and four collections (`blog`, `demo`, `products`,
 `users`).
 

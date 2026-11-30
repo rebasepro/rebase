@@ -14,8 +14,8 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { database } from "@rebasepro/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { database } from "@corabase/types";
 
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { createPostgresAdapter } from "../../src/PostgresAdapter.js";

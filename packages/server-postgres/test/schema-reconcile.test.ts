@@ -12,7 +12,7 @@
  * Postgres then accepts.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { readReconcileFacts, reconcileDigest } from "../src/schema/reconcile-schema";
 import { compileSet } from "./helpers/plan-tables";
 

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import path from "node:path";
-import { TablePatchError, parseTablePatches, type DatabaseAdmin, type TablePatch, type UnmappedTable } from "@rebasepro/types";
+import { TablePatchError, parseTablePatches, type DatabaseAdmin, type TablePatch, type UnmappedTable } from "@corabase/types";
 import { TableSourceEditError, TableSourceEditor, type TableSourceEdit } from "./table-source-editor";
 import { ApiError, errorHandler } from "./errors";
 import { HonoEnv } from "./types";

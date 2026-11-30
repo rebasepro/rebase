@@ -10,8 +10,8 @@ import {
     DialogTitle,
     TextField,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { useAdminFetch } from "../../../utils/adminFetch";
 import { useDdlConfirm } from "../DdlConfirm";
 import { settingsFormOf, settingsMetaPatch, type DbTableInfo } from "../tableModel";

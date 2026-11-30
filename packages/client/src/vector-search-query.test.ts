@@ -7,7 +7,7 @@
  * These tests pin the wire format the server's parser actually expects.
  */
 import { buildQueryString } from "./transport";
-import type { FindParams } from "@rebasepro/types";
+import type { FindParams } from "@corabase/types";
 
 const params = (p: FindParams): URLSearchParams =>
     new URLSearchParams(buildQueryString(p).replace(/^\?/, ""));

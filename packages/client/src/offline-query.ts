@@ -8,10 +8,10 @@ import {
     toCanonicalOp,
     parseRelationAggregateSort,
     parseCaseFoldedFieldPath
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { FindParams } from "./transport";
-import { normalizeOrderBy, resolveFindWindow } from "@rebasepro/common";
-import { splitSearchTerms } from "@rebasepro/utils";
+import { normalizeOrderBy, resolveFindWindow } from "@corabase/common";
+import { splitSearchTerms } from "@corabase/utils";
 
 /**
  * A local evaluator for `FindParams`, so cached rows can answer a query the
@@ -46,11 +46,11 @@ const collator = typeof Intl !== "undefined" && typeof Intl.Collator === "functi
  * The server's page size when the caller does not ask for one.
  *
  * Re-exported rather than redeclared. This was its own `= 20` — a third
- * constant of this name in the workspace, next to `@rebasepro/common`'s 200 and
+ * constant of this name in the workspace, next to `@corabase/common`'s 200 and
  * the 50 the REST layer actually applies — and a local copy of a number that
  * belongs to another process is a number that goes stale silently.
  */
-export { DEFAULT_LIST_LIMIT as DEFAULT_PAGE_SIZE } from "@rebasepro/types";
+export { DEFAULT_LIST_LIMIT as DEFAULT_PAGE_SIZE } from "@corabase/types";
 
 function isNullish(value: unknown): boolean {
     return value === null || value === undefined;

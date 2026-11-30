@@ -13,7 +13,7 @@
  * changed is reported as a conflict.
  */
 import { act, renderHook } from "@testing-library/react";
-import { useCreateFormex } from "@rebasepro/forms";
+import { useCreateFormex } from "@corabase/forms";
 import { getChangedProperties } from "../../src/form/form_utils";
 
 type Post = {

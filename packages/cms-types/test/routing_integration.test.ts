@@ -1,6 +1,6 @@
-import { DataDriver } from "@rebasepro/types";
-import { CollectionRegistry, collectionEntityDataOptions, CollectionConfig, EntityReference, buildRebaseData, buildRoutedRebaseData } from "@rebasepro/cms-types";
-import { resolveDataSource, createDataSourceRegistry } from "@rebasepro/common";
+import { DataDriver } from "@corabase/types";
+import { CollectionRegistry, collectionEntityDataOptions, CollectionConfig, EntityReference, buildRebaseData, buildRoutedRebaseData } from "@corabase/cms-types";
+import { resolveDataSource, createDataSourceRegistry } from "@corabase/common";
 
 /**
  * Integration test for the data-source routing pipeline as wired by

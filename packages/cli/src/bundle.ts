@@ -31,7 +31,7 @@ import {
     type RebaseBackendAppConfig,
     type RebaseStaticRedirect,
     type RebaseStaticRoute
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { compareMountOrder, resolveBackendPaths } from "./manifest";
 import { cmsDirectories } from "./utils/cms-directories";
 import { schemaDirArgs } from "./utils/schema-dir";
@@ -59,9 +59,9 @@ export interface BuildBundleOptions {
     /** Runtime range from the manifest, recorded for compatibility checks. */
     runtimeRange: string;
     /**
-     * The `storage` block of `rebase.json` — which buckets this project uses.
+     * The `storage` block of `corabase.json` — which buckets this project uses.
      *
-     * Passed in rather than re-read here so `rebase.json` is parsed and validated
+     * Passed in rather than re-read here so `corabase.json` is parsed and validated
      * once, by the command that owns it.
      */
     /**
@@ -135,11 +135,11 @@ const KNOWN_NATIVE_PACKAGES = new Set([
 
 /** Dependencies supplied by the runtime image itself, not by the bundle. */
 const RUNTIME_PROVIDED = new Set([
-    "@rebasepro/server",
-    "@rebasepro/types",
-    "@rebasepro/client",
-    "@rebasepro/common",
-    "@rebasepro/utils",
+    "@corabase/server",
+    "@corabase/types",
+    "@corabase/client",
+    "@corabase/common",
+    "@corabase/utils",
     "hono",
     "@hono/node-server",
     "typescript",
@@ -684,7 +684,7 @@ const NPMRC_ENV_REFERENCE = /^\$\{[A-Za-z_][A-Za-z0-9_]*\}$/;
  * registry or under a private scope could not install. This hands npm the
  * project's own `.npmrc`. Credentials stay out of the bundle: every credential
  * must be a `${VAR}` reference, which npm expands from the pod's environment —
- * `rebase cloud env set NPM_TOKEN=… --secret`. A literal token would be
+ * `corabase cloud env set NPM_TOKEN=… --secret`. A literal token would be
  * uploaded with the code and stored beside every deployment, so it fails the
  * build instead.
  */
@@ -705,7 +705,7 @@ export function bundledNpmrc(projectRoot: string): string | null {
                 throw new Error(
                     `${relative}:${index + 1} sets ${key} to a literal value. The bundle would carry it to `
                     + "the platform with your code. Write it as a reference instead — "
-                    + `${key}=\${NPM_TOKEN} — and set the value with \`rebase cloud env set NPM_TOKEN=… --secret\`.`
+                    + `${key}=\${NPM_TOKEN} — and set the value with \`corabase cloud env set NPM_TOKEN=… --secret\`.`
                 );
             }
         });
@@ -762,9 +762,9 @@ function localPackageNames(projectRoot: string): Set<string> {
  * Throws when a declared range is not something the registry can resolve, or
  * when two manifests declare a name at ranges nothing satisfies. The
  * alternative is a bundle that builds green and fails at the deploy's install
- * step, minutes later and on a machine the developer cannot see. `rebase build`
+ * step, minutes later and on a machine the developer cannot see. `corabase build`
  * reports both in its own words first; this is the backstop for every other
- * caller, `rebase cloud deploy` included.
+ * caller, `corabase cloud deploy` included.
  */
 export function collectDeclaredDependencies(projectRoot: string): Record<string, string> {
     const declared: Record<string, string> = {};
@@ -814,7 +814,7 @@ export function collectDeclaredDependencies(projectRoot: string): Record<string,
             // Dockerfile both carry, and then builds and boots the result. The
             // flag is the same one `init` reads to skip its release probe; it
             // is set by that harness and by nothing a user runs.
-            if (protocol && parseEnvBoolean(process.env.REBASE_E2E) === true && protocol === "file:") {
+            if (protocol && parseEnvBoolean(process.env.CORABASE_E2E) === true && protocol === "file:") {
                 declared[name] = version;
                 continue;
             }
@@ -852,7 +852,7 @@ export interface FrameworkDepDrift {
     /** Declared at a version that can never reach the CLI's own. */
     behind: DeclaredFrameworkDep[];
     /**
-     * The distinct lower bounds found across all declared `@rebasepro/*`, when
+     * The distinct lower bounds found across all declared `@corabase/*`, when
      * there is more than one — the project is pinning mixed-era framework
      * packages against each other.
      */
@@ -996,17 +996,17 @@ file: relative }] });
 }
 
 /**
- * Find `@rebasepro/*` dependencies pinned to a version older than this CLI.
+ * Find `@corabase/*` dependencies pinned to a version older than this CLI.
  *
  * This is the only place a developer can be told. In development, every
- * `@rebasepro/*` resolves through pnpm's `link:`/`workspace:` overrides to the
+ * `@corabase/*` resolves through pnpm's `link:`/`workspace:` overrides to the
  * checkout, so the version STRINGS in package.json are never exercised — the
  * project runs fine locally on whatever is on disk, and the declared numbers are
  * first honoured when the runtime npm-installs them from a bundle in the cloud.
  * A project scaffolded at 0.10.0 therefore keeps working on a developer's
  * machine indefinitely while being, in the cloud, a 0.10.0 driver.
  *
- * That matters because the image supplies only `@rebasepro/server`; the database
+ * That matters because the image supplies only `@corabase/server`; the database
  * driver comes from these declarations and a newer runtime never updates it.
  * Every package.json is scanned, `dependencies` and `devDependencies` both,
  * because they have to be bumped together and the one that gets forgotten is the
@@ -1029,7 +1029,7 @@ export function detectFrameworkDepDrift(projectRoot: string, cliVersion: string)
             };
             for (const block of [pkg.dependencies, pkg.devDependencies]) {
                 for (const [name, range] of Object.entries(block ?? {})) {
-                    if (!name.startsWith("@rebasepro/")) continue;
+                    if (!(name.startsWith("@corabase/") || name.startsWith("@rebasepro/"))) continue;
                     if (typeof range !== "string") continue;
                     found.push({ name,
 range,
@@ -1064,7 +1064,7 @@ conflicting: detectDeclaredDepConflicts(projectRoot) };
  * regular expression cannot tell a specifier from a specifier somebody wrote
  * about. The stock template ships one: `backend/resources.ts` documents
  * `import { media } from "../resources";` inside a docblock, tsc preserves the
- * comment, and every `rebase build` of an untouched scaffold printed
+ * comment, and every `corabase build` of an untouched scaffold printed
  * `⚠ 1 import(s) could not be resolved`. A warning that is wrong on the default
  * project teaches people to ignore the warning that predicts a boot failure.
  *
@@ -1125,7 +1125,7 @@ export function commentSpans(source: string): Array<[number, number]> {
  * only when the target file actually exists on disk.
  *
  * `write: false` computes the same answer and leaves every file as it was —
- * `rebase normalize-imports --check`, which reports and must not repair.
+ * `corabase normalize-imports --check`, which reports and must not repair.
  */
 export function normalizeEsmSpecifiers(
     outDir: string,
@@ -1175,7 +1175,7 @@ export function normalizeEsmSpecifiers(
 
                 // Node refuses a JSON module that does not say it is one
                 // (ERR_IMPORT_ATTRIBUTE_MISSING), while tsx and every bundler
-                // accept it, so this form runs under `rebase dev` and dies on
+                // accept it, so this form runs under `corabase dev` and dies on
                 // the runtime. Static or dynamic, the attribute goes where the
                 // form puts it.
                 const after = original.slice(offset + match.length);
@@ -1219,7 +1219,7 @@ unresolved };
  * Remove a previous build so stale output cannot masquerade as current.
  *
  * The containment check matters because this is a recursive force-delete of a
- * path that came from a command-line flag: `rebase build --out ../..` would
+ * path that came from a command-line flag: `corabase build --out ../..` would
  * otherwise erase the parent of the project. The manifest's own paths are
  * checked the same way; a flag deserves no less.
  */
@@ -1288,7 +1288,7 @@ stdio: "pipe" }
         const detail = err instanceof Error ? err.message : String(err);
         throw new Error(
             `Schema generation failed, so the bundle was not written.\n${detail}\n` +
-            "Run `rebase schema generate` to see the full output, or pass --skip-schema " +
+            "Run `corabase schema generate` to see the full output, or pass --skip-schema " +
             "if the committed schema is deliberately hand-maintained."
         );
     }
@@ -1326,7 +1326,7 @@ export function findIgnoredConfigStorageAuthorize(projectRoot: string): string |
 /**
  * A hand-written server entrypoint that a bundle does not use.
  *
- * `rebase dev` runs `backend/src/index.ts` whenever a project has one, so for
+ * `corabase dev` runs `backend/src/index.ts` whenever a project has one, so for
  * the whole of local development that file *is* the server and every route
  * written in it works. A bundle has no entrypoint of its own: the runtime boots
  * the bundle and mounts what the manifest points at — the tables, the backend
@@ -1337,7 +1337,7 @@ export function findIgnoredConfigStorageAuthorize(projectRoot: string): string |
  * deployed green, and answered 404 on every one of them, with the file still
  * sitting in the repository looking exactly like the server.
  *
- * A project that means to own its server process runs `rebase eject`, which
+ * A project that means to own its server process runs `corabase eject`, which
  * writes an entrypoint, a Dockerfile and a compose file together and flips the
  * backend to `runtime: "custom"`. The warning names that route rather than
  * implying the file is a mistake — but eject writes *its* entrypoint, so the
@@ -1391,7 +1391,7 @@ export function bundleUiConfig(projectRoot: string, outDir: string): { source: s
 
 /**
  * Copy the project's `backend/sql/*.sql` — beside the tables directory, where
- * `rebase db push` reads it — into the bundle at the same relative path, for
+ * `corabase db push` reads it — into the bundle at the same relative path, for
  * `entry.sql`: the runtime applies these at boot, after auth and before the
  * policies, as a push does. Drafts (`_`-prefixed) are left out, because
  * nothing applies them. Returns the entry and each file's hash, in the order
@@ -1405,7 +1405,7 @@ export async function bundleSqlFiles(
     const sourceDir = path.join(path.dirname(path.resolve(projectRoot, tablesDir)), "sql");
     if (!fs.existsSync(sourceDir)) return undefined;
     // The driver's reader, so the build carries exactly what a push applies.
-    const { readSqlFiles } = await import("@rebasepro/server-postgres");
+    const { readSqlFiles } = await import("@corabase/server-postgres");
     const files = readSqlFiles(sourceDir);
     if (files.length === 0) return undefined;
     const entry = path.relative(projectRoot, sourceDir).split(path.sep).join("/");
@@ -1503,7 +1503,7 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BuildBun
        half of the project was compiled against something the runtime will
        never install. There is no correct bundle to produce. Here rather than
        in a command, because every command that builds a bundle has to refuse
-       it: `rebase cloud deploy` builds its own, and shipped what `rebase
+       it: `corabase cloud deploy` builds its own, and shipped what `rebase
        build` refused. */
     const conflicts = detectDeclaredDepConflicts(projectRoot);
     if (conflicts.length > 0) throw new Error(describeDepConflicts(conflicts));
@@ -1600,7 +1600,7 @@ export async function buildBundle(options: BuildBundleOptions): Promise<BuildBun
         say(options, chalk.yellow(`  ⚠ ${unusedEntry} is not the bundle's entry point — it is not compiled or shipped.`));
         say(options, chalk.dim(`      The runtime boots the bundle itself and mounts ${compiled}.`));
         say(options, chalk.dim(`      Routes defined there will not exist once deployed: move them to ${paths.functions}/,`));
-        say(options, chalk.dim("      or run `rebase eject`, which writes an entrypoint of its own and owns"));
+        say(options, chalk.dim("      or run `corabase eject`, which writes an entrypoint of its own and owns"));
         say(options, chalk.dim("      the image — it does not adopt this file, and will not replace it"));
         say(options, chalk.dim("      without --force."));
     }
@@ -2035,7 +2035,7 @@ export function vendorDependencies(options: {
     // guard that makes vendoring free: the init container skips installing when
     // `node_modules` is present. So a tree missing the database driver does not
     // start slowly — it does not start at all, with the boot dying on
-    // `Cannot find package "@rebasepro/server-postgres"`, and the step that
+    // `Cannot find package "@corabase/server-postgres"`, and the step that
     // would have installed it declining to run precisely because this directory
     // exists.
     //
@@ -2099,7 +2099,7 @@ export function vendorDependencies(options: {
  *
  * A managed tenant runs one pod, and `bootFromBundle` on the backend path already
  * knows how to serve a SPA — it looks for `entry.static` and mounts `serveSPA`
- * last, behind `REBASE_SERVE_STATIC`. What was missing was anything putting the
+ * last, behind `CORABASE_SERVE_STATIC`. What was missing was anything putting the
  * assets there.
  *
  * The consequence was not subtle. A project whose custom image served its website
@@ -2124,7 +2124,7 @@ export function foldStaticIntoBundle(options: {
     bundleDir: string;
     /** Directory of built frontend assets (the static app's `output`). */
     assetsDir: string;
-    /** The app's name in `rebase.json`. Names its directory inside the bundle. */
+    /** The app's name in `corabase.json`. Names its directory inside the bundle. */
     appName: string;
     /** Public base path this app is served under. Always a path, never a URL. */
     path: string;
@@ -2332,11 +2332,11 @@ manifest,
 fileCount };
 }
 
-/** The `@rebasepro/server` version the project resolves — what it was built against. */
+/** The `@corabase/server` version the project resolves — what it was built against. */
 function resolveServerVersion(projectRoot: string): string {
     const candidates = [
-        path.join(projectRoot, "node_modules", "@rebasepro", "server", "package.json"),
-        path.join(projectRoot, "backend", "node_modules", "@rebasepro", "server", "package.json")
+        path.join(projectRoot, "node_modules", "@corabase", "server", "package.json"),
+        path.join(projectRoot, "backend", "node_modules", "@corabase", "server", "package.json")
     ];
     for (const candidate of candidates) {
         if (!fs.existsSync(candidate)) continue;

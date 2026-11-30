@@ -1,7 +1,7 @@
 /**
  * Detecting a generated Drizzle schema that a library upgrade invalidated.
  *
- * `rebase dev` already warns about drift when a *collection file* changes, and
+ * `corabase dev` already warns about drift when a *collection file* changes, and
  * `--generate` regenerates on start. Neither helps here, because the thing that
  * changed is inside the framework: 0.13 derives `category_id` where 0.12 derived
  * `categorie_id`, from the same unedited collection. No file the watcher looks
@@ -20,8 +20,8 @@
  * The wide question would flag every formatting change as a fatal staleness and
  * make the check impossible to leave switched on.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { generateForeignKeyName, legacyForeignKeyName } from "@rebasepro/utils";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { generateForeignKeyName, legacyForeignKeyName } from "@corabase/utils";
 import {
     compareGeneratedDeclarations,
     describeDeclarationDifferences,
@@ -254,7 +254,7 @@ describe("findMissingGeneratedNames", () => {
 });
 
 /**
- * What `rebase schema stale` says — which, for three of its four paths, was
+ * What `corabase schema stale` says — which, for three of its four paths, was
  * nothing at all: exit 0, zero bytes on stdout, zero on stderr, for a command
  * the top-level help describes as "Report generated schema files the
  * collections have moved past". Indistinguishable from a no-op, from a crash,
@@ -295,7 +295,7 @@ describe("the verdict schema stale prints", () => {
         const printed = said({ ...clean, generatedExists: false });
 
         expect(printed).not.toContain("stale");
-        expect(printed).toContain("rebase schema generate");
+        expect(printed).toContain("corabase schema generate");
         expect(staleVerdict({ ...clean, generatedExists: false }).exitCode).toBe(0);
     });
 
@@ -316,7 +316,7 @@ describe("the verdict schema stale prints", () => {
         // does stop is every tool that reads the file.
         expect(printed).not.toContain("refuse to start");
         expect(printed).toContain("db push");
-        expect(printed).toContain("rebase schema generate");
+        expect(printed).toContain("corabase schema generate");
     });
 
     it("reports a file the collections have moved past, not only a renamed key", () => {
@@ -335,7 +335,7 @@ describe("the verdict schema stale prints", () => {
         expect(verdict.exitCode).toBe(1);
         expect(printed).toContain("not what the current tables generate");
         expect(printed).toContain("projectsDatabaseMode");
-        expect(printed).toContain("rebase schema generate");
+        expect(printed).toContain("corabase schema generate");
     });
 
     it("does not claim a column was renamed when nothing was", () => {
@@ -383,7 +383,7 @@ describe("the verdict schema stale prints", () => {
     });
 
     it("stays silent under --fix when there is nothing to fix", () => {
-        // `rebase dev` runs `schema stale --fix` before every boot with
+        // `corabase dev` runs `schema stale --fix` before every boot with
         // inherited stdio. "Nothing was wrong" is not news a hundred lines into
         // a start-up transcript; the flag is the automated caller's.
         expect(staleVerdict({ ...clean, fix: true }).lines).toEqual([]);
@@ -400,7 +400,7 @@ describe("the verdict schema stale prints", () => {
 });
 
 /**
- * What `schema stale` and `rebase doctor` name about a declaration that moved.
+ * What `schema stale` and `corabase doctor` name about a declaration that moved.
  *
  * A removed column read `Differs in: posts (differs)`, while cli/schema.md says
  * the command names each difference — a missing table, a retyped column, a

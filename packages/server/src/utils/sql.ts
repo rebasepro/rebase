@@ -1,5 +1,5 @@
 import { sql, SQL } from "drizzle-orm";
-import { RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL } from "@rebasepro/types";
+import { RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL } from "@corabase/types";
 
 /**
  * Returns a SQL chunk calling `rebase.uid()` — the current user's ID.

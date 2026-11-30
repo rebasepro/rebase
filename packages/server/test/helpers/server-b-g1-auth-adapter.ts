@@ -1,4 +1,4 @@
-import type { AuthAdapter, AuthAdapterCapabilities } from "@rebasepro/types";
+import type { AuthAdapter, AuthAdapterCapabilities } from "@corabase/types";
 
 /** What an adapter with no built-in auth routes can do: nothing but verify. */
 export const NO_CAPABILITIES: AuthAdapterCapabilities = {

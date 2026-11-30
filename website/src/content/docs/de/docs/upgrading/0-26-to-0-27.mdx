@@ -1,5 +1,5 @@
 ---
-sourceHash: 8d31bda68937de77
+sourceHash: 276f0dc726669ed7
 slug: de/docs/upgrading/0-26-to-0-27
 title: Upgrade von 0.26 auf 0.27
 sidebar_label: 0.26 → 0.27
@@ -30,7 +30,7 @@ Wenn Sie einen der beiden Tage meinten (ODER-Bedingung), belassen Sie es so. Wen
 
 ```typescript
 // backend/crons/first-monday.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * 1",
@@ -61,11 +61,11 @@ Ein abgelehnter Job wird nicht registriert und nicht ausgeführt; der Rest des B
 
 ## 100. Ein verwaltetes Deployment oder eine Vorschau schlägt fehl, wenn eine Funktions- oder Cron-Datei nicht geladen werden kann
 
-Eine Funktions- oder Cron-Datei, die beim Importieren einen Fehler auslöste oder nicht geparst werden konnte, wurde früher übersprungen. Dadurch meldete ein Deploy `✓ Live` und bestand seine Probes, obwohl jede Route dieser Datei mit 404 antwortete. Pods auf Corabase Cloud laufen jetzt mit `REBASE_REQUIRE_FILES_LOADED` auf einer Laufzeitumgebung, die dies unterstützt. Die neue Version geht daher niemals in den Status „ready“, die alte Version bedient weiterhin Anfragen und das Deployment bricht unter Nennung der Datei und des Grundes ab.
+Eine Funktions- oder Cron-Datei, die beim Importieren einen Fehler auslöste oder nicht geparst werden konnte, wurde früher übersprungen. Dadurch meldete ein Deploy `✓ Live` und bestand seine Probes, obwohl jede Route dieser Datei mit 404 antwortete. Pods auf Corabase Cloud laufen jetzt mit `CORABASE_REQUIRE_FILES_LOADED` auf einer Laufzeitumgebung, die dies unterstützt. Die neue Version geht daher niemals in den Status „ready“, die alte Version bedient weiterhin Anfragen und das Deployment bricht unter Nennung der Datei und des Grundes ab.
 
 Ein Projekt, das bisher mit einer solchen Datei im Betrieb war, stößt bei seinem nächsten Deploy darauf. Fleet-Rollouts und Rollbacks sind davon nicht betroffen. Eine Datei, die sich fehlerfrei importieren lässt und keine Funktion oder keinen Job exportiert (wie z. B. ein Helper), wird weiterhin übersprungen.
 
-**Was zu ändern ist:** Führen Sie das Deployment durch und beheben oder löschen Sie anschließend die im Deploy genannte Datei. Außerhalb von Corabase Cloud ändert sich nichts, es sei denn, Sie setzen `REBASE_REQUIRE_FILES_LOADED=true` selbst. Siehe [Umgebung & Konfiguration](/docs/getting-started/configuration/).
+**Was zu ändern ist:** Führen Sie das Deployment durch und beheben oder löschen Sie anschließend die im Deploy genannte Datei. Außerhalb von Corabase Cloud ändert sich nichts, es sei denn, Sie setzen `CORABASE_REQUIRE_FILES_LOADED=true` selbst. Siehe [Umgebung & Konfiguration](/docs/getting-started/configuration/).
 
 ## 101. Ein Browser-Client verwendet standardmäßig Cookie-Auth
 

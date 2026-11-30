@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { buildSdkData, withETag } from "../src";
-import { DataDriver, RebaseApiError, RebaseClientError, RebaseSdkData, SDKTableClient, isUnsupported, type RestFetchService } from "@rebasepro/types";
+import { DataDriver, RebaseApiError, RebaseClientError, RebaseSdkData, SDKTableClient, isUnsupported, type RestFetchService } from "@corabase/types";
 
 /**
  * What the in-process SDK (`buildSdkData(driver)` — `rebase.data`, a hook's

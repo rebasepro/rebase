@@ -1,5 +1,5 @@
 import React from "react";
-import { StorageSource } from "@rebasepro/types";
+import { StorageSource } from "@corabase/types";
 
 /**
  * Three states, and they mean different things:

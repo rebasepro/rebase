@@ -1,4 +1,4 @@
-import type { InitializedDriver } from "@rebasepro/types";
+import type { InitializedDriver } from "@corabase/types";
 
 /**
  * Give every data source's driver the server client its callbacks read as

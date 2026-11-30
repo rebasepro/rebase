@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, IconButton, Button, KeyIcon, Trash2Icon } from "@rebasepro/ui";
+import { Tooltip, IconButton, Button, KeyIcon, Trash2Icon } from "@corabase/ui";
 
 // Tooltip supports both `open` and `defaultOpen` per the .d.ts — use the
 // controlled `open` (+ no-op onOpenChange) to force the visible state, same

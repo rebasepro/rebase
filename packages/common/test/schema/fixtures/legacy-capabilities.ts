@@ -11,13 +11,13 @@
  */
 import type {
     SecurityRule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     LegacyCollectionCallbacks,
     LegacyPostgresCollectionConfig,
     LegacyPostgresProperty,
     LegacyPropertyCallbacks
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 
 /** A `columnType` the planner reads and the legacy union never named (`smallint`, `smallserial`). */
 export function withColumnType<P extends LegacyPostgresProperty>(property: P, columnType: string): P {

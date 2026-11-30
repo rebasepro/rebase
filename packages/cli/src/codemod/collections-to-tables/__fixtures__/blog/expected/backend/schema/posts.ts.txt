@@ -2,7 +2,7 @@
  * Blog posts: the public site reads them, editors write them.
  */
 
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { tags } from "./tags";
 import { authors } from "./authors";
 import { slugify } from "../../config/slugify";

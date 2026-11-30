@@ -1,5 +1,5 @@
 /**
- * `rebase cloud compute` prints every dial, as the docs say it does.
+ * `corabase cloud compute` prints every dial, as the docs say it does.
  *
  * It printed the CPU, memory, replicas, capacity and the database's dials, and
  * left out the two autoscale ones — the replica ceiling and the CPU target —
@@ -45,7 +45,7 @@ function useProject(row: Record<string, unknown>): void {
 beforeEach(() => setJsonModeForTest(true));
 afterEach(() => setJsonModeForTest(false));
 
-describe("rebase cloud compute", () => {
+describe("corabase cloud compute", () => {
     it("reports the autoscale dials in --json", async () => {
         useProject(project);
         const chunks: string[] = [];
@@ -54,7 +54,7 @@ describe("rebase cloud compute", () => {
             return true;
         });
         try {
-            await computeCommand(undefined, ["node", "rebase", "cloud", "compute", "--json"]);
+            await computeCommand(undefined, ["node", "corabase", "cloud", "compute", "--json"]);
         } finally {
             write.mockRestore();
         }
@@ -68,7 +68,7 @@ describe("rebase cloud compute", () => {
         useProject(project);
         const log = vi.spyOn(console, "log").mockImplementation(() => {});
         try {
-            await computeCommand(undefined, ["node", "rebase", "cloud", "compute"]);
+            await computeCommand(undefined, ["node", "corabase", "cloud", "compute"]);
             const printed = log.mock.calls.map(call => call.map(String).join(" ")).join("\n");
             expect(printed).toMatch(/Autoscale ceiling[\s\S]*8/);
             expect(printed).toMatch(/Autoscale CPU target[\s\S]*60/);

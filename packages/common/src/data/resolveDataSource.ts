@@ -3,7 +3,7 @@ import {
     ResolvedDataSource,
     DEFAULT_DATA_SOURCE_KEY,
     getDataSourceCapabilities
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * The subset of a collection needed to resolve its data source. Accepting a

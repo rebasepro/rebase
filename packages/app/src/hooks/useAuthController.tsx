@@ -1,5 +1,5 @@
-import { User } from "@rebasepro/types";
-import { AuthController } from "@rebasepro/cms-types";
+import { User } from "@corabase/types";
+import { AuthController } from "@corabase/cms-types";
 import { useContext } from "react";
 import { AuthControllerContext } from "../contexts/AuthControllerContext";
 

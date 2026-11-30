@@ -10,7 +10,7 @@ A Corabase deployment is two things, not one:
 
 - **The bundle** — your project. Compiled tables, hooks, functions and cron
   jobs, plus a generated manifest describing what they need.
-- **The runtime** — the engine. `@rebasepro/server`, shipped as the published
+- **The runtime** — the engine. `@corabase/server`, shipped as the published
   `rebasepro/server` container image.
 
 They are built, versioned and shipped separately. That single decision is what
@@ -24,7 +24,7 @@ anything you wrote.
   ───────────────                 ──────────────              ─────────────────
   backend/schema/*.ts       ──►   dist-bundle/backend/schema/  ──►  rebasepro/server
   backend/functions/*.ts          dist-bundle/backend/             + /bundle mounted
-  rebase.json                     dist-bundle/manifest.json
+  corabase.json                     dist-bundle/manifest.json
 ```
 
 The runtime you self-host is the same runtime Corabase Cloud runs. There is no
@@ -34,7 +34,7 @@ someone running `docker compose up`.
 ## Building a bundle
 
 ```bash
-rebase build
+corabase build
 ```
 
 This regenerates the database schema from your tables, type-checks and
@@ -89,11 +89,11 @@ whether `entry.tables` is there.
 ## Running a bundle
 
 ```bash
-rebase start                       # locally
+corabase start                       # locally
 docker run -v ./dist-bundle:/bundle rebasepro/server   # anywhere
 ```
 
-`rebase start` loads the bundle in-process, so signals and stack traces reach
+`corabase start` loads the bundle in-process, so signals and stack traces reach
 you directly. Locally it links your already-installed dependencies into the
 bundle so there is no second install; a deployment installs the bundle's own
 `package.json` instead.
@@ -111,7 +111,7 @@ bundles carry `config/collections` — `defineCollection` objects — and a runt
 that reads only `backend/schema` has nothing to read them with; booting one
 would introspect the database instead of serving the declared tables. The
 refusal names the fix: run
-[`rebase migrate collections-to-tables`](/docs/cli/schema/#rebase-migrate) on the
+[`corabase migrate collections-to-tables`](/docs/cli/schema/#corabase-migrate) on the
 project's source, then rebuild the bundle.
 
 **`runtime.contract`** is the interface between a bundle and the engine; 0.31
@@ -128,13 +128,13 @@ image: rebasepro/server:0.38.1   # a newer tag — your bundle is untouched
 
 ## Development uses the same path
 
-`rebase dev` boots the same runtime over your TypeScript source instead of a
+`corabase dev` boots the same runtime over your TypeScript source instead of a
 compiled bundle. Hot reload still works, and development predicts production
 because both go through one boot path rather than two implementations that
 drift.
 
 A project that needs something the stock runtime does not do can still write its
-own `backend/src/index.ts` and import the server as a library. `rebase dev`
+own `backend/src/index.ts` and import the server as a library. `corabase dev`
 detects it and runs it. See [Custom server](/docs/backend/custom-server/) — you
 lose the stock runtime, not the API surface.
 
@@ -149,10 +149,10 @@ every deployment target agrees on.
 | `JWT_SECRET` | Signing secret, at least 32 characters. Required in production. |
 | `CORS_ORIGINS` | Comma-separated origins allowed to call the API. Required in production. |
 | `PORT` | Port to bind. Default `3001` locally, `8080` in the image. |
-| `REBASE_SERVICE_KEY` | Server-to-server key granting admin access. |
-| `REBASE_METRICS` | `true` to expose Prometheus metrics at `/metrics`. |
-| `REBASE_MIGRATE_ON_BOOT` | `ensure` — the default everywhere, production included — runs the additive provisioning pass; `none` leaves the schema alone. Any other value refuses to boot, and the runtime image refuses `push` too. |
-| `REBASE_SERVE_STATIC` | Serve the bundle's static assets from this process. Default on. |
+| `CORABASE_SERVICE_KEY` | Server-to-server key granting admin access. |
+| `CORABASE_METRICS` | `true` to expose Prometheus metrics at `/metrics`. |
+| `CORABASE_MIGRATE_ON_BOOT` | `ensure` — the default everywhere, production included — runs the additive provisioning pass; `none` leaves the schema alone. Any other value refuses to boot, and the runtime image refuses `push` too. |
+| `CORABASE_SERVE_STATIC` | Serve the bundle's static assets from this process. Default on. |
 
 Several databases and several buckets are configured by suffixing the variable
 with the source key — see [Multiple databases and
@@ -167,4 +167,4 @@ buckets](/docs/backend/multiple-sources/).
 | `GET /api/meta/schema-version` | The current schema version. Unauthenticated — it is a version stamp, not a schema. |
 | `GET /api/schema/tables` | The tables, as each caller may see them — what the admin panel renders from. See [Endpoints](/docs/backend/endpoints/#schema). |
 | `GET /api/meta/contract` | The schema version, the runtime, and every table as an administrator sees it. Needs `schema:read`. |
-| `GET /metrics` | Prometheus metrics, when `REBASE_METRICS=true`. |
+| `GET /metrics` | Prometheus metrics, when `CORABASE_METRICS=true`. |

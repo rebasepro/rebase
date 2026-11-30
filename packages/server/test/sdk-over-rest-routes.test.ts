@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono } from "hono";
-import { createRebaseClient } from "@rebasepro/client";
-import type { BatchWriteOperation, DataDriver, SaveProps } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { createRebaseClient } from "@corabase/client";
+import type { BatchWriteOperation, DataDriver, SaveProps } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { RestApiGenerator } from "../src/api/rest/api-generator";
 import { errorHandler } from "../src/api/errors";

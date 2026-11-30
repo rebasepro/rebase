@@ -1,9 +1,9 @@
 import { describe, it, expect, jest } from "@jest/globals";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { isSchemaDefinitionError } from "@rebasepro/common";
-import type { TableDescriptor } from "@rebasepro/types";
-import type { LegacyAnyCollectionConfig, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { isSchemaDefinitionError } from "@corabase/common";
+import type { TableDescriptor } from "@corabase/types";
+import type { LegacyAnyCollectionConfig, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { generateTypedefs } from "../src/generate-types";
 import { toTableAccessor } from "../src/utils";
 import { LEGACY_FIXTURES } from "./fixtures/legacy-collections";

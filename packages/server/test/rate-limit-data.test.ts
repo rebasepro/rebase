@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from "@jest/globals";
 import { Hono, type Context } from "hono";
-import type { ApiKeyMasked } from "@rebasepro/types";
+import type { ApiKeyMasked } from "@corabase/types";
 import type { HonoEnv } from "../src/api/types";
 import { createDataRateLimiter, createDataRateLimitCheck } from "../src/auth/rate-limiter";
 import { MemoryRateLimitStore, RateLimitStore } from "../src/auth/rate-limit-store";

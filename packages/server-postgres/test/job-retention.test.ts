@@ -9,7 +9,7 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { createJobStore, type JobStore } from "../../server/src/jobs";
 
 /** Parameterised statements through the extended protocol, DDL through the simple one. */

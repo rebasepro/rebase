@@ -1,7 +1,7 @@
 import React from "react";
 import { render, renderHook } from "@testing-library/react";
-import { Rebase, useBuildEffectiveRoleController } from "@rebasepro/app";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import { Rebase, useBuildEffectiveRoleController } from "@corabase/app";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 import { fakeClient, fakeStorageSource } from "../helpers/fakes";
 
 /**

@@ -1,5 +1,5 @@
 /**
- * Which of the project's databases a `rebase db push | generate | migrate`
+ * Which of the project's databases a `corabase db push | generate | migrate`
  * acts on.
  *
  * A project may declare several Postgres databases (`database("analytics")` in
@@ -24,7 +24,7 @@ import {
     declaredResources,
     resourceEnvSuffix,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** The default database's migration directory, relative to the backend. POSIX: it is also a URL path. */
 export const DEFAULT_MIGRATIONS_DIR = "drizzle/migrations";
@@ -52,7 +52,7 @@ export interface DatabaseTarget {
      * would hand each the other's `CREATE TABLE`s.
      */
     migrationsDir: string;
-    /** What a printed `rebase db …` command needs to reach this database again: `""`, or ` --database analytics`. */
+    /** What a printed `corabase db …` command needs to reach this database again: `""`, or ` --database analytics`. */
     commandSuffix: string;
 }
 

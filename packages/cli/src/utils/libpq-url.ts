@@ -11,14 +11,14 @@
  *   postgresql://u:p@h:5432/db?options=-c%20search_path=public&sslmode=disable
  *
  * unusable by every libpq caller — `pg_dump`/`pg_restore` behind
- * `rebase db backup|restore`, and a plain `psql "$DATABASE_URL"`. It is not a
+ * `corabase db backup|restore`, and a plain `psql "$DATABASE_URL"`. It is not a
  * version quirk: Postgres 15 through 18 all refuse it.
  *
- * `rebase init` generated exactly that string until 2026-08-18, and the failure
+ * `corabase init` generated exactly that string until 2026-08-18, and the failure
  * is invisible day to day because node-postgres parses URLs itself and accepts
- * it — so `rebase dev` and `rebase db push` work while backups do not. Fixing
+ * it — so `corabase dev` and `corabase db push` work while backups do not. Fixing
  * the generator does nothing for projects that already exist, which is what
- * these functions are for: `rebase doctor` reads them off disk and reports.
+ * these functions are for: `corabase doctor` reads them off disk and reports.
  */
 
 /** A query parameter whose value carries a literal `=`. */

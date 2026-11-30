@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { authors } from "../../../backend/schema/authors";
 import { text, openInNewTab } from "./lib/actions";
 import { joinParts } from "./lib/display";

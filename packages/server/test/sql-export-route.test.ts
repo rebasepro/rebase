@@ -2,8 +2,8 @@ import { describe, expect, it, afterEach } from "@jest/globals";
 import { Hono } from "hono";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import type { DataDriver, SqlCursor } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { DataDriver, SqlCursor } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { initializeRebaseBackend } from "../src/init";
 import { generateAccessToken } from "../src/auth/jwt";

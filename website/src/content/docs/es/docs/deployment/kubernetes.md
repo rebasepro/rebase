@@ -1,5 +1,5 @@
 ---
-sourceHash: 55704eebc8373155
+sourceHash: a5f4b8da13b43fae
 title: Kubernetes
 sidebar_label: Kubernetes
 description: Despliega Corabase en un clúster de Kubernetes con el chart oficial de Helm — un Deployment o varios, un Job de migración que gestiona el esquema y aplicaciones estáticas en el mismo host.
@@ -40,7 +40,7 @@ en tiempo de renderizado en lugar de sorpresas en tiempo de ejecución; consulta
 sesión y cambia la contraseña; estos valores se almacenan en un Secret.
 
 Adminístralos fuera de banda apuntando `existingSecret` a un Secret que contenga
-`REBASE_ADMIN_EMAIL` y `REBASE_ADMIN_PASSWORD` junto con `DATABASE_URL` y el resto.
+`CORABASE_ADMIN_EMAIL` y `CORABASE_ADMIN_PASSWORD` junto con `DATABASE_URL` y el resto.
 
 El chart despliega **únicamente el runtime**. No despliega Postgres: utiliza
 CloudNativePG, una base de datos administrada o tu propio StatefulSet, y apunta
@@ -92,15 +92,15 @@ para conocer la función de cada rol y por qué querrías separarlos.
 Lo que el chart añade respecto a hacerlo manualmente es que **deriva las configuraciones
 cuyo modo de fallo es el silencio**, a partir de los valores que ya le proporcionaste:
 
-- `REBASE_ROLE` por unidad: `all` en la api cuando no hay unidad de functions, de modo que siga sirviendo tus funciones
-- `REBASE_MIGRATE_ON_BOOT=none` en todas partes, ya que el Job de migración gestiona el esquema
-- `REBASE_CRON_SCHEDULER=false` / `REBASE_JOB_WORKERS=false` en la api en cuanto existe un worker
+- `CORABASE_ROLE` por unidad: `all` en la api cuando no hay unidad de functions, de modo que siga sirviendo tus funciones
+- `CORABASE_MIGRATE_ON_BOOT=none` en todas partes, ya que el Job de migración gestiona el esquema
+- `CORABASE_CRON_SCHEDULER=false` / `CORABASE_JOB_WORKERS=false` en la api en cuanto existe un worker
 - `TRUSTED_PROXY_HOPS` en la unidad de functions
-- `REBASE_RATE_LIMIT_STORE=sql` tan pronto como un segundo proceso sirve HTTP
+- `CORABASE_RATE_LIMIT_STORE=sql` tan pronto como un segundo proceso sirve HTTP
 
-Un `REBASE_ROLE` incorrecto no sirve HTTP mientras que `/health` sigue respondiendo,
+Un `CORABASE_ROLE` incorrecto no sirve HTTP mientras que `/health` sigue respondiendo,
 por lo que la comprobación de preparación (readiness) pasa y cada solicitud devuelve
-un 404. La falta de `REBASE_MIGRATE_ON_BOOT` provoca un bucle de reinicios (crash loop)
+un 404. La falta de `CORABASE_MIGRATE_ON_BOOT` provoca un bucle de reinicios (crash loop)
 cuya causa queda en un registro que nadie está mirando. El chart escribe todos ellos,
 y `config.env` no puede sobrescribirlos.
 
@@ -144,7 +144,7 @@ de la imagen en un Deployment. El backend no se reinicia.
 
 `migrationJob.enabled` (el valor predeterminado) ejecuta un Job con hook
 `pre-install,pre-upgrade` que aprovisiona y finaliza, y cada pod se inicia con
-`REBASE_MIGRATE_ON_BOOT=none`. Nada en la ruta de las peticiones es responsable
+`CORABASE_MIGRATE_ON_BOOT=none`. Nada en la ruta de las peticiones es responsable
 del esquema de las tablas, lo cual es la respuesta más limpia posible a "exactamente
 un proceso aprovisiona el esquema": deja de ser una regla que alguien deba recordar.
 Los pods siguen manteniendo actualizadas al arrancar las tablas propias del
@@ -155,7 +155,7 @@ bajo tu propio proceso de cambios.
 
 `mode: ensure` crea lo que falta, de manera aditiva, y es el único modo que acepta
 la imagen del runtime. `push` se rechaza en el arranque: aplicar cambios en el
-esquema de tablas es destructivo, y `rebase db push` desde un checkout o CI realiza
+esquema de tablas es destructivo, y `corabase db push` desde un checkout o CI realiza
 un simulacro (dry-run) del cambio, rechaza los cambios destructivos sin confirmación
 y puede realizar una copia de seguridad previamente; nada de lo cual puede hacer
 un pod que se inicia sin supervisión.

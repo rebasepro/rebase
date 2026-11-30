@@ -1,4 +1,4 @@
-import type { PluginFormActionProps } from "@rebasepro/cms-types";
+import type { PluginFormActionProps } from "@corabase/cms-types";
 import { hasEntityId } from "../../util/identity";
 import React from "react";
 ;

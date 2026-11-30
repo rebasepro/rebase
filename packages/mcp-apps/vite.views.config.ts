@@ -12,7 +12,7 @@ import { mcpViewInlineIntoHtml, mcpViewWithoutLazyExtras } from "../app/src/mcp_
  * in a sandboxed iframe whose CSP allows no network, so every chunk is
  * inlined (and what the admin loads lazily but a view does without is left
  * out), with the same helpers a project's own view is built with
- * (`rebaseMcpViewPlugin` in `@rebasepro/app/vitePlugin`). The second stage
+ * (`rebaseMcpViewPlugin` in `@corabase/app/vitePlugin`). The second stage
  * (`vite.config.ts`) inlines the page into `dist/index.js`.
  */
 const PACKAGES = path.resolve(import.meta.dirname, "..");
@@ -27,10 +27,10 @@ export default defineConfig({
             // other package built first and the module graph holds one copy
             // of each — the admin panel's contexts are matched by identity.
             // The admin's MCP view runtime whole, from source: the published
-            // `@rebasepro/cms/mcp-view` subpath exports only its entry points.
-            { find: /^@rebasepro\/cms\/mcp-view$/, replacement: `${PACKAGES}/cms/src/mcp_view/index.tsx` },
-            { find: /^@rebasepro\/([a-z-]+)$/, replacement: `${PACKAGES}/$1/src/index.ts` },
-            // The admin panel's router, as `@rebasepro/cms` resolves it.
+            // `@corabase/cms/mcp-view` subpath exports only its entry points.
+            { find: /^@corabase\/cms\/mcp-view$/, replacement: `${PACKAGES}/cms/src/mcp_view/index.tsx` },
+            { find: /^@corabase\/([a-z-]+)$/, replacement: `${PACKAGES}/$1/src/index.ts` },
+            // The admin panel's router, as `@corabase/cms` resolves it.
             { find: /^react-router$/, replacement: path.resolve(PACKAGES, "cms/node_modules/react-router") }
         ],
         dedupe: ["react", "react-dom", "react-router"]

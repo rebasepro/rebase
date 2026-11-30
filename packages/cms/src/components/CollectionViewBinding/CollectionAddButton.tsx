@@ -1,8 +1,8 @@
 import React, { useContext } from "react";
 import { createPortal } from "react-dom";
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { usePermissions, useTranslation } from "@rebasepro/app";
-import { Button, IconButton, iconSize, PlusIcon } from "@rebasepro/ui";
+import type { AdminCollection } from "@corabase/cms-types";
+import { usePermissions, useTranslation } from "@corabase/app";
+import { Button, IconButton, iconSize, PlusIcon } from "@corabase/ui";
 import { useToolbarLabels, useToolbarTrailingSlot } from "../CollectionTableBinding/internal/CollectionTableToolbar";
 import { CollectionViewScopeContext } from "./CollectionViewScope";
 

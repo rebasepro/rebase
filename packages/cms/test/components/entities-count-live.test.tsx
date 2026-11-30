@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { act, render } from "@testing-library/react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * The toolbar's count follows rows other people add and remove.
@@ -16,7 +16,7 @@ import type { AdminCollection } from "@rebasepro/cms-types";
 let listenCount: jest.Mock | undefined;
 const count = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useData: () => ({ table: () => ({ count, ...(listenCount ? { listenCount } : {}) }) }),
     useDataChangeVersion: () => 0
 }));

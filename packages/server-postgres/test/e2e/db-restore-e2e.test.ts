@@ -1,5 +1,5 @@
 /**
- * `rebase db restore`, run as a developer runs it, against a real Postgres.
+ * `corabase db restore`, run as a developer runs it, against a real Postgres.
  *
  * - Into a database that already holds what the backup creates, without
  *   `--clean`: it ended in pg_restore's `schema "rebase" already exists` and
@@ -9,7 +9,7 @@
  *   nothing.
  * - With no terminal and no `--yes`: "Aborted. No changes were made." never
  *   said to pass `--yes`, as `db reset`, `db pull` and `db branch prune` do.
- * - With `--clean`, over a database `rebase db migrate` had run on: pg_restore
+ * - With `--clean`, over a database `corabase db migrate` had run on: pg_restore
  *   dropped every table the backup holds, then stopped at `DROP SCHEMA rebase`,
  *   which `rebase.atlas_schema_revisions` blocked, and said "What it restored
  *   before that stays" about a database it had emptied. It now replaces the
@@ -54,7 +54,7 @@ function cleanEnv(connectionString: string): Record<string, string> {
     return env;
 }
 
-describe("rebase db restore", () => {
+describe("corabase db restore", () => {
     let container: PgContainer;
     let admin: pg.Client;
     let backend: string;
@@ -120,8 +120,8 @@ describe("rebase db restore", () => {
         expect(restored.exitCode, said).toBe(1);
         expect(said).toMatch(/"rebase" already holds schema rebase, table public\.posts, table rebase\.users, which this backup creates/);
         expect(said).toMatch(/Nothing was restored or changed/);
-        expect(said).toContain(`rebase db restore ${dumpFile} --clean`);
-        expect(said).toContain(`rebase db restore ${dumpFile} --create-db --target-db <new name>`);
+        expect(said).toContain(`corabase db restore ${dumpFile} --clean`);
+        expect(said).toContain(`corabase db restore ${dumpFile} --create-db --target-db <new name>`);
         // Refused before the roles step, and in its own words.
         expect(said).not.toMatch(/Roles: \d+ applied/);
         expect(said).not.toMatch(/Command failed/);
@@ -189,7 +189,7 @@ describe("rebase db restore", () => {
         const restored = await cli(["db", "restore", dumpFile, "--create-db", "--target-db", "migrated", "--yes"]);
         expect(restored.exitCode, restored.all).toBe(0);
 
-        // `rebase db migrate --baseline`, as on any project: it writes
+        // `corabase db migrate --baseline`, as on any project: it writes
         // `rebase.atlas_schema_revisions`, which the backup was taken before.
         const migrations = path.join(backend, "drizzle", "migrations");
         fs.mkdirSync(migrations, { recursive: true });

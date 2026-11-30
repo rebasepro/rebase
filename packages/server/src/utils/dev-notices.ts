@@ -2,13 +2,13 @@
  * Advice a development server gives once per project, not once per boot.
  *
  * Some boot warnings describe the machine rather than the code: nothing the
- * developer does next will change them, so repeating one at every `rebase dev`
+ * developer does next will change them, so repeating one at every `corabase dev`
  * start and every hot restart only pushes the warnings that do change out of
  * the terminal. Such a notice is shown the first time and remembered in the
  * project's `.rebase/notices.json` (the gitignored directory that already holds
  * `state.json`), keyed by what it is about.
  *
- * The project is `REBASE_DEV_PROJECT_ROOT`, which `rebase dev` sets on the
+ * The project is `CORABASE_DEV_PROJECT_ROOT`, which `corabase dev` sets on the
  * backend it spawns. A process started any other way has no project to
  * remember in, so it remembers for its own lifetime only.
  *
@@ -52,7 +52,7 @@ export function firstTimeForProject(
     if (shownThisProcess.has(key)) return false;
     shownThisProcess.add(key);
 
-    const projectRoot = env.REBASE_DEV_PROJECT_ROOT;
+    const projectRoot = env.CORABASE_DEV_PROJECT_ROOT;
     if (!projectRoot) return true;
 
     const file = noticesPath(projectRoot);

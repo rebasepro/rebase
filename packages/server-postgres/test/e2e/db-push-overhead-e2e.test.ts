@@ -1,5 +1,5 @@
 /**
- * What a `rebase db push` costs around the work itself.
+ * What a `corabase db push` costs around the work itself.
  *
  * Every step of a push used to open its own connection to the database: the
  * auth bootstrap, the connectivity probe, each catalogue read behind Atlas's
@@ -30,7 +30,7 @@ const __dirname = path.dirname(__filename);
 const pkgRoot = path.resolve(__dirname, "../..");
 const monorepoRoot = path.resolve(pkgRoot, "../..");
 
-const AUTHORS_TS = `import { col, defineTable } from "@rebasepro/types";
+const AUTHORS_TS = `import { col, defineTable } from "@corabase/types";
 
 export const authors = defineTable("authors", {
     columns: {
@@ -43,7 +43,7 @@ export const authors = defineTable("authors", {
 });
 `;
 
-const POSTS_TS = `import { col, defineTable, rel } from "@rebasepro/types";
+const POSTS_TS = `import { col, defineTable, rel } from "@corabase/types";
 import { authors } from "./authors";
 
 export const posts = defineTable("posts", {

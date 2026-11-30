@@ -1,9 +1,9 @@
 import type { AuthController } from "../controllers/auth";
-import type { RebaseSdkData } from "@rebasepro/types";
-import type { User } from "@rebasepro/types";
+import type { RebaseSdkData } from "@corabase/types";
+import type { User } from "@corabase/types";
 
 import type { AppView } from "../controllers/navigation";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export type CollectionConfigsBuilder<EC extends AdminCollection = AdminCollection> = (params: {
     user: User | null,

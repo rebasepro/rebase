@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 interface RenameGroupDialogProps {
     open: boolean;

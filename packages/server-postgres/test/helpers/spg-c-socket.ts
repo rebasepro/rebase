@@ -15,7 +15,7 @@ import type {
     RealtimeProvider,
     SchemaAdmin,
     SQLAdmin
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { SocketDataDriver, SocketRealtimeService } from "../../src/websocket";
 import type { RealtimeClientSocket } from "../../src/services/realtimeService";
 

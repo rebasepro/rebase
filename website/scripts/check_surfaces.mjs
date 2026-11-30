@@ -2,7 +2,7 @@
  * Source gate over the marketing site's grounds — the one check that would have
  * caught `--color-page-raised: #14161b`.
  *
- * The site shares `@rebasepro/ui`'s surface ladder (see the "Semantic surfaces"
+ * The site shares `@corabase/ui`'s surface ladder (see the "Semantic surfaces"
  * block in ui/theme.css). It still has its own ground SCALE — base, raised, the
  * two chroma slabs — because "which kind of section is this" is a marketing
  * question the product has no opinion about. What it must not have again is its

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useReducer } from "react";
-import type { TableAccessor, TableTrashAccessor, RebaseData } from "@rebasepro/cms-types";
-import { toSnakeCase } from "@rebasepro/utils";
+import type { TableAccessor, TableTrashAccessor, RebaseData } from "@corabase/cms-types";
+import { toSnakeCase } from "@corabase/utils";
 
 /**
  * Says that a collection's rows changed, to every view of it in one `<Rebase>`.

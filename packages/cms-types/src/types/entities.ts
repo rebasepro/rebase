@@ -1,4 +1,4 @@
-import type { SearchMatch } from "@rebasepro/types";
+import type { SearchMatch } from "@corabase/types";
 
 /**
  * Representation of a entity fetched from the driver

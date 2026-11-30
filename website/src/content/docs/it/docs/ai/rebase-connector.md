@@ -1,5 +1,5 @@
 ---
-sourceHash: ac69ac2fc8ec14ff
+sourceHash: 972ae30a19192357
 title: Collega Claude a Corabase
 sidebar_label: Connettore Corabase
 description: Un unico connettore MCP per tutti i tuoi progetti Corabase, su Corabase Cloud o self-hosted — aggiungilo una sola volta in Claude, accedi con il tuo account Corabase e leggi, distribuisci e modifica i tuoi progetti con gli accessi che hai nella console, con ogni modifica confermata preventivamente.
@@ -35,7 +35,7 @@ I tuoi progetti Corabase Cloud sono già disponibili. Questa è l'intera configu
 Esegui questo comando una volta per ogni server che ospiti autonomamente:
 
 ```bash
-rebase cloud connect https://admin.example.com
+corabase cloud connect https://admin.example.com
 ```
 
 Aggiunge l'istanza al tuo account Corabase e stampa due variabili. Impostale
@@ -44,8 +44,8 @@ quindi segnala che è connesso. All'interno della cartella del progetto ti propo
 di scriverle nel file `.env` per te.
 
 ```bash
-REBASE_PLATFORM_TOKEN_KEY=…
-REBASE_PLATFORM_TOKEN_AUDIENCE=linked:…
+CORABASE_PLATFORM_TOKEN_KEY=…
+CORABASE_PLATFORM_TOKEN_AUDIENCE=linked:…
 ```
 
 Da quel momento in poi Claude elencherà l'istanza accanto ai tuoi progetti Cloud,
@@ -63,11 +63,11 @@ esegue i suoi cron job. Deploy, variabili d'ambiente e log rimangono sul tuo ser
 - **Le chiamate passano attraverso Corabase Cloud.** Claude comunica con il connettore
   e il connettore con il tuo server. Un server che non connetti mai mantiene il proprio
   [remote MCP endpoint](/docs/ai/remote-mcp/), senza nulla nel mezzo.
-- **Per disconnetterne uno**, esegui `rebase cloud connect --remove https://admin.example.com`,
+- **Per disconnetterne uno**, esegui `corabase cloud connect --remove https://admin.example.com`,
   oppure rimuovi le due variabili dal server.
 
 L'aggiunta di un'istanza richiede il ruolo di owner o admin dell'organizzazione,
-esattamente come per accedere ai dati di un progetto. `rebase cloud connect --list`
+esattamente come per accedere ai dati di un progetto. `corabase cloud connect --list`
 mostra quelle che hai aggiunto.
 
 ## Cosa può fare Claude con esso
@@ -98,14 +98,14 @@ Gli altri quattro apportano modifiche in produzione e ciascuno richiede prima un
 | `env` | Imposta o rimuove variabili d'ambiente; la modifica si applica al deployment successivo |
 | `cron` | Esegue un cron job subito, oppure ne attiva o disattiva uno |
 
-La distribuzione del codice dalla tua macchina locale rimane gestita tramite la CLI (`rebase cloud deploy`) e
+La distribuzione del codice dalla tua macchina locale rimane gestita tramite la CLI (`corabase cloud deploy`) e
 il [server MCP locale](/docs/ai/mcp/), che copre anche lo sviluppo locale,
 la generazione dello schema e i branch del database.
 
 ## Skill
 
 Il connettore fornisce inoltre le 24 [skill dell'agente Corabase](/docs/ai/skills/),
-le stesse che `rebase skills install` copia all'interno di un progetto. Claude ne carica una
+le stesse che `corabase skills install` copia all'interno di un progetto. Claude ne carica una
 quando l'attività lo richiede: come definire una tabella, scrivere un hook, configurare l'autenticazione,
 distribuire. Non è necessario installare alcunché. Claude Code le elenca come
 `<connector>:rebase-tables` e così via, con il nome assegnato al connettore.

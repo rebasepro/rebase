@@ -1,5 +1,5 @@
 import React from "react";
-import { Slider } from "@rebasepro/ui";
+import { Slider } from "@corabase/ui";
 
 export const Basic = () => (
     <div className="w-[320px] p-6">

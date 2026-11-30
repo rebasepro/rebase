@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
-import type { ReadQuery, TableDescriptor, TableHooks } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
+import type { ReadQuery, TableDescriptor, TableHooks } from "@corabase/types";
 
 import { createCallContext } from "../../src";
 import { compileTables } from "../../src/schema/compile-tables";

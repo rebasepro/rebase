@@ -169,7 +169,7 @@ and purges the stamped rows.
 changed since you read it:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
@@ -192,7 +192,7 @@ conditional edits chain without a read in between. A row a `listenById()`
 callback receives carries the version that frame shows:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 let shown: Record<string, unknown> | undefined;
 client.data.posts.listenById(1, (post) => {

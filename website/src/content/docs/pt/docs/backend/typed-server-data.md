@@ -1,5 +1,5 @@
 ---
-sourceHash: f57a8ae030d7e978
+sourceHash: 80b2647dbe7f212d
 title: Dados tipados no lado do servidor
 sidebar_label: Dados tipados no lado do servidor
 description: "Registre o tipo Database gerado uma vez, e context.data, rebase.dataAsAdmin e o rebase que uma função ou cron recebe serão tipados a partir dele: linhas, filtros, ordenações, includes e entradas de escrita."
@@ -24,7 +24,7 @@ o seu próprio módulo `backend/schema`, que não precisa da execução de codeg
 ## Registrar o `Database` gerado
 
 ```bash
-rebase generate-sdk --register
+corabase generate-sdk --register
 ```
 
 Além do SDK em `generated/sdk/`, isso grava dois arquivos em
@@ -34,7 +34,7 @@ declara o registro:
 ```ts
 import type { Database } from "./database.types";
 
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         database: Database;
     }
@@ -48,17 +48,17 @@ registro em vez de serem importados de `generated/sdk/`, que fica fora do
 fazia antes. O `--register` recusa-se a sobrescrever um `register.ts` que ele não
 tenha criado.
 
-A flag é memorizada em `rebase.json`, como `"registerDatabase": true` no
-app de backend, de modo que cada `rebase generate-sdk` posterior, e `rebase dev` a cada
+A flag é memorizada em `corabase.json`, como `"registerDatabase": true` no
+app de backend, de modo que cada `corabase generate-sdk` posterior, e `corabase dev` a cada
 alteração em `backend/schema/`, mantém ambos os arquivos atualizados. O `.gitignore`
 do scaffold ignora os diretórios `generated/`, portanto, um clone novo não tem nenhum dos
-arquivos até que algo os gere novamente. O `rebase build` (e o
-`rebase cloud deploy`, que compila o mesmo bundle) grava esses arquivos a partir das
-tabelas antes de compilar, portanto, um job de CI que executa `rebase build` em um clone
+arquivos até que algo os gere novamente. O `corabase build` (e o
+`corabase cloud deploy`, que compila o mesmo bundle) grava esses arquivos a partir das
+tabelas antes de compilar, portanto, um job de CI que executa `corabase build` em um clone
 novo compila hooks tipados. Uma etapa de CI que compila o backend de outra forma
-(`tsc`, `pnpm build`) ainda precisa do `rebase generate-sdk` primeiro, ou hooks que
+(`tsc`, `pnpm build`) ainda precisa do `corabase generate-sdk` primeiro, ou hooks que
 leem linhas tipadas compilarão contra o `context.data` não tipado e falharão. Um projeto
-sem `rebase.json` continua registrando enquanto o
+sem `corabase.json` continua registrando enquanto o
 `backend/generated/register.ts` estiver presente. Para voltar aos dados não tipados
 no lado do servidor, remova `registerDatabase` e exclua `backend/generated/`.
 
@@ -69,7 +69,7 @@ e é tipado diretamente a partir de seus `defineTable`s:
 
 ```ts
 // backend/rebase-env.d.ts
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         tables: typeof import("./schema");
     }
@@ -93,7 +93,7 @@ schema é uma dependência cíclica que o TypeScript rejeita.
 
 ```ts
 // backend/schema/orders.ts — a hook
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -118,7 +118,7 @@ naquele hook é um erro de tipo.
 
 ```ts
 // backend/functions/stats.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/", async (c) => {
@@ -132,7 +132,7 @@ export default defineFunction((app, { rebase }) => {
 
 ```ts
 // backend/crons/cleanup.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     name: "Cleanup",
@@ -177,7 +177,7 @@ Um helper que recebe `context.data` ou `rebase.dataAsAdmin` referencia o
 tipo registrado, mantendo-se tipado e aceitando ambos:
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@rebasepro/types";
+import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
 
 export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });

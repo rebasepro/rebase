@@ -1,7 +1,7 @@
 import { describe, it, expect } from "@jest/globals";
 import fs from "fs";
 import path from "path";
-import { resourceKind, resourceKinds } from "@rebasepro/types";
+import { resourceKind, resourceKinds } from "@corabase/types";
 import { ACCOUNT_SCOPED_STORAGE_BASES } from "../src/boot/sources";
 import { resourceResolver, unbindableKinds } from "../src/boot/resource-resolvers";
 
@@ -15,7 +15,7 @@ import { resourceResolver, unbindableKinds } from "../src/boot/resource-resolver
  * `STORAGE_REGION` and `STORAGE_PUBLIC_URL`, none of which
  * `resolveStorageBackend` has ever read, while omitting `S3_ACCESS_KEY_ID` and
  * `S3_SECRET_ACCESS_KEY`, without which a bucket cannot be reached at all. The
- * database kind advertised `REBASE_DB_POOL_MAX` for a resolver that reads
+ * database kind advertised `CORABASE_DB_POOL_MAX` for a resolver that reads
  * `DB_POOL_MAX` — a real variable, but a process-global pool ceiling rather than
  * a per-source binding, so the `__<KEY>` form a binder would write reads
  * nothing.
@@ -70,7 +70,7 @@ describe("envBases matches the resolver", () => {
     });
 
     it("account-scoped bases are exactly the ones read through the account reader", () => {
-        // `ACCOUNT_SCOPED_STORAGE_BASES` is what `rebase status` uses to tell a
+        // `ACCOUNT_SCOPED_STORAGE_BASES` is what `corabase status` uses to tell a
         // developer that an unset `S3_ACCESS_KEY_ID__MEDIA` is not the whole
         // story, because the bucket names an account. It is a second statement
         // of a fact the resolver already encodes in WHICH reader it passes each
@@ -97,7 +97,7 @@ describe("envBases matches the resolver", () => {
         // kind — topic, queue, cron, function and whatever comes next — to the
         // same rule from the outside: the runtime must know how to bind it,
         // and the bases it says it reads must be the bases the kind declares.
-        // The topic kind escaped the old per-kind tests with `REBASE_TOPIC_URL`,
+        // The topic kind escaped the old per-kind tests with `CORABASE_TOPIC_URL`,
         // a name nothing read, which is why this iterates the registry rather
         // than naming kinds.
         expect(unbindableKinds()).toEqual([]);

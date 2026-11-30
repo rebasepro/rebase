@@ -3,7 +3,7 @@ import { defineCollection } from "../../../legacy-model";
 import type { AnyCollectionConfig } from "../../../legacy-model";
 import usersCollection from "./users";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "role" uses the enum type "user_role_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "user_roles_role" and a conversion Postgres cannot cast.
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).

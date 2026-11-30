@@ -19,7 +19,7 @@
  *
  * @module
  */
-import type { AnyRpcDef } from "@rebasepro/types";
+import type { AnyRpcDef } from "@corabase/types";
 
 /** Runs one statement as the caller: `getSql(c)`. */
 export type RpcSqlRunner = (query: string, options?: { params?: unknown[]; write?: boolean }) => Promise<Record<string, unknown>[]>;

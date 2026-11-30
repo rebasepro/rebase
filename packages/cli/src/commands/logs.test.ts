@@ -1,6 +1,6 @@
 /**
- * `rebase logs`: one entry of a server's log buffer as a person reads it —
- * the way `rebase cloud logs --runtime` prints a record, with the metadata of
+ * `corabase logs`: one entry of a server's log buffer as a person reads it —
+ * the way `corabase cloud logs --runtime` prints a record, with the metadata of
  * every level on the line, not only of warnings and errors.
  */
 import { stripVTControlCharacters } from "node:util";

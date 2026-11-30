@@ -1,11 +1,11 @@
-# @rebasepro/ui
+# @corabase/ui
 
 React component library and design system for the Corabase ecosystem. Built on Radix UI primitives, Tailwind CSS, and lucide-react icons.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/ui
+pnpm add @corabase/ui
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -19,12 +19,12 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ## What This Package Does
 
-`@rebasepro/ui` provides all the shared UI primitives used across Corabase packages (`@rebasepro/studio`, `@rebasepro/cms`, etc.). It wraps Radix UI components with Corabase's design tokens and Tailwind styling, and re-exports lucide-react icons so other packages don't need direct icon dependencies.
+`@corabase/ui` provides all the shared UI primitives used across Corabase packages (`@corabase/studio`, `@corabase/cms`, etc.). It wraps Radix UI components with Corabase's design tokens and Tailwind styling, and re-exports lucide-react icons so other packages don't need direct icon dependencies.
 
 Import the stylesheet in your app:
 
 ```typescript
-import "@rebasepro/ui/index.css";
+import "@corabase/ui/index.css";
 ```
 
 ## Key Exports
@@ -78,7 +78,7 @@ import "@rebasepro/ui/index.css";
 ### Re-exported Radix Primitives
 
 ```typescript
-import { Portal, PopoverPrimitive, Slot } from "@rebasepro/ui";
+import { Portal, PopoverPrimitive, Slot } from "@corabase/ui";
 ```
 
 ### Style Mixins
@@ -122,9 +122,9 @@ To render an icon whose name is only known at runtime, use `<LucideIconByName na
 ## Quick Start
 
 ```tsx
-import { Button, TextField, Typography, cls } from "@rebasepro/ui";
-import { SearchIcon } from "@rebasepro/ui";
-import "@rebasepro/ui/index.css";
+import { Button, TextField, Typography, cls } from "@corabase/ui";
+import { SearchIcon } from "@corabase/ui";
+import "@corabase/ui/index.css";
 
 function MyForm() {
     return (
@@ -142,6 +142,6 @@ function MyForm() {
 
 ## Related Packages
 
-- `@rebasepro/studio` — Dev tools layer (depends on this package)
-- `@rebasepro/cms` — CMS layer (depends on this package)
-- `@rebasepro/app` — Core framework (uses this for shared UI)
+- `@corabase/studio` — Dev tools layer (depends on this package)
+- `@corabase/cms` — CMS layer (depends on this package)
+- `@corabase/app` — Core framework (uses this for shared UI)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 import { useInsightsEngine } from "./InsightsProvider";
 import { sourceCacheKey, type SourceResult } from "./InsightsEngine";
 

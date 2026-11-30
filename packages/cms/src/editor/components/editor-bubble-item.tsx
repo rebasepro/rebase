@@ -1,5 +1,5 @@
 import { type ComponentPropsWithoutRef, type ReactNode, forwardRef } from "react";
-import { Slot } from "@rebasepro/ui";
+import { Slot } from "@corabase/ui";
 import { useProseMirrorContext } from "../hooks/useProseMirrorContext";
 
 interface EditorBubbleItemProps {

@@ -1,5 +1,5 @@
 ---
-sourceHash: 776516fd0baa7e40
+sourceHash: e39c733be20a146f
 title: Tenancy
 sidebar_label: Tenancy
 description: Delimita cada fila de una tabla a un sitio, organización o espacio de trabajo con una sola declaración de tenant, aplicada mediante la seguridad a nivel de fila de Postgres.
@@ -21,7 +21,7 @@ Dado que Postgres lo hace cumplir, el panel de administración, la API REST, el 
 Cuando cada usuario pertenece exactamente a un tenant, colóquelo en su token de sesión e indique el nombre del claim:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -42,7 +42,7 @@ Cuando los usuarios trabajan en varios tenants (un editor en dos sitios, un cons
 
 ```ts
 // backend/schema/site-members.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 // One row per person per site they work on.
 export const siteMembers = defineTable("site_members", {
@@ -59,7 +59,7 @@ export const siteMembers = defineTable("site_members", {
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {

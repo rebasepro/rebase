@@ -6,7 +6,7 @@ import { openRebase, type OpenedRebase } from "../src/index";
  *
  * Its result was pinned to `RebaseServerClient<unknown>`, so `dataAsAdmin`
  * took any collection by any name and any field with any value — before and
- * after `rebase generate-sdk --register` — while the same line in a function
+ * after `corabase generate-sdk --register` — while the same line in a function
  * was checked. It defaults to `RegisteredDatabase` now, and takes a
  * `Database` of its own as a type argument.
  *

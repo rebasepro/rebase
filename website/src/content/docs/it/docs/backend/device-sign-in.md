@@ -1,11 +1,11 @@
 ---
-sourceHash: 7d3ae3f3075d49a8
+sourceHash: f8f069fd2c363f14
 title: Accesso da dispositivo
 sidebar_label: Accesso da dispositivo
-description: "Consenti a un terminale o a un altro dispositivo privo di browser di accedere tramite uno con browser: un codice breve, un link e l'approvazione di un utente autenticato. Il Device Authorization Grant di RFC 8628, come utilizzato da rebase cloud login."
+description: "Consenti a un terminale o a un altro dispositivo privo di browser di accedere tramite uno con browser: un codice breve, un link e l'approvazione di un utente autenticato. Il Device Authorization Grant di RFC 8628, come utilizzato da corabase cloud login."
 ---
 
-Un terminale, un'app per smart TV o uno script non dispongono di un browser proprio, e digitare una password al loro interno è qualcosa da evitare. L'accesso da dispositivo delega il lavoro a un browser in cui l'utente ha già effettuato l'accesso: il dispositivo mostra un codice breve e un link, l'utente lo approva lì e il dispositivo riceve una sessione in risposta. Segue l'RFC 8628, l'OAuth 2.0 device authorization grant; è il modo in cui `rebase cloud login` accede a Corabase Cloud.
+Un terminale, un'app per smart TV o uno script non dispongono di un browser proprio, e digitare una password al loro interno è qualcosa da evitare. L'accesso da dispositivo delega il lavoro a un browser in cui l'utente ha già effettuato l'accesso: il dispositivo mostra un codice breve e un link, l'utente lo approva lì e il dispositivo riceve una sessione in risposta. Segue l'RFC 8628, l'OAuth 2.0 device authorization grant; è il modo in cui `corabase cloud login` accede a Corabase Cloud.
 
 ```ts
 auth: {
@@ -57,4 +57,4 @@ Cosa garantisce la sicurezza:
 
 Le route sono `POST /auth/device`, `POST /auth/device/token`, `GET /auth/device/:code`, `POST /auth/device/approve` e `POST /auth/device/deny`. `/auth/config` restituisce `deviceLogin: true` quando è attivo.
 
-Passi successivi: le restanti [opzioni `auth`](/docs/backend/authentication/), l'[indice degli endpoint](/docs/backend/endpoints/) e i [codici di errore](/docs/backend/errors/) restituiti dalle route di approvazione, nonché [`rebase cloud login`](/docs/cli/cloud/), che effettua l'accesso in questo modo.
+Passi successivi: le restanti [opzioni `auth`](/docs/backend/authentication/), l'[indice degli endpoint](/docs/backend/endpoints/) e i [codici di errore](/docs/backend/errors/) restituiti dalle route di approvazione, nonché [`corabase cloud login`](/docs/cli/cloud/), che effettua l'accesso in questo modo.

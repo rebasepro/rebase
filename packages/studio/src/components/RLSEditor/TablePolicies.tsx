@@ -15,7 +15,7 @@ import {
     Tooltip,
     Trash2Icon,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import {
     ConfirmationDialog,
     useApiBase,
@@ -26,10 +26,10 @@ import {
     useStudioSchemaEditing,
     useTableDescriptors,
     useTranslation
-} from "@rebasepro/app";
-import { policyToSecurityRule, REBASE_INTERNAL_PREFIXES, REBASE_INTERNAL_SCHEMAS } from "@rebasepro/common";
-import { adminRequestPolicyName } from "@rebasepro/utils";
-import type { JunctionPolicyDescriptor, PostgresPolicy, SecurityRule, TableDescriptor } from "@rebasepro/types";
+} from "@corabase/app";
+import { policyToSecurityRule, CORABASE_INTERNAL_PREFIXES, CORABASE_INTERNAL_SCHEMAS } from "@corabase/common";
+import { adminRequestPolicyName } from "@corabase/utils";
+import type { JunctionPolicyDescriptor, PostgresPolicy, SecurityRule, TableDescriptor } from "@corabase/types";
 import { PolicyEditor } from "./PolicyEditor";
 import { isCancellation, saveRules } from "./saveRules";
 import { applyPolicyEdit, type PolicyEditRefusal, type PolicyRule } from "./policyRules";
@@ -70,8 +70,8 @@ export function classifyTableClient(
 ): TableCategory {
     if (isMappedToCollection) return "collection";
     if (
-        REBASE_INTERNAL_SCHEMAS.includes(schemaName) ||
-        REBASE_INTERNAL_PREFIXES.some((prefix) => tableName.startsWith(prefix))
+        CORABASE_INTERNAL_SCHEMAS.includes(schemaName) ||
+        CORABASE_INTERNAL_PREFIXES.some((prefix) => tableName.startsWith(prefix))
     ) {
         return "internal";
     }

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e21b0515cf58869
+sourceHash: fed3b383148859df
 title: Tâches en arrière-plan
 sidebar_label: Tâches en arrière-plan
 description: Une file d'attente de tâches durable basée sur Postgres — des traitements qui survivent à un redémarrage, réessayés avec backoff, avec conservation des échecs plutôt que leur abandon.
@@ -22,7 +22,7 @@ Utilisez-le pour les tâches qui ne doivent pas être perdues et ne doivent pas 
 ## Activation
 
 :::note[Emplacement de cette configuration]
-**Runtime managé** — nulle part. `jobs` prend des *fonctions* de gestionnaires, ce qu'aucune variable d'environnement ni aucun export de `backend/storage.ts` ou `backend/hooks.ts` ne peut véhiculer, de sorte qu'un projet généré par scaffolding ne peut pas activer la file d'attente. Exécutez `rebase eject` (ou écrivez un [serveur personnalisé](/docs/backend/custom-server/)) pour y accéder. `REBASE_JOB_WORKERS` dans `.env` détermine uniquement si les workers d'une file d'attente déjà activée s'exécutent dans *ce* processus.
+**Runtime managé** — nulle part. `jobs` prend des *fonctions* de gestionnaires, ce qu'aucune variable d'environnement ni aucun export de `backend/storage.ts` ou `backend/hooks.ts` ne peut véhiculer, de sorte qu'un projet généré par scaffolding ne peut pas activer la file d'attente. Exécutez `corabase eject` (ou écrivez un [serveur personnalisé](/docs/backend/custom-server/)) pour y accéder. `CORABASE_JOB_WORKERS` dans `.env` détermine uniquement si les workers d'une file d'attente déjà activée s'exécutent dans *ce* processus.
 
 **Éjecté** — le bloc `jobs` sur `initializeRebaseBackend({ … })`, comme ci-dessous.
 
@@ -74,7 +74,7 @@ Un gestionnaire échoue en levant une exception. Il n'y a pas de `return false` 
 
 - **Tentatives restantes** → retour à l'état `pending`, avec `run_at` repoussé par le backoff (1s, 5s, 25s… plafonné à une heure ; surchargeable avec `backoff`).
 - **Plus de tentatives** → `failed`, et la ligne *reste*. Une file d'attente qui supprime silencieusement ce qu'elle n'a pas pu traiter ne peut être distinguée d'une file d'attente qui n'a rien à faire.
-- **Un échec qu'aucune nouvelle tentative ne peut corriger** → levez `PermanentJobError`, issu de `@rebasepro/server` : la tâche passe à `failed` dès cette tentative, avec le message renseigné dans son `last_error`, au lieu d'épuiser inutilement ses tentatives restantes.
+- **Un échec qu'aucune nouvelle tentative ne peut corriger** → levez `PermanentJobError`, issu de `@corabase/server` : la tâche passe à `failed` dès cette tentative, avec le message renseigné dans son `last_error`, au lieu d'épuiser inutilement ses tentatives restantes.
 
 ```sql
 SELECT task, attempts, last_error, updated_at
@@ -128,14 +128,14 @@ Une instance ne réserve que les tâches pour lesquelles elle dispose d'un gesti
 
 ## Scans des orphelins de stockage
 
-`rebase storage orphans` s'exécute sur cette file d'attente lorsqu'elle est activée : chaque scan, et chaque suppression issue d'un scan, est une tâche `storage.orphans`, avec une seule tentative. Le backend enregistre lui-même le gestionnaire, dans chaque processus où le stockage est configuré, et seuls les processus dont les workers de tâches sont activés l'exécutent. Un scan est soumis à `timeoutMs` comme n'importe quelle tâche ; par conséquent, une source trop volumineuse pour être analysée en 15 minutes nécessite un `timeoutMs` plus élevé, ou 0. Sans la file d'attente, le serveur exécute le scan au sein de son propre processus. Voir [la CLI](/docs/cli/#rebase-storage).
+`corabase storage orphans` s'exécute sur cette file d'attente lorsqu'elle est activée : chaque scan, et chaque suppression issue d'un scan, est une tâche `storage.orphans`, avec une seule tentative. Le backend enregistre lui-même le gestionnaire, dans chaque processus où le stockage est configuré, et seuls les processus dont les workers de tâches sont activés l'exécutent. Un scan est soumis à `timeoutMs` comme n'importe quelle tâche ; par conséquent, une source trop volumineuse pour être analysée en 15 minutes nécessite un `timeoutMs` plus élevé, ou 0. Sans la file d'attente, le serveur exécute le scan au sein de son propre processus. Voir [la CLI](/docs/cli/#corabase-storage).
 
 ## Webhooks durables
 
 [`WebhookDispatcher`](/docs/recipes/webhooks) met par défaut ses envois en file d'attente en mémoire, ce qui signifie qu'un plantage ou un déploiement survenant entre la modification et l'envoi entraîne la perte de l'événement. Associez-lui la file d'attente et chaque livraison devient une ligne dans la base :
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@rebasepro/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
 const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
 

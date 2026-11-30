@@ -15,7 +15,7 @@
  * @module
  */
 
-import type { RealtimeSocketTotals } from "@rebasepro/types";
+import type { RealtimeSocketTotals } from "@corabase/types";
 
 /**
  * Who ended a socket.

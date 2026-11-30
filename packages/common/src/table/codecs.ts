@@ -1,5 +1,5 @@
-import type { ColumnDescriptor, ColumnType } from "@rebasepro/types";
-import { isNumericColumnType, isTextColumnType } from "@rebasepro/types";
+import type { ColumnDescriptor, ColumnType } from "@corabase/types";
+import { isNumericColumnType, isTextColumnType } from "@corabase/types";
 
 /**
  * How a column's value is encoded on its way to and from Postgres, read from

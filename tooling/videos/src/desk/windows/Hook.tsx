@@ -146,7 +146,7 @@ export const ScanWindow: React.FC<{
     </div>
 );
 
-const CMD = "npx @rebasepro/rls-check";
+const CMD = "npx @corabase/rls-check";
 /** Lines of report per frame once it starts printing: a burst, as a tool
  *  prints, not a stream. */
 const BURST = 6;

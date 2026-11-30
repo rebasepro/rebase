@@ -1,7 +1,7 @@
 import React from "react";
-import { getCollectionDataPath } from "@rebasepro/cms-types";
-import { useTranslation } from "@rebasepro/app";
-import { SearchBar } from "@rebasepro/ui";
+import { getCollectionDataPath } from "@corabase/cms-types";
+import { useTranslation } from "@corabase/app";
+import { SearchBar } from "@corabase/ui";
 import { CollectionTableToolbar, useToolbarLabels } from "../CollectionTableBinding/internal/CollectionTableToolbar";
 import { FiltersButton } from "./FiltersButton";
 import { CollectionViewStartActions } from "./CollectionViewStartActions";

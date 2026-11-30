@@ -22,10 +22,10 @@
  *    Kubernetes also sets `K_SERVICE`, so a pod is never warned about.
  */
 
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
 /** Environment variable that permanently silences the scale-to-zero warning. */
-export const CRON_ALWAYS_ON_ENV = "REBASE_CRON_ALWAYS_ON";
+export const CRON_ALWAYS_ON_ENV = "CORABASE_CRON_ALWAYS_ON";
 
 /** The subset of `process.env` this module reads. */
 export type EnvLike = Record<string, string | undefined>;
@@ -91,7 +91,7 @@ const MAX_NAMED_JOBS = 10;
  *  1. `NODE_ENV=production` — a laptop or CI run is not at risk.
  *  2. At least one *enabled* job is registered — nothing to lose otherwise.
  *  3. The environment looks like a freezable platform (see above).
- *  4. `REBASE_CRON_ALWAYS_ON` is not set to a truthy value.
+ *  4. `CORABASE_CRON_ALWAYS_ON` is not set to a truthy value.
  */
 export function buildScaleToZeroWarning(
     jobs: WarnableJob[],

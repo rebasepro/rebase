@@ -10,7 +10,7 @@
  * could not upgrade an aged database at all. Renaming first — the same
  * metadata-only statement boot runs — leaves Atlas nothing to plan.
  */
-import { declaredDatabaseExtensions, type CompiledTable } from "@rebasepro/types";
+import { declaredDatabaseExtensions, type CompiledTable } from "@corabase/types";
 import { planSchema } from "./plan/plan-schema";
 import { diffPlanAgainstCatalogue, type LegacyForeignKey } from "./plan/diff-plan";
 import { readExistingSchema, type Queryable } from "./ensure-tables";

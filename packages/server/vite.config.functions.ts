@@ -6,11 +6,11 @@ import { defineConfig } from "vite";
 import { oneByteSource } from "../../tooling/scripts/one-byte-source";
 
 /**
- * The second build of this package: `@rebasepro/server/functions` and
- * `@rebasepro/server/schema` — the two entry points that must load without
+ * The second build of this package: `@corabase/server/functions` and
+ * `@corabase/server/schema` — the two entry points that must load without
  * the server. (`schema` is what a `backend/schema` file imports: the table
- * builders and `policy`, re-exported from `@rebasepro/types` and inlined
- * here, so `rebase db generate` and a frontend's type import evaluate no
+ * builders and `policy`, re-exported from `@corabase/types` and inlined
+ * here, so `corabase db generate` and a frontend's type import evaluate no
  * server module.)
  *
  * It is a separate config rather than a second entry in `vite.config.ts`
@@ -36,7 +36,7 @@ import { oneByteSource } from "../../tooling/scripts/one-byte-source";
  * trusting this config, because the failure mode being guarded against is
  * exactly a build setting that quietly stops being true.
  *
- * A third entry, `@rebasepro/server/esm-resolve-cache`, is here for the other
+ * A third entry, `@corabase/server/esm-resolve-cache`, is here for the other
  * half of that property: it must load without the server, because the
  * runtime's entrypoints install it before they import the server. It is
  * Node-only, so Node built-ins are external rather than stubbed.
@@ -91,8 +91,8 @@ export default defineConfig(() => ({
         // exists to keep out.
         conditions: ["import", "module", "default"],
         alias: {
-            "@rebasepro/common": path.resolve(__dirname, "../common/src"),
-            "@rebasepro/types": path.resolve(__dirname, "../types/src")
+            "@corabase/common": path.resolve(__dirname, "../common/src"),
+            "@corabase/types": path.resolve(__dirname, "../types/src")
         }
     },
     // See `oneByteSource` and the same line in `vite.config.ts`.

@@ -22,7 +22,7 @@ import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import { logger } from "../src/utils/logger";
 import { DataDriver } from "../../types/src/controllers/data_driver";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { tablesFromCollections } from "./helpers/tables";
 
 const collections: LegacyCollectionConfig[] = [

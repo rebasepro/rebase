@@ -1,5 +1,5 @@
 /**
- * CLI command: rebase resources
+ * CLI command: corabase resources
  *
  * Shows what a project declares, and keeps the committed graph honest.
  *
@@ -23,16 +23,16 @@ import {
     writeResourceGraphFile,
     type ProjectedResource
 } from "../resources/derive";
-import { declaredSubscriptions, type RebaseBackendAppConfig } from "@rebasepro/types";
+import { declaredSubscriptions, type RebaseBackendAppConfig } from "@corabase/types";
 
 function usage(): void {
     console.log(`
-${chalk.bold("rebase resources")} — what this project needs
+${chalk.bold("corabase resources")} — what this project needs
 
-  ${chalk.blue("rebase resources")}            List them, declared and implicit
-  ${chalk.blue("rebase resources --write")}    Regenerate ${RESOURCE_GRAPH_FILENAME}
-  ${chalk.blue("rebase resources --check")}    Fail if the committed graph is stale
-  ${chalk.blue("rebase resources --json")}     The same set, machine-readable; with --check or --write,
+  ${chalk.blue("corabase resources")}            List them, declared and implicit
+  ${chalk.blue("corabase resources --write")}    Regenerate ${RESOURCE_GRAPH_FILENAME}
+  ${chalk.blue("corabase resources --check")}    Fail if the committed graph is stale
+  ${chalk.blue("corabase resources --json")}     The same set, machine-readable; with --check or --write,
                                their result too (a failed check is an error envelope, exit 1)
 
 A resource is declared in config code — ${chalk.gray('database("analytics"), bucket("media"), topic("signups")')} —
@@ -46,7 +46,7 @@ marked ${chalk.gray("implicit")}, and neither is written to that file — the ho
 /**
  * Render the projection the way somebody reads it: grouped by kind, key first.
  *
- * The projection, not the raw graph. `rebase status` has always included the
+ * The projection, not the raw graph. `corabase status` has always included the
  * implicit default database and bucket and this listing did not, so the two
  * commands answered "what does this project need" differently on the same stock
  * scaffold. There is no "no resources declared" case any more: a backend has a
@@ -122,7 +122,7 @@ export async function resourcesCommand(rawArgs: string[]): Promise<void> {
                 failAsJson(
                     "This project declares no backend app, so it declares no resources.",
                     "no_backend_app",
-                    "Add a backend app to rebase.json, or run `rebase apps init`."
+                    "Add a backend app to corabase.json, or run `corabase apps init`."
                 );
             }
             console.error(chalk.red("This project declares no backend app, so it declares no resources."));
@@ -133,7 +133,7 @@ export async function resourcesCommand(rawArgs: string[]): Promise<void> {
     } catch (err) {
         if (err instanceof ManifestError) {
             if (asJson) {
-                failAsJson(err.message, "manifest_invalid", "Fix rebase.json, then run this again.",
+                failAsJson(err.message, "manifest_invalid", "Fix corabase.json, then run this again.",
                     err.issues.map(issue => ({ path: issue.path, message: issue.message })));
             }
             console.error(chalk.red(err.message));
@@ -162,7 +162,7 @@ export async function resourcesCommand(rawArgs: string[]): Promise<void> {
         return;
     }
 
-    // The projection, so this and `rebase status --json` describe the same
+    // The projection, so this and `corabase status --json` describe the same
     // set. `version` is kept so a reader of either can tell them apart from a
     // future shape. `--check` and `--write` add what they did to it: `--json`
     // changes how the answer is printed, never which question is answered — it
@@ -202,7 +202,7 @@ export async function resourcesCommand(rawArgs: string[]): Promise<void> {
             failAsJson(
                 `${RESOURCE_GRAPH_FILENAME} is ${state}.`,
                 `resource_graph_${state}`,
-                "Regenerate it with `rebase resources --write`, and commit it."
+                "Regenerate it with `corabase resources --write`, and commit it."
             );
         }
         console.error(chalk.red(`\n✗ ${RESOURCE_GRAPH_FILENAME} is ${state}.\n`));
@@ -210,7 +210,7 @@ export async function resourcesCommand(rawArgs: string[]): Promise<void> {
             "  A host reads this file to decide what to provision, so a stale one means the\n" +
             "  console offers one set of resources while the runtime asks for another.\n"
         );
-        console.error(`  Regenerate it:  ${chalk.blue("rebase resources --write")}\n`);
+        console.error(`  Regenerate it:  ${chalk.blue("corabase resources --write")}\n`);
         process.exitCode = 1;
         return;
     }

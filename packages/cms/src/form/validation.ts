@@ -1,10 +1,10 @@
-import type { Properties } from "@rebasepro/cms-types";
-import type { ArrayProperty, MapProperty, NumberProperty, Property, BooleanProperty, DateProperty, GeopointProperty, ReferenceProperty, RelationProperty, StringProperty, StringPropertyValidationSchema, VectorProperty, BinaryProperty } from "@rebasepro/cms-types";
+import type { Properties } from "@corabase/cms-types";
+import type { ArrayProperty, MapProperty, NumberProperty, Property, BooleanProperty, DateProperty, GeopointProperty, ReferenceProperty, RelationProperty, StringProperty, StringPropertyValidationSchema, VectorProperty, BinaryProperty } from "@corabase/cms-types";
 ;
 import { z, ZodTypeAny } from "zod";
 import { deepEqual as isDeepEqual } from "fast-equals";
-import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE, isPropertyBuilder, enumToObjectEntries } from "@rebasepro/cms-types";
-import { getValueInPath, hydrateRegExp, isPlainObject, prettifyIdentifier } from "@rebasepro/utils";
+import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE, isPropertyBuilder, enumToObjectEntries } from "@corabase/cms-types";
+import { getValueInPath, hydrateRegExp, isPlainObject, prettifyIdentifier } from "@corabase/utils";
 
 /** Whether an authored relation yields many rows. Derived from its kind. */
 /**

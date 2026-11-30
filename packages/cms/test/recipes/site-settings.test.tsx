@@ -3,8 +3,8 @@
  */
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { compileTables } from "@rebasepro/common";
-import { CollectionsProvider } from "@rebasepro/cms";
+import { compileTables } from "@corabase/common";
+import { CollectionsProvider } from "@corabase/cms";
 import { db, InRebase } from "./recipe_harness";
 import { SITE_SETTINGS_ID, SiteSettingsPage, siteSettings, siteSettingsCms } from "../../recipes/site-settings";
 

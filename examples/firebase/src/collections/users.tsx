@@ -1,4 +1,4 @@
-import { defineFirestoreCollection } from "@rebasepro/firebase";
+import { defineFirestoreCollection } from "@corabase/firebase";
 
 /**
  * Users collection – mirrors the Corabase demo `users` Firestore collection.

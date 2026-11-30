@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { loadOpenApiGenerator, mountOpenApiDocs } from "./docs";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import type { HonoEnv } from "../api/types";
 import { tablesFromCollections } from "../../test/helpers/tables";
 import { createRequireAuth, requireAdmin } from "../auth/middleware";
@@ -9,7 +9,7 @@ import { createRequireAuth, requireAdmin } from "../auth/middleware";
  * Whether the OpenAPI spec is REACHABLE — not whether it is published.
  *
  * `resolveEnableSwagger` used to return false in production whenever
- * REBASE_ENABLE_SWAGGER was unset, which is every managed tenant. The mount then
+ * CORABASE_ENABLE_SWAGGER was unset, which is every managed tenant. The mount then
  * returned early and `/api/docs` did not exist, so Corabase Cloud's console — whose
  * API Explorer fetches exactly that path — answered 404 for every project on the
  * platform, permanently. Nothing distinguished that from a project with no API.

@@ -58,9 +58,9 @@ import {
     type ColumnDescriptor,
     type ColumnType,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { createHash } from "node:crypto";
-import { toSnakeCase, toPostgresIdentifier } from "@rebasepro/utils";
+import { toSnakeCase, toPostgresIdentifier } from "@corabase/utils";
 
 /** Schema-qualified so a collection outside `public` still resolves them. */
 const HELPER_SCHEMA = "public";
@@ -547,7 +547,7 @@ export const searchColumnStamps = (spec: SearchColumnSpec): SearchColumnStamp[] 
  * the migration path: `ADD COLUMN IF NOT EXISTS` does nothing to a column that
  * exists, so a re-generated `search.sql` would stamp a stale column with the
  * new block's fingerprint and the next boot would find them in agreement.
- * Guarding first means the file refuses instead — `rebase db push` is attended,
+ * Guarding first means the file refuses instead — `corabase db push` is attended,
  * and the operator reading the failure is the person who changed the block.
  */
 export const searchStampGuards = (spec: SearchColumnSpec): string[] =>

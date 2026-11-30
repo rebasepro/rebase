@@ -1,4 +1,4 @@
-import { defineFunction, requireAuth } from "@rebasepro/server";
+import { defineFunction, requireAuth } from "@corabase/server";
 
 /** The longest window a caller may ask for, so one request cannot scan the whole table. */
 const MAX_WINDOW_MS = 366 * 86_400_000;

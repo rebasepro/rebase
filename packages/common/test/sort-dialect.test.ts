@@ -1,4 +1,4 @@
-import type { OrderByTuple } from "@rebasepro/types";
+import type { OrderByTuple } from "@corabase/types";
 import {
     OrderBySpecError,
     deserializeOrderBy,

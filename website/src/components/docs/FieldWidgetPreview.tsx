@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useCallback } from "react";
-import { RichTextEditor } from "@rebasepro/cms/editor";
+import { RichTextEditor } from "@corabase/cms/editor";
 import {
     TextField,
     TextareaAutosize,
@@ -43,7 +43,7 @@ import {
     ChevronDownIcon,
     ArrowRightToLineIcon,
     iconSize
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /**
  * All possible field widget preview variants.

@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeAll } from "@jest/globals";
 import { Hono } from "hono";
-import type { AuthAdapter, DataDriver } from "@rebasepro/types";
+import type { AuthAdapter, DataDriver } from "@corabase/types";
 
 import { createAuthMiddleware } from "../src/auth/middleware";
 import { createAdapterAuthMiddleware } from "../src/auth/adapter-middleware";

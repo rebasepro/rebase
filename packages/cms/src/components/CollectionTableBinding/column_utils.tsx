@@ -1,10 +1,10 @@
-import type { Properties, Property, RelationProperty } from "@rebasepro/cms-types";
+import type { Properties, Property, RelationProperty } from "@corabase/cms-types";
 import React from "react";
 import { DateColumnFormatting, getTableCellAlignment, getTablePropertyColumnWidth } from "./internal/common";
-import { FilterValues } from "@rebasepro/types";
-import { VirtualTableColumn } from "@rebasepro/ui";
+import { FilterValues } from "@corabase/types";
+import { VirtualTableColumn } from "@corabase/ui";
 import { getResolvedPropertyInPath } from "../../util/property_utils";
-import { getColumnKeysForProperty, isPropertyFilterable, isReadOnly } from "@rebasepro/app";
+import { getColumnKeysForProperty, isPropertyFilterable, isReadOnly } from "@corabase/app";
 
 export function buildIdColumn(largeLayout?: boolean): VirtualTableColumn {
     return {

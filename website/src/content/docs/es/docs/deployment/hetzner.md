@@ -1,5 +1,5 @@
 ---
-sourceHash: 1e294bbc007eb5c7
+sourceHash: 9e8f9be94b3e611f
 title: Despliegue de Corabase en Hetzner Cloud
 description: Despliega un proyecto de Corabase en un único servidor de Hetzner Cloud con su propio archivo Docker Compose y Caddy para HTTPS, o aprovisiónalo con Terraform, para alojamiento basado en la UE.
 sidebar_label: Hetzner Cloud
@@ -7,16 +7,16 @@ sidebar_label: Hetzner Cloud
 
 Hetzner Cloud ofrece una relación rendimiento-precio excepcionalmente buena y es una opción sólida para proyectos que necesitan soberanía de datos europea, con centros de datos en Núremberg, Falkenstein y Helsinki.
 
-Nada aquí es específico de Hetzner con respecto a tu proyecto. Un despliegue de Corabase se compone de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `rebase build`, y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y en una máquina de Hetzner. Moverse entre ellos es un cambio de infraestructura, no de aplicación.
+Nada aquí es específico de Hetzner con respecto a tu proyecto. Un despliegue de Corabase se compone de dos piezas separables: la imagen de runtime publicada y el **bundle** que produce `corabase build`, y el mismo bundle se ejecuta bajo Docker Compose en un portátil, en Corabase Cloud, bajo el [Helm chart](/docs/deployment/kubernetes) y en una máquina de Hetzner. Moverse entre ellos es un cambio de infraestructura, no de aplicación.
 
 Dos formas de lograrlo:
 
-- **[Un servidor, desde tu proyecto](#un-servidor-desde-tu-proyecto):** el `docker-compose.yml` generado por `rebase init`, en un servidor que creas manualmente. Las subidas de archivos permanecen en el disco del servidor.
+- **[Un servidor, desde tu proyecto](#un-servidor-desde-tu-proyecto):** el `docker-compose.yml` generado por `corabase init`, en un servidor que creas manualmente. Las subidas de archivos permanecen en el disco del servidor.
 - **[Terraform](#terraform):** un módulo que aprovisiona el servidor, el firewall, la IP, TLS y un volumen que sobrevive al host.
 
 ## Un servidor, desde tu proyecto
 
-Un proyecto creado con `rebase init` ya incluye el despliegue: un `docker-compose.yml` que ejecuta Postgres y el runtime publicado con tu bundle montado, sirve el panel de administración en `/` y la API en `/api` desde un único contenedor, y guarda las subidas en un volumen. Esta sección coloca ese archivo en un servidor y sitúa Caddy delante para HTTPS.
+Un proyecto creado con `corabase init` ya incluye el despliegue: un `docker-compose.yml` que ejecuta Postgres y el runtime publicado con tu bundle montado, sirve el panel de administración en `/` y la API en `/api` desde un único contenedor, y guarda las subidas en un volumen. Esta sección coloca ese archivo en un servidor y sitúa Caddy delante para HTTPS.
 
 ### 1. Crear el servidor
 
@@ -42,26 +42,26 @@ mkdir -p /opt/my-app
 Desde tu proyecto, en tu máquina:
 
 ```bash
-rebase build
+corabase build
 rsync -a docker-compose.yml .env dist-bundle root@<server-ip>:/opt/my-app/
 ```
 
-`rebase build` compila tus tablas, funciones y crons en `dist-bundle/`, junto con sus dependencias y el panel de administración compilado. No hay ninguna imagen de aplicación que compilar: el servidor ejecuta la imagen de runtime publicada con ese directorio montado en él.
+`corabase build` compila tus tablas, funciones y crons en `dist-bundle/`, junto con sus dependencias y el panel de administración compilado. No hay ninguna imagen de aplicación que compilar: el servidor ejecuta la imagen de runtime publicada con ese directorio montado en él.
 
 ### 4. Adaptar la configuración para producción
 
-En el servidor, edita `/opt/my-app/.env`. `rebase init` lo rellenó para tu portátil. Modifica estas líneas:
+En el servidor, edita `/opt/my-app/.env`. `corabase init` lo rellenó para tu portátil. Modifica estas líneas:
 
 ```env
 CORS_ORIGINS=https://app.example.com
-REBASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_EMAIL=you@example.com
 ```
 
-Mantén los valores generados para `DATABASE_PASSWORD`, `JWT_SECRET`, `REBASE_SERVICE_KEY` y `REBASE_ADMIN_PASSWORD`, o reemplázalos por valores nuevos usando `openssl rand -hex 32`. El archivo de Compose los lee desde aquí y se detendrá con un mensaje indicando cualquiera que falte.
+Mantén los valores generados para `DATABASE_PASSWORD`, `JWT_SECRET`, `CORABASE_SERVICE_KEY` y `CORABASE_ADMIN_PASSWORD`, o reemplázalos por valores nuevos usando `openssl rand -hex 32`. El archivo de Compose los lee desde aquí y se detendrá con un mensaje indicando cualquiera que falte.
 
 El archivo pasa al servicio `api` únicamente las variables que este especifica, por lo que el resto de `.env` —entre ellas `NODE_ENV=development`— no llega al runtime. El servicio se ejecuta con `NODE_ENV=production`. Cualquier variable que el archivo no liste debe colocarse en el bloque `environment:` del servicio.
 
-`REBASE_ADMIN_EMAIL` y `REBASE_ADMIN_PASSWORD` corresponden al primer administrador. En producción, la primera cuenta que se registra no se promociona automáticamente, por lo que el runtime crea esta en el primer inicio, mientras la tabla de usuarios está vacía. Inicia sesión con ella y cambia la contraseña. Consulta [Tu primer administrador](/docs/getting-started/deployment/#your-first-admin).
+`CORABASE_ADMIN_EMAIL` y `CORABASE_ADMIN_PASSWORD` corresponden al primer administrador. En producción, la primera cuenta que se registra no se promociona automáticamente, por lo que el runtime crea esta en el primer inicio, mientras la tabla de usuarios está vacía. Inicia sesión con ella y cambia la contraseña. Consulta [Tu primer administrador](/docs/getting-started/deployment/#your-first-admin).
 
 Luego, en `/opt/my-app/docker-compose.yml`, vincula ambos puertos publicados a la interfaz de loopback:
 
@@ -106,7 +106,7 @@ Caddy obtiene un certificado de Let's Encrypt para el dominio y lo renueva autom
 Vuelve a compilar, copia el bundle y reinicia el runtime:
 
 ```bash
-rebase build
+corabase build
 rsync -a --delete dist-bundle/ root@<server-ip>:/opt/my-app/dist-bundle/
 ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 ```
@@ -114,7 +114,7 @@ ssh root@<server-ip> 'cd /opt/my-app && docker compose restart api'
 Copiar un directorio a una máquina manualmente está bien para un solo servidor. Más allá de eso, utiliza una de las alternativas que no lo requieran:
 
 - **Empaquétalo en una imagen.** `FROM rebasepro/server:0.38.1`, luego `COPY --chown=node:node dist-bundle /bundle`, y despliega cambiando una etiqueta.
-- **Sírvelo a través de HTTP.** Configura `REBASE_BUNDLE_URL` y el runtime descargará y descomprimirá el bundle en cada inicio. El módulo de Terraform más abajo hace esto, y el Helm chart utiliza el mismo mecanismo.
+- **Sírvelo a través de HTTP.** Configura `CORABASE_BUNDLE_URL` y el runtime descargará y descomprimirá el bundle en cada inicio. El módulo de Terraform más abajo hace esto, y el Helm chart utiliza el mismo mecanismo.
 
 ## Terraform
 
@@ -167,15 +167,15 @@ El módulo de Terraform ofrece la misma elección mediante variables: un bucket 
 
 ## Qué hace el arranque con tu esquema
 
-Con `REBASE_MIGRATE_ON_BOOT` en su valor por defecto `ensure`, el runtime aprovisiona tus tablas **y sus políticas de seguridad a nivel de fila** durante el arranque, de forma aditiva. Una nueva tabla estará activa en el siguiente despliegue, sin necesidad de ejecutar un paso previo de esquema.
+Con `CORABASE_MIGRATE_ON_BOOT` en su valor por defecto `ensure`, el runtime aprovisiona tus tablas **y sus políticas de seguridad a nivel de fila** durante el arranque, de forma aditiva. Una nueva tabla estará activa en el siguiente despliegue, sin necesidad de ejecutar un paso previo de esquema.
 
 Lo que el arranque deliberadamente nunca hace es algo destructivo: no altera el tipo de una columna, no elimina columnas ni edita una etiqueta de enum existente. El reinicio de un contenedor no debe ser capaz de modificar un esquema como efecto secundario.
 
-Por lo tanto, hay una cosa que todavía requiere [`rebase db push`](/docs/architecture/schema-as-code): cualquier cambio que no sea puramente aditivo (una columna renombrada, un tipo restringido, un campo eliminado). Ejecútalo desde tu copia local del código, a través de un túnel SSH hacia el puerto loopback:
+Por lo tanto, hay una cosa que todavía requiere [`corabase db push`](/docs/architecture/schema-as-code): cualquier cambio que no sea puramente aditivo (una columna renombrada, un tipo restringido, un campo eliminado). Ejecútalo desde tu copia local del código, a través de un túnel SSH hacia el puerto loopback:
 
 ```bash
 ssh -N -L 5490:127.0.0.1:5490 root@<server-ip>
-pnpm exec rebase db push --dry-run \
+pnpm exec corabase db push --dry-run \
   --database-url 'postgresql://rebase_app:<DATABASE_PASSWORD>@localhost:5490/rebase?sslmode=disable'
 ```
 
@@ -185,7 +185,7 @@ Tener un puerto de base de datos abierto a internet es la forma en que un despli
 
 ## Actualización
 
-Cambia `REBASE_VERSION` en `.env` y recrea el runtime:
+Cambia `CORABASE_VERSION` en `.env` y recrea el runtime:
 
 ```bash
 docker compose pull api && docker compose up -d api
@@ -196,9 +196,9 @@ Tu bundle permanece intacto.
 La excepción es la versión principal (major version) de Postgres: Postgres se niega a iniciar con un directorio de datos escrito por una versión principal anterior, por lo que esa actualización se realiza mediante volcado y restauración (dump y restore), nunca in situ.
 
 ```bash
-rebase db backup --out ./backups
+corabase db backup --out ./backups
 # recreate the volume on the new major
-rebase db restore ./backups/<file>.dump
+corabase db restore ./backups/<file>.dump
 ```
 
 ## Próximos pasos

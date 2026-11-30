@@ -1,5 +1,5 @@
 /**
- * `rebase verify`'s recursion finding says what Postgres does.
+ * `corabase verify`'s recursion finding says what Postgres does.
  *
  * Since 0.25 the compiler writes `rebase.uid()` as `(SELECT rebase.uid())`
  * and the admin policies as sub-selects, so a rule that reads its own table —
@@ -29,11 +29,11 @@ import {
     adminRequestRoleFor,
     col,
     defineTable,
-    REBASE_ADMIN_REQUEST_ROLE,
-    REBASE_ADMIN_ROLE,
+    CORABASE_ADMIN_REQUEST_ROLE,
+    CORABASE_ADMIN_ROLE,
     type AnyTableDef
-} from "@rebasepro/types";
-import { ensureAppRole, REBASE_USER_ROLE } from "@rebasepro/server-postgres";
+} from "@corabase/types";
+import { ensureAppRole, CORABASE_USER_ROLE } from "@corabase/server-postgres";
 import { RLS_BOOTSTRAP_SQL } from "../../../server-postgres/src/schema/rls-bootstrap-sql";
 import { ensureTables } from "../../../server-postgres/src/schema/ensure-tables";
 import { ensureTablePolicies } from "../../../server-postgres/src/schema/ensure-policies";
@@ -45,7 +45,7 @@ import { scaffoldProject, workspaceModuleAliases, writeTableModules } from "../.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = path.resolve(HERE, "..", "..");
 const ALIASES = workspaceModuleAliases();
-const ADMIN_REQUEST_ROLE = adminRequestRoleFor(REBASE_USER_ROLE);
+const ADMIN_REQUEST_ROLE = adminRequestRoleFor(CORABASE_USER_ROLE);
 
 const OWNER = "11111111-1111-1111-1111-111111111111";
 const TEAM = "22222222-2222-2222-2222-222222222222";
@@ -106,10 +106,10 @@ async function provision(tables: AnyTableDef[], functions: string[] = []): Promi
     // safe leaves: admins run as a role inheriting the request role and both
     // admin roles.
     await database.exec(`
-        CREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN NOINHERIT;
-        CREATE ROLE ${REBASE_ADMIN_REQUEST_ROLE} NOLOGIN NOINHERIT;
+        CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOINHERIT;
+        CREATE ROLE ${CORABASE_ADMIN_REQUEST_ROLE} NOLOGIN NOINHERIT;
         CREATE ROLE ${ADMIN_REQUEST_ROLE} NOLOGIN NOINHERIT;
-        GRANT ${REBASE_USER_ROLE}, ${REBASE_ADMIN_ROLE}, ${REBASE_ADMIN_REQUEST_ROLE} TO ${ADMIN_REQUEST_ROLE} WITH INHERIT TRUE, SET FALSE;
+        GRANT ${CORABASE_USER_ROLE}, ${CORABASE_ADMIN_ROLE}, ${CORABASE_ADMIN_REQUEST_ROLE} TO ${ADMIN_REQUEST_ROLE} WITH INHERIT TRUE, SET FALSE;
     `);
     const applied = await ensureTablePolicies(database, compiled.tables, undefined, { adminRequestRoleAvailable: true });
     expect(applied.failures).toEqual([]);
@@ -125,7 +125,7 @@ async function asCaller(database: PGlite, caller: "user" | "admin", statement: s
     try {
         await database.query("SELECT set_config('app.uid', $1, true), set_config('app.user_roles', $2, true)",
             [OWNER, caller === "admin" ? "admin" : ""]);
-        await database.exec(`SET LOCAL ROLE ${caller === "admin" ? ADMIN_REQUEST_ROLE : REBASE_USER_ROLE}`);
+        await database.exec(`SET LOCAL ROLE ${caller === "admin" ? ADMIN_REQUEST_ROLE : CORABASE_USER_ROLE}`);
         await database.exec(statement);
         return "ok";
     } catch (error) {
@@ -143,7 +143,7 @@ async function seedTeam(database: PGlite): Promise<void> {
 const CLAIM_OWNERSHIP = `INSERT INTO rebase.team_members (team_id, user_id, role) VALUES ('${TEAM}', '${OWNER}', 'owner') RETURNING id`;
 const recursions = (findings: VerifyFinding[]) => findings.filter(f => f.check === "rls-policy-recursion");
 
-describe("rebase verify and Postgres agree on policy recursion (42P17)", () => {
+describe("corabase verify and Postgres agree on policy recursion (42P17)", () => {
     it("a rule that reads its own table: every write fails with 42P17, for users and admins, and verify fails it", async () => {
         const manages = "EXISTS (SELECT 1 FROM rebase.team_members tm WHERE tm.team_id = team_members.team_id " +
             "AND tm.user_id = rebase.uid() AND tm.role IN ('owner', 'admin'))";

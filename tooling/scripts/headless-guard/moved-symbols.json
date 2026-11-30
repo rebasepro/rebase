@@ -1,1332 +1,1332 @@
 {
-  "//": "Every symbol that left @rebasepro/types or @rebasepro/common (or moved between packages) in the Postgres-first refactor: from/to are package specifiers; to: null means removed, and instead says what a project writes in its place. The migration codemod rewrites a user project imports from this table. tooling/scripts/move-kernel-symbols.mts appends to it; never edit a row by hand.",
+  "//": "Every symbol that left @corabase/types or @corabase/common (or moved between packages) in the Postgres-first refactor: from/to are package specifiers; to: null means removed, and instead says what a project writes in its place. The migration codemod rewrites a user project imports from this table. tooling/scripts/move-kernel-symbols.mts appends to it; never edit a row by hand.",
   "moves": [
     {
       "symbol": "FindResponse",
-      "from": "@rebasepro/client",
+      "from": "@corabase/client",
       "to": null,
-      "instead": "FindResult from @rebasepro/types: what client.data.<table>.find() resolves to."
+      "instead": "FindResult from @corabase/types: what client.data.<table>.find() resolves to."
     },
     {
       "symbol": "defineCollection",
-      "from": "@rebasepro/cms-types",
+      "from": "@corabase/cms-types",
       "to": null,
-      "instead": "defineTable (backend/schema) + customizeTable for the panel's presentation; defineFirestoreCollection (@rebasepro/firebase) for Firestore; defineLegacyCollection (@rebasepro/common/migrate) for 0.30 fixtures."
+      "instead": "defineTable (backend/schema) + customizeTable for the panel's presentation; defineFirestoreCollection (@corabase/firebase) for Firestore; defineLegacyCollection (@corabase/common/migrate) for 0.30 fixtures."
     },
     {
       "symbol": "apiHiddenFieldNames",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "apiHiddenKeys(descriptor) from @rebasepro/common."
+      "instead": "apiHiddenKeys(descriptor) from @corabase/common."
     },
     {
       "symbol": "applyDefaultValuesOnCreate",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "assertBeforeQueryIsPostgresOnly",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
       "instead": "Nothing: Postgres is the only server engine."
     },
     {
       "symbol": "AuthContext",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "buildConditionContext",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "buildPropertyCallbacks",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
       "instead": "Column transforms: col.*().transform(...) on the table definition."
     },
     {
       "symbol": "buildRebaseData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "buildRoutedRebaseData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "canCreateEntity",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "canDeleteEntity",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "canEditEntity",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "canReadCollection",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "canReadField",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "canWriteField",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "checkOperation",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CheckOperationOptions",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "COLLECTION_PATH_SEPARATOR",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CollectionRegistry",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "collectionsToTableDefs",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "collectionToTableDef",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "compileRulePolicies",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "composeCallbacks",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "copyCarriesRelation",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "createRelationRef",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "createRelationRefWithData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "DEFAULT_ONE_OF_TYPE",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "DEFAULT_ONE_OF_VALUE",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "DEFAULT_STRING_COLUMN_LENGTH",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
       "instead": "col.varchar({ length }) states the length on the column."
     },
     {
       "symbol": "defaultUsersCollection",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
       "instead": "defineAuthTable for the user store; AUTH_SECRET_NAMES lists its secrets."
     },
     {
       "symbol": "defineCollection",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "defineTable (backend/schema); the CMS customizes a table with customizeTable; Firestore uses defineFirestoreCollection; legacy fixtures defineLegacyCollection from @rebasepro/common/migrate."
+      "instead": "defineTable (backend/schema); the CMS customizes a table with customizeTable; Firestore uses defineFirestoreCollection; legacy fixtures defineLegacyCollection from @corabase/common/migrate."
     },
     {
       "symbol": "effectiveAccess",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EntityCallbackContext",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "TableHookProps[\"context\"] from @rebasepro/types."
+      "instead": "TableHookProps[\"context\"] from @corabase/types."
     },
     {
       "symbol": "EntityDataOptions",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "enumToObjectEntries",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "evaluateCondition",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "fieldKeyForColumn",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "findRelation",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "fullPathToCollectionSegments",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getArrayResolvedProperties",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getChildViewDeclaringProperties",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getChildViewRelationPropertyKeys",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getCopyValues",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getDeclaredPrimaryKeys",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getDefaultValueFor",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getDefaultValueFortype",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getDefaultValuesFor",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getEffectiveSecurityRules",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getEffectiveSecurityRulesOnce",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getEntityChildViews",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getGeneratedPolicyNames",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getGeneratedPolicyNamesOnce",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getInjectedSecurityRules",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getJunctionCollectionConfig",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "junctionPolicyTable(junction) from @rebasepro/common."
+      "instead": "junctionPolicyTable(junction) from @corabase/common."
     },
     {
       "symbol": "getJunctionSecurityRules",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "tableJunctionRules(junction) from @rebasepro/common."
+      "instead": "tableJunctionRules(junction) from @corabase/common."
     },
     {
       "symbol": "getLabelOrConfigFrom",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getPrimaryKeys",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getReferenceFrom",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getRelationFrom",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getRelationTargetPath",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms"
+      "from": "@corabase/common",
+      "to": "@corabase/cms"
     },
     {
       "symbol": "getSubcollections",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getTableName",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getTenantConfig",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "tenantOf(descriptor) from @rebasepro/common reads a table's tenancy."
+      "instead": "tenantOf(descriptor) from @corabase/common reads a table's tenancy."
     },
     {
       "symbol": "hasEntityId",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms"
+      "from": "@corabase/common",
+      "to": "@corabase/cms"
     },
     {
       "symbol": "hasFieldAccessRules",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "hasColumnAccessRules(descriptor) from @rebasepro/common."
+      "instead": "hasColumnAccessRules(descriptor) from @corabase/common."
     },
     {
       "symbol": "includableRelationNames",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "includableRelations(descriptor) from @rebasepro/common."
+      "instead": "includableRelations(descriptor) from @corabase/common."
     },
     {
       "symbol": "isJunctionBackedRelation",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "isPropertyBuilder",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "JunctionDeclaringSide",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "TableJunctionSide from @rebasepro/common."
+      "instead": "TableJunctionSide from @corabase/common."
     },
     {
       "symbol": "JunctionEndpoint",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "TableJunctionEndpoint from @rebasepro/common."
+      "instead": "TableJunctionEndpoint from @corabase/common."
     },
     {
       "symbol": "JunctionSpec",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "TableJunction from @rebasepro/common."
+      "instead": "TableJunction from @corabase/common."
     },
     {
       "symbol": "LegacyPolicyCompileOptions",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "LegacyRulePolicyCompileOptions",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "legacyTableResolver",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "LiftNote",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "LiftNoteKind",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "LiftOptions",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "LiftResult",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "liftRuleSpelling",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "liftTenantSourceSpelling",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/common/migrate"
+      "from": "@corabase/common",
+      "to": "@corabase/common/migrate"
     },
     {
       "symbol": "normalizeToEntityRelation",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PolicyClauses",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "policyTableFromCollection",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "policyToPostgres",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "queryableFieldNames",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "queryableColumnKeys(descriptor) from @rebasepro/common."
+      "instead": "queryableColumnKeys(descriptor) from @corabase/common."
     },
     {
       "symbol": "QueryBuilder",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "registerConditionOperations",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "RelationRef",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "RelationRefWithData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveArrayProperties",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveCollectionRelations",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveEnumValues",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolveFilenameStringParams",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveJunctionSpecs",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "resolveTableJunctions(descriptors) from @rebasepro/common."
+      "instead": "resolveTableJunctions(descriptors) from @corabase/common."
     },
     {
       "symbol": "resolvePrimaryKeys",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveProperties",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveProperty",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolvePropertyEnum",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvePropertyProps",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveRelation",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveRelationProperty",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveStorageFilenameString",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveStoragePathString",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolveStoragePathStringParams",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveStorageSource",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "resolveStringColumnLength",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
       "instead": "col.varchar({ length }) states the length on the column."
     },
     {
       "symbol": "restrictedFieldNames",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "restrictedKeys(descriptor, viewer, kind) from @rebasepro/common."
+      "instead": "restrictedKeys(descriptor, viewer, kind) from @corabase/common."
     },
     {
       "symbol": "RoutableData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "RoutedRebaseDataParams",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "rowToViewModel",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "sanitizeData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "segmentsToStrippedPath",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "sortProperties",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "stripCollectionPath",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "traverseValueProperty",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "traverseValuesProperties",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "unavailableStorageSource",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "UnknownResolution",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "updateDateAutoValues",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "updateUserAutoValues",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "vectorPropertyNames",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "vectorColumnKeys(descriptor) from @rebasepro/common."
+      "instead": "vectorColumnKeys(descriptor) from @corabase/common."
     },
     {
       "symbol": "withDeprecatedAlias",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "withRelationReferencesOnly",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
       "instead": "History entries hold the stored (wire) row, which embeds no related row; the history routes serve an older entry's relation refs as keys. Nothing replaces it."
     },
     {
       "symbol": "wrapAsEntityData",
-      "from": "@rebasepro/common",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/common",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "wrapAsSdkData",
-      "from": "@rebasepro/common",
+      "from": "@corabase/common",
       "to": null,
-      "instead": "buildSdkData(driver) from @rebasepro/common: the SDK is built on the driver's rows; there is no Entity accessor to flatten."
+      "instead": "buildSdkData(driver) from @corabase/common: the SDK is built on the driver's rows; there is no Entity accessor to flatten."
     },
     {
       "symbol": "composeCallbacks",
-      "from": "@rebasepro/server",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/server",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ListenCollectionRequest",
-      "from": "@rebasepro/server",
+      "from": "@corabase/server",
       "to": null,
-      "instead": "ListenCollectionProps from @rebasepro/types (a subscription's rows are plain rows)."
+      "instead": "ListenCollectionProps from @corabase/types (a subscription's rows are plain rows)."
     },
     {
       "symbol": "ListenEntityRequest",
-      "from": "@rebasepro/server",
+      "from": "@corabase/server",
       "to": null,
-      "instead": "ListenOneProps from @rebasepro/types."
+      "instead": "ListenOneProps from @corabase/types."
     },
     {
       "symbol": "ADMIN_COLLECTION_KEYS",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ADMIN_PROPERTY_KEYS",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AdminCollectionKey",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AdminPropertyKey",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AfterDeleteProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AfterReadProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AfterSaveErrorProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AfterSaveProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AnyCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ArrayProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ArrayPropertyValidationSchema",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AuthCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "AuthState",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BaseCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BaseProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BeforeDeleteProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BeforeQueryProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BeforeSaveProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BelongsToRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BinaryProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BooleanProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BrinIndex",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "BtreeIndex",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ChildViewSource",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CollectionCallbacks",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CollectionIndex",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CollectionRegistryController",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "CollectionView",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ColorHue",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ColorKey",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ColorScheme",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ColorTone",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ConditionContext",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ConditionRule",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "DataTransformer",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Nothing: the Postgres driver's codecs read the column descriptor."
     },
     {
       "symbol": "DataType",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "DateProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "DatePropertyValidationSchema",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "deserializeCollections",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Nothing: GET /api/schema/tables serves table descriptors; collections are not serialized."
     },
     {
       "symbol": "EffectiveRoleController",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EngineProperties",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "Entity",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EntityChildView",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EntityReference",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EntityReferenceProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EntityRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EntityValues",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EnumValueConditions",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EnumValueConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "EnumValues",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FieldAccess",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FileType",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FilterPreset",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FindResponse",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FirebaseCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FirebaseProperties",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "FirebaseProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "GeoPoint",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "GeopointProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getCollectionDataPath",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "getDeclaredSubcollections",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "GinIndex",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "hasForeignKeyOnTarget",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Read RelationDescriptor.kind (hasOne | hasMany)."
     },
     {
       "symbol": "HasManyRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "HasOneRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ImageResize",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "IndexKey",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "IndexPredicate",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "InferCollectionConfigType",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Infer a table's row with InferRow<typeof table>."
     },
     {
       "symbol": "InferEntityType",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "InferPropertyType",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "initTextSearch",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "DataDriver no longer declares it; the Firestore driver (FirestoreDataDriver) declares its own."
     },
     {
       "symbol": "isFirebaseCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "isManyToMany",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Read RelationDescriptor.kind === \"manyToMany\"."
     },
     {
       "symbol": "isPostgresCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "isRelationalCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "isSerializedCollectionRef",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Nothing: GET /api/schema/tables serves table descriptors; collections are not serialized."
     },
     {
       "symbol": "isToMany",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Read RelationDescriptor.kind (hasMany | manyToMany | via)."
     },
     {
       "symbol": "JsonLogicRule",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ManyToManyRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "MapProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "McpAppModuleExport",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "nestAdminCollectionKeys",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "nestAdminKeysOf",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "nestAdminPropertyKeys",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "NoSuchKey",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "NumberProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "NumberPropertyValidationSchema",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PostgresCollectionConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PostgresProperties",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PostgresProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "Properties",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "Property",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PropertyBuilderProps",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PropertyCallbacks",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PropertyConditions",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PropertyTypeNotOnThisEngine",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "PropertyValidationSchema",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "QueryBuilderInterface",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "RebaseData",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ReferenceProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "Relation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "RelationBase",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "RelationProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedBelongsTo",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedForeignKeyOnTarget",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Read RelationDescriptor.kind (hasOne | hasMany)."
     },
     {
       "symbol": "ResolvedHasMany",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedHasOne",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedManyToMany",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedRelationBase",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ResolvedVia",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "serializeCollections",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Nothing: GET /api/schema/tables serves table descriptors; collections are not serialized."
     },
     {
       "symbol": "SerializedCollectionRef",
-      "from": "@rebasepro/types",
+      "from": "@corabase/types",
       "to": null,
       "instead": "Nothing: GET /api/schema/tables serves table descriptors; collections are not serialized."
     },
     {
       "symbol": "SqlExpression",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "StorageConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "StrictProperties",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "StringProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "StringPropertyValidationSchema",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "TableAccessor",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "TableTrashAccessor",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "UnorderedIndexKey",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "UploadedFileContext",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "Vector",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "VectorDistance",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "VectorIndexConfig",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "VectorProperty",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     },
     {
       "symbol": "ViaRelation",
-      "from": "@rebasepro/types",
-      "to": "@rebasepro/cms-types"
+      "from": "@corabase/types",
+      "to": "@corabase/cms-types"
     }
   ]
 }

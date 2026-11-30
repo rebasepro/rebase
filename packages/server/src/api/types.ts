@@ -1,11 +1,11 @@
 // Every import here is `import type`, and that is enforced rather than
 // stylistic: this module is the `HonoEnv` a custom function imports, so it is
-// in the graph of `@rebasepro/server/functions` — the surface that must bundle
-// for a runtime with no Node built-ins. A value import of `@rebasepro/types`
+// in the graph of `@corabase/server/functions` — the surface that must bundle
+// for a runtime with no Node built-ins. A value import of `@corabase/types`
 // would drag that package's whole runtime graph into an edge bundle for the
 // sake of two interfaces. See `functions/portability.test.ts`.
-import type { VectorSearchParams, IncludeSpec, LogicalCondition, FilterValues, NullsPlacement, DataDriver } from "@rebasepro/types";
-import type { DecodedCursor } from "@rebasepro/common";
+import type { VectorSearchParams, IncludeSpec, LogicalCondition, FilterValues, NullsPlacement, DataDriver } from "@corabase/types";
+import type { DecodedCursor } from "@corabase/common";
 import type { AuthResult } from "../auth/middleware";
 import type { ApiKeyMasked } from "../auth/api-keys/api-key-types";
 import type { BackendServices } from "../backend/services";
@@ -19,7 +19,7 @@ export interface FunctionTimeoutControl {
     /**
      * Replace the server-wide timeout with the function's own, counted from
      * the moment the request reached the functions router. The server caps it
-     * at its `REBASE_FUNCTIONS_MAX_TIMEOUT_MS`.
+     * at its `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS`.
      */
     declare(timeoutMs: number): void;
 }
@@ -78,7 +78,7 @@ export type HonoEnv = {
         /**
          * Aborted when a custom function's request outlasts its timeout and is
          * answered 504. Read it with `getSignal(c)` from
-         * `@rebasepro/server/functions`. See `functions/request-timeout.ts`.
+         * `@corabase/server/functions`. See `functions/request-timeout.ts`.
          */
         functionSignal?: AbortSignal;
         /**
@@ -90,7 +90,7 @@ export type HonoEnv = {
         /**
          * Reads the caller's account — display name, photo, linked sign-in
          * providers — from the auth store, once per request. Read it with
-         * `getUserProfile(c)` from `@rebasepro/server/functions`. Absent when
+         * `getUserProfile(c)` from `@corabase/server/functions`. Absent when
          * the backend keeps no accounts (an external auth adapter). See
          * `auth/user-profile.ts`.
          */

@@ -1,5 +1,5 @@
-import { LEGACY_RLS_SCHEMA, REBASE_ADMIN_REQUEST_ROLE, REBASE_ADMIN_ROLE, REBASE_SCHEMA } from "@rebasepro/types";
-import { sqlRows } from "@rebasepro/common";
+import { LEGACY_RLS_SCHEMA, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE, CORABASE_SCHEMA } from "@corabase/types";
+import { sqlRows } from "@corabase/common";
 
 /**
  * Canonical SQL bootstrap for the RLS helper functions.
@@ -31,7 +31,7 @@ import { sqlRows } from "@rebasepro/common";
  * property anything guaranteed.) `db push` additionally excludes the whole
  * schema from the declarative apply.
  *
- * See `@rebasepro/types`' `rls-functions` for why the functions moved out of
+ * See `@corabase/types`' `rls-functions` for why the functions moved out of
  * `auth` at all: the short version is that the name was Supabase's, and
  * `CREATE OR REPLACE FUNCTION auth.uid() RETURNS text` cannot be applied over
  * Supabase's `RETURNS uuid` — Postgres refuses, and the refusal used to be
@@ -55,26 +55,26 @@ import { sqlRows } from "@rebasepro/common";
  * twice what the same read took as the table's owner.
  */
 export const RLS_BOOTSTRAP_STATEMENTS: readonly string[] = [
-    `CREATE SCHEMA IF NOT EXISTS ${REBASE_SCHEMA}`,
+    `CREATE SCHEMA IF NOT EXISTS ${CORABASE_SCHEMA}`,
 
     // Falls back to the pre-rename `app.user_id` so a database that has taken
     // the new schema but is still served by an older backend keeps resolving
     // the principal. Drop the COALESCE once no such deployment remains.
-    `CREATE OR REPLACE FUNCTION ${REBASE_SCHEMA}.uid() RETURNS text AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.uid() RETURNS text AS $$
     SELECT COALESCE(
         NULLIF(current_setting('app.uid', true), ''),
         NULLIF(current_setting('app.user_id', true), '')
     );
 $$ LANGUAGE sql STABLE PARALLEL SAFE`,
 
-    `CREATE OR REPLACE FUNCTION ${REBASE_SCHEMA}.jwt() RETURNS jsonb AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.jwt() RETURNS jsonb AS $$
     SELECT COALESCE(
         NULLIF(current_setting('app.jwt', true), ''),
         '{}'
     )::jsonb;
 $$ LANGUAGE sql STABLE PARALLEL SAFE`,
 
-    `CREATE OR REPLACE FUNCTION ${REBASE_SCHEMA}.roles() RETURNS text AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.roles() RETURNS text AS $$
     SELECT COALESCE(NULLIF(current_setting('app.user_roles', true), ''), '');
 $$ LANGUAGE sql STABLE PARALLEL SAFE`,
 
@@ -97,7 +97,7 @@ $$ LANGUAGE sql STABLE PARALLEL SAFE`,
     // an older backend against a newer database leaves it unset, and reading
     // that as "not a guest" preserves exactly the behaviour that deployment
     // already had rather than locking its users out.
-    `CREATE OR REPLACE FUNCTION ${REBASE_SCHEMA}.is_anonymous() RETURNS boolean AS $$
+    `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.is_anonymous() RETURNS boolean AS $$
     SELECT COALESCE(NULLIF(current_setting('app.is_anonymous', true), ''), 'false')::boolean;
 $$ LANGUAGE sql STABLE PARALLEL SAFE`
 ];
@@ -472,7 +472,7 @@ export async function dropLegacyAuthSchema(
             `\`${LEGACY_RLS_SCHEMA}.uid()\` and friends, and Postgres will not drop a function a policy ` +
             `depends on. Corabase's own policies are ` +
             `rewritten automatically — anything listed here is hand-written SQL that has to be updated to ` +
-            `\`${REBASE_SCHEMA}.uid()\` by hand, after which the schema goes on its own:\n` +
+            `\`${CORABASE_SCHEMA}.uid()\` by hand, after which the schema goes on its own:\n` +
             blockers.map(b => `  • ${b.schema}.${b.table} → "${b.policy}"`).join("\n")
         );
         return;
@@ -496,7 +496,7 @@ export async function dropLegacyAuthSchema(
             `\`${LEGACY_RLS_SCHEMA}.uid()\` and friends from its own body. Postgres records no dependency ` +
             `for that — a SQL body written as a string literal is never parsed — so dropping the helpers ` +
             `would leave these pointing at nothing, and they would fail when a query reached them rather ` +
-            `than now. Repoint them at \`${REBASE_SCHEMA}.uid()\`, after which the schema goes on its own:\n` +
+            `than now. Repoint them at \`${CORABASE_SCHEMA}.uid()\`, after which the schema goes on its own:\n` +
             borrowers.map(b => `  • ${b.schema}.${b.function}()`).join("\n")
         );
         return;
@@ -584,12 +584,12 @@ function describeLegacyAuthLeftovers(left: LegacyAuthSchemaObject[], failure: st
  * Created only for a project that asks for `policyTarget: "requestRole"`, so
  * every other project's migrations and boot are exactly what they were.
  */
-export const REQUEST_ROLE_FUNCTION_SQL = `CREATE OR REPLACE FUNCTION ${REBASE_SCHEMA}.is_request_role(role_name text) RETURNS boolean AS $$
+export const REQUEST_ROLE_FUNCTION_SQL = `CREATE OR REPLACE FUNCTION ${CORABASE_SCHEMA}.is_request_role(role_name text) RETURNS boolean AS $$
 DECLARE
     request_roles text[];
 BEGIN
-    IF to_regclass('"${REBASE_SCHEMA}"."schema_meta"') IS NOT NULL THEN
-        EXECUTE 'SELECT string_to_array(value, '','') FROM "${REBASE_SCHEMA}"."schema_meta" WHERE key = ''request_roles'''
+    IF to_regclass('"${CORABASE_SCHEMA}"."schema_meta"') IS NOT NULL THEN
+        EXECUTE 'SELECT string_to_array(value, '','') FROM "${CORABASE_SCHEMA}"."schema_meta" WHERE key = ''request_roles'''
             INTO request_roles;
     END IF;
     request_roles := COALESCE(request_roles, ARRAY['rebase_user']);
@@ -608,17 +608,17 @@ export async function ensureRequestRoleFunction(run: (sql: string) => Promise<Re
     const body = /AS \$\$([\s\S]*)\$\$ LANGUAGE/.exec(REQUEST_ROLE_FUNCTION_SQL)?.[1];
     const [live] = await run(
         `SELECT p.prosrc AS body FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-         WHERE n.nspname = '${REBASE_SCHEMA}' AND p.proname = 'is_request_role'`
+         WHERE n.nspname = '${CORABASE_SCHEMA}' AND p.proname = 'is_request_role'`
     );
     if (live && String(live.body) === body) return;
     // `IF NOT EXISTS` still asks for CREATE on the database before it looks.
-    const [schema] = await run(`SELECT to_regnamespace('${REBASE_SCHEMA}') IS NOT NULL AS present`);
-    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS ${REBASE_SCHEMA}`);
+    const [schema] = await run(`SELECT to_regnamespace('${CORABASE_SCHEMA}') IS NOT NULL AS present`);
+    if (schema?.present !== true) await run(`CREATE SCHEMA IF NOT EXISTS ${CORABASE_SCHEMA}`);
     await run(REQUEST_ROLE_FUNCTION_SQL);
 }
 
 /**
- * The statement that creates {@link REBASE_ADMIN_ROLE} when it is missing — a
+ * The statement that creates {@link CORABASE_ADMIN_ROLE} when it is missing — a
  * role with no privilege that cannot log in, whose only job is to be what the
  * server-or-admin policies are written `TO`. Guarded in the statement, and a
  * concurrent creator's win taken as success, because a role belongs to the
@@ -626,34 +626,34 @@ export async function ensureRequestRoleFunction(run: (sql: string) => Promise<Re
  */
 export const ADMIN_POLICY_ROLE_SQL = `DO $rebase_admin_role$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${REBASE_ADMIN_ROLE}') THEN
-        CREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_ADMIN_ROLE}') THEN
+        CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
     END IF;
 EXCEPTION
     WHEN duplicate_object OR unique_violation THEN NULL;
     WHEN insufficient_privilege THEN
-        RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO ${REBASE_ADMIN_ROLE}, which does not exist, and % may not create it.', current_user
-            USING HINT = 'Run CREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (REBASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
+        RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO ${CORABASE_ADMIN_ROLE}, which does not exist, and % may not create it.', current_user
+            USING HINT = 'Run CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (CORABASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
 END
 $rebase_admin_role$`;
 
 /**
- * Create {@link REBASE_ADMIN_REQUEST_ROLE} unless it exists. Unlike
+ * Create {@link CORABASE_ADMIN_REQUEST_ROLE} unless it exists. Unlike
  * {@link ADMIN_POLICY_ROLE_SQL} it is never in `policies.sql` or a migration:
  * only a boot makes it, and a boot that cannot just plans no companions.
  */
 export const ADMIN_REQUEST_ROLE_SQL = `DO $rebase_admin_request_role$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${REBASE_ADMIN_REQUEST_ROLE}') THEN
-        CREATE ROLE ${REBASE_ADMIN_REQUEST_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_ADMIN_REQUEST_ROLE}') THEN
+        CREATE ROLE ${CORABASE_ADMIN_REQUEST_ROLE} NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
     END IF;
 EXCEPTION
     WHEN duplicate_object OR unique_violation THEN NULL;
 END
 $rebase_admin_request_role$`;
 
-/** Create {@link REBASE_ADMIN_ROLE} unless it exists — one read when it does. */
+/** Create {@link CORABASE_ADMIN_ROLE} unless it exists — one read when it does. */
 export async function ensureAdminPolicyRole(run: (sql: string) => Promise<Record<string, unknown>[]>): Promise<void> {
-    const [row] = await run(`SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${REBASE_ADMIN_ROLE}') AS present`);
+    const [row] = await run(`SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${CORABASE_ADMIN_ROLE}') AS present`);
     if (row?.present !== true) await run(ADMIN_POLICY_ROLE_SQL);
 }

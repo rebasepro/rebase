@@ -1,5 +1,5 @@
 ---
-sourceHash: e7967d4c27a9db2f
+sourceHash: dcbadd16bea65254
 title: Authentification et connexion
 sidebar_label: Authentification et connexion
 description: Configurez le contrôleur d'authentification, la vue de connexion et la simulation de rôles dans votre frontend React Corabase.
@@ -18,8 +18,8 @@ Corabase fournit des composants et des hooks React prêts à l'emploi pour l'aut
 Le hook `useRebaseAuthController` est le cœur de l'authentification frontend. Il gère l'utilisateur actuel, les jetons et la session :
 
 ```typescript
-import { useRebaseAuthController } from "@rebasepro/app";
-import { createRebaseClient } from "@rebasepro/client";
+import { useRebaseAuthController } from "@corabase/app";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
@@ -45,14 +45,14 @@ Si votre application connecte les utilisateurs avec son propre fournisseur (Cler
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 ```
 
-Le `authController` à ses côtés signale alors l'utilisateur connecté de votre fournisseur (un `AuthController` issu de `@rebasepro/cms-types`) au lieu d'envelopper `client.auth`. Le backend doit également accepter le jeton : consultez [Custom auth adapters](/docs/backend/auth-adapters), ainsi que [Your Own Auth Provider](/docs/sdk/your-own-auth-provider/) pour le côté client complet.
+Le `authController` à ses côtés signale alors l'utilisateur connecté de votre fournisseur (un `AuthController` issu de `@corabase/cms-types`) au lieu d'envelopper `client.auth`. Le backend doit également accepter le jeton : consultez [Custom auth adapters](/docs/backend/auth-adapters), ainsi que [Your Own Auth Provider](/docs/sdk/your-own-auth-provider/) pour le côté client complet.
 
 ## Vue de connexion
 
 Le composant `LoginView` fournit un formulaire complet de connexion et d'inscription :
 
 ```tsx
-import { LoginView } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
 
 function App() {
     if (!authController.user) {

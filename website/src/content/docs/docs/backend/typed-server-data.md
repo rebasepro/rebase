@@ -23,7 +23,7 @@ your `backend/schema` module itself, which needs no codegen run.
 ## Register the generated `Database`
 
 ```bash
-rebase generate-sdk --register
+corabase generate-sdk --register
 ```
 
 Besides the SDK in `generated/sdk/`, this writes two files to
@@ -33,7 +33,7 @@ declares the registration:
 ```ts
 import type { Database } from "./database.types";
 
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         database: Database;
     }
@@ -47,17 +47,17 @@ backend's `rootDir`. It is a declaration only: the runtime does exactly what
 it did before. `--register` refuses to overwrite a `register.ts` it did not
 write.
 
-The flag is remembered in `rebase.json`, as `"registerDatabase": true` on the
-backend app, so every later `rebase generate-sdk`, and `rebase dev` on each
+The flag is remembered in `corabase.json`, as `"registerDatabase": true` on the
+backend app, so every later `corabase generate-sdk`, and `corabase dev` on each
 change under `backend/schema/`, keeps both files current. The scaffold's
 `.gitignore` ignores `generated/` directories, so a fresh clone has neither
-file until something writes them again. `rebase build` (and
-`rebase cloud deploy`, which builds the same bundle) writes them from the
-tables before it compiles, so a CI job that runs `rebase build` on a fresh
+file until something writes them again. `corabase build` (and
+`corabase cloud deploy`, which builds the same bundle) writes them from the
+tables before it compiles, so a CI job that runs `corabase build` on a fresh
 clone compiles typed hooks. A CI step that compiles the backend some other way
-(`tsc`, `pnpm build`) still needs `rebase generate-sdk` first, or hooks that
+(`tsc`, `pnpm build`) still needs `corabase generate-sdk` first, or hooks that
 read typed rows compile against the untyped `context.data` and fail. A project
-with no `rebase.json` keeps registering for as long as
+with no `corabase.json` keeps registering for as long as
 `backend/generated/register.ts` is there. To go back to untyped server-side
 data, remove `registerDatabase` and delete `backend/generated/`.
 
@@ -68,7 +68,7 @@ and is typed straight from its `defineTable`s:
 
 ```ts
 // backend/rebase-env.d.ts
-declare module "@rebasepro/types" {
+declare module "@corabase/types" {
     interface Register {
         tables: typeof import("./schema");
     }
@@ -92,7 +92,7 @@ schema is a cycle TypeScript refuses.
 
 ```ts
 // backend/schema/orders.ts — a hook
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -117,7 +117,7 @@ table) in that hook is a type error.
 
 ```ts
 // backend/functions/stats.ts
-import { defineFunction } from "@rebasepro/server/functions";
+import { defineFunction } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/", async (c) => {
@@ -131,7 +131,7 @@ export default defineFunction((app, { rebase }) => {
 
 ```ts
 // backend/crons/cleanup.ts
-import { defineCron } from "@rebasepro/server";
+import { defineCron } from "@corabase/server";
 
 export default defineCron({
     name: "Cleanup",
@@ -176,7 +176,7 @@ A helper that receives `context.data` or `rebase.dataAsAdmin` names the
 registered type, so it stays typed and accepts both:
 
 ```ts
-import type { RebaseSdkData, RegisteredDatabase } from "@rebasepro/types";
+import type { RebaseSdkData, RegisteredDatabase } from "@corabase/types";
 
 export async function paidOrders(data: RebaseSdkData<RegisteredDatabase>) {
     return data.orders.find({ where: { status: ["==", "paid"] } });

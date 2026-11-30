@@ -11,14 +11,14 @@
  *   column that does not exist (42703). `db push` could not build its desired
  *   state at all, and at boot the constraint failed — survivably, so it was
  *   simply never there, and the failure repeated on every boot. A database
- *   adopted with `rebase schema introspect` has exactly this shape.
+ *   adopted with `corabase schema introspect` has exactly this shape.
  * - the type was derived from `isId` alone. `id: { isId: true, columnType:
  *   "uuid" }` made every linking column TEXT, and a TEXT column cannot reference
  *   a UUID one (42804); `columnType: "bigint"` made them INTEGER, which
  *   overflows at 2^31.
  */
 import { PGlite } from "@electric-sql/pglite";
-import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import { planSchema } from "../src/schema/plan/plan-schema";
 import { renderPostgresDdl } from "../src/schema/plan/render-ddl";
 import { renderDrizzleSchema } from "../src/schema/plan/render-drizzle";

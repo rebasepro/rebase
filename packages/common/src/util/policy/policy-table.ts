@@ -5,7 +5,7 @@ import {
     type SecurityRule,
     type TableDescriptor,
     type TenantDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * The Postgres type a text claim is cast to before it is compared with a

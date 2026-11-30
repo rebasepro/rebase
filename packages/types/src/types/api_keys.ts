@@ -3,7 +3,7 @@
  * third-party integrations.
  *
  * The wire contract lives here because all three sides need it:
- * `@rebasepro/server` implements the routes, `@rebasepro/client` calls them,
+ * `@corabase/server` implements the routes, `@corabase/client` calls them,
  * and {@link ApiKeysAPI} types the SDK surface. The database row itself
  * (which carries `key_hash`) stays in the server package: nothing off the
  * server may see it.

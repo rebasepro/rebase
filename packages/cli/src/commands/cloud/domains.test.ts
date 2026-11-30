@@ -1,5 +1,5 @@
 /**
- * `rebase cloud domains`, against the control plane's per-host model.
+ * `corabase cloud domains`, against the control plane's per-host model.
  *
  * A project's hostnames are rows of `project_domains`, served by the `domains`
  * function the console uses. The Ingress is built from those rows, and reads
@@ -132,7 +132,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const argv = (...words: string[]) => ["node", "rebase", "cloud", "domains", ...words];
+const argv = (...words: string[]) => ["node", "corabase", "cloud", "domains", ...words];
 const json = () => JSON.parse(stdout.join(""));
 
 describe("domains on a project with host rows", () => {
@@ -269,7 +269,7 @@ describe("domains on a control plane without the domains function", () => {
 });
 
 /**
- * A host already on the project — a deploy registers the hosts `rebase.json`
+ * A host already on the project — a deploy registers the hosts `corabase.json`
  * names — answers `add` with its records and state, as a fresh add does, and a
  * flag. It used to be refused with a bare conflict, and the records were only
  * in the deploy's log.
@@ -301,7 +301,7 @@ describe("domains add for a host the project already has", () => {
         const text = said.join("\n");
         expect(text).toContain("www.example.com is already on this project — not yet verified");
         expect(text).toContain("_rebase-challenge.www.example.com");
-        expect(text).toContain("rebase cloud domains verify www.example.com");
+        expect(text).toContain("corabase cloud domains verify www.example.com");
     });
 
     it("reports a verified host with whether its certificate is issued", async () => {

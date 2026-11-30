@@ -1,5 +1,5 @@
 ---
-sourceHash: 4a3673a8f299bc6e
+sourceHash: 9baf3133fe9b430b
 slug: de/docs/rls-check
 title: rls-check
 description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Corabase erforderlich.
@@ -15,7 +15,7 @@ die vergessen wurden, während ihre beiden Endpunkte abgesichert wurden.
 Es funktioniert mit **jedem** Postgres – Supabase, Neon, RDS, Cloud SQL oder einem Server, den Sie selbst betreiben. Es erfordert kein Corabase und ist nützlich, unabhängig davon, ob Sie es jemals einsetzen oder nicht.
 
 ```bash
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 ```
 
 Führen Sie es in Ihrem Projektverzeichnis aus, und es findet die Datenbank selbstständig: zuerst `DATABASE_URL`,
@@ -33,13 +33,13 @@ Netzwerkaufrufe außer dem zu Ihrer Datenbank.
 
 ```bash
 # From the environment — DATABASE_URL, then POSTGRES_URL, then a .env in the cwd
-npx @rebasepro/rls-check
+npx @corabase/rls-check
 
 # Another database: paste its string at a hidden prompt, out of npm's echo and your history
-read -rs DATABASE_URL && export DATABASE_URL && npx @rebasepro/rls-check
+read -rs DATABASE_URL && export DATABASE_URL && npx @corabase/rls-check
 
 # As an argument. Works, but npm echoes it and your shell history keeps it, password and all
-npx @rebasepro/rls-check "postgres://user:pass@host:5432/dbname"
+npx @corabase/rls-check "postgres://user:pass@host:5432/dbname"
 ```
 
 Wenn Ihr Passwort `/`, `?` oder `#` enthält, kodieren Sie es per Prozentkodierung (Percent-Encoding). Diese drei Zeichen beenden den
@@ -103,7 +103,7 @@ Datenbank aussehen.
 
 ```yaml
 - name: Audit RLS
-  run: npx @rebasepro/rls-check --fail-on high
+  run: npx @corabase/rls-check --fail-on high
   env:
     DATABASE_URL: ${{ secrets.DATABASE_URL }}
 ```
@@ -121,7 +121,7 @@ Entscheiden Sie, welcher der beiden Fälle zutrifft, bevor Sie dies in CI einbin
 - **Die Regeln sind ein Platzhalter** – ersetzen Sie sie durch diejenigen, die Ihre Daten tatsächlich benötigen
   ([Row-Level Security](/docs/collections/security-rules)), und die Befunde verschwinden;
 - **Die Zeilen sind wirklich öffentlich lesbar** – legen Sie dies einmalig mit
-  `npx @rebasepro/rls-check --fail-on high --skip policy-always-true` fest und seien Sie sich bewusst, worauf
+  `npx @corabase/rls-check --fail-on high --skip policy-always-true` fest und seien Sie sich bewusst, worauf
   Sie verzichten: `--skip` schaltet die Prüfung überall ab, auch auf der Tabelle, die Sie nächsten Monat hinzufügen.
 
 ### JSON-Ausgabe
@@ -155,8 +155,8 @@ bis zu dem Tag, an dem es darauf ankommt, eine saubere Datenbank meldet. Das
 Backend kann diese Prüfung für Sie ausführen und das Ergebnis im Admin-Panel bereitstellen:
 
 ```ts
-import { scan } from "@rebasepro/rls-check";
-import type { RebaseBackendConfig } from "@rebasepro/server";
+import { scan } from "@corabase/rls-check";
+import type { RebaseBackendConfig } from "@corabase/server";
 
 const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
     enabled: true,
@@ -168,10 +168,10 @@ const rlsAudit: RebaseBackendConfig["rlsAudit"] = {
 
 Übergeben Sie dies als `rlsAudit` in dem Objekt, das Sie an `initializeRebaseBackend` übergeben.
 
-Auf der Runtime – `rebase dev`, `rebase start` und dem veröffentlichten Server-Image –
-gibt es kein solches Objekt zur Übergabe. Setzen Sie stattdessen `REBASE_RLS_AUDIT=true`
+Auf der Runtime – `corabase dev`, `corabase start` und dem veröffentlichten Server-Image –
+gibt es kein solches Objekt zur Übergabe. Setzen Sie stattdessen `CORABASE_RLS_AUDIT=true`
 mit dem Standardintervall und -schwellenwert. Der Scanner muss dennoch aus Ihrem
-Projekt stammen: Fügen Sie `@rebasepro/rls-check` zu seinen Abhängigkeiten hinzu, damit
+Projekt stammen: Fügen Sie `@corabase/rls-check` zu seinen Abhängigkeiten hinzu, damit
 das Bundle ihn enthält. Die Runtime liefert keine eigene Kopie mit, und ein Systemstart,
 der das Audit ohne das Paket anfordert, verweigert den Dienst vor dem Öffnen einer Verbindung
 und nennt das hinzuzufügende Paket.
@@ -183,12 +183,12 @@ Scope `schema:read`, und jeder Durchlauf protokolliert eine Zeile – als `warn`
 ```
 ⚠️  [rls-audit] RLS audit found 3 issue(s) — 1 critical, 2 medium. 1 table(s)
     without RLS. Read the detail at GET /api/admin/rls-audit, or run
-    `npx @rebasepro/rls-check` for the full report.
+    `npx @corabase/rls-check` for the full report.
 ```
 
 ### Warum Sie `scan` übergeben
 
-`@rebasepro/server` besitzt keinen eigenen Datenbanktreiber; `@rebasepro/rls-check`
+`@corabase/server` besitzt keinen eigenen Datenbanktreiber; `@corabase/rls-check`
 bringt `pg` mit, da es sich mit Postgres verbindet. Den Treiber innerhalb des Server-Pakets
 zu importieren, würde bei jeder Installation einen zweiten Postgres-Treiber hinzufügen – für
 ein Feature, das nur von einigen genutzt wird. Daher übergeben Sie die Funktion stattdessen von außen.
@@ -206,7 +206,7 @@ ownership: { rlsAudit: false }   // on every process but one
 oder für eine über die Umgebung konfigurierte Runtime:
 
 ```bash
-REBASE_RLS_AUDIT=false
+CORABASE_RLS_AUDIT=false
 ```
 
 Die Rolle `functions` besitzt es bereits als `false` – dieser Prozess führt überhaupt keine
@@ -255,7 +255,7 @@ Wenn Sie einen Fix sehen, der dies angibt:
 3. Wenn die Tabelle `rls: "inherit"` angibt, übernimmt sie `defaultRls` aus
    `backend/schema/index.ts`, und dies ist die zu bearbeitende Datei;
 4. Führen Sie ein erneutes Deployment durch – beim Booten werden die Policies neu angewendet – oder
-   führen Sie `rebase db push` aus.
+   führen Sie `corabase db push` aus.
 
 Eine Policy, die Sie manuell in einer Migration geschrieben haben, wird von all dem nicht berührt,
 und ihr Fix besteht weiterhin aus dem auszuführenden SQL.

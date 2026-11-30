@@ -1,4 +1,4 @@
-import type { NumberFormatOptions } from "@rebasepro/cms-types";
+import type { NumberFormatOptions } from "@corabase/cms-types";
 
 /**
  * Write a number out for reading, per a property's declared `admin.format`.

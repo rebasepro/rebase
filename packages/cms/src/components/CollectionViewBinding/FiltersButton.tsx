@@ -1,8 +1,8 @@
-import type { EntityTableController, Properties } from "@rebasepro/cms-types";
-import type { FilterValues } from "@rebasepro/types";
+import type { EntityTableController, Properties } from "@corabase/cms-types";
+import type { FilterValues } from "@corabase/types";
 import React, { useState } from "react";
-import { useTranslation } from "@rebasepro/app";
-import { Badge, Button, cls, FilterIcon, IconButton, iconSize, Tooltip } from "@rebasepro/ui";
+import { useTranslation } from "@corabase/app";
+import { Badge, Button, cls, FilterIcon, IconButton, iconSize, Tooltip } from "@corabase/ui";
 import { FiltersDialog } from "./FiltersDialog";
 
 /**

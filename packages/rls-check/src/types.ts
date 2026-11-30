@@ -73,7 +73,7 @@ export interface Finding {
  * `pg_class.relkind`, spelled out.
  *
  * Named `RelationKind` until that collided with `RelationKind` in
- * `@rebasepro/types`, which is the cardinality of a *collection* relation
+ * `@corabase/types`, which is the cardinality of a *collection* relation
  * (`belongsTo` | `hasOne` | `hasMany` | `manyToMany` | `via`). Unrelated
  * meanings, and the shared word is "relation" in two different senses —
  * Postgres's (any table-like object) and the data model's (a link between

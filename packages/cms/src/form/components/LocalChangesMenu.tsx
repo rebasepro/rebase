@@ -1,5 +1,5 @@
 
-import type { Properties } from "@rebasepro/cms-types";
+import type { Properties } from "@corabase/cms-types";
 import React, { useState } from "react";
 import {
     AlertTriangleIcon,
@@ -17,10 +17,10 @@ import {
     MenuItem,
     Typography,
     XCircleIcon
-} from "@rebasepro/ui";
-import { FormexController } from "@rebasepro/forms";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
-import { flattenKeys, removeEntityFromCache } from "@rebasepro/app";
+} from "@corabase/ui";
+import { FormexController } from "@corabase/forms";
+import { useSnackbarController, useTranslation } from "@corabase/app";
+import { flattenKeys, removeEntityFromCache } from "@corabase/app";
 ;
 import { PropertyCollectionView } from "../../components/PropertyCollectionView";
 import { overlayEdit } from "../form_utils";

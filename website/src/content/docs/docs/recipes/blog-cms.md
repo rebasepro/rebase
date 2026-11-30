@@ -20,7 +20,7 @@ enforce; how the admin panel presents them comes after, in the frontend.
 
 ```ts
 // backend/schema/authors.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const authors = defineTable("authors", {
     columns: {
@@ -38,7 +38,7 @@ export const authors = defineTable("authors", {
 
 ```ts
 // backend/schema/categories.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const categories = defineTable("categories", {
     columns: {
@@ -55,7 +55,7 @@ export const categories = defineTable("categories", {
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel, policy } from "@rebasepro/server/schema";
+import { defineTable, col, rel, policy } from "@corabase/server/schema";
 import { authors } from "./authors";
 import { categories } from "./categories";
 
@@ -144,7 +144,7 @@ The admin panel renders all three with no further code. These files in
 
 ```tsx
 // frontend/src/cms/articles.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { articles } from "../../../backend/schema/articles";
 
 export const articlesCms = customizeTable<typeof articles>("articles", {
@@ -166,7 +166,7 @@ export const articlesCms = customizeTable<typeof articles>("articles", {
 
 ```tsx
 // frontend/src/cms/authors.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { authors } from "../../../backend/schema/authors";
 
 export const authorsCms = customizeTable<typeof authors>("authors", {
@@ -182,10 +182,10 @@ export const authorsCms = customizeTable<typeof authors>("authors", {
    refuses the boot.
 2. Save the customization files in `frontend/src/cms/` and add them to
    `<RebaseCMS tableCustomizations={[articlesCms, authorsCms]}>` in `App.tsx`.
-3. With `rebase dev` running, that is all: saving regenerates the schema,
+3. With `corabase dev` running, that is all: saving regenerates the schema,
    restarts the backend, and boot creates the tables, the junction table and
-   their row-level security policies. Outside `rebase dev`, against your own
-   PostgreSQL, run `rebase schema generate` and then `rebase db push`.
+   their row-level security policies. Outside `corabase dev`, against your own
+   PostgreSQL, run `corabase schema generate` and then `corabase db push`.
 
 You now have a fully functional blog CMS with:
 - Author management with avatar uploads

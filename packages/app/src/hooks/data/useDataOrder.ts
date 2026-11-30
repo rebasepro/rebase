@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Entity } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
 
 export interface DataOrderProps<M extends Record<string, any>> {
     data: Entity<M>[];

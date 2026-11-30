@@ -1,5 +1,5 @@
 ---
-sourceHash: 78ee353c05b95d09
+sourceHash: 98e4a8dfad9c7277
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable définit en quoi la collection d'une table diffère de ce que le CMS dérive : libellés, icône, vues, kanban, emplacements d'affichage, disposition du formulaire, actions et options par champ avec des composants React importés par valeur. Chaque option, avec son type et son effet."
@@ -13,7 +13,7 @@ de votre code React, de sorte qu'un champ personnalisé est un composant que vou
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { CustomMarkdownEditor } from "../../../../../components/CustomMarkdownEditor";
 
@@ -423,7 +423,7 @@ déroulant de la cellule. Pour un meilleur affichage sur une ligne, désignez le
 | Option | Type | Effet |
 |---|---|---|
 | `previewFields` | `string[]` | Les champs de la cible affichés dans le badge pour une ligne associée. Au maximum trois peuvent y figurer. |
-| `defaultValue` | `EntityRelation \| EntityRelation[]` | La ou les lignes associées avec lesquelles commence le formulaire d'un nouvel enregistrement : `new EntityRelation(id, "<target slug>")` (`EntityRelation` issu de `@rebasepro/cms-types`), ou une liste pour une relation to-many. Écrit uniquement lorsque le formulaire est enregistré. La valeur par défaut propre à une colonne se configure via `.default()` sur la colonne. |
+| `defaultValue` | `EntityRelation \| EntityRelation[]` | La ou les lignes associées avec lesquelles commence le formulaire d'un nouvel enregistrement : `new EntityRelation(id, "<target slug>")` (`EntityRelation` issu de `@corabase/cms-types`), ou une liste pour une relation to-many. Écrit uniquement lorsque le formulaire est enregistré. La valeur par défaut propre à une colonne se configure via `.default()` sur la colonne. |
 | `widget` | `"select" \| "dialog"` | La manière dont une ligne liée est sélectionnée. |
 | `fixedFilter` | `FilterValues` | Ne proposer que les lignes qui passent ce filtre. |
 | `includeId` | `boolean` | Afficher l'identifiant de la ligne liée dans les prévisualisations. |
@@ -453,7 +453,7 @@ se superposer à la précédente :
 Un fichier `App.tsx` généré contient déjà cette configuration :
 
 ```tsx
-import { RebaseCMS } from "@rebasepro/cms";
+import { RebaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
@@ -464,18 +464,18 @@ Les préférences ne contiennent que des éléments de présentation : libellés
 colonnes masquées, libellés et couleurs d'enum, kanban et valeurs par défaut des requêtes. Aucun élément
 du schéma ne s'y trouve ; ceux-ci résident dans `backend/schema`.
 
-`rebase build` intègre `frontend/src/cms/ui-config.json` dans le bundle
+`corabase build` intègre `frontend/src/cms/ui-config.json` dans le bundle
 (`entry.uiConfig`), de sorte qu'un backend déployé le connaît également : `GET /api/admin/ui-config`
 le sert sous l'attribut `shipped` aux côtés des couches de l'espace de travail et de l'utilisateur, et les vues MCP
 ainsi que `describe_table` fusionnent ces trois mêmes couches — le fichier, l'espace de travail, et
 celle propre à l'appelant (aucune pour une clé d'API) — afin qu'un agent voie les libellés, l'ordre,
 les colonnes masquées et les libellés d'enum qu'une personne voit dans le panneau.
 
-`rebase verify` analyse chaque appel à `customizeTable` dans `frontend/src/cms` par rapport
+`corabase verify` analyse chaque appel à `customizeTable` dans `frontend/src/cms` par rapport
 aux tables, sans l'exécuter : il détecte une personnalisation ciblant une table ou un
 champ inexistant, une colonne obligatoire que le formulaire masquerait, une table
 personnalisée deux fois, un fichier `ui-config.json` transmis à aucun `<RebaseCMS>`, ainsi qu'une
-configuration Vite dépourvue de `rebaseBackendGuard()`. Voir [`rebase verify`](/docs/cli/#rebase-verify).
+configuration Vite dépourvue de `rebaseBackendGuard()`. Voir [`corabase verify`](/docs/cli/#corabase-verify).
 
 ## Étapes suivantes
 

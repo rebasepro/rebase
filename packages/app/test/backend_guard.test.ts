@@ -16,8 +16,8 @@ function tree(files: Record<string, string>): string {
 }
 
 describe("findProjectBackendDir", () => {
-    it("walks up from the Vite root to the directory with rebase.json", () => {
-        const root = tree({ "rebase.json": "{}", "backend/index.ts": "", "frontend/package.json": "{}" });
+    it("walks up from the Vite root to the directory with corabase.json", () => {
+        const root = tree({ "corabase.json": "{}", "backend/index.ts": "", "frontend/package.json": "{}" });
         expect(findProjectBackendDir(path.join(root, "frontend"))).toBe(path.join(root, "backend"));
     });
 
@@ -27,7 +27,7 @@ describe("findProjectBackendDir", () => {
     });
 
     it("finds nothing for a project without backend/", () => {
-        const root = tree({ "rebase.json": "{}", "frontend/package.json": "{}" });
+        const root = tree({ "corabase.json": "{}", "frontend/package.json": "{}" });
         expect(findProjectBackendDir(path.join(root, "frontend"))).toBeUndefined();
     });
 });
@@ -120,7 +120,7 @@ describe("referencedPaths: what a module names outside its imports", () => {
 
 describe("bundleOutputSources (the generateBundle net, SEC-FIX-4 R-3)", () => {
     it("reads an asset's sources against the Vite root, as Vite names them, so a backend asset is matched", () => {
-        const root = tree({ "rebase.json": "{}", "backend/data/x.json": "{}", "frontend/package.json": "{}" });
+        const root = tree({ "corabase.json": "{}", "backend/data/x.json": "{}", "frontend/package.json": "{}" });
         const sources = bundleOutputSources({ type: "asset", originalFileNames: ["../backend/data/x.json"] }, path.join(root, "frontend"));
         expect(sources).toEqual([path.join(root, "backend/data/x.json")]);
         expect(isModuleInDir(sources[0], path.join(root, "backend"))).toBe(true);

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@jest/globals";
 import path from "node:path";
 import { Hono } from "hono";
-import type { DatabaseAdmin, TableDescriptor, UnmappedTable } from "@rebasepro/types";
+import type { DatabaseAdmin, TableDescriptor, UnmappedTable } from "@corabase/types";
 
 import { TableSourceEditor, TableSourceEditError } from "../src/api/table-source-editor";
 import { createSchemaEditorRoutes } from "../src/api/schema-editor-routes";

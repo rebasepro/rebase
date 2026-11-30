@@ -2,14 +2,14 @@
  * @jest-environment jsdom
  */
 /**
- * The record form an app the model wrote imports (`@rebasepro/cms` in
+ * The record form an app the model wrote imports (`@corabase/cms` in
  * show_app) never saves itself: with `formAutoSave` and seeded values, a
  * form would write on mount, with nobody's click — whether the override or
  * the collection asked for it. Every other override reaches the form as
  * given.
  */
 import React from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
 
@@ -35,9 +35,9 @@ function isPanel(value: unknown): value is React.ComponentType<RecordFormProps> 
     return typeof value === "function";
 }
 
-/** The component an app gets for `import { RecordForm } from "@rebasepro/cms"`. */
+/** The component an app gets for `import { RecordForm } from "@corabase/cms"`. */
 function served(): React.ComponentType<RecordFormProps> {
-    const panel: unknown = Reflect.get(APP_MODULE_EXPORTS["@rebasepro/cms"], "RecordForm");
+    const panel: unknown = Reflect.get(APP_MODULE_EXPORTS["@corabase/cms"], "RecordForm");
     if (!isPanel(panel)) throw new Error("no RecordForm");
     return panel;
 }

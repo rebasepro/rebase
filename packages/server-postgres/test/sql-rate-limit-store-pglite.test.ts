@@ -12,7 +12,7 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { createSqlRateLimitStore } from "../../server/src/auth/sql-rate-limit-store";
 import type { RateLimitStore } from "../../server/src/auth/rate-limit-store";
 import { fakeDataDriver } from "./helpers/spg-c-socket";

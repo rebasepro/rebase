@@ -7,15 +7,15 @@ import {
     InputProperty,
     ProposedField
 } from "../types/data_enhancement_controller";
-import { User } from "@rebasepro/types";
-import { FormContext, PluginFormActionProps, CollectionConfig } from "@rebasepro/cms-types";
-import { EditorAIControllerProvider } from "@rebasepro/cms";
-import { useAuthController } from "@rebasepro/app";
+import { User } from "@corabase/types";
+import { FormContext, PluginFormActionProps, CollectionConfig } from "@corabase/cms-types";
+import { EditorAIControllerProvider } from "@corabase/cms";
+import { useAuthController } from "@corabase/app";
 import { autofillStream, fetchAiStatusCached, fetchPromptSuggestions } from "../api";
 import { getSimplifiedProperties } from "../utils/properties";
 import { flatMapEntityValues, isRequestedSuggestion, omitDisabledValues } from "../utils/values";
 import { useEditorAIController } from "../editor/useEditorAIController";
-import { getValueInPath } from "@rebasepro/utils";
+import { getValueInPath } from "@corabase/utils";
 
 const DataEnhancementControllerContext = React.createContext<DataEnhancementController>(null! as DataEnhancementController);
 

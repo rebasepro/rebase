@@ -15,7 +15,7 @@
  * the same table anyway; when they do not, that is the reason.
  *
  * The value is opaque here on purpose. It is a hash produced by
- * `computeSchemaVersion` in `@rebasepro/types`, and this module's only job is to
+ * `computeSchemaVersion` in `@corabase/types`, and this module's only job is to
  * put a string in and take the same string out. Comparing them, and deciding
  * what a difference means, is `boot/schema-stamp.ts` in the runtime — where it
  * can be tested without a database.
@@ -29,12 +29,12 @@
  */
 import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { revokeInternalTableSql } from "@rebasepro/common";
+import { revokeInternalTableSql } from "@corabase/common";
 
 /**
  * The schema the meta table lives in: the runtime's own, `rebase`, whatever
  * schema the tables are in. Shared by the boot (through the bootstrapper),
- * `rebase db push` and the doctor, so all three read and write one row.
+ * `corabase db push` and the doctor, so all three read and write one row.
  */
 export const SCHEMA_META_SCHEMA = "rebase";
 

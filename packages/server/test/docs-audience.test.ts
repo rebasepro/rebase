@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono, type MiddlewareHandler } from "hono";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";

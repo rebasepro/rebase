@@ -1,5 +1,5 @@
 /**
- * The MCP App view `@rebasepro/server` serves at `/mcp` as `ui://`
+ * The MCP App view `@corabase/server` serves at `/mcp` as `ui://`
  * resources: one document, scripts and styles inline, in which every show_*
  * tool's screen is drawn with the admin panel's own components.
  *

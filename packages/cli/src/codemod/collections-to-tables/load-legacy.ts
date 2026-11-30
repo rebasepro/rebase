@@ -11,7 +11,7 @@
  * assignments after a declaration (`x.securityRules = [...]`) are all values
  * by the time the codemod sees them — exactly the values the server served.
  *
- * The legacy loader is gone from `@rebasepro/server` (the backend boots from
+ * The legacy loader is gone from `@corabase/server` (the backend boots from
  * `backend/schema`), so its rule is restated here — the same rule the
  * plan-golden corpus reads legacy directories with. Modules are imported
  * through jiti, because a CLI run has no TypeScript loader installed and a
@@ -19,9 +19,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { SchemaModuleImporter } from "@rebasepro/server";
-import { isLegacyPostgresCollection, type LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { resolveResourceRefs, type SecurityRule } from "@rebasepro/types";
+import type { SchemaModuleImporter } from "@corabase/server";
+import { isLegacyPostgresCollection, type LegacyCollectionConfig } from "@corabase/common/migrate";
+import { resolveResourceRefs, type SecurityRule } from "@corabase/types";
 
 /** A legacy collection, with the file it came from. */
 export interface LoadedCollection {
@@ -93,7 +93,7 @@ export interface FirestoreBuilder {
 /** A module importer: the CLI's jiti importer (`createSchemaModuleImporter`), or a stand-in in tests. */
 export type ModuleImporter = SchemaModuleImporter;
 
-/** The loader's file filter (`isCollectionFile` in `@rebasepro/server`). */
+/** The loader's file filter (`isCollectionFile` in `@corabase/server`). */
 export function isLegacyCollectionFile(file: string): boolean {
     return (file.endsWith(".ts") || file.endsWith(".js") || file.endsWith(".tsx")) &&
         !file.startsWith(".") &&

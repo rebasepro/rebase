@@ -1,9 +1,9 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { deepEqual as equal } from "fast-equals";
-import { warnDeprecated } from "@rebasepro/common";
-import type { AdminCollection, Entity } from "@rebasepro/cms-types";
-import { Alert, Button, CenteredView, CircularProgressCenter } from "@rebasepro/ui";
-import { CollectionScopeProvider, entityOfRow, ErrorView, rowOfEntity, useFetch, usePermissions, useTranslation } from "@rebasepro/app";
+import { warnDeprecated } from "@corabase/common";
+import type { AdminCollection, Entity } from "@corabase/cms-types";
+import { Alert, Button, CenteredView, CircularProgressCenter } from "@corabase/ui";
+import { CollectionScopeProvider, entityOfRow, ErrorView, rowOfEntity, useFetch, usePermissions, useTranslation } from "@corabase/app";
 
 import { EntityFormBinding } from "../form/EntityFormBinding";
 import type { EntityFormBindingProps } from "../form/EntityFormBinding";
@@ -15,7 +15,7 @@ import { CollectionsProvider } from "./CollectionsProvider";
 import { PanelNotFound } from "./PanelNotFound";
 import { collectionPropOf, type ScopedRecordPanelProps } from "./collection_prop";
 
-import type { TableDescriptor } from "@rebasepro/types";
+import type { TableDescriptor } from "@corabase/types";
 
 /** A collection handed over as a value is shown on its own: no served table beside it. */
 const NO_TABLES: readonly TableDescriptor[] = [];

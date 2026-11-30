@@ -1,5 +1,5 @@
 /**
- * `rebase cloud logs --runtime`: what the running app prints, once or followed.
+ * `corabase cloud logs --runtime`: what the running app prints, once or followed.
  *
  * The control plane's `runtime-logs` route reads every pod behind the project
  * (or behind one backend preview, with `?preview=`) and answers a poll, not a
@@ -96,7 +96,7 @@ export async function fetchRuntimeLogsPage(client: CloudClient, projectId: strin
     if (q.preview !== undefined && page?.preview !== q.preview) {
         fail(
             "This control plane cannot read a preview's runtime log yet; it would have answered with production's.",
-            `\`rebase cloud logs --preview ${q.preview}\` (without --runtime) shows the preview's build log.`,
+            `\`corabase cloud logs --preview ${q.preview}\` (without --runtime) shows the preview's build log.`,
             "preview_runtime_unavailable"
         );
     }
@@ -852,8 +852,8 @@ export function renderLine(rec: LogRecord, opts: RenderOptions = {}): string {
 /** The human sentence for an event, or null for one that needs none. */
 export function describeEvent(e: FollowEvent, opts: { preview?: string } = {}): string | null {
     const previous = opts.preview !== undefined
-        ? `rebase cloud logs --runtime --previous --preview ${opts.preview}`
-        : "rebase cloud logs --runtime --previous";
+        ? `corabase cloud logs --runtime --previous --preview ${opts.preview}`
+        : "corabase cloud logs --runtime --previous";
     switch (e.event) {
         case "no_pods":
             return `${e.message} Waiting for one to start…`;

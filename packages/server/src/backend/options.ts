@@ -20,7 +20,7 @@ import type {
     HistoryConfig,
     InitializedDriver,
     TableHooks
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { CaptchaConfig } from "../auth/captcha";
 import type { JwtSigningKeyConfig } from "../auth/jwt-keys";
 import type { AuthHooks } from "../auth/auth-hooks";
@@ -61,7 +61,7 @@ export interface LiveSchemaConfig extends SchemaEditPolicy {
      * another collection and a deletion can check its importers.
      *
      * Absent, live schema editing needs the project mounted and says so. A
-     * bundle sets it from `REBASE_LIVE_SCHEMA_REPOSITORY` and its credential.
+     * bundle sets it from `CORABASE_LIVE_SCHEMA_REPOSITORY` and its credential.
      */
     repository?: RemoteRepositoryConfig;
 }
@@ -145,7 +145,7 @@ export interface RebaseAuthConfig {
      *
      * Generate with: `node -e "logger.info(require('crypto').randomBytes(48).toString('base64'))"`
      *
-     * Set via `REBASE_SERVICE_KEY` in your `.env`.
+     * Set via `CORABASE_SERVICE_KEY` in your `.env`.
      * Must be at least 32 characters.
      */
     serviceKey?: string;
@@ -180,7 +180,7 @@ export interface RebaseAuthConfig {
      *
      * This is the primary extension point for **all** OAuth integrations.
      * Each entry is an `OAuthProvider<unknown>` constructed via one of
-     * the `create*Provider` factories exported from `@rebasepro/server`
+     * the `create*Provider` factories exported from `@corabase/server`
      * (e.g. `createGoogleProvider`, `createGitHubProvider`).
      *
      * The named convenience fields above (`google`, `github`, etc.) are
@@ -190,7 +190,7 @@ export interface RebaseAuthConfig {
      *
      * @example
      * ```ts
-     * import { createGoogleProvider } from "@rebasepro/server";
+     * import { createGoogleProvider } from "@corabase/server";
      *
      * auth: {
      *   providers: [
@@ -255,7 +255,7 @@ export interface RebaseAuthConfig {
     emailOtp?: boolean;
     /**
      * Device sign-in, for a terminal or anything else without a browser of its
-     * own — what `rebase cloud login` uses against Corabase Cloud. Off unless set.
+     * own — what `corabase cloud login` uses against Corabase Cloud. Off unless set.
      *
      * The device calls `POST /auth/device` and shows the person a short code
      * and a link to `verificationUrl`; the person opens it in a browser where
@@ -277,7 +277,7 @@ export interface RebaseAuthConfig {
      * The refresh token is delivered as an `httpOnly`, `Secure`, `SameSite=Lax`
      * cookie instead of in the JSON response body, out of reach of XSS. The
      * access token remains in the body for `Authorization: Bearer` headers. A
-     * browser `@rebasepro/client` defaults to this flow; a client without a
+     * browser `@corabase/client` defaults to this flow; a client without a
      * cookie jar sends `x-rebase-auth-flow: json` and is answered in the body.
      *
      * Pass an object to change the cookie's name, path, domain, `SameSite` or
@@ -491,7 +491,7 @@ export interface RebaseBackendOptions {
      *   change process may change wants. Missing auth tables refuse at boot;
      *   a missing optional table turns its feature off and is named in the log.
      *   `initializeRebaseBackend` and the runtime image pass it for
-     *   `REBASE_PROVISION=false`.
+     *   `CORABASE_PROVISION=false`.
      * - `{ tables: false, realtime: false }` — the framework's tables and
      *   the role, but not the declared tables' schema or change capture: a process
      *   that is not the schema's owner in a split deployment.
@@ -503,7 +503,7 @@ export interface RebaseBackendOptions {
      * `provision()` after creation would run after the driver had already
      * decided what exists.
      *
-     * `REBASE_MIGRATE_ON_BOOT=none` still turns the collection schema off, for
+     * `CORABASE_MIGRATE_ON_BOOT=none` still turns the collection schema off, for
      * any backend in the process: it is the operator's switch, read where the
      * DDL runs, so no entry point can forget to honour it.
      */
@@ -534,7 +534,7 @@ export interface RebaseBackendOptions {
     /**
      * The project's own SQL — `backend/sql`, the functions, triggers and
      * CHECKs a table declaration cannot say — applied by a provisioning boot
-     * after auth and before the policies, as `rebase db push` applies it: each
+     * after auth and before the policies, as `corabase db push` applies it: each
      * new or changed file once, in name order, recorded by hash. A bundle boot
      * passes the directory the bundle carries; an application may pass its
      * own, or name it on the adapter (`createPostgresAdapter({ sqlDir })`).
@@ -607,7 +607,7 @@ export interface RebaseBackendOptions {
      *
      * @example
      * ```ts
-     * import { createPostgresAdapter } from "@rebasepro/server-postgres";
+     * import { createPostgresAdapter } from "@corabase/server-postgres";
      * database: createPostgresAdapter({ connection: db, schema }),
      * ```
      */
@@ -811,7 +811,7 @@ export interface RebaseBackendOptions {
      *   administrator gets all of it; anonymous callers are refused unless
      *   `schemaTables.public`). No Swagger UI.
      * - `true` — the whole document to everyone, and the Swagger UI outside
-     *   production: the explicit opt-in to publish the API (`REBASE_ENABLE_SWAGGER=true`).
+     *   production: the explicit opt-in to publish the API (`CORABASE_ENABLE_SWAGGER=true`).
      * - `false` — the document behind the admin gate only.
      */
     enableSwagger?: boolean;
@@ -823,14 +823,14 @@ export interface RebaseBackendOptions {
      * cooperating processes — one answering `/api/data`, another `/api/functions`
      * — so a custom function that pins the event loop does not do it in the
      * process serving the data API. `bootFromBundle` derives this from
-     * `REBASE_ROLE`; passing it directly is for tests and for embedders.
+     * `CORABASE_ROLE`; passing it directly is for tests and for embedders.
      *
      * Omitting it, or naming only some surfaces, leaves the rest mounted. That
      * default is deliberate: a surface added in a later version is served by
      * every existing deployment without anyone editing a list.
      *
      * `mcp` is the exception: off unless named here or switched on by
-     * `REBASE_MCP_ENABLED`. Named here, it wins over the variable.
+     * `CORABASE_MCP_ENABLED`. Named here, it wins over the variable.
      */
     surfaces?: RuntimeSurfaceOptions;
     /**
@@ -871,7 +871,7 @@ export interface RebaseBackendOptions {
      *
      * Custom functions run code the framework did not write, and nothing else
      * in the stack bounds it. Defaults to 30000 (or
-     * `REBASE_FUNCTIONS_TIMEOUT_MS`). `0` disables the ceiling — for a function
+     * `CORABASE_FUNCTIONS_TIMEOUT_MS`). `0` disables the ceiling — for a function
      * that legitimately runs long, or a deployment whose proxy already imposes
      * one. Timed-out requests answer 504; the handler itself cannot be
      * cancelled, so give outbound calls an `AbortSignal`.
@@ -882,11 +882,11 @@ export interface RebaseBackendOptions {
      *
      * How one expensive function gets its own replica count and its own blast
      * radius without its code moving anywhere. `bootFromBundle` fills this from
-     * `REBASE_FUNCTIONS_ONLY` / `REBASE_FUNCTIONS_EXCLUDE`.
+     * `CORABASE_FUNCTIONS_ONLY` / `CORABASE_FUNCTIONS_EXCLUDE`.
      *
      * A name that is not in the bundle fails the boot — see `selectFunctions`.
      *
-     * @internal Filled from `REBASE_FUNCTIONS_ONLY` / `REBASE_FUNCTIONS_EXCLUDE`.
+     * @internal Filled from `CORABASE_FUNCTIONS_ONLY` / `CORABASE_FUNCTIONS_EXCLUDE`.
      */
     functionsSelection?: import("../functions/selection").FunctionSelection;
     /**
@@ -894,9 +894,9 @@ export interface RebaseBackendOptions {
      *
      * Only consulted when the `functions` surface is off — a process that serves
      * them has nothing to forward. `bootFromBundle` fills this from
-     * `REBASE_FUNCTIONS_UPSTREAM` on the `api` role.
+     * `CORABASE_FUNCTIONS_UPSTREAM` on the `api` role.
      *
-     * @internal Filled from `REBASE_FUNCTIONS_UPSTREAM` on the `api` role.
+     * @internal Filled from `CORABASE_FUNCTIONS_UPSTREAM` on the `api` role.
      */
     functionsUpstream?: string;
     /**
@@ -929,7 +929,7 @@ export interface RebaseBackendOptions {
      *
      * A file that imports cleanly and exports no function or job is still
      * skipped, not refused, since a helper beside the functions is ordinary.
-     * `REBASE_REQUIRE_FILES_LOADED=true` sets this on a bundle boot.
+     * `CORABASE_REQUIRE_FILES_LOADED=true` sets this on a bundle boot.
      */
     requireFilesLoaded?: boolean;
     /**
@@ -961,8 +961,8 @@ export interface RebaseBackendOptions {
      *
      * `true` mounts `/push/key` and `/push/subscriptions` (signed-in callers
      * only), creates `rebase.push_subscriptions`, and makes `rebase.push` send.
-     * The VAPID keys come from `REBASE_VAPID_PUBLIC_KEY`,
-     * `REBASE_VAPID_PRIVATE_KEY` and `REBASE_VAPID_SUBJECT`; outside
+     * The VAPID keys come from `CORABASE_VAPID_PUBLIC_KEY`,
+     * `CORABASE_VAPID_PRIVATE_KEY` and `CORABASE_VAPID_SUBJECT`; outside
      * production a pair is generated and kept when they are unset.
      */
     push?: boolean | import("../push/push-options").PushOptions;
@@ -979,8 +979,8 @@ export interface RebaseBackendOptions {
      */
     maxBodySize?: number;
     /**
-     * What `/mcp` serves. The surface is switched on by `REBASE_MCP_ENABLED`
-     * and `REBASE_PUBLIC_URL`; this only decides what is on it. Omitted,
+     * What `/mcp` serves. The surface is switched on by `CORABASE_MCP_ENABLED`
+     * and `CORABASE_PUBLIC_URL`; this only decides what is on it. Omitted,
      * `/mcp` serves the data tools under `data:*` scopes and no skills.
      *
      * A backend may bring its own tools instead of the data tools — the
@@ -1104,11 +1104,11 @@ export interface RebaseBackendOptions {
     /**
      * Periodic row-level-security audit of the database this server uses.
      *
-     * Off unless `enabled` is set. `@rebasepro/rls-check` is thorough and
+     * Off unless `enabled` is set. `@corabase/rls-check` is thorough and
      * read-only, and the reason nobody runs it is that it is a command — so this
      * runs it on a timer and serves the result at `GET /api/admin/rls-audit`.
      *
-     * Needs the optional peer `@rebasepro/rls-check`, which is not a hard
+     * Needs the optional peer `@corabase/rls-check`, which is not a hard
      * dependency because it carries a Postgres driver and this package is
      * engine-agnostic.
      */

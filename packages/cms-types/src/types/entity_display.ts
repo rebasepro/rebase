@@ -37,7 +37,7 @@
  * renders identically, and a collection that needs one role fixed states that
  * one role.
  */
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import type { RebaseContext } from "../rebase_context";
 
 /**

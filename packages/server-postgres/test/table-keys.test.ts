@@ -1,6 +1,6 @@
 import { date, integer, pgTable, primaryKey, serial, text, uuid, varchar } from "drizzle-orm/pg-core";
-import { col, defineTable, type AnyTableDef, type TableDescriptor } from "@rebasepro/types";
-import { compileSchema, compileDescribedTables } from "@rebasepro/common";
+import { col, defineTable, type AnyTableDef, type TableDescriptor } from "@corabase/types";
+import { compileSchema, compileDescribedTables } from "@corabase/common";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { getPrimaryKeys, requirePrimaryKeys, requireTableKeys, tableKeys } from "../src/services/collection-helpers";
 import { tableKeyColumns } from "../src/services/cdc/identity-columns";

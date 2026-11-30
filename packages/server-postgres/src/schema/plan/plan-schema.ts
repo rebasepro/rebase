@@ -19,13 +19,13 @@
  * lands once, with the table and the column named.
  */
 import {
-    REBASE_SCHEMA,
+    CORABASE_SCHEMA,
     type SecurityRule,
     type ColumnType,
     type CompiledTable,
     type TableDescriptor,
     type ColumnDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     getEnumVarName,
     TENANT_INDEX_REASON,
@@ -50,14 +50,14 @@ import {
     type ResolvePolicyTable,
     type TableJunction,
     type TableJunctionSide
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     generateForeignKeyName,
     getPolicySupersededNames,
     legacyForeignKeyName,
     toPostgresIdentifier,
     toSnakeCase
-} from "@rebasepro/utils";
+} from "@corabase/utils";
 import {
     AUTH_USERS_COLUMNS,
     authUsersColumnDefinition,
@@ -636,7 +636,7 @@ export function planSchema(compiledTables: readonly CompiledTable[], options: Pl
         const declared = declaredSchemaOf(descriptor);
         return declared === undefined ? [] : [declared];
     })));
-    const schemas = Array.from(new Set([REBASE_SCHEMA, ...declaredSchemas]));
+    const schemas = Array.from(new Set([CORABASE_SCHEMA, ...declaredSchemas]));
 
     // ── Enum types ───────────────────────────────────────────────────────────
     // The name is derived from table + column, so two tables mapped onto the

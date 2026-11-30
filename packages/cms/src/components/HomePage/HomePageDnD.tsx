@@ -1,4 +1,4 @@
-import type { NavigationEntry } from "@rebasepro/cms-types";
+import type { NavigationEntry } from "@corabase/cms-types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
     Active,
@@ -31,9 +31,9 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 
 import { NavigationCardBinding } from "./NavigationCardBinding";
-import { useComponentOverride } from "@rebasepro/app";
+import { useComponentOverride } from "@corabase/app";
 ;
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 
 const animateLayoutChanges: AnimateLayoutChanges = (args) =>
     defaultAnimateLayoutChanges({

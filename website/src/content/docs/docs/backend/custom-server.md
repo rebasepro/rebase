@@ -19,13 +19,13 @@ goes one step further and opens the Postgres driver alone in an Express app.
 
 ## Environment Configuration
 
-Corabase provides a centralized `loadEnv()` utility in `@rebasepro/server` that validates your environment variables against a strict Zod schema. Call it **after** loading your `.env` file:
+Corabase provides a centralized `loadEnv()` utility in `@corabase/server` that validates your environment variables against a strict Zod schema. Call it **after** loading your `.env` file:
 
 ```typescript
 import dotenv from "dotenv";
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 
-// `rebase dev` and `rebase start` name the project's .env in DOTENV_CONFIG_PATH.
+// `corabase dev` and `corabase start` name the project's .env in DOTENV_CONFIG_PATH.
 // Unset, dotenv reads `.env` in the working directory.
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH, quiet: true });
 
@@ -35,7 +35,7 @@ export const env = loadEnv();
 To add typed variables of your own, extend the schema:
 
 ```typescript
-import { loadEnv, z } from "@rebasepro/server";
+import { loadEnv, z } from "@corabase/server";
 
 export const env = loadEnv({
     extend: z.object({
@@ -58,11 +58,11 @@ zod.
 `loadEnv` now validates the base schema and your `extend` schema each with its
 own `.parse()`, so a schema built by another copy of zod works. The runtime
 provides `zod`, and the scaffold's `backend/package.json` lists it at the range
-`@rebasepro/server` uses, so one copy is installed: keep the two equal.
+`@corabase/server` uses, so one copy is installed: keep the two equal.
 :::
 
 **Key behaviors:**
-- Generates `JWT_SECRET` and `REBASE_SERVICE_KEY` in development when they are unset, so you can start without manual setup, and caches them in `.rebase-dev-secrets.json` so a restart does not sign anyone out.
+- Generates `JWT_SECRET` and `CORABASE_SERVICE_KEY` in development when they are unset, so you can start without manual setup, and caches them in `.rebase-dev-secrets.json` so a restart does not sign anyone out.
 - Blocks auto-generated secrets in production — you must set them explicitly.
 - Validates that `CORS_ORIGINS` or `FRONTEND_URL` is set in production.
 - Refuses an `extend` value that is not a zod schema.
@@ -75,7 +75,7 @@ See `.env.example` in the scaffolded app for the full list of supported variable
 `initializeRebaseBackend` is these calls, and nothing else:
 
 ```typescript
-import { createRebaseBackend, installUnhandledRejectionHandler, setDefaultBackend } from "@rebasepro/server";
+import { createRebaseBackend, installUnhandledRejectionHandler, setDefaultBackend } from "@corabase/server";
 
 installUnhandledRejectionHandler();
 const backend = await createRebaseBackend({
@@ -92,9 +92,9 @@ backend.start();
 
 The `shutdown()` it returns also closes the server it was given. Here is the
 same thing written out as a project's `backend/src/index.ts`, ready to change.
-`rebase dev` runs that file when a project has one, in place of the runtime's
+`corabase dev` runs that file when a project has one, in place of the runtime's
 own boot. Pasted into a scaffolded project, it serves what the runtime served:
-the API on the port `rebase dev` picked, sign-in and registration with the
+the API on the port `corabase dev` picked, sign-in and registration with the
 project's auth table, the tables `backend/schema/index.ts` exports, the global
 hooks in `backend/hooks.ts`, the functions in `backend/functions/`, the cron jobs
 in `backend/crons/`, the buckets declared in `backend/resources.ts`, and the CORS
@@ -121,18 +121,18 @@ import {
     resolveStorageSources,
     setDefaultBackend,
     type HonoEnv
-} from "@rebasepro/server";
+} from "@corabase/server";
 import {
     createPostgresAdapter,
     createPostgresDatabaseConnection,
     postgresDriverConfigFromEnv
-} from "@rebasepro/server-postgres";
-import { declaredStorageSources } from "@rebasepro/types";
+} from "@corabase/server-postgres";
+import { declaredStorageSources } from "@corabase/types";
 import "../resources";
 import { storageAuthorize } from "../storage";
 import { hooks } from "../hooks";
 
-// dotenv never overrides a variable already set, so what `rebase dev` sets wins.
+// dotenv never overrides a variable already set, so what `corabase dev` sets wins.
 dotenv.config({ path: process.env.DOTENV_CONFIG_PATH, quiet: true });
 const env = loadEnv();
 
@@ -164,7 +164,7 @@ const backend = await createRebaseBackend({
     database: createPostgresAdapter(postgresDriverConfigFromEnv({ connection: db, connectionString })),
     auth: {
         jwtSecret: env.JWT_SECRET,
-        serviceKey: env.REBASE_SERVICE_KEY,
+        serviceKey: env.CORABASE_SERVICE_KEY,
         allowRegistration: env.ALLOW_REGISTRATION,
         cookieAuth: { sameSite: "Lax" }
     },
@@ -187,7 +187,7 @@ for (const healthPath of ["/health", "/api/health"]) {
     });
 }
 
-// `rebase dev` reads this line to know the backend is up.
+// `corabase dev` reads this line to know the backend is up.
 server.listen(env.PORT, () => logger.info(`Server running at http://localhost:${env.PORT}`));
 installShutdownHandlers(
     { shutdown: (timeoutMs) => backend.shutdown(timeoutMs, { server }) },
@@ -198,18 +198,18 @@ installShutdownHandlers(
 The paths are the scaffold's; leave out the `hooks` import and option when the
 project has no `backend/hooks.ts`. Users are stored in the table
 `backend/schema` declares with `defineAuthTable`, so `auth` names no table.
-The file relies on what `rebase dev` sets: the
+The file relies on what `corabase dev` sets: the
 port it picked in `PORT`, the managed database in `DATABASE_URL`, and the
 project's `.env` in `DOTENV_CONFIG_PATH`. `loadEnv()` validates what that
 holds, and generates `JWT_SECRET` in development when it is unset. Listen on
 another port and the admin panel cannot reach the server; skip `loadEnv()` and,
 with no `JWT_SECRET`, sign-in is off.
-`rebase dev` also waits for the `Server running at http://localhost:<port>` line
+`corabase dev` also waits for the `Server running at http://localhost:<port>` line
 before it reports the backend up. The `auth` options are the scaffold's; the
 runtime also reads the OAuth providers, email and the other `AUTH_*` variables,
 so pass the ones you use, as [Authentication](/docs/backend/authentication/)
 describes. Nor does the file serve the built admin panel in production: the
-entrypoint [`rebase eject`](/docs/cli/) writes does, with `serveSPA`, and opens
+entrypoint [`corabase eject`](/docs/cli/) writes does, with `serveSPA`, and opens
 one connection per database declared in `backend/resources.ts`.
 
 `createRebaseBackend` takes the same options as `initializeRebaseBackend`,
@@ -221,7 +221,7 @@ of the rest is a call you make, or leave out:
 
 | Call | What it does | Leave it out and |
 |---|---|---|
-| `installUnhandledRejectionHandler()` | Logs a promise rejection nothing handled, such as a fire-and-forget call in a custom function, instead of letting Node end the process. Process-wide, so it is the process's decision, not a backend's. Returns a function that uninstalls it, or `undefined` when one was already installed or `REBASE_EXIT_ON_UNHANDLED_REJECTION` is set. | an unhandled rejection ends the process, Node's default |
+| `installUnhandledRejectionHandler()` | Logs a promise rejection nothing handled, such as a fire-and-forget call in a custom function, instead of letting Node end the process. Process-wide, so it is the process's decision, not a backend's. Returns a function that uninstalls it, or `undefined` when one was already installed or `CORABASE_EXIT_ON_UNHANDLED_REJECTION` is set. | an unhandled rejection ends the process, Node's default |
 | `setDefaultBackend(backend)` | Makes this backend the [process default](#several-backends-in-one-process): what `import { rebase }` and the rest of the module-level API answer for outside the requests, cron runs and jobs a backend serves | that API has no backend to answer for there |
 | `backend.mount(app, { basePath })` | Every route group under `basePath` (default `/api`), behind the process-wide middleware: request ids, the body limit, compression, CSRF, the request log, and the JSON envelope for errors and unknown paths. Also the JWKS document, the MCP server, the OpenAPI docs and the legacy route aliases. | nothing is served over HTTP; `backend.rebase` and `backend.fetch` still work |
 | `backend.attachRealtime(server, { path })` | The realtime socket, on `server`, answering upgrades on `path` only | there are no live queries |
@@ -243,15 +243,15 @@ Creating a backend can run DDL, so `createRebaseBackend` asks you to decide:
 | `provision` | Creates | For |
 |---|---|---|
 | `true` | Everything the backend serves: the declared tables and their RLS policies, change capture for realtime, the role requests run as, and the framework's own tables (API keys, cron runs, jobs, metrics). | a single-process deployment; what `initializeRebaseBackend` passes |
-| `false` | Nothing, at boot or later: the tables other backends make on first use (idempotency keys, cron claims) are not made either. The schema must already be there, applied by `rebase db push`, a migration, or another process. Missing auth tables refuse at boot; a missing optional table turns its feature off, named in the log. | a script, a test, a REPL, a process that only reads, a database only your change process may change |
+| `false` | Nothing, at boot or later: the tables other backends make on first use (idempotency keys, cron claims) are not made either. The schema must already be there, applied by `corabase db push`, a migration, or another process. Missing auth tables refuse at boot; a missing optional table turns its feature off, named in the log. | a script, a test, a REPL, a process that only reads, a database only your change process may change |
 | `{ tables: false, realtime: false }` | The framework's tables and the role, but not the declared tables' schema or change capture. | a process that does not own the schema in a split deployment |
 
 It is an option rather than a later step on purpose. The driver reads the
 tables as it opens, and attaches change capture to the ones that exist then.
 A `provision()` called afterwards would run after the driver had already
-decided what exists. `REBASE_MIGRATE_ON_BOOT=none` still turns the table
+decided what exists. `CORABASE_MIGRATE_ON_BOOT=none` still turns the table
 schema off for any backend in the process. `initializeRebaseBackend` passes
-`false` when `REBASE_PROVISION=false`.
+`false` when `CORABASE_PROVISION=false`.
 
 ## Mounting only the groups you want
 
@@ -260,7 +260,7 @@ mount on its own, at any path:
 
 ```typescript
 import { Hono } from "hono";
-import { createRebaseBackend, type HonoEnv } from "@rebasepro/server";
+import { createRebaseBackend, type HonoEnv } from "@corabase/server";
 
 const app = new Hono<HonoEnv>();
 const backend = await createRebaseBackend({ database: adapter, auth, tables, defaultRls, functions, provision: true });
@@ -299,7 +299,7 @@ the functions listing names the paths it is really served at.
 A group also refuses `x-rebase-impersonate` and `x-rebase-simulate-*` itself
 (`400 IMPERSONATION_UNSUPPORTED` / `SIMULATION_UNSUPPORTED`), unless it is the
 data or functions group, which honour them. `refuseUnhonouredImpersonation(honouredMounts)`
-from `@rebasepro/server` does the same for routes of your own.
+from `@corabase/server` does the same for routes of your own.
 
 What a group does not carry is the process-wide middleware `mount()` puts in
 front of everything. Mounting groups one by one, add what you want of it
@@ -307,7 +307,7 @@ yourself: a body limit (`bodyLimit` from `hono/body-limit`), compression, and
 the JSON error envelope:
 
 ```typescript
-import { errorHandler } from "@rebasepro/server";
+import { errorHandler } from "@corabase/server";
 
 app.onError(errorHandler);
 ```
@@ -373,7 +373,7 @@ resources per process. Several backends of that one project, each on its own
 database, are fine.
 
 **Where `rebase` goes.** Inside a request, a cron run or a job that a backend
-serves, `rebase`, whether imported from `@rebasepro/server` or received as
+serves, `rebase`, whether imported from `@corabase/server` or received as
 `ctx.rebase`, is that backend, and so are topic `publish` and queue `enqueue`.
 Anywhere else (module scope, a script, a test) they answer for the **process
 default**, which `setDefaultBackend(backend)` sets, and which
@@ -384,7 +384,7 @@ module-level API: `verifyAccessToken` and the other JWT helpers,
 Three pieces work on one backend directly, and one on no backend at all:
 
 ```typescript
-import { createJwtService, requireAuth, requireScope } from "@rebasepro/server";
+import { createJwtService, requireAuth, requireScope } from "@corabase/server";
 
 // Mint a session for one of this backend's users, in a test or a login of your
 // own. `userId` is the user's id in the auth table.
@@ -408,7 +408,7 @@ A minted session is checked like any other on every request, so its uid has to b
 
 `verifyCredential` reaches the verdict the routes reach: a session its owner signed out of, a uid with no user and a disabled account come back null, and the roles are the ones the account holds now. It throws when the database cannot be reached.
 
-Every route group sets `c.var.services` itself. A route outside the groups that uses `requireAuth`, `requireScope` or another guard from `@rebasepro/server` reads it there, and falls back to the process default when it is unset. `requireScope` judges the caller `requireAuth` identified, so it goes after `requireAuth`: on its own it refuses every request with a 401. It takes a built-in scope, or an app scope the backend declares under `auth.scopes` on its auth table, as in the comment above.
+Every route group sets `c.var.services` itself. A route outside the groups that uses `requireAuth`, `requireScope` or another guard from `@corabase/server` reads it there, and falls back to the process default when it is unset. `requireScope` judges the caller `requireAuth` identified, so it goes after `requireAuth`: on its own it refuses every request with a 401. It takes a built-in scope, or an app scope the backend declares under `auth.scopes` on its auth table, as in the comment above.
 
 A name that is not a scope, or a misspelt built-in one such as `data:raed`, throws where the route is registered. An app scope the backend answering does not declare answers every caller, an administrator too, `500 SCOPE_NOT_DECLARED`.
 
@@ -420,7 +420,7 @@ down realtime, closes the SMTP pool once nothing can send, guards against
 repeated signals, and force-exits if shutdown hangs:
 
 ```typescript
-import { initializeRebaseBackend, installShutdownHandlers } from "@rebasepro/server";
+import { initializeRebaseBackend, installShutdownHandlers } from "@corabase/server";
 
 const backend = await initializeRebaseBackend({ app, server, database: adapter, tables });
 installShutdownHandlers(backend, { onCleanup: () => pool.end() });
@@ -434,7 +434,7 @@ top of this page.
 
 ## Embedding the Postgres driver
 
-One step further down, `@rebasepro/server-postgres` works without the Corabase
+One step further down, `@corabase/server-postgres` works without the Corabase
 server at all: open its data driver and realtime socket inside Express, Fastify
 or plain Node, and assemble the rest yourself. See
 [Embedding the Postgres Driver](/docs/backend/embedding-postgres-driver/).
@@ -449,7 +449,7 @@ with no `If-Match` — and a 429 loses its `Retry-After`:
 ```typescript
 import express from "express";
 import cors from "cors";
-import { CORS_EXPOSED_HEADERS } from "@rebasepro/server";
+import { CORS_EXPOSED_HEADERS } from "@corabase/server";
 
 const app = express();
 app.use(cors({

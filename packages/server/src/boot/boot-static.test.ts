@@ -15,7 +15,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@rebasepro/types";
+import { BUNDLE_FORMAT_VERSION, RUNTIME_CONTRACT_VERSION } from "@corabase/types";
 import { bootFromBundle } from "./boot";
 import type { BootedRuntime } from "./boot";
 
@@ -34,7 +34,7 @@ function writeTwoAppBundle(): string {
 
     write("static/site/index.html", "SITE_INDEX");
     write("static/site/assets/app.js", "SITE_ASSET");
-    // Built for /admin, as `rebase build` asserts it must be.
+    // Built for /admin, as `corabase build` asserts it must be.
     write("static/admin/index.html", '<script src="/admin/assets/app.js"></script>ADMIN_INDEX');
     write("static/admin/assets/app.js", "ADMIN_ASSET");
     // Nested inside the admin's path: the CLI refuses only two apps at the
@@ -157,15 +157,15 @@ describe("security headers on a static app", () => {
         expect((await headers("/")).get("strict-transport-security")).toBe("max-age=15552000");
     });
 
-    /** Boot the same bundle again with REBASE_HSTS_INCLUDE_SUBDOMAINS set to `value`. */
+    /** Boot the same bundle again with CORABASE_HSTS_INCLUDE_SUBDOMAINS set to `value`. */
     async function bootWithHsts(value: string): Promise<BootedRuntime> {
-        const previous = process.env.REBASE_HSTS_INCLUDE_SUBDOMAINS;
-        process.env.REBASE_HSTS_INCLUDE_SUBDOMAINS = value;
+        const previous = process.env.CORABASE_HSTS_INCLUDE_SUBDOMAINS;
+        process.env.CORABASE_HSTS_INCLUDE_SUBDOMAINS = value;
         try {
             return await bootFromBundle({ bundleDir: path.join(scratch, "dist-bundle"), listen: false, handleSignals: false });
         } finally {
-            if (previous === undefined) delete process.env.REBASE_HSTS_INCLUDE_SUBDOMAINS;
-            else process.env.REBASE_HSTS_INCLUDE_SUBDOMAINS = previous;
+            if (previous === undefined) delete process.env.CORABASE_HSTS_INCLUDE_SUBDOMAINS;
+            else process.env.CORABASE_HSTS_INCLUDE_SUBDOMAINS = previous;
         }
     }
 
@@ -180,7 +180,7 @@ describe("security headers on a static app", () => {
     });
 
     it("refuses to boot on a value that is neither true nor false", async () => {
-        await expect(bootWithHsts("yes")).rejects.toThrow(/REBASE_HSTS_INCLUDE_SUBDOMAINS: expected "true" or "false"/);
+        await expect(bootWithHsts("yes")).rejects.toThrow(/CORABASE_HSTS_INCLUDE_SUBDOMAINS: expected "true" or "false"/);
     });
 
     it("sends a Referrer-Policy that still names the origin, on pages and the API", async () => {

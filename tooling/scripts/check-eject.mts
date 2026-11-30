@@ -1,7 +1,7 @@
 /**
- * Compile what `rebase eject` emits, and check the image it writes.
+ * Compile what `corabase eject` emits, and check the image it writes.
  *
- * `rebase eject` is the one command that hands a user server code to run. It was
+ * `corabase eject` is the one command that hands a user server code to run. It was
  * in no CI job and no end-to-end test, and `packages/cli/templates/` sits outside
  * the CLI's tsconfig `rootDir` — so the entrypoint, the env module, the Dockerfile
  * and the compose file it writes were never compiled, built or booted by anything
@@ -10,7 +10,7 @@
  *   1. the headless entrypoint imported three files `--headless` deletes;
  *   2. `serveSPA` pointed two directory levels above the frontend, so an ejected
  *      stack booted, health-checked green, served `/api/*` and 404ed on `/`;
- *   3. the Dockerfile copied neither `frontend` nor `rebase.json`;
+ *   3. the Dockerfile copied neither `frontend` nor `corabase.json`;
  *   4. `cronsDir` was never passed and `crons/` was never compiled, so ejecting
  *      silently stopped every scheduled job.
  *
@@ -18,12 +18,12 @@
  * `pnpm install --frozen-lockfile` against a lockfile no scaffold has yet, plus a
  * Docker build, in a job this repository runs only in the e2e lane. This is the
  * slice that runs in seconds and still names all four: it materializes a
- * scaffolded project exactly as `rebase init` lays one out, runs the REAL
+ * scaffolded project exactly as `corabase init` lays one out, runs the REAL
  * `ejectCommand` into it, then
  *
  *   - type-checks the emitted server, once per flavour (with collections and a
  *     frontend, and headless) — which is (1), and any type drift between the
- *     payload and `@rebasepro/server`;
+ *     payload and `@corabase/server`;
  *   - derives where the compiled entrypoint lands from the scaffolded backend
  *     tsconfig, and checks every `__dirname`-relative path the payload computes
  *     against it — which is (2) and (4), without hard-coding the layout the bug
@@ -54,7 +54,7 @@ const templateRoot = path.join(repoRoot, "packages/cli/templates/template");
 const baasOverlay = path.join(repoRoot, "packages/cli/templates/overlays/baas");
 const tsc = path.join(repoRoot, "node_modules/.bin/tsc");
 
-/** The name `rebase init` would have substituted, and the workspaces named after it. */
+/** The name `corabase init` would have substituted, and the workspaces named after it. */
 const PROJECT_NAME = "ejected-app";
 
 /** Extensions that carry `{{PROJECT_NAME}}` and are safe to rewrite as text. */
@@ -86,7 +86,7 @@ function walk(dir: string, visit: (file: string) => void): void {
 }
 
 /**
- * A project as `rebase init` leaves it — including the two renames and the
+ * A project as `corabase init` leaves it — including the two renames and the
  * substitution, because both matter here.
  *
  * The payload's Dockerfile copies `.npmrc`, which ships in the template as
@@ -105,7 +105,7 @@ function materialize(flavour: "cms" | "baas", into: string): void {
     if (flavour === "baas") {
         // Mirrors `applyHeadless` in commands/init.ts.
         fs.rmSync(path.join(into, "frontend"), { recursive: true, force: true });
-        // A headless project declares no tables: `rebase dev` / `rebase build`
+        // A headless project declares no tables: `corabase dev` / `corabase build`
         // read the missing directory as "introspect from the database".
         fs.rmSync(path.join(into, "backend/schema"), { recursive: true, force: true });
         fs.rmSync(path.join(into, "backend/src/schema.generated.ts"), { force: true });
@@ -137,7 +137,7 @@ function materialize(flavour: "cms" | "baas", into: string): void {
         // place would misrepresent what the project on disk looks like.
         const after = before
             .replace(/\{\{PROJECT_NAME\}\}/g, PROJECT_NAME)
-            .replace(/"(@rebasepro\/[^"]+)":\s*"workspace:\*"/g, '"$1": "latest"');
+            .replace(/"(@corabase\/[^"]+)":\s*"workspace:\*"/g, '"$1": "latest"');
         if (after !== before) fs.writeFileSync(file, after, "utf8");
     });
 
@@ -148,20 +148,20 @@ function materialize(flavour: "cms" | "baas", into: string): void {
 }
 
 /**
- * Make `@rebasepro/cms-types` resolvable the way a scaffolded project resolves
+ * Make `@corabase/cms-types` resolvable the way a scaffolded project resolves
  * it: as a dependency found by walking up from the file.
  *
- * `config/cms.d.ts` opts in with `/// <reference types="@rebasepro/cms-types" />`,
+ * `config/cms.d.ts` opts in with `/// <reference types="@corabase/cms-types" />`,
  * and a triple-slash type reference is resolved through `typeRoots` and
  * `node_modules` — never through tsconfig `paths`. Same shim, and same reason, as
  * `tooling/scripts/check-templates.mjs`.
  */
 function linkAdminTypes(into: string): void {
-    const shim = path.join(into, "node_modules", "@rebasepro", "admin-types");
+    const shim = path.join(into, "node_modules", "@corabase", "admin-types");
     fs.mkdirSync(shim, { recursive: true });
     fs.writeFileSync(
         path.join(shim, "package.json"),
-        JSON.stringify({ name: "@rebasepro/cms-types", version: "0.0.0", types: "index.d.ts" }, null, 2),
+        JSON.stringify({ name: "@corabase/cms-types", version: "0.0.0", types: "index.d.ts" }, null, 2),
         "utf8"
     );
     fs.writeFileSync(
@@ -308,10 +308,10 @@ function checkDockerfile(projectRoot: string, flavour: "cms" | "baas"): void {
     // "Absent" and "declared nothing" are indistinguishable by design, so an
     // image without it boots believing nothing was declared and every upload
     // lands in the wrong bucket or 501s.
-    check(builder.includes("rebase.json"), `${label}: rebase.json is not copied into the builder stage`);
+    check(builder.includes("corabase.json"), `${label}: corabase.json is not copied into the builder stage`);
     check(
-        runtime.some(source => source.endsWith("/rebase.json")),
-        `${label}: rebase.json is not carried into the runtime stage`
+        runtime.some(source => source.endsWith("/corabase.json")),
+        `${label}: corabase.json is not carried into the runtime stage`
     );
 
     if (flavour === "cms") {
@@ -389,7 +389,7 @@ function checkCompose(projectRoot: string, flavour: "cms" | "baas"): void {
     const declared = backend.type === "backend" ? backend.dockerfile : undefined;
     check(
         declared !== undefined && new RegExp(`dockerfile:\\s*${declared}\\b`).test(compose),
-        `${label}: it does not build the Dockerfile rebase.json names (${declared ?? "none"})`
+        `${label}: it does not build the Dockerfile corabase.json names (${declared ?? "none"})`
     );
     check(/context:\s*\.\s*$/m.test(compose), `${label}: the build context is not the project root, which is what the Dockerfile's COPYs assume`);
 
@@ -480,7 +480,7 @@ function checkEmittedPaths(projectRoot: string, flavour: "cms" | "baas"): void {
     }
     // Which only exist if the project's own build compiles that directory. An
     // ejected project builds with the scaffolded tsconfig, not the generated one
-    // `rebase build` writes.
+    // `corabase build` writes.
     const include = readJsonc(path.join(projectRoot, "backend", "tsconfig.json")).include ?? [];
     check(
         (include as string[]).includes("crons/**/*"),
@@ -499,7 +499,7 @@ function checkEmittedPaths(projectRoot: string, flavour: "cms" | "baas"): void {
  *
  * The templates used to avoid that by writing `./authors.js` in the source, an
  * output extension in a `.ts` file, on every relative import in the project.
- * They no longer do; `rebase normalize-imports` completes the specifiers after
+ * They no longer do; `corabase normalize-imports` completes the specifiers after
  * `tsc`, on the same emitted tree, and both scaffold build scripts run it.
  *
  * So this emits for real, runs that same rewrite, and then asserts what the
@@ -628,7 +628,7 @@ try {
         // payload lands is decided by `resolveBackendPaths` reading the project,
         // and that decision is the one the headless entrypoint got wrong.
         process.chdir(projectRoot);
-        await ejectCommand(["node", "rebase", "eject"]);
+        await ejectCommand(["node", "corabase", "eject"]);
         process.chdir(cwd);
 
         checkEmittedPaths(projectRoot, flavour);
@@ -645,10 +645,10 @@ if (problems.length > 0) {
     console.error("");
     for (const problem of problems) console.error(`  ${problem}`);
     console.error("");
-    console.error(`${problems.length} problem(s) in what \`rebase eject\` emits.`);
+    console.error(`${problems.length} problem(s) in what \`corabase eject\` emits.`);
     console.error(`Left in place for inspection: ${workRoot}`);
     process.exit(1);
 }
 
 fs.rmSync(workRoot, { recursive: true, force: true });
-console.log("  ok   what `rebase eject` emits compiles, resolves under Node ESM, and its image names only files that exist");
+console.log("  ok   what `corabase eject` emits compiles, resolves under Node ESM, and its image names only files that exist");

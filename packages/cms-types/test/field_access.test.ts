@@ -1,13 +1,13 @@
-import type { Property } from "@rebasepro/cms-types";
+import type { Property } from "@corabase/cms-types";
 import {
     ADMIN_ROLE,
     canReadWithAccess
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     canReadField,
     canWriteField,
     effectiveAccess
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 
 /**
  * The one predicate every enforcement point reads.

@@ -1,4 +1,4 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { changesets } from "./changesets";
 import { currentNodeTags } from "./current_node_tags";
 import { currentWayNodes } from "./current_way_nodes";

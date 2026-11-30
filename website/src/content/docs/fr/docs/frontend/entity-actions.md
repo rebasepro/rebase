@@ -1,5 +1,5 @@
 ---
-sourceHash: eb907148639a58a2
+sourceHash: 6d7ee9afa76c76f4
 title: Actions d'entité
 sidebar_label: Actions d'entité
 description: Ajoutez des boutons d'action personnalisés aux entités pour archiver, publier, exporter, cloner, et plus encore.
@@ -16,8 +16,8 @@ workflow externe. Elles sont déclarées par table dans `customizeTable`, et
 ```tsx
 // frontend/src/cms/products.tsx
 import React from "react";
-import { customizeTable, updateRecord, resolveSelection } from "@rebasepro/cms";
-import type { CollectionActionsProps } from "@rebasepro/cms-types";
+import { customizeTable, updateRecord, resolveSelection } from "@corabase/cms";
+import type { CollectionActionsProps } from "@corabase/cms-types";
 import type { products } from "../../../backend/schema/products";
 
 function PublishSelected({ selectionController, collection, context }: CollectionActionsProps) {

@@ -1,5 +1,5 @@
 ---
-sourceHash: e793e044820ff8ab
+sourceHash: 6cf526e42a9edaa6
 title: Ricerca vettoriale
 sidebar_label: Ricerca vettoriale
 description: Ricerca dei vicini più prossimi su una colonna col.vector() tramite API REST — i parametri di query, le soglie, gli embedding troppo lunghi per un URL e il comportamento dei filtri su un indice HNSW.
@@ -14,7 +14,7 @@ GET /api/data/products?vector_search=embedding&vector=[0.15,0.22,-0.05]&vector_d
 ## Dichiarazione della colonna
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {

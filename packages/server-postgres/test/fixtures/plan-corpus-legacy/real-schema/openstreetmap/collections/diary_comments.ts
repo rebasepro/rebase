@@ -4,7 +4,7 @@ import type { AnyCollectionConfig } from "../../../legacy-model";
 import diaryEntriesCollection from "./diary_entries";
 import usersCollection from "./users";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "created_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "updated_at" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "body_format" uses the enum type "format_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "diary_comments_body_format" and a conversion Postgres cannot cast.

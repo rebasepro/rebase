@@ -1,4 +1,4 @@
-import { sortProperties, getPrimaryKeys, CollectionConfig, Properties } from "@rebasepro/cms-types";
+import { sortProperties, getPrimaryKeys, CollectionConfig, Properties } from "@corabase/cms-types";
 
 describe("collections utils", () => {
     describe("sortProperties", () => {

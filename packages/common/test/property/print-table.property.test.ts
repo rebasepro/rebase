@@ -17,8 +17,8 @@
  */
 import { describe, expect, it } from "@jest/globals";
 import fc from "fast-check";
-import { col, json, pgEnum, sql } from "@rebasepro/types";
-import type { AnyColumn, AnyJsonField, ColumnBuilder, ColumnFlags, NumericColumnKind, SqlTemplate, TextColumnKind, VectorConfig } from "@rebasepro/types";
+import { col, json, pgEnum, sql } from "@corabase/types";
+import type { AnyColumn, AnyJsonField, ColumnBuilder, ColumnFlags, NumericColumnKind, SqlTemplate, TextColumnKind, VectorConfig } from "@corabase/types";
 
 import { printColumn } from "../../src/schema/print-table";
 import { comparableColumn, evaluateColumn } from "../schema/print-eval";

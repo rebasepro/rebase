@@ -4,7 +4,7 @@ import { createFunctionRoutes } from "../src/functions/function-routes";
 import { createAuthMiddleware, requireAuth, requireAdmin } from "../src/auth/middleware";
 import { configureJwt, generateAccessToken } from "../src/auth/jwt";
 import type { HonoEnv } from "../src/api/types";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { getUser } from "../src/functions/context";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 

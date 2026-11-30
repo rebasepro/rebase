@@ -1,15 +1,15 @@
-import { Entity } from "@rebasepro/cms-types";
+import { Entity } from "@corabase/cms-types";
 import React, { useCallback, useMemo, useRef, useState } from "react";
-import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@rebasepro/ui";
+import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@corabase/ui";
 import {
     deleteEntityWithCallbacks,
     useData,
     useSnackbarController,
     useTranslation
-} from "@rebasepro/app";
+} from "@corabase/app";
 import { useAdminContext } from "../hooks";
 import { EntityViewBinding } from "./EntityViewBinding";
-import type { AdminCollection, EntitySelection } from "@rebasepro/cms-types";
+import type { AdminCollection, EntitySelection } from "@corabase/cms-types";
 import { resolveEntitySelection } from "../selection/resolve_selection";
 import { mapWithConcurrency } from "../util/map_with_concurrency";
 

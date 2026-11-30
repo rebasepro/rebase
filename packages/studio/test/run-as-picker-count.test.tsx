@@ -24,7 +24,7 @@ const appContext = {
 };
 const appClient = { admin: { listUsersPaginated } };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useRebaseContext: () => appContext,
     useRebaseClient: () => appClient,
     // The real picker; the design system under it is the test stub, whose
@@ -36,7 +36,7 @@ jest.mock("@rebasepro/app", () => ({
 
 import { AuthSimulationSelector } from "../src/components/AuthSimulationSelector";
 import { useRunAsUsers } from "../src/components/useRunAsUsers";
-import type { SelectableUser } from "@rebasepro/app";
+import type { SelectableUser } from "@corabase/app";
 
 function Picker() {
     const { users, currentUser, loading, onSearchTextChange, totalCount } = useRunAsUsers();

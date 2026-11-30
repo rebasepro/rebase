@@ -1,15 +1,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { deepEqual as equal } from "fast-equals";
-import { CollectionSize, EntityTableController, EntitySelectionController, AdminCollection, Entity } from "@rebasepro/cms-types";
+import { CollectionSize, EntityTableController, EntitySelectionController, AdminCollection, Entity } from "@corabase/cms-types";
 import { EntityCardBinding, EntityCardBindingProps } from "./EntityCardBinding";
 import {
     cls,
     CircularProgress,
     Typography,
     CardView
-} from "@rebasepro/ui";
-import { useComponentOverride } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useComponentOverride } from "@corabase/app";
 
 export type CollectionCardViewBindingProps<M extends Record<string, unknown> = Record<string, unknown>> = {
     collection: AdminCollection<M>;

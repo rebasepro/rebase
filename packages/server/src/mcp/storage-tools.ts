@@ -26,8 +26,8 @@
  *
  * @module
  */
-import type { StorageAuthorize, StorageAuthorizeData, StorageOperation, StoredObjectInfo } from "@rebasepro/types";
-import { DEFAULT_STORAGE_SOURCE_KEY, parseStorageReference, scopeGrants } from "@rebasepro/types";
+import type { StorageAuthorize, StorageAuthorizeData, StorageOperation, StoredObjectInfo } from "@corabase/types";
+import { DEFAULT_STORAGE_SOURCE_KEY, parseStorageReference, scopeGrants } from "@corabase/types";
 import {
     canonicalStorageBucket,
     canonicalStorageId,

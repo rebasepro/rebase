@@ -1,5 +1,5 @@
 import React from "react";
-import { LoadingButton, SaveIcon } from "@rebasepro/ui";
+import { LoadingButton, SaveIcon } from "@corabase/ui";
 
 // Ported from UIReferenceView's "LoadingButton" section.
 export const States = () => (

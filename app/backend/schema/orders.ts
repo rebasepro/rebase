@@ -1,7 +1,7 @@
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { orderItems } from "./order_items";
 import { customers } from "./customers";
-import type { TableHookProps } from "@rebasepro/server/schema";
+import type { TableHookProps } from "@corabase/server/schema";
 
 /** What a table hook is handed as `context`: the caller, and `context.data` as them. */
 type HookContext = TableHookProps["context"];

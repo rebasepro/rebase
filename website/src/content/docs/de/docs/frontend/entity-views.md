@@ -1,5 +1,5 @@
 ---
-sourceHash: f76fb5b27f8eb93c
+sourceHash: 9d67afbb6588ec49
 title: Entitätsansichten (Entity Views)
 sidebar_label: Entity Views
 description: Fügen Sie benutzerdefinierte Tabs und Ansichten zu Entitätsdetailseiten für Vorschauen, Analysen, verknüpfte Daten oder benutzerdefinierte UIs hinzu.
@@ -18,7 +18,7 @@ Mit Entitätsansichten (Entity Views) können Sie der Entitätsdetailseite neben
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ArticlePreview } from "../../../../../components/ArticlePreview";
 
@@ -42,7 +42,7 @@ die mehrere Tabellen teilen. Eine registrierte Ansicht wird nur auf den Tabellen
 ```tsx
 // frontend/src/components/ArticlePreview.tsx
 import React from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 
 export function ArticlePreview({ row, modifiedValues }: EntityCustomViewParams) {
     // modifiedValues has the unsaved, live form values; row is the saved

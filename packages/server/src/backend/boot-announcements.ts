@@ -28,7 +28,7 @@
  * failure's context.
  *
  * Host-side: the build's context is an `AsyncLocalStorage`, so this module is
- * never reachable from `@rebasepro/server/functions`. The logger asks it
+ * never reachable from `@corabase/server/functions`. The logger asks it
  * through `LogLineHook`, which needs nothing from Node.
  *
  * @module

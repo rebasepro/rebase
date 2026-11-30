@@ -1,5 +1,5 @@
 ---
-sourceHash: d696e03432cf43f5
+sourceHash: 9a30a136daa02a81
 title: Structure du projet
 sidebar_label: Structure du projet
 description: "L'organisation d'un projet Corabase — les tables dans backend/schema, les modules backend que le runtime lit, et les personnalisations du panneau d'administration dans frontend/src/cms — avec et sans le panneau."
@@ -20,8 +20,8 @@ ailleurs dans le secteur.
   derrière un commutateur.
 - **Managed runtime** — l'image publiée `rebasepro/server` démarre votre
   projet. Vous n'écrivez aucun fichier serveur et vous bénéficiez des mises à niveau du runtime sans
-  recompilation. L'alternative est `rebase eject`, détaillée ci-dessous.
-- **Bundle** — ce que produit `rebase build` : vos tables, fonctions et crons,
+  recompilation. L'alternative est `corabase eject`, détaillée ci-dessous.
+- **Bundle** — ce que produit `corabase build` : vos tables, fonctions et crons,
   compilés, avec un manifeste indiquant l'emplacement de chacun. C'est ce que démarre
   le runtime managé.
 - **Ressource** — un élément dont le projet a besoin depuis son environnement d'exécution : une base de données,
@@ -29,7 +29,7 @@ ailleurs dans le secteur.
   d'environnement.
 :::
 
-`rebase init` génère l'une des deux structures. Toutes deux partagent le même `backend/` ; la
+`corabase init` génère l'une des deux structures. Toutes deux partagent le même `backend/` ; la
 différence réside dans la présence ou non du panneau d'administration dans le projet.
 
 **Avec le panneau d'administration** (par défaut) :
@@ -37,7 +37,7 @@ différence réside dans la présence ou non du panneau d'administration dans le
 ```
 my-app/
 ├── .env                    # Generated for you: JWT_SECRET, a database password, a free port
-├── rebase.json             # Which apps this repository contains, and how each is built
+├── corabase.json             # Which apps this repository contains, and how each is built
 ├── package.json            # Root workspace config
 ├── tsconfig.json           # Typechecks scripts/; each workspace typechecks on its own
 ├── docker-compose.yml      # Self-hosting: Postgres + the published runtime image
@@ -65,7 +65,7 @@ my-app/
     └── vite.config.ts
 ```
 
-**Backend seul** (`rebase init --headless`) : le même `backend/`, sans
+**Backend seul** (`corabase init --headless`) : le même `backend/`, sans
 `frontend/` — et sans `backend/schema/` non plus. Le serveur lit les propres tables de la
 base de données au démarrage et expose chacune de celles pour lesquelles la sécurité au niveau des lignes est activée. Voir
 [Backend seul](/docs/getting-started/headless/).
@@ -73,7 +73,7 @@ base de données au démarrage et expose chacune de celles pour lesquelles la s�
 ```
 my-api/
 ├── .env
-├── rebase.json
+├── corabase.json
 ├── package.json
 └── backend/
     ├── storage.ts
@@ -83,28 +83,28 @@ my-api/
 Deux autres fichiers apparaissent lorsque vous en avez besoin, et le runtime lit les deux :
 `backend/hooks.ts`, dont l'export `hooks` s'exécute pour chaque table
 ([Hooks globaux](/docs/backend/hooks/)), et `backend/crons/`, pour les tâches
-planifiées. `rebase generate-sdk --register` ajoute `backend/generated/`.
+planifiées. `corabase generate-sdk --register` ajoute `backend/generated/`.
 
 `tsc --noEmit` à la racine vérifie `scripts/` ; dans `backend/` ou `frontend/`, il
 vérifie ce workspace spécifique. Il n'y a pas de package `config/` distinct : le frontend
 importe une table depuis `backend/schema` uniquement en tant que type (`import type`). Un import
 de valeur de quoi que ce soit situé sous `backend/` enverrait du code serveur — des hooks, et les
 secrets qu'ils lisent — au navigateur, donc `rebaseBackendGuard()` de
-`@rebasepro/app/vitePlugin`, dans le fichier `frontend/vite.config.ts` généré, fait échouer
+`@corabase/app/vitePlugin`, dans le fichier `frontend/vite.config.ts` généré, fait échouer
 `vite build` et `vite dev` dès que quelque chose se résout dans `backend/`, en nommant
-l'importateur, l'import et le fichier. `rebase build` refuse un frontend sans
+l'importateur, l'import et le fichier. `corabase build` refuse un frontend sans
 ce garde-fou. Pour l'ajouter à un projet existant, importez-le et ajoutez `rebaseBackendGuard()`
 aux `plugins` dans `frontend/vite.config.ts`.
 
 :::note[Il n'y a pas de `backend/src/index.ts`]
 Ni de `Dockerfile`. Un projet généré déclare `runtime: "managed"` dans
-`rebase.json`, ce qui signifie que **l'image publiée `rebasepro/server` démarre votre
+`corabase.json`, ce qui signifie que **l'image publiée `rebasepro/server` démarre votre
 projet sous la forme d'un bundle** — le même娘artefact, que vous l'auto-hébergiez ou que vous le déployiez
-sur Corabase Cloud. Vous configurez le serveur via `rebase.json`, les fichiers dans
+sur Corabase Cloud. Vous configurez le serveur via `corabase.json`, les fichiers dans
 `backend/` et des variables d'environnement plutôt qu'en écrivant un point d'entrée.
 
 Si vous souhaitez contrôler vous-même le processus — vos propres middlewares, vos propres routes, votre propre
-configuration d'authentification — `rebase eject` génère le point d'entrée, un Dockerfile et un fichier
+configuration d'authentification — `corabase eject` génère le point d'entrée, un Dockerfile et un fichier
 compose qui les compile. Voir [Intégration de serveur personnalisé](/docs/backend/custom-server).
 :::
 
@@ -113,7 +113,7 @@ compose qui les compile. Voir [Intégration de serveur personnalisé](/docs/back
 Les tables constituent la **source unique de vérité** pour votre modèle de données :
 
 ```typescript title="backend/schema/products.ts"
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -140,11 +140,11 @@ import "@fontsource/jetbrains-mono";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/instrument-sans";
 
-import { Rebase, RebaseAuth, useRebaseAuthController } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { RebaseStudio } from "@rebasepro/studio";
-import { createRebaseClient } from "@rebasepro/client";
+import { Rebase, RebaseAuth, useRebaseAuthController } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { ErrorBoundary } from "@corabase/ui";
+import { RebaseStudio } from "@corabase/studio";
+import { createRebaseClient } from "@corabase/client";
 import { postsCms } from "./cms/posts";
 import { authorsCms } from "./cms/authors";
 import { tagsCms } from "./cms/tags";
@@ -152,7 +152,7 @@ import { usersCms } from "./cms/users";
 // The admin panel's shared layout for each table (labels, columns, views).
 import uiConfig from "./cms/ui-config.json";
 
-// `rebase dev` injects VITE_API_URL with the port it actually bound, and that
+// `corabase dev` injects VITE_API_URL with the port it actually bound, and that
 // port is derived from this project's path rather than fixed — so a
 // `http://localhost:3001` fallback here names a port nothing is listening on.
 // A deployed build serves the admin from the same origin as the API, where an
@@ -198,8 +198,8 @@ export function App() {
 ```
 
 `main.tsx` le monte sous un `basename` de `react-router` récupéré depuis
-`import.meta.env.BASE_URL`, que `rebase build` définit à partir du `path` que cette application
-déclare dans `rebase.json` — de sorte que les assets, le routeur et le serveur s'accordent sur
+`import.meta.env.BASE_URL`, que `corabase build` définit à partir du `path` que cette application
+déclare dans `corabase.json` — de sorte que les assets, le routeur et le serveur s'accordent sur
 une seule valeur sans qu'elle ait besoin d'être écrite trois fois.
 
 ### Concepts clés
@@ -220,7 +220,7 @@ votre projet. Ce que contient `backend/`, c'est le code que le runtime charge :
 | `backend/resources.ts`, `backend/storage.ts`, `backend/hooks.ts` | Les ressources déclarées, `storageAuthorize`, et les hooks globaux de table |
 | `backend/functions/` | Routes personnalisées, montées automatiquement sur `/api/functions/<filename>` |
 | `backend/crons/` | Tâches planifiées, découvertes de la même façon (créez le dossier lorsque vous en avez besoin) |
-| `backend/src/schema.generated.ts` | Le schéma Drizzle de vos tables : généré par `rebase init`, et régénéré à chaque `rebase dev` et `rebase build` |
+| `backend/src/schema.generated.ts` | Le schéma Drizzle de vos tables : généré par `corabase init`, et régénéré à chaque `corabase dev` et `corabase build` |
 
 Le runtime met en place :
 
@@ -230,10 +230,10 @@ Le runtime met en place :
 - **WebSocket** — synchronisation en temps réel via LISTEN/NOTIFY de Postgres
 - **Vos fonctions et crons**, depuis les répertoires ci-dessus
 
-La configuration provient de `rebase.json`, des fichiers situés dans `backend/` et des variables
+La configuration provient de `corabase.json`, des fichiers situés dans `backend/` et des variables
 d'environnement. Voir [Environnement & Configuration](/docs/getting-started/configuration).
 
-`rebase build` transforme l'ensemble en un **bundle** — les tables,
+`corabase build` transforme l'ensemble en un **bundle** — les tables,
 fonctions et crons compilés ainsi qu'un manifeste — que le runtime managé démarre. Rien
 dans le bundle n'est écrit à la main ; si vous souhaitez en voir un,
 [Runtime & Bundles](/docs/architecture/runtime-and-bundles/) décrit son contenu.
@@ -243,7 +243,7 @@ la console SQL, l'explorateur de politiques RLS, le diagramme de schéma — et 
 le commutateur dans le panneau latéral, et non dans un déploiement séparé. Voir [Studio](/docs/studio/).
 
 Pour prendre plutôt le contrôle complet du processus — vos propres middlewares, routes et
-configuration d'authentification — exécutez `rebase eject`. **Tout ce qui suit ce paragraphe s'applique uniquement après un eject** :
+configuration d'authentification — exécutez `corabase eject`. **Tout ce qui suit ce paragraphe s'applique uniquement après un eject** :
 un projet initialisé ne contient aucun de ces fichiers, et rien n'y appelle
 `initializeRebaseBackend`. Cette commande génère un point d'entrée qui appelle
 directement `initializeRebaseBackend`, ainsi qu'un Dockerfile et un fichier compose qui
@@ -256,16 +256,16 @@ s'appliquent plus au projet. Cette surface est documentée dans
 1. **Vous déclarez** les tables dans `backend/schema/`
 2. **Le backend** les compile, crée les tables et les politiques, et monte les routes REST, temps réel et MCP
 3. **Le panneau d'administration** les lit depuis `GET /api/schema/tables` et affiche une vue pour chacune, modifiée par les fichiers dans `frontend/src/cms/`
-4. **La CLI** les lit pour générer le schéma Drizzle (`rebase schema generate`), les types du SDK (`rebase generate-sdk`) et, à partir de ce schéma, les fichiers de migration (`rebase db generate`)
+4. **La CLI** les lit pour générer le schéma Drizzle (`corabase schema generate`), les types du SDK (`corabase generate-sdk`) et, à partir de ce schéma, les fichiers de migration (`corabase db generate`)
 
-Pendant que `rebase dev` s'exécute, enregistrer un fichier sous `backend/schema/`
+Pendant que `corabase dev` s'exécute, enregistrer un fichier sous `backend/schema/`
 régénère `backend/src/schema.generated.ts` et les types du SDK dans
 `generated/sdk/`, redémarre le backend, et le démarrage crée les tables et les colonnes
-manquantes. En dehors de `rebase dev`, les étapes équivalentes sont `rebase schema generate`
-et `rebase generate-sdk`.
+manquantes. En dehors de `corabase dev`, les étapes équivalentes sont `corabase schema generate`
+et `corabase generate-sdk`.
 
 Un projet antérieur à la version 0.31 possède un répertoire `config/collections/` à la place. Chaque
-commande le refuse et mentionne `rebase migrate collections-to-tables`, qui le déplace — voir
+commande le refuse et mentionne `corabase migrate collections-to-tables`, qui le déplace — voir
 [le guide de mise à niveau](/docs/upgrading/0-30-to-0-31/).
 
 ## Prochaines étapes

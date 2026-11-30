@@ -3,7 +3,7 @@ import { defineCollection } from "../../../legacy-model";
 import type { AnyCollectionConfig } from "../../../legacy-model";
 import usersCollection from "./users";
 
-// ⚠ Not reproduced exactly by `rebase db push` — read before pushing:
+// ⚠ Not reproduced exactly by `corabase db push` — read before pushing:
 //   - "title" is a varchar with no length, declared as text: a push would plan converting it to text, which keeps every value.
 //   - "sent_on" is timestamp without time zone; a date property stores timestamptz, date or time, so a push would plan converting it to timestamptz (and ask before applying it).
 //   - "body_format" uses the enum type "format_enum", which other columns share; Corabase gives each column its own type (<table>_<column>), so a push would plan "messages_body_format" and a conversion Postgres cannot cast.

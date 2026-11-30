@@ -3,12 +3,12 @@ import { Clock, DollarSign, Truck } from "lucide-react";
 import {
     BarChart, Button, ChartCard, Chip, KpiGrid, KpiTile, Select, SelectItem,
     Table, TableBody, TableCell, TableHeader, TableRow, TextField, TimeSeriesChart, UiLabelsProvider,
-} from "@rebasepro/ui";
-import type { ChipColorKey } from "@rebasepro/ui";
+} from "@corabase/ui";
+import type { ChipColorKey } from "@corabase/ui";
 
 /* The order desk Claude draws in the home page's 0.29 section, as the
    artifact beside the conversation. Every piece is the kit's own component
-   from `@rebasepro/ui` source — KpiTile, ChartCard, BarChart,
+   from `@corabase/ui` source — KpiTile, ChartCard, BarChart,
    TimeSeriesChart, Table, Select, TextField — not a drawing of one. Only the
    figures are made up, and the frame says so.
 

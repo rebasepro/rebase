@@ -22,9 +22,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { pgTable, varchar } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
-import type { BackendBootstrapper, InitializedDriver, RebaseCallContext } from "@rebasepro/types";
-import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { initializeRebaseBackend, rebase, _resetRebaseMock, type HonoEnv } from "@rebasepro/server";
+import type { BackendBootstrapper, InitializedDriver, RebaseCallContext } from "@corabase/types";
+import type { LegacyCollectionCallbacks, LegacyCollectionConfig } from "@corabase/common/migrate";
+import { initializeRebaseBackend, rebase, _resetRebaseMock, type HonoEnv } from "@corabase/server";
 
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

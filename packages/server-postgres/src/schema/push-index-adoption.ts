@@ -4,7 +4,7 @@
  * one's name, so the plan finds it there instead of creating a twin beside it.
  * Boot does the same through its own plan (`diffPlanAgainstCatalogue`).
  */
-import { declaredDatabaseExtensions, type CompiledTable } from "@rebasepro/types";
+import { declaredDatabaseExtensions, type CompiledTable } from "@corabase/types";
 import { planSchema } from "./plan/plan-schema";
 import { sortIndexSpecs } from "./table-index";
 import { planIndexAdoptions, readIndexShapes, type IndexAdoption, type ShapeQueryable } from "./index-adoption";

@@ -40,9 +40,9 @@ beforeEach(() => {
     process.chdir(workdir);
     vi.spyOn(os, "homedir").mockReturnValue(home);
     vi.stubEnv("HOME", home);
-    vi.stubEnv("REBASE_E2E", "1");
+    vi.stubEnv("CORABASE_E2E", "1");
     vi.stubEnv("DO_NOT_TRACK", "");
-    vi.stubEnv("REBASE_TELEMETRY_DISABLED", "");
+    vi.stubEnv("CORABASE_TELEMETRY_DISABLED", "");
     vi.stubEnv("CI", "");
     errors = [];
     vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -77,7 +77,7 @@ async function exitCodeOf(run: Promise<void>): Promise<number | "returned"> {
 
 describe("Ctrl-C at an init prompt", () => {
     it("exits 130, says nothing is wrong, and creates nothing", async () => {
-        expect(await exitCodeOf(createRebaseApp(["node", "rebase", "init"]))).toBe(130);
+        expect(await exitCodeOf(createRebaseApp(["node", "corabase", "init"]))).toBe(130);
 
         expect(errors.join("\n")).not.toContain("force closed");
         expect(fs.readdirSync(workdir)).toEqual([]);
@@ -86,7 +86,7 @@ describe("Ctrl-C at an init prompt", () => {
     it("is a decline at the last question, and the scaffold it follows stands", async () => {
         // `--yes` answers everything but the usage-data question, which is
         // asked at the very end, on a terminal.
-        expect(await exitCodeOf(createRebaseApp(["node", "rebase", "init", "my-app", "--yes", "--template", "blank"]))).toBe("returned");
+        expect(await exitCodeOf(createRebaseApp(["node", "corabase", "init", "my-app", "--yes", "--template", "blank"]))).toBe("returned");
 
         expect(errors.join("\n")).not.toContain("force closed");
         expect(fs.existsSync(path.join(workdir, "my-app", "package.json"))).toBe(true);
@@ -95,8 +95,7 @@ describe("Ctrl-C at an init prompt", () => {
 
 describe("a refusal init raises itself", () => {
     it("is marked, so no --debug hint follows it", async () => {
-        await expect(createRebaseApp([
-            "node", "rebase", "init", "url-app", "--yes", "--template", "blank",
+        await expect(createRebaseApp(["node", "corabase", "init", "url-app", "--yes", "--template", "blank",
             "--database-url", "postgres://u:p@127.0.0.1:5432/app\nEXTRA=1"
         ])).rejects.toMatchObject({ isRefusal: true, message: expect.stringContaining("multiline") });
     });

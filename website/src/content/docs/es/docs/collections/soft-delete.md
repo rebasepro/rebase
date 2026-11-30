@@ -1,5 +1,5 @@
 ---
-sourceHash: c75bfea30303f60e
+sourceHash: 1e3de7da980f8a31
 title: Soft delete
 sidebar_label: Soft delete
 description: "softDelete en una tabla convierte la eliminación en una marca de tiempo, oculta las filas marcadas de cada lectura y las restaura con una actualización ordinaria."
@@ -14,7 +14,7 @@ cambia: se requiere el mismo permiso, `beforeDelete` aún puede vetarla y
 cómo lo registra la tabla es asunto de este flag.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {

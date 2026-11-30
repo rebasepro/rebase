@@ -1,7 +1,7 @@
 /**
  * Recipe: master-detail — a list of rows beside the form of the one picked.
  *
- * `SplitView` from `@rebasepro/ui` lays the two out by the width of its own
+ * `SplitView` from `@corabase/ui` lays the two out by the width of its own
  * container, not the window's: side by side when there is room, and in a
  * narrow container (a phone, a side panel, Claude's frame) the form covers the
  * list under a back bar. Both stay mounted across the switch, so the list
@@ -19,9 +19,9 @@
  * Change `COLLECTION`, the field lists, and `TITLE_FIELD` to your own.
  */
 import React, { useState } from "react";
-import type { AppView } from "@rebasepro/cms";
-import { CollectionPanel, RecordForm } from "@rebasepro/cms";
-import { SplitView } from "@rebasepro/ui";
+import type { AppView } from "@corabase/cms";
+import { CollectionPanel, RecordForm } from "@corabase/cms";
+import { SplitView } from "@corabase/ui";
 
 const COLLECTION = "customers";
 /** The list's columns, in order. */

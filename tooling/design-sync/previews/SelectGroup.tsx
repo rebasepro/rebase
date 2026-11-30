@@ -1,5 +1,5 @@
 import React from "react";
-import { Select, SelectItem, SelectGroup } from "@rebasepro/ui";
+import { Select, SelectItem, SelectGroup } from "@corabase/ui";
 
 // SelectGroup only renders inside an open Select's content surface — full
 // parent composition, controlled `open` (SelectProps has no `defaultOpen`).

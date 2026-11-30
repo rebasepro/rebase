@@ -28,15 +28,15 @@ import {
     type TableDescriptor,
     type TableRefreshOutcome,
     type SqlFilesOutcome
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { PostgresBackendDriver } from "./PostgresBackendDriver";
 import { RealtimeService, parseMaxSocketsPerUser, parseMaxSubscriptionsPerSocket, parseRealtimeTuning } from "./services/realtimeService";
 import { buildTableRegistry } from "./model/build-registry";
 import { refreshRelationalSchema } from "./model/refresh-relational-schema";
 import { DatabasePoolManager } from "./databasePoolManager";
 import { PostgresTableRegistry } from "./model/PostgresTableRegistry";
-import { createEmailService, type EmailConfig, type EmailService, builtInTableClash, builtInTableClashMessage, logger } from "@rebasepro/server";
-import { declaredSchemaOf, sqlRows } from "@rebasepro/common";
+import { createEmailService, type EmailConfig, type EmailService, builtInTableClash, builtInTableClashMessage, logger } from "@corabase/server";
+import { declaredSchemaOf, sqlRows } from "@corabase/common";
 import { ensureAuthTablesExist } from "./auth/ensure-tables";
 import { assertAuthSchemaCompatible, probeAuthSchema, resolveAuthSchema } from "./auth/schema-version";
 import { AuthSchemaTables, PostgresAuthRepository, UserService } from "./auth/services";
@@ -52,7 +52,7 @@ import { buildBaasSchema, readCatalogueSchema } from "./schema/catalogue-schema"
 import { diffGeneratedSchemaAgainstCatalogue, warnOnGeneratedSchemaDrift } from "./schema/generated-schema-diff";
 import type { TableMeta } from "./schema/introspect-db-logic";
 import { findServedTableProtection, warnNarrowedTables, warnServedUnprotectedTables, withholdUnprotectedTables } from "./security/served-table-protection";
-import { assertAppRoleRestricted, assertRecordedRequestRoles, detectConnectionPosture, ensureAppRole, ensureAppRoleGrants, ensureConnectionInheritsAdminRole, findExposedInternalTables, findOtherRoleMembers, findUngrantableTables, proveRoleSwitch, readRecordedRequestRoles, recordRequestRoles, revokeUserRoleSql, roleHoldsTableGrants, settleAdminSwitch, validatePolicyPgRoles, warnOnAnonymousGrants, warnOnLegacyRlsFunctions, warnOnRoleSchemaCollision, REBASE_USER_ROLE, type ManagedTable, type RawSqlRunner } from "./security/rls-enforcement";
+import { assertAppRoleRestricted, assertRecordedRequestRoles, detectConnectionPosture, ensureAppRole, ensureAppRoleGrants, ensureConnectionInheritsAdminRole, findExposedInternalTables, findOtherRoleMembers, findUngrantableTables, proveRoleSwitch, readRecordedRequestRoles, recordRequestRoles, revokeUserRoleSql, roleHoldsTableGrants, settleAdminSwitch, validatePolicyPgRoles, warnOnAnonymousGrants, warnOnLegacyRlsFunctions, warnOnRoleSchemaCollision, CORABASE_USER_ROLE, type ManagedTable, type RawSqlRunner } from "./security/rls-enforcement";
 import { resolveRlsSettings, rlsConfigFromEnv, rlsHandoverNotes, type PostgresRlsConfig, type RlsSettings } from "./security/rls-settings";
 import { provisionTriggerCdc, settleInstalledCapture, type CdcTableRef } from "./services/cdc/trigger-cdc";
 import { provisionWalPublication, reportUnpublishedTables, walCaptureBlocker, walFallbackNotice } from "./services/cdc/wal-cdc";
@@ -61,7 +61,7 @@ import { collectJunctionLinks } from "./services/cdc/junction-tables";
 import { tableKeyColumns } from "./services/cdc/identity-columns";
 import type { RuntimeTable } from "./model/runtime-table";
 import { createChannelBus, resolveChannelBusSetting } from "./services/channel-bus";
-import { declaredDatabaseRls, declaredRlsPolicyShape, isChannelBusInstance } from "@rebasepro/types";
+import { declaredDatabaseRls, declaredRlsPolicyShape, isChannelBusInstance } from "@corabase/types";
 import { configureUnknownFilterFields, type UnknownFilterFieldsMode } from "./utils/drizzle-conditions";
 import { isPooledPool, closeWithPool } from "./connection";
 import { labelConnectionDemand, readConnectionLimits, watchConnectionBudget } from "./connection-budget";
@@ -73,7 +73,7 @@ export interface PostgresDriverConfig {
     /**
      * The project's own SQL — `backend/sql`, the functions, triggers and
      * CHECKs a table declaration cannot say — for a provisioning boot to apply
-     * as `rebase db push` does (each new or changed file once, in name order,
+     * as `corabase db push` does (each new or changed file once, in name order,
      * recorded in `rebase.sql_files`). For an application that builds this
      * adapter itself; a bundle boot hands the directory the bundle carries,
      * which wins. Unset, and with no bundle, no files are applied.
@@ -120,7 +120,7 @@ export interface PostgresDriverConfig {
     poolConfig?: { max?: number; idleTimeoutMillis?: number; connectionTimeoutMillis?: number };
     /**
      * How authenticated reads use the read replica: read-your-writes and the
-     * lag guard. From `REBASE_READ_STICKY_MS` and `REBASE_READ_MAX_LAG_MS` at
+     * lag guard. From `CORABASE_READ_STICKY_MS` and `CORABASE_READ_MAX_LAG_MS` at
      * boot; defaults 5000 and 1000. Ignored without a replica.
      */
     readRouting?: ReadRoutingOptions;
@@ -171,7 +171,7 @@ export interface PostgresDriverConfig {
      * whether Corabase creates it, what it grants, whom policies target, which
      * session settings carry the caller. Every default is what Corabase did
      * before the setting existed; see {@link PostgresRlsConfig}. The
-     * `REBASE_RLS_*` variables win over it at boot.
+     * `CORABASE_RLS_*` variables win over it at boot.
      */
     rls?: PostgresRlsConfig;
 }
@@ -286,7 +286,7 @@ export const DRIFT_CHECK_RELATIONS_SQL = `
  *
  * The three answers need three different actions, and only the caller knows
  * which one applies. This warning used to assert the first ("this runtime
- * applies the collection schema at boot unless REBASE_MIGRATE_ON_BOOT=none")
+ * applies the collection schema at boot unless CORABASE_MIGRATE_ON_BOOT=none")
  * and then point at that variable and at driver-version skew. For an app whose
  * boot path contained no provisioning step at all, every word of that was a
  * dead end: nothing read the variable, and the driver was current. The advice
@@ -376,7 +376,7 @@ export function pooledWithoutDirectUrlError(sourceKey: string): Error {
 }
 
 /**
- * Is this the local database `rebase init` scaffolds — i.e. the one case where
+ * Is this the local database `corabase init` scaffolds — i.e. the one case where
  * "you are connected as a superuser" is not news?
  *
  * The scaffold's `docker-compose.yml` used to set `POSTGRES_USER: rebase_app`,
@@ -505,7 +505,7 @@ function describeEnsureFailure(failure: { kind: string; target: string; error: s
  *
  * The banners come from `diagnoseDbError`, the same ones the CLI prints, so a
  * developer sees one diagnosis whether the database was unreachable during
- * `rebase db push` or during boot.
+ * `corabase db push` or during boot.
  */
 function diagnoseConnectFailure(err: unknown, connectionString: string | undefined): Error | undefined {
     const url = connectionString ?? "";
@@ -530,7 +530,7 @@ function diagnoseConnectFailure(err: unknown, connectionString: string | undefin
         logger.error(diagnoseDbError(err, url) ?? `❌ Database "${closed}" at ${hostInfo} is closed to new connections`);
         return new Error(
             `Database "${closed}" at ${hostInfo} is closed to new connections: ${reason}${detail}. ` +
-            "Open it again with `rebase db branch list`.",
+            "Open it again with `corabase db branch list`.",
             { cause: err }
         );
     }
@@ -556,7 +556,7 @@ function diagnoseConnectFailure(err: unknown, connectionString: string | undefin
     // free up, so a caller that can carry on still does.
     if (code === "53300") {
         const remedy = extractPgError(err)?.hint
-            ?? "Close another client, cap this process's pool with REBASE_DB_POOL_MAX, or raise the server's max_connections.";
+            ?? "Close another client, cap this process's pool with CORABASE_DB_POOL_MAX, or raise the server's max_connections.";
         logger.error(
             `\n` +
             `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
@@ -674,7 +674,7 @@ export function postgresDriverConfigFromEnv(
     const pooled = config.pooled ?? (isDefaultSource ? read("DATABASE_POOLED")?.toLowerCase() === "true" : undefined);
     // Unset, the driver uses the defaults; read here so a mistyped value throws at boot.
     const readRouting = config.readRouting
-        ?? (read("REBASE_READ_STICKY_MS") || read("REBASE_READ_MAX_LAG_MS") ? readRoutingOptionsFromEnv(env) : undefined);
+        ?? (read("CORABASE_READ_STICKY_MS") || read("CORABASE_READ_MAX_LAG_MS") ? readRoutingOptionsFromEnv(env) : undefined);
     const rls = rlsConfigFromEnv(config.rls, read);
     return {
         ...config,
@@ -818,11 +818,11 @@ export async function openPostgresDriver(
                 `🔒 [rls] Not serving ${unprotected.length} table(s) — row-level security is disabled, so they have no ` +
                 `authorization model: ${unprotected.join(", ")}\n` +
                 introspected.skipped.map((s) => s.remediationSql.split("\n").map((line) => `      ${line}`).join("\n")).join("\n") +
-                "\n      Once RLS is on, restart `rebase dev`, or reload without restarting: POST /api/admin/schema/reload " +
+                "\n      Once RLS is on, restart `corabase dev`, or reload without restarting: POST /api/admin/schema/reload " +
                 "(as an admin or with the service key), or `NOTIFY rebase_schema_changed;` on the database. Where this " +
                 "server's role could install its DDL event trigger, it reloads on its own." +
                 "\n      To serve them without RLS anyway, pass baas: { unprotectedTables: \"serve\" } to the server " +
-                "entry: an option `rebase eject` gives you, which the managed runtime does not read from backend/ or " +
+                "entry: an option `corabase eject` gives you, which the managed runtime does not read from backend/ or " +
                 "the environment."
             );
             skippedUnprotected = unprotected.map((table) => ({ schema: pgSchemaName, table }));
@@ -1177,7 +1177,7 @@ export async function openPostgresDriver(
     // the driver's block by `postgresDriverConfigFromEnv`). Every default is
     // what Corabase did before.
     const rls = resolveRlsSettings({ ...declaredDatabaseRls(sourceKey), ...pgConfig.rls });
-    // The two policy settings change the SQL `rebase db generate` writes, and
+    // The two policy settings change the SQL `corabase db generate` writes, and
     // the CLI sees the declaration and the environment but never the driver's
     // code. Set only there, the boot and the CLI would compile different
     // policies and correct each other forever.
@@ -1185,10 +1185,10 @@ export async function openPostgresDriver(
     if (rls.policyTarget !== policyShape.policyTarget || rls.defaultPolicies !== policyShape.defaultPolicies
         || rls.adminPolicies !== policyShape.adminPolicies) {
         throw new Error(
-            "rls.policyTarget, rls.adminPolicies and rls.defaultPolicies shape the policy SQL that `rebase db generate` " +
+            "rls.policyTarget, rls.adminPolicies and rls.defaultPolicies shape the policy SQL that `corabase db generate` " +
             "writes, and the CLI cannot see the driver's code. Declare them on the database instead — " +
             `database({ rls: { policyTarget: "${rls.policyTarget}", adminPolicies: "${rls.adminPolicies}", defaultPolicies: ${rls.defaultPolicies} } }) — ` +
-            "or set REBASE_RLS_POLICY_TARGET / REBASE_RLS_ADMIN_POLICIES / REBASE_RLS_DEFAULT_POLICIES."
+            "or set CORABASE_RLS_POLICY_TARGET / CORABASE_RLS_ADMIN_POLICIES / CORABASE_RLS_DEFAULT_POLICIES."
         );
     }
     /** The tables a registry serves — collections, junctions — for `grants: "managed"`. */
@@ -1291,7 +1291,7 @@ export async function openPostgresDriver(
                         `⚠️ RLS enforcement: connection role "${posture.role}" bypasses row-level security and the ` +
                         `restricted role ${roleList} does not exist yet — this driver was opened without ` +
                         "provisioning, so it was not created. Requests made as a user will fail until a server " +
-                        "boot (or `rebase db push`) creates it; requests as the connection itself are unaffected."
+                        "boot (or `corabase db push`) creates it; requests as the connection itself are unaffected."
                     );
                 }
             } else {
@@ -1306,7 +1306,7 @@ export async function openPostgresDriver(
                     // schema at connect, before provisioning owns it.
                     const differs = recorded
                         ? recorded.join(",") !== rls.roles.join(",")
-                        : rls.roles.join(",") !== REBASE_USER_ROLE;
+                        : rls.roles.join(",") !== CORABASE_USER_ROLE;
                     if (differs) await recordRequestRoles(runSql, rls.roles);
                     for (const role of rls.roles) {
                         await ensureAppRole(runSql, managedSchemas, {
@@ -1364,8 +1364,8 @@ export async function openPostgresDriver(
                     const message =
                         `The request role "${role}" can also be used by ${others.map((o) => `"${o}"`).join(", ")}, ` +
                         "which can connect to this database, switch into it, and pass its policies as whichever user it likes. " +
-                        "Give this project a role of its own (rls.requestRole / REBASE_RLS_REQUEST_ROLE, then " +
-                        "`rebase db request-role migrate`), revoke CONNECT on this database from PUBLIC, or set " +
+                        "Give this project a role of its own (rls.requestRole / CORABASE_RLS_REQUEST_ROLE, then " +
+                        "`corabase db request-role migrate`), revoke CONNECT on this database from PUBLIC, or set " +
                         "rls.sharedRole to \"ignore\" if the role is shared on purpose.";
                     if (rls.sharedRole === "refuse") throw new Error(`Refusing to serve: ${message}`);
                     logger.warn(`⚠️ RLS enforcement: ${message}`);
@@ -1892,7 +1892,7 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
                 // create step ran in this process, and the caller is the
                 // only thing that knows. This warning used to assert that
                 // it had ("this runtime applies the collection schema at
-                // boot unless REBASE_MIGRATE_ON_BOOT=none") and send
+                // boot unless CORABASE_MIGRATE_ON_BOOT=none") and send
                 // people to that variable and to driver-version skew. For
                 // an app whose boot path contained no provisioning step,
                 // both were dead ends: nothing read that variable, and the
@@ -1909,9 +1909,9 @@ foundIn: (tablesByName.get(checkName) ?? []).filter(s => s !== schemaName) });
                     ...cause,
                     "",
                     "  To apply this project's schema:",
-                    "    • Managed cloud: the runtime creates tables and RLS at boot. `rebase db",
+                    "    • Managed cloud: the runtime creates tables and RLS at boot. `corabase db",
                     "      push` cannot reach a tenant's in-cluster database — redeploy instead.",
-                    "    • Self-host: run `rebase db push` (dev) or `rebase db migrate` (prod)",
+                    "    • Self-host: run `corabase db push` (dev) or `corabase db migrate` (prod)",
                     "      against DATABASE_URL.",
                     ""
                 ].join("\n"));
@@ -2366,11 +2366,11 @@ export function createPostgresBootstrapper(pgConfig: PostgresDriverConfig): Back
             const exposed = opened.internals.exposedInternalTables ?? [];
             if (exposed.length > 0) {
                 throw new Error(
-                    `The request role ${(opened.internals.rls?.roles ?? [REBASE_USER_ROLE]).map((r) => `"${r}"`).join(", ")} can read or write framework tables that hold sessions, ` +
+                    `The request role ${(opened.internals.rls?.roles ?? [CORABASE_USER_ROLE]).map((r) => `"${r}"`).join(", ")} can read or write framework tables that hold sessions, ` +
                     `key hashes and job payloads: ${exposed.join(", ")}.\n` +
                     "A provisioning boot revokes this, and this backend changes nothing in its database " +
                     "(provisioning is off). Revoke it as part of your change process:\n" +
-                    exposed.map(table => `  REVOKE ALL ON ${table.split(".").map(part => `"${part}"`).join(".")} FROM ${(opened.internals.rls?.roles ?? [REBASE_USER_ROLE]).join(", ")};`).join("\n")
+                    exposed.map(table => `  REVOKE ALL ON ${table.split(".").map(part => `"${part}"`).join(".")} FROM ${(opened.internals.rls?.roles ?? [CORABASE_USER_ROLE]).join(", ")};`).join("\n")
                 );
             }
             return opened;
@@ -2525,7 +2525,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             if (historyIndexes.length > 0) {
                 const { buildDeferredIndexes, scheduleDeferredIndexBuild } = await import("./schema/deferred-index-build");
                 const indexOptions = { log: (message: string) => logger.info(`[history] ${message}`), lockTimeoutMs: BOOT_LOCK_TIMEOUT_MS };
-                const provisionOnly = ["1", "true"].includes((process.env.REBASE_PROVISION_ONLY ?? "").trim().toLowerCase());
+                const provisionOnly = ["1", "true"].includes((process.env.CORABASE_PROVISION_ONLY ?? "").trim().toLowerCase());
                 if (provisionOnly) {
                     await buildDeferredIndexes(openIndexBuildSession(driverResult), historyIndexes, indexOptions);
                 } else {
@@ -2613,7 +2613,7 @@ schemaHealthCheck: () => probeAuthSchema(db, resolveAuthSchema(authDescriptor)) 
             // index left for later would never be built by it — and the
             // serving processes of such a deployment provision nothing. It is
             // a migration job: building inline is what it is for.
-            const provisionOnly = ["1", "true"].includes((process.env.REBASE_PROVISION_ONLY ?? "").trim().toLowerCase());
+            const provisionOnly = ["1", "true"].includes((process.env.CORABASE_PROVISION_ONLY ?? "").trim().toLowerCase());
             const plan = await ensureTables(
                 queryable,
                 tables,

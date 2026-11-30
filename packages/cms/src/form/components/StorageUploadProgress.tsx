@@ -1,10 +1,10 @@
 import React, { useCallback } from "react";
 
-import { useSnackbarController, useStorageSource } from "@rebasepro/app";
-import { StorageFieldItem } from "@rebasepro/app";
-import { ErrorView } from "@rebasepro/app";
-import type { StorageSource } from "@rebasepro/types";
-import { cls, paperMixin, Skeleton } from "@rebasepro/ui";
+import { useSnackbarController, useStorageSource } from "@corabase/app";
+import { StorageFieldItem } from "@corabase/app";
+import { ErrorView } from "@corabase/app";
+import type { StorageSource } from "@corabase/types";
+import { cls, paperMixin, Skeleton } from "@corabase/ui";
 import { useFormUploadTracker } from "../form_uploads";
 
 export interface StorageUploadItemProps {

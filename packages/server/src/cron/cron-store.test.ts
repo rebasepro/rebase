@@ -1,7 +1,7 @@
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
 import { createCronStore } from "./cron-store";
 import { logger } from "../utils/logger";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "../../test/helpers/server-b-fakes";
 
 // ─── Helpers ────────────────────────────────────────────────────────
@@ -309,7 +309,7 @@ describe("createCronStore", () => {
 
         it("runs it again for a later call, so tables dropped meanwhile come back, and says ready once", async () => {
             // Only a setup in flight is shared. A database reset under a
-            // running server (`rebase db reset`, an e2e suite dropping the
+            // running server (`corabase db reset`, an e2e suite dropping the
             // schema) leaves the tables gone, and a process that remembered
             // "set up" would never bring them back.
             const info = jest.spyOn(logger, "info").mockImplementation(() => { /* silence */ });

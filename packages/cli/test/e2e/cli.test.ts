@@ -69,7 +69,7 @@ force: true });
         const cliBin = path.join(cliRoot, "bin", "rebase.js");
         const cleanEnv = getCleanEnv();
 
-        console.log("1. Scaffolding project via rebase init...");
+        console.log("1. Scaffolding project via corabase init...");
         // Do NOT pass --install so we can link local workspace packages first
         await execa("node", [
             cliBin,
@@ -135,9 +135,9 @@ force: true });
         });
 
         console.log("6.5. Bootstrapping Corabase backend briefly to initialize auth tables...");
-        // `rebase dev --backend-only` from the project root. 3fbe27a2b moved the
+        // `corabase dev --backend-only` from the project root. 3fbe27a2b moved the
         // scaffolded backend onto the managed runtime and dropped its `dev`
-        // script — the root's `rebase dev` runs it now — so `pnpm run dev` in
+        // script — the root's `corabase dev` runs it now — so `pnpm run dev` in
         // `backend/` died with ERR_PNPM_NO_SCRIPT before a server ever started.
         // (Same fix as `startBackend` in helpers.ts; this suite predates that
         // helper and boots its own.)
@@ -164,7 +164,7 @@ force: true });
                     if (!resolved) {
                         resolved = true;
                         clearTimeout(timeout);
-                        // SIGTERM, and wait for it to exit. `rebase dev` starts the
+                        // SIGTERM, and wait for it to exit. `corabase dev` starts the
                         // backend `detached`, in a process group of its own, so a
                         // SIGKILL to dev's group never reached it: the `tsx watch`
                         // backend outlived this step, reparented to init, still

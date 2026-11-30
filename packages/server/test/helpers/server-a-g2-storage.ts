@@ -7,7 +7,7 @@
  * does not pass throw when reached, so a route that wanders onto one fails
  * loudly instead of answering `undefined`.
  */
-import type { StorageReference } from "@rebasepro/types";
+import type { StorageReference } from "@corabase/types";
 import type { StorageController } from "../../src/storage";
 
 export function fakeStorage(members: Partial<StorageController> = {}): StorageController {

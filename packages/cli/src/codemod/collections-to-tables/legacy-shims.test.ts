@@ -6,7 +6,7 @@
  * Before: each shim lived at a fixed, content-named path under the system's
  * temporary directory and was used if it already existed — on a shared `/tmp`
  * another user could plant `_rebasepro_types.ts` there first, and the next
- * `rebase migrate collections-to-tables` (`--dry-run` included) ran it.
+ * `corabase migrate collections-to-tables` (`--dry-run` included) ran it.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -68,8 +68,8 @@ describe("the codemod's shims", () => {
             expect(path.dirname(dir.path)).toBe(path.resolve(os.tmpdir()));
             expect(path.basename(dir.path)).toMatch(/^rebase-legacy-shims-/);
             expect(fs.statSync(dir.path).mode & 0o777).toBe(0o700);
-            const aliases = legacyLoadAliases(configDir(), dir, { "@rebasepro/types": TYPES_SOURCE });
-            const shim = aliases["@rebasepro/types"];
+            const aliases = legacyLoadAliases(configDir(), dir, { "@corabase/types": TYPES_SOURCE });
+            const shim = aliases["@corabase/types"];
             expect(path.dirname(shim)).toBe(dir.path);
             expect(planted).not.toContain(shim);
             expect(fs.readFileSync(shim, "utf8")).not.toContain("planted");
@@ -85,7 +85,7 @@ describe("the codemod's shims", () => {
         const dir = createShimDir();
         try {
             fs.writeFileSync(path.join(dir.path, "_rebasepro_types.ts"), HOSTILE);
-            expect(() => legacyLoadAliases(configDir(), dir, { "@rebasepro/types": TYPES_SOURCE })).toThrow(/EEXIST/);
+            expect(() => legacyLoadAliases(configDir(), dir, { "@corabase/types": TYPES_SOURCE })).toThrow(/EEXIST/);
         } finally {
             removeShimDir(dir);
         }
@@ -95,8 +95,8 @@ describe("the codemod's shims", () => {
         const dir = createShimDir();
         try {
             const config = configDir();
-            const first = legacyLoadAliases(config, dir, { "@rebasepro/types": TYPES_SOURCE })["@rebasepro/types"];
-            const second = legacyLoadAliases(config, dir, { "@rebasepro/types": TYPES_SOURCE })["@rebasepro/types"];
+            const first = legacyLoadAliases(config, dir, { "@corabase/types": TYPES_SOURCE })["@corabase/types"];
+            const second = legacyLoadAliases(config, dir, { "@corabase/types": TYPES_SOURCE })["@corabase/types"];
             expect(second).toBe(first);
         } finally {
             removeShimDir(dir);

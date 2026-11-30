@@ -33,7 +33,7 @@ Most of what you touch first was already library-shaped, and we want to keep it 
 
 **You own the router.** `<Rebase>` stacks context providers but creates no router, so the admin mounts inside whatever React Router setup your app already has. It also takes any `AuthController`, so your existing Clerk, Firebase or homegrown session can drive it.
 
-**The client is just a client.** `@rebasepro/client` runs in plain Node with a URL and a token. It works without generated types and takes your own `fetch`. `@rebasepro/forms` has one dependency.
+**The client is just a client.** `@corabase/client` runs in plain Node with a URL and a token. It works without generated types and takes your own `fetch`. `@corabase/forms` has one dependency.
 
 **Collections are values.** `defineCollection` is the identity function plus reference resolution. You can generate collections, spread them and filter them, and the server accepts an array.
 
@@ -110,7 +110,7 @@ await ada.data.posts.find();                                    // only what Ada
 await rebase.close();
 ```
 
-It uses the same vocabulary as the server-side client inside a function, so a snippet moves between a function and a script unchanged. `rebase console` gives you that object in a Node REPL with your project's collections loaded. `rebase console -e "<code>"` runs a one-off script and prints the result as JSON.
+It uses the same vocabulary as the server-side client inside a function, so a snippet moves between a function and a script unchanged. `corabase console` gives you that object in a Node REPL with your project's collections loaded. `corabase console -e "<code>"` runs a one-off script and prints the result as JSON.
 
 **Admin pieces work on their own.** `CollectionPanel` now takes the collection as a value, and a new `EntityFormPanel` shows one record's form. Inside `<Rebase>` and a small `CollectionsProvider`, both work under any React Router setup, at any path. Your app can show one table on one page without adopting the whole shell. With `<Rebase modeController>`, your app can also own the theme.
 

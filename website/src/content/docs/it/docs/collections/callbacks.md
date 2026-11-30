@@ -1,5 +1,5 @@
 ---
-sourceHash: bb446e0096fe665a
+sourceHash: 9c0b366426e0036e
 title: Hook di tabella
 sidebar_label: Hook di tabella
 description: "Esegui codice lato server in ogni fase del ciclo di vita di una tabella con gli hook: restringi le letture, maschera campi, convalida e completa le scritture, reagisci a salvataggi ed eliminazioni e trasforma singole colonne."
@@ -12,7 +12,7 @@ realtime, MCP e codice server tramite `rebase.data` — e il loro codice non las
 mai il server, quindi una chiave API o una lettura di `process.env` all'interno di un hook è sicura.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const articles = defineTable("articles", {
     columns: {
@@ -88,7 +88,7 @@ Viene eseguito **prima che una lettura venga compilata**, per restringere le rig
 condizioni da concatenare con AND nella query; non restituire nulla per non aggiungerne alcuna.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -149,8 +149,8 @@ Per scegliere lo status e il codice — un 409 per un conflitto, un 422 per un v
 ben formato ma inaccettabile — lancia un `RebaseApiError`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
-import { RebaseApiError } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/server/schema";
+import { RebaseApiError } from "@corabase/types";
 
 export const products = defineTable("products", {
     columns: {
@@ -171,7 +171,7 @@ export const products = defineTable("products", {
 });
 ```
 
-Importa `RebaseApiError` da `@rebasepro/types`: i file di schema non caricano codice
+Importa `RebaseApiError` da `@corabase/types`: i file di schema non caricano codice
 server, ed è la stessa classe lanciata dall'SDK tipizzato.
 
 ## `afterSave` e `afterSaveError`
@@ -181,7 +181,7 @@ transazione. I suoi `values` corrispondono alla riga così come memorizzata. Il 
 insieme a tutto ciò che l'hook ha scritto tramite `context.data`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -230,7 +230,7 @@ driver per eseguire gli hook rifiuta i frame per una tabella che li possiede, pi
 inviarli non mascherati.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const customers = defineTable("customers", {
     columns: {
@@ -287,7 +287,7 @@ le prop che ogni hook riceve.
 `T | undefined` a meno che `.required()` non venga prima.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const contacts = defineTable("contacts", {
     columns: {
@@ -315,7 +315,7 @@ non richiedono codice.
 stessa transazione della scrittura che ha eseguito l'hook:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const submissions = defineTable("job_submissions", {
     columns: {
@@ -356,11 +356,11 @@ backend. Questo **sostituisce** gli hook dichiarati dalla tabella; per aggiunger
 
 Una tabella possiede un solo oggetto `hooks`. Quando diverse funzionalità richiedono ciascuna un hook — un generatore
 di slug, un audit trail, un ambito multi-tenant — scrivi ciascuna come un set separato e
-combinali con `composeTableHooks` da `@rebasepro/common`:
+combinali con `composeTableHooks` da `@corabase/common`:
 
 ```ts
-import { defineTable, col, type TableHooks } from "@rebasepro/server/schema";
-import { composeTableHooks } from "@rebasepro/common";
+import { defineTable, col, type TableHooks } from "@corabase/server/schema";
+import { composeTableHooks } from "@corabase/common";
 
 const auditTrail: TableHooks = {
     afterSave: async ({ table, id, status, context }) => {
@@ -404,9 +404,9 @@ con la riga generica, pertanto leggi i suoi valori come `unknown` e verificali.
 
 Un hook è una semplice funzione che accetta un singolo oggetto props, quindi uno unit test può chiamarlo direttamente:
 `posts.config.hooks?.beforeSave?.(props)`. `createCallContext` da
-`@rebasepro/server` crea la prop `context` includendo solo i campi passati
+`@corabase/server` crea la prop `context` includendo solo i campi passati
 dal test; qualsiasi altro campo lancerà un errore al primo utilizzo, indicando il proprio nome. `table` è il
-descrittore restituito da `compileTables` di `@rebasepro/common` per la tabella. Per eseguire
+descrittore restituito da `compileTables` di `@corabase/common` per la tabella. Per eseguire
 hook su un database reale, consulta [Script e Console](/docs/backend/scripts/).
 
 ## Passaggi successivi

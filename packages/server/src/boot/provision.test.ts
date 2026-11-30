@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, jest } from "@jest/globals";
-import type { CompiledTable, InitializedDriver } from "@rebasepro/types";
+import type { CompiledTable, InitializedDriver } from "@corabase/types";
 import { fakeBootstrapper, fakeDataDriver } from "../../test/helpers/server-b-fakes";
 import { plainTable, servedTablesFor } from "../../test/helpers/tables";
 
@@ -40,7 +40,7 @@ const lowered = (slug: string) => served.tables.find(table => table.descriptor.s
 /** A target whose driver can create tables, unless told otherwise. */
 function target(over: Partial<ProvisionTarget> = {}): ProvisionTarget {
     return {
-        driverPackage: "@rebasepro/server-postgres",
+        driverPackage: "@corabase/server-postgres",
         engine: "postgres",
         bootstrapper: {
             ensureTableSchema: jest.fn(async () => ({ applied: 0 })),
@@ -79,13 +79,13 @@ afterEach(() => {
 });
 
 describe("provisionTableSchema — every exit says why", () => {
-    it("names the opt-out when REBASE_MIGRATE_ON_BOOT=none", async () => {
+    it("names the opt-out when CORABASE_MIGRATE_ON_BOOT=none", async () => {
         const outcome = await provisionTableSchema([posts], lowered, target(), {
-            env: { REBASE_MIGRATE_ON_BOOT: "none" }
+            env: { CORABASE_MIGRATE_ON_BOOT: "none" }
         });
 
-        expect(logged()).toContain("REBASE_MIGRATE_ON_BOOT=none");
-        expect(outcome).toEqual({ status: "skipped", reason: expect.stringContaining("REBASE_MIGRATE_ON_BOOT=none") });
+        expect(logged()).toContain("CORABASE_MIGRATE_ON_BOOT=none");
+        expect(outcome).toEqual({ status: "skipped", reason: expect.stringContaining("CORABASE_MIGRATE_ON_BOOT=none") });
         expect(warnSpy).not.toHaveBeenCalled();
     });
 
@@ -113,8 +113,8 @@ describe("provisionTableSchema — every exit says why", () => {
         );
 
         expect(warnSpy).toHaveBeenCalled();
-        expect(logged()).toContain("@rebasepro/server-postgres");
-        expect(logged()).toContain("rebase db push");
+        expect(logged()).toContain("@corabase/server-postgres");
+        expect(logged()).toContain("corabase db push");
         expect(outcome.status).toBe("skipped");
 
         // The real cause, twice now, was a driver that DID implement this on a
@@ -165,7 +165,7 @@ describe("provisionTableSchema — the path that does the work", () => {
  * type-checks and then dies inside the driver on `undefined.db`: a real driver
  * reads its own opaque handle off `internals`. Every other test here mocks the
  * bootstrapper and ignores its second argument, so a whole suite can pass while
- * `rebase dev` crashes at boot.
+ * `corabase dev` crashes at boot.
  *
  * The fakes below therefore consume the argument the way PostgresBootstrapper
  * does, so the seam is asserted from the driver's side rather than the
@@ -371,36 +371,36 @@ describe("provisioning ownership", () => {
         expect(logged()).not.toContain("another process");
     });
 
-    it("still declines for REBASE_MIGRATE_ON_BOOT=none, and names that reason instead", async () => {
+    it("still declines for CORABASE_MIGRATE_ON_BOOT=none, and names that reason instead", async () => {
         // The two opt-outs answer different questions and must not be collapsed:
         // an operator reading "another process owns it" on a deployment that has
         // exactly one process would go looking for a process that never existed.
         await provisionTableSchema([posts], lowered, target(), {
             provision: true,
-            env: { REBASE_MIGRATE_ON_BOOT: "none" }
+            env: { CORABASE_MIGRATE_ON_BOOT: "none" }
         });
 
-        expect(logged()).toContain("REBASE_MIGRATE_ON_BOOT=none");
+        expect(logged()).toContain("CORABASE_MIGRATE_ON_BOOT=none");
         expect(logged()).not.toContain("another process");
     });
 });
 
-describe("resolveProvisionEnv — REBASE_PROVISION", () => {
+describe("resolveProvisionEnv — CORABASE_PROVISION", () => {
     it("provisions unless told not to, and a blank value is unset", () => {
         expect(resolveProvisionEnv({})).toBe(true);
-        expect(resolveProvisionEnv({ REBASE_PROVISION: "" })).toBe(true);
-        expect(resolveProvisionEnv({ REBASE_PROVISION: "  " })).toBe(true);
-        expect(resolveProvisionEnv({ REBASE_PROVISION: "true" })).toBe(true);
+        expect(resolveProvisionEnv({ CORABASE_PROVISION: "" })).toBe(true);
+        expect(resolveProvisionEnv({ CORABASE_PROVISION: "  " })).toBe(true);
+        expect(resolveProvisionEnv({ CORABASE_PROVISION: "true" })).toBe(true);
     });
 
     it("`false` is the one way to turn it off", () => {
-        expect(resolveProvisionEnv({ REBASE_PROVISION: "false" })).toBe(false);
-        expect(resolveProvisionEnv({ REBASE_PROVISION: " false " })).toBe(false);
+        expect(resolveProvisionEnv({ CORABASE_PROVISION: "false" })).toBe(false);
+        expect(resolveProvisionEnv({ CORABASE_PROVISION: " false " })).toBe(false);
     });
 
     it("refuses anything else rather than guessing — a typo read as `true` would change a managed database", () => {
         for (const value of ["no", "off", "0", "FALSE", "none"]) {
-            expect(() => resolveProvisionEnv({ REBASE_PROVISION: value })).toThrow(/REBASE_PROVISION must be/);
+            expect(() => resolveProvisionEnv({ CORABASE_PROVISION: value })).toThrow(/CORABASE_PROVISION must be/);
         }
     });
 });

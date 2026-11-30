@@ -1,5 +1,5 @@
 ---
-sourceHash: d7d60763f8e00f1b
+sourceHash: ce7eaec093069d4b
 title: Views
 sidebar_label: Views
 description: "Disponibilize uma view SQL ou uma view materializada somente leitura com defineView: views security_invoker governadas pelas tabelas que leem, views materializadas restritas por papéis, atualizadas sob demanda, criadas por db push."
@@ -9,7 +9,7 @@ O `defineView` disponibiliza uma consulta SQL como uma tabela somente leitura. D
 
 ```ts
 // backend/schema/artist-stats.ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const artistStats = defineView("artist_stats", {
     query: `SELECT lower(artist) AS artist, count(*)::int AS songs, max(fame) AS fame
@@ -24,7 +24,7 @@ export const artistStats = defineView("artist_stats", {
 
 Exporte-o de `backend/schema/index.ts` como uma tabela. Ele é lido como qualquer tabela — `find`, `findById`, `count`, [`aggregate`](/docs/sdk/aggregates-and-search/), `listen`, as rotas REST, MCP e o CMS — e nunca é escrito: cada escrita resulta em um `405 TABLE_READ_ONLY`. Escreva nas tabelas que a view lê.
 
-O `rebase db push` cria a view após as tabelas, o `rebase db generate` a anexa à migração e uma inicialização gerenciada a cria em sua etapa de esquema. Uma view cuja consulta não foi alterada permanece inalterada; aquela cuja consulta foi alterada é descartada e criada novamente, juntamente com quaisquer de suas views que a leiam. O Corabase recusa-se a substituir uma tabela, ou uma view que ele não tenha criado, que já possua o nome.
+O `corabase db push` cria a view após as tabelas, o `corabase db generate` a anexa à migração e uma inicialização gerenciada a cria em sua etapa de esquema. Uma view cuja consulta não foi alterada permanece inalterada; aquela cuja consulta foi alterada é descartada e criada novamente, juntamente com quaisquer de suas views que a leiam. O Corabase recusa-se a substituir uma tabela, ou uma view que ele não tenha criado, que já possua o nome.
 
 ## Opções
 
@@ -55,7 +55,7 @@ Uma view simples é criada `WITH (security_invoker = true)`, portanto ela é exe
 `materialized: true` armazena as linhas, de modo que uma leitura não executa a consulta:
 
 ```ts
-import { defineView, col } from "@rebasepro/server/schema";
+import { defineView, col } from "@corabase/server/schema";
 
 export const langs = defineView("langs", {
     query: "SELECT lang, count(*)::int AS songs FROM songs GROUP BY lang",

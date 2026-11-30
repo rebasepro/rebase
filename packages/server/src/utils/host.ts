@@ -3,7 +3,7 @@
  *
  * `process` is not defined on workerd, on Deno Deploy without the compat flag,
  * or in a browser. That matters here for one specific reason: the portable
- * authoring surface (`@rebasepro/server/functions`) reaches the logger and the
+ * authoring surface (`@corabase/server/functions`) reaches the logger and the
  * error handler, and a bare `process.env.NODE_ENV` inside either of them turns
  * the first log line of a request into a `ReferenceError` on a runtime that has
  * no `process` — a failure that reads as "the framework crashed" rather than
@@ -31,11 +31,11 @@
  * `../singleton.ts`.
  *
  * Request-scoped code should NOT read this. Use `getEnv(c)` from
- * `@rebasepro/server/functions`, which reads the binding attached to the
+ * `@corabase/server/functions`, which reads the binding attached to the
  * request it is serving — the only correct source on a runtime where two
  * concurrent requests can carry different bindings.
  */
-const ENV_SLOT = Symbol.for("@rebasepro/server:host-env");
+const ENV_SLOT = Symbol.for("@corabase/server:host-env");
 
 type GlobalWithEnv = typeof globalThis & {
     [ENV_SLOT]?: Record<string, string | undefined>;

@@ -1,5 +1,5 @@
 /**
- * Moving a project's `@rebasepro/*` pins, file by file.
+ * Moving a project's `@corabase/*` pins, file by file.
  *
  * The rewrite is the part that has to be exact: a version bump that reformats a
  * `package.json` is a whole-file diff nobody can review, and one that also moves
@@ -23,6 +23,7 @@ import {
     planUpgrade,
     prereleaseChannel,
     resolveTarget,
+    rewriteLegacyImports,
     UpgradeError
 } from "./upgrade";
 
@@ -111,18 +112,18 @@ describe("isExactVersion", () => {
 
 describe("overrideTarget", () => {
     it.each([
-        ["@rebasepro/types", "@rebasepro/types"],
-        ["@rebasepro/types@<0.20", "@rebasepro/types"],
-        ["some-parent>@rebasepro/server", "@rebasepro/server"],
-        ["**/@rebasepro/client", "@rebasepro/client"],
-        ["some-parent/@rebasepro/client", "@rebasepro/client"]
+        ["@corabase/types", "@corabase/types"],
+        ["@corabase/types@<0.20", "@corabase/types"],
+        ["some-parent>@corabase/server", "@corabase/server"],
+        ["**/@corabase/client", "@corabase/client"],
+        ["some-parent/@corabase/client", "@corabase/client"]
     ])("finds the framework package %s targets", (key, target) => {
         expect(overrideTarget(key)).toBe(target);
     });
 
     it("ignores everything else", () => {
         expect(overrideTarget("hono")).toBeNull();
-        expect(overrideTarget("@rebasepro/server>hono")).toBeNull();
+        expect(overrideTarget("@corabase/server>hono")).toBeNull();
     });
 });
 
@@ -132,17 +133,17 @@ describe("the pin rewrite", () => {
             "{",
             "  \"name\": \"shop\",",
             "  \"dependencies\": {",
-            "    \"@rebasepro/server\": \"0.19.1\",",
-            "    \"@rebasepro/client\":\"^0.19.1\",",
+            "    \"@corabase/server\": \"0.19.1\",",
+            "    \"@corabase/client\":\"^0.19.1\",",
             "    \"hono\": \"^4.10.0\"",
             "  },",
             "  \"devDependencies\": {",
-            "    \"@rebasepro/cli\":   \"~0.19.1\",",
-            "    \"@rebasepro/server\": \"0.19.1\"",
+            "    \"@corabase/cli\":   \"~0.19.1\",",
+            "    \"@corabase/server\": \"0.19.1\"",
             "  },",
-            "  \"optionalDependencies\": { \"@rebasepro/plugin-ai\": \"0.19.1\" },",
+            "  \"optionalDependencies\": { \"@corabase/plugin-ai\": \"0.19.1\" },",
             "  \"peerDependencies\": {",
-            "    \"@rebasepro/server\": \"0.19.1\"",
+            "    \"@corabase/server\": \"0.19.1\"",
             "  }",
             "}",
             ""
@@ -153,30 +154,30 @@ describe("the pin rewrite", () => {
         applyUpgradePlan(plan);
 
         const expected = original
-            .replace("\"@rebasepro/server\": \"0.19.1\",", "\"@rebasepro/server\": \"0.21.0\",")
-            .replace("\"@rebasepro/client\":\"^0.19.1\"", "\"@rebasepro/client\":\"^0.21.0\"")
-            .replace("\"@rebasepro/cli\":   \"~0.19.1\"", "\"@rebasepro/cli\":   \"~0.21.0\"")
+            .replace("\"@corabase/server\": \"0.19.1\",", "\"@corabase/server\": \"0.21.0\",")
+            .replace("\"@corabase/client\":\"^0.19.1\"", "\"@corabase/client\":\"^0.21.0\"")
+            .replace("\"@corabase/cli\":   \"~0.19.1\"", "\"@corabase/cli\":   \"~0.21.0\"")
             // The devDependencies entry — the second occurrence of this exact pair.
-            .replace("\"@rebasepro/server\": \"0.19.1\"\n  },\n  \"optionalDependencies\"",
-                "\"@rebasepro/server\": \"0.21.0\"\n  },\n  \"optionalDependencies\"")
-            .replace("\"@rebasepro/plugin-ai\": \"0.19.1\"", "\"@rebasepro/plugin-ai\": \"0.21.0\"");
+            .replace("\"@corabase/server\": \"0.19.1\"\n  },\n  \"optionalDependencies\"",
+                "\"@corabase/server\": \"0.21.0\"\n  },\n  \"optionalDependencies\"")
+            .replace("\"@corabase/plugin-ai\": \"0.19.1\"", "\"@corabase/plugin-ai\": \"0.21.0\"");
         expect(read("package.json")).toBe(expected);
         // peerDependencies is a statement about what a CONSUMER may bring, and
         // is not this project's pin to move.
-        expect(JSON.parse(read("package.json")).peerDependencies["@rebasepro/server"]).toBe("0.19.1");
+        expect(JSON.parse(read("package.json")).peerDependencies["@corabase/server"]).toBe("0.19.1");
 
         expect(plan.changed).toEqual([
-            { file: "package.json", name: "@rebasepro/server", field: "dependencies", from: "0.19.1", to: "0.21.0" },
-            { file: "package.json", name: "@rebasepro/client", field: "dependencies", from: "^0.19.1", to: "^0.21.0" },
-            { file: "package.json", name: "@rebasepro/cli", field: "devDependencies", from: "~0.19.1", to: "~0.21.0" },
-            { file: "package.json", name: "@rebasepro/server", field: "devDependencies", from: "0.19.1", to: "0.21.0" },
-            { file: "package.json", name: "@rebasepro/plugin-ai", field: "optionalDependencies", from: "0.19.1", to: "0.21.0" }
+            { file: "package.json", name: "@corabase/server", field: "dependencies", from: "0.19.1", to: "0.21.0" },
+            { file: "package.json", name: "@corabase/client", field: "dependencies", from: "^0.19.1", to: "^0.21.0" },
+            { file: "package.json", name: "@corabase/cli", field: "devDependencies", from: "~0.19.1", to: "~0.21.0" },
+            { file: "package.json", name: "@corabase/server", field: "devDependencies", from: "0.19.1", to: "0.21.0" },
+            { file: "package.json", name: "@corabase/plugin-ai", field: "optionalDependencies", from: "0.19.1", to: "0.21.0" }
         ]);
     });
 
     it("keeps tabs, a missing trailing newline and CRLF line endings", () => {
-        const tabs = "{\n\t\"dependencies\": {\n\t\t\"@rebasepro/types\": \"0.19.1\"\n\t}\n}";
-        const crlf = "{\r\n  \"dependencies\": {\r\n    \"@rebasepro/types\": \"^0.19.1\"\r\n  }\r\n}\r\n";
+        const tabs = "{\n\t\"dependencies\": {\n\t\t\"@corabase/types\": \"0.19.1\"\n\t}\n}";
+        const crlf = "{\r\n  \"dependencies\": {\r\n    \"@corabase/types\": \"^0.19.1\"\r\n  }\r\n}\r\n";
         write("a/package.json", tabs);
         write("b/package.json", crlf);
 
@@ -187,7 +188,7 @@ describe("the pin rewrite", () => {
     });
 
     it("moves to a prerelease the same way", () => {
-        write("package.json", JSON.stringify({ dependencies: { "@rebasepro/cms": "^0.19.1" } }, null, 2));
+        write("package.json", JSON.stringify({ dependencies: { "@corabase/cms": "^0.19.1" } }, null, 2));
         const plan = planUpgrade(root, "0.21.1-canary.g8c5a265");
         expect(plan.changed[0].to).toBe("^0.21.1-canary.g8c5a265");
     });
@@ -195,12 +196,12 @@ describe("the pin rewrite", () => {
     it("reports what it leaves alone, with the reason, and never writes it", () => {
         const original = JSON.stringify({
             dependencies: {
-                "@rebasepro/types": "workspace:*",
-                "@rebasepro/editor": "link:../../packages/editor",
-                "@rebasepro/cms": "latest",
-                "@rebasepro/client": ">=0.19.0",
-                "@rebasepro/ui": "^0.19.0 || ^0.20.0",
-                "@rebasepro/app": "github:rebasepro/rebase"
+                "@corabase/types": "workspace:*",
+                "@corabase/editor": "link:../../packages/editor",
+                "@corabase/cms": "latest",
+                "@corabase/client": ">=0.19.0",
+                "@corabase/ui": "^0.19.0 || ^0.20.0",
+                "@corabase/app": "github:rebasepro/rebase"
             }
         }, null, 2);
         write("package.json", original);
@@ -210,12 +211,12 @@ describe("the pin rewrite", () => {
         expect(plan.changed).toEqual([]);
         expect(plan.writes).toEqual([]);
         expect(plan.skipped.map(s => [s.name, s.spec])).toEqual([
-            ["@rebasepro/types", "workspace:*"],
-            ["@rebasepro/editor", "link:../../packages/editor"],
-            ["@rebasepro/cms", "latest"],
-            ["@rebasepro/client", ">=0.19.0"],
-            ["@rebasepro/ui", "^0.19.0 || ^0.20.0"],
-            ["@rebasepro/app", "github:rebasepro/rebase"]
+            ["@corabase/types", "workspace:*"],
+            ["@corabase/editor", "link:../../packages/editor"],
+            ["@corabase/cms", "latest"],
+            ["@corabase/client", ">=0.19.0"],
+            ["@corabase/ui", "^0.19.0 || ^0.20.0"],
+            ["@corabase/app", "github:rebasepro/rebase"]
         ]);
         for (const skip of plan.skipped) {
             expect(skip.file).toBe("package.json");
@@ -231,7 +232,7 @@ describe("the pin rewrite", () => {
     });
 
     it("does nothing to a project already on the target", () => {
-        write("package.json", JSON.stringify({ dependencies: { "@rebasepro/server": "^0.21.0" } }));
+        write("package.json", JSON.stringify({ dependencies: { "@corabase/server": "^0.21.0" } }));
         const plan = planUpgrade(root, "0.21.0");
         expect(plan.changed).toEqual([]);
         expect(plan.writes).toEqual([]);
@@ -239,7 +240,7 @@ describe("the pin rewrite", () => {
 
     it("reports a package.json it cannot parse, and carries on", () => {
         write("fixtures/broken/package.json", "{ \"dependencies\": ");
-        write("package.json", JSON.stringify({ dependencies: { "@rebasepro/server": "0.19.1" } }));
+        write("package.json", JSON.stringify({ dependencies: { "@corabase/server": "0.19.1" } }));
 
         const plan = planUpgrade(root, "0.21.0");
 
@@ -256,14 +257,14 @@ describe("the pin rewrite", () => {
 
 describe("finding the package.json files", () => {
     it("walks the whole project, and skips installs, build output and hidden directories", () => {
-        const pin = JSON.stringify({ dependencies: { "@rebasepro/types": "0.19.1" } });
+        const pin = JSON.stringify({ dependencies: { "@corabase/types": "0.19.1" } });
         for (const file of [
             "package.json",
             "frontend/package.json",
             "packages/editor/package.json",
             "apps/site/nested/package.json",
             // Never entered:
-            "node_modules/@rebasepro/types/package.json",
+            "node_modules/@corabase/types/package.json",
             "frontend/node_modules/x/package.json",
             "dist/package.json",
             "dist-bundle/package.json",
@@ -284,12 +285,12 @@ describe("finding the package.json files", () => {
         applyUpgradePlan(planUpgrade(root, "0.21.0"));
         expect(read("dist-bundle/package.json")).toBe(pin);
         expect(read(".claude/worktrees/copy/package.json")).toBe(pin);
-        expect(read("node_modules/@rebasepro/types/package.json")).toBe(pin);
+        expect(read("node_modules/@corabase/types/package.json")).toBe(pin);
         expect(read("apps/site/nested/package.json")).toContain("0.21.0");
     });
 
     it("reports every path relative to the project root, with forward slashes", () => {
-        write("frontend/package.json", JSON.stringify({ dependencies: { "@rebasepro/cms": "0.19.1" } }));
+        write("frontend/package.json", JSON.stringify({ dependencies: { "@corabase/cms": "0.19.1" } }));
         expect(planUpgrade(root, "0.21.0").changed[0].file).toBe("frontend/package.json");
     });
 });
@@ -301,8 +302,8 @@ describe("finding the package.json files", () => {
  * project.
  */
 describe("finding the package.json files in a git repository", () => {
-    const pin = JSON.stringify({ dependencies: { "@rebasepro/server": "0.19.1" } }, null, 2) + "\n";
-    const workspace = "packages:\n  - backend\noverrides:\n  \"@rebasepro/types\": \"0.19.1\"\n";
+    const pin = JSON.stringify({ dependencies: { "@corabase/server": "0.19.1" } }, null, 2) + "\n";
+    const workspace = "packages:\n  - backend\noverrides:\n  \"@corabase/types\": \"0.19.1\"\n";
 
     beforeEach(() => {
         git(root, "init", "-q");
@@ -359,7 +360,7 @@ describe("finding the package.json files in a git repository", () => {
     });
 
     it("keeps skipping installs, build output and hidden directories that git does not ignore", () => {
-        write("node_modules/@rebasepro/server/package.json", pin);
+        write("node_modules/@corabase/server/package.json", pin);
         write("dist-bundle/package.json", pin);
         write(".claude/worktrees/copy/package.json", pin);
 
@@ -380,13 +381,13 @@ describe("finding the package.json files in a git repository", () => {
 
 describe("finding the package.json files outside a git repository", () => {
     it("walks every directory, whatever a .gitignore says", () => {
-        const pin = JSON.stringify({ dependencies: { "@rebasepro/types": "0.19.1" } });
+        const pin = JSON.stringify({ dependencies: { "@corabase/types": "0.19.1" } });
         write(".gitignore", "scratch/\n");
         for (const file of [
             "package.json",
             "scratch/copy/package.json",
             // Never entered, repository or not:
-            "node_modules/@rebasepro/types/package.json",
+            "node_modules/@corabase/types/package.json",
             "dist-bundle/package.json",
             ".rebase/package.json"
         ]) write(file, pin);
@@ -397,7 +398,7 @@ describe("finding the package.json files outside a git repository", () => {
     });
 
     it("rewrites what the walk finds when git answers that there is no repository", () => {
-        write("scratch/copy/package.json", JSON.stringify({ dependencies: { "@rebasepro/types": "0.19.1" } }));
+        write("scratch/copy/package.json", JSON.stringify({ dependencies: { "@corabase/types": "0.19.1" } }));
         write(".gitignore", "scratch/\n");
         // The real git, kept from finding a repository above the temporary directory.
         vi.stubEnv("GIT_CEILING_DIRECTORIES", path.dirname(root));
@@ -415,10 +416,10 @@ describe("overrides in pnpm-workspace.yaml", () => {
         "  - \"backend\"",
         "# Pins everything to one build.",
         "overrides:",
-        "  \"@rebasepro/server\": \"0.19.1\"",
-        "  '@rebasepro/client': ^0.19.1  # the SDK",
-        "  \"@rebasepro/types\": \"link:../packages/types\"",
-        "  \"@rebasepro/cms\": link:../packages/cms",
+        "  \"@corabase/server\": \"0.19.1\"",
+        "  '@corabase/client': ^0.19.1  # the SDK",
+        "  \"@corabase/types\": \"link:../packages/types\"",
+        "  \"@corabase/cms\": link:../packages/cms",
         "  \"hono\": \"4.10.0\"",
         "linkWorkspacePackages: true",
         ""
@@ -430,13 +431,13 @@ describe("overrides in pnpm-workspace.yaml", () => {
         applyUpgradePlan(plan);
 
         expect(read("pnpm-workspace.yaml")).toBe(workspace
-            .replace("\"@rebasepro/server\": \"0.19.1\"", "\"@rebasepro/server\": \"0.21.0\"")
-            .replace("'@rebasepro/client': ^0.19.1  # the SDK", "'@rebasepro/client': ^0.21.0  # the SDK"));
+            .replace("\"@corabase/server\": \"0.19.1\"", "\"@corabase/server\": \"0.21.0\"")
+            .replace("'@corabase/client': ^0.19.1  # the SDK", "'@corabase/client': ^0.21.0  # the SDK"));
         expect(plan.overrides).toEqual([
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/server", spec: "0.19.1", action: "bumped", to: "0.21.0" },
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/client", spec: "^0.19.1", action: "bumped", to: "^0.21.0" },
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/types", spec: "link:../packages/types", action: "kept-local" },
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/cms", spec: "link:../packages/cms", action: "kept-local" }
+            { file: "pnpm-workspace.yaml", name: "@corabase/server", spec: "0.19.1", action: "bumped", to: "0.21.0" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/client", spec: "^0.19.1", action: "bumped", to: "^0.21.0" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/types", spec: "link:../packages/types", action: "kept-local" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/cms", spec: "link:../packages/cms", action: "kept-local" }
         ]);
     });
 
@@ -451,7 +452,7 @@ describe("overrides in pnpm-workspace.yaml", () => {
         expect(after).toContain("overrides:\n");
         expect(after).toContain("linkWorkspacePackages: true\n");
         expect(plan.overrides.filter(o => o.action === "removed-local").map(o => o.name))
-            .toEqual(["@rebasepro/types", "@rebasepro/cms"]);
+            .toEqual(["@corabase/types", "@corabase/cms"]);
     });
 
     it("removes the key too when the block is left empty", () => {
@@ -459,8 +460,8 @@ describe("overrides in pnpm-workspace.yaml", () => {
             "packages:",
             "  - \"frontend\"",
             "overrides:",
-            "  \"@rebasepro/types\": \"link:../packages/types\"",
-            "  \"@rebasepro/server\": \"link:../packages/server\"",
+            "  \"@corabase/types\": \"link:../packages/types\"",
+            "  \"@corabase/server\": \"link:../packages/server\"",
             "minimumReleaseAge: 0",
             ""
         ].join("\n");
@@ -472,7 +473,7 @@ describe("overrides in pnpm-workspace.yaml", () => {
     });
 
     it("keeps the links, and the file, without the flag", () => {
-        const onlyLinks = "overrides:\n  \"@rebasepro/types\": \"link:../packages/types\"\n";
+        const onlyLinks = "overrides:\n  \"@corabase/types\": \"link:../packages/types\"\n";
         write("pnpm-workspace.yaml", onlyLinks);
         const plan = planUpgrade(root, "0.21.0");
         expect(plan.writes).toEqual([]);
@@ -485,7 +486,7 @@ describe("overrides in pnpm-workspace.yaml", () => {
     });
 
     it("reports an inline overrides map rather than guessing at it", () => {
-        write("pnpm-workspace.yaml", "overrides: { \"@rebasepro/types\": \"0.19.1\" }\n");
+        write("pnpm-workspace.yaml", "overrides: { \"@corabase/types\": \"0.19.1\" }\n");
         const plan = planUpgrade(root, "0.21.0");
         expect(plan.writes).toEqual([]);
         expect(plan.skipped[0]).toMatchObject({ file: "pnpm-workspace.yaml", field: "overrides" });
@@ -514,24 +515,24 @@ describe("pnpm catalogs", () => {
         "packages:",
         "  - backend",
         "catalog:",
-        "  \"@rebasepro/server\": 0.19.0",
-        "  '@rebasepro/server-postgres': ^0.19.0  # the driver",
+        "  \"@corabase/server\": 0.19.0",
+        "  '@corabase/server-postgres': ^0.19.0  # the driver",
         "  hono: 4.10.0",
         "catalogs:",
         "  # Kept for the old admin.",
         "  legacy:",
-        "    \"@rebasepro/client\": ~0.19.0",
+        "    \"@corabase/client\": ~0.19.0",
         "    react: ^18.0.0",
         "  next:",
-        "    \"@rebasepro/client\": \"0.19.0\"",
+        "    \"@corabase/client\": \"0.19.0\"",
         "linkWorkspacePackages: true",
         ""
     ].join("\n");
     const pkg = JSON.stringify({
         dependencies: {
-            "@rebasepro/server": "catalog:",
-            "@rebasepro/server-postgres": "catalog:default",
-            "@rebasepro/client": "catalog:legacy"
+            "@corabase/server": "catalog:",
+            "@corabase/server-postgres": "catalog:default",
+            "@corabase/client": "catalog:legacy"
         }
     }, null, 2) + "\n";
 
@@ -544,42 +545,42 @@ describe("pnpm catalogs", () => {
 
         expect(read("backend/package.json")).toBe(pkg);
         expect(read("pnpm-workspace.yaml")).toBe(workspace
-            .replace("\"@rebasepro/server\": 0.19.0", "\"@rebasepro/server\": 0.22.0")
-            .replace("'@rebasepro/server-postgres': ^0.19.0  # the driver", "'@rebasepro/server-postgres': ^0.22.0  # the driver")
-            .replace("\"@rebasepro/client\": ~0.19.0", "\"@rebasepro/client\": ~0.22.0")
-            .replace("\"@rebasepro/client\": \"0.19.0\"", "\"@rebasepro/client\": \"0.22.0\""));
+            .replace("\"@corabase/server\": 0.19.0", "\"@corabase/server\": 0.22.0")
+            .replace("'@corabase/server-postgres': ^0.19.0  # the driver", "'@corabase/server-postgres': ^0.22.0  # the driver")
+            .replace("\"@corabase/client\": ~0.19.0", "\"@corabase/client\": ~0.22.0")
+            .replace("\"@corabase/client\": \"0.19.0\"", "\"@corabase/client\": \"0.22.0\""));
         expect(plan.skipped).toEqual([]);
         expect(plan.changed).toEqual([
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/server", field: "catalog", from: "0.19.0", to: "0.22.0" },
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/server-postgres", field: "catalog", from: "^0.19.0", to: "^0.22.0" },
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/client", field: "catalogs.legacy", from: "~0.19.0", to: "~0.22.0" },
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/client", field: "catalogs.next", from: "0.19.0", to: "0.22.0" }
+            { file: "pnpm-workspace.yaml", name: "@corabase/server", field: "catalog", from: "0.19.0", to: "0.22.0" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/server-postgres", field: "catalog", from: "^0.19.0", to: "^0.22.0" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/client", field: "catalogs.legacy", from: "~0.19.0", to: "~0.22.0" },
+            { file: "pnpm-workspace.yaml", name: "@corabase/client", field: "catalogs.next", from: "0.19.0", to: "0.22.0" }
         ]);
     });
 
     it("reports a catalog entry it cannot move, with the reason", () => {
-        write("pnpm-workspace.yaml", "packages:\n  - backend\ncatalog:\n  \"@rebasepro/server\": latest\n");
-        write("backend/package.json", JSON.stringify({ dependencies: { "@rebasepro/server": "catalog:" } }));
+        write("pnpm-workspace.yaml", "packages:\n  - backend\ncatalog:\n  \"@corabase/server\": latest\n");
+        write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": "catalog:" } }));
 
         const plan = planUpgrade(root, "0.22.0");
 
         expect(plan.writes).toEqual([]);
         expect(plan.skipped).toEqual([
-            { file: "pnpm-workspace.yaml", name: "@rebasepro/server", field: "catalog", spec: "latest", reason: "a dist-tag, not a version" }
+            { file: "pnpm-workspace.yaml", name: "@corabase/server", field: "catalog", spec: "latest", reason: "a dist-tag, not a version" }
         ]);
     });
 
     it("reports a reference to a catalog entry it cannot find, rather than passing over it", () => {
         // A project inside a larger workspace keeps its catalog above the
         // project root, where this does not look.
-        write("backend/package.json", JSON.stringify({ dependencies: { "@rebasepro/server": "catalog:" } }));
+        write("backend/package.json", JSON.stringify({ dependencies: { "@corabase/server": "catalog:" } }));
 
         const plan = planUpgrade(root, "0.22.0");
 
         expect(plan.changed).toEqual([]);
         expect(plan.skipped).toEqual([expect.objectContaining({
             file: "backend/package.json",
-            name: "@rebasepro/server",
+            name: "@corabase/server",
             spec: "catalog:",
             reason: expect.stringMatching(/no catalog under this project defines it/)
         })]);
@@ -589,9 +590,9 @@ describe("pnpm catalogs", () => {
 describe("overrides in package.json", () => {
     it("bumps pnpm.overrides, npm overrides and yarn resolutions", () => {
         const original = JSON.stringify({
-            pnpm: { overrides: { "@rebasepro/server": "0.19.1", hono: "4.10.0" } },
-            overrides: { "@rebasepro/client@<0.20": "^0.19.1" },
-            resolutions: { "**/@rebasepro/types": "~0.19.1" }
+            pnpm: { overrides: { "@corabase/server": "0.19.1", hono: "4.10.0" } },
+            overrides: { "@corabase/client@<0.20": "^0.19.1" },
+            resolutions: { "**/@corabase/types": "~0.19.1" }
         }, null, 4) + "\n";
         write("package.json", original);
 
@@ -599,13 +600,13 @@ describe("overrides in package.json", () => {
         applyUpgradePlan(plan);
 
         expect(read("package.json")).toBe(original
-            .replace("\"@rebasepro/server\": \"0.19.1\"", "\"@rebasepro/server\": \"0.21.0\"")
+            .replace("\"@corabase/server\": \"0.19.1\"", "\"@corabase/server\": \"0.21.0\"")
             .replace("\"^0.19.1\"", "\"^0.21.0\"")
             .replace("\"~0.19.1\"", "\"~0.21.0\""));
         expect(plan.overrides.map(o => [o.name, o.action, o.to])).toEqual([
-            ["@rebasepro/server", "bumped", "0.21.0"],
-            ["@rebasepro/client@<0.20", "bumped", "^0.21.0"],
-            ["**/@rebasepro/types", "bumped", "~0.21.0"]
+            ["@corabase/server", "bumped", "0.21.0"],
+            ["@corabase/client@<0.20", "bumped", "^0.21.0"],
+            ["**/@corabase/types", "bumped", "~0.21.0"]
         ]);
         // An override is not a pin, and is reported as one kind of thing.
         expect(plan.changed).toEqual([]);
@@ -617,13 +618,13 @@ describe("overrides in package.json", () => {
             "  \"name\": \"shop\",",
             "  \"pnpm\": {",
             "    \"overrides\": {",
-            "      \"@rebasepro/types\": \"link:../packages/types\",",
-            "      \"@rebasepro/server\": \"link:../packages/server\"",
+            "      \"@corabase/types\": \"link:../packages/types\",",
+            "      \"@corabase/server\": \"link:../packages/server\"",
             "    }",
             "  },",
             "  \"resolutions\": {",
             "    \"hono\": \"4.10.0\",",
-            "    \"@rebasepro/client\": \"file:../packages/client\"",
+            "    \"@corabase/client\": \"file:../packages/client\"",
             "  },",
             "  \"private\": true",
             "}",
@@ -650,7 +651,7 @@ describe("overrides in package.json", () => {
     it("keeps pnpm's other settings when its overrides go", () => {
         const original = JSON.stringify({
             pnpm: {
-                overrides: { "@rebasepro/types": "link:../packages/types" },
+                overrides: { "@corabase/types": "link:../packages/types" },
                 onlyBuiltDependencies: ["esbuild"]
             }
         }, null, 2);
@@ -663,27 +664,27 @@ describe("overrides in package.json", () => {
     });
 
     it("reports a local override without the flag, and leaves it", () => {
-        write("package.json", JSON.stringify({ pnpm: { overrides: { "@rebasepro/types": "link:../t" } } }));
+        write("package.json", JSON.stringify({ pnpm: { overrides: { "@corabase/types": "link:../t" } } }));
         const plan = planUpgrade(root, "0.21.0");
         expect(plan.writes).toEqual([]);
         expect(plan.overrides).toEqual([
-            { file: "package.json", name: "@rebasepro/types", spec: "link:../t", action: "kept-local" }
+            { file: "package.json", name: "@corabase/types", spec: "link:../t", action: "kept-local" }
         ]);
     });
 
     it("reports a nested npm override instead of rewriting it", () => {
-        write("package.json", JSON.stringify({ overrides: { "@rebasepro/server": { ".": "0.19.1" } } }));
+        write("package.json", JSON.stringify({ overrides: { "@corabase/server": { ".": "0.19.1" } } }));
         const plan = planUpgrade(root, "0.21.0");
         expect(plan.writes).toEqual([]);
-        expect(plan.skipped[0]).toMatchObject({ name: "@rebasepro/server", field: "overrides" });
+        expect(plan.skipped[0]).toMatchObject({ name: "@corabase/server", field: "overrides" });
     });
 });
 
 describe("a dry run", () => {
     it("plans everything and writes nothing", () => {
-        const original = JSON.stringify({ dependencies: { "@rebasepro/server": "0.19.1" } }, null, 2);
+        const original = JSON.stringify({ dependencies: { "@corabase/server": "0.19.1" } }, null, 2);
         write("package.json", original);
-        write("pnpm-workspace.yaml", "overrides:\n  \"@rebasepro/types\": \"link:../t\"\n");
+        write("pnpm-workspace.yaml", "overrides:\n  \"@corabase/types\": \"link:../t\"\n");
 
         const plan = planUpgrade(root, "0.21.0", { dropLocalOverrides: true });
 
@@ -706,7 +707,7 @@ describe("resolveTarget", () => {
     it("asks the registry what a tag points at, for the CLI package", async () => {
         const npmView = vi.fn(async () => "0.21.1-canary.g8c5a265\n");
         expect(await resolveTarget("canary", npmView)).toBe("0.21.1-canary.g8c5a265");
-        expect(npmView).toHaveBeenCalledWith("@rebasepro/cli@canary");
+        expect(npmView).toHaveBeenCalledWith("@corabase/cli@canary");
     });
 
     it("refuses when the registry cannot be asked", async () => {
@@ -721,7 +722,7 @@ describe("resolveTarget", () => {
 
     it("refuses an answer that is not one version", async () => {
         await expect(resolveTarget("beta", async () => "")).rejects.toMatchObject({ code: "target_unresolved" });
-        await expect(resolveTarget("beta", async () => "@rebasepro/cli@0.20.0 '0.20.0'\n@rebasepro/cli@0.21.0 '0.21.0'"))
+        await expect(resolveTarget("beta", async () => "@corabase/cli@0.20.0 '0.20.0'\n@corabase/cli@0.21.0 '0.21.0'"))
             .rejects.toMatchObject({ code: "target_unresolved" });
     });
 
@@ -806,5 +807,41 @@ describe("prereleaseChannel", () => {
         expect(prereleaseChannel(["0.25.0-beta.1", "0.24.1-canary.gcb918fc"])).toBeNull();
         expect(prereleaseChannel(["0.25.0-1"])).toBeNull();
         expect(prereleaseChannel([])).toBeNull();
+    });
+});
+
+describe("a project from before the rename to Corabase", () => {
+    it("moves each @rebasepro pin to @corabase at the target, in place", () => {
+        write("package.json", [
+            "{",
+            "  \"dependencies\": {",
+            "    \"@rebasepro/server\": \"^0.38.1\",",
+            "    \"hono\": \"^4.0.0\"",
+            "  },",
+            "  \"devDependencies\": { \"@rebasepro/cli\": \"0.38.1\" }",
+            "}",
+            ""
+        ].join("\n"));
+        applyUpgradePlan(planUpgrade(root, "0.39.0"));
+        expect(read("package.json")).toBe([
+            "{",
+            "  \"dependencies\": {",
+            "    \"@corabase/server\": \"^0.39.0\",",
+            "    \"hono\": \"^4.0.0\"",
+            "  },",
+            "  \"devDependencies\": { \"@corabase/cli\": \"0.39.0\" }",
+            "}",
+            ""
+        ].join("\n"));
+    });
+
+    it("rewrites its imports and tsconfig paths, and nothing under node_modules", () => {
+        write("backend/schema/posts.ts", "import { defineTable, col } from \"@rebasepro/server/schema\";\nexport const x = import('@rebasepro/client');\n");
+        write("tsconfig.json", "{ \"compilerOptions\": { \"paths\": { \"@rebasepro/*\": [\"./x/*\"] } } }\n");
+        write("node_modules/@rebasepro/server/index.js", "export * from \"@rebasepro/types\";\n");
+        expect(rewriteLegacyImports(root, true)).toEqual(["backend/schema/posts.ts", "tsconfig.json"]);
+        expect(rewriteLegacyImports(root)).toEqual(["backend/schema/posts.ts", "tsconfig.json"]);
+        expect(read("backend/schema/posts.ts")).toBe("import { defineTable, col } from \"@corabase/server/schema\";\nexport const x = import('@corabase/client');\n");
+        expect(read("node_modules/@rebasepro/server/index.js")).toContain("@rebasepro/types");
     });
 });

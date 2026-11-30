@@ -5,8 +5,8 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import { col, defineTable, rel } from "@rebasepro/types";
-import { compileSchema, printTableSource, tableDefsFromDescriptors } from "@rebasepro/common";
+import { col, defineTable, rel } from "@corabase/types";
+import { compileSchema, printTableSource, tableDefsFromDescriptors } from "@corabase/common";
 
 import {
     generatePostgresDdl,

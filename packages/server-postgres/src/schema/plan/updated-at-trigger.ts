@@ -39,12 +39,12 @@
  * whatever the column actually is — a `timestamptz`, or a `date` if that is
  * what the property declared.
  */
-import { REBASE_SCHEMA } from "@rebasepro/types";
+import { CORABASE_SCHEMA } from "@corabase/types";
 import type { TriggerPlan } from "./types";
 import { createKeepTenantStatement } from "./tenant-keep-trigger";
 
 /** The one trigger function, qualified. A frozen derived name. */
-export const SET_UPDATED_AT_FN = `${REBASE_SCHEMA}.set_updated_at`;
+export const SET_UPDATED_AT_FN = `${CORABASE_SCHEMA}.set_updated_at`;
 
 /**
  * `CREATE OR REPLACE FUNCTION`, so replaying it against a database that already

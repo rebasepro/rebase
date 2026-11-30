@@ -83,7 +83,7 @@ import {
     TypeIcon,
     Typography,
     UserIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { RebaseLogo } from "../components/RebaseLogo";
 import { CrmDashboardDemo } from "./crm-dashboard/CrmDashboardDemo";
 import { CollectionTableDemo, CardViewDemo, KanbanBoardDemo } from "./collection-views";

@@ -36,7 +36,7 @@ const navigationState = {
     }
 };
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const translation = { t: (key: string) => `t:${key}` };
     const registry = { cmsConfig: {}, studioConfig: { devViews: [{ slug: "sql", name: "SQL Console" }] } };
     const adminMode = { get mode() { return mockAdminMode.current; }, setMode: (mode: string) => setMode(mode) };

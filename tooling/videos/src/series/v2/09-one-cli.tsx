@@ -95,31 +95,31 @@ const REACH_COMMANDS: readonly ReachCommand[] = [
     {
         tag: "DATA",
         color: AMBER,
-        cmd: "rebase data query orders --format csv --cloud",
+        cmd: "corabase data query orders --format csv --cloud",
         out: "id,status,total · 9412,paid,148.00",
     },
     {
         tag: "LOGS",
         color: CYAN,
-        cmd: "rebase logs -f --level error --project shop",
+        cmd: "corabase logs -f --level error --project shop",
         out: "14:02:11 ERROR [api] stripe webhook timed out",
     },
     {
         tag: "CRON",
         color: VIOLET,
-        cmd: "rebase cron run nightly-digest --project shop",
+        cmd: "corabase cron run nightly-digest --project shop",
         out: "✓ Ran nightly-digest in 1.4s.",
     },
     {
         tag: "STORAGE",
         color: EMERALD,
-        cmd: "rebase storage cp ./banner.webp :media/banner.webp",
+        cmd: "corabase storage cp ./banner.webp :media/banner.webp",
         out: "✓ Uploaded ./banner.webp to :media/banner.webp (86016 bytes).",
     },
     {
         tag: "SQL",
         color: PRIMARY_LIGHT,
-        cmd: 'rebase cloud db query "select count(*) from orders"',
+        cmd: 'corabase cloud db query "select count(*) from orders"',
         out: "SELECT 1 · count 48219",
     },
 ];
@@ -550,7 +550,7 @@ const Proxy: React.FC = () => {
                             </div>
                             <div>
                                 <div style={{ fontFamily: FONT.mono, fontWeight: 600, fontSize: tall ? 20 : 24, color: INK.high }}>
-                                    <span style={{ color: EMERALD }}>REBASE_SERVICE_KEY</span> never enters local memory
+                                    <span style={{ color: EMERALD }}>CORABASE_SERVICE_KEY</span> never enters local memory
                                 </div>
                                 <div style={{ fontFamily: FONT.body, fontSize: tall ? 16 : 18, color: INK.copy, marginTop: 3 }}>
                                     Stays on the control plane · verified against your organization role on every call
@@ -591,7 +591,7 @@ const Guard: React.FC = () => {
     const slamAt = useCue({ line: "guard", word: "stops", plus: -4 }) ?? 9999;
     const approveAt = useCue({ line: "guard", word: "approve", plus: -8 }) ?? 9999;
 
-    const cmd = "rebase data delete orders --where status=draft --json";
+    const cmd = "corabase data delete orders --where status=draft --json";
     const shellIn = ramp(frame, 0, 10, ENTER);
     const typed = Math.round(ramp(frame, 2, 24, (t) => t) * cmd.length);
     const slam = ramp(frame, slamAt, 10, ENTER);
@@ -811,7 +811,7 @@ const Token: React.FC = () => {
     const ceilingAt = useCue({ line: "token", word: "overwrite", plus: -4 }) ?? 9999;
 
     const chipStarts = [deployAt, logsAt, keysAt, backupsAt];
-    const cmd = "rebase cloud tokens create --project shop --can deploy,logs --expires-in 90";
+    const cmd = "corabase cloud tokens create --project shop --can deploy,logs --expires-in 90";
     const shellIn = ramp(frame, 0, 10, ENTER);
     const typed = Math.round(ramp(frame, 2, 26, (t) => t) * cmd.length);
     const exportIn = ramp(frame, 24, 10, ENTER);
@@ -884,7 +884,7 @@ const Token: React.FC = () => {
                                 opacity: exportIn,
                             }}
                         >
-                            export REBASE_TOKEN=rk_live_••••••••••••
+                            export CORABASE_TOKEN=rk_live_••••••••••••
                         </div>
                     </div>
                 </div>
@@ -983,7 +983,7 @@ const Token: React.FC = () => {
                         </span>
                     </div>
                     <span style={{ fontFamily: FONT.mono, fontSize: tall ? 14 : 15, color: CORAL, whiteSpace: "nowrap" }}>
-                        rebase cloud login
+                        corabase cloud login
                     </span>
                 </div>
             </Body>
@@ -1000,7 +1000,7 @@ export const ONE_CLI: FilmSpec = checkFilm({
     accent: AMBER,
     backdrop: "neat",
     palette: "ice",
-    endCommand: "pnpm dlx @rebasepro/cli init",
+    endCommand: "pnpm dlx @corabase/cli init",
     script: SCRIPT,
     toCorner: { line: "hook", end: true, plus: 2 },
     close: { line: "close", plus: -2 },

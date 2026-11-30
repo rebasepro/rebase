@@ -1,6 +1,6 @@
-import { assertUploadWithinPropertyLimits, UPLOAD_PROPERTY_FIELD, loadCollectionsFromDirectory } from "@rebasepro/server";
-import { openRebase } from "@rebasepro/server-postgres";
-import { reviewSecurityRules } from "@rebasepro/plugin-review/config";
+import { assertUploadWithinPropertyLimits, UPLOAD_PROPERTY_FIELD, loadCollectionsFromDirectory } from "@corabase/server";
+import { openRebase } from "@corabase/server-postgres";
+import { reviewSecurityRules } from "@corabase/plugin-review/config";
 
 export const rules = { reviewSecurityRules };
 

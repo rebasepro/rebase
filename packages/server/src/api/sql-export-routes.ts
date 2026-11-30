@@ -1,7 +1,7 @@
 import { Hono } from "hono";
-import { isSQLAdmin, type DatabaseAdmin, type SqlCursor } from "@rebasepro/types";
-import { redactSqlLiterals } from "@rebasepro/common";
-import { csvRecord } from "@rebasepro/utils";
+import { isSQLAdmin, type DatabaseAdmin, type SqlCursor } from "@corabase/types";
+import { redactSqlLiterals } from "@corabase/common";
+import { csvRecord } from "@corabase/utils";
 import { ApiError } from "./errors";
 import type { HonoEnv } from "./types";
 import { logger } from "../utils/logger";

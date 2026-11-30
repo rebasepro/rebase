@@ -54,7 +54,7 @@ Most products now support this in some form. Sanity, Keystone and Strapi define 
 In Corabase a table is a TypeScript file, and the migration is generated from it:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -105,7 +105,7 @@ Hygraph comes closest, with content federation that pulls in external APIs. But 
 Corabase can start from your database instead of from scratch:
 
 ```bash
-rebase schema introspect
+corabase schema introspect
 ```
 
 That reads every table, column, foreign key and policy, and writes one `defineTable` file per table. From there you have an admin panel and an API over the database you already run.
@@ -129,7 +129,7 @@ This is also why the column is empty elsewhere. You can only enforce permissions
 
 On the original table's rows, Corabase has no GraphQL API, no Java, C# or PHP SDK, and no visual page builder. If you are building a marketing site and want editors to drag sections around a page, a web-oriented CMS is built for exactly that. What Corabase is built for is the content that is really your app's data: products, exercises, listings, orders, with an admin panel your team uses to run it.
 
-If that sounds like your project, `pnpm dlx @rebasepro/cli init my-app` gets you a running admin panel and API in a couple of minutes. Or point `rebase schema introspect` at the database you already have.
+If that sounds like your project, `pnpm dlx @corabase/cli init my-app` gets you a running admin panel and API in a couple of minutes. Or point `corabase schema introspect` at the database you already have.
 
 ## Sources
 

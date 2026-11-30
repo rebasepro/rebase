@@ -1,4 +1,4 @@
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { isRecord, quoteIdent } from "./db-sql-guards";
 
 /**

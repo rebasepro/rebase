@@ -3,7 +3,7 @@
  * `backend/schema`, evaluated the way the CLI evaluates them.
  *
  * The fixtures are written by the shared project helper, with the workspace's
- * `@rebasepro/*` sources as aliases, so a declaration resolves the package the
+ * `@corabase/*` sources as aliases, so a declaration resolves the package the
  * way it resolves in a real project — and from this commit's source, not a
  * build.
  *
@@ -17,7 +17,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 import {
     describeIssue,
     deriveResourceGraph,
@@ -49,7 +49,7 @@ function writeResources(body: string, project = root): void {
     fs.writeFileSync(path.join(project, "backend", "resources.ts"), body);
 }
 
-/** The options `rebase resources` derives a project with, plus what a test adds. */
+/** The options `corabase resources` derives a project with, plus what a test adds. */
 function options(extra: Partial<DeriveOptions> = {}, project = root): DeriveOptions {
     return {
         projectRoot: project,
@@ -63,7 +63,7 @@ function options(extra: Partial<DeriveOptions> = {}, project = root): DeriveOpti
 describe("deriving", () => {
     it("finds every kind declared in backend/resources.ts", async () => {
         writeResources(`
-            import { database, bucket, topic } from "@rebasepro/types";
+            import { database, bucket, topic } from "@corabase/types";
             export const main = database("main_${process.pid}");
             export const media = bucket("media_${process.pid}", { transport: "direct" });
             export const signups = topic("signups_${process.pid}");
@@ -82,7 +82,7 @@ describe("deriving", () => {
             defineTable("docs", { columns: { id: col.uuid().primaryKey() }, rls: "admin-only" })
         ]);
         fs.appendFileSync(path.join(root, "backend", "schema", "docs.ts"), [
-            "import { bucket } from \"@rebasepro/types\";",
+            "import { bucket } from \"@corabase/types\";",
             `export const attachments = bucket("attachments_${process.pid}");`,
             ""
         ].join("\n"));
@@ -93,14 +93,14 @@ describe("deriving", () => {
 
     it("records a cron under the id the scheduler runs it as, and a function by its filename", async () => {
         // Both by filename: the same identity the routes, the Studio and
-        // `REBASE_FUNCTIONS_ONLY` use. A host reading the graph now knows the
+        // `CORABASE_FUNCTIONS_ONLY` use. A host reading the graph now knows the
         // schedule and the zone before it runs anything.
         const cronsDir = path.join(root, "backend", "crons");
         const functionsDir = path.join(root, "backend", "functions");
         fs.mkdirSync(cronsDir, { recursive: true });
         fs.mkdirSync(functionsDir, { recursive: true });
         fs.writeFileSync(path.join(cronsDir, `nightly_${process.pid}.ts`), `
-            import { defineCron } from "@rebasepro/server";
+            import { defineCron } from "@corabase/server";
             export default defineCron({
                 name: "Nightly",
                 schedule: "0 3 * * *",
@@ -109,7 +109,7 @@ describe("deriving", () => {
             });
         `);
         fs.writeFileSync(path.join(functionsDir, `hello_${process.pid}.ts`), `
-            import { defineFunction } from "@rebasepro/server/functions";
+            import { defineFunction } from "@corabase/server/functions";
             import fs from "fs";
             export default defineFunction((app) => { app.get("/", c => c.json({ ok: fs.existsSync("/") })); });
         `);
@@ -124,7 +124,7 @@ describe("deriving", () => {
         expect(fn?.key).toBe(`hello_${process.pid}`);
         expect(fn?.options).toMatchObject({ portable: false });
         expect(fn?.options.requires).toEqual(["imports the Node built-in \"fs\""]);
-        // The cron imports `@rebasepro/server`, which the aliases resolve to its
+        // The cron imports `@corabase/server`, which the aliases resolve to its
         // source: evaluating it transpiles the whole server, cold — about 4s on
         // a laptop and 17s on a CI runner sharing its cores with the
         // generate-view typecheck, past the suite's 15s default.
@@ -139,7 +139,7 @@ describe("deriving", () => {
         const cronsDir = path.join(root, "backend", "crons");
         fs.mkdirSync(cronsDir, { recursive: true });
         fs.writeFileSync(path.join(cronsDir, `envcron_${process.pid}.ts`), `
-            import { defineCron } from "@rebasepro/server";
+            import { defineCron } from "@corabase/server";
             const issues = [
                 { expected: "string", code: "invalid_type", path: ["DATABASE_URL"],
                   message: "Invalid input: expected string, received undefined" }
@@ -170,14 +170,14 @@ describe("deriving", () => {
         // topology view parses.
         const k = process.pid;
         writeResources(`
-            import { database, bucket } from "@rebasepro/types";
+            import { database, bucket } from "@corabase/types";
             export const analytics = database("analytics_${k}");
             export const media = bucket("media_${k}", { engine: "s3" });
         `);
         fs.mkdirSync(path.join(root, "backend", "schema"), { recursive: true });
         fs.writeFileSync(path.join(root, "backend", "schema", "index.ts"), "export { events } from \"./events\";\n");
         fs.writeFileSync(path.join(root, "backend", "schema", "events.ts"), `
-            import { defineTable, col, json } from "@rebasepro/server/schema";
+            import { defineTable, col, json } from "@corabase/server/schema";
             import { analytics, media } from "../resources";
             export const events = defineTable("events", {
                 database: analytics,
@@ -228,7 +228,7 @@ describe("deriving", () => {
 
     it("reports the file a broken declaration is in, not just that it failed", async () => {
         writeResources(`
-            import { bucket } from "@rebasepro/types";
+            import { bucket } from "@corabase/types";
             export const bad = bucket("bad_${process.pid}", { engine: "s2" });
         `);
         const { issues } = await deriveResourceGraph(options());
@@ -240,7 +240,7 @@ describe("deriving", () => {
     it("reports two keys whose env suffixes collide", async () => {
         // Both become __MEDIA_FILES, so one would read the other's config.
         writeResources(`
-            import { bucket } from "@rebasepro/types";
+            import { bucket } from "@corabase/types";
             export const a = bucket("media-files");
             export const b = bucket("media_files");
         `);
@@ -250,7 +250,7 @@ describe("deriving", () => {
 
     it("accepts a subscription on a topic that is declared", async () => {
         writeResources(`
-            import { topic } from "@rebasepro/types";
+            import { topic } from "@corabase/types";
             const declared = topic("declared_${process.pid}");
             declared.subscription("ok", async () => undefined);
         `);
@@ -263,7 +263,7 @@ describe("deriving", () => {
         // the previous project's handlers attached while its topics were gone —
         // and every one of them then read as orphaned against the next project.
         writeResources(`
-            import { topic } from "@rebasepro/types";
+            import { topic } from "@corabase/types";
             const t = topic("first_${process.pid}");
             t.subscription("handler", async () => undefined);
         `);
@@ -271,7 +271,7 @@ describe("deriving", () => {
 
         const second = path.join(root, "project-b");
         writeResources(`
-            import { database } from "@rebasepro/types";
+            import { database } from "@corabase/types";
             export const db = database("only_${process.pid}");
         `, second);
         const { issues } = await deriveResourceGraph(options({}, second));
@@ -280,14 +280,14 @@ describe("deriving", () => {
 
     it("describes the project, not the union of every project seen", async () => {
         writeResources(`
-            import { database } from "@rebasepro/types";
+            import { database } from "@corabase/types";
             export const one = database("first_${process.pid}");
         `);
         await deriveResourceGraph(options());
 
         const second = path.join(root, "project-2");
         writeResources(`
-            import { database } from "@rebasepro/types";
+            import { database } from "@corabase/types";
             export const two = database("second_${process.pid}");
         `, second);
         const { graph } = await deriveResourceGraph(options({}, second));
@@ -296,12 +296,12 @@ describe("deriving", () => {
 
     it("reads a resources module edited in the same process, as it is now", async () => {
         writeResources(`
-            import { database } from "@rebasepro/types";
+            import { database } from "@corabase/types";
             export const one = database("before_${process.pid}");
         `);
         await deriveResourceGraph(options());
         writeResources(`
-            import { database } from "@rebasepro/types";
+            import { database } from "@corabase/types";
             export const one = database("after_${process.pid}");
         `);
         const { graph } = await deriveResourceGraph(options());
@@ -363,24 +363,24 @@ describe("temp fixtures", () => {
 
 describe("a version skew is named as a version skew", () => {
     // Both directions arrive as an error about the reader's own file —
-    // `resources.ts  The requested module '@rebasepro/types' does not provide an
+    // `resources.ts  The requested module '@corabase/types' does not provide an
     // export named 'queue'` — with nothing in it about either version, so the
     // reader goes looking for a typo in code they copied out of the docs. The
-    // project running this suite is the workspace, so `@rebasepro/types`
+    // project running this suite is the workspace, so `@corabase/types`
     // resolves from it and the installed version is the workspace's own.
     const installed = JSON.parse(
         fs.readFileSync(path.join(PACKAGE_ROOT, "..", "types", "package.json"), "utf-8")
     ).version as string;
 
     const namedExport = new Error(
-        "The requested module '@rebasepro/types' does not provide an export named 'queue'"
+        "The requested module '@corabase/types' does not provide an export named 'queue'"
     );
 
     it("names the installed package version and the CLI's own", () => {
         const message = describeIssue(namedExport, PACKAGE_ROOT, "9.9.9");
-        expect(message).toContain(`@rebasepro/types ${installed} is installed`);
+        expect(message).toContain(`@corabase/types ${installed} is installed`);
         expect(message).toContain("this CLI is 9.9.9");
-        expect(message).toContain("Run pnpm add @rebasepro/types@9.9.9");
+        expect(message).toContain("Run pnpm add @corabase/types@9.9.9");
         // The original error still leads: it says which file and which export.
         expect(message.startsWith("The requested module")).toBe(true);
         // One line, because every caller prints `path  message` on one row.
@@ -401,12 +401,12 @@ describe("a version skew is named as a version skew", () => {
         // A specifier nothing in the workspace provides, so the resolve really
         // fails rather than finding a copy the test did not mean.
         const missing = Object.assign(
-            new Error("Cannot find package '@rebasepro/not-a-real-package' imported from resources.ts"),
+            new Error("Cannot find package '@corabase/not-a-real-package' imported from resources.ts"),
             { code: "ERR_MODULE_NOT_FOUND" }
         );
         const message = describeIssue(missing, PACKAGE_ROOT, "9.9.9");
-        expect(message).toContain("@rebasepro/not-a-real-package is not installed in this project");
-        expect(message).toContain("Run pnpm add @rebasepro/not-a-real-package@9.9.9");
+        expect(message).toContain("@corabase/not-a-real-package is not installed in this project");
+        expect(message).toContain("Run pnpm add @corabase/not-a-real-package@9.9.9");
     });
 
     it("leaves an error that is not a skew alone", () => {

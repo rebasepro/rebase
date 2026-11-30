@@ -15,7 +15,7 @@
  * @module
  */
 
-import type { WhereFilterOp } from "@rebasepro/types";
+import type { WhereFilterOp } from "@corabase/types";
 
 /** One `[operator, value]` condition. */
 export type FilterTuple = [WhereFilterOp, unknown];

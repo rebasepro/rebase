@@ -7,7 +7,7 @@ export type {
     CreateApiKeyRequest,
     CreatePersonalKeyRequest,
     UpdateApiKeyRequest
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 import type {
     ApiKeyMasked,
@@ -16,7 +16,7 @@ import type {
     CreatePersonalKeyRequest,
     ScopeSummary,
     UpdateApiKeyRequest
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** Options for the `createApiKeys` factory. */
 export interface CreateApiKeysOptions {

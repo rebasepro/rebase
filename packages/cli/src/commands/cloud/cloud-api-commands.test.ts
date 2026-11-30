@@ -130,7 +130,7 @@ const notServed = () => Object.assign(new Error("No function 'credentials' is mo
 
 /* ── deploy-hooks ──────────────────────────────────────────────── */
 
-describe("rebase cloud deploy-hooks", () => {
+describe("corabase cloud deploy-hooks", () => {
     const HOOK = { id: "7", name: "github", branch: "main", createdAt: "2026-11-01T10:00:00Z", lastUsedAt: null };
 
     it("creates one through the deploy function and prints its URL once", async () => {
@@ -174,7 +174,7 @@ describe("rebase cloud deploy-hooks", () => {
 
 /* ── alerts ────────────────────────────────────────────────────── */
 
-describe("rebase cloud alerts", () => {
+describe("corabase cloud alerts", () => {
     const INCIDENT = {
         id: "inc-1", rule: "database.disk", title: "Database disk 91% full", summary: "postgres-1",
         severity: "critical", state: "firing", category: "database", openedAt: "2026-11-14T08:00:00Z"
@@ -213,7 +213,7 @@ describe("rebase cloud alerts", () => {
 
 /* ── metrics ───────────────────────────────────────────────────── */
 
-describe("rebase cloud metrics --runtime / --history", () => {
+describe("corabase cloud metrics --runtime / --history", () => {
     it("reads the runtime rollup and reports the error rate", async () => {
         const rollup = { uptimeSeconds: 600, heapBytes: 1, rssBytes: 2, totalRequests: 200, totalErrors: 5, meanLatencyMs: 12.5, surfaces: [] };
         answer = () => ({ projectId: PROJECT_ID, at: "2026-11-15T10:00:00Z", rollup });
@@ -264,7 +264,7 @@ describe("rebase cloud metrics --runtime / --history", () => {
 
 /* ── domains primary ───────────────────────────────────────────── */
 
-describe("rebase cloud domains primary", () => {
+describe("corabase cloud domains primary", () => {
     const DOMAINS = {
         tenantHost: "shop.rebase.website",
         domains: [
@@ -291,7 +291,7 @@ describe("rebase cloud domains primary", () => {
 
 /* ── domains redirect ──────────────────────────────────────────── */
 
-describe("rebase cloud domains redirect", () => {
+describe("corabase cloud domains redirect", () => {
     const DOMAINS = {
         tenantHost: "songbuzz.rebase.website",
         domains: [
@@ -326,7 +326,7 @@ describe("rebase cloud domains redirect", () => {
 
 /* ── settings ──────────────────────────────────────────────────── */
 
-describe("rebase cloud settings set", () => {
+describe("corabase cloud settings set", () => {
     beforeEach(() => {
         tables.projects = { findById: () => ({ id: PROJECT_ID, subdomain: "shop" }) };
         answer = () => ({ available: true });
@@ -359,7 +359,7 @@ describe("rebase cloud settings set", () => {
 
 /* ── orgs rename / delete ──────────────────────────────────────── */
 
-describe("rebase cloud orgs rename / delete", () => {
+describe("corabase cloud orgs rename / delete", () => {
     it("renames the active organization, and its slug with --slug", async () => {
         const r = await stdoutOf(() => orgsCommand("rename", argv("orgs", "rename", "Acme Inc", "--slug", "acme")));
         expect(updates).toEqual([{ table: "organizations", id: "org-1", data: { name: "Acme Inc", slug: "acme" } }]);
@@ -391,7 +391,7 @@ describe("rebase cloud orgs rename / delete", () => {
 
 /* ── billing email, clusters baseline ──────────────────────────── */
 
-describe("rebase cloud billing email", () => {
+describe("corabase cloud billing email", () => {
     it("sets the billing email through stripe-billing", async () => {
         answer = () => ({ success: true, billingEmail: "billing@acme.test" });
         const r = await stdoutOf(() => billingCommand(argv("billing", "email", "billing@acme.test")));
@@ -416,7 +416,7 @@ describe("rebase cloud billing email", () => {
     });
 });
 
-describe("rebase cloud clusters baseline", () => {
+describe("corabase cloud clusters baseline", () => {
     it("reports the components, and installs only with confirmation", async () => {
         answer = (_n, _b, opts) => (opts?.method === "POST"
             ? { started: true, clusterId: "c1" }
@@ -438,7 +438,7 @@ describe("rebase cloud clusters baseline", () => {
 
 /* ── clusters add --open-to-customers, clusters open|close ─────── */
 
-describe("rebase cloud clusters add", () => {
+describe("corabase cloud clusters add", () => {
     const GKE = { id: "gke", name: "rebase-gke", region: "europe-west1", baseDomain: "rebase.website", platformCapacity: true, baselineStatus: "ready", openToCustomers: true };
     let kubeconfig = "";
     const created: Array<Record<string, unknown>> = [];
@@ -485,7 +485,7 @@ describe("rebase cloud clusters add", () => {
         try {
             await clustersCommand("add", addLine());
             const printed = err.mock.calls.map((c) => String(c[0])).join("\n");
-            expect(printed).toContain("customers are offered the region only after --open-to-customers (or `rebase cloud clusters open c_new`)");
+            expect(printed).toContain("customers are offered the region only after --open-to-customers (or `corabase cloud clusters open c_new`)");
             expect(printed).toContain("Another cluster already serves rebase.website, so add explicit records for ingress.rebase.website, s3.rebase.website");
             expect(printed).not.toContain("Point *.rebase.website");
         } finally {
@@ -508,7 +508,7 @@ describe("rebase cloud clusters add", () => {
     });
 });
 
-describe("rebase cloud clusters open|close", () => {
+describe("corabase cloud clusters open|close", () => {
     const FSN1 = { id: "c_fsn1", name: "rebase-fsn1", region: "fsn1", baseDomain: "rebase.website", platformCapacity: true, baselineStatus: "ready", openToCustomers: null };
     const GKE = { id: "gke", name: "rebase-gke", region: "europe-west1", baseDomain: "Rebase.Website", platformCapacity: true, baselineStatus: "ready", openToCustomers: true };
     const HEL1 = { id: "c_hel1", name: "rebase-hel1", region: "hel1", baseDomain: "hel1.rebase.website", platformCapacity: true, baselineStatus: "ready", openToCustomers: null };
@@ -557,14 +557,14 @@ describe("rebase cloud clusters open|close", () => {
         tables.clusters = { find: () => ({ data: [GKE, FSN1, { ...HEL1, name: "rebase-fsn1" }] }) };
         expect(errorOf(await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "nope")))).code).toBe("not_found");
         expect(errorOf(await stdoutOf(() => clustersCommand("open", argv("clusters", "open", "rebase-fsn1")))).message).toMatch(/2 clusters are named/);
-        expect(errorOf(await stdoutOf(() => clustersCommand("close", argv("clusters", "close")))).message).toMatch(/Usage: rebase cloud clusters close/);
+        expect(errorOf(await stdoutOf(() => clustersCommand("close", argv("clusters", "close")))).message).toMatch(/Usage: corabase cloud clusters close/);
         expect(updates).toEqual([]);
     });
 });
 
 /* ── deploy --git ──────────────────────────────────────────────── */
 
-describe("rebase cloud deploy --git", () => {
+describe("corabase cloud deploy --git", () => {
     const REPO_PROJECT = { id: PROJECT_ID, subdomain: "shop", gitRepoUrl: "https://github.com/acme/shop", gitBranch: "main", runtimeMode: "custom" };
 
     beforeEach(() => {
@@ -828,7 +828,7 @@ describe("compute apply: the consent alone, for a change that waits", () => {
 
 /* ── sleep when idle ───────────────────────────────────────────── */
 
-describe("rebase cloud sleep", () => {
+describe("corabase cloud sleep", () => {
     const ASLEEP = {
         id: PROJECT_ID, status: "sleeping", sleepWhenIdle: true, sleepAfterMinutes: 60,
         sleptAt: "2026-11-19T09:00:00Z", lastActivityAt: "2026-11-19T07:58:00Z"

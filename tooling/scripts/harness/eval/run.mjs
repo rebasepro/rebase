@@ -146,7 +146,7 @@ async function runTask(ctx, task, { agentTemplate, keep }) {
     const startedAt = Date.now();
     const [cmd, ...rest] = agentTemplate.split(" ");
     const args = rest.map((a) => (a === "{prompt}" ? task.prompt : a));
-    const agent = run(cmd, args, worktree, { REBASE_HARNESS_TRACE: tracePath, CLAUDE_PROJECT_DIR: worktree });
+    const agent = run(cmd, args, worktree, { CORABASE_HARNESS_TRACE: tracePath, CLAUDE_PROJECT_DIR: worktree });
 
     const after = verify(task, worktree);
     const diff = sh("git", ["diff", "--name-only"], worktree).split("\n").filter(Boolean);

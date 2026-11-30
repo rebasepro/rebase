@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { policy } from "@rebasepro/types";
-import type { PolicyCompareOperator } from "@rebasepro/types";
+import { policy } from "@corabase/types";
+import type { PolicyCompareOperator } from "@corabase/types";
 
 import { evaluatePolicy, type PolicyEvalContext } from "../src/util/policy/evaluatePolicy";
 

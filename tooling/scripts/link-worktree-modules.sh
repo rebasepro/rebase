@@ -7,12 +7,12 @@
 # half-linked, with no warning. See "Working in a git worktree" in
 # CONTRIBUTING.md. So a worktree borrows the primary's node_modules. The
 # naive way, one symlink per importer, silently defeats the whole exercise: the
-# `@rebasepro/*` entries pnpm wrote are *relative* links, so resolving them
+# `@corabase/*` entries pnpm wrote are *relative* links, so resolving them
 # through a symlinked node_modules lands in the PRIMARY's packages/ and the
 # worktree's own edits are invisible to vite, tsx and jest alike.
 #
 # So each importer gets a real node_modules directory whose entries are absolute
-# links into the primary's install, except `@rebasepro`, which is rebuilt to
+# links into the primary's install, except `@corabase`, which is rebuilt to
 # point at this worktree's packages/.
 set -euo pipefail
 
@@ -43,30 +43,30 @@ link_importer() {
         [ -e "$entry" ] || continue
         local name
         name="$(basename "$entry")"
-        [ "$name" = "@rebasepro" ] && continue
+        [ "$name" = "@corabase" ] && continue
         ln -s "$entry" "$dst/$name"
     done
 
-    if [ -d "$src/@rebasepro" ]; then
-        mkdir -p "$dst/@rebasepro"
-        for entry in "$src"/@rebasepro/*; do
+    if [ -d "$src/@corabase" ]; then
+        mkdir -p "$dst/@corabase"
+        for entry in "$src"/@corabase/*; do
             [ -e "$entry" ] || continue
             local name
             name="$(basename "$entry")"
             # Where the primary's link really lands. A workspace package
             # outside packages/ (tooling/rebase-agent-skills is
-            # @rebasepro/agent-skills) resolves into the primary checkout too,
+            # @corabase/agent-skills) resolves into the primary checkout too,
             # and must be swapped for the worktree's copy the same way.
             local real
             real="$(cd "$entry" 2>/dev/null && pwd -P || true)"
             if [ -d "$WORKTREE/packages/$name" ]; then
-                ln -s "$WORKTREE/packages/$name" "$dst/@rebasepro/$name"
+                ln -s "$WORKTREE/packages/$name" "$dst/@corabase/$name"
             elif [ -n "$real" ] && [ "${real#"$PRIMARY_REAL"/}" != "$real" ] \
                 && [ "${real#"$PRIMARY_REAL"/node_modules/}" = "$real" ] \
                 && [ -d "$WORKTREE/${real#"$PRIMARY_REAL"/}" ]; then
-                ln -s "$WORKTREE/${real#"$PRIMARY_REAL"/}" "$dst/@rebasepro/$name"
+                ln -s "$WORKTREE/${real#"$PRIMARY_REAL"/}" "$dst/@corabase/$name"
             else
-                ln -s "$entry" "$dst/@rebasepro/$name"
+                ln -s "$entry" "$dst/@corabase/$name"
             fi
         done
     fi
@@ -88,7 +88,7 @@ for p in "$WORKTREE"/examples/*/; do
     if [ -d "$p" ]; then link_importer "examples/$(basename "$p")"; fi
 done
 # `examples/hybrid/*` in pnpm-workspace.yaml: its backend and frontend are
-# importers of their own, and unlinked they resolve no `@rebasepro/*` at all.
+# importers of their own, and unlinked they resolve no `@corabase/*` at all.
 for p in "$WORKTREE"/examples/hybrid/*/; do
     # An `if`, not `[ … ] && …`: the glob also matches the node_modules just
     # linked, and a failed test as the loop's last command made the script

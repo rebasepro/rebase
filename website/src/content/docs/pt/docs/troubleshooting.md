@@ -1,5 +1,5 @@
 ---
-sourceHash: 86781f39dbd7f56c
+sourceHash: f48a0474415009d4
 slug: pt/docs/troubleshooting
 title: Solução de problemas
 description: As falhas que impedem um backend Corabase de iniciar ou responder requisições — um banco de dados inacessível, credenciais incorretas, uma extensão ausente, uma recusa de RLS, desvio de esquema (schema drift), uma porta ocupada, uma função que não carrega — e como cada uma delas se parece.
@@ -41,7 +41,7 @@ stack de qualquer coisa que o driver relance. O logger remove esse trecho de
 cada linha que grava e imprime `[redacted]` no lugar.
 
 De qualquer forma, a instrução SQL raramente é a resposta: a razão está nas linhas `caused by:`
-logo abaixo. Quando você realmente precisar dela, defina `REBASE_LOG_RAW_QUERIES=true` em
+logo abaixo. Quando você realmente precisar dela, defina `CORABASE_LOG_RAW_QUERIES=true` em
 desenvolvimento e o SQL será exibido. Essa variável é ignorada fora do desenvolvimento,
 portanto, uma variável que vaze para um ambiente de produção não poderá desmascarar
 nada por lá.
@@ -63,7 +63,7 @@ docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
-Ou execute `rebase dev` sem nenhuma `DATABASE_URL`, o que iniciará um banco de dados PGlite
+Ou execute `corabase dev` sem nenhuma `DATABASE_URL`, o que iniciará um banco de dados PGlite
 gerenciado para você e não requer nada instalado.
 
 Se o host e a porta na caixa não forem os esperados, a `DATABASE_URL` no
@@ -88,18 +88,18 @@ silenciosamente a estrutura da URL e o host ao qual você acaba se conectando n�
 
 ## `SchemaDefinitionError` — o esquema não compila
 
-A inicialização, `rebase db generate`, `db push`, `generate-sdk` e `doctor` compilam as
+A inicialização, `corabase db generate`, `db push`, `generate-sdk` e `doctor` compilam as
 tabelas exportadas por `backend/schema/index.ts` antes de qualquer outra coisa, e interrompem a execução quando qualquer
 tabela não compilar — ausência de `rls`, `"inherit"` sem `defaultRls`, uma relação
 com uma tabela que o índice não exporta, um `defineTable` em um arquivo irmão que o índice
 deixa de fora — listando todas as tabelas, chaves e problemas de uma só vez. Corrija cada um deles;
-o comando `rebase verify` reporta a mesma lista sem iniciar nada.
+o comando `corabase verify` reporta a mesma lista sem iniciar nada.
 
 ## `config/collections` foi recusado
 
 Um projeto anterior à versão 0.31 mantém seu modelo de dados em `config/collections`, o qual
 nada mais lê: o runtime, todos os comandos da CLI e um bundle de formato 2
-são recusados exibindo `rebase migrate collections-to-tables` na mensagem. Execute-o
+são recusados exibindo `corabase migrate collections-to-tables` na mensagem. Execute-o
 em uma árvore git limpa; ele reescreverá o projeto para `backend/schema` e
 `frontend/src/cms`, garantirá que o SQL gerado permaneça inalterado e exibirá os passos
 restantes para você. Veja [Atualizando de 0.30 para 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
@@ -132,7 +132,7 @@ os diferencia:
 - **Uma política de segurança a nível de linha (RLS) negou a linha** — a mensagem acima. O
   sistema de controle de acesso está funcionando; o solicitante requisitou algo que suas
   políticas não permitem. Verifique a configuração de `rls` da tabela em `backend/schema` e execute
-  `npx @rebasepro/rls-check` para uma auditoria somente leitura do que o banco de dados
+  `npx @corabase/rls-check` para uma auditoria somente leitura do que o banco de dados
   realmente aplicará.
 - **A role não possui um `GRANT`.** A mensagem, em vez disso, especifica o objeto:
 
@@ -161,15 +161,15 @@ SCHEMA_DRIFT — Schema drift: table "posts" does not exist.
 O código e o banco de dados divergem. Em desenvolvimento:
 
 ```bash
-rebase db push        # apply the tables to the database
-rebase doctor         # the full three-way drift report
+corabase db push        # apply the tables to the database
+corabase doctor         # the full three-way drift report
 ```
 
 Em um tenant Cloud gerenciado, o `db push` não consegue alcançar o banco de dados — o runtime
 aplica o esquema durante a inicialização; portanto, faça um novo deploy em vez de executar o push.
 
 Se uma tabela existe, mas uma coluna não, a causa comum é um arquivo de tabela
-que foi editado sem ser gerado novamente: execute `rebase schema generate` e faça o push
+que foi editado sem ser gerado novamente: execute `corabase schema generate` e faça o push
 de novo.
 
 ## `Error: EOF` de `db push` no banco de dados gerenciado
@@ -180,10 +180,10 @@ Error: EOF
 ```
 
 O banco de dados de desenvolvimento gerenciado aceita poucas conexões por vez, e um
-`rebase dev` em execução mantém algumas delas ativas. O Atlas, que planeja o push, abre mais
+`corabase dev` em execução mantém algumas delas ativas. O Atlas, que planeja o push, abre mais
 duas conexões, e uma delas foi fechada inesperadamente. Nada foi aplicado, portanto o comando pode ser
 executado novamente com segurança; o servidor de desenvolvimento fecha conexões ociosas após 30 segundos. Se o erro
-persistir, pare o `rebase dev` enquanto faz o push.
+persistir, pare o `corabase dev` enquanto faz o push.
 
 O push fecha suas
 próprias conexões antes que o Atlas inicie, o que normalmente deixa espaço para o Atlas,
@@ -197,17 +197,17 @@ Port 3001 is in use — trying 3002.
 
 O ambiente de desenvolvimento se vincula à próxima porta livre e avisa sobre isso. A mensagem é importante porque tudo
 o mais — a `VITE_API_URL` do seu frontend, um favorito no navegador, um comando `curl` — ainda estará apontando
-para a porta antiga. A causa comum é uma instância anterior do `rebase dev` ainda ocupando o
+para a porta antiga. A causa comum é uma instância anterior do `corabase dev` ainda ocupando o
 socket.
 
 Passe `--port` para fixar uma porta ou encerre o outro processo. Em produção, não há
 novas tentativas: a porta configurada é a porta utilizada, e o erro `EADDRINUSE` é fatal.
 
-## O backend travou e o `rebase dev` continuou em execução
+## O backend travou e o `corabase dev` continuou em execução
 
 Um backend que lança um erro na inicialização não interrompe o observador (watcher) — ele imprime a stack e
 aguarda uma alteração de arquivo. Quando o backend não se anuncia dentro de
-`REBASE_DEV_READY_TIMEOUT_MS` (30 segundos por padrão), o `rebase dev` reporta o seguinte:
+`CORABASE_DEV_READY_TIMEOUT_MS` (30 segundos por padrão), o `corabase dev` reporta o seguinte:
 
 ```
   ✗ The backend has not started after 30s.
@@ -234,7 +234,7 @@ log de inicialização:
 As causas comuns: uma dependência importada que não está no `package.json`, um import
 relativo sem sua extensão (`./util` em vez de `./util.js` — o projeto é
 ESM, logo a extensão é obrigatória) e um arquivo que exporta algo diferente de
-um app Hono. Crie funções usando `defineFunction(...)` de `@rebasepro/server/functions`
+um app Hono. Crie funções usando `defineFunction(...)` de `@corabase/server/functions`
 para obter esse último caso como um erro de compilação — use esse subcaminho, não a raiz
 do pacote, para que a função permaneça portátil.
 
@@ -243,7 +243,7 @@ entrada ignorada em vez de ser servido.
 
 Assim que o servidor estiver ativo, uma função que lançar um erro no momento da requisição responderá com o
 envelope de erro JSON e registrará o motivo no log; uma função que nunca retornar será interrompida em
-`REBASE_FUNCTIONS_TIMEOUT_MS` e responderá com `504 FUNCTION_TIMEOUT`.
+`CORABASE_FUNCTIONS_TIMEOUT_MS` e responderá com `504 FUNCTION_TIMEOUT`.
 
 ## Está funcionando? `/livez` e `/health`
 

@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import type { AccessSimulation } from "@rebasepro/types";
+import type { AccessSimulation } from "@corabase/types";
 
 /**
  * How the banner names what is simulated — a key's name, a user's email —

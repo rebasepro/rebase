@@ -8,7 +8,7 @@
  */
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Tooltip } from "@rebasepro/ui";
+import { Tooltip } from "@corabase/ui";
 import { Rebase } from "../src/core/Rebase";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 

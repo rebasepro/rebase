@@ -1,18 +1,18 @@
 
-import { warnDeprecated } from "@rebasepro/common";
+import { warnDeprecated } from "@corabase/common";
 import { hasEntityId } from "../util/identity";
-import type { CustomizationController, SidePanelBindingProps, SideDialogPanelProps, SideDialogsController, SidePanelController, UrlController, NavigationStateController, AdminCollection, Property } from "@rebasepro/cms-types";
+import type { CustomizationController, SidePanelBindingProps, SideDialogPanelProps, SideDialogsController, SidePanelController, UrlController, NavigationStateController, AdminCollection, Property } from "@corabase/cms-types";
 import { useCallback, useEffect, useRef, useMemo } from "react";
-import { AuthController, CollectionRegistryController } from "@rebasepro/cms-types";
+import { AuthController, CollectionRegistryController } from "@corabase/cms-types";
 import { useLocation } from "react-router";
-import { NavigationViewInternal } from "@rebasepro/app";
-import { getNavigationEntriesFromPath, removeInitialAndTrailingSlashes, removeTrailingSlash, resolveDefaultSelectedView } from "@rebasepro/app";
+import { NavigationViewInternal } from "@corabase/app";
+import { getNavigationEntriesFromPath, removeInitialAndTrailingSlashes, removeTrailingSlash, resolveDefaultSelectedView } from "@corabase/app";
 import { resolvedSelectedEntityView } from "../util/resolutions";
-import { CONTAINER_FULL_WIDTH, SIDE_PANEL_DEFAULT_WIDTH } from "@rebasepro/app";
-import { useCustomizationController, useLargeLayout, useComponentOverride, CollectionScopeProvider } from "@rebasepro/app";
+import { CONTAINER_FULL_WIDTH, SIDE_PANEL_DEFAULT_WIDTH } from "@corabase/app";
+import { useCustomizationController, useLargeLayout, useComponentOverride, CollectionScopeProvider } from "@corabase/app";
 import { JSON_TAB_VALUE, HISTORY_TAB_VALUE } from "../util/view_constants";
 import React, { Suspense } from "react";
-import { CircularProgressCenter } from "@rebasepro/ui";
+import { CircularProgressCenter } from "@corabase/ui";
 // Lazy: this hook runs on every page (the side-panel provider is mounted by
 // RebaseNavigation), and the panel's form stack is not needed until one opens.
 import { LazySidePanelBinding as SidePanelBinding } from "../components/lazy_record_views";

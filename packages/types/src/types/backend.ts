@@ -1705,7 +1705,7 @@ export interface BackendBootstrapper {
 
     /**
      * Apply the project's own SQL — `backend/sql/*.sql`, the functions,
-     * triggers and CHECKs a table declaration cannot say — as `rebase db push`
+     * triggers and CHECKs a table declaration cannot say — as `corabase db push`
      * does: in file-name order, each new or changed file once, in its own
      * transaction, recorded by hash. This is how a deploy applies them.
      *

@@ -4,7 +4,7 @@
  * Public select so the data surface can be probed without a token — the point of
  * those tests is which PROCESS answers, not who may read.
  */
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 export const notes = defineTable("notes", {
     table: "split_notes",

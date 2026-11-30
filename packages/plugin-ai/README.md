@@ -1,11 +1,11 @@
-# @rebasepro/plugin-ai
+# @corabase/plugin-ai
 
 AI-powered data autofill and text autocomplete plugin for Corabase.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/plugin-ai
+pnpm add @corabase/plugin-ai
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -82,7 +82,7 @@ keep a collection from being asked about at all.
 ## Quick Start
 
 ```tsx
-import { useDataEnhancementPlugin } from "@rebasepro/plugin-ai";
+import { useDataEnhancementPlugin } from "@corabase/plugin-ai";
 
 const dataEnhancementPlugin = useDataEnhancementPlugin({
     getConfigForPath: ({ collection }) => collection.name !== "system_logs"
@@ -119,12 +119,12 @@ A non-2xx answer to `/autofill` or `/autocomplete` carries its message as
 The plugin gives every markdown field in a form the **Autocomplete** slash
 command on its own, behind the same gate as Autofill (`GET /status` available,
 and `getConfigForPath` allowing the collection). It does this through
-`EditorAIControllerProvider` from `@rebasepro/cms`; a field whose
+`EditorAIControllerProvider` from `@corabase/cms`; a field whose
 `customProps.editorProps.aiController` names one keeps its own. The hook below
 is for a rich-text editor you render yourself:
 
 ```tsx
-import { useEditorAIController } from "@rebasepro/plugin-ai";
+import { useEditorAIController } from "@corabase/plugin-ai";
 
 const aiController = useEditorAIController();
 
@@ -148,7 +148,7 @@ token.
 
 ## Related Packages
 
-- `@rebasepro/cms` — The admin panel this plugin extends
-- `@rebasepro/app` — Core framework providing the plugin system
-- `@rebasepro/cms-types` — `RebasePlugin` and the rest of the admin types
-- `@rebasepro/types` — Shared types
+- `@corabase/cms` — The admin panel this plugin extends
+- `@corabase/app` — Core framework providing the plugin system
+- `@corabase/cms-types` — `RebasePlugin` and the rest of the admin types
+- `@corabase/types` — Shared types

@@ -1,9 +1,9 @@
 /**
- * `@rebasepro/plugin-review` — the admin half of the review queue.
+ * `@corabase/plugin-review` — the admin half of the review queue.
  *
  * - `useReviewPlugin(config)` puts a review queue on every reviewed collection.
- * - `@rebasepro/plugin-review/server` is the function agents propose through.
- * - `@rebasepro/plugin-review/config` is what both read: the configuration
+ * - `@corabase/plugin-review/server` is the function agents propose through.
+ * - `@corabase/plugin-review/config` is what both read: the configuration
  *   types, and the policy a state-field review compiles to.
  *
  * @module

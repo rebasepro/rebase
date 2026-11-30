@@ -4,7 +4,7 @@
  *
  * A Firestore collection is not a table, so nothing is lifted: the file is
  * moved and rewritten in place, which keeps every function, comment and
- * import exactly as written. What changes is the shape `@rebasepro/firebase`
+ * import exactly as written. What changes is the shape `@corabase/firebase`
  * takes — `properties` is `fields`, a reference names its collection with
  * `target` instead of `path`, there is no `engine` — and the wrapper
  * (`defineFirestoreCollection` instead of `defineCollection` or a typed
@@ -251,8 +251,8 @@ export function planFirestoreCollection(plan: PlanContext, entry: CollectionEntr
         const imports = sf.getImportDeclarations();
         const insertAt = imports.length > 0 ? imports[0].getStart() : 0;
         const componentLines = [...componentImports].map(([specifier, local]) => `import ${local} from ${JSON.stringify(specifier)};\n`).join("");
-        const brandImport = edits.some(edit => edit.text === BRANDED) ? `import type { AdditionalFieldKey } from "@rebasepro/cms-types";\n` : "";
-        edits.push({ start: insertAt, end: insertAt, text: `import { defineFirestoreCollection } from "@rebasepro/firebase";\n${brandImport}${componentLines}` });
+        const brandImport = edits.some(edit => edit.text === BRANDED) ? `import type { AdditionalFieldKey } from "@corabase/cms-types";\n` : "";
+        edits.push({ start: insertAt, end: insertAt, text: `import { defineFirestoreCollection } from "@corabase/firebase";\n${brandImport}${componentLines}` });
         let out = text;
         for (const edit of edits.sort((a, b) => b.start - a.start || b.end - a.end)) out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
         out = plan.relocator.moveSpecifiersInText(out, entry.file, destination, "frontend");

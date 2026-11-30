@@ -1,7 +1,7 @@
 ---
 title: Runtime portability
 sidebar_label: Runtime portability
-description: What a custom function imports decides whether it could run outside a Node process — what is portable, what is Node-only, and how rebase build and rebase doctor report it.
+description: What a custom function imports decides whether it could run outside a Node process — what is portable, what is Node-only, and how corabase build and corabase doctor report it.
 ---
 
 A custom function is a Hono app, and Hono runs on every JavaScript server runtime. Whether *your* function could run somewhere other than a Node process therefore comes down to what its own file imports and touches.
@@ -10,7 +10,7 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 
 **Portable — works on any runtime:**
 
-- Everything exported from `@rebasepro/server/functions`
+- Everything exported from `@corabase/server/functions`
 - `getDriver(c)` and `rebase.dataAsAdmin` — both go over the same wire wherever they run
 - `rebase.auth`, `rebase.storage`, `rebase.email`
 - `fetch`, `Request`/`Response`, `URL`, `crypto.subtle`, `TextEncoder` — the web platform
@@ -31,7 +31,7 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 
 ## Checking your own functions
 
-`rebase build` prints a line per actionable finding and records the verdict per function in the bundle manifest:
+`corabase build` prints a line per actionable finding and records the verdict per function in the bundle manifest:
 
 ```json
 {
@@ -43,14 +43,14 @@ Nothing here is a restriction on what you may write today. Every Corabase deploy
 }
 ```
 
-`rebase doctor` reports the same thing without building.
+`corabase doctor` reports the same thing without building.
 
 ## If you need a runtime-specific path
 
 `runtimeKey()` returns `"node"`, `"workerd"`, `"deno"`, `"bun"`, `"edge-light"`, `"fastly"` or `"other"`; `isNodeRuntime()` is the common check. Use them to degrade, not to fork an implementation — a function that needs two implementations is two functions.
 
 ```typescript
-import { defineFunction, isNodeRuntime } from "@rebasepro/server/functions";
+import { defineFunction, isNodeRuntime } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.get("/stats", async (c) => {

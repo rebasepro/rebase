@@ -16,10 +16,10 @@
  * tool that manages saved apps, or one naming a table the app did not declare.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, CircularProgress, Typography } from "@rebasepro/ui";
+import { Alert, CircularProgress, Typography } from "@corabase/ui";
 import { isRecord, toolText, type AdminAppsClient, type AdminToolResult } from "./admin_apps_client";
 
-/** The view document's address (`MCP_APP_URI` in `@rebasepro/server`). */
+/** The view document's address (`MCP_APP_URI` in `@corabase/server`). */
 const VIEW_URI = "ui://rebase/app.html";
 
 /** No network, no frames, no forms posted anywhere: only the document's own inline code and data. */

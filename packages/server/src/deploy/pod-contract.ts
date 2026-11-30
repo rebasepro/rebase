@@ -76,7 +76,7 @@ export const RUNTIME_PROBE_PATHS = {
  * These are the platform's or the operator's decision expressed by the thing
  * doing the deploying, and they must never be settable by whoever supplies the
  * project's own environment. The cloud learned this the expensive way: a tenant
- * who set `REBASE_ROLE=worker` in their project variables got a pod that served
+ * who set `CORABASE_ROLE=worker` in their project variables got a pod that served
  * no HTTP at all, and because `/health` answers on **every** role the readiness
  * probe passed, the rollout reported success, and every request 404'd.
  *
@@ -87,33 +87,33 @@ export const RUNTIME_PROBE_PATHS = {
  * project, not to make it here.
  */
 export const TOPOLOGY_ENV_VARS = [
-    "REBASE_ROLE",
-    "REBASE_FUNCTIONS_ONLY",
-    "REBASE_FUNCTIONS_EXCLUDE",
-    "REBASE_FUNCTIONS_UPSTREAM",
-    "REBASE_CRON_SCHEDULER",
-    "REBASE_JOB_WORKERS",
-    "REBASE_RLS_AUDIT",
+    "CORABASE_ROLE",
+    "CORABASE_FUNCTIONS_ONLY",
+    "CORABASE_FUNCTIONS_EXCLUDE",
+    "CORABASE_FUNCTIONS_UPSTREAM",
+    "CORABASE_CRON_SCHEDULER",
+    "CORABASE_JOB_WORKERS",
+    "CORABASE_RLS_AUDIT",
     // Decides whether this pod serves an OAuth authorization server that issues
     // credentials to third-party software. Exactly the class this list is for:
     // without an entry here it would be settable from the project's own
     // environment, so a tenant could start handing out tokens from a pod the
     // platform configured — and the platform would have no record of it.
-    "REBASE_MCP_ENABLED",
-    "REBASE_MIGRATE_ON_BOOT",
+    "CORABASE_MCP_ENABLED",
+    "CORABASE_MIGRATE_ON_BOOT",
     // Whether this pod may change its database at all. The same question as
     // the line above, asked more widely — and a tenant who could answer it
     // would have a database the platform can never provision.
-    "REBASE_PROVISION",
+    "CORABASE_PROVISION",
     // Whether this process serves at all, or provisions and exits 0: the
     // difference between a Job and a Deployment, which only the deployer knows.
     // Set on a serving unit, every pod provisions, exits, is restarted, and the
     // rollout never becomes ready. The chart's migration Job sets it in its own
     // `env`, which is the deployer deciding.
-    "REBASE_PROVISION_ONLY",
+    "CORABASE_PROVISION_ONLY",
     "TRUSTED_PROXY_HOPS",
-    "REBASE_RATE_LIMIT_STORE",
-    "REBASE_REQUIRE_SCHEMA_MATCH"
+    "CORABASE_RATE_LIMIT_STORE",
+    "CORABASE_REQUIRE_SCHEMA_MATCH"
 ] as const;
 
 export type TopologyEnvVar = (typeof TOPOLOGY_ENV_VARS)[number];
@@ -180,7 +180,7 @@ export const RUNTIME_BUNDLE_MOUNT = "/bundle";
 
 /**
  * The request-body limit every API route has by default (`maxBodySize`,
- * `REBASE_MAX_BODY_SIZE`), in bytes.
+ * `CORABASE_MAX_BODY_SIZE`), in bytes.
  *
  * It is not the largest body the runtime accepts. `POST /storage/upload` is
  * exempt from it and meets the storage config's `maxFileSize` instead, whose

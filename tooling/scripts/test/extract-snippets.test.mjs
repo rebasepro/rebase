@@ -25,12 +25,12 @@ function snippetsOf(markdown) {
     return extractSnippets(root, ["page.md"]).snippets.map(({ line, lang, code }) => ({ line, lang, code }));
 }
 
-const DIFF_BODY = "- import { old } from \"@rebasepro/client\";\n+ import { fresh } from \"@rebasepro/client\";\n";
+const DIFF_BODY = "- import { old } from \"@corabase/client\";\n+ import { fresh } from \"@corabase/client\";\n";
 
 test("a diff fence naming its language as lang=\"ts\" is compiled as TypeScript", () => {
     assert.deepEqual(snippetsOf("```diff lang=\"ts\"\n" + DIFF_BODY + "```\n"), [
         // The removed line stays as a blank, so diagnostics keep their line numbers.
-        { line: 2, lang: "ts", code: "\nimport { fresh } from \"@rebasepro/client\";" }
+        { line: 2, lang: "ts", code: "\nimport { fresh } from \"@corabase/client\";" }
     ]);
 });
 

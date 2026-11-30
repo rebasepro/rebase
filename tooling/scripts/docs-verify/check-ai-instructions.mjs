@@ -13,7 +13,7 @@
  *
  *   1. Every `rebase.<name>` in those files is a member of
  *      `RebaseServerClient`.
- *   2. Every `@rebasepro/…` subpath in them is one the package actually
+ *   2. Every `@corabase/…` subpath in them is one the package actually
  *      publishes, read from its own `exports` map — which catches the other
  *      half of the same drift, a guard import pointed at a subpath that is not
  *      there. A longer path *into* a package must start with something its
@@ -22,7 +22,7 @@
  *      installer actually supports.
  *   4. Every script in the scaffold's own `package.json` is named in the
  *      instruction file, and the scaffold ships an `.mcp.json` pointing at
- *      `@rebasepro/mcp`. An assistant that has to guess at the run scripts
+ *      `@corabase/mcp`. An assistant that has to guess at the run scripts
  *      invents `npm run migrate`; one with no MCP block never finds the tools
  *      at all.
  */
@@ -41,7 +41,7 @@ const INSTRUCTION_GLOBS = [
 /**
  * `rebase.` followed by something that is not a member access at all.
  *
- * `rebase.json` is a filename, `corabase.dev` is the domain and
+ * `corabase.json` is a filename, `corabase.dev` is the domain and
  * `*.rebase.website` is the managed hostname. All three are written in
  * backticks beside real accessors, and all three are fixed strings rather than
  * a category that grows — an unknown fourth one should be reported, not
@@ -50,7 +50,7 @@ const INSTRUCTION_GLOBS = [
 const NOT_ACCESSORS = new Set(["json", "pro", "website"]);
 
 /**
- * Every specifier a `@rebasepro/*` package publishes, from its own `exports`
+ * Every specifier a `@corabase/*` package publishes, from its own `exports`
  * map — the authority on what an import line may name.
  *
  * `PACKAGE_ENTRIES` in `sdk-exports.mjs` lists only the subpaths the snippet
@@ -72,7 +72,7 @@ function publishedSpecifiers(root) {
         } catch {
             continue;
         }
-        if (!pkg.name?.startsWith("@rebasepro/")) continue;
+        if (!pkg.name?.startsWith("@corabase/")) continue;
         out.add(pkg.name);
         for (const key of Object.keys(pkg.exports ?? {})) {
             if (key === "." || key === "./package.json") continue;
@@ -111,7 +111,7 @@ function lineAt(text, index) {
 export function checkAiInstructions(root) {
     const findings = [];
     const { membersOf } = loadSdkExports(root);
-    const members = membersOf("@rebasepro/types", "RebaseServerClient");
+    const members = membersOf("@corabase/types", "RebaseServerClient");
     const { specifiers, shipped } = publishedSpecifiers(root);
 
     // A resolution failure would silently pass every file. Say so instead.
@@ -158,7 +158,7 @@ export function checkAiInstructions(root) {
                         `Members: ${[...members].sort().join(", ")}`
                 );
             }
-            for (const m of span.text.matchAll(/@rebasepro\/[\w.-]+(?:\/[\w.-]+)*/g)) {
+            for (const m of span.text.matchAll(/@corabase\/[\w.-]+(?:\/[\w.-]+)*/g)) {
                 const written = m[0];
                 if (specifiers.has(written)) continue;
                 const segments = written.split("/");
@@ -166,7 +166,7 @@ export function checkAiInstructions(root) {
                 // package: a file the reader is sent to open in node_modules,
                 // not an import specifier. What is checkable is whether the
                 // tarball carries it at all. The scaffold's UI rule sent every
-                // assistant to `@rebasepro/app/src/components/…` while that
+                // assistant to `@corabase/app/src/components/…` while that
                 // package's `files` was `["dist"]` — a file no install contains.
                 if (segments.length > 3) {
                     const pkgName = `${segments[0]}/${segments[1]}`;
@@ -201,7 +201,7 @@ export function checkAiInstructions(root) {
 }
 
 /**
- * The `CLAUDE.md` block on the docs page against the file `rebase init` writes.
+ * The `CLAUDE.md` block on the docs page against the file `corabase init` writes.
  *
  * The page showed a two-line pointer and said so in the prose ("Each pointer
  * file is two lines"). The template writes three: the third tells the assistant
@@ -233,7 +233,7 @@ function checkQuotedPointer(root, findings) {
             line: 0,
             message:
                 'no ```markdown title="CLAUDE.md" block — the page has stopped quoting the file ' +
-                "`rebase init` writes, and this check cannot compare them."
+                "`corabase init` writes, and this check cannot compare them."
         });
         return;
     }
@@ -249,7 +249,7 @@ function checkQuotedPointer(root, findings) {
     }
 
     // The same page quotes `.mcp.json`, and that block said "there is no
-    // `REBASE_PROJECT_DIR` in it on purpose" for as long as the scaffold agreed.
+    // `CORABASE_PROJECT_DIR` in it on purpose" for as long as the scaffold agreed.
     // Compared as parsed JSON rather than as text: indentation is a rendering
     // choice, the contents are the claim.
     const mcpFence = /```json title="\.mcp\.json"\n([\s\S]*?)```/.exec(page);
@@ -289,26 +289,26 @@ function checkQuotedPointer(root, findings) {
     }
 }
 
-/** The default `rebase init` layout — the one every quickstart produces. */
+/** The default `corabase init` layout — the one every quickstart produces. */
 const SCAFFOLD = "packages/cli/templates/template";
 
-/** The MCP server's package — what `mcpServers.rebase` has to start. */
-const MCP_PACKAGE = "@rebasepro/mcp";
+/** The MCP server's package — what `mcpServers.corabase` has to start. */
+const MCP_PACKAGE = "@corabase/mcp";
 
 /**
- * How an MCP server block starts `@rebasepro/mcp`: `"package"` by its package
+ * How an MCP server block starts `@corabase/mcp`: `"package"` by its package
  * name, `"bin"` by its binary through a runner that only ever runs the
  * project's own copy, or `null` when it does neither.
  *
- * The binary is `rebase-mcp`, and on npm that name is somebody else's package,
+ * The binary is `corabase-mcp` (`rebase-mcp` is its old alias), and on npm a bare name is somebody else's package,
  * so a block may name it only through a runner that cannot fetch it:
- * `pnpm exec rebase-mcp` (pnpm's own options may come before `exec`) or
- * `npx --no rebase-mcp` / `npx --no-install rebase-mcp`. A bare
- * `npx rebase-mcp`, or `npx -y rebase-mcp`, fetches the stranger's package and
+ * `pnpm exec corabase-mcp` (pnpm's own options may come before `exec`) or
+ * `npx --no corabase-mcp` / `npx --no-install corabase-mcp`. A bare
+ * `npx corabase-mcp`, or `npx -y corabase-mcp`, may fetch a stranger's package and
  * is not a way to start this one.
  *
  * @param {{ command?: unknown, args?: unknown } | undefined} server
- * @param {Iterable<string>} bins the binaries `@rebasepro/mcp` declares
+ * @param {Iterable<string>} bins the binaries `@corabase/mcp` declares
  * @returns {"package" | "bin" | null}
  */
 export function mcpLaunchKind(server, bins) {
@@ -380,7 +380,7 @@ function checkScaffold(root, findings) {
         });
         return;
     }
-    const server = mcp?.mcpServers?.rebase;
+    const server = mcp?.mcpServers?.corabase;
     const mcpBins = [...loadWorkspaceBins(root)].filter(([, owner]) => owner === MCP_PACKAGE).map(([bin]) => bin);
     const launch = mcpLaunchKind(server, mcpBins);
     if (launch === null) {
@@ -388,11 +388,11 @@ function checkScaffold(root, findings) {
             file: `${SCAFFOLD}/.mcp.json`,
             line: 0,
             message:
-                `\`mcpServers.rebase\` does not run \`${MCP_PACKAGE}\` ` +
+                `\`mcpServers.corabase\` does not run \`${MCP_PACKAGE}\` ` +
                 `(command: ${JSON.stringify(server?.command)}, args: ${JSON.stringify(server?.args ?? [])})`
         });
     } else if (launch === "bin" && !declaresDependency(manifest, MCP_PACKAGE)) {
-        // `pnpm exec rebase-mcp` runs what `node_modules/.bin` holds, so the
+        // `pnpm exec corabase-mcp` runs what `node_modules/.bin` holds, so the
         // block is only the project's own server if the project depends on it.
         findings.push({
             file: `${SCAFFOLD}/package.json`,
@@ -409,13 +409,13 @@ function checkScaffold(root, findings) {
     // this machine persisted — so the first project to register anything became
     // every later project's backend, with its admin key. Naming the directory
     // in the scaffold's own config block is what stops that.
-    const projectDir = mcp?.mcpServers?.rebase?.env?.REBASE_PROJECT_DIR;
+    const projectDir = mcp?.mcpServers?.corabase?.env?.CORABASE_PROJECT_DIR;
     if (projectDir !== ".") {
         findings.push({
             file: `${SCAFFOLD}/.mcp.json`,
             line: 0,
             message:
-                `\`mcpServers.rebase.env.REBASE_PROJECT_DIR\` is ${JSON.stringify(projectDir)}, expected ".". ` +
+                `\`mcpServers.corabase.env.CORABASE_PROJECT_DIR\` is ${JSON.stringify(projectDir)}, expected ".". ` +
                 "Without it the server falls back to the machine-wide registry default, which is another project."
         });
     }
@@ -424,13 +424,13 @@ function checkScaffold(root, findings) {
 /**
  * Every pointer file the scaffold writes names an agent the installer supports.
  *
- * `rebase init` writes five: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
+ * `corabase init` writes five: `CLAUDE.md`, `AGENTS.md`, `.cursorrules`,
  * `.windsurfrules` and `.github/copilot-instructions.md`. `skills.ts` knew four
  * agents, and neither Codex nor Copilot was among them — so two of the five
  * files a project ships told their reader, in the project's own repository, to
  * run an installer that would answer "unknown agent".
  *
- * Each pointer file carries its own `rebase skills install --agent <key>` line,
+ * Each pointer file carries its own `corabase skills install --agent <key>` line,
  * which is what makes this checkable rather than a hardcoded table: the mapping
  * lives in the file it describes, and the keys are read out of `AGENTS`.
  */
@@ -498,13 +498,13 @@ function checkPointerAgents(root, findings) {
         const text = readFileSync(path.join(root, rel), "utf8");
         // Only the pointer files — `ai-instructions.md` and `README.md` are not.
         if (!/instructions defined in \[ai-instructions\.md\]/.test(text)) continue;
-        const named = /rebase skills install --agent ([a-z][\w]*)/.exec(text);
+        const named = /(?:corabase|rebase) skills install --agent ([a-z][\w]*)/.exec(text);
         if (!named) {
             findings.push({
                 file: rel,
                 line: 0,
                 message:
-                    "a pointer file with no `rebase skills install --agent <key>` line. " +
+                    "a pointer file with no `corabase skills install --agent <key>` line. " +
                     "It is what says which installer target serves this assistant."
             });
             continue;

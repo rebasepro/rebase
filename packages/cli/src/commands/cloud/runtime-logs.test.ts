@@ -1,5 +1,5 @@
 /**
- * `rebase cloud logs --runtime`, once and followed.
+ * `corabase cloud logs --runtime`, once and followed.
  *
  * The bug this file guards: `--runtime --follow` parsed `-f` and printed one
  * snapshot — the command people run while watching a crash simply stopped.

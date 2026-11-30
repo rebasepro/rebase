@@ -1,4 +1,4 @@
-import { mergeDeep } from "@rebasepro/utils";
+import { mergeDeep } from "@corabase/utils";
 
 // Deliberately invalid: `mergeDeep` takes objects, and its guard against a null
 // or primitive arriving anyway can only be reached past the type.

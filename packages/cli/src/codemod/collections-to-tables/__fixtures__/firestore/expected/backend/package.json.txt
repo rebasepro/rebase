@@ -2,6 +2,6 @@
     "name": "firestore-backend",
     "type": "module",
     "dependencies": {
-        "@rebasepro/server": "workspace:*"
+        "@corabase/server": "workspace:*"
     }
 }

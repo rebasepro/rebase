@@ -1,5 +1,5 @@
 /**
- * `rebase db push` leaves a hand-written index alone whatever its name holds,
+ * `corabase db push` leaves a hand-written index alone whatever its name holds,
  * and a table no declared table backs too.
  *
  * Every `--exclude` used to pass the name to Atlas as it stood, and Atlas reads
@@ -29,7 +29,7 @@ const monorepoRoot = path.resolve(pkgRoot, "../..");
 const cliScript = path.join(pkgRoot, "src", "cli.ts");
 const tsxBin = path.join(monorepoRoot, "node_modules", ".bin", "tsx");
 
-const TASKS_TS = `import { col, defineTable } from "@rebasepro/types";
+const TASKS_TS = `import { col, defineTable } from "@corabase/types";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -47,8 +47,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema module imports `@rebasepro/types` from outside the workspace;
-    // the typecheck config maps every `@rebasepro/*` onto source.
+    // The schema module imports `@corabase/types` from outside the workspace;
+    // the typecheck config maps every `@corabase/*` onto source.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }

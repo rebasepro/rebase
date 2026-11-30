@@ -31,11 +31,11 @@ import type {
     SaveManyProps,
     SaveProps,
     UpdateManyProps
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type {
     LegacyAuthCollectionConfig,
     LegacyCollectionConfig
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
 import { fakeAuthRepository, fakeUser } from "./helpers/server-a-g1-fakes";
 import { tablesFromCollections } from "./helpers/tables";

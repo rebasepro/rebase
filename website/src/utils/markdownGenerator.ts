@@ -67,7 +67,7 @@ ${cleanHtml(tr("hero.subtitle"))}
 
 1. **One definition, every surface** — ${inline(tr("power.title"))}: ${cleanHtml(tr("power.subtitle"))}
 2. **Security lives in the database** — ${inline(tr("security.title"))}: ${cleanHtml(tr("security.desc"))}
-3. **And you can check it** — ${inline(tr("rlscheck.title"))}: ${cleanHtml(tr("rlscheck.subtitle"))} Run \`npx @rebasepro/rls-check\` against any Postgres — read-only, no account, nothing installed.
+3. **And you can check it** — ${inline(tr("rlscheck.title"))}: ${cleanHtml(tr("rlscheck.subtitle"))} Run \`npx @corabase/rls-check\` against any Postgres — read-only, no account, nothing installed.
 4. **What you get** — ${inline(tr("engine.title"))}: ${cleanHtml(tr("engine.subtitle"))}
    - ${inline(tr("panel.title"))}: ${cleanHtml(tr("modes.subtitle"))}
 5. **Agent-native** — ${inline(tr("agentera.badge"))}: ${cleanHtml(tr("agentera.p1"))}
@@ -115,7 +115,7 @@ ${cleanHtml(tr(offerKey("cloud.status")))}
 - **${inline(tr("cta.lane.selfhost.title"))}** — ${cleanHtml(tr("cta.lane.selfhost.desc"))}
 - **${inline(tr("cta.lane.cloud.title"))}** — ${cleanHtml(tr(offerKey("cta.lane.cloud.desc")))}
 
-\`pnpm dlx @rebasepro/cli init\`
+\`pnpm dlx @corabase/cli init\`
 `;
   }
 
@@ -173,8 +173,8 @@ ${inline(tr("cloud.page.bill.default.label"))}: ${eur(def.monthlyEur)} ${inline(
 ## ${inline(tr("cloud.page.start.title"))}
 
 1. ${cleanHtml(tr(offerKey("cloud.page.start.s1")))}
-2. ${cleanHtml(tr("cloud.page.start.s2"))} \`rebase cloud login\`, \`rebase cloud billing setup\`, \`rebase cloud projects create --link\`
-3. ${cleanHtml(tr("cloud.page.start.s3"))} \`rebase cloud deploy\`
+2. ${cleanHtml(tr("cloud.page.start.s2"))} \`corabase cloud login\`, \`corabase cloud billing setup\`, \`corabase cloud projects create --link\`
+3. ${cleanHtml(tr("cloud.page.start.s3"))} \`corabase cloud deploy\`
 
 ## Status
 

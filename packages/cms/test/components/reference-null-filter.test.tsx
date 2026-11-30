@@ -4,7 +4,7 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent } from "@testing-library/react";
-import type { VirtualTableWhereFilterOp } from "@rebasepro/ui";
+import type { VirtualTableWhereFilterOp } from "@corabase/ui";
 
 /**
  * The same null checkbox, on the path that is not Postgres.
@@ -28,7 +28,7 @@ jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () =>
         resolveDataPath: (path: string) => path
     })
 }));
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: (key: string) => key }),
     useCollectionScope: () => undefined
 }));

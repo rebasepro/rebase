@@ -1,8 +1,8 @@
 import { and, sql, SQL } from "drizzle-orm";
 import { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
-import { ApiError } from "@rebasepro/server";
-import type { ParsedFieldOp } from "@rebasepro/server";
-import { fieldOperationBounds, type ArrayOperationBounds, type NumberOperationBounds } from "@rebasepro/common";
+import { ApiError } from "@corabase/server";
+import type { ParsedFieldOp } from "@corabase/server";
+import { fieldOperationBounds, type ArrayOperationBounds, type NumberOperationBounds } from "@corabase/common";
 import type { RuntimeTable } from "../model/runtime-table";
 import type { DrizzleClient } from "../interfaces";
 
@@ -11,7 +11,7 @@ import type { DrizzleClient } from "../interfaces";
  * concurrent write.
  *
  * The contract — which operators exist, what they accept, which columns they
- * are legal on — lives in `@rebasepro/server`. What is here is the part only
+ * are legal on — lives in `@corabase/server`. What is here is the part only
  * this driver can know: a list is a native `text[]` on one table and a jsonb
  * document on the next, and the two need entirely different statements, so
  * each is compiled from the catalogue column's SQL type. Emitting

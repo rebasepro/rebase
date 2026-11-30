@@ -71,17 +71,17 @@ token. S3 and GCS tokens are unchanged.
 
 ## 90. A functions upstream must be an http(s) URL with the service key
 
-A `REBASE_FUNCTIONS_UPSTREAM` that is not `http://` or `https://`, or one set
-without `REBASE_SERVICE_KEY`, now stops the boot with a message naming the
+A `CORABASE_FUNCTIONS_UPSTREAM` that is not `http://` or `https://`, or one set
+without `CORABASE_SERVICE_KEY`, now stops the boot with a message naming the
 variable. Before, the boot succeeded, every forwarded call failed with 502, and
 without the key every in-process `rebase.functions.invoke` answered 401.
 
 **What to change:** in a split deployment, give the `api` process the full URL of
-the functions process and the same `REBASE_SERVICE_KEY` that process has:
+the functions process and the same `CORABASE_SERVICE_KEY` that process has:
 
 ```bash
-REBASE_FUNCTIONS_UPSTREAM=http://functions:8080
-REBASE_SERVICE_KEY=<the functions process's key>
+CORABASE_FUNCTIONS_UPSTREAM=http://functions:8080
+CORABASE_SERVICE_KEY=<the functions process's key>
 ```
 
 A process that serves functions itself sets no upstream. See
@@ -108,22 +108,22 @@ verified their password loses it on their first provider sign-in, and signs in
 with the provider, or resets the password, from then on. See
 [Account linking across sign-in methods](/docs/backend/authentication/#account-linking-across-sign-in-methods).
 
-## 92. The MCP server no longer takes `REBASE_TOKEN` as the app's key
+## 92. The MCP server no longer takes `CORABASE_TOKEN` as the app's key
 
-`@rebasepro/mcp` accepted `REBASE_TOKEN` as the app's API key when
-`REBASE_API_TOKEN` was unset. `REBASE_TOKEN` is the CLI's control-plane token,
+`@corabase/mcp` accepted `CORABASE_TOKEN` as the app's API key when
+`CORABASE_API_TOKEN` was unset. `CORABASE_TOKEN` is the CLI's control-plane token,
 the one that can deploy and read secrets, so it reached every backend the MCP
-server called. It is no longer sent to the app. With only `REBASE_TOKEN` set,
+server called. It is no longer sent to the app. With only `CORABASE_TOKEN` set,
 the server says so once on stderr and stops authenticating with the app.
 
-**What to change:** set `REBASE_API_TOKEN` to an API key of the app in the MCP
-server's environment, and keep `REBASE_TOKEN` for the CLI:
+**What to change:** set `CORABASE_API_TOKEN` to an API key of the app in the MCP
+server's environment, and keep `CORABASE_TOKEN` for the CLI:
 
 ```bash
-rebase api-keys create -n mcp --scopes data:read,data:write
+corabase api-keys create -n mcp --scopes data:read,data:write
 ```
 
-`rebase cloud init --claim` writes `REBASE_API_TOKEN` itself. See
+`corabase cloud init --claim` writes `CORABASE_API_TOKEN` itself. See
 [Giving it a narrow credential instead](/docs/ai/mcp/#giving-it-a-narrow-credential-instead).
 
 ## 93. Generated types drop the key of an `excludeFromApi` belongsTo
@@ -134,22 +134,22 @@ it. A `write: []` relation no longer offers its key on writes, and `IncludeFor`
 no longer offers an `excludeFromApi` relation, which the server answers with
 `UNKNOWN_RELATION`.
 
-**What to change:** run `rebase generate-sdk` and build. The compiler finds every
+**What to change:** run `corabase generate-sdk` and build. The compiler finds every
 place that read or wrote the key; those reads were `undefined` and those writes
 were refused. Read or set the column on the server, through `context.data` in a
 callback or `rebase.dataAsAdmin`. See
 [Typed SDK generation](/docs/sdk/#typed-sdk-generation).
 
-## 94. `rebase cloud webhooks` is retired
+## 94. `corabase cloud webhooks` is retired
 
-`rebase cloud webhooks` never delivered anything. Every action now exits 1 with
+`corabase cloud webhooks` never delivered anything. Every action now exits 1 with
 code `command_retired`.
 
 **What to change:** remove it from scripts. For alerts about the project, use
-`rebase cloud notifications`. For row changes, register a `WebhookDispatcher` in
+`corabase cloud notifications`. For row changes, register a `WebhookDispatcher` in
 the app's own code.
 
-## 95. `rebase cloud compute set --scale-to-zero true` is refused
+## 95. `corabase cloud compute set --scale-to-zero true` is refused
 
 The dial never did anything: every backend ran as an always-on instance whatever
 it said. `true` is now refused with a message naming `--replicas` and
@@ -161,9 +161,9 @@ keep working.
 
 ## 96. Cloud tokens created before 0.26 may need creating again
 
-A token made with `rebase cloud tokens create --can deploy`, `--can env` or
+A token made with `corabase cloud tokens create --can deploy`, `--can env` or
 `--can logs` before this release does not cover previews
-(`rebase cloud deploy --preview`). Reading the audit log with a token now needs
+(`corabase cloud deploy --preview`). Reading the audit log with a token now needs
 `--can audit`. A token from before `billing` existed keeps billing access for
 one release, and the CLI prints the control plane's deprecation notice once.
 
@@ -171,8 +171,8 @@ one release, and the CLI prints the control plane's deprecation notice once.
 it into CI, and revoke the old one:
 
 ```bash
-rebase cloud tokens create --can deploy,env,logs
-rebase cloud tokens list
+corabase cloud tokens create --can deploy,env,logs
+corabase cloud tokens list
 ```
 
 See [Organizations](/docs/cli/cloud/#organizations).

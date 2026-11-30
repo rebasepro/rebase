@@ -1,8 +1,8 @@
-import type { SlotName, SlotRegistry } from "@rebasepro/cms-types";
+import type { SlotName, SlotRegistry } from "@corabase/cms-types";
 import React, { useMemo } from "react";
 ;
 import { useCustomizationController } from "./useCustomizationController";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 /**
  * Hook that retrieves and renders all slot contributions for a given slot name.

@@ -1,7 +1,7 @@
 import { useTranslation as useI18nTranslation } from "react-i18next";
 import { useCallback, useMemo } from "react";
 
-const REBASE_NS = "rebase_core";
+const CORABASE_NS = "rebase_core";
 
 /**
  * Internal hook for translating Corabase UI strings.
@@ -17,7 +17,7 @@ const REBASE_NS = "rebase_core";
  * @internal
  */
 export function useTranslation() {
-    const { t, i18n } = useI18nTranslation(REBASE_NS);
+    const { t, i18n } = useI18nTranslation(CORABASE_NS);
 
     /**
      * Typed translation function scoped to RebaseTranslations keys.

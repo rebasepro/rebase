@@ -1,7 +1,7 @@
-import type { PropertySpan, Property } from "@rebasepro/cms-types";
+import type { PropertySpan, Property } from "@corabase/cms-types";
 import React from "react";
-import { cls, ErrorBoundary, InspectorRow, Tooltip, Typography } from "@rebasepro/ui";
-import { isReadOnly } from "@rebasepro/app";
+import { cls, ErrorBoundary, InspectorRow, Tooltip, Typography } from "@corabase/ui";
+import { isReadOnly } from "@corabase/app";
 import { getIconForProperty } from "../../util/property_utils";
 import { PropertyKeyHint } from "../../components/PropertyKeyHint";
 import { fieldDomId, useFormDomScope } from "../form_dom_ids";

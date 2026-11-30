@@ -22,7 +22,7 @@
  * Each revision is copied to a temporary directory and compiled there, the base
  * from git and the working tree from disk, so the two are resolved the same way
  * and nothing is written into the checkout. The package's `node_modules` is
- * linked in so `@rebasepro/*` resolves exactly as it does for the real package.
+ * linked in so `@corabase/*` resolves exactly as it does for the real package.
  */
 import fs from "node:fs";
 import os from "node:os";

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9ea449365d522286
+sourceHash: 2d7f7c072cde01bb
 title: Roles y scopes
 sidebar_label: Roles y scopes
 description: "Lo que un solicitante puede hacer: el plano de datos que cada persona posee, el plano de administración que otorgan los roles, los scopes que una aplicación declara para sí misma y cómo los porta cada credencial."
@@ -84,7 +84,7 @@ Los roles se declaran en la [tabla de usuarios](/docs/schema/auth-table/), bajo
 pueden coincidir las políticas de seguridad a nivel de fila, más una lista de scopes del plano de administración y de la aplicación.
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -171,7 +171,7 @@ sigue siendo un nombre que la row-level security puede reconocer.
 Una aplicación puede definir sus propias operaciones como scopes, bajo `auth.scopes`:
 
 ```ts
-import { defineAuthTable, col } from "@rebasepro/server/schema";
+import { defineAuthTable, col } from "@corabase/server/schema";
 
 export const users = defineAuthTable("users", {
     columns: {
@@ -204,7 +204,7 @@ una clave pueda restringirse a esa única acción. Un rol también puede incluir
 Verifica uno en una [función personalizada](/docs/backend/custom-functions/) mediante `requireScope`:
 
 ```typescript
-import { defineFunction, requireAuth, requireScope, getUserId } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, getUserId } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post(
@@ -283,7 +283,7 @@ la tabla de usuarios, claves de servicio).
 | [Clave de servicio](/docs/backend/api-keys/#service-keys) `rk_live_…` | `api-key:<id>`, con los roles de RLS `service` más sus propios `roles` | exactamente sus scopes |
 | [Clave personal](/docs/backend/api-keys/#personal-keys) `rk_live_…` | su propietario, con los roles del propietario tal como estén en cada solicitud | sus scopes, limitados a lo que el propietario posea en ese momento |
 | [Token MCP](/docs/ai/remote-mcp/) | la persona que lo conectó | `data:read`, `data:write`, `data:delete` según lo otorgado, opcionalmente por tabla |
-| `REBASE_SERVICE_KEY` | `service`, con el rol `admin` | todo |
+| `CORABASE_SERVICE_KEY` | `service`, con el rol `admin` | todo |
 
 Una clave o un token nunca elude la seguridad a nivel de fila. Sus scopes constituyen un límite,
 y las políticas de la base de datos para la identidad como la que actúa constituyen otro.

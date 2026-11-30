@@ -11,7 +11,7 @@
  * args.includes("diff")`, and reading it as a *subcommand* test is the trap:
  * `migrate apply` passes `args.includes("apply")` just as `schema apply` does.
  * So the flag went onto three invocations, two of which reject it, and both
- * `rebase db generate` and `rebase db migrate` exited 1 with `unknown flag:
+ * `corabase db generate` and `corabase db migrate` exited 1 with `unknown flag:
  * --exclude` for every project declaring a `search` block.
  *
  * The domain is half the identity of an Atlas subcommand, and a guard that
@@ -92,7 +92,7 @@ export function readsRevisions(domain: string, args: string[]): boolean {
  * On a single-session database `migrate apply` skips its advisory lock. The
  * lock is session-level, and a session every connection shares grants it to
  * all of them, so it excludes no one; what it does cost there is a connection.
- * The managed database accepts four and a running `rebase dev` holds two, so
+ * The managed database accepts four and a running `corabase dev` holds two, so
  * `migrate apply`'s third — its own, the lock's, the revisions table's — was
  * closed unanswered and Atlas said only `Error: EOF`. `migrate set`, which has
  * no `--skip-lock`, is bound to the revisions schema instead, which spares it
@@ -114,7 +114,7 @@ export function buildAtlasArgs(invocation: AtlasInvocation): string[] {
         } else if (args.includes("set") && singleSession) {
             // `migrate set` takes no `--skip-lock`, and with `--revisions-schema`
             // it opens a second client for that schema: three connections, of
-            // which beside a running `rebase dev` the third was closed
+            // which beside a running `corabase dev` the third was closed
             // unanswered (`EOF`). Bound to the schema the table is in, Atlas
             // reads and writes it on the connection it already has — two.
             argv.push("--url", withSearchPath(url, "rebase"));
@@ -167,7 +167,7 @@ function withSearchPath(url: string, schema: string): string {
 }
 
 /**
- * `atlas migrate apply`'s own arguments for `rebase db migrate`.
+ * `atlas migrate apply`'s own arguments for `corabase db migrate`.
  *
  * `positionals` are what is left of the user's line once every flag the
  * driver knows has been consumed — at most the optional amount Atlas takes. A

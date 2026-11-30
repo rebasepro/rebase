@@ -8,7 +8,7 @@
         "config"
     ],
     "scripts": {
-        "db:push": "rebase db push --collections ../config/collections",
+        "db:push": "corabase db push --collections ../config/collections",
         "build": "pnpm --filter \"./frontend\" --filter \"./config\" -r run build"
     }
 }

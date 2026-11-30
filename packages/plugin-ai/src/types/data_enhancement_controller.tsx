@@ -1,5 +1,5 @@
-import { EntityValues } from "@rebasepro/cms-types";
-import { EditorAIController } from "@rebasepro/cms";
+import { EntityValues } from "@corabase/cms-types";
+import { EditorAIController } from "@corabase/cms";
 
 export type GenerateParams<M extends Record<string, unknown>> = {
     values: EntityValues<M>;
@@ -113,7 +113,7 @@ export type SamplePromptsResult = {
  * The property schema travels with every request because the service has no
  * access to the caller's collections — it is a hosted endpoint reachable from
  * any self-hosted admin panel. That is the cost of not putting an LLM
- * dependency in `@rebasepro/server`; had the route lived in the backend it
+ * dependency in `@corabase/server`; had the route lived in the backend it
  * could have read the collection registry and this would be three fields.
  */
 export type AutofillRequest = {

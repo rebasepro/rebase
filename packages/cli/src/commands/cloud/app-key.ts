@@ -1,13 +1,13 @@
 /**
- * `rebase cloud app-key [rotate]`: the key `rebase cloud init --claim` minted
- * on the project's app and wrote into `.env` as `REBASE_API_TOKEN`, and the
+ * `corabase cloud app-key [rotate]`: the key `corabase cloud init --claim` minted
+ * on the project's app and wrote into `.env` as `CORABASE_API_TOKEN`, and the
  * way its owner replaces it.
  *
  * A claim hands that key over to the person who claimed the project: it stops
  * expiring, because the app's `.env` runs on it. The agent that ran `init`
  * still holds a copy, so `rotate` mints a new key on the app, revokes every
  * earlier agent key, and answers the new one once. In a directory whose `.env`
- * sets `REBASE_API_TOKEN`, it is written there; anywhere else (CI, a hosted
+ * sets `CORABASE_API_TOKEN`, it is written there; anywhere else (CI, a hosted
  * frontend) the old key is refused until it is given the new one.
  *
  * Reads `GET /credentials/:projectId/app-key` and `POST
@@ -99,7 +99,7 @@ function printKeys(keys: CliAgentKey[], label: string): void {
         console.log(`  ${key.prefix ? `${key.prefix}…` : key.id}  ${chalk.gray(`${when}${expiry}`)}`);
     }
     console.log("");
-    console.log(chalk.gray(`  Replace it with ${chalk.bold("rebase cloud app-key rotate")}: the old key stops working at once.`));
+    console.log(chalk.gray(`  Replace it with ${chalk.bold("corabase cloud app-key rotate")}: the old key stops working at once.`));
     console.log("");
 }
 

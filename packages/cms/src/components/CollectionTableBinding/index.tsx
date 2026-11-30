@@ -11,4 +11,4 @@ export * from "./CollectionRowActions";
 
 export * from "./column_utils";
 
-export { VirtualTableInput } from "@rebasepro/ui";
+export { VirtualTableInput } from "@corabase/ui";

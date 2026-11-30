@@ -6,13 +6,13 @@
  * sees the request whichever branch this takes". Three handlers did not parse
  * it, and each did real work for a flag whose entire job is to print text:
  *
- *  - `rebase skills install --help` **wrote files** — it detected the agents in
+ *  - `corabase skills install --help` **wrote files** — it detected the agents in
  *    the project and overwrote `.claude/skills/<name>/SKILL.md`, the Cursor
  *    rules and the rest, with no diff, no backup and no prompt.
- *  - `rebase auth reset-password --help` took `--help` as the email, contacted
+ *  - `corabase auth reset-password --help` took `--help` as the email, contacted
  *    the backend, then wrote `.tmp-reset-password.ts` into the user's `backend/`
  *    and ran a database UPDATE for a user named `--help`.
- *  - `rebase api-keys list --help` listed the keys; `rebase api-keys revoke
+ *  - `corabase api-keys list --help` listed the keys; `corabase api-keys revoke
  *    --help` sent `DELETE /api/admin/api-keys/--help`.
  *
  * These assert the *outcome* rather than the printed page: no HTTP request, no
@@ -30,7 +30,7 @@ let scratch: string;
  * How many times a command asked for the project root.
  *
  * The mock hands one back, so "did it exit?" cannot distinguish a help page
- * printed *before* the lookup from one printed after. `rebase schema introspect
+ * printed *before* the lookup from one printed after. `corabase schema introspect
  * --help` has to work in an empty directory — the state everyone reading help
  * for the first time is in — and that is only true if the root is never
  * required. Counted rather than mocked away, because the same mock is what lets
@@ -51,20 +51,20 @@ vi.mock("../utils/project", async importOriginal => {
         requireBackendDir: () => path.join(scratch, "backend"),
         findEnvFile: () => path.join(scratch, ".env"),
         readEnvFile: () => ({
-            REBASE_SERVICE_KEY: "svc_test",
+            CORABASE_SERVICE_KEY: "svc_test",
             SERVICE_KEY: "svc_test",
-            REBASE_BASE_URL: "http://127.0.0.1:9"
+            CORABASE_BASE_URL: "http://127.0.0.1:9"
         }),
         resolveTsx: () => "/bin/true",
         // Enough for `db push` to reach the child process, so the assertion
         // below is "the spawn did not happen" rather than "the command failed
         // earlier for an unrelated reason".
-        getActiveBackendPlugin: () => "@rebasepro/server-postgres",
+        getActiveBackendPlugin: () => "@corabase/server-postgres",
         resolvePluginCliScript: () => "/tmp/rebase-test-plugin-cli.js"
     };
 });
 
-// The two doors out of `rebase db <action>`: resolving (and starting) a
+// The two doors out of `corabase db <action>`: resolving (and starting) a
 // database, and spawning the driver. Both are watched, because `--help` must
 // go through neither.
 vi.mock("execa", () => ({ execa: vi.fn(async () => ({ exitCode: 0 })) }));
@@ -88,7 +88,7 @@ vi.mock("../dev-db/prepare", () => ({
     // The same "external", said the pure way: `devDatabaseKind` decides without
     // starting anything, and every command that spawns the driver passes the
     // answer down so the driver's own text can branch on it.
-    DEV_DATABASE_KIND_ENV: "REBASE_DEV_DATABASE_KIND",
+    DEV_DATABASE_KIND_ENV: "CORABASE_DEV_DATABASE_KIND",
     devDatabaseKind: () => "external" as const,
     resolveProjectDatabase: () => ({ kind: "external" as const, url: "postgresql://u@127.0.0.1:5432/db", source: "env-file" as const }),
     resolveActiveBranch: () => null,
@@ -156,14 +156,14 @@ force: true });
 });
 
 describe("--help never runs the command", () => {
-    it("rebase skills install --help writes nothing", async () => {
+    it("corabase skills install --help writes nothing", async () => {
         await skillsCommand("install", argv("skills", "install", "--help"));
 
         expect(filesUnder(path.join(scratch, ".claude"))).toEqual([]);
         expect(exitSpy).not.toHaveBeenCalled();
     });
 
-    it("rebase auth reset-password --help contacts nothing and writes nothing", async () => {
+    it("corabase auth reset-password --help contacts nothing and writes nothing", async () => {
         await authCommand("reset-password", argv("auth", "reset-password", "--help"));
 
         expect(fetchSpy).not.toHaveBeenCalled();
@@ -171,14 +171,14 @@ describe("--help never runs the command", () => {
         expect(exitSpy).not.toHaveBeenCalled();
     });
 
-    it("rebase api-keys list --help lists nothing", async () => {
+    it("corabase api-keys list --help lists nothing", async () => {
         await apiKeysCommand("list", argv("api-keys", "list", "--help"));
 
         expect(fetchSpy).not.toHaveBeenCalled();
         expect(exitSpy).not.toHaveBeenCalled();
     });
 
-    it("rebase api-keys revoke --help deletes nothing", async () => {
+    it("corabase api-keys revoke --help deletes nothing", async () => {
         await apiKeysCommand("revoke", argv("api-keys", "revoke", "--help"));
 
         expect(fetchSpy).not.toHaveBeenCalled();
@@ -189,7 +189,7 @@ describe("--help never runs the command", () => {
      * The worst of the set, and the one still shipping at 0.17.0.
      *
      * `cli.ts` rewrites the subcommand to `"--help"` only when the user named
-     * none, so `rebase db --help` printed a page and `rebase db push --help`
+     * none, so `corabase db --help` printed a page and `corabase db push --help`
      * did not: the flag travelled through `runDriverDbCommand`, which resolves
      * — and will START — the development database, and then handed the whole
      * line to the driver, whose dispatch has no `--help` case for `push`. It
@@ -202,7 +202,7 @@ describe("--help never runs the command", () => {
      * here rather than on someone's database.
      */
     it.each([["push"], ["migrate"], ["generate"], ["restore"], ["backup"]])(
-        "rebase db %s --help touches no database",
+        "corabase db %s --help touches no database",
         async (action) => {
             await dbCommand(action, argv("db", action, "--help"));
 
@@ -216,7 +216,7 @@ describe("--help never runs the command", () => {
      * `schema` had the same hole `db` had, one release later.
      *
      * `cli.ts` only rewrites the subcommand to `"--help"` when the user named
-     * none, so `rebase schema --help` printed a page and `rebase schema
+     * none, so `corabase schema --help` printed a page and `rebase schema
      * generate --help` did not: the flag went through `requireProjectRoot` and
      * on to the driver, whose own `schemaCommand` has no `--help` case — it
      * **ran the generator**, overwriting `src/schema.generated.ts`, and
@@ -224,7 +224,7 @@ describe("--help never runs the command", () => {
      * to a flag that prints text.
      *
      * The root lookup is asserted too, and it is the half that matters for
-     * help: it is what made `rebase schema introspect --help` exit 1 with
+     * help: it is what made `corabase schema introspect --help` exit 1 with
      * "Could not find a Corabase project root" in an empty directory, which is
      * exactly where someone reads help before they have a project.
      */
@@ -239,7 +239,7 @@ describe("--help never runs the command", () => {
         }
     );
 
-    it("still runs rebase schema generate without the flag", async () => {
+    it("still runs corabase schema generate without the flag", async () => {
         await schemaCommand("generate", argv("schema", "generate"));
         expect(execaSpy).toHaveBeenCalled();
     });
@@ -251,7 +251,7 @@ describe("--help never runs the command", () => {
         expect(execaSpy).toHaveBeenCalled();
     });
 
-    it("rebase db url --help prints a page and starts no database", async () => {
+    it("corabase db url --help prints a page and starts no database", async () => {
         await dbCommand("url", argv("db", "url", "--help"));
 
         expect(prepareSpy).not.toHaveBeenCalled();
@@ -263,12 +263,12 @@ describe("a flag nobody declared is refused", () => {
     /**
      * `db url` is answered CLI-side, before the driver — where the `db`
      * family's strictness lives — is ever spawned. So it accepted anything:
-     * `rebase db url --bogus` printed the URL and exited 0, and so did
-     * `rebase db url --json`, which is the one that costs something. A flag
+     * `corabase db url --bogus` printed the URL and exited 0, and so did
+     * `corabase db url --json`, which is the one that costs something. A flag
      * that looks like it asks for a different output format, silently ignored,
      * hands a script a bare string it will try to parse as JSON.
      */
-    it.each([["--bogus"], ["--json"], ["--verbose"]])("rebase db url %s", async (flag) => {
+    it.each([["--bogus"], ["--json"], ["--verbose"]])("corabase db url %s", async (flag) => {
         await expect(dbCommand("url", argv("db", "url", flag))).rejects.toThrow(/has no option --/);
 
         // Refused before anything is started, not after.
@@ -289,14 +289,14 @@ describe("a flag nobody declared is refused", () => {
 
 describe("a subcommand nobody implemented is refused before a database starts", () => {
     /**
-     * `rebase db psh` used to reach `runDriverDbCommand`, which resolves the
+     * `corabase db psh` used to reach `runDriverDbCommand`, which resolves the
      * database first — so it **booted the managed PGlite**, a 180 MB daemon, to
      * hand the driver an argv it then rejected with `Unknown db command. Valid:
      * push, generate, migrate, branch, backup, restore, backups`: a list
      * missing `url`, `pull`, `stop` and `reset`, all four of which
-     * `rebase db --help` lists and the CLI implements itself.
+     * `corabase db --help` lists and the CLI implements itself.
      *
-     * `rebase schema genrate` was worse — the driver answered with the bare
+     * `corabase schema genrate` was worse — the driver answered with the bare
      * line `Unknown schema command.`, no list and no pointer, for a family with
      * three subcommands.
      */
@@ -309,7 +309,7 @@ describe("a subcommand nobody implemented is refused before a database starts", 
         expect(prepareSpy).not.toHaveBeenCalled();
         expect(execaSpy).not.toHaveBeenCalled();
         expect(said()).toContain("did you mean `push`");
-        expect(said()).toContain("rebase db --help");
+        expect(said()).toContain("corabase db --help");
     });
 
     // `db backups lst` reached the driver, which answered with a bare,
@@ -320,7 +320,7 @@ describe("a subcommand nobody implemented is refused before a database starts", 
         expect(prepareSpy).not.toHaveBeenCalled();
         expect(execaSpy).not.toHaveBeenCalled();
         expect(said()).toContain("Unknown db backups command \"lst\" — did you mean `list`?");
-        expect(said()).toContain("rebase db backups --help");
+        expect(said()).toContain("corabase db backups --help");
     });
 
     it.each([["url"], ["pull"], ["stop"], ["reset"]])("still accepts `db %s`", async (action) => {
@@ -336,7 +336,7 @@ describe("a subcommand nobody implemented is refused before a database starts", 
 
         expect(execaSpy).not.toHaveBeenCalled();
         expect(said()).toContain("did you mean `generate`");
-        expect(said()).toContain("rebase schema --help");
+        expect(said()).toContain("corabase schema --help");
     });
 });
 
@@ -344,11 +344,11 @@ describe("a subcommand nobody implemented is refused before a database starts", 
  * An unknown flag is a typo, and a typo must cost nothing.
  *
  * `skills install` read only `--agent`/`-a` off the line and ignored every
- * other token, so `rebase skills install --frobnicate --agent claude` exited 0
- * after writing 21 skill files — while `rebase apps list --frobnicate` exits 1.
+ * other token, so `corabase skills install --frobnicate --agent claude` exited 0
+ * after writing 21 skill files — while `corabase apps list --frobnicate` exits 1.
  * One CLI, one policy: `parseCommandArgs` rejects it before the first write.
  */
-describe("rebase skills rejects an unknown flag before writing anything", () => {
+describe("corabase skills rejects an unknown flag before writing anything", () => {
     it("refuses --frobnicate and writes no file", async () => {
         await expect(
             skillsCommand("install", argv("skills", "install", "--frobnicate", "--agent", "claude"))

@@ -6,9 +6,9 @@
  * guarded against the real surface by `tooling/scripts/test/codemod-vocabulary.test.mjs`
  * (`pnpm test:gates`): every destination must be a key `customizeTable`
  * accepts (`TABLE_CUSTOMIZATION_KEYS` / `FIELD_CUSTOMIZATION_KEYS` in
- * `@rebasepro/cms-types`), every renamed key must agree with the hint
+ * `@corabase/cms-types`), every renamed key must agree with the hint
  * `customizeTable` refuses the old name with, and every legacy `admin` key
- * (`ADMIN_COLLECTION_KEYS` / `ADMIN_PROPERTY_KEYS` in `@rebasepro/cms-types`) must
+ * (`ADMIN_COLLECTION_KEYS` / `ADMIN_PROPERTY_KEYS` in `@corabase/cms-types`) must
  * have an entry here — a destination, or an explicit `dropped` with why.
  *
  * A destination is a key of the customization (`"fieldOrder"`) or a path into
@@ -144,7 +144,7 @@ export const PROPERTY_FIELD_DESTINATIONS: Readonly<Record<string, Destination>> 
 /**
  * Keys of a rule source renamed with the move to tables, by where they are
  * written: the argument of `policy.existsIn(…)` / a literal
- * `{ kind: "existsIn", … }` (`ExistsInPolicyExpression` in `@rebasepro/types`),
+ * `{ kind: "existsIn", … }` (`ExistsInPolicyExpression` in `@corabase/types`),
  * and a tenant's `membership: { … }` source (`TenantMembershipSource`). The
  * SDK-call pass (`sdk-calls.ts`, rule 11) applies them to the project's own
  * code; the gate test holds each new key to the type's members.

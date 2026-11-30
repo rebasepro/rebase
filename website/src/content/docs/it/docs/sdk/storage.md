@@ -1,5 +1,5 @@
 ---
-sourceHash: 16a76ee38e2288d4
+sourceHash: 9441dcfa11737103
 title: Storage e File
 sidebar_label: Storage
 description: Carica, scarica, elenca ed elimina file utilizzando il modulo storage dell'SDK tipizzato di Corabase.
@@ -89,7 +89,7 @@ L'SDK memorizza nella cache gli URL firmati per evitare chiamate ridondanti al s
 Anche il testo che incorpora un file — come le immagini in un campo markdown — non può contenere un URL privato; pertanto, contiene invece un **riferimento di archiviazione (storage reference)**: `rebase-storage:posts/cover.png`, con `?storageId=media` quando il file si trova in una sorgente con nome. Questo è ciò che l'editor markdown del pannello di amministrazione scrive per un'immagine caricata. Sostituisci i riferimenti con gli URL quando renderizzi il testo:
 
 ```typescript
-import { resolveStorageReferences } from "@rebasepro/client";
+import { resolveStorageReferences } from "@corabase/client";
 
 const post = await client.data.table("posts").findById("post-1");
 const body = await resolveStorageReferences(String(post?.body ?? ""), client);

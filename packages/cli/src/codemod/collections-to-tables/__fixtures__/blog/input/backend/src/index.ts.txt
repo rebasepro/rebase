@@ -1,5 +1,5 @@
 import path from "node:path";
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 import usersCollection from "../../config/collections/users";
 import { storageAuthorize } from "../../config/storage";
 

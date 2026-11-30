@@ -21,10 +21,10 @@ import type {
     UrlController,
     CollectionRegistryController,
     Entity
-} from "@rebasepro/cms-types";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+} from "@corabase/cms-types";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useLargeLayout: () => true,
         useCustomizationController: () => ({}),
@@ -34,7 +34,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

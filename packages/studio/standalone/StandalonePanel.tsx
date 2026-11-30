@@ -1,8 +1,8 @@
 import React from "react";
-import { createRebaseClient } from "@rebasepro/client";
-import { Rebase, RebaseAuth, useRebaseAuthController, useTranslation } from "@rebasepro/app";
-import { RebaseCMS, RebaseShell } from "@rebasepro/cms";
-import { Alert, ErrorBoundary, Typography } from "@rebasepro/ui";
+import { createRebaseClient } from "@corabase/client";
+import { Rebase, RebaseAuth, useRebaseAuthController, useTranslation } from "@corabase/app";
+import { RebaseCMS, RebaseShell } from "@corabase/cms";
+import { Alert, ErrorBoundary, Typography } from "@corabase/ui";
 import { ContentHomePage } from "../../cms/src/components/HomePage/ContentHomePage";
 import { RebaseStudio } from "../src/components/RebaseStudio";
 
@@ -17,7 +17,7 @@ import { RebaseStudio } from "../src/components/RebaseStudio";
 const client = createRebaseClient({ baseUrl: window.location.origin });
 
 /** The command that writes the project out as code, from the database it runs on. */
-const INIT_COMMAND = "pnpm dlx @rebasepro/cli init my-app --database-url \"<your database URL>\" --introspect --install";
+const INIT_COMMAND = "pnpm dlx @corabase/cli init my-app --database-url \"<your database URL>\" --introspect --install";
 
 function CodeNotice() {
     const { t } = useTranslation();

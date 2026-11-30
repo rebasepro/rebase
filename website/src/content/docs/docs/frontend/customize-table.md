@@ -12,7 +12,7 @@ of your React code, so a custom field is a component you import like any other.
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { CustomMarkdownEditor } from "../components/CustomMarkdownEditor";
 
@@ -422,7 +422,7 @@ expand editor. For a better line, name the keys that matter in
 | Option | Type | Effect |
 |---|---|---|
 | `previewFields` | `string[]` | The target's fields shown in the chip for a related row. At most three fit. |
-| `defaultValue` | `EntityRelation \| EntityRelation[]` | The related row(s) a new record's form starts with: `new EntityRelation(id, "<target slug>")` (`EntityRelation` from `@rebasepro/cms-types`), or a list for a to-many relation. Written only when the form is saved. A column's own default is `.default()` on the column. |
+| `defaultValue` | `EntityRelation \| EntityRelation[]` | The related row(s) a new record's form starts with: `new EntityRelation(id, "<target slug>")` (`EntityRelation` from `@corabase/cms-types`), or a list for a to-many relation. Written only when the form is saved. A column's own default is `.default()` on the column. |
 | `widget` | `"select" \| "dialog"` | How a related row is picked. |
 | `fixedFilter` | `FilterValues` | Offer only rows that pass this filter. |
 | `includeId` | `boolean` | Show the related row's id in previews. |
@@ -453,7 +453,7 @@ the one before it:
 A scaffolded `App.tsx` already wires the file:
 
 ```tsx
-import { RebaseCMS } from "@rebasepro/cms";
+import { RebaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
@@ -464,18 +464,18 @@ Preferences hold presentation only: labels, icon, view modes, column order,
 hidden columns, enum labels and colours, kanban and query defaults. A schema
 fact never lands there; those live in `backend/schema`.
 
-`rebase build` carries `frontend/src/cms/ui-config.json` into the bundle
+`corabase build` carries `frontend/src/cms/ui-config.json` into the bundle
 (`entry.uiConfig`), so a deployed backend knows it too: `GET /api/admin/ui-config`
 serves it as `shipped` beside the workspace and user layers, and the MCP views
 and `describe_table` fold the same three layers — the file, the workspace, and
 the caller's own (none for an API key) — so an agent sees the labels, order,
 hidden columns and enum labels a person sees in the panel.
 
-`rebase verify` reads every `customizeTable` call in `frontend/src/cms` against
+`corabase verify` reads every `customizeTable` call in `frontend/src/cms` against
 the tables, without running it: it catches a customization for a table or a
 field that does not exist, a required column the form hides, a table
 customized twice, a `ui-config.json` no `<RebaseCMS>` is passed, and a Vite
-config without `rebaseBackendGuard()`. See [`rebase verify`](/docs/cli/#rebase-verify).
+config without `rebaseBackendGuard()`. See [`corabase verify`](/docs/cli/#corabase-verify).
 
 ## Next steps
 

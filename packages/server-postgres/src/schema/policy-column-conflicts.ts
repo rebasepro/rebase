@@ -8,7 +8,7 @@
  *
  * Atlas has no model of a policy, so it plans the retype regardless, and as
  * `schema apply` runs the plan in one transaction, every other statement rolls
- * back with it. One widened `owner_id` made `rebase db push` fail on every run
+ * back with it. One widened `owner_id` made `corabase db push` fail on every run
  * (reported from a Supabase migration, 2026-11-18).
  *
  * Dropping the policies before Atlas and letting the policy step put them back

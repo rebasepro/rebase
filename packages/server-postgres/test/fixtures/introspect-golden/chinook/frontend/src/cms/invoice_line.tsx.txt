@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { invoiceLine } from "../../../backend/schema/invoice_line";
 
 export const invoiceLineCms = customizeTable<typeof invoiceLine>("invoice_line", {

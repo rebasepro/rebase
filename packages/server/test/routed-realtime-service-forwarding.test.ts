@@ -21,7 +21,7 @@
 import { describe, it, expect, jest } from "@jest/globals";
 import * as fs from "fs";
 import * as path from "path";
-import type { RealtimeProvider } from "@rebasepro/types";
+import type { RealtimeProvider } from "@corabase/types";
 
 import { createRoutedRealtimeService } from "../src/services/routed-realtime-service";
 

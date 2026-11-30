@@ -1,5 +1,5 @@
 /**
- * The fifteen checks `@rebasepro/rls-check` runs.
+ * The fifteen checks `@corabase/rls-check` runs.
  *
  * ── Copied from the source, not written for the page ─────────────────────────
  * Every `id`, `title` and `description` below is lifted verbatim from

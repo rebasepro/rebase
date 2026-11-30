@@ -256,7 +256,7 @@ The WebSocket client handles authentication automatically:
 Everything in the list after sign-out arrived in 0.24.
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 const unsubscribe = client.data.orders.listen(
     { where: { status: ["==", "open"] } },

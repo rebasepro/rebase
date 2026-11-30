@@ -1,5 +1,5 @@
 ---
-sourceHash: 68aa6b76fbe1dd6b
+sourceHash: 52407f0e8683b639
 title: Modos de visualización
 sidebar_label: Modos de visualización
 description: "Muestra las filas de una tabla como una lista, una hoja de cálculo, tarjetas o un tablero kanban; elige qué rellena el título, la imagen, el estado y la fecha de cada registro; y define la ordenación predeterminada, los filtros y los ajustes preestablecidos de filtro con un solo clic."
@@ -22,7 +22,7 @@ galería) en el mismo selector, controlados por la misma barra de herramientas: 
 
 ```ts
 // backend/schema/tasks.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -39,7 +39,7 @@ export const tasks = defineTable("tasks", {
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -155,7 +155,7 @@ El CMS rellena algunos slots a partir de las columnas de la tabla (consulta
 cualquiera de ellos, como una ruta de campo o como una función:
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -207,7 +207,7 @@ su id si no está disponible.
 ## Filtros, ajustes preestablecidos y ordenación
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {

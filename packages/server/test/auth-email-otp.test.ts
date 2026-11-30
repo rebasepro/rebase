@@ -22,7 +22,7 @@ import type { HonoEnv } from "../src/api/types";
 import { errorHandler } from "../src/api/errors";
 import { createAuthRoutes, type AuthModuleConfig } from "../src/auth/routes";
 import type { UserData } from "../src/auth/interfaces";
-import type { EmailSendOptions } from "@rebasepro/types";
+import type { EmailSendOptions } from "@corabase/types";
 import { fakeAuthRepository } from "./helpers/server-a-g1-fakes";
 import { configureJwt } from "../src/auth/jwt";
 import { hashToken } from "../src/auth/admin-user-ops";

@@ -3,7 +3,7 @@ import type { HonoEnv } from "../api/types";
 import { decodeProtectedHeader, isExpiredJwtError, jwtRefusal, signJwt, verifyJwt } from "./jwt-crypto";
 import { randomHex, sha256Hex } from "../utils/portable-crypto";
 import { logger } from "../utils/logger";
-// A leaf module (node:path and `@rebasepro/types` only), so this does not close
+// A leaf module (node:path and `@corabase/types` only), so this does not close
 // an import cycle. Same reason the key canonicalizer lives there: the value a
 // token is minted with and the value a request is checked against must come
 // from one function, not from two copies of one rule.
@@ -399,7 +399,7 @@ export interface JwtService {
      * site cannot forget by omission.
      *
      * A list names the same resource under each of the deployment's public
-     * origins (`REBASE_PUBLIC_URL_ALIASES`): a token minted under any of them
+     * origins (`CORABASE_PUBLIC_URL_ALIASES`): a token minted under any of them
      * is this resource's. An empty list accepts nothing.
      */
     verifyMcpAccessToken(token: string, expectedAudience: string | readonly string[]): Promise<McpAccessTokenPayload | null>;

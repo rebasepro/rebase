@@ -20,8 +20,8 @@ import React from "react";
 import { act, render } from "@testing-library/react";
 import { Rebase } from "../src/core/Rebase";
 import { useUserConfigurationPersistence } from "../src/hooks/useUserConfigurationPersistence";
-import type { UserConfigurationPersistence } from "@rebasepro/cms-types";
-import type { UiTablePreferences } from "@rebasepro/types";
+import type { UserConfigurationPersistence } from "@corabase/cms-types";
+import type { UiTablePreferences } from "@corabase/types";
 import { fakeAuthController, fakeClient, fakeStorageSource, fakeUser } from "./helpers/fakes";
 
 const storageSource = fakeStorageSource();

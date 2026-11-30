@@ -1,8 +1,8 @@
 /**
  * What a project command says in a directory that is not linked.
  *
- * `deploy` is the last step `rebase init` prints, and it answered every new
- * user with "Pass --project <slug> or run rebase cloud link". `link` then
+ * `deploy` is the last step `corabase init` prints, and it answered every new
+ * user with "Pass --project <slug> or run corabase cloud link". `link` then
  * wanted a sign-in, then a project it cannot create — four refusals before a
  * first deploy. The refusal now names the next step for where the user is.
  */
@@ -35,7 +35,7 @@ describe("a directory that is not linked", () => {
         try {
             const [message, hint] = notLinkedGuidance(false);
             expect(message).toMatch(/not signed in/);
-            const steps = ["rebase cloud login", "rebase cloud billing setup", "rebase cloud projects create --link", "rebase cloud deploy"];
+            const steps = ["corabase cloud login", "corabase cloud billing setup", "corabase cloud projects create --link", "corabase cloud deploy"];
             const at = steps.map(step => hint.indexOf(step));
             expect(at.every(i => i >= 0), hint).toBe(true);
             expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -49,29 +49,29 @@ describe("a directory that is not linked", () => {
         chalk.level = 0;
         try {
             const [, hint] = notLinkedGuidance(true);
-            expect(hint).toContain("rebase cloud projects create --link");
-            expect(hint).toContain("rebase cloud link <slug>");
-            expect(hint).not.toContain("rebase cloud login");
+            expect(hint).toContain("corabase cloud projects create --link");
+            expect(hint).toContain("corabase cloud link <slug>");
+            expect(hint).not.toContain("corabase cloud login");
         } finally {
             chalk.level = level;
         }
     });
 
     it("reads a session from the credentials file for that control plane only", () => {
-        vi.stubEnv("REBASE_TOKEN", "");
+        vi.stubEnv("CORABASE_TOKEN", "");
         homeWith({ [CP]: { auth: "{\"refreshToken\":\"r\"}" } });
         expect(hasCloudCredential(CP)).toBe(true);
         expect(hasCloudCredential("https://cp.example")).toBe(false);
     });
 
-    it("counts REBASE_TOKEN as a credential", () => {
+    it("counts CORABASE_TOKEN as a credential", () => {
         homeWith({});
-        vi.stubEnv("REBASE_TOKEN", "rpt_ci_token");
+        vi.stubEnv("CORABASE_TOKEN", "rpt_ci_token");
         expect(hasCloudCredential(CP)).toBe(true);
     });
 
     it("has none on a machine that never signed in", () => {
-        vi.stubEnv("REBASE_TOKEN", "");
+        vi.stubEnv("CORABASE_TOKEN", "");
         homeWith({});
         expect(hasCloudCredential(CP)).toBe(false);
     });

@@ -1,11 +1,11 @@
 /**
  * Rewriting a project's imports of names that moved, were renamed or were
- * removed in 0.31 — the third pass of `rebase migrate sdk-calls`, run on the
+ * removed in 0.31 — the third pass of `corabase migrate sdk-calls`, run on the
  * text the SDK-call passes wrote.
  *
  * The table is {@link MOVED_SYMBOLS} (generated from the headless guard's JSON:
- * the CMS view model and helpers that left `@rebasepro/types` /
- * `@rebasepro/common`) and {@link EXPORT_CHANGES} (the renames and removals
+ * the CMS view model and helpers that left `@corabase/types` /
+ * `@corabase/common`) and {@link EXPORT_CHANGES} (the renames and removals
  * elsewhere). For every `import { … } from` / `export { … } from` whose module
  * is a package a name left:
  *
@@ -83,7 +83,7 @@ export function movedSymbolTable(): readonly MovedSymbol[] {
     return [...TABLE.values()];
 }
 
-/** The package a module specifier belongs to (`@rebasepro/common/migrate` → `@rebasepro/common`). */
+/** The package a module specifier belongs to (`@corabase/common/migrate` → `@corabase/common`). */
 export function packageOf(specifier: string): string {
     const parts = specifier.split("/");
     return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
@@ -149,11 +149,11 @@ function braces(declaration: ImportDeclaration | ExportDeclaration, named: Node,
 
 /**
  * Names that moved to the panel's package but have a backend counterpart: in a
- * backend file the import is not moved to `@rebasepro/cms-types` (the server
+ * backend file the import is not moved to `@corabase/cms-types` (the server
  * does not run the panel's model) — the step names what the backend uses.
  */
 const BACKEND_INSTEAD: Readonly<Record<string, string>> = {
-    composeCallbacks: "on the backend, use `composeTableHooks` from @rebasepro/common: table hooks get `table` instead of `collection`, and `values` instead of `row` in afterRead / beforeDelete / afterDelete."
+    composeCallbacks: "on the backend, use `composeTableHooks` from @corabase/common: table hooks get `table` instead of `collection`, and `values` instead of `row` in afterRead / beforeDelete / afterDelete."
 };
 
 /** Whether a project file is backend code (under a `backend/` directory). */
@@ -421,7 +421,7 @@ function describeUses(from: string, uses: ReadonlyMap<string, number[]>, local?:
 }
 
 const SPELLING_SOURCES = new RegExp([
-    "@rebasepro/",
+    "@corabase/",
     ...CALL_OPTION_CHANGES.map(change => `\\b${change.callee}\\b`),
     ...CODE_SPELLINGS.map(spelling => spelling.pattern.source)
 ].join("|"));
@@ -494,12 +494,12 @@ function nearestPackageJson(root: string, file: string): string | undefined {
     }
 }
 
-/** The range a manifest gives its `@rebasepro/*` packages (the first one listed). */
+/** The range a manifest gives its `@corabase/*` packages (the first one listed). */
 function rebaseRange(manifest: JsonObject): string | undefined {
     for (const field of DEPENDENCY_FIELDS) {
         const deps = manifest[field];
         if (!isObject(deps)) continue;
-        for (const [name, range] of Object.entries(deps)) if (name.startsWith("@rebasepro/") && typeof range === "string") return range;
+        for (const [name, range] of Object.entries(deps)) if ((name.startsWith("@corabase/") || name.startsWith("@rebasepro/")) && typeof range === "string") return range;
     }
     return undefined;
 }
@@ -507,7 +507,7 @@ function rebaseRange(manifest: JsonObject): string | undefined {
 /**
  * Add each package a moved import now names to the workspace package that
  * imports it, when that package does not depend on it yet: in `dependencies`,
- * with the range it gives its other `@rebasepro/*` packages (or the root's).
+ * with the range it gives its other `@corabase/*` packages (or the root's).
  * A package with no such range to copy is a manual step.
  *
  * @param root the project root
@@ -554,7 +554,7 @@ export function planDependencies(
         if (missing.length === 0) continue;
         const range = rebaseRange(parsed.value) ?? (rootManifest ? rebaseRange(rootManifest.value) : undefined);
         // A package config/ declared keeps the version config/ gave it.
-        const fromConfig = missing.filter(name => configVersions.has(name) && (!name.startsWith("@rebasepro/") || range === undefined));
+        const fromConfig = missing.filter(name => configVersions.has(name) && (!(name.startsWith("@corabase/") || name.startsWith("@rebasepro/")) || range === undefined));
         if (fromConfig.length > 0) {
             const dependencies = isObject(parsed.value.dependencies) ? { ...parsed.value.dependencies } : {};
             const keys = Object.keys(dependencies);
@@ -580,8 +580,8 @@ export function planDependencies(
         if (!range) {
             out.manualSteps.push({
                 title: `Add ${missing.join(", ")} to ${relative}`,
-                detail: `Imports under ${path.posix.dirname(relative) || "the project root"} now name ${missing.join(", ")}, which ${relative} does not depend on, and it lists no other @rebasepro package to copy the version from. Add ${missing.length > 1 ? "them" : "it"} at the version of your other @rebasepro packages, then install.`,
-                snippet: missing.map(name => `"${name}": "<the version of your other @rebasepro packages>"`).join(",\n"),
+                detail: `Imports under ${path.posix.dirname(relative) || "the project root"} now name ${missing.join(", ")}, which ${relative} does not depend on, and it lists no other @corabase package to copy the version from. Add ${missing.length > 1 ? "them" : "it"} at the version of your other @corabase packages, then install.`,
+                snippet: missing.map(name => `"${name}": "<the version of your other @corabase packages>"`).join(",\n"),
                 file: relative
             });
             continue;
@@ -599,7 +599,7 @@ export function planDependencies(
         out.notes.push({ file: relative, message: `added ${missing.map(name => `${name}@${range}`).join(", ")} to dependencies: imports moved there. Run your package manager's install.` });
         out.manualSteps.push({
             title: `Install the packages added to ${relative}`,
-            detail: `Imports moved to ${missing.join(", ")}, so the codemod added ${missing.length > 1 ? "them" : "it"} to ${relative} at ${range}, the range of your other @rebasepro packages. Run your package manager's install.`,
+            detail: `Imports moved to ${missing.join(", ")}, so the codemod added ${missing.length > 1 ? "them" : "it"} to ${relative} at ${range}, the range of your other @corabase packages. Run your package manager's install.`,
             file: relative
         });
     }

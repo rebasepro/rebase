@@ -1,6 +1,6 @@
 /**
  * Which of the three ways onto the database a project is on, read before
- * `rebase db migrate` and `rebase db push` act on it.
+ * `corabase db migrate` and `corabase db push` act on it.
  *
  * Boot ensures the additive part of the schema on every start, `db push` syncs
  * it directly, and `db generate` + `db migrate` carry it as files. A database
@@ -79,7 +79,7 @@ export async function existingTables(client: TableQueryable, tables: readonly Cr
 }
 
 /**
- * Why `rebase db migrate` without `--baseline` cannot run here, or `null`.
+ * Why `corabase db migrate` without `--baseline` cannot run here, or `null`.
  *
  * Only on a database that records no migration: with history, Atlas runs from
  * the next version and any clash is a single migration's, which the failure
@@ -106,23 +106,23 @@ export function provisionedWithoutHistoryProblem(state: {
     const version = state.newestVersion;
     return [
         "This database already has the tables your migrations create, and records no migration as applied. Nothing was run.",
-        `A Corabase boot or \`rebase db push\` set it up without migrations: ${listed} ${state.existing.length === 1 ? "is" : "are"} there, so the first migration would stop on "already exists".`,
+        `A Corabase boot or \`corabase db push\` set it up without migrations: ${listed} ${state.existing.length === 1 ? "is" : "are"} there, so the first migration would stop on "already exists".`,
         "Record once that it already holds the migrations, and migrate from the next one:",
         "",
-        `  rebase db migrate${state.commandSuffix ?? ""} --baseline ${version}`,
+        `  corabase db migrate${state.commandSuffix ?? ""} --baseline ${version}`,
         "",
-        `That marks ${version} and every migration before it as applied; every later \`rebase db migrate\` is an ordinary one.`,
+        `That marks ${version} and every migration before it as applied; every later \`corabase db migrate\` is an ordinary one.`,
         "Boot never drops or renames: if one of those migrations does, baseline at the version before it instead."
     ].join("\n");
 }
 
 /**
- * The one line `rebase db push` prints on a database that records migrations,
+ * The one line `corabase db push` prints on a database that records migrations,
  * or `null` on one that records none.
  */
 export function pushOnMigratedDatabaseNote(latestRecorded: string | null): string | null {
     if (latestRecorded === null) return null;
-    return `This database is on migrations (newest recorded: ${latestRecorded}): \`rebase db push\` changes it outside them, ` +
+    return `This database is on migrations (newest recorded: ${latestRecorded}): \`corabase db push\` changes it outside them, ` +
         "so the next migration that makes the same change stops on \"already exists\" — apply changes here with " +
-        "`rebase db generate` and `rebase db migrate` instead.";
+        "`corabase db generate` and `corabase db migrate` instead.";
 }

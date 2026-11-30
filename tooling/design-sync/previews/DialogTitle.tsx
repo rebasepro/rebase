@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@rebasepro/ui";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@corabase/ui";
 
 // DialogTitle only renders inside Dialog's Radix context (it wraps
 // DialogPrimitive.Title asChild) — these previews are the full parent

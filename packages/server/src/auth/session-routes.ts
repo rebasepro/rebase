@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { z } from "zod";
 import { randomBytes } from "crypto";
 import { ApiError } from "../api/errors";
@@ -10,7 +10,7 @@ import { logger } from "../utils/logger";
 import { requestClientAddress, type AuthLimiters } from "./rate-limiter";
 import { hashRefreshToken, type JwtService } from "./jwt";
 import type { AuthModuleConfig, CreateSessionAndTokens } from "./routes";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 import { readRefreshToken, clearRefreshCookie, redactRefreshToken } from "./cookie-utils";
 import { isAnonymousAuthOpen, isSteadyStateRegistrationOpen } from "./registration-policy";
 import { revokeAllSessions } from "./token-revocation";

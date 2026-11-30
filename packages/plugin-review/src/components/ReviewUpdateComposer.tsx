@@ -6,7 +6,7 @@ import {
     StatusDot,
     Typography,
     type StatusTone
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 export type ReviewUpdateStatus = "approved" | "needs_changes" | "blocked";
 

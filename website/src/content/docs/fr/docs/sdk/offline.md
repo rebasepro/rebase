@@ -1,5 +1,5 @@
 ---
-sourceHash: 90144b2f12a026b7
+sourceHash: 97d169851914ab71
 title: Synchronisation hors ligne et « Local-First »
 sidebar_label: Hors ligne
 description: Activez le moteur de synchronisation local-first du SDK typé Corabase — une base de données locale de lignes, des écritures hors ligne instantanées avec rollback et des requêtes réactives en direct.
@@ -46,7 +46,7 @@ Hors ligne, cela filtre et trie les lignes que le client détient. Cela inclut l
 S'il n'y a véritablement rien avec quoi répondre (une table que l'application n'a jamais lue), la lecture lève une erreur reconnaissable plutôt qu'une simple `TypeError` :
 
 ```typescript
-import { isOfflineError } from "@rebasepro/client";
+import { isOfflineError } from "@corabase/client";
 
 try {
     await client.data.posts.find();
@@ -268,7 +268,7 @@ createRebaseClient({
 N'importe quel environnement peut rendre la base de données locale persistante en implémentant `OfflineStore` — une interface clé/valeur cloisonnée comportant une zone de cache de lecture et une zone de file d'attente. C'est ainsi que vous pouvez l'adosser à AsyncStorage dans React Native, ou au système de fichiers dans Electron :
 
 ```typescript no-verify
-import type { OfflineStore } from "@rebasepro/client";
+import type { OfflineStore } from "@corabase/client";
 
 class AsyncStorageOfflineStore implements OfflineStore {
     // Read cache: getCache, setCache, setCacheMany, deleteCache,
@@ -300,7 +300,7 @@ Le client n'est pas un réplica de votre base de données, et ne prétend pas l'
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@rebasepro/client";
+import type { CreateRebaseClientResult } from "@corabase/client";
 
 export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
     const offline = client.offline!;

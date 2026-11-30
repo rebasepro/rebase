@@ -61,7 +61,7 @@ export default defineConfig(() => ({
     },
     resolve: {
         alias: {
-            "@rebasepro/types": path.resolve(__dirname, "../types/src")
+            "@corabase/types": path.resolve(__dirname, "../types/src")
         }
     },
     // A runtime holds this package's source in memory for as long as it runs,

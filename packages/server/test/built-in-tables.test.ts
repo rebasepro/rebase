@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, type CompiledTable, type RlsPosture } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, type CompiledTable, type RlsPosture } from "@corabase/types";
 import { compileSchemaDefs } from "../src/schema/load-schema";
 import {
     builtInTableClash,
@@ -69,7 +69,7 @@ describe("withBuiltInTables", () => {
         expect(withBuiltInTables(declared, builtIns, message => warnings.push(message))).toBe(declared);
         expect(warnings).toHaveLength(1);
         expect(warnings[0]).toContain("Users are not served as a table");
-        expect(warnings[0]).toContain("rebase schema introspect --users");
+        expect(warnings[0]).toContain("corabase schema introspect --users");
     });
 });
 

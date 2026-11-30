@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import type { ColumnDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor } from "@corabase/types";
 import { propertyFromColumn } from "../../src/tables";
 import { wireColumnFromProperty, wireColumnOfDescriptor } from "../../src/collection_editor/property_column";
 

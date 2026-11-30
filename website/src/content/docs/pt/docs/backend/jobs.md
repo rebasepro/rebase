@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e21b0515cf58869
+sourceHash: fed3b383148859df
 title: Jobs em Segundo Plano
 sidebar_label: Jobs em Segundo Plano
 description: Uma fila de jobs durável, baseada em Postgres — trabalho que sobrevive a reinicializações, com novas tentativas com backoff e falhas mantidas em vez de descartadas.
@@ -22,7 +22,7 @@ Use-o para trabalhos que não podem ser perdidos e que não devem acontecer dent
 ## Habilitação
 
 :::note[Onde isso vai]
-**Runtime gerenciado** — em nenhum lugar. `jobs` aceita *funções* de handler, as quais nenhuma variável de ambiente e nenhum export de `backend/storage.ts` ou `backend/hooks.ts` pode carregar, de modo que um projeto estruturado inicialmente (scaffolded) não pode habilitar a fila. Execute `rebase eject` (ou crie um [servidor customizado](/docs/backend/custom-server/)) para acessá-la. `REBASE_JOB_WORKERS` no `.env` apenas decide se os workers de uma fila já habilitada são executados *neste* processo.
+**Runtime gerenciado** — em nenhum lugar. `jobs` aceita *funções* de handler, as quais nenhuma variável de ambiente e nenhum export de `backend/storage.ts` ou `backend/hooks.ts` pode carregar, de modo que um projeto estruturado inicialmente (scaffolded) não pode habilitar a fila. Execute `corabase eject` (ou crie um [servidor customizado](/docs/backend/custom-server/)) para acessá-la. `CORABASE_JOB_WORKERS` no `.env` apenas decide se os workers de uma fila já habilitada são executados *neste* processo.
 
 **Ejetado** — o bloco `jobs` em `initializeRebaseBackend({ … })`, como mostrado abaixo.
 
@@ -74,7 +74,7 @@ Um handler falha ao lançar um erro. Não existe `return false` — um booleano 
 
 - **Tentativas restantes** → volta para `pending`, com `run_at` adiado pelo backoff (1s, 5s, 25s … limitado a uma hora; sobrescreva com `backoff`).
 - **Sem tentativas restantes** → `failed`, e a linha *permanece*. Uma fila que descarta silenciosamente o que não pôde entregar é indistinguível de uma fila sem nada para fazer.
-- **Uma falha que nenhuma nova tentativa pode resolver** → lance `PermanentJobError`, de `@rebasepro/server`: o job vai para `failed` nesta tentativa, com a mensagem como seu `last_error`, em vez de consumir suas tentativas restantes.
+- **Uma falha que nenhuma nova tentativa pode resolver** → lance `PermanentJobError`, de `@corabase/server`: o job vai para `failed` nesta tentativa, com a mensagem como seu `last_error`, em vez de consumir suas tentativas restantes.
 
 ```sql
 SELECT task, attempts, last_error, updated_at
@@ -128,14 +128,14 @@ Uma instância reivindica apenas as tasks para as quais possui um handler. Duran
 
 ## Varreduras de órfãos no storage
 
-`rebase storage orphans` roda nesta fila quando ela está ativada: cada varredura e cada exclusão resultante de uma varredura é um job `storage.orphans`, com uma tentativa. O backend registra o handler por conta própria em cada processo com storage configurado, e somente os processos cujos workers de jobs estão ativados o executam. Uma varredura é limitada por `timeoutMs` como qualquer job, portanto, uma fonte grande demais para ser varrida em 15 minutos precisa de um `timeoutMs` maior, ou 0. Sem a fila, o servidor executa a varredura dentro do seu próprio processo. Consulte [a CLI](/docs/cli/#rebase-storage).
+`corabase storage orphans` roda nesta fila quando ela está ativada: cada varredura e cada exclusão resultante de uma varredura é um job `storage.orphans`, com uma tentativa. O backend registra o handler por conta própria em cada processo com storage configurado, e somente os processos cujos workers de jobs estão ativados o executam. Uma varredura é limitada por `timeoutMs` como qualquer job, portanto, uma fonte grande demais para ser varrida em 15 minutos precisa de um `timeoutMs` maior, ou 0. Sem a fila, o servidor executa a varredura dentro do seu próprio processo. Consulte [a CLI](/docs/cli/#corabase-storage).
 
 ## Webhooks duráveis
 
 O [`WebhookDispatcher`](/docs/recipes/webhooks) enfileira suas entregas na memória por padrão, o que significa que uma falha ou um deploy entre a alteração e a entrega descarta o evento. Forneça a ele a fila e cada entrega se tornará uma linha:
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@rebasepro/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
 const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
 

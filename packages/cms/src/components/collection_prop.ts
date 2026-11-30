@@ -1,4 +1,4 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A panel's `collection` and `path`, as the panel works with them: the

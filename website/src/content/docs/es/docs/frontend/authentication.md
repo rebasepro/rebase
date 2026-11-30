@@ -1,5 +1,5 @@
 ---
-sourceHash: e7967d4c27a9db2f
+sourceHash: dcbadd16bea65254
 title: Autenticación e inicio de sesión
 sidebar_label: Autenticación e inicio de sesión
 description: Configura el controlador de autenticación, la vista de inicio de sesión y la simulación de roles en tu frontend React de Corabase.
@@ -18,8 +18,8 @@ Corabase proporciona componentes y hooks de React listos para usar para la auten
 El hook `useRebaseAuthController` es el núcleo de la autenticación en el frontend. Administra el usuario actual, los tokens y la sesión:
 
 ```typescript
-import { useRebaseAuthController } from "@rebasepro/app";
-import { createRebaseClient } from "@rebasepro/client";
+import { useRebaseAuthController } from "@corabase/app";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: API_URL, websocketUrl: WS_URL });
 
@@ -45,14 +45,14 @@ Si tu aplicación inicia sesión con su propio proveedor (Clerk, Firebase Auth o
 client.setAuthTokenGetter(() => clerk.session?.getToken() ?? Promise.resolve(null));
 ```
 
-El `authController` situado junto a él informa entonces el usuario que ha iniciado sesión en tu proveedor (un `AuthController` de `@rebasepro/cms-types`) en lugar de envolver `client.auth`. El backend también debe aceptar el token: consulta [Adaptadores de autenticación personalizados](/docs/backend/auth-adapters) y [Tu propio proveedor de autenticación](/docs/sdk/your-own-auth-provider/) para obtener todos los detalles del lado del cliente.
+El `authController` situado junto a él informa entonces el usuario que ha iniciado sesión en tu proveedor (un `AuthController` de `@corabase/cms-types`) en lugar de envolver `client.auth`. El backend también debe aceptar el token: consulta [Adaptadores de autenticación personalizados](/docs/backend/auth-adapters) y [Tu propio proveedor de autenticación](/docs/sdk/your-own-auth-provider/) para obtener todos los detalles del lado del cliente.
 
 ## Vista de inicio de sesión
 
 El componente `LoginView` proporciona un formulario completo de inicio de sesión y registro:
 
 ```tsx
-import { LoginView } from "@rebasepro/app";
+import { LoginView } from "@corabase/app";
 
 function App() {
     if (!authController.user) {

@@ -1,11 +1,11 @@
-# @rebasepro/codegen
+# @corabase/codegen
 
 Generates typed TypeScript definitions from Corabase table descriptors — produces `Database` interface with `Row`, `Insert`, and `Update` types for each collection.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/codegen
+pnpm add @corabase/codegen
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -14,14 +14,14 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 
 ### Dependencies
 
-- `@rebasepro/common` — a runtime dependency (naming helpers)
-- `@rebasepro/types` — a peer dependency (types only)
+- `@corabase/common` — a runtime dependency (naming helpers)
+- `@corabase/types` — a peer dependency (types only)
 
 ## What This Package Does
 
-`@rebasepro/codegen` takes the compiled table descriptors — `TableDescriptor[]`, what `compileTables` from `@rebasepro/common` returns and `GET /api/schema/tables` serves — and produces TypeScript type files that provide full autocompletion when used with `@rebasepro/client`. It handles every Postgres column type, enums and `.oneOf()` unions, relations and junction pivots, JSON documents typed from their shapes, geopoints, vectors, and insert optionality from defaults, identities and stamps.
+`@corabase/codegen` takes the compiled table descriptors — `TableDescriptor[]`, what `compileTables` from `@corabase/common` returns and `GET /api/schema/tables` serves — and produces TypeScript type files that provide full autocompletion when used with `@corabase/client`. It handles every Postgres column type, enums and `.oneOf()` unions, relations and junction pivots, JSON documents typed from their shapes, geopoints, vectors, and insert optionality from defaults, identities and stamps.
 
-This is typically invoked via the CLI (`pnpm rebase generate-sdk`) rather than called directly.
+This is typically invoked via the CLI (`pnpm corabase generate-sdk`) rather than called directly.
 
 ## Key Exports
 
@@ -81,7 +81,7 @@ reads to another.
 
 ### Untrusted schemas
 
-`rebase generate-sdk --from <url>` generates from a remote contract, so slugs,
+`corabase generate-sdk --from <url>` generates from a remote contract, so slugs,
 column names and enum values come from that server. Every one of them is emitted
 as an escaped literal — untrusted input cannot add a declaration to the generated
 file. There is a test that asserts exactly this.
@@ -106,8 +106,8 @@ file. There is a test that asserts exactly this.
 ## Quick Start
 
 ```typescript
-import { generateSDK } from "@rebasepro/codegen";
-import { compileTables } from "@rebasepro/common";
+import { generateSDK } from "@corabase/codegen";
+import { compileTables } from "@corabase/common";
 import { posts, users } from "./backend/schema";
 
 const files = generateSDK(compileTables([posts, users]));
@@ -123,6 +123,6 @@ for (const file of files) {
 
 ## Related Packages
 
-- `@rebasepro/client` — Consumes the generated types for typed API calls
-- `@rebasepro/types` — Provides `TableDescriptor` and the column and relation types it reads
-- `@rebasepro/common` — Provides `compileTables`, which turns `defineTable` results into descriptors
+- `@corabase/client` — Consumes the generated types for typed API calls
+- `@corabase/types` — Provides `TableDescriptor` and the column and relation types it reads
+- `@corabase/common` — Provides `compileTables`, which turns `defineTable` results into descriptors

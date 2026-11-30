@@ -1,4 +1,4 @@
-import type { ColumnDescriptor, TableDescriptor } from "@rebasepro/types";
+import type { ColumnDescriptor, TableDescriptor } from "@corabase/types";
 
 /**
  * Line-level comparison of two generated `database.types.ts` files, and the

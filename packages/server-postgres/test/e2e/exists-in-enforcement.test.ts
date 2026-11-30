@@ -27,12 +27,12 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { sql as drizzleSql } from "drizzle-orm";
-import { policy, type PolicyExpression } from "@rebasepro/types";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { policy, type PolicyExpression } from "@corabase/types";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { policyToPostgres } from "../helpers/legacy-policies";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup.js";
 import { RLS_BOOTSTRAP_SQL } from "../../src/schema/rls-bootstrap-sql.js";
-import { applyAuthContext, ensureAppRole, REBASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
+import { applyAuthContext, ensureAppRole, CORABASE_USER_ROLE } from "../../src/security/rls-enforcement.js";
 
 let container: PgContainer;
 let pool: pg.Pool;
@@ -92,7 +92,7 @@ function expectedVisible(uid: string): string[] {
 async function visibleTo(uid: string): Promise<string[]> {
     const db = drizzle(pool);
     return db.transaction(async (tx) => {
-        await tx.execute(drizzleSql.raw(`SET LOCAL ROLE ${REBASE_USER_ROLE}`));
+        await tx.execute(drizzleSql.raw(`SET LOCAL ROLE ${CORABASE_USER_ROLE}`));
         await applyAuthContext(tx, { uid, roles: [] });
         const result = await tx.execute<{ id: string }>(drizzleSql.raw("SELECT id FROM public.documents ORDER BY id"));
         return result.rows.map(r => r.id).sort();
@@ -134,7 +134,7 @@ beforeAll(async () => {
     // The join table is read *inside* the policy, by the same role, so it needs
     // its own grant — a membership policy that cannot see the membership table
     // denies everything, which is fail-closed but not what anyone wrote.
-    await admin.query(`GRANT SELECT ON public.team_members, public.documents TO ${REBASE_USER_ROLE}`);
+    await admin.query(`GRANT SELECT ON public.team_members, public.documents TO ${CORABASE_USER_ROLE}`);
 }, 180_000);
 
 afterAll(async () => {

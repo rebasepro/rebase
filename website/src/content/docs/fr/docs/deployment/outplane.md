@@ -1,13 +1,13 @@
 ---
-sourceHash: 93d7cc40704c0d47
+sourceHash: db3ac9b4b254f102
 title: Déployer Corabase sur Out Plane
-description: Déployez un projet rebase init sur Out Plane — une application créée à partir de votre dépôt, le PostgreSQL managé d'Out Plane et le téléversement de fichiers dans un bucket Out Plane.
+description: Déployez un projet corabase init sur Out Plane — une application créée à partir de votre dépôt, le PostgreSQL managé d'Out Plane et le téléversement de fichiers dans un bucket Out Plane.
 sidebar_label: Out Plane
 ---
 
 [Out Plane](https://outplane.com) compile et exécute des applications à partir d'un dépôt GitHub, avec un PostgreSQL managé et des buckets compatibles S3 au sein de la même console, en Allemagne. Un backend Corabase se compose d'un conteneur et d'une base Postgres, il correspond donc à trois ressources Out Plane : une **application**, une **base de données** et un **bucket**.
 
-Cette page vous guide depuis un projet fraîchement créé avec `rebase init` jusqu'à une URL en production, sur une seule instance.
+Cette page vous guide depuis un projet fraîchement créé avec `corabase init` jusqu'à une URL en production, sur une seule instance.
 
 **Rédigé pour Corabase 0.32.0.** La version est figée dans le Dockerfile à l'étape 3 ; la mettre à jour plus tard revient simplement à modifier cette unique ligne.
 
@@ -22,7 +22,7 @@ Cette page vous guide depuis un projet fraîchement créé avec `rebase init` ju
 ## 1. Créer le projet et le pousser
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 cd my-app
 ```
 
@@ -45,7 +45,7 @@ Depuis le panneau **Connection** de la base de données, copiez la chaîne de co
 postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 ```
 
-**Utilisez `no-verify`, pas `require`.** Les deux chiffrent la connexion. Pour `psql`, `require` signifie également « ne pas vérifier le certificat auprès d'une autorité publique », mais le pilote Postgres utilisé par Corabase l'interprète comme « vérifier-le », et un certificat de base de données non signé publiquement échoue alors dès la première connexion avec l'erreur `self-signed certificate`. `no-verify` est la syntaxe propre au pilote correspondant à ce que `require` signifie partout ailleurs. Le guide Node.js d'Out Plane désactive lui-même cette vérification pour la même raison. La même URL fonctionne pour `rebase db push` depuis votre machine : la CLI la transmet au moteur de schéma Atlas avec `sslmode=require`.
+**Utilisez `no-verify`, pas `require`.** Les deux chiffrent la connexion. Pour `psql`, `require` signifie également « ne pas vérifier le certificat auprès d'une autorité publique », mais le pilote Postgres utilisé par Corabase l'interprète comme « vérifier-le », et un certificat de base de données non signé publiquement échoue alors dès la première connexion avec l'erreur `self-signed certificate`. `no-verify` est la syntaxe propre au pilote correspondant à ce que `require` signifie partout ailleurs. Le guide Node.js d'Out Plane désactive lui-même cette vérification pour la même raison. La même URL fonctionne pour `corabase db push` depuis votre machine : la CLI la transmet au moteur de schéma Atlas avec `sslmode=require`.
 
 ### Le rôle vers lequel Corabase bascule
 
@@ -115,12 +115,12 @@ Sous **Settings → Environment**, choisissez **Edit as .env** et collez :
 NODE_ENV=production
 DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 JWT_SECRET=<openssl rand -hex 32>
-REBASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
+CORABASE_SERVICE_KEY=<openssl rand -hex 32, a second one>
 CORS_ORIGINS=https://<your-app>.outplane.app
 FRONTEND_URL=https://<your-app>.outplane.app
 DISABLE_SELF_REGISTRATION=true
-REBASE_ADMIN_EMAIL=you@example.com
-REBASE_ADMIN_PASSWORD=<at least 12 characters>
+CORABASE_ADMIN_EMAIL=you@example.com
+CORABASE_ADMIN_PASSWORD=<at least 12 characters>
 STORAGE_TYPE=s3
 S3_BUCKET=<full bucket name, with its suffix>
 S3_REGION=auto
@@ -135,7 +135,7 @@ Cliquez ensuite sur **Save & deploy**. Out Plane n'applique les modifications d'
 À quoi servent les lignes les moins évidentes :
 
 - **`NODE_ENV=production`.** Out Plane ne le définit pas. Sans cela, le runtime démarre en mode développement, où le premier inconnu à s'inscrire devient administrateur.
-- **`REBASE_ADMIN_EMAIL` et `REBASE_ADMIN_PASSWORD`.** En production, le premier compte créé n'est pas promu administrateur ; ces variables définissent donc le premier administrateur. Le runtime crée le compte une seule fois, tant que la table des utilisateurs est vide. Voir [Votre premier administrateur](/docs/getting-started/deployment/#your-first-admin).
+- **`CORABASE_ADMIN_EMAIL` et `CORABASE_ADMIN_PASSWORD`.** En production, le premier compte créé n'est pas promu administrateur ; ces variables définissent donc le premier administrateur. Le runtime crée le compte une seule fois, tant que la table des utilisateurs est vide. Voir [Votre premier administrateur](/docs/getting-started/deployment/#your-first-admin).
 - **`S3_FORCE_PATH_STYLE=false`.** Corabase s'adresse par défaut à un endpoint S3 personnalisé selon le style de chemin (*path-style*), car MinIO et la plupart des stockages auto-hébergés le nécessitent. Les buckets Out Plane n'acceptent que les requêtes basées sur le sous-domaine (*virtual-hosted requests*, `https://<bucket>.obj.outplane.dev/…`), et les requêtes *path-style* échouent. Cette ligne est obligatoire.
 - **`S3_REGION=auto`.** Les buckets Out Plane sont globaux, et les clients signent avec `auto`.
 
@@ -143,7 +143,7 @@ L'adresse `outplane.app` de l'application apparaît dès que l'application est c
 
 ## 6. Ouvrir l'application
 
-Ouvrez l'URL de l'application. Un unique conteneur dessert le panneau d'administration sur `/` et l'API sur `/api`. Connectez-vous avec `REBASE_ADMIN_EMAIL` et `REBASE_ADMIN_PASSWORD`, puis modifiez le mot de passe.
+Ouvrez l'URL de l'application. Un unique conteneur dessert le panneau d'administration sur `/` et l'API sur `/api`. Connectez-vous avec `CORABASE_ADMIN_EMAIL` et `CORABASE_ADMIN_PASSWORD`, puis modifiez le mot de passe.
 
 Le premier démarrage crée toutes les tables nécessaires, y compris les vôtres, ainsi que leurs stratégies de sécurité au niveau des lignes (*row-level security*). Il n'y a aucune migration à exécuter au préalable. Téléversez un fichier depuis le panneau d'administration pour confirmer les paramètres du bucket : une erreur à cette étape signifie presque toujours qu'il manque le suffixe au nom du bucket ou que `S3_FORCE_PATH_STYLE=false` est absent.
 
@@ -165,21 +165,21 @@ L'autorisation de lire, écrire et lister les fichiers est déterminée par `sto
 
 ## Le schéma
 
-**Le runtime crée les tables manquantes au démarrage, y compris celles déclarées par `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` a pour valeur par défaut `ensure`, qui effectue des ajouts cumulatifs sur l'ensemble du schéma. Il crée les tables, colonnes et types enum manquants et applique leur sécurité au niveau des lignes, de sorte qu'une nouvelle table est disponible dès le déploiement suivant.
+**Le runtime crée les tables manquantes au démarrage, y compris celles déclarées par `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` a pour valeur par défaut `ensure`, qui effectue des ajouts cumulatifs sur l'ensemble du schéma. Il crée les tables, colonnes et types enum manquants et applique leur sécurité au niveau des lignes, de sorte qu'une nouvelle table est disponible dès le déploiement suivant.
 
 `ensure` ne modifie jamais ce qui existe déjà. Il ne change pas le type d'une colonne, ne supprime rien et n'édite pas les valeurs d'un enum existant, car un déploiement ne doit pas restructurer un schéma par effet secondaire.
 
-Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé — nécessite `rebase db push`, exécuté depuis une copie de travail locale :
+Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé — nécessite `corabase db push`, exécuté depuis une copie de travail locale :
 
 ```bash
-pnpm exec rebase db push --dry-run --database-url '<your DATABASE_URL>'
+pnpm exec corabase db push --dry-run --database-url '<your DATABASE_URL>'
 ```
 
 Examinez le SQL affiché lors de l'exécution à blanc (*dry run*), puis exécutez la commande à nouveau sans `--dry-run`. Une modification qui supprime des données nécessite également `--allow-destructive`.
 
 `db push` prépare chaque modification dans une copie temporaire du schéma, au sein d'une base de données nommée d'après la vôtre avec le suffixe `_dev_diff`. Créez-la une fois dans l'onglet **Access** de la base de données, avec le même rôle propriétaire que votre base de données.
 
-Pour les migrations versionnées, commitez les fichiers de migration avec `rebase db generate` et exécutez `pnpm exec rebase db migrate --database-url '<your DATABASE_URL>'` depuis une copie locale avant de pousser. Out Plane ne propose pas d'étape de *release* s'exécutant avant un déploiement.
+Pour les migrations versionnées, commitez les fichiers de migration avec `corabase db generate` et exécutez `pnpm exec corabase db migrate --database-url '<your DATABASE_URL>'` depuis une copie locale avant de pousser. Out Plane ne propose pas d'étape de *release* s'exécutant avant un déploiement.
 
 ## Étapes suivantes
 

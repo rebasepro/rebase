@@ -1,5 +1,5 @@
 ---
-sourceHash: f76fb5b27f8eb93c
+sourceHash: 9d67afbb6588ec49
 title: Entity Views
 sidebar_label: Entity Views
 description: Añade pestañas y vistas personalizadas a las páginas de detalles de entidades para previsualizaciones, analíticas, datos relacionados o interfaces de usuario personalizadas.
@@ -18,7 +18,7 @@ Las vistas de entidad te permiten añadir **pestañas** personalizadas a la pág
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ArticlePreview } from "../../../../../components/ArticlePreview";
 
@@ -42,7 +42,7 @@ tablas comparten. Una vista registrada solo se muestra en las tablas que nombran
 ```tsx
 // frontend/src/components/ArticlePreview.tsx
 import React from "react";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 
 export function ArticlePreview({ row, modifiedValues }: EntityCustomViewParams) {
     // modifiedValues has the unsaved, live form values; row is the saved

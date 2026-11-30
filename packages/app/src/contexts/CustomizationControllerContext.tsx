@@ -1,4 +1,4 @@
-import type { CustomizationController } from "@rebasepro/cms-types";
+import type { CustomizationController } from "@corabase/cms-types";
 import React from "react";
 
 /** `null` outside `<Rebase>` — see {@link RebaseDataContext}. */

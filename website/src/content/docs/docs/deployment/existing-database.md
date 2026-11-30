@@ -1,7 +1,7 @@
 ---
 title: Running on an existing or shared database
 sidebar_label: Existing or shared database
-description: Run Corabase on a PostgreSQL database it does not own — a cluster shared with other apps, a second Corabase project, Supabase, or a database a DBA locks down — with the rls settings, rebase doctor --database and rebase db request-role migrate.
+description: Run Corabase on a PostgreSQL database it does not own — a cluster shared with other apps, a second Corabase project, Supabase, or a database a DBA locks down — with the rls settings, corabase doctor --database and corabase db request-role migrate.
 ---
 
 ## The problem
@@ -12,7 +12,7 @@ sees. The connection role owns the tables and bypasses RLS; each request
 switches to `rebase_user` inside its transaction.
 
 That works on a database Corabase owns outright: Corabase Cloud, the Docker setup
-`rebase init` scaffolds, the managed development database. It rests on two
+`corabase init` scaffolds, the managed development database. It rests on two
 assumptions:
 
 1. Only this project's server can become `rebase_user`.
@@ -45,7 +45,7 @@ without it, so a project that sets nothing behaves exactly as before.
 ## Check the database first
 
 ```bash
-rebase doctor --database
+corabase doctor --database
 ```
 
 It reads the catalogue of the project's database and changes nothing. It
@@ -64,10 +64,10 @@ reports:
 Each finding comes with the SQL to run as a database administrator, the
 setting that adapts Corabase to the database instead, or both. It exits 1 when a
 finding is a failure, so it can gate a deployment. It checks the database
-against the settings it can see: the `REBASE_RLS_*` variables, then the request
+against the settings it can see: the `CORABASE_RLS_*` variables, then the request
 roles a server boot recorded in the database.
 
-`npx @rebasepro/rls-check` audits the policies themselves, on any Postgres. On
+`npx @corabase/rls-check` audits the policies themselves, on any Postgres. On
 a Corabase database it reads the request role the same way; name it with
 `--request-role` when it is not recorded yet.
 
@@ -76,7 +76,7 @@ a Corabase database it reads the request role the same way; name it with
 Set them on the database declaration in `backend/resources.ts`:
 
 ```ts
-import { database } from "@rebasepro/types";
+import { database } from "@corabase/types";
 
 export const main = database({
     rls: {
@@ -92,21 +92,21 @@ code, such as the role name when staging and production share a cluster.
 
 | Setting | Environment variable | Default | Alternatives |
 |---|---|---|---|
-| `requestRole` | `REBASE_RLS_REQUEST_ROLE` (a single name) | `"rebase_user"` | Any role name. `{ anonymous, signedIn }` to run callers with no session as one role and signed-in callers as another. In the driver's code, a function of the request's identity. |
+| `requestRole` | `CORABASE_RLS_REQUEST_ROLE` (a single name) | `"rebase_user"` | Any role name. `{ anonymous, signedIn }` to run callers with no session as one role and signed-in callers as another. In the driver's code, a function of the request's identity. |
 | `requestRoles` | none | derived from `requestRole` | Every role a function-valued `requestRole` can return, so each can be provisioned, granted and checked. Required with a function. |
-| `provisionRole` | `REBASE_RLS_PROVISION_ROLE` | `"auto"`: create the role if missing and grant this connection the right to switch to it | `"never"`: the role and the membership are yours. Boot checks both and fails with the SQL to run. |
-| `grants` | `REBASE_RLS_GRANTS` | `"schema"`: every table and sequence in the schemas Corabase serves that the connection may grant on, plus default privileges for tables created later | `"managed"`: only the tables Corabase serves, and no default privileges. `"none"`: Corabase grants nothing; a table you have not granted is refused. |
-| `policyTarget` | `REBASE_RLS_POLICY_TARGET` | `"public"` | `"requestRole"`: permissive policies apply only to the request role(s). Restrictive policies still apply to everyone. |
-| `adminPolicies` | `REBASE_RLS_ADMIN_POLICIES` | `"adminRole"`: policies only the server context or an admin can pass (the baseline, `roles: ["admin"]`) are written `TO rebase_admin`, and admin requests run as `<request role>_admin` | `"public"`: those policies are `TO public` and admins run as the request role, as before this setting existed. |
-| `defaultPolicies` | `REBASE_RLS_DEFAULT_POLICIES` | `true` | `false`: no table gets the server-or-admin baseline. A table's own `defaultPolicies: false` still decides for it. |
+| `provisionRole` | `CORABASE_RLS_PROVISION_ROLE` | `"auto"`: create the role if missing and grant this connection the right to switch to it | `"never"`: the role and the membership are yours. Boot checks both and fails with the SQL to run. |
+| `grants` | `CORABASE_RLS_GRANTS` | `"schema"`: every table and sequence in the schemas Corabase serves that the connection may grant on, plus default privileges for tables created later | `"managed"`: only the tables Corabase serves, and no default privileges. `"none"`: Corabase grants nothing; a table you have not granted is refused. |
+| `policyTarget` | `CORABASE_RLS_POLICY_TARGET` | `"public"` | `"requestRole"`: permissive policies apply only to the request role(s). Restrictive policies still apply to everyone. |
+| `adminPolicies` | `CORABASE_RLS_ADMIN_POLICIES` | `"adminRole"`: policies only the server context or an admin can pass (the baseline, `roles: ["admin"]`) are written `TO rebase_admin`, and admin requests run as `<request role>_admin` | `"public"`: those policies are `TO public` and admins run as the request role, as before this setting existed. |
+| `defaultPolicies` | `CORABASE_RLS_DEFAULT_POLICIES` | `true` | `false`: no table gets the server-or-admin baseline. A table's own `defaultPolicies: false` still decides for it. |
 | `required` | none | `true`: a declared table the database does not protect (row-level security off, its declared policies missing) is not served when the boot provisions nothing | `false`: serve this database's tables anyway, and name them at boot. For a schema another tool owns and an app that enforces access itself; see "Another tool owns the schema" below. A table's own `rlsRequired` decides for it. |
 | `inheritRoles` | none | `[]` | Roles granted to the request role `WITH INHERIT TRUE`, so policies written `TO` them apply. With an `{ anonymous, signedIn }` request role, only the signed-in one gets them; with a function, the setting is refused. PostgreSQL 16 and newer; refused on 15 and older. |
-| `identity` | `REBASE_RLS_IDENTITY` (named forms) | `"rebase"`: `app.uid`, `app.user_roles`, `app.is_anonymous`, `app.jwt` | `"supabase"`: also `request.jwt.claims`, `request.jwt.claim.sub` and `request.jwt.claim.role`, so `auth.uid()` and `auth.jwt()` see the caller. In the driver's code, a function returning extra settings. The `app.*` settings are always set. |
-| `sharedRole` | `REBASE_RLS_SHARED_ROLE` | `"warn"` when another login can switch into the request role | `"refuse"`: fail the boot. `"ignore"`: say nothing. |
+| `identity` | `CORABASE_RLS_IDENTITY` (named forms) | `"rebase"`: `app.uid`, `app.user_roles`, `app.is_anonymous`, `app.jwt` | `"supabase"`: also `request.jwt.claims`, `request.jwt.claim.sub` and `request.jwt.claim.role`, so `auth.uid()` and `auth.jwt()` see the caller. In the driver's code, a function returning extra settings. The `app.*` settings are always set. |
+| `sharedRole` | `CORABASE_RLS_SHARED_ROLE` | `"warn"` when another login can switch into the request role | `"refuse"`: fail the boot. `"ignore"`: say nothing. |
 
 The function forms of `requestRole` and `identity` are accepted only in the
 driver's own `rls` block, which takes the same settings. `policyTarget`,
-`adminPolicies` and `defaultPolicies` change the policy SQL that `rebase db
+`adminPolicies` and `defaultPolicies` change the policy SQL that `corabase db
 generate` writes, and the CLI cannot read the driver's code, so set those on
 the declaration or in the environment. A boot that finds them only in the driver's code refuses
 to start.
@@ -129,15 +129,15 @@ Give each project, and each deployment that shares a cluster, a role of its
 own:
 
 ```bash
-REBASE_RLS_REQUEST_ROLE=acme_prod_user
+CORABASE_RLS_REQUEST_ROLE=acme_prod_user
 ```
 
 A database that has already run as `rebase_user` records that, so first move
 it:
 
 ```bash
-rebase db request-role migrate --to acme_prod_user --dry-run
-rebase db request-role migrate --to acme_prod_user
+corabase db request-role migrate --to acme_prod_user --dry-run
+corabase db request-role migrate --to acme_prod_user
 ```
 
 The command creates the new role if it is missing, re-issues in this database
@@ -151,9 +151,9 @@ nothing here needs them. `--dry-run` prints the same statements and changes
 nothing. On a terminal it asks before it runs; with no terminal it refuses
 without `--yes`.
 
-Then set `REBASE_RLS_REQUEST_ROLE` on every server that uses the database.
+Then set `CORABASE_RLS_REQUEST_ROLE` on every server that uses the database.
 
-`rebase doctor --database` also reports that every role on the cluster may
+`corabase doctor --database` also reports that every role on the cluster may
 connect to the database, with the `REVOKE CONNECT … FROM PUBLIC` that stops
 it. Corabase does not run that itself on a database it does not own.
 
@@ -164,7 +164,7 @@ policies written against them with `auth.uid()`. To have those policies apply
 to Corabase's requests unchanged:
 
 ```ts
-import { database } from "@rebasepro/types";
+import { database } from "@corabase/types";
 
 export const main = database({
     rls: {
@@ -191,7 +191,7 @@ such as `requestRole: "acme_user", inheritRoles: ["authenticated"]`. With an
 to the anonymous one.
 
 Supabase's stock default privileges have granted tables created in `public` to
-`anon` and `authenticated`; check your project's. Run `rebase doctor --database`
+`anon` and `authenticated`; check your project's. Run `corabase doctor --database`
 and `rls-check` after the first boot to see what those roles can reach.
 
 ### Another tool owns the schema, and the app enforces access
@@ -229,7 +229,7 @@ export const invoices = defineTable("invoices", {
 ```
 
 Corabase emits no RLS or policy DDL for `"external"` tables and never prunes
-their policies (`--prune-policies`), while boot and `rebase doctor` still
+their policies (`--prune-policies`), while boot and `corabase doctor` still
 verify that `ENABLE ROW LEVEL SECURITY` is active on the table in Postgres.
 
 For tables that still declare Corabase rules on a database another tool owns,
@@ -251,7 +251,7 @@ by Postgres: keep sign-in, roles and hooks doing that job.
 When the connection may not create roles, or roles live in Terraform:
 
 ```bash
-REBASE_RLS_PROVISION_ROLE=never
+CORABASE_RLS_PROVISION_ROLE=never
 ```
 
 Boot then checks the role and the membership and fails with the SQL to run,
@@ -259,7 +259,7 @@ instead of trying to create them. To hand that SQL to the administrator
 beforehand:
 
 ```bash
-rebase db provision --print > request-role.sql
+corabase db provision --print > request-role.sql
 ```
 
 It prints, for each request role, the statements that create it
@@ -302,8 +302,8 @@ GRANT rebase_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
 
 On PostgreSQL 15 and older, create `rebase_user_admin` with `INHERIT` and
 leave out the `WITH` options. Where `rebase_admin` cannot be created at all,
-boot and `rebase db push` write those policies `TO public`, as they were
-before, and admins keep running as the request role. `rebase doctor --database`
+boot and `corabase db push` write those policies `TO public`, as they were
+before, and admins keep running as the request role. `corabase doctor --database`
 reports which of these you have.
 
 #### Admin reads use the owner's indexes
@@ -324,7 +324,7 @@ subject to row-level security holds them, boot writes no companions and drops
 any it finds. Companions need PostgreSQL 16 or later, because on 15 and older
 the connection would inherit the role. Only boot writes them. `policies.sql`
 and migrations never create one, but they drop the companion of every policy
-they rewrite that no longer earns one. `rebase db push` and `rebase db migrate`
+they rewrite that no longer earns one. `corabase db push` and `corabase db migrate`
 also drop any companion whose rule is gone. A narrowed or removed admin rule
 therefore stops admitting every admin even where boot provisions nothing.
 Under `provisionRole: "never"`, create the role yourself:
@@ -352,13 +352,13 @@ whose role is `rebase_admin_request`.
 When `public` holds tables Corabase should not reach:
 
 ```bash
-REBASE_RLS_GRANTS=managed
+CORABASE_RLS_GRANTS=managed
 ```
 
 Corabase then grants the request role only the tables it serves: declared
 tables, junction tables, and its own row-secured tables. It sets no default
 privileges in shared schemas and revokes nothing already granted.
-`rebase doctor --database` lists the tables in Corabase's schemas that it does
+`corabase doctor --database` lists the tables in Corabase's schemas that it does
 not serve.
 
 Another way out is a schema of Corabase's own: set `schema` on each `defineTable`.
@@ -381,9 +381,9 @@ we expect; check them with your provider.
 
 ## Related
 
-- [Database Commands](/docs/cli/database/): `rebase db request-role` and
-  `rebase db provision`
-- [CLI reference](/docs/cli/#rebase-doctor): `rebase doctor --database`
+- [Database Commands](/docs/cli/database/): `corabase db request-role` and
+  `corabase db provision`
+- [CLI reference](/docs/cli/#corabase-doctor): `corabase doctor --database`
 - [rls-check](/docs/rls-check/): audit the policies on any Postgres
 - [Security Rules (RLS)](/docs/collections/security-rules/): the policies
   Corabase writes for each table

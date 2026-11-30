@@ -18,10 +18,10 @@ import {
     Tooltip,
     Typography,
     type StatusTone
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { idNum, useLogTail } from "./useLogTail";
 import type { LogEntry, LogTransport } from "./useLogTail";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import { LoadFailureView } from "../load-failure-view";
 import { entriesToJsonLines, entryToJson, formatFieldValue, hasMetadata, isNoisyLogEntry, pillFields, requestSummary, statusTone } from "./logEntryView";
 

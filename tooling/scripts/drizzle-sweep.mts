@@ -3,8 +3,8 @@
  * canonical, Drizzle-style one.
  *
  * Contract: `tooling/scripts/drizzle-alignment-renames.json` lists the 20
- * retired spellings and what each becomes. The printers (`rebase migrate
- * collections-to-tables`, `rebase schema introspect`, the Studio schema editor)
+ * retired spellings and what each becomes. The printers (`corabase migrate
+ * collections-to-tables`, `corabase schema introspect`, the Studio schema editor)
  * already write the canonical spelling; this converts what people wrote by hand.
  *
  *   col.varchar(160)                    → col.varchar({ length: 160 })
@@ -20,7 +20,7 @@
  * `--include-dirty` to convert it anyway) and reports what it could not
  * convert, with the line and the reason, instead of guessing.
  *
- * Run (from the repository, so `@rebasepro/*` resolves to source for --verify):
+ * Run (from the repository, so `@corabase/*` resolves to source for --verify):
  *
  *   TSX_TSCONFIG_PATH=tsconfig.typecheck.json node --import tsx \
  *     tooling/scripts/drizzle-sweep.mts [options] <file or dir>...
@@ -871,20 +871,20 @@ export function stableRender(value: unknown): string {
     return JSON.stringify(render(value));
 }
 
-type SchemaModule = typeof import("@rebasepro/server/schema");
-type CommonModule = typeof import("@rebasepro/common");
+type SchemaModule = typeof import("@corabase/server/schema");
+type CommonModule = typeof import("@corabase/common");
 
 let schemaModule: Promise<SchemaModule> | undefined;
-/** `@rebasepro/server/schema`, as the project resolves it (in this repository: the source, via tsconfig paths). */
+/** `@corabase/server/schema`, as the project resolves it (in this repository: the source, via tsconfig paths). */
 async function loadSchema(): Promise<SchemaModule> {
-    schemaModule ??= import("@rebasepro/server/schema");
+    schemaModule ??= import("@corabase/server/schema");
     return schemaModule;
 }
 
-/** The compiler, when it resolves (a project of your own may not list `@rebasepro/common`): the check then compares definitions only. */
+/** The compiler, when it resolves (a project of your own may not list `@corabase/common`): the check then compares definitions only. */
 async function loadCommon(): Promise<CommonModule | undefined> {
     try {
-        return await import("@rebasepro/common");
+        return await import("@corabase/common");
     } catch {
         return undefined;
     }

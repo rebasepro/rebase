@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/server",
+  "name": "@corabase/server",
   "version": "0.38.1",
   "description": "Backend core of Corabase, the open-source Postgres BaaS — REST, auth, RLS, realtime, storage, functions and cron over your Postgres",
   "keywords": [
@@ -74,10 +74,10 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
-    "@rebasepro/client": "workspace:*",
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/utils": "workspace:*",
+    "@corabase/client": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/utils": "workspace:*",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
     "jsonwebtoken": "^9.0.3",
@@ -86,8 +86,8 @@
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",
-    "@rebasepro/mcp-apps": "workspace:*",
-    "@rebasepro/rls-check": "workspace:*",
+    "@corabase/mcp-apps": "workspace:*",
+    "@corabase/rls-check": "workspace:*",
     "@types/jest": "^30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.1.2",

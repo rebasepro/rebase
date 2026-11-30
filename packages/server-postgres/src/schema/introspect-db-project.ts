@@ -37,12 +37,12 @@ function declaredDependencies(manifestPath: string): Set<string> {
 
 /**
  * The project root above a directory: the first ancestor holding a
- * `rebase.json`, or `undefined` when none does within reach.
+ * `corabase.json`, or `undefined` when none does within reach.
  */
 export function findProjectRoot(from: string): string | undefined {
     let dir = path.resolve(from);
     for (let level = 0; level < MAX_LEVELS; level++) {
-        if (fs.existsSync(path.join(dir, "rebase.json"))) return dir;
+        if ((fs.existsSync(path.join(dir, "corabase.json")) || fs.existsSync(path.join(dir, "rebase.json")))) return dir;
         const parent = path.dirname(dir);
         if (parent === dir) return undefined;
         dir = parent;
@@ -53,13 +53,13 @@ export function findProjectRoot(from: string): string | undefined {
 /**
  * The `frontend/src/cms` directory introspection writes `customizeTable`
  * files into, or `undefined` when the project has no frontend that can import
- * `@rebasepro/cms`.
+ * `@corabase/cms`.
  *
- * The project root is the one above the schema directory (`rebase.json`), or —
+ * The project root is the one above the schema directory (`corabase.json`), or —
  * in a layout without one — the parent of `backend/`. The frontend is
  * `<root>/frontend`, and it counts only when a manifest on the path a
  * `frontend/src/cms/<table>.tsx` resolves bare specifiers along (the frontend's
- * own `package.json`, then the root's) declares `@rebasepro/cms`: that is the
+ * own `package.json`, then the root's) declares `@corabase/cms`: that is the
  * import the file opens with, and a headless project could not resolve it.
  */
 export function detectCmsDir(schemaDir: string): string | undefined {

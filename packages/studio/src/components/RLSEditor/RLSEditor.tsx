@@ -1,4 +1,4 @@
-import { useTableDescriptors } from "@rebasepro/app";
+import { useTableDescriptors } from "@corabase/app";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import {
@@ -18,9 +18,9 @@ import {
     Tabs,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useRebaseContext, ErrorView, useTranslation } from "@rebasepro/app";
-import { REBASE_INTERNAL_SCHEMAS, JUNCTION_TABLES_SQL } from "@rebasepro/common";
+} from "@corabase/ui";
+import { useRebaseContext, ErrorView, useTranslation } from "@corabase/app";
+import { CORABASE_INTERNAL_SCHEMAS, JUNCTION_TABLES_SQL } from "@corabase/common";
 import { readPolicyRoles } from "./policyListing";
 import { DirectRlsPoliciesPanel } from "./DirectRlsPoliciesPanel";
 import { classifyTableClient, mapsTable, servedJunctionsOf, TablePolicies, type TableCategory } from "./TablePolicies";
@@ -29,8 +29,8 @@ import { classifyTableClient, mapsTable, servedJunctionsOf, TablePolicies, type 
 export const RLS_TABLE_PARAM = "table";
 
 // Re-exported for the components that used to import it from here.
-export type { PostgresPolicy } from "@rebasepro/types";
-import type { PostgresPolicy } from "@rebasepro/types";
+export type { PostgresPolicy } from "@corabase/types";
+import type { PostgresPolicy } from "@corabase/types";
 
 interface TableRLSStatus {
     schemaName: string;
@@ -301,7 +301,7 @@ const RLSEditorInspector = ({ apiUrl: _apiUrl = "" }: { apiUrl?: string }) => {
                 // a dependency: depending on the selection made picking a
                 // table re-read the whole catalogue, and the first load (which
                 // picks one) run twice.
-                const firstUserTable = sortedTables.find(t => !REBASE_INTERNAL_SCHEMAS.includes(t.schemaName)) ?? sortedTables[0];
+                const firstUserTable = sortedTables.find(t => !CORABASE_INTERNAL_SCHEMAS.includes(t.schemaName)) ?? sortedTables[0];
                 setSelectedTableRef.current(previous => previous ?? `${firstUserTable.schemaName}.${firstUserTable.tableName}`);
             }
 

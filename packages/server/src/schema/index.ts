@@ -1,15 +1,15 @@
 /**
- * `@rebasepro/server/schema` — what a `backend/schema/*.ts` file imports.
+ * `@corabase/server/schema` — what a `backend/schema/*.ts` file imports.
  *
  * The table builders, the policy expression builder and the authoring types,
- * re-exported from `@rebasepro/types`, and nothing else: importing this entry
- * evaluates no server module. A schema file must load in `rebase db generate`
+ * re-exported from `@corabase/types`, and nothing else: importing this entry
+ * evaluates no server module. A schema file must load in `corabase db generate`
  * without booting a server, and a frontend must be able to
  * `import type { posts } from "../backend/schema"` with no server runtime in
  * its bundle. `test/schema-subpath-graph.test.ts` holds that line.
  *
  * ```ts
- * import { defineTable, col, rel, policy } from "@rebasepro/server/schema";
+ * import { defineTable, col, rel, policy } from "@corabase/server/schema";
  * ```
  *
  * @module
@@ -29,7 +29,7 @@ export {
     isViewDef,
     defineRpc,
     isRpcDef
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 export type {
     // Tables and views as authored.
@@ -89,4 +89,4 @@ export type {
     PolicyCondition,
     PolicyShorthand,
     PolicyOperand
-} from "@rebasepro/types";
+} from "@corabase/types";

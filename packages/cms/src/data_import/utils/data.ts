@@ -1,9 +1,9 @@
 import { getPropertyInPath } from "../../util";
-import { AuthController, AdminCollection, CollectionRegistryController, isPropertyBuilder, ArrayProperty, DataType, Properties, Property, EntityReference, GeoPoint, Vector, Entity } from "@rebasepro/cms-types";
+import { AuthController, AdminCollection, CollectionRegistryController, isPropertyBuilder, ArrayProperty, DataType, Properties, Property, EntityReference, GeoPoint, Vector, Entity } from "@corabase/cms-types";
 import { unflattenObject } from "./transforms";
 import { ColumnTarget, importColumns } from "./import_columns";
-import { inferTypeFromValue, readNumberExactly } from "@rebasepro/inference";
-import { mergeDeep } from "@rebasepro/utils";
+import { inferTypeFromValue, readNumberExactly } from "@corabase/inference";
+import { mergeDeep } from "@corabase/utils";
 
 /** What the conversion asks of the collection registry: the collection a reference points into. */
 export type ImportCollectionLookup = Pick<CollectionRegistryController, "getCollection">;

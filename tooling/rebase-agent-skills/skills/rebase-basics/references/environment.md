@@ -2,18 +2,18 @@
 
 ## `loadEnv()` Function
 
-Corabase provides `loadEnv()` from `@rebasepro/server` to validate and load environment variables with Zod. Call it **after** your `.env` file has been loaded (e.g. via `dotenv.config()`). It does NOT load `.env` files itself.
+Corabase provides `loadEnv()` from `@corabase/server` to validate and load environment variables with Zod. Call it **after** your `.env` file has been loaded (e.g. via `dotenv.config()`). It does NOT load `.env` files itself.
 
 ### Behavior
 
-- **Auto-generates** `JWT_SECRET` and `REBASE_SERVICE_KEY` in non-production mode so developers can start without manual setup, cached in `.rebase-dev-secrets.json` so a restart keeps them
+- **Auto-generates** `JWT_SECRET` and `CORABASE_SERVICE_KEY` in non-production mode so developers can start without manual setup, cached in `.rebase-dev-secrets.json` so a restart keeps them
 - **Generates nothing** in production: an unset `JWT_SECRET` fails validation (`JWT_SECRET: is required`)
 - Returns a fully typed, validated env object
 
 ### Signature
 
 ```typescript
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 
 // Basic — just Corabase env vars:
 export const env = loadEnv();
@@ -46,21 +46,21 @@ Everything `rebaseEnvSchema` declares — what an **ejected** project's own
 `backend/src/env.ts` validates.
 
 > **IMPORTANT FOR AGENTS:** this is not the whole environment a project reads. A
-> project booted by the **runtime** (`rebase dev`, `rebase start`, the published
-> image — the default, and what `rebase init` scaffolds) uses `loadBootEnv`,
+> project booted by the **runtime** (`corabase dev`, `corabase start`, the published
+> image — the default, and what `corabase init` scaffolds) uses `loadBootEnv`,
 > which extends this schema with the variables the runtime itself owns, among
-> them: `SMTP_*`, `APP_NAME` and `EMAIL_LOGO_URL`; `REBASE_SERVE_STATIC`,
-> `REBASE_MIGRATE_ON_BOOT`, `REBASE_PROVISION`,
-> `REBASE_METRICS`, `REBASE_METRICS_TOKEN`, `LOG_LEVEL`; `STORAGE_PUBLIC_READ`
+> them: `SMTP_*`, `APP_NAME` and `EMAIL_LOGO_URL`; `CORABASE_SERVE_STATIC`,
+> `CORABASE_MIGRATE_ON_BOOT`, `CORABASE_PROVISION`,
+> `CORABASE_METRICS`, `CORABASE_METRICS_TOKEN`, `LOG_LEVEL`; `STORAGE_PUBLIC_READ`
 > and `STORAGE_ALLOW_ANY_AUTHENTICATED`; `AUTH_REQUIRE`,
 > `AUTH_ALLOW_USER_LOOKUP`, `AUTH_MAGIC_LINK`, `AUTH_EMAIL_OTP`,
 > `AUTH_COOKIE_SAME_SITE`, `AUTH_DEFAULT_ROLE`, `CAPTCHA_*`, and the
 > `<PROVIDER>_CLIENT_*` pairs of every OAuth provider past Google
-> (`GITHUB`, `MICROSOFT`, `APPLE_*`, …); `REBASE_MCP_ENABLED`, `REBASE_BASE_PATH`,
-> `REBASE_ENABLE_SWAGGER`, `REBASE_MAX_BODY_SIZE`, `REBASE_COMPRESSION`,
-> `REBASE_HISTORY`, `REBASE_PUSH` and `REBASE_VAPID_*`; and the split-deployment set `REBASE_ROLE`,
-> `REBASE_CRON_SCHEDULER`, `REBASE_JOB_WORKERS`, `REBASE_FUNCTIONS_ONLY`,
-> `REBASE_FUNCTIONS_EXCLUDE`, `REBASE_FUNCTIONS_UPSTREAM`. Do not tell a user a
+> (`GITHUB`, `MICROSOFT`, `APPLE_*`, …); `CORABASE_MCP_ENABLED`, `CORABASE_BASE_PATH`,
+> `CORABASE_ENABLE_SWAGGER`, `CORABASE_MAX_BODY_SIZE`, `CORABASE_COMPRESSION`,
+> `CORABASE_HISTORY`, `CORABASE_PUSH` and `CORABASE_VAPID_*`; and the split-deployment set `CORABASE_ROLE`,
+> `CORABASE_CRON_SCHEDULER`, `CORABASE_JOB_WORKERS`, `CORABASE_FUNCTIONS_ONLY`,
+> `CORABASE_FUNCTIONS_EXCLUDE`, `CORABASE_FUNCTIONS_UPSTREAM`. Do not tell a user a
 > variable "is not supported" because it is missing from the table below.
 
 | Variable | Type | Default | Required | Description |
@@ -76,7 +76,7 @@ Everything `rebaseEnvSchema` declares — what an **ejected** project's own
 | `JWT_REFRESH_EXPIRES_IN` | `string` | `"30d"` | No | Refresh token TTL. Sliding — each rotation re-ups it |
 | `JWT_PRIVATE_KEY` | `string` (PEM) | — | No | Sign access tokens asymmetrically (RS256). Accepts a real-newline PEM, a `\n`-escaped PEM, or base64 of the whole PEM |
 | `JWT_KEY_ID` | `string` | `"default"` | No | The `kid` naming `JWT_PRIVATE_KEY` in the token header and the JWKS |
-| `REBASE_SERVICE_KEY` | `string` | Auto-generated in dev | No | Static key for server-to-server auth |
+| `CORABASE_SERVICE_KEY` | `string` | Auto-generated in dev | No | Static key for server-to-server auth |
 | `GOOGLE_CLIENT_ID` | `string` | — | No | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | `string` | — | No | Google OAuth client secret |
 | `ALLOW_REGISTRATION` | `"true" \| "false"` | `"false"` | No | Allow public user registration. The first user on an empty table is admitted regardless |
@@ -107,14 +107,14 @@ Everything `rebaseEnvSchema` declares — what an **ejected** project's own
 `loadEnv()` enforces these rules when `NODE_ENV=production`:
 
 1. `CORS_ORIGINS` or `FRONTEND_URL` **must** be set
-2. `JWT_SECRET` **must** be set (nothing is generated). `REBASE_SERVICE_KEY` is optional: unset, the backend boots with no service key
+2. `JWT_SECRET` **must** be set (nothing is generated). `CORABASE_SERVICE_KEY` is optional: unset, the backend boots with no service key
 3. No environment variable may contain a localhost/loopback URL (unless `ALLOW_LOCALHOST_IN_PRODUCTION=true`)
 
 ### Auto-Generated Dev Secrets
 
-In non-production mode, `loadEnv()` automatically generates cryptographically secure random values for `JWT_SECRET` and `REBASE_SERVICE_KEY` using `crypto.randomBytes(48).toString("hex")` when they are not set, and caches them in `.rebase-dev-secrets.json`. This means:
+In non-production mode, `loadEnv()` automatically generates cryptographically secure random values for `JWT_SECRET` and `CORABASE_SERVICE_KEY` using `crypto.randomBytes(48).toString("hex")` when they are not set, and caches them in `.rebase-dev-secrets.json`. This means:
 
 - **Developers can start immediately** without creating a `.env` file
 - **Sessions survive a restart**: the next boot reads the same secrets back out of the cache (an info line names the file the first time)
-- Only when the cache cannot be written (a read-only or containerised working directory) are the secrets ephemeral; then a warning is emitted: `⚠️ Auto-generated secrets for: JWT_SECRET, REBASE_SERVICE_KEY. These are ephemeral — existing tokens will be invalidated on restart.`
+- Only when the cache cannot be written (a read-only or containerised working directory) are the secrets ephemeral; then a warning is emitted: `⚠️ Auto-generated secrets for: JWT_SECRET, CORABASE_SERVICE_KEY. These are ephemeral — existing tokens will be invalidated on restart.`
 - Set these values explicitly in `.env` for anything that is not a development machine

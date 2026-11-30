@@ -108,7 +108,7 @@ else
 fi
 
 # The Cloud console's suite, which CI runs from this repository because the
-# console resolves @rebasepro/* to this checkout. It needs saas/ beside the
+# console resolves @corabase/* to this checkout. It needs saas/ beside the
 # packages; CI skips it with a notice when it cannot check that repository out,
 # and so does this.
 if [ -d "./saas" ]; then

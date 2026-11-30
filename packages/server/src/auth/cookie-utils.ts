@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import { AUTH_FLOW_HEADER, type AuthResponsePayload } from "@rebasepro/types";
+import { AUTH_FLOW_HEADER, type AuthResponsePayload } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import type { CookieAuthConfig } from "./routes";
 import { jwtOf, MAX_COOKIE_AGE_MS } from "./jwt";
@@ -117,7 +117,7 @@ export function clearRefreshCookie(c: Context<HonoEnv>, cookieAuth: CookieAuthCo
  *
  * An empty string is no token, wherever it comes from. In cookie mode every
  * response this server sends carries `refreshToken: ""` (see
- * `redactRefreshToken`), and a client that echoes it back — `@rebasepro/client`
+ * `redactRefreshToken`), and a client that echoes it back — `@corabase/client`
  * did, on every refresh from a live tab — is presenting nothing. Taking the
  * body's `""` as the token, or refusing it at the schema, kept the cookie
  * beside it from ever being read.

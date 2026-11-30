@@ -7,7 +7,7 @@
  * 404), a 409 is whatever the test says, and `online: false` is a network error
  * before the request reaches anything.
  */
-import { RebaseApiError, type FindParams, type FindResult, type WriteOptions } from "@rebasepro/types";
+import { RebaseApiError, type FindParams, type FindResult, type WriteOptions } from "@corabase/types";
 import { fakeTableClient } from "./fake-table";
 import { OfflineManager } from "../../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../../src/offline-store";

@@ -1,5 +1,5 @@
 import React from "react";
-import { PortalContainerProvider, usePortalContainer, Portal, Typography } from "@rebasepro/ui";
+import { PortalContainerProvider, usePortalContainer, Portal, Typography } from "@corabase/ui";
 
 // A descendant that reads the container from context (exactly what Sheet and
 // Dialog do internally) and portals into it, instead of the default

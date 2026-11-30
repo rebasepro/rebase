@@ -1,5 +1,5 @@
 ---
-sourceHash: 68aa6b76fbe1dd6b
+sourceHash: 52407f0e8683b639
 title: Modes d'affichage
 sidebar_label: Modes d'affichage
 description: "Affichez les lignes d'une table sous forme de liste, de feuille de calcul, de cartes ou de tableau kanban ; choisissez ce qui remplit le titre, l'image, le statut et la date de chaque enregistrement ; et définissez le tri par défaut, les filtres et les préréglages de filtres en un clic."
@@ -22,7 +22,7 @@ galerie) dans le même sélecteur, pilotés par la même barre d'outils : voir
 
 ```ts
 // backend/schema/tasks.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tasks = defineTable("tasks", {
     columns: {
@@ -39,7 +39,7 @@ export const tasks = defineTable("tasks", {
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -155,7 +155,7 @@ Le CMS remplit certains emplacements à partir des colonnes de la table (voir
 n'importe lequel d'entre eux, sous forme de chemin de champ ou de fonction :
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -207,7 +207,7 @@ sur son identifiant.
 ## Filtres, préréglages et tri
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {

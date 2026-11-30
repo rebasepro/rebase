@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { apiHiddenKeys, type FieldViewer, type RelatedTables } from "@rebasepro/common";
-import type { TableDescriptor } from "@rebasepro/types";
+import { apiHiddenKeys, type FieldViewer, type RelatedTables } from "@corabase/common";
+import type { TableDescriptor } from "@corabase/types";
 
 /**
  * Who the current read is *for*, available to the row walk without threading it

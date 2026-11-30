@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/cms-types",
+  "name": "@corabase/cms-types",
   "version": "0.38.1",
   "description": "Type definitions for the admin panel (CMS and Studio) of Corabase, the open-source Postgres BaaS",
   "keywords": [
@@ -45,9 +45,9 @@
     "clean": "rm -rf dist && find ./src -name '*.js' -type f | xargs rm -f"
   },
   "dependencies": {
-    "@rebasepro/common": "workspace:*",
-    "@rebasepro/types": "workspace:*",
-    "@rebasepro/utils": "workspace:*",
+    "@corabase/common": "workspace:*",
+    "@corabase/types": "workspace:*",
+    "@corabase/utils": "workspace:*",
     "fast-equals": "6.0.2",
     "json-logic-js": "^2.0.5"
   },
@@ -100,11 +100,11 @@
     "testEnvironment": "node",
     "moduleNameMapper": {
       "\\\\.(css|less)$": "<rootDir>/test/__mocks__/styleMock.js",
-      "^@rebasepro/cms-types$": "<rootDir>/src/index.ts",
-      "^@rebasepro/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
-      "^@rebasepro/common$": "<rootDir>/../common/src/index.ts",
-      "^@rebasepro/types$": "<rootDir>/../types/src/index.ts",
-      "^@rebasepro/utils$": "<rootDir>/../utils/src/index.ts"
+      "^@corabase/cms-types$": "<rootDir>/src/index.ts",
+      "^@corabase/common/migrate$": "<rootDir>/../common/src/migrate/index.ts",
+      "^@corabase/common$": "<rootDir>/../common/src/index.ts",
+      "^@corabase/types$": "<rootDir>/../types/src/index.ts",
+      "^@corabase/utils$": "<rootDir>/../utils/src/index.ts"
     },
     "maxWorkers": 4
   },

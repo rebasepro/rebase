@@ -10,7 +10,7 @@
  * paired with the grant that lets the same call through.
  */
 import { describe, it, expect, beforeAll } from "@jest/globals";
-import { type LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { type LegacyCollectionConfig } from "@corabase/common/migrate";
 import { configureJwt, generateMcpAccessToken } from "../src/auth/jwt";
 import { buildApp, rpc, stubDriver, PUBLIC_URL } from "./helpers/mcp-harness";
 

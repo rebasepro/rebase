@@ -1,4 +1,4 @@
-import type { ChipColorKey } from "@rebasepro/ui";
+import type { ChipColorKey } from "@corabase/ui";
 
 export type ProjectStatus = "backlog" | "in_progress" | "in_review" | "done";
 export type ProjectPriority = "low" | "medium" | "high" | "critical";

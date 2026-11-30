@@ -9,11 +9,11 @@ import {
     type FindResult,
     type RebaseClient,
     unsupportedMethod
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type CollectionConfig,
     type RebaseData
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { Rebase } from "../src/core/Rebase";
 import { CollectionResolverRegistrationContext } from "../src/contexts/CollectionResolverContext";
 import { useData } from "../src/hooks/data/useData";
@@ -96,7 +96,7 @@ function memoryDriver(tables: Record<string, Row[]>) {
 }
 
 // ---------------------------------------------------------------------------
-// A client's flat data, as `@rebasepro/client` serves it.
+// A client's flat data, as `@corabase/client` serves it.
 // ---------------------------------------------------------------------------
 
 interface FakeCollection {

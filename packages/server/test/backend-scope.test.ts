@@ -1,7 +1,7 @@
 /**
  * Module-level handles resolve to the backend running the code.
  *
- * `rebase` (from `@rebasepro/server` or `/functions`), a topic handle's
+ * `rebase` (from `@corabase/server` or `/functions`), a topic handle's
  * `publish` and a queue handle's `enqueue` are written once, at module scope,
  * and shared by every backend in the process. Inside a backend's scope — the
  * request, cron run or job it is serving — they reach that backend; outside
@@ -17,7 +17,7 @@ import {
     type QueueRuntime,
     type RebaseServerClient,
     type TopicRuntime
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { rebase } from "../src/index";
 import { runInBackendScope, setDefaultBackendScope, type BackendScope } from "../src/backend/scope";
 import { _resetRebaseMock } from "../src/singleton";

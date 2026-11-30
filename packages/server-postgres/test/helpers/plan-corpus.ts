@@ -30,11 +30,11 @@ import {
     resolveResourceRefs,
     type CompiledTable,
     type SecurityRule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     type LegacyCollectionConfig,
     isLegacyPostgresCollection
-} from "@rebasepro/common/migrate";
+} from "@corabase/common/migrate";
 
 import {
     PLANNER_ENV_VARIABLES,
@@ -179,7 +179,7 @@ export const PLAN_REFUSALS: PlanRefusal[] = [
 
 // ── Sets read from disk ──────────────────────────────────────────────────────
 
-/** The presets `rebase init` offered (`TemplatePreset`), each frozen laid out the way `applyPreset` left it. */
+/** The presets `corabase init` offered (`TemplatePreset`), each frozen laid out the way `applyPreset` left it. */
 export const CLI_TEMPLATE_PRESETS = ["blog", "ecommerce", "blank"] as const;
 
 /** A module of a collection directory: not the index, a test, a declaration file or a dotfile. */
@@ -225,9 +225,9 @@ async function readCollectionDirectory(dir: string): Promise<LegacyCollectionCon
 
 /**
  * Every database captured under `test/fixtures/real-schemas`. Each set is the
- * collections `rebase schema introspect` generated from the capture (junctions
+ * collections `corabase schema introspect` generated from the capture (junctions
  * folded, unround-trippable composite keys and unusable file names skipped,
- * the `@rebasepro/cms-types` builder, no data inference), frozen.
+ * the `@corabase/cms-types` builder, no data inference), frozen.
  */
 export const REAL_SCHEMAS: RealSchemaName[] = ["chinook", "constraint-shapes", "musicbrainz", "northwind", "openstreetmap", "pagila"];
 

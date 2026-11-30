@@ -56,7 +56,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { getTableColumns, relations, sql, type Relation, type Relations } from "drizzle-orm";
-import { toWireKey } from "@rebasepro/utils";
+import { toWireKey } from "@corabase/utils";
 import { patchPgArrayNullSafety } from "../utils/pg-array-null-patch";
 
 import type { TableColumn, TableMeta } from "./introspect-db-logic";

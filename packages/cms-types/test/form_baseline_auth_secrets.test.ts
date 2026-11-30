@@ -1,8 +1,8 @@
-import { getDefaultValuesFor, CollectionRegistry, CollectionConfig } from "@rebasepro/cms-types";
+import { getDefaultValuesFor, CollectionRegistry, CollectionConfig } from "@corabase/cms-types";
 
 /**
  * The panel's form baseline for a redeclared users collection: the registry
- * restores `excludeFromApi` on the auth secrets (tested in `@rebasepro/common`),
+ * restores `excludeFromApi` on the auth secrets (tested in `@corabase/common`),
  * and the form must then leave them out of a new record — otherwise "new user"
  * submits `passwordHash: null` and the server refuses the write for fields that
  * were never on screen.

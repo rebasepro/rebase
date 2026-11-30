@@ -7,7 +7,7 @@
  * the tools it will need and logs an error naming them, the variable that
  * points at them, and that every run will fail.
  */
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 import { createBackupCron } from "../src/backup/backup-cron";
 
 // Which tools "this machine" has. The real lookup also searches

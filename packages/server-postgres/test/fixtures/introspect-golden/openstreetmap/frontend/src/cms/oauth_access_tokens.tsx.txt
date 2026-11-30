@@ -1,4 +1,4 @@
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { oauthAccessTokens } from "../../../backend/schema/oauth_access_tokens";
 
 export const oauthAccessTokensCms = customizeTable<typeof oauthAccessTokens>("oauth_access_tokens", {

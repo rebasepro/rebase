@@ -5,7 +5,7 @@ import { createPostgresBootstrapper } from "../src/PostgresBootstrapper";
  * `sslmode=require` on a managed database whose certificate no public
  * authority signed. psql, Atlas and the provider's docs read `require` as
  * "encrypted, not verified"; node-postgres reads it as `verify-full`, so the
- * same URL failed boot and `rebase db push` with a bare `self-signed
+ * same URL failed boot and `corabase db push` with a bare `self-signed
  * certificate` and a stack trace.
  */
 const selfSigned = () => Object.assign(new Error("self-signed certificate"), { code: "DEPTH_ZERO_SELF_SIGNED_CERT" });

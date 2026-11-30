@@ -20,7 +20,7 @@
  *
  * Both times the fix was one line, and both times nothing failed until someone
  * used the feature. So this asserts the property rather than the two names: the
- * members are read out of the `RestFetchService` interface in `@rebasepro/types`,
+ * members are read out of the `RestFetchService` interface in `@corabase/types`,
  * which is the contract the route programs against, and a member added there is
  * a member both getters must carry. Reading the source text rather than the
  * type is deliberate — an interface leaves nothing behind at runtime to reflect

@@ -117,7 +117,7 @@ for entry in doc['write_files']:
         assert 'ports' not in services['api'], services['api'].get('ports')
         # Postgres must never be reachable from off-host.
         assert services['db']['ports'] == ['127.0.0.1:5432:5432'], services['db']['ports']
-        for required in ('DATABASE_URL', 'JWT_SECRET', 'REBASE_SERVICE_KEY', 'CORS_ORIGINS'):
+        for required in ('DATABASE_URL', 'JWT_SECRET', 'CORABASE_SERVICE_KEY', 'CORS_ORIGINS'):
             assert required in env, required
 
 print('    cloud-config, compose and secret escaping all check out')

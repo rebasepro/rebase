@@ -1,6 +1,6 @@
-import type { ColumnDescriptor, ColumnType, JsonShape, RelationDescriptor, TableDescriptor } from "@rebasepro/types";
-import { isNumericColumnType, isTemporalColumnType } from "@rebasepro/types";
-import { sortCollectionsBySlug } from "@rebasepro/common";
+import type { ColumnDescriptor, ColumnType, JsonShape, RelationDescriptor, TableDescriptor } from "@corabase/types";
+import { isNumericColumnType, isTemporalColumnType } from "@corabase/types";
+import { sortCollectionsBySlug } from "@corabase/common";
 import { toTableAccessor, toSafeIdentifier } from "./utils";
 
 /**
@@ -309,7 +309,7 @@ function sameKeyType(a: ColumnType, b: ColumnType): boolean {
 /**
  * The key a foreign-key column is served under when a relation derives it:
  * `author_id` → `authorId`, each later segment keeping its own casing. The
- * same rule as `toWireKey` in `@rebasepro/utils` (which this package does not
+ * same rule as `toWireKey` in `@corabase/utils` (which this package does not
  * depend on); used only to recognise such a column, never to name one.
  */
 function derivedFieldKey(localKey: string): string {
@@ -431,7 +431,7 @@ function includedRelationType(relation: RelationDescriptor, run: Run): string {
  * `IncludeOptionsFor`, `IncludeFor` and `RowWith`.
  *
  * Deterministic: tables are emitted in slug order whatever order they arrive
- * in, so `rebase doctor` can regenerate in memory and diff against the file.
+ * in, so `corabase doctor` can regenerate in memory and diff against the file.
  *
  * @throws {CodegenError} when two slugs produce one accessor, or a slug has
  *   nothing an accessor can be built from.
@@ -440,7 +440,7 @@ function includedRelationType(relation: RelationDescriptor, run: Run): string {
  */
 export function generateTypedefs(input: readonly TableDescriptor[]): string {
     // Sorted here rather than only in `generate-sdk`: the output is
-    // order-dependent and `rebase doctor` regenerates it in memory to diff
+    // order-dependent and `corabase doctor` regenerates it in memory to diff
     // against the file on disk. While only the writer sorted, a project whose
     // file order differed from its slug order was reported permanently stale.
     const tables = sortCollectionsBySlug(input);
@@ -615,9 +615,9 @@ function emitRelations(lines: string[], plan: TablePlan, run: Run): void {
 /**
  * The `include` type machinery, emitted into the generated file.
  *
- * It lives here rather than in `@rebasepro/types` because it is the *graph*
+ * It lives here rather than in `@corabase/types` because it is the *graph*
  * that makes it work, and the graph only exists once a project's tables have
- * been generated. `IncludeSpec` in `@rebasepro/types` is deliberately
+ * been generated. `IncludeSpec` in `@corabase/types` is deliberately
  * unconstrained; these narrow it for a project that has relations.
  *
  * - `IncludeFor<"posts">` — an include whose keys are relations that exist,

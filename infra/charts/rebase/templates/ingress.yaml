@@ -72,7 +72,7 @@ spec:
           {{/* The client SDK already builds exactly this path, so routing it to
                a different Deployment needs no change on any caller — the split
                is invisible from outside the cluster. This is also why the
-               api-side proxy (REBASE_FUNCTIONS_UPSTREAM) is left off here: with
+               api-side proxy (CORABASE_FUNCTIONS_UPSTREAM) is left off here: with
                an ingress in front there is no reason to pay a second hop, and
                the proxy path has a Content-Encoding trap the direct route
                simply does not have. */}}

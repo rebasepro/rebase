@@ -1,5 +1,5 @@
 /**
- * `rebase cloud orgs` — list / create / rename / delete / members / invites.
+ * `corabase cloud orgs` — list / create / rename / delete / members / invites.
  *
  * Members: list, add by email, remove, change a role. `members invite` asks
  * the control plane's `invites` function first, which opens an invitation —
@@ -13,7 +13,7 @@
  * membership is a row. Someone with no account is told to sign up first.
  *
  * Nobody is invited or added as owner; an owner promotes them once they have
- * joined. Inviting takes a `rebase cloud login` session — a token cannot hand
+ * joined. Inviting takes a `corabase cloud login` session — a token cannot hand
  * out access to an organization.
  */
 import chalk from "chalk";
@@ -45,7 +45,7 @@ import { requireOrg } from "./org-scope";
 /** What the invitation commands say on a control plane that has no `invites` function yet. */
 const INVITES_UNSERVED: Unserved = {
     what: "invitations",
-    hint: "Nothing was sent or changed. `rebase cloud orgs members` still lists, removes and re-roles the members an organization has."
+    hint: "Nothing was sent or changed. `corabase cloud orgs members` still lists, removes and re-roles the members an organization has."
 };
 
 interface OrgRow {
@@ -81,7 +81,7 @@ export async function orgsCommand(subcommand: string | undefined, rawArgs: strin
             printOrgsHelp();
             break;
         default:
-            fail(`Unknown orgs command: ${subcommand}`, "Run `rebase cloud orgs --help`.", "unknown_command");
+            fail(`Unknown orgs command: ${subcommand}`, "Run `corabase cloud orgs --help`.", "unknown_command");
     }
 }
 
@@ -113,7 +113,7 @@ maxPositionals: 0 });
                 console.log("");
                 // The legend explains the ● glyph, which only exists in the
                 // human rendering — `active: true` needs no legend.
-                note(chalk.gray("● = active organization. Switch with `rebase cloud use <id>`."));
+                note(chalk.gray("● = active organization. Switch with `corabase cloud use <id>`."));
                 console.log("");
             },
             {
@@ -131,7 +131,7 @@ maxPositionals: 0 });
     }
 }
 
-/** What `rebase cloud orgs create` parses. Its page is the group's own. */
+/** What `corabase cloud orgs create` parses. Its page is the group's own. */
 export const CREATE_ORG_FLAGS = {
     "--name": String,
     "--slug": String,
@@ -185,7 +185,7 @@ message: "Organization name:" });
     }
 }
 
-/** What `rebase cloud orgs rename` parses. Its page is the group's own. */
+/** What `corabase cloud orgs rename` parses. Its page is the group's own. */
 export const RENAME_ORG_FLAGS = {
     "--slug": String,
     "--org": String
@@ -206,7 +206,7 @@ async function renameOrg(rawArgs: string[]): Promise<void> {
     });
     const name = positionals[0]?.trim();
     const slug = flags["--slug"]?.trim();
-    if (!name) fail("Name the organization's new name.", "`rebase cloud orgs rename \"Acme Inc\" [--slug acme]`.", "usage");
+    if (!name) fail("Name the organization's new name.", "`corabase cloud orgs rename \"Acme Inc\" [--slug acme]`.", "usage");
     if (slug !== undefined && slugify(slug) !== slug) {
         fail(`--slug ${slug} is not a slug.`, `Lowercase letters, digits and hyphens, e.g. ${slugify(slug) || "acme"}.`, "usage");
     }
@@ -241,7 +241,7 @@ async function deleteOrg(rawArgs: string[]): Promise<void> {
     const { client, url } = await requireClient(rawArgs);
     // Named, never inferred: a stale link file is not a reason to delete an organization.
     const org = flags["--org"] || getContextOrg(url);
-    if (!org) fail("No organization selected.", `Pass ${chalk.bold("--org <id>")} or run ${chalk.bold("rebase cloud use")}.`, "no_org");
+    if (!org) fail("No organization selected.", `Pass ${chalk.bold("--org <id>")} or run ${chalk.bold("corabase cloud use")}.`, "no_org");
 
     let row: OrgRow | undefined;
     let projects: Array<{ id: string | number; subdomain?: string; name?: string }>;
@@ -254,13 +254,13 @@ async function deleteOrg(rawArgs: string[]): Promise<void> {
     } catch (e) {
         reportError(e, "Failed to read the organization");
     }
-    if (!row) fail(`No organization ${org} that you can see.`, "`rebase cloud orgs` lists yours.", "not_found");
+    if (!row) fail(`No organization ${org} that you can see.`, "`corabase cloud orgs` lists yours.", "not_found");
     const label = row.name ? `${row.name} (${org})` : org;
     if (projects.length > 0) {
         const names = projects.map((p) => String(p.subdomain ?? p.name ?? p.id)).sort();
         fail(
             `Organization ${label} still has ${projects.length}${projects.length === 20 ? "+" : ""} project(s): ${names.slice(0, 5).join(", ")}${names.length > 5 ? ", …" : ""}.`,
-            "Delete them first with `rebase cloud projects delete <slug>`: that is what tears down each one's database and cancels its subscription.",
+            "Delete them first with `corabase cloud projects delete <slug>`: that is what tears down each one's database and cancels its subscription.",
             "org_not_empty"
         );
     }
@@ -282,7 +282,7 @@ async function deleteOrg(rawArgs: string[]): Promise<void> {
     emit(
         () => {
             success(`Deleted organization ${label}`);
-            if (wasActive) note(chalk.gray("It was the active organization; pick another with `rebase cloud use`."));
+            if (wasActive) note(chalk.gray("It was the active organization; pick another with `corabase cloud use`."));
         },
         { success: true, deleted: org, wasActive }
     );
@@ -344,11 +344,11 @@ async function loadMembers(client: CloudClient, org: string): Promise<MemberRow[
 
 /** The membership `ref` names — a user id or an email — or a refusal. */
 function pickMember(members: MemberRow[], ref: string | undefined, action: string): MemberRow {
-    if (!ref) fail(`Name the member to ${action}.`, `Pass their email or user id: \`rebase cloud orgs members ${action} <email|uid>\`.`, "usage");
+    if (!ref) fail(`Name the member to ${action}.`, `Pass their email or user id: \`corabase cloud orgs members ${action} <email|uid>\`.`, "usage");
     const wanted = ref.trim().toLowerCase();
     const match = members.find((m) => m.userId === ref || (m.email ?? "").toLowerCase() === wanted);
     if (!match) {
-        fail(`${ref} is not a member of this organization.`, "Run `rebase cloud orgs members` to see who is.", "not_found");
+        fail(`${ref} is not a member of this organization.`, "Run `corabase cloud orgs members` to see who is.", "not_found");
     }
     return match;
 }
@@ -365,16 +365,16 @@ async function membersCommand(rawArgs: string[]): Promise<void> {
     if (!(MEMBERS_ACTIONS as readonly string[]).includes(action)) {
         fail(
             `Unknown orgs members command: ${action}`,
-            `Run \`rebase cloud orgs --help\`. Actions: ${MEMBERS_ACTIONS.join(", ")}.`,
+            `Run \`corabase cloud orgs --help\`. Actions: ${MEMBERS_ACTIONS.join(", ")}.`,
             "unknown_command"
         );
     }
     if (flags["--role"] !== undefined && action !== "invite") {
-        fail(`--role belongs to \`members invite\`.`, "To change a member's role: `rebase cloud orgs members role <email|uid> <role>`.", "usage");
+        fail(`--role belongs to \`members invite\`.`, "To change a member's role: `corabase cloud orgs members role <email|uid> <role>`.", "usage");
     }
     const expected = action === "list" ? 0 : action === "role" ? 2 : 1;
     if (rest.length > expected) {
-        fail(`Too many arguments for \`orgs members ${action}\`: ${rest.slice(expected).join(" ")}`, "Run `rebase cloud orgs --help`.", "usage");
+        fail(`Too many arguments for \`orgs members ${action}\`: ${rest.slice(expected).join(" ")}`, "Run `corabase cloud orgs --help`.", "usage");
     }
     if (action === "role" && rest[1] !== undefined && !(MEMBER_ROLES as readonly string[]).includes(rest[1])) {
         fail(`"${rest[1]}" is not a role.`, "A role is owner, admin or member.", "usage");
@@ -384,7 +384,7 @@ async function membersCommand(rawArgs: string[]): Promise<void> {
         const who = rest[0] ?? "<email>";
         fail(
             "Nobody is invited as an owner.",
-            `Invite them with --role admin, and once they have joined: \`rebase cloud orgs members role ${who} owner\`.`,
+            `Invite them with --role admin, and once they have joined: \`corabase cloud orgs members role ${who} owner\`.`,
             "invite_role_not_allowed"
         );
     }
@@ -428,7 +428,7 @@ async function listMembers(rawArgs: string[], orgFlag: string | undefined): Prom
                 console.log(`  ${chalk.bold(who)}  ${colorStatus(m.role ?? undefined)}${m.email && m.userId ? chalk.gray(`  ${m.userId}`) : ""}`);
             }
             console.log("");
-            note(chalk.gray("Add someone: `rebase cloud orgs members invite <email>`."));
+            note(chalk.gray("Add someone: `corabase cloud orgs members invite <email>`."));
             console.log("");
         },
         { org, members }
@@ -454,7 +454,7 @@ export function reportDelivery(delivery: EmailDelivery, email: string): void {
 }
 
 async function inviteMember(rawArgs: string[], orgFlag: string | undefined, email: string | undefined, role: string): Promise<void> {
-    if (!email) fail("Name the address to invite.", "`rebase cloud orgs members invite <email> [--role admin|member]`.", "usage");
+    if (!email) fail("Name the address to invite.", "`corabase cloud orgs members invite <email> [--role admin|member]`.", "usage");
     const address = email.trim().toLowerCase();
     const { client, url } = await requireSessionClient(rawArgs, "invite people to an organization");
     const org = await requireOrg(client, url, orgFlag);
@@ -585,7 +585,7 @@ async function changeRole(
     role: string | undefined,
     yes: boolean
 ): Promise<void> {
-    if (!ref || !role) fail("Name the member and the role.", "`rebase cloud orgs members role <email|uid> <owner|admin|member>`.", "usage");
+    if (!ref || !role) fail("Name the member and the role.", "`corabase cloud orgs members role <email|uid> <owner|admin|member>`.", "usage");
     const { client, url } = await requireClient(rawArgs);
     const org = await requireOrg(client, url, orgFlag);
     let members: MemberRow[];
@@ -631,10 +631,10 @@ async function loadInvites(client: CloudClient, org: string): Promise<{ invites:
 
 /** The open invitation `ref` names — its id or its email — or a refusal. */
 function pickInvite(invites: CliInvite[], ref: string | undefined, action: string): CliInvite {
-    if (!ref) fail(`Name the invitation to ${action}.`, `Pass its id or email: \`rebase cloud orgs invites ${action} <id|email>\`.`, "usage");
+    if (!ref) fail(`Name the invitation to ${action}.`, `Pass its id or email: \`corabase cloud orgs invites ${action} <id|email>\`.`, "usage");
     const wanted = ref.trim().toLowerCase();
     const match = invites.find((i) => i.id === ref || i.email === wanted);
-    if (!match) fail(`No pending invitation for ${ref}.`, "Run `rebase cloud orgs invites` to see the pending ones.", "not_found");
+    if (!match) fail(`No pending invitation for ${ref}.`, "Run `corabase cloud orgs invites` to see the pending ones.", "not_found");
     return match;
 }
 
@@ -650,12 +650,12 @@ async function invitesCommand(rawArgs: string[]): Promise<void> {
     if (!(INVITES_ACTIONS as readonly string[]).includes(action)) {
         fail(
             `Unknown orgs invites command: ${action}`,
-            `Run \`rebase cloud orgs --help\`. Actions: ${INVITES_ACTIONS.join(", ")}.`,
+            `Run \`corabase cloud orgs --help\`. Actions: ${INVITES_ACTIONS.join(", ")}.`,
             "unknown_command"
         );
     }
     if (action === "list" && ref !== undefined) {
-        fail(`Too many arguments for \`orgs invites\`: ${ref}`, "Run `rebase cloud orgs --help`.", "usage");
+        fail(`Too many arguments for \`orgs invites\`: ${ref}`, "Run `corabase cloud orgs --help`.", "usage");
     }
     if (action !== "list" && !ref) pickInvite([], ref, action);
 
@@ -670,7 +670,7 @@ async function invitesCommand(rawArgs: string[]): Promise<void> {
         if ((e as { status?: number } | null)?.status === 403) {
             fail(
                 `Only owners and admins of org ${org} can see its pending invitations.`,
-                "Ask one of them; `rebase cloud orgs members` lists who they are.",
+                "Ask one of them; `corabase cloud orgs members` lists who they are.",
                 "forbidden"
             );
         }
@@ -817,10 +817,10 @@ description: "List organizations you belong to" },
             }
         ],
         notes: [
-            "The active one is what `rebase cloud use` selects, and what billing is scoped to. With none selected, a linked "
+            "The active one is what `corabase cloud use` selects, and what billing is scoped to. With none selected, a linked "
                 + "directory's commands act on the linked project's organization and say so. `delete` always needs --org or an active one.",
             "An organization with projects cannot be deleted: delete each project first, which is what tears down its database and cancels its subscription.",
-            "Adding members and invitations take a `rebase cloud login` session, not REBASE_TOKEN, and the owner or admin role.",
+            "Adding members and invitations take a `corabase cloud login` session, not CORABASE_TOKEN, and the owner or admin role.",
             "Corabase Cloud adds people who already have an account with a verified email; nothing is emailed. A control plane "
                 + "that serves invitations opens one instead and prints its single-use, 7-day link."
         ]

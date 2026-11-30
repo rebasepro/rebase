@@ -1,7 +1,7 @@
 /**
  * Storage maintenance: the objects a source holds that no row names
- * (`rebase storage orphans`), and copying a folder of objects from one source
- * to another (`rebase storage move`).
+ * (`corabase storage orphans`), and copying a folder of objects from one source
+ * to another (`corabase storage move`).
  *
  * Nothing deletes a stored file when its field is cleared, its file replaced or
  * its row deleted — two rows may hold one key, so the panel cannot know a file
@@ -11,8 +11,8 @@
  * whichever column holds it. A file is reported only when nothing points at
  * it at all.
  */
-import type { DataDriver, TableDescriptor, TableHooks, TransformNode } from "@rebasepro/types";
-import { storageTargetsInText } from "@rebasepro/types";
+import type { DataDriver, TableDescriptor, TableHooks, TransformNode } from "@corabase/types";
+import { storageTargetsInText } from "@corabase/types";
 import type { RegisteredTable } from "../schema/table-registry";
 import type { StorageController } from "./types";
 import { isRenditionKey } from "./rendition-cache";

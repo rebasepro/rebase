@@ -1,5 +1,5 @@
 ---
-sourceHash: 16a76ee38e2288d4
+sourceHash: 9441dcfa11737103
 title: Almacenamiento y Archivos
 sidebar_label: Almacenamiento
 description: Sube, descarga, lista y elimina archivos utilizando el módulo de almacenamiento del SDK tipado de Corabase.
@@ -112,7 +112,7 @@ del panel de administración escribe para una imagen subida. Intercambia las
 referencias por URLs cuando renderices el texto:
 
 ```typescript
-import { resolveStorageReferences } from "@rebasepro/client";
+import { resolveStorageReferences } from "@corabase/client";
 
 const post = await client.data.table("posts").findById("post-1");
 const body = await resolveStorageReferences(String(post?.body ?? ""), client);

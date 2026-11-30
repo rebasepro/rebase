@@ -1,7 +1,7 @@
 /**
  * The row-level-security audit, on a schedule.
  *
- * `@rebasepro/rls-check` is a thorough, read-only audit of a database's RLS —
+ * `@corabase/rls-check` is a thorough, read-only audit of a database's RLS —
  * more thorough, on security specifically, than the dashboard advisors it
  * competes with. And nobody runs it, because it is a command, and a command is
  * something you have to remember. A check that has to be remembered is a check
@@ -20,9 +20,9 @@
  *
  * ## Why the scanner is injected rather than imported
  *
- * `@rebasepro/server` has no `pg` and no other database driver, deliberately:
- * the Postgres driver lives in `@rebasepro/server-postgres`, and this package
- * reaches it only through the driver contract. `@rebasepro/rls-check` has `pg`,
+ * `@corabase/server` has no `pg` and no other database driver, deliberately:
+ * the Postgres driver lives in `@corabase/server-postgres`, and this package
+ * reaches it only through the driver contract. `@corabase/rls-check` has `pg`,
  * because it connects to Postgres on its own. Importing it here would put a
  * second Postgres client in every install, for a feature that is off by
  * default.
@@ -30,7 +30,7 @@
  * So the scan function is handed in:
  *
  * ```ts
- * import { scan } from "@rebasepro/rls-check";
+ * import { scan } from "@corabase/rls-check";
  * rlsAudit: { enabled: true, scan }
  * ```
  *
@@ -40,7 +40,7 @@
 import { logger } from "../utils/logger";
 
 /**
- * The shape `@rebasepro/rls-check` returns. Declared structurally rather than
+ * The shape `@corabase/rls-check` returns. Declared structurally rather than
  * imported as a type, so this module carries no dependency on it at all — see
  * the module comment.
  */
@@ -109,10 +109,10 @@ export interface RlsAuditConfig {
     /** Statement timeout for the scan's own queries. Default 30s. */
     statementTimeoutMs?: number;
     /**
-     * The scanner. Pass `scan` from `@rebasepro/rls-check`:
+     * The scanner. Pass `scan` from `@corabase/rls-check`:
      *
      * ```ts
-     * import { scan } from "@rebasepro/rls-check";
+     * import { scan } from "@corabase/rls-check";
      * rlsAudit: { enabled: true, scan }
      * ```
      *
@@ -122,7 +122,7 @@ export interface RlsAuditConfig {
     scan?: RlsScanner;
 }
 
-/** The one function this module needs from `@rebasepro/rls-check`. */
+/** The one function this module needs from `@corabase/rls-check`. */
 export type RlsScanner = (options: {
     connectionString: string;
     schemas?: string[];
@@ -191,7 +191,7 @@ export function summarize(result: RlsScanResult, warnAt: RlsSeverity): {
     const message =
         `RLS audit found ${result.findings.length} issue(s) — ${breakdown}. ` +
         `${result.stats.tablesWithoutRls} table(s) without RLS. ` +
-        "Read the detail at GET /api/admin/rls-audit, or run `npx @rebasepro/rls-check` for the full report.";
+        "Read the detail at GET /api/admin/rls-audit, or run `npx @corabase/rls-check` for the full report.";
 
     return { level: rank(worst) >= rank(warnAt) ? "warn" : "info", message };
 }
@@ -201,7 +201,7 @@ export function summarize(result: RlsScanResult, warnAt: RlsSeverity): {
  *
  * Because the scanner is supplied by the caller, the schedule, the summary and
  * the failure handling are all testable without a database and without
- * `@rebasepro/rls-check` present.
+ * `@corabase/rls-check` present.
  */
 export function createRlsAudit(config: RlsAuditConfig): RlsAudit {
     const enabled = config.enabled === true;
@@ -230,7 +230,7 @@ export function createRlsAudit(config: RlsAuditConfig): RlsAudit {
             enabled: false,
             reason:
                 "The scheduled RLS audit is enabled but no scanner was supplied. Pass `scan` from " +
-                "`@rebasepro/rls-check`: `rlsAudit: { enabled: true, scan }`."
+                "`@corabase/rls-check`: `rlsAudit: { enabled: true, scan }`."
         };
     } else if (enabled && !connectionString) {
         status = {

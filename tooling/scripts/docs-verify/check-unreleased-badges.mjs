@@ -3,7 +3,7 @@
  *
  * The website publishes from `main`. A feature merged this morning is on
  * corabase.dev this afternoon, months before the release that carries it — so a
- * reader on the installed version follows a page for `rebase status`, gets
+ * reader on the installed version follows a page for `corabase status`, gets
  * "unknown command", and has no way to tell which half of the page applies to
  * them. Four of the six features this check now covers shipped their docs that
  * way, and the only signal was the CHANGELOG they were not reading.
@@ -96,18 +96,18 @@ const SHAPES = [
     // `timezone`, `belongsTo`, `RESTRICT`, `policy.registered()`, `rls-check`,
     // `admin.browserCallbacks`, `boot/sources.ts`
     /^[A-Za-z_$][\w$]*(?:[.\-/][A-Za-z_$][\w$]*)*(?:\(\))?$/,
-    // `rebase db branch switch`, `rebase db pull --database-url`
-    /^rebase [a-z][a-z0-9-]*(?:[ ][A-Za-z0-9.\-]+)*$/
+    // `corabase db branch switch`, `corabase db pull --database-url`
+    /^(?:corabase|rebase) [a-z][a-z0-9-]*(?:[ ][A-Za-z0-9.\-]+)*$/
 ];
 
 /**
- * The identifiers an `import { … } from "@rebasepro/*"` names.
+ * The identifiers an `import { … } from "@corabase/*"` names.
  *
  * {@link SHAPES} reads one backticked span at a time, and an import statement is
- * not an identifier — so `import { z } from "@rebasepro/server"` yielded no
+ * not an identifier — so `import { z } from "@corabase/server"` yielded no
  * token at all, and the docs page teaching that exact line went unbadged while
  * npm `latest` had no `z` to import. Same for `queue`, for `amendResourceKind`,
- * and for the two `@rebasepro/common` helpers the Breaking notes tell readers to
+ * and for the two `@corabase/common` helpers the Breaking notes tell readers to
  * migrate *to*: every one of them is a bare exported name, which is the shape a
  * docs snippet imports and the shape the released tarball is missing.
  *
@@ -115,12 +115,12 @@ const SHAPES = [
  * lead-ins. A lead-in is one sentence naming the change; the import that proves
  * what the change is called is written below it, in the entry's own example. The
  * "absent from every released section" rule still does the filtering, and the
- * specifier has to be a `@rebasepro/*` one — an `import { z } from "zod"` in a
+ * specifier has to be a `@corabase/*` one — an `import { z } from "zod"` in a
  * note is a third-party name nobody here releases.
  */
 export function importedIdentifiers(text) {
     const names = new Set();
-    const IMPORT = /\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@rebasepro\/[^"']+)["']/g;
+    const IMPORT = /\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](@corabase\/[^"']+)["']/g;
     for (const [, clause] of text.matchAll(IMPORT)) {
         for (const part of clause.split(",")) {
             // `type Foo`, `foo as bar` — the exported name is what npm has to carry.
@@ -155,7 +155,7 @@ function readNotNew(root) {
  * Unreleased **behaviour** that no token names, as
  * `{ "<what>": { "entry": "<text of its [Unreleased] entry>", "pattern": "<regex>" } }`.
  *
- * A token is a name, and some changes rename nothing. `rebase dev` regenerating
+ * A token is a name, and some changes rename nothing. `corabase dev` regenerating
  * the SDK types on every save is one: its entry's only backticked lead-in is the
  * flag it removed, and `generated/sdk` is a path that has shipped for releases.
  * So four pages — the quickstart among them — described the new behaviour as
@@ -209,8 +209,8 @@ const CHANGES_AN_OLD_SURFACE = new Set(["Breaking", "Changed", "Removed"]);
  * feature whose release note does not say what it is called.
  */
 const EXTRA_TOKENS = new Map([
-    ["REBASE_ADMIN_EMAIL", "\"A fresh deployment gave admin to whoever registered first\""],
-    ["REBASE_ADMIN_PASSWORD", "same entry"],
+    ["CORABASE_ADMIN_EMAIL", "\"A fresh deployment gave admin to whoever registered first\""],
+    ["CORABASE_ADMIN_PASSWORD", "same entry"],
     ["DISABLE_SELF_REGISTRATION", "same entry"]
 ]);
 
@@ -262,6 +262,23 @@ function badgedPages(root) {
         .sort();
 }
 
+/**
+ * The spelling a token had before Rebase became Corabase (0.39): the CLI was
+ * `rebase`, env vars `REBASE_*`, packages `@rebasepro/*`, the manifest
+ * `rebase.json`. A released section quotes the old spelling of a surface the
+ * rename only re-spelled, and that surface is not new — the old names keep
+ * working as aliases.
+ */
+export function legacySpelling(token) {
+    return token
+        .replace(/@corabase\//g, "@rebasepro/")
+        .replace(/\bCORABASE_/g, "REBASE_")
+        .replace(/\bcorabase\.json\b/g, "rebase.json")
+        .replace(/\bcorabase-mcp\b/g, "rebase-mcp")
+        .replace(/(^|[^\w@/.-])corabase(?=\s|$)/g, "$1rebase")
+        .replace(/\bCorabase/g, "Rebase");
+}
+
 export function checkUnreleasedBadges(root = DEFAULT_ROOT) {
     const findings = [];
     const changelogPath = path.join(root, "CHANGELOG.md");
@@ -284,16 +301,16 @@ export function checkUnreleasedBadges(root = DEFAULT_ROOT) {
         for (const [, token] of bullet[2].matchAll(/`([^`\n]+)`/g)) {
             const t = token.trim();
             if (!SHAPES.some(shape => shape.test(t))) continue;
-            if (!changesAnOldSurface && released.includes(`\`${t}\``)) continue; // shipped already
+            if (!changesAnOldSurface && (released.includes(`\`${t}\``) || released.includes(`\`${legacySpelling(t)}\``))) continue; // shipped already
             if (NOT_NEW.has(t)) { suppressed.add(t); continue; }
             tokens.add(t);
         }
     }
     for (const t of EXTRA_TOKENS.keys()) {
-        if (!released.includes(`\`${t}\``)) tokens.add(t);
+        if (!released.includes(`\`${t}\``) && !released.includes(`\`${legacySpelling(t)}\``)) tokens.add(t);
     }
 
-    // Names an Unreleased entry imports from `@rebasepro/*`. Old when a released
+    // Names an Unreleased entry imports from `@corabase/*`. Old when a released
     // note imported the same name from the same scope — and *only* then. The
     // backticked-in-a-released-section rule the lead-in tokens use is wrong
     // here: a released note lists `cache`, `queue` or `search` as kinds someone
@@ -458,8 +475,8 @@ export function checkUnreleasedBadges(root = DEFAULT_ROOT) {
                     // `cron-jobs.md` names `timezone` exactly once, on the
                     // `timezone?: string;` line of `CronJobDefinition`. A
                     // token seen only there is still a section teaching it.
-                    // A command is a whole word too: `rebase cloud access` is
-                    // not `rebase cloud access-token`.
+                    // A command is a whole word too: `corabase cloud access` is
+                    // not `corabase cloud access-token`.
                     : new RegExp(`(^|[^\\w$.])${escaped}${token.includes(" ") ? "(?![\\w-])" : "\\b"}`).test(fenced);
                 const mentioned = token.includes("(")
                     ? body.includes(`\`${token}\``)

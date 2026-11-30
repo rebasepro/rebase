@@ -1,4 +1,4 @@
-import { defineCollection } from "@rebasepro/cms-types";
+import { defineCollection } from "@corabase/cms-types";
 
 export default defineCollection({
     name: "Customers",

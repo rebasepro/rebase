@@ -16,7 +16,7 @@ import { render, screen } from "@testing-library/react";
 
 const customization: { locale?: string; dateTimeFormat?: string } = {};
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useCustomizationController: () => customization
 }));
 

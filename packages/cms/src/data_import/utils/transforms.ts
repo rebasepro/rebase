@@ -1,4 +1,4 @@
-import { isPrototypePollutingKey, pathTraversesPrototype } from "@rebasepro/utils";
+import { isPrototypePollutingKey, pathTraversesPrototype } from "@corabase/utils";
 
 /**
  * Make `holder[slot]` an array or an object to write into, unless it is one.

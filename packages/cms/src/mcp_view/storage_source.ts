@@ -10,7 +10,7 @@
  * its placeholder); a path names nothing the view can reach, and draws as a
  * file that is not there. Nothing is uploaded or deleted from here.
  */
-import type { StorageSource } from "@rebasepro/types";
+import type { StorageSource } from "@corabase/types";
 
 const UNAVAILABLE = "Files cannot be uploaded or removed from this view. Open the project's admin panel to change them.";
 

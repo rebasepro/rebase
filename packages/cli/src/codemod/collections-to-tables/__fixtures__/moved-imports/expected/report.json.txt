@@ -32,7 +32,7 @@
   "manualSteps": [
     {
       "title": "Replace what 0.31 removed or changed in backend/functions/upload.ts",
-      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 1: `loadCollectionsFromDirectory` from @rebasepro/server — `compileTables` (@rebasepro/common) checks the tables and throws one `SchemaDefinitionError` naming every problem; `schemaDir` / `loadBackendSchema` load backend/schema. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#108-tables-in-backendschema-replace-configcollections--run-the-codemod-first",
+      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 1: `loadCollectionsFromDirectory` from @corabase/server — `compileTables` (@corabase/common) checks the tables and throws one `SchemaDefinitionError` naming every problem; `schemaDir` / `loadBackendSchema` load backend/schema. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#108-tables-in-backendschema-replace-configcollections--run-the-codemod-first",
       "file": "backend/functions/upload.ts"
     },
     {
@@ -42,22 +42,22 @@
     },
     {
       "title": "Replace what 0.31 removed or changed in backend/src/access.ts",
-      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 2: `MongoDBCollectionConfig` from @rebasepro/types — Nothing: MongoDB is retired and Postgres is the only server engine; move the data to Postgres. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#120-mongodb-is-retired",
+      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 2: `MongoDBCollectionConfig` from @corabase/types — Nothing: MongoDB is retired and Postgres is the only server engine; move the data to Postgres. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#120-mongodb-is-retired",
       "file": "backend/src/access.ts"
     },
     {
       "title": "Repoint the moved names backend/src/access.ts reaches without a named import",
-      "detail": "The codemod rewrites named imports only. line 7: `import(\"@rebasepro/common\")` and `evaluateCondition` (line 7, 8; now in @rebasepro/cms-types), `checkOperation` (line 8; now in @rebasepro/cms-types)",
+      "detail": "The codemod rewrites named imports only. line 7: `import(\"@corabase/common\")` and `evaluateCondition` (line 7, 8; now in @corabase/cms-types), `checkOperation` (line 8; now in @corabase/cms-types)",
       "file": "backend/src/access.ts"
     },
     {
       "title": "Replace what 0.31 removed or changed in backend/src/hooks.ts",
-      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 1: `composeCallbacks` from @rebasepro/server — on the backend, use `composeTableHooks` from @rebasepro/common: table hooks get `table` instead of `collection`, and `values` instead of `row` in afterRead / beforeDelete / afterDelete.",
+      "detail": "The codemod leaves these imports as written; each needs a hand edit. line 1: `composeCallbacks` from @corabase/server — on the backend, use `composeTableHooks` from @corabase/common: table hooks get `table` instead of `collection`, and `values` instead of `row` in afterRead / beforeDelete / afterDelete.",
       "file": "backend/src/hooks.ts"
     },
     {
       "title": "Repoint the moved names frontend/src/cms/index.ts reaches without a named import",
-      "detail": "The codemod rewrites named imports only. line 4: `export * from \"@rebasepro/types\";` no longer re-exports 118 name(s) that moved (ADMIN_COLLECTION_KEYS, ADMIN_PROPERTY_KEYS, AdminCollectionKey, AdminPropertyKey, AfterDeleteProps, AfterReadProps, …). If this module's importers read them through it, also re-export them from @rebasepro/cms-types.",
+      "detail": "The codemod rewrites named imports only. line 4: `export * from \"@corabase/types\";` no longer re-exports 118 name(s) that moved (ADMIN_COLLECTION_KEYS, ADMIN_PROPERTY_KEYS, AdminCollectionKey, AdminPropertyKey, AfterDeleteProps, AfterReadProps, …). If this module's importers read them through it, also re-export them from @corabase/cms-types.",
       "file": "frontend/src/cms/index.ts"
     },
     {
@@ -67,33 +67,33 @@
     },
     {
       "title": "Repoint the moved names frontend/src/lib/storage.ts reaches without a named import",
-      "detail": "The codemod rewrites named imports only. line 1: `import * as K from \"@rebasepro/common\"` uses `K.resolveStorageSource` (line 6; now in @rebasepro/cms-types)",
+      "detail": "The codemod rewrites named imports only. line 1: `import * as K from \"@corabase/common\"` uses `K.resolveStorageSource` (line 6; now in @corabase/cms-types)",
       "file": "frontend/src/lib/storage.ts"
     },
     {
       "title": "Install the packages added to backend/package.json",
-      "detail": "Imports moved to @rebasepro/cms-types, so the codemod added it to backend/package.json at 0.30.1, the range of your other @rebasepro packages. Run your package manager's install.",
+      "detail": "Imports moved to @corabase/cms-types, so the codemod added it to backend/package.json at 0.30.1, the range of your other @corabase packages. Run your package manager's install.",
       "file": "backend/package.json"
     },
     {
       "title": "Install the packages added to frontend/package.json",
-      "detail": "Imports moved to @rebasepro/cms-types, so the codemod added it to frontend/package.json at ^0.30.1, the range of your other @rebasepro packages. Run your package manager's install.",
+      "detail": "Imports moved to @corabase/cms-types, so the codemod added it to frontend/package.json at ^0.30.1, the range of your other @corabase packages. Run your package manager's install.",
       "file": "frontend/package.json"
     },
     {
       "title": "Update the CLI flags in backend/package.json",
-      "detail": "script \"introspect\" uses schema introspect --output: `rebase schema introspect` writes `defineTable` files to backend/schema: drop `--output`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#116-cli-flags---schema-dir-not---collections",
+      "detail": "script \"introspect\" uses schema introspect --output: `corabase schema introspect` writes `defineTable` files to backend/schema: drop `--output`. See https://corabase.dev/docs/upgrading/0-30-to-0-31/#116-cli-flags---schema-dir-not---collections",
       "file": "backend/package.json"
     }
   ],
   "notes": [
     {
       "file": "backend/package.json",
-      "message": "added @rebasepro/cms-types@0.30.1 to dependencies: imports moved there. Run your package manager's install."
+      "message": "added @corabase/cms-types@0.30.1 to dependencies: imports moved there. Run your package manager's install."
     },
     {
       "file": "frontend/package.json",
-      "message": "added @rebasepro/cms-types@^0.30.1 to dependencies: imports moved there. Run your package manager's install."
+      "message": "added @corabase/cms-types@^0.30.1 to dependencies: imports moved there. Run your package manager's install."
     }
   ],
   "generated": [],
@@ -101,12 +101,12 @@
   "dependencies": [
     {
       "file": "backend/package.json",
-      "name": "@rebasepro/cms-types",
+      "name": "@corabase/cms-types",
       "version": "0.30.1"
     },
     {
       "file": "frontend/package.json",
-      "name": "@rebasepro/cms-types",
+      "name": "@corabase/cms-types",
       "version": "^0.30.1"
     }
   ],

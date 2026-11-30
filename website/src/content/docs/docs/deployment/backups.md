@@ -23,29 +23,29 @@ separately, on a schedule of its own.
 
 ```bash
 # Back up to a local directory (custom format, compressed)
-rebase db backup --out ./backups
+corabase db backup --out ./backups
 
 # Back up straight to private object storage
-rebase db backup --out s3://my-private-bucket/backups
+corabase db backup --out s3://my-private-bucket/backups
 
 # List what you have
-rebase db backups list
+corabase db backups list
 
 # Restore into a FRESH database (does not touch the live one)
-rebase db restore ./backups/rebase-app-20260714T030000Z.dump \
+corabase db restore ./backups/rebase-app-20260714T030000Z.dump \
   --create-db --target-db app_restored
 ```
 
-The database is the one every other [`rebase db` command](/docs/cli/database/)
+The database is the one every other [`corabase db` command](/docs/cli/database/)
 resolves, in the same order: `--database-url`, `DATABASE_URL` in the shell, the
 [branch](/docs/backend/branching/) the checkout is switched to, `DATABASE_URL`
-in `.env`, Postgres in Docker (`--docker`, or the last `rebase dev --docker`),
+in `.env`, Postgres in Docker (`--docker`, or the last `corabase dev --docker`),
 then the managed development database, which `restore` refuses.
 
 A relative
-`--out`, the default `./backups` and a dump path given to `rebase db restore`
+`--out`, the default `./backups` and a dump path given to `corabase db restore`
 all resolve against the directory you run `rebase` from, normally the project
-root, so `rebase db backup` and `rebase db backups list` meet in one place. A
+root, so `corabase db backup` and `corabase db backups list` meet in one place. A
 relative `BACKUP_DESTINATION` resolves against the backend directory, where the
 server reads it too. All three commands refuse an option they do not take
 before running anything, and name the one you probably meant. The password goes
@@ -54,7 +54,7 @@ command line, so no error message or process list shows it.
 
 ## What a backup is
 
-`rebase db backup` runs `pg_dump` in custom format (`-Fc`), which is compressed
+`corabase db backup` runs `pg_dump` in custom format (`-Fc`), which is compressed
 and can be restored selectively. Files are named
 `rebase-<db>-<YYYYMMDD>T<HHMMSS>Z.dump`; the UTC timestamp in the name is what
 retention and listing sort by.
@@ -84,7 +84,7 @@ policies name one — `rebase_user`. Restored into a new Postgres without it, th
 first `GRANT` to that role fails and the restore stops.
 
 Keep the two files together. The CLI uploads and restores them as a pair, a
-scheduled backup prunes them as one, and `rebase db restore` looks for the `.globals.sql` in the same
+scheduled backup prunes them as one, and `corabase db restore` looks for the `.globals.sql` in the same
 directory or prefix as the `.dump`. Roles are recreated **without passwords**;
 set them again after a restore into a new cluster. `PG_DUMPALL_PATH` points at a
 specific `pg_dumpall` binary.
@@ -99,7 +99,7 @@ database at all: the tables it does contain have policies that call functions
 it does not.
 
 So
-`rebase db backup` refuses an `--exclude-schema` that matches `rebase`, by
+`corabase db backup` refuses an `--exclude-schema` that matches `rebase`, by
 pg_dump's own pattern rules (`reb*` and `*` included), before it runs anything.
 Those rules pass regular-expression syntax through outside double quotes, so
 `[r]ebase` and `audit|rebase` are refused too, and the server is asked about
@@ -119,8 +119,8 @@ Drop a file into `backend/crons/` that default-exports one:
 
 ```ts
 // backend/crons/backup.ts
-import { backupStorageFromEnv, type StorageController } from "@rebasepro/server";
-import { createBackupCron, backupCronConfigFromEnv } from "@rebasepro/server-postgres";
+import { backupStorageFromEnv, type StorageController } from "@corabase/server";
+import { createBackupCron, backupCronConfigFromEnv } from "@corabase/server-postgres";
 
 const resolved = backupCronConfigFromEnv(process.env);
 if (resolved.error) throw new Error(resolved.error);
@@ -173,7 +173,7 @@ install the client tools yourself (see the next section).
 ## Version compatibility
 
 `pg_dump` and `pg_restore` must be the **same major version as the server, or
-newer**. `rebase db backup` and `rebase db restore` check the client's major
+newer**. `corabase db backup` and `corabase db restore` check the client's major
 against the live server's `server_version_num` before they dump or restore, and
 stop with the remedy if they do not fit, or if
 the binary is missing:
@@ -212,7 +212,7 @@ only the rows the dumping role's policies admit. Two real ways out:
    ALTER ROLE my_backup_role BYPASSRLS;
    ```
 
-2. **`rebase db backup --enable-row-security`.** Corabase sets `app.uid` and
+2. **`corabase db backup --enable-row-security`.** Corabase sets `app.uid` and
    `app.user_roles` so the generated `admin_full_access` policy admits the
    dump, and prints a warning saying what you have traded: a table whose
    policies include no admin rule comes out short, and nothing says so.
@@ -220,7 +220,7 @@ only the rows the dumping role's policies admit. Two real ways out:
 ## Restore
 
 ```bash
-rebase db restore <backup> [--target-db <name>] [--create-db] [--clean] [--yes]
+corabase db restore <backup> [--target-db <name>] [--create-db] [--clean] [--yes]
 ```
 
 `restore` runs `pg_restore`, and it is destructive, so it is never automatic:
@@ -242,11 +242,11 @@ schema the backup creates whole (`rebase`, say), and each table the backup
 creates in a schema it does not (`public`), with `CASCADE`, then restores the
 dump in the same transaction. Before it asks, it names what that drops that the
 backup does not hold, such as `rebase.atlas_schema_revisions` from
-`rebase db migrate`, a function, type or sequence in a replaced schema, or a
+`corabase db migrate`, a function, type or sequence in a replaced schema, or a
 view or foreign key elsewhere that references one of the backup's tables. A restore that stops anywhere is rolled back, and it says
 the database holds what it held before. It runs the dump through `psql`, which
 ships with `pg_restore` (`PSQL_PATH` names another one), and waits at most
-15 seconds for a lock, which a running `rebase dev` can hold.
+15 seconds for a lock, which a running `corabase dev` can hold.
 `--continue-on-error` still runs pg_restore's own `--clean`.
 
 Before restoring, it recreates the cluster roles from the backup's
@@ -269,7 +269,7 @@ roles may be missing.
 The safe procedure is to restore beside the live database, check it, and only
 then move the app:
 
-1. `rebase db restore <backup> --create-db --target-db app_restored`
+1. `corabase db restore <backup> --create-db --target-db app_restored`
 2. Point a scratch process (or `psql`) at `app_restored` and check row counts,
    a sign-in, and the tables you care about most.
 3. Repoint `DATABASE_URL` at it, or rename the databases, during a short
@@ -317,7 +317,7 @@ and that is not always the process that runs the schedule:
   with the destination and the reason, and the panel shows that instead of an
   empty list.
 - A local path is that process's own disk. When the schedule runs in another
-  process (an `api` with `REBASE_CRON_SCHEDULER=false` beside a `worker`), the
+  process (an `api` with `CORABASE_CRON_SCHEDULER=false` beside a `worker`), the
   panel says it is listing this process's disk: the scheduled backups appear
   there only if both processes mount the same directory. A split deployment
   should back up to object storage.

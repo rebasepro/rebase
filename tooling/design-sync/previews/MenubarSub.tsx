@@ -12,7 +12,7 @@ import {
     MenubarSubTrigger,
     MenubarSubContent,
     MenubarSubTriggerIndicator
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 // Opens the parent menu on mount (a real pointerdown, what Radix's trigger
 // itself listens for), then a tick later fires a real click on the

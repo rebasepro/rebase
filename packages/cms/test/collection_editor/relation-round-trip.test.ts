@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "@rebasepro/cms-types";
+import type { CollectionConfig } from "@corabase/cms-types";
 
 import {
     toSerializableCollectionConfig,

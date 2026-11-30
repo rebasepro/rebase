@@ -1,5 +1,5 @@
 /**
- * What `rebase cloud deploy` says when it is done: which apps it shipped, where
+ * What `corabase cloud deploy` says when it is done: which apps it shipped, where
  * each one answers, whether the new version is actually being served, and — when
  * it failed — which app and why, in one line.
  *
@@ -12,13 +12,13 @@
  * all of it is testable without a control plane.
  */
 import chalk from "chalk";
-import type { RebaseBundleManifest } from "@rebasepro/types";
+import type { RebaseBundleManifest } from "@corabase/types";
 import type { DeployHost } from "./bundle-deploy";
 import { isCertificateErrorCode } from "./certificate";
 
 /**
  * Where a backend's API is mounted on its host. The runtime's default
- * `REBASE_BASE_PATH`, which the platform does not let a project change.
+ * `CORABASE_BASE_PATH`, which the platform does not let a project change.
  */
 export const BACKEND_API_PATH = "/api";
 
@@ -42,7 +42,7 @@ export interface DeployedApp {
 /**
  * The apps a bundle ships, read off the bundle's own manifest.
  *
- * The manifest rather than `rebase.json`, because it is what was uploaded: it
+ * The manifest rather than `corabase.json`, because it is what was uploaded: it
  * covers `--bundle-dir` and a static app deployed alone exactly as it covers a
  * backend with its frontends folded in. A static app with a hostname of its own
  * answers there; every other app answers on the project's host.
@@ -138,9 +138,9 @@ export interface LiveCheck {
  * The URL that proves an app is up.
  *
  * For a backend, the bare `/health`: every rebase-server registers it, beside
- * `<REBASE_BASE_PATH>/health`, and the platform routes it to the backend ahead
+ * `<CORABASE_BASE_PATH>/health`, and the platform routes it to the backend ahead
  * of any static app. `/api/health` is only where it lives when the base path is
- * the default — a project with `REBASE_BASE_PATH=/v1` and a site at `/` answers
+ * the default — a project with `CORABASE_BASE_PATH=/v1` and a site at `/` answers
  * it with the site's index.html, and its deploy read as not live.
  */
 export function probeUrl(app: DeployedApp): string | undefined {
@@ -354,7 +354,7 @@ export function deploySummaryLines(input: DeploySummaryInput): string[] {
             : check.live
                 ? chalk.green(check.servingDeployment ? "live, serving this deployment" : "live")
                 : chalk.yellow(`not live: ${check.reason ?? "no answer"}`);
-        const url = app.url ? chalk.cyan(app.url.padEnd(urlWidth)) : chalk.gray("(address unknown — see `rebase cloud status`)");
+        const url = app.url ? chalk.cyan(app.url.padEnd(urlWidth)) : chalk.gray("(address unknown — see `corabase cloud status`)");
         lines.push(`    ${app.name.padEnd(nameWidth)}  ${chalk.gray(app.type.padEnd(7))}  ${url}  ${state}`.trimEnd());
     }
     lines.push("");
@@ -370,7 +370,7 @@ export function deploySummaryLines(input: DeploySummaryInput): string[] {
 /**
  * Where an owner signs in to the deployed admin: the project's page in the
  * console, opened with `?open=admin`. That is the address a tenant's own
- * "Continue with Corabase Cloud" button opens (`REBASE_PLATFORM_SIGNIN_URL`):
+ * "Continue with Corabase Cloud" button opens (`CORABASE_PLATFORM_SIGNIN_URL`):
  * the console looks the project up, and signs its owner into the admin with
  * a one-minute token. The deployed login says owners sign in "from the
  * project's page in the console", with no password to type, and a deploy that
@@ -417,7 +417,7 @@ message: "Live check skipped (--live-timeout 0)." };
     }
     if (live.length === 0) {
         return { live: null,
-message: "No address to check: run `rebase cloud status` to see where the project answers." };
+message: "No address to check: run `corabase cloud status` to see where the project answers." };
     }
     const down = live.filter(c => !c.live);
     if (down.length === 0) {
@@ -428,7 +428,7 @@ message: "Live: the new version answers on every address above." };
     return {
         live: false,
         message: `Not confirmed live after ${formatDuration(timeoutMs)}: ${which}. `
-            + "The deployment itself succeeded — check again with `rebase cloud status`."
+            + "The deployment itself succeeded — check again with `corabase cloud status`."
     };
 }
 
@@ -463,12 +463,12 @@ export function failureLine(opts: { apps: string[]; status: string; deploymentId
 /**
  * Where to read the rest of a failed deploy's story.
  *
- * A preview's build log is not production's: bare `rebase cloud logs` reads
+ * A preview's build log is not production's: bare `corabase cloud logs` reads
  * the newest PRODUCTION deployment, so pointing a failed preview at it showed
  * the last good production build under the preview's deployment id.
  */
 export function failureHint(deploymentId: string, preview?: string): string {
     return preview !== undefined
-        ? `Full build log: \`rebase cloud logs --preview ${preview}\` (deployment ${deploymentId}).`
-        : `Full build log: \`rebase cloud logs\` (deployment ${deploymentId}).`;
+        ? `Full build log: \`corabase cloud logs --preview ${preview}\` (deployment ${deploymentId}).`
+        : `Full build log: \`corabase cloud logs\` (deployment ${deploymentId}).`;
 }

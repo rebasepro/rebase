@@ -4,7 +4,7 @@ import { errorHandler } from "../src/api/errors";
 import { HonoEnv } from "../src/api/types";
 import { addLogSink } from "../src/utils/logger";
 import { createHealthCheck } from "../src/init/health";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 
 /**

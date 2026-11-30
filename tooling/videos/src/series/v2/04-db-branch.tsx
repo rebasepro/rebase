@@ -9,7 +9,7 @@ import { Body, checkFilm, Headline, lines, Log, Prompt, useBodyFor, useCue, useS
  * 04 — SUB-SECOND DATABASE BRANCHES.
  *
  * Before letting an agent run a risky migration or backfill ten thousand rows,
- * clone Postgres in under a second with `rebase db branch create`. Under the
+ * clone Postgres in under a second with `corabase db branch create`. Under the
  * hood, `DatabasePoolManager` evicts idle pools and Postgres executes
  * `CREATE DATABASE "rb_<name>" TEMPLATE "<source>";` straight on disk.
  *
@@ -221,7 +221,7 @@ const Clone: React.FC = () => {
             <Headline text={H} at={0} accent={EMERALD} mark={["<1s."]} />
             <Body x={x} y={y} w={w}>
                 <Window title="zsh" at={0} accent={EMERALD} pad={tall ? "18px 20px" : "22px 28px"}>
-                    <Prompt command="rebase db branch create agent_backfill" at={2} size={tall ? 23 : 28} rate={0.42} />
+                    <Prompt command="corabase db branch create agent_backfill" at={2} size={tall ? 23 : 28} rate={0.42} />
                     <div style={{ height: 10 }} />
                     <Log
                         size={tall ? 20 : 23}
@@ -646,7 +646,7 @@ const Merge: React.FC = () => {
             <Headline text={H} at={0} accent={EMERALD} mark={["Merge", "clean."]} />
             <Body x={x} y={y} w={w}>
                 <Window title="zsh" at={0} accent={EMERALD} pad={tall ? "16px 18px" : "22px 28px"}>
-                    <Prompt command="rebase db branch diff agent_backfill" at={2} size={cmdSize} rate={0.38} />
+                    <Prompt command="corabase db branch diff agent_backfill" at={2} size={cmdSize} rate={0.38} />
                     <div style={{ height: 8 }} />
                     <Log
                         size={logSize}
@@ -659,7 +659,7 @@ const Merge: React.FC = () => {
 
                     <div style={{ height: tall ? 16 : 20 }} />
 
-                    <Prompt command="rebase db branch merge agent_backfill --on-conflict target --yes" at={mergeCue} size={cmdSize} rate={0.38} />
+                    <Prompt command="corabase db branch merge agent_backfill --on-conflict target --yes" at={mergeCue} size={cmdSize} rate={0.38} />
                     <div style={{ height: 8 }} />
                     <Log
                         size={logSize}
@@ -715,7 +715,7 @@ export const DB_BRANCH: FilmSpec = checkFilm({
     close: { line: "close", plus: -2 },
     backdrop: "neat",
     palette: "dawn",
-    endCommand: "rebase db branch create experiment",
+    endCommand: "corabase db branch create experiment",
     layer: BranchGraphLayer,
     scenes: [
         { id: "clone", at: { line: "clone", plus: -26 }, render: Clone, roll: 0.28 },

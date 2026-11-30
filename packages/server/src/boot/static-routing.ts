@@ -1,5 +1,5 @@
 import type { Env, Hono, MiddlewareHandler } from "hono";
-import { compareStaticRoutes, matchStaticRoute, type RebaseStaticRoute } from "@rebasepro/types";
+import { compareStaticRoutes, matchStaticRoute, type RebaseStaticRoute } from "@corabase/types";
 import { isUnderPath, nestedAppPaths, normalizeRequestHost, type StaticAppRequest } from "../serve-spa";
 import { compareStaticApps, type LoadedStaticApp } from "./bundle";
 import { staticAppCsp } from "./security-headers";
@@ -36,7 +36,7 @@ export function createStaticAppResolver(
  * The API's routes are mounted first and every app's fallback declines the API
  * base path, so an app at or under it answers nothing. The reserved-path rule
  * the CLI applies names the default `/api`; only the runtime knows
- * `REBASE_BASE_PATH`, so a moved API is checked here.
+ * `CORABASE_BASE_PATH`, so a moved API is checked here.
  */
 export function staticAppsShadowedByApi(
     apps: readonly LoadedStaticApp[],
@@ -114,7 +114,7 @@ export interface StaticRouteMatch {
  * (`compareStaticRoutes`).
  *
  * Nothing under the API's base path is ever routed. The CLI keeps routes off
- * `/api`, but only the runtime knows `REBASE_BASE_PATH`, and a route over the
+ * `/api`, but only the runtime knows `CORABASE_BASE_PATH`, and a route over the
  * moved API would hand the function's own URL back to the route that made it.
  *
  * `undefined` when no app declares a route, so a bundle without any installs

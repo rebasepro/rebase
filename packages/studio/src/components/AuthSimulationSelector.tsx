@@ -1,6 +1,6 @@
 import React from "react";
-import { Button, Chip, iconSize, KeyRoundIcon, Typography } from "@rebasepro/ui";
-import { UserSelectPopover, SelectableUser } from "@rebasepro/app";
+import { Button, Chip, iconSize, KeyRoundIcon, Typography } from "@corabase/ui";
+import { UserSelectPopover, SelectableUser } from "@corabase/app";
 
 export interface AuthSimulationSelectorProps {
     authMode: "jwt" | "none";

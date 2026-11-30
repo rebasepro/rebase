@@ -30,7 +30,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 /**
  * The entries of a `RUNTIME_PROVIDED` declaration, by source text.
  *
- * This used to filter to `@rebasepro/*`, and that filter is the reason the
+ * This used to filter to `@corabase/*`, and that filter is the reason the
  * three lists could disagree about `zod` for four releases without any of these
  * tests noticing. A non-scoped entry is exactly the case that matters: the
  * runtime exports `loadEnv({ extend })`, which parses with zod, and a second
@@ -67,14 +67,14 @@ function runtimeProvided(file) {
  * loaded. Every runtime package a function can import must agree.
  */
 const ALSO_DEDUPED = ["zod", "hono", "@hono/node-server"];
-const mustAgree = names => names.filter(n => n.startsWith("@rebasepro/") || ALSO_DEDUPED.includes(n));
+const mustAgree = names => names.filter(n => n.startsWith("@corabase/") || ALSO_DEDUPED.includes(n));
 
 const fromBundler = runtimeProvided("packages/cli/src/bundle.ts");
 const fromEntrypoint = runtimeProvided("infra/docker/entrypoint.mjs");
 const fromFetchPath = runtimeProvided("packages/server/src/boot/fetch-bundle.ts");
 const fromCorpus = runtimeProvided("tooling/scripts/verify-bundle-corpus.mts");
 
-test("both files actually declare some @rebasepro packages", () => {
+test("both files actually declare some @corabase packages", () => {
     // Guards the parser itself: a regex that silently matched nothing would make
     // every assertion below vacuously true.
     assert.ok(fromBundler.length > 0, "parsed nothing out of bundle.ts");
@@ -95,7 +95,7 @@ test("every package the bundler strips is one the entrypoint supplies", () => {
 test("the entrypoint supplies nothing the bundler still expects a bundle to install", () => {
     // The other direction matters too, and differently: linking a package the
     // bundle also installed replaces a complete dependency tree with the image's
-    // deliberately narrow one. That is how redirecting @rebasepro/server-postgres
+    // deliberately narrow one. That is how redirecting @corabase/server-postgres
     // once took the database driver down.
     const unexpected = mustAgree(fromEntrypoint).filter(name => !fromBundler.includes(name));
     assert.deepEqual(
@@ -109,10 +109,10 @@ test("the entrypoint supplies nothing the bundler still expects a bundle to inst
 test("the image ships every package the entrypoint promises to link", () => {
     const dockerfile = fs.readFileSync(path.join(ROOT, "infra", "docker", "server.Dockerfile"), "utf8");
     for (const name of fromEntrypoint) {
-        if (name.startsWith("@rebasepro/")) {
-            const shortName = name.slice("@rebasepro/".length);
+        if (name.startsWith("@corabase/")) {
+            const shortName = name.slice("@corabase/".length);
             assert.ok(
-                dockerfile.includes(`./node_modules/@rebasepro/${shortName}/package.json`),
+                dockerfile.includes(`./node_modules/@corabase/${shortName}/package.json`),
                 `${name} is linked by the entrypoint but server.Dockerfile never copies it into the image, `
                 + "so the link would point at nothing."
             );
@@ -140,11 +140,11 @@ test("the image ships every package the entrypoint promises to link", () => {
 // four-package fix landed: the bundler stripped five and it supplied one. The
 // tests above could not see it, which is the only reason it survived.
 
-test("the fetch path declares some @rebasepro packages", () => {
+test("the fetch path declares some @corabase packages", () => {
     assert.ok(fromFetchPath.length > 0, "parsed nothing out of fetch-bundle.ts");
 });
 
-test("zod is deduped everywhere, not just the @rebasepro packages", () => {
+test("zod is deduped everywhere, not just the @corabase packages", () => {
     // The runtime exports `loadEnv({ extend })`, which calls `.parse()` on a
     // caller-supplied zod schema. A second zod in the bundle builds that schema
     // from a different module instance, every field carrying a `.default()` is
@@ -174,8 +174,8 @@ test("the bundle corpus stitches exactly what the entrypoint collapses", () => {
     // verify-bundle-corpus.mts reproduces the entrypoint by hand so it can boot a
     // bundle against a published driver without a container. A hand-written
     // reproduction is a fourth copy of the same list, and it has drifted once:
-    // it stitched only @rebasepro/server, the driver kept its own
-    // @rebasepro/types, and two resource-kind registries met over a pairing no
+    // it stitched only @corabase/server, the driver kept its own
+    // @corabase/types, and two resource-kind registries met over a pairing no
     // pod produces.
     assert.deepEqual(
         [...fromCorpus].sort(),

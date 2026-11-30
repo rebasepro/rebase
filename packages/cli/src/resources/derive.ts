@@ -6,7 +6,7 @@
  * A resource is declared once, in code. But a host has to know what a project
  * needs *before* it runs anything — that is how a console can say "this project
  * wants a `media` bucket and has none" on a first deploy, and it is the reason
- * storage topology used to be hand-written into `rebase.json` in the first
+ * storage topology used to be hand-written into `corabase.json` in the first
  * place. A `custom` runtime makes it sharper still: it emits no bundle
  * manifest, so without a committed artifact there is nothing to read at all.
  *
@@ -49,12 +49,12 @@ import {
     type ResourceDeclaration,
     type ResourceGraph,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { analyseFunctionsDirectory } from "../function-portability";
 import { resolveBackendPaths } from "../manifest";
 import { createSchemaModuleImporter } from "../utils/import-schema-module";
 import type { ModuleAliases } from "../utils/project-schema";
-import type { SchemaModuleImporter } from "@rebasepro/server";
+import type { SchemaModuleImporter } from "@corabase/server";
 import { cliVersion } from "../utils/version";
 
 /** The committed, generated record of what a project needs. */
@@ -67,11 +67,11 @@ export interface ResourceIssue {
 }
 
 /**
- * Which `@rebasepro/*` package a module error is about, when it is about one.
+ * Which `@corabase/*` package a module error is about, when it is about one.
  *
  * Both directions of a version skew arrive as an error about the *user's* file:
- * `resources.ts  The requested module '@rebasepro/types' does not provide an
- * export named 'queue'`. Nothing in that says which copy of `@rebasepro/types`
+ * `resources.ts  The requested module '@corabase/types' does not provide an
+ * export named 'queue'`. Nothing in that says which copy of `@corabase/types`
  * is installed, what version this CLI is, or that the two disagree — so the
  * reader goes looking for a typo in code they just copied out of the docs.
  *
@@ -80,7 +80,7 @@ export interface ResourceIssue {
  * does not have at all.
  */
 const NAMED_EXPORT_MISSING = /does not provide an export named ['"]([^'"]+)['"]/;
-const SPECIFIER = /(@rebasepro\/[a-z0-9-]+)/;
+const SPECIFIER = /(@(?:corabase|rebasepro)\/[a-z0-9-]+)/;
 
 /** The version of a package as resolved from the project, or null. */
 function installedVersion(specifier: string, from: string): string | null {
@@ -263,7 +263,7 @@ function tableEdges(table: TableDescriptor, declared: Set<string>): Array<[strin
  */
 function cronLoadIssue(problem: string): string {
     return `${summariseCronProblem(problem)}\n` +
-        "    `rebase resources` evaluates each cron file to read its schedule, and it is a build " +
+        "    `corabase resources` evaluates each cron file to read its schedule, and it is a build " +
         "step: no .env, no secrets. Move work that needs the deployment's environment inside the " +
         "handler — `const { x } = await import(\"…\")` — so the module scope imports nothing that " +
         "reads configuration.";
@@ -375,13 +375,13 @@ export async function deriveResourceGraph(options: DeriveOptions): Promise<{ gra
     let tables: TableDescriptor[] = [];
     if (options.schemaDir) {
         try {
-            const { loadBackendSchema, compileLoadedSchema } = await import("@rebasepro/server");
+            const { loadBackendSchema, compileLoadedSchema } = await import("@corabase/server");
             const loaded = await loadBackendSchema(options.schemaDir, { projectRoot, importModule });
             tables = compileLoadedSchema(loaded).descriptors;
         } catch (err) {
-            // Imported here: `@rebasepro/common` is the whole compiler, and a
+            // Imported here: `@corabase/common` is the whole compiler, and a
             // derivation that never reads a schema has no use for it.
-            const { isSchemaDefinitionError } = await import("@rebasepro/common");
+            const { isSchemaDefinitionError } = await import("@corabase/common");
             if (isSchemaDefinitionError(err)) {
                 for (const problem of err.problems) {
                     issues.push({
@@ -410,12 +410,12 @@ export async function deriveResourceGraph(options: DeriveOptions): Promise<{ gra
     // stack, so `cronLoadIssue` adds one.
     if (cronsDir && fs.existsSync(cronsDir)) {
         // The runtime's loader logs each job as it loads, to stdout, as JSON
-        // — which is also where `rebase resources --json` writes the graph.
+        // — which is also where `corabase resources --json` writes the graph.
         // Its problems come back as a list, so the log adds nothing here.
         const previousLevel = process.env.LOG_LEVEL;
         process.env.LOG_LEVEL = "error";
         try {
-            const { loadCrons, declareCrons } = await import("@rebasepro/server");
+            const { loadCrons, declareCrons } = await import("@corabase/server");
             const reportProblem = (problem: string) => {
                 issues.push({ path: path.relative(projectRoot, cronsDir), message: cronLoadIssue(problem) });
             };
@@ -560,7 +560,7 @@ export function serializeResourceGraph(graph: ResourceGraph): string {
         ...(r.usedBy && r.usedBy.length > 0 ? { usedBy: r.usedBy } : {})
     }));
     return JSON.stringify({
-        $generated: `Generated from backend/resources.ts and backend/schema by \`rebase resources\`. Edit the declarations, not this file.`,
+        $generated: `Generated from backend/resources.ts and backend/schema by \`corabase resources\`. Edit the declarations, not this file.`,
         version: graph.version,
         resources
     }, null, 4) + "\n";
@@ -614,12 +614,12 @@ export function parseResourceGraph(contents: string): ResourceGraph {
  * which variable their one database reads.
  *
  * Declaring a *named* one leaves the default where it is, as the server does
- * (`resolveDataSources` and `resolveStorageSources` in `@rebasepro/server`):
+ * (`resolveDataSources` and `resolveStorageSources` in `@corabase/server`):
  * `bucket("media")` adds a source and never moves the files the default holds,
  * so both are listed. The default is displaced only by declaring it — or, for a
  * bucket, by marking exactly one server-side bucket `default: true`, which then
  * serves the uploads that name no `storageSource`. This used to drop the
- * default once a bucket was declared, and `rebase status` and `rebase
+ * default once a bucket was declared, and `corabase status` and `rebase
  * resources` stopped listing a source the server was still serving.
  */
 export function withImplicitDefaults(graph: ResourceGraph): {
@@ -670,9 +670,9 @@ export function withImplicitDefaults(graph: ResourceGraph): {
 /**
  * The resources a project *has*, which is what a person is asking about.
  *
- * One projection, because two of them disagreed. `rebase status` built its
+ * One projection, because two of them disagreed. `corabase status` built its
  * rows from {@link withImplicitDefaults} and listed `buckets ✓ (default) local
- * · implicit`; `rebase resources` and `rebase resources --json` built theirs
+ * · implicit`; `corabase resources` and `corabase resources --json` built theirs
  * from the raw graph and listed only the database and the function. Two
  * commands whose whole job is to answer "what does this project need", on the
  * same stock scaffold, giving different answers.

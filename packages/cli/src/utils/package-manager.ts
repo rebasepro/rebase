@@ -21,7 +21,7 @@ import { spawnSync } from "child_process";
  * the scaffold writes one protocol for the workspace links —
  * `workspaceProtocol` below is `"workspace:*"` or `"*"`. Yarn understands
  * `workspace:*` and bun does not; the two also disagree with pnpm about where
- * `node_modules` goes, which is what `rebase dev` walks to find the backend.
+ * `node_modules` goes, which is what `corabase dev` walks to find the backend.
  * Supporting them means a fourth and fifth scaffold shape, each needing its own
  * end-to-end test, and neither exists.
  *
@@ -39,7 +39,7 @@ export interface PMCommands {
     install: string[];
     /** Run a script — e.g. `pnpm run dev` / `npm run dev`. */
     run: (script: string) => string[];
-    /** Execute a local bin — e.g. `pnpm exec rebase ...` / `npx rebase ...`. */
+    /** Execute a local bin — e.g. `pnpm exec corabase ...` / `npx corabase ...`. */
     exec: (bin: string, args: string[]) => string[];
     /** Query the registry — e.g. `pnpm view <pkg> version` / `npm view <pkg> version`. */
     view: (pkg: string, field: string) => string[];
@@ -155,7 +155,7 @@ export function invokingPackageManager(
  * 1. An existing lock file — an explicit choice we always respect
  *    (`pnpm-lock.yaml` wins over `package-lock.json` when both are present).
  * 2. The package manager that started the CLI (`npm_config_user_agent`):
- *    `npx @rebasepro/cli init` scaffolds and suggests npm, `pnpm dlx` pnpm.
+ *    `npx @corabase/cli init` scaffolds and suggests npm, `pnpm dlx` pnpm.
  *    Suggesting one tool while setting the project up with another is what
  *    this order exists to prevent. Yarn and bun are not scaffold targets (see
  *    {@link PackageManager}); they are told so and fall through.
@@ -179,7 +179,7 @@ export function detectPackageManager(
             if (!fs.existsSync(path.join(dir, lock))) continue;
             const fallback = isPnpmAvailable() ? "pnpm" : "npm";
             console.warn(
-                `[rebase] Found ${lock}, but Corabase scaffolds pnpm or npm workspaces only — ` +
+                `[corabase] Found ${lock}, but Corabase scaffolds pnpm or npm workspaces only — ` +
                 `${name} is not supported yet. Continuing with ${fallback}.`
             );
             return fallback;
@@ -195,7 +195,7 @@ export function detectPackageManager(
         if (warnedUnsupportedInvoker) return fallback;
         warnedUnsupportedInvoker = true;
         console.warn(
-            `[rebase] Started with ${invoking}, but Corabase scaffolds pnpm or npm workspaces only — ` +
+            `[corabase] Started with ${invoking}, but Corabase scaffolds pnpm or npm workspaces only — ` +
             `${invoking} is not supported yet. Continuing with ${fallback}.`
         );
         return fallback;

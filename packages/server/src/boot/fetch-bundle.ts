@@ -1,7 +1,7 @@
 /**
  * Fetching a bundle at boot.
  *
- * A bundle arrives one of two ways: already on disk (`rebase build` wrote one,
+ * A bundle arrives one of two ways: already on disk (`corabase build` wrote one,
  * or a container image carries one at `/bundle`), or over HTTP from a stable
  * URL. This is the second, and it is now the *only* mechanism for fetching one
  * — Kubernetes deployments used to run a separate init container that did the
@@ -13,8 +13,8 @@
  * looked for a marker file called `rebase-bundle.json` that nothing has ever
  * written — the CLI writes `manifest.json` — so every real bundle was rejected
  * as "not a Corabase bundle". The only thing that ever produced the file it
- * wanted was its own test. So `REBASE_BUNDLE_URL` had never worked against a
- * bundle from `rebase build`, on Cloud Run or under the Helm chart's
+ * wanted was its own test. So `CORABASE_BUNDLE_URL` had never worked against a
+ * bundle from `corabase build`, on Cloud Run or under the Helm chart's
  * `bundle.mode: url`, and Kubernetes grew an init container instead.
  *
  * That init container is where the worst failure in the managed path lived. It
@@ -44,7 +44,7 @@
  * unpacks to something without a manifest — exits non-zero before the runtime
  * boots. A partially-unpacked bundle would boot into a confusing failure much
  * later: missing collections read as an empty schema, and
- * `REBASE_MIGRATE_ON_BOOT=ensure` would then happily create nothing and report
+ * `CORABASE_MIGRATE_ON_BOOT=ensure` would then happily create nothing and report
  * success. Failing at the fetch is the only place the error still says what is
  * actually wrong.
  */
@@ -63,9 +63,9 @@ import { MANIFEST_FILENAME } from "./bundle";
 const run = promisify(execFile);
 
 /** Where the runtime is told to fetch its bundle from. */
-export const BUNDLE_URL_ENV = "REBASE_BUNDLE_URL";
+export const BUNDLE_URL_ENV = "CORABASE_BUNDLE_URL";
 /** Bearer token for that fetch. Does not expire — see the module note. */
-export const BUNDLE_TOKEN_ENV = "REBASE_BUNDLE_TOKEN";
+export const BUNDLE_TOKEN_ENV = "CORABASE_BUNDLE_TOKEN";
 /**
  * Where a fetched bundle is unpacked. Defaults to a fresh temp directory.
  *
@@ -78,10 +78,10 @@ export const BUNDLE_TOKEN_ENV = "REBASE_BUNDLE_TOKEN";
  * It is deliberately a *fixed* directory when set, not a fresh one per boot: a
  * container that restarts inside a live pod finds the tree it already unpacked
  * and installed, so a restart costs a manifest check rather than a download and
- * an `npm ci`. `REBASE_BUNDLE` is still the one that means "a bundle is already
+ * an `npm ci`. `CORABASE_BUNDLE` is still the one that means "a bundle is already
  * here, do not fetch at all" — this only says where to put one.
  */
-export const BUNDLE_FETCH_DIR_ENV = "REBASE_BUNDLE_FETCH_DIR";
+export const BUNDLE_FETCH_DIR_ENV = "CORABASE_BUNDLE_FETCH_DIR";
 
 /**
  * Records which URL produced the tree sitting in the fetch directory.
@@ -183,12 +183,12 @@ export interface FetchBundleOptions {
 /**
  * Whether this process should fetch its bundle rather than read one from disk.
  *
- * An explicit `REBASE_BUNDLE` — a path — always wins. A platform that mounted a
+ * An explicit `CORABASE_BUNDLE` — a path — always wins. A platform that mounted a
  * bundle AND set a URL means somebody is mid-migration between the two, and the
  * local copy is the one that is definitely there.
  */
 export function shouldFetchBundle(env: NodeJS.ProcessEnv = process.env): boolean {
-    return Boolean(env[BUNDLE_URL_ENV]) && !env.REBASE_BUNDLE;
+    return Boolean(env[BUNDLE_URL_ENV]) && !env.CORABASE_BUNDLE;
 }
 
 /**
@@ -362,10 +362,10 @@ export async function installBundleDependencies(
 /**
  * Packages the runtime image provides and a bundle must not carry its own copy of.
  *
- * Exactly one, deliberately. `@rebasepro/server` holds the framework singleton,
+ * Exactly one, deliberately. `@corabase/server` holds the framework singleton,
  * and a second copy is not merely wasteful — it is a total, silent breakage of
  * custom functions. Every function imports `defineFunction` from
- * `@rebasepro/server`, so it resolves the BUNDLE's copy, which is a different
+ * `@corabase/server`, so it resolves the BUNDLE's copy, which is a different
  * module instance from the one `runFromBundle` booted. The singleton
  * initialised by the boot is invisible to it, so `rebase.data`,
  * `rebase.dataAsAdmin` and `rebase.storage` throw "server not initialized yet"
@@ -373,15 +373,15 @@ export async function installBundleDependencies(
  * ready. Seen in production as every custom-function route 500ing while
  * `/api/data/*` served fine.
  *
- * It arrives transitively: `@rebasepro/cms` and `@rebasepro/server-postgres`
+ * It arrives transitively: `@corabase/cms` and `@corabase/server-postgres`
  * both depend on it, and nearly every project declares one of them.
  *
  * NOT every package the image ships. The image installs the narrow set of
  * dependencies the runtime itself needs, while the bundle's install resolved
  * each package's FULL tree — so redirecting a package at the image's copy can
- * point it at a tree missing something. `@rebasepro/server-postgres` is the
+ * point it at a tree missing something. `@corabase/server-postgres` is the
  * proof: the image's copy has no `chokidar`, and redirecting it took the
- * database driver down and crash-looped the pod. `@rebasepro/server` is the one
+ * database driver down and crash-looped the pod. `@corabase/server` is the one
  * package where the redirect is both necessary (it holds the singleton) and
  * provably safe (the process is already running from the image's copy).
  */
@@ -402,7 +402,7 @@ export async function installBundleDependencies(
  * Absent outside a container, where there is no second copy to collapse and
  * nothing to do.
  */
-export const RUNTIME_MODULES_ENV = "REBASE_RUNTIME_MODULES";
+export const RUNTIME_MODULES_ENV = "CORABASE_RUNTIME_MODULES";
 
 export function imageModulesDir(): string | undefined {
     return process.env[RUNTIME_MODULES_ENV] || undefined;
@@ -419,12 +419,12 @@ export function imageModulesDir(): string | undefined {
  * every function and cron importing it fails to load with `Cannot find package`
  * behind a container that reports itself healthy.
  *
- * This list carried only `@rebasepro/server` while the bundler stripped five —
+ * This list carried only `@corabase/server` while the bundler stripped five —
  * the same four-package gap that broke the non-fetch path, reproduced on the
  * fetch path because this list was written before that fix and no gate watched
  * this file.
  *
- * `zod` is not a @rebasepro package and belongs here anyway. The runtime
+ * `zod` is not a @corabase package and belongs here anyway. The runtime
  * exports `loadEnv`, whose `extend` option takes a zod schema and calls
  * `.parse()` on it. When the bundle carries its own zod that schema is built
  * from a DIFFERENT zod than the one doing the parsing, and every field carrying
@@ -438,15 +438,30 @@ export function imageModulesDir(): string | undefined {
  * to load. See `infra/docker/entrypoint.mjs`.
  */
 export const RUNTIME_PROVIDED_PACKAGES = [
-    "@rebasepro/server",
-    "@rebasepro/types",
-    "@rebasepro/client",
-    "@rebasepro/common",
-    "@rebasepro/utils",
+    "@corabase/server",
+    "@corabase/types",
+    "@corabase/client",
+    "@corabase/common",
+    "@corabase/utils",
     "zod",
     "hono",
     "@hono/node-server"
 ] as const;
+
+/** The scope before the rename to Corabase (2026-11-30). */
+export const LEGACY_PACKAGE_SCOPE = "@rebasepro/";
+
+/**
+ * `[name in the image, name linked into the bundle]` for every runtime-provided
+ * package, plus each `@corabase/*` one again under its `@rebasepro/*` name: a
+ * bundle built before the rename imports `@rebasepro/server`, and must reach
+ * the same copy as `@corabase/server`.
+ */
+export function runtimeLinks(): [string, string][] {
+    return RUNTIME_PROVIDED_PACKAGES.flatMap((pkg): [string, string][] => pkg.startsWith("@corabase/")
+        ? [[pkg, pkg], [pkg, LEGACY_PACKAGE_SCOPE + pkg.slice("@corabase/".length)]]
+        : [[pkg, pkg]]);
+}
 
 /**
  * Collapse a duplicate framework copy in the bundle onto the image's.
@@ -467,7 +482,7 @@ export const RUNTIME_PROVIDED_PACKAGES = [
  * `node_modules` at build time, a pod restarting onto a tree it installed
  * earlier, and the fallback that serves an on-disk bundle after a failed fetch
  * all skip the install and took the dedupe with them. Prospector hit the first:
- * two copies of `@rebasepro/types` in one process, whose `registerResourceKind`
+ * two copies of `@corabase/types` in one process, whose `registerResourceKind`
  * calls for kind `database` disagreed, so importing the driver threw at boot and
  * the pod crash-looped reporting a driver that was installed all along.
  *
@@ -490,8 +505,8 @@ export function dedupeRuntimePackages(bundleRoot: string, imageModules: string |
     if (!fs.existsSync(bundleRoot)) return [];
 
     const deduped: string[] = [];
-    for (const pkg of RUNTIME_PROVIDED_PACKAGES) {
-        const provided = path.join(imageModules, pkg);
+    for (const [providedName, pkg] of runtimeLinks()) {
+        const provided = path.join(imageModules, providedName);
         const inBundle = path.join(bundleRoot, "node_modules", pkg);
         if (!fs.existsSync(provided)) continue;
 
@@ -502,11 +517,11 @@ export function dedupeRuntimePackages(bundleRoot: string, imageModules: string |
             // ABSENT, which is the common case and not the exotic one.
             //
             // An earlier version treated this as "nothing to do" and returned.
-            // But `rebase build` correctly does NOT declare `@rebasepro/server`
+            // But `corabase build` correctly does NOT declare `@corabase/server`
             // in a bundle's package.json — declaring it is what produces the
             // duplicate this exists to collapse — so most bundles have no copy
             // at all. Node then resolves a function's
-            // `import { defineFunction } from "@rebasepro/server"` by walking up
+            // `import { defineFunction } from "@corabase/server"` by walking up
             // from the importing file, never reaching the image's own
             // node_modules, and every custom function and cron fails to load
             // while the container reports itself healthy.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "@jest/globals";
-import type { FindParams } from "@rebasepro/types";
+import type { FindParams } from "@corabase/types";
 import { OfflineManager } from "../src/offline";
 import { MemoryOfflineStore, type PendingMutation } from "../src/offline-store";
 import { fakeServer, frame, manager, networkError, restoreNavigator, setNavigatorOnLine } from "./support/offline-fake-server";

@@ -3,7 +3,7 @@
  *
  * The failure these exist for produced no error anywhere: `publish.yml` named
  * its packages as literal paths, one of those directories moved, pnpm matched
- * nothing and **exited 0**, and `@rebasepro/agent-skills` fell out of four
+ * nothing and **exited 0**, and `@corabase/agent-skills` fell out of four
  * releases while every job stayed green. The CLI, which depends on it as
  * `workspace:*`, then published a `"0.16.0"` pin nobody wrote.
  *
@@ -98,24 +98,24 @@ test("the derivation finds a package wherever the workspace puts it", () => {
     // The regression in one assertion: the package under `tooling/` must be
     // found by exactly the same call that finds the ones under `packages/`.
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli"),
-        "tooling/thing": ok("@rebasepro/agent-skills")
+        "packages/cli": ok("@corabase/cli"),
+        "tooling/thing": ok("@corabase/agent-skills")
     });
     assert.deepEqual(publishablePackages(root).map(p => p.name),
-        ["@rebasepro/agent-skills", "@rebasepro/cli"]);
+        ["@corabase/agent-skills", "@corabase/cli"]);
 });
 
 test("private packages are workspace members but never publishable", () => {
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli"),
-        "packages/app": { name: "@rebasepro/app", version: "1.0.0", private: true }
+        "packages/cli": ok("@corabase/cli"),
+        "packages/app": { name: "@corabase/app", version: "1.0.0", private: true }
     });
     assert.equal(workspacePackages(root).length, 2);
-    assert.deepEqual(publishablePackages(root).map(p => p.name), ["@rebasepro/cli"]);
+    assert.deepEqual(publishablePackages(root).map(p => p.name), ["@corabase/cli"]);
 });
 
 test("a `!` glob takes matches out of the workspace, as pnpm reads it", () => {
-    // `app/*` matched `rebase build`'s output — `app/dist-bundle` has a
+    // `app/*` matched `corabase build`'s output — `app/dist-bundle` has a
     // package.json of its own, and pnpm counted it as a member.
     const root = workspace({
         "app/backend": ok("backend"),
@@ -164,20 +164,20 @@ test("the repository's globs match every lockfile importer, and no build output"
 
 test("setVersion moves every publishable package and leaves private ones alone", () => {
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli", "0.17.2"),
-        "tooling/thing": ok("@rebasepro/agent-skills", "0.16.0"),
-        "packages/app": { name: "@rebasepro/app", version: "0.0.1", private: true }
+        "packages/cli": ok("@corabase/cli", "0.17.2"),
+        "tooling/thing": ok("@corabase/agent-skills", "0.16.0"),
+        "packages/app": { name: "@corabase/app", version: "0.0.1", private: true }
     });
     const changed = setVersion("0.18.0", root);
 
-    assert.deepEqual(changed.map(c => c.name).sort(), ["@rebasepro/agent-skills", "@rebasepro/cli"]);
+    assert.deepEqual(changed.map(c => c.name).sort(), ["@corabase/agent-skills", "@corabase/cli"]);
     assert.deepEqual([...new Set(publishablePackages(root).map(p => p.version))], ["0.18.0"]);
     const app = JSON.parse(fs.readFileSync(path.join(root, "packages/app/package.json"), "utf8"));
     assert.equal(app.version, "0.0.1", "a private package is not part of the release");
 });
 
 test("setVersion refuses something that is not a version", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     assert.throws(() => setVersion("latest", root), /Not a version/);
 });
 
@@ -189,8 +189,8 @@ const messages = (root, workflow) =>
 
 test("a workspace in lockstep, derived by the workflow, is clean", () => {
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli", "0.17.2"),
-        "tooling/thing": ok("@rebasepro/agent-skills", "0.17.2")
+        "packages/cli": ok("@corabase/cli", "0.17.2"),
+        "tooling/thing": ok("@corabase/agent-skills", "0.17.2")
     });
     assert.deepEqual(checkPublishableSet({ root }), []);
 });
@@ -198,15 +198,15 @@ test("a workspace in lockstep, derived by the workflow, is clean", () => {
 test("a package left behind by the bump is a finding", () => {
     // Exactly the incident: 21 packages moved, one did not.
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli", "0.17.2"),
-        "tooling/thing": ok("@rebasepro/agent-skills", "0.16.0")
+        "packages/cli": ok("@corabase/cli", "0.17.2"),
+        "tooling/thing": ok("@corabase/agent-skills", "0.16.0")
     });
     const found = checkPublishableSet({ root });
     assert.equal(found.length, 1);
     assert.match(found[0].message, /not in lockstep/);
     // It has to name the straggler and the version everything else is at,
     // or the person reading CI cannot tell which package to bump.
-    assert.match(found[0].detail, /@rebasepro\/agent-skills is at 0\.16\.0, not 0\.17\.2/);
+    assert.match(found[0].detail, /@corabase\/agent-skills is at 0\.16\.0, not 0\.17\.2/);
 });
 
 test("the straggler is the one left behind, not the one in the minority", () => {
@@ -214,18 +214,18 @@ test("the straggler is the one left behind, not the one in the minority", () => 
     // up-to-date package as the straggler — a message that sends whoever reads
     // CI to edit the one file that was correct.
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli", "0.17.2"),
-        "tooling/thing": ok("@rebasepro/agent-skills", "0.16.0")
+        "packages/cli": ok("@corabase/cli", "0.17.2"),
+        "tooling/thing": ok("@corabase/agent-skills", "0.16.0")
     });
     const [finding] = checkPublishableSet({ root });
-    assert.match(finding.detail, /@rebasepro\/agent-skills is at 0\.16\.0, not 0\.17\.2/);
-    assert.doesNotMatch(finding.detail, /@rebasepro\/cli is at/);
+    assert.match(finding.detail, /@corabase\/agent-skills is at 0\.16\.0, not 0\.17\.2/);
+    assert.doesNotMatch(finding.detail, /@corabase\/cli is at/);
 });
 
 test("a path filter in the workflow is a finding even when versions agree", () => {
     // The cause, caught one layer before the symptom — this is what would have
     // failed on the commit that moved the directory.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const found = messages(root, `
         run: pnpm --filter './packages/*' --filter './rebase-agent-skills' -r publish
         run: node tooling/scripts/publishable-packages.mjs --set-version "$V"
@@ -237,7 +237,7 @@ test("a path filter in the workflow is a finding even when versions agree", () =
 test("a path filter is a finding however it is quoted or joined", () => {
     // Only `--filter '<path>'` in single quotes was matched, so the same filter
     // written any other way pnpm accepts passed.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     for (const filter of [
         "--filter \"./packages/*\"",
         "--filter ./packages/cli",
@@ -257,7 +257,7 @@ test("a hand-written loop is a finding whatever the variable is called", () => {
     // publish.yml looped on `pkg_dir`; the workspace-protocol validator looped
     // on `pkg_json`. Matching only the first name would let the second through,
     // which is how one hand-written list survived the fix for the other.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     for (const variable of ["pkg_dir", "pkg_json", "p"]) {
         const found = messages(root, `
         run: |
@@ -270,7 +270,7 @@ test("a hand-written loop is a finding whatever the variable is called", () => {
 });
 
 test("a loop over the derivation is not a finding", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     assert.deepEqual(messages(root, `
         run: for pkg_dir in $(node tooling/scripts/publishable-packages.mjs --dirs); do :; done
     `), []);
@@ -278,7 +278,7 @@ test("a loop over the derivation is not a finding", () => {
 
 test("a loop over something that is not packages is left alone", () => {
     // The check must not fire on every `for` in a release script.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     assert.deepEqual(messages(root, `
         run: |
           for tag in latest canary; do :; done
@@ -287,7 +287,7 @@ test("a loop over something that is not packages is left alone", () => {
 });
 
 test("a workflow that never derives the set at all is a finding", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const found = messages(root, "        run: pnpm -r publish\n");
     assert.deepEqual(found, [`${WORKFLOW} never consults publishable-packages.mjs.`]);
 });
@@ -296,7 +296,7 @@ test("release.sh is held to the same rule as the workflow", () => {
     // It carried the identical two filters, under a comment asking them to
     // "MUST match" the workflow's — so checking only the workflow would have
     // left half the release still enumerating itself by hand.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const found = checkPublishableSet({
         root,
         sources: { "tooling/scripts/release.sh": "pnpm --filter './packages/*' -r publish\n" }
@@ -315,7 +315,7 @@ test("release.sh is held to the same rule as the workflow", () => {
  * would have computed 3.4.0 and published it.
  */
 test("a version read out of the tag namespace is a finding", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const found = messages(root, GOOD_WORKFLOW.replace(
         DERIVATION,
         "git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1"
@@ -327,7 +327,7 @@ test("a tag-namespace scan is a finding however the assignment is written", () =
     // Only a bare `VAR=$(git tag …)` at the start of a line was read, so a quoted
     // substitution or an `export`/`local` in front of it was not a derivation at
     // all — neither checked for the namespace scan nor compared with the others.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const scan = "git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1";
     for (const assignment of [
         `LATEST_TAG="$(${scan})"`,
@@ -341,14 +341,14 @@ test("a tag-namespace scan is a finding however the assignment is written", () =
 });
 
 test("a quoted derivation is still the derivation", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     assert.deepEqual(messages(root, GOOD_WORKFLOW.replace(`LATEST_TAG=$(${DERIVATION})`, `export LATEST_TAG="$(${DERIVATION})"`)), []);
 });
 
 test("two release files deriving the version differently is a finding", () => {
     // The state the repository was actually in: one file walking the history,
     // the other scanning the namespace, both green.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     const found = checkPublishableSet({
         root,
         sources: {
@@ -362,7 +362,7 @@ test("two release files deriving the version differently is a finding", () => {
 });
 
 test("the same expression in several files passes", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     assert.deepEqual(checkPublishableSet({
         root,
         sources: {
@@ -373,51 +373,51 @@ test("the same expression in several files passes", () => {
     }), []);
 });
 
-test("a publishable @rebasepro package outside the workspace is a finding", () => {
+test("a publishable @corabase package outside the workspace is a finding", () => {
     // The next version of this bug: a package added where no glob reaches it.
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
     fs.mkdirSync(path.join(root, "tools/newthing"), { recursive: true });
     fs.writeFileSync(path.join(root, "tools/newthing/package.json"),
-        JSON.stringify(ok("@rebasepro/newthing")));
+        JSON.stringify(ok("@corabase/newthing")));
 
     const found = checkPublishableSet({ root });
     assert.equal(found.length, 1);
     assert.match(found[0].message, /not workspace members/);
-    assert.match(found[0].detail, /@rebasepro\/newthing/);
+    assert.match(found[0].detail, /@corabase\/newthing/);
 });
 
 test("node_modules, dist and scaffold templates are not strays", () => {
-    const root = workspace({ "packages/cli": ok("@rebasepro/cli") });
-    for (const dir of ["node_modules/@rebasepro/x", "packages/cli/dist", "packages/cli/templates/template"]) {
+    const root = workspace({ "packages/cli": ok("@corabase/cli") });
+    for (const dir of ["node_modules/@corabase/x", "packages/cli/dist", "packages/cli/templates/template"]) {
         fs.mkdirSync(path.join(root, dir), { recursive: true });
-        fs.writeFileSync(path.join(root, dir, "package.json"), JSON.stringify(ok("@rebasepro/whatever")));
+        fs.writeFileSync(path.join(root, dir, "package.json"), JSON.stringify(ok("@corabase/whatever")));
     }
     assert.deepEqual(checkPublishableSet({ root }), []);
 });
 
 test("a new package with no `files` is a finding", () => {
     const root = workspace({
-        "packages/cli": ok("@rebasepro/cli"),
-        "tooling/thing": { name: "@rebasepro/agent-skills", version: "1.0.0" }
+        "packages/cli": ok("@corabase/cli"),
+        "tooling/thing": { name: "@corabase/agent-skills", version: "1.0.0" }
     });
     const found = messages(root);
-    assert.deepEqual(found, ["@rebasepro/agent-skills declares no `files`"]);
+    assert.deepEqual(found, ["@corabase/agent-skills declares no `files`"]);
 });
 
 test("a stale repository.directory is a finding", () => {
     // The same move left this pointing at a directory that no longer existed.
     const root = workspace({
-        "tooling/thing": ok("@rebasepro/agent-skills", "1.0.0", {
+        "tooling/thing": ok("@corabase/agent-skills", "1.0.0", {
             repository: { type: "git", url: "…", directory: "rebase-agent-skills" }
         })
     });
     const found = messages(root);
-    assert.deepEqual(found, ['@rebasepro/agent-skills declares repository.directory "rebase-agent-skills"']);
+    assert.deepEqual(found, ['@corabase/agent-skills declares repository.directory "rebase-agent-skills"']);
 });
 
 test("a correct repository.directory passes", () => {
     const root = workspace({
-        "tooling/thing": ok("@rebasepro/agent-skills", "1.0.0", {
+        "tooling/thing": ok("@corabase/agent-skills", "1.0.0", {
             repository: { type: "git", url: "…", directory: "tooling/thing" }
         })
     });
@@ -466,64 +466,64 @@ function withRegistry(root, dir, { name, version, mcpName, ...overrides } = {}) 
 }
 
 test("a server.json that agrees with its package is clean", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp");
     assert.deepEqual(checkPublishableSet({ root }), []);
 });
 
 test("mcpName with no server.json is a name nothing publishes", () => {
-    // The state `@rebasepro/mcp` shipped in for its whole life: the field was
+    // The state `@corabase/mcp` shipped in for its whole life: the field was
     // on npm, and no manifest ever claimed the name it reserved.
     const root = workspace({
-        "packages/mcp": ok("@rebasepro/mcp", "1.0.0", { mcpName: "io.github.rebasepro/rebase" })
+        "packages/mcp": ok("@corabase/mcp", "1.0.0", { mcpName: "io.github.rebasepro/rebase" })
     });
     assert.deepEqual(messages(root),
-        ['@rebasepro/mcp declares mcpName "io.github.rebasepro/rebase" but has no server.json']);
+        ['@corabase/mcp declares mcpName "io.github.rebasepro/rebase" but has no server.json']);
 });
 
 test("a server.json with no mcpName cannot prove ownership", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", { mcpName: null });
-    assert.deepEqual(messages(root), ["@rebasepro/mcp has a server.json but no mcpName in package.json"]);
+    assert.deepEqual(messages(root), ["@corabase/mcp has a server.json but no mcpName in package.json"]);
 });
 
 test("mcpName and the manifest name must be the same string", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", { name: "io.github.someone-else/rebase" });
-    assert.deepEqual(messages(root), ["@rebasepro/mcp: mcpName and server.json name disagree"]);
+    assert.deepEqual(messages(root), ["@corabase/mcp: mcpName and server.json name disagree"]);
 });
 
 test("a manifest left behind by the bump is a finding", () => {
     // The `agent-skills` shape, in the one place where being left behind fails
     // the release outright instead of going quiet: the registry refuses a
     // version that is not on npm.
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", { version: "0.9.0" });
     assert.deepEqual(messages(root), [
         "packages/mcp/server.json is at 0.9.0, the package at 1.0.0",
-        "packages/mcp/server.json points at @rebasepro/mcp@0.9.0, not 1.0.0"
+        "packages/mcp/server.json points at @corabase/mcp@0.9.0, not 1.0.0"
     ]);
 });
 
 test("a manifest that points at some other package installs the wrong thing", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp");
     const file = path.join(root, "packages/mcp/server.json");
     const server = JSON.parse(fs.readFileSync(file, "utf8"));
-    server.packages[0].identifier = "@rebasepro/cli";
+    server.packages[0].identifier = "@corabase/cli";
     fs.writeFileSync(file, JSON.stringify(server, null, 2));
-    assert.deepEqual(messages(root), ["packages/mcp/server.json lists no npm package for @rebasepro/mcp"]);
+    assert.deepEqual(messages(root), ["packages/mcp/server.json lists no npm package for @corabase/mcp"]);
 });
 
 test("a description over the registry's limit is caught before the release", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", { description: "x".repeat(101) });
     assert.deepEqual(messages(root),
         ["packages/mcp/server.json description is 101 characters, over the registry's 100"]);
 });
 
 test("a stale repository.subfolder is the same class as repository.directory", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", {
         repository: { url: "https://github.com/rebasepro/rebase", source: "github", subfolder: "mcp" }
     });
@@ -531,7 +531,7 @@ test("a stale repository.subfolder is the same class as repository.directory", (
 });
 
 test("setVersion moves the manifest, both copies of the number", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp");
 
     const changed = setVersion("1.1.0", root);
@@ -546,16 +546,16 @@ test("setVersion moves the manifest, both copies of the number", () => {
 test("setVersion reaches a stale manifest whose package.json is already current", () => {
     // The early return that skips an unchanged package.json must not take the
     // file beside it with it — "this one is current" says nothing about that one.
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp", { version: "0.9.0" });
 
     const changed = setVersion("1.0.0", root);
-    assert.deepEqual(changed.map(c => [c.name, c.manifest]), [["@rebasepro/mcp", "server.json"]]);
+    assert.deepEqual(changed.map(c => [c.name, c.manifest]), [["@corabase/mcp", "server.json"]]);
     assert.deepEqual(checkPublishableSet({ root }), []);
 });
 
 test("setVersion leaves an artifact on its own cadence alone", () => {
-    const root = workspace({ "packages/mcp": ok("@rebasepro/mcp", "1.0.0") });
+    const root = workspace({ "packages/mcp": ok("@corabase/mcp", "1.0.0") });
     withRegistry(root, "packages/mcp");
     const file = path.join(root, "packages/mcp/server.json");
     const server = JSON.parse(fs.readFileSync(file, "utf8"));

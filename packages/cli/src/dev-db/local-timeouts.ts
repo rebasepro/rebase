@@ -1,5 +1,5 @@
 /**
- * How long `rebase db pull` waits on the local database before it stops
+ * How long `corabase db pull` waits on the local database before it stops
  * waiting and says so.
  *
  * The managed database can stop answering without refusing anything. Its

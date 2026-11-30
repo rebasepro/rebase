@@ -230,7 +230,7 @@ describe("the environment every static app is built with", () => {
          * The scaffold's `.env` carries `NODE_ENV=development` for the dev
          * backend, and Vite's `loadEnv` promotes a NODE_ENV found in an env file
          * into the build unless the environment already sets one. So `rebase
-         * build` and `rebase cloud deploy` shipped a *development* bundle —
+         * build` and `corabase cloud deploy` shipped a *development* bundle —
          * `import.meta.env.DEV === true`, development React, dev-only branches
          * live — from commands whose whole purpose is to produce something
          * deployable. Vite consults the env file only when process.env has none,
@@ -259,11 +259,11 @@ describe("the environment every static app is built with", () => {
 
     it("carries the declared path, with the trailing slash `base` expects", () => {
         expect(staticBuildEnv("/admin", "admin")).toMatchObject({
-            REBASE_APP_PATH: "/admin",
-            REBASE_APP_BASE: "/admin/",
-            REBASE_APP_NAME: "admin"
+            CORABASE_APP_PATH: "/admin",
+            CORABASE_APP_BASE: "/admin/",
+            CORABASE_APP_NAME: "admin"
         });
-        expect(staticBuildEnv("/", "web").REBASE_APP_BASE).toBe("/");
+        expect(staticBuildEnv("/", "web").CORABASE_APP_BASE).toBe("/");
     });
 
     it("is the only build environment either driver constructs", () => {
@@ -271,13 +271,13 @@ describe("the environment every static app is built with", () => {
          * There are two drivers — `foldFrontendIntoBundle` and `buildAssetApp`
          * in build.ts — and they had already drifted: the path variables were
          * duplicated into both, so blanking VITE_API_URL in one still shipped a
-         * localhost bundle from the other. A hand-rolled REBASE_APP_PATH outside
+         * localhost bundle from the other. A hand-rolled CORABASE_APP_PATH outside
          * `staticBuildEnv` is that drift starting again.
          */
         const here = path.dirname(fileURLToPath(import.meta.url));
         for (const file of ["fold-static.ts", "commands/build.ts"]) {
             const source = fs.readFileSync(path.join(here, file), "utf8");
-            const assignments = [...source.matchAll(/REBASE_APP_PATH:/g)];
+            const assignments = [...source.matchAll(/CORABASE_APP_PATH:/g)];
             const expected = file === "fold-static.ts" ? 1 : 0;
             expect(assignments.length, `${file} builds its own env`).toBe(expected);
         }
@@ -285,7 +285,7 @@ describe("the environment every static app is built with", () => {
 });
 
 /**
- * `rebase cloud deploy` in JSON mode — which is every piped run, so every CI
+ * `corabase cloud deploy` in JSON mode — which is every piped run, so every CI
  * job and agent — owes stdout exactly one JSON value. The static builds it runs
  * inherited stdout, so a stock scaffold's deploy printed `vite v6 building…`
  * ahead of the result and `JSON.parse(stdout)` failed.
@@ -317,7 +317,7 @@ describe("a caller whose stdout carries a JSON result", () => {
             import { buildAssetApp } from ${JSON.stringify(path.join(here, "commands", "build.ts"))};
             const root = ${JSON.stringify(root)};
             const admin = { type: "static", root: "frontend", build: ${JSON.stringify(build)}, output: "frontend/dist", path: "/" } as const;
-            const manifest = { rebase: "^1", apps: { backend: { type: "backend", runtime: "managed" }, admin } };
+            const manifest = { corabase: "^1", apps: { backend: { type: "backend", runtime: "managed" }, admin } };
             await foldFrontendIntoBundle({ projectRoot: root, manifest, bundleDir: root + "/dist-bundle", log: () => undefined, quietStdout: true });
             await buildAssetApp(root, "admin", admin, "^1", undefined, { quietStdout: true });
             process.stdout.write(JSON.stringify({ success: true }) + "\\n");
@@ -345,7 +345,7 @@ describe("a caller whose stdout carries a JSON result", () => {
  *
  * The hostname has to reach the bundle — it is all the control plane and the
  * runtime ever see of it — while the app is built for, and asserted against,
- * the path part alone. A `REBASE_APP_BASE` of `https://admin.example.com/`
+ * the path part alone. A `CORABASE_APP_BASE` of `https://admin.example.com/`
  * would pin every asset to production.
  */
 describe("an app declared at a URL", () => {
@@ -357,8 +357,8 @@ describe("an app declared at a URL", () => {
 
     /** A build command that records the base it was given and emits an index.html rooted there. */
     function buildInto(output: string): string {
-        return `mkdir -p ${output} && printf '%s' "$REBASE_APP_BASE" > ${output}/base.txt`
-            + ` && printf '<script src="%sassets/x.js"></script>' "$REBASE_APP_BASE" > ${output}/index.html`;
+        return `mkdir -p ${output} && printf '%s' "$CORABASE_APP_BASE" > ${output}/base.txt`
+            + ` && printf '<script src="%sassets/x.js"></script>' "$CORABASE_APP_BASE" > ${output}/index.html`;
     }
 
     it("folds the hostname into entry.static and builds for the path part", async () => {
@@ -392,7 +392,7 @@ describe("an app declared at a URL", () => {
     });
 
     it("puts the hostname in a standalone static bundle too", async () => {
-        // `rebase cloud deploy admin` ships the app on its own, through
+        // `corabase cloud deploy admin` ships the app on its own, through
         // `buildAssetApp` — the path most likely to be the one a hostname
         // app actually deploys through.
         root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rebase-static-host-")));

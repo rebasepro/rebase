@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { EnumValueConfig } from "@rebasepro/cms-types";
+import type { EnumValueConfig } from "@corabase/cms-types";
 
 /**
  * A number-enum filter shows the value it is filtering by.
@@ -16,7 +16,7 @@ import type { EnumValueConfig } from "@rebasepro/cms-types";
  * place, because the button was guarded by the value's truthiness.
  */
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useTranslation: () => ({ t: (key: string) => key })
     };
@@ -24,7 +24,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

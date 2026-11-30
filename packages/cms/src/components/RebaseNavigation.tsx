@@ -18,13 +18,13 @@ import {
     useRebaseEmbedHost,
     useTranslation,
     useUiPreferences
-} from "@rebasepro/app";
-import { resolveDataSource } from "@rebasepro/common";
-import { buildRoutedRebaseData } from "@rebasepro/cms-types";
+} from "@corabase/app";
+import { resolveDataSource } from "@corabase/common";
+import { buildRoutedRebaseData } from "@corabase/cms-types";
 
-import type { CollectionCustomView, CollectionEditorOptions, EntityCustomView, EntityAction, RebasePlugin, AdminCollection, TableCustomization } from "@rebasepro/cms-types";
-import { RebaseApiError } from "@rebasepro/types";
-import type { UrlController, NavigationStateController, CollectionRegistryController } from "@rebasepro/cms-types";
+import type { CollectionCustomView, CollectionEditorOptions, EntityCustomView, EntityAction, RebasePlugin, AdminCollection, TableCustomization } from "@corabase/cms-types";
+import { RebaseApiError } from "@corabase/types";
+import type { UrlController, NavigationStateController, CollectionRegistryController } from "@corabase/cms-types";
 
 const EMPTY_PLUGINS: RebasePlugin[] = [];
 const NO_COLLECTIONS: AdminCollection[] = [];

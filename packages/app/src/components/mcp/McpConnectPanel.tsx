@@ -21,7 +21,7 @@ import {
     Tabs,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import {
     CLAUDE_CONNECTORS_URL,
     claudeCodeAddCommand,
@@ -33,7 +33,7 @@ import {
     MCP_REMOTE_ONLY_CLIENTS,
     vscodeInstallLink,
     type McpClientKey
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { useApiBase, useApiConfig } from "../../hooks/ApiConfigContext";
 import { useTranslation } from "../../hooks/useTranslation";
 import type { McpConnectButtonProps, McpEndpointStatus } from "./McpConnectButton";
@@ -210,7 +210,7 @@ function EndpointOff({ local }: { local: boolean }) {
                 ? <Hint>{t("mcp_off_local")}</Hint>
                 : <>
                     <Hint>{t("mcp_off_deployed")}</Hint>
-                    <CopyField value={"REBASE_MCP_ENABLED=true\nREBASE_PUBLIC_URL=" + window.location.origin} label="env"/>
+                    <CopyField value={"CORABASE_MCP_ENABLED=true\nCORABASE_PUBLIC_URL=" + window.location.origin} label="env"/>
                 </>}
         </div>
     );
@@ -272,7 +272,7 @@ export function McpConnectPanel({
     const { grants, error, reload, disconnect } = useMcpGrants(on);
 
     // The page title is the project's name in a scaffold (its index.html), and
-    // that is what `rebase mcp connect` names the server after: so a client
+    // that is what `corabase mcp connect` names the server after: so a client
     // connected from either place gets the same entry, not two.
     const name = defaultMcpServerName(typeof document !== "undefined" ? document.title : undefined, url);
     const connected = (grants ?? []).some((grant) => grant.activeTokens > 0);

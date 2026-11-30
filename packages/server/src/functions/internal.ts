@@ -2,7 +2,7 @@
  * The host-side machinery that serves custom functions.
  *
  * Kept apart from `./index.ts` on purpose. That file is the package's
- * `@rebasepro/server/functions` entry point — the surface a user's function
+ * `@corabase/server/functions` entry point — the surface a user's function
  * file imports — and it must stay importable on a runtime with no Node
  * built-ins. This one reads directories, spawns proxy requests and holds
  * timers, so it is imported by the package root and by `init.ts`, never by

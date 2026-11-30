@@ -10,8 +10,8 @@
  */
 import { describe, expect, it, beforeEach, afterEach } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
-import type { DataDriver } from "@rebasepro/types";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+import type { DataDriver } from "@corabase/types";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 
 import { createDeviceLoginStore, type DeviceLoginStore } from "../../server/src/auth/device-login-store";
 
@@ -39,7 +39,7 @@ const login = (userCode: string, expiresInSeconds = 600) => ({
 
 beforeEach(async () => {
     db = new PGlite();
-    await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN`);
+    await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN`);
     await db.exec("CREATE SCHEMA IF NOT EXISTS rebase");
     const created = createDeviceLoginStore(pgliteDriver(db));
     if (!created) throw new Error("createDeviceLoginStore returned null for a SQL-capable driver");
@@ -56,7 +56,7 @@ describe("the device sign-in store", () => {
         const present = await db.query<{ present: string | null }>("SELECT to_regclass('rebase.auth_device_logins')::text AS present");
         expect(present.rows[0].present).toBe("rebase.auth_device_logins");
         const readable = await db.query<{ holds: boolean }>(
-            `SELECT has_table_privilege('${REBASE_USER_ROLE}', 'rebase.auth_device_logins', 'SELECT') AS holds`
+            `SELECT has_table_privilege('${CORABASE_USER_ROLE}', 'rebase.auth_device_logins', 'SELECT') AS holds`
         );
         expect(readable.rows[0].holds).toBe(false);
         await expect(store.ensureTables()).resolves.toBeUndefined();

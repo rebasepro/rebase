@@ -2,8 +2,8 @@
  * @jest-environment jsdom
  */
 import { act, renderHook } from "@testing-library/react";
-import { EntityRelation, type Entity } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { EntityRelation, type Entity } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 /**
  * A record's own listener (`listenById`) never carries a to-many relation: the

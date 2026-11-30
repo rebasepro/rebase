@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckIcon, IconButton, iconSize, LanguagesIcon, Menu, MenuItem, Typography } from "@rebasepro/ui";
+import { CheckIcon, IconButton, iconSize, LanguagesIcon, Menu, MenuItem, Typography } from "@corabase/ui";
 import { useTranslation } from "../hooks";
 import { useRebaseLocales } from "../i18n/RebaseI18nProvider";
 

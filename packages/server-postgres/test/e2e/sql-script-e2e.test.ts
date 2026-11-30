@@ -442,7 +442,7 @@ describe("openSqlCursor", () => {
  * spun until the statement ended or `statement_timeout` (30 s) stopped it. An
  * aborted `signal` cancels the statement with `pg_cancel_backend`, from a
  * connection of its own — never the pool's, whose only connection, at
- * `REBASE_DB_POOL_MAX=1`, is the busy one — and the connection goes back to
+ * `CORABASE_DB_POOL_MAX=1`, is the busy one — and the connection goes back to
  * the pool only once the cancel has settled, so it cannot land on the next
  * request's query.
  */

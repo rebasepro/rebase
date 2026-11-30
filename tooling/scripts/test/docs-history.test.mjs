@@ -41,11 +41,11 @@ test("an upgrade page documents the version it upgrades to; other pages are not 
 });
 
 test("a name is legal in history only before the release that removed it, and only if listed", () => {
-    const removed = [{ release: "0.31", exports: new Map([["@rebasepro/cms-types", new Set(["defineCollection"])]]), names: new Set(["defineCollection", "collection"]) }];
+    const removed = [{ release: "0.31", exports: new Map([["@corabase/cms-types", new Set(["defineCollection"])]]), names: new Set(["defineCollection", "collection"]) }];
     const root = page("CHANGELOG.md", "## [0.31.0]\n\n```ts\nx\n```\n\n## [0.24.0]\n\n```ts\ny\n```\n");
-    assert.ok(importIsHistorical(root, "CHANGELOG.md", 10, "@rebasepro/cms-types", "defineCollection", removed));
-    assert.ok(!importIsHistorical(root, "CHANGELOG.md", 10, "@rebasepro/types", "defineCollection", removed), "from the package that removed it");
-    assert.ok(!importIsHistorical(root, "CHANGELOG.md", 4, "@rebasepro/cms-types", "defineCollection", removed), "0.31 itself is held to today");
+    assert.ok(importIsHistorical(root, "CHANGELOG.md", 10, "@corabase/cms-types", "defineCollection", removed));
+    assert.ok(!importIsHistorical(root, "CHANGELOG.md", 10, "@corabase/types", "defineCollection", removed), "from the package that removed it");
+    assert.ok(!importIsHistorical(root, "CHANGELOG.md", 4, "@corabase/cms-types", "defineCollection", removed), "0.31 itself is held to today");
     assert.ok(nameIsHistorical(root, "CHANGELOG.md", 10, "collection", removed));
     assert.ok(!nameIsHistorical(root, "CHANGELOG.md", 10, "somethingInvented", removed));
 });
@@ -57,11 +57,11 @@ test("compareVersions is numeric", () => {
 });
 
 test("removedBetween reads exports and members out of two rendered surfaces", () => {
-    const before = "## @rebasepro/types\ninterface A { x, y }\nconst gone\n## @rebasepro/server\nfunction kept\n";
-    const after = "## @rebasepro/types\ninterface A { x }\n## @rebasepro/server\nfunction kept\nfunction added\n";
+    const before = "## @corabase/types\ninterface A { x, y }\nconst gone\n## @corabase/server\nfunction kept\n";
+    const after = "## @corabase/types\ninterface A { x }\n## @corabase/server\nfunction kept\nfunction added\n";
     assert.deepEqual(removedBetween(before, after), {
-        exports: { "@rebasepro/types": ["gone"] },
-        members: { "@rebasepro/types": { A: ["y"] } }
+        exports: { "@corabase/types": ["gone"] },
+        members: { "@corabase/types": { A: ["y"] } }
     });
 });
 

@@ -12,9 +12,9 @@ import {
     MailIcon,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
-import { UserCreationResult } from "@rebasepro/cms-types";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
+import { UserCreationResult } from "@corabase/cms-types";
 
 export function CreationResultDialog({
     result,

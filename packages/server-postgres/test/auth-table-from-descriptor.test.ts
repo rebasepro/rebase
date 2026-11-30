@@ -11,8 +11,8 @@
  * stay exactly where an existing project has them (`resolveAuthSchema`).
  */
 import { jest } from "@jest/globals";
-import { col, defineAuthTable, type InitializedDriver } from "@rebasepro/types";
-import { compileSchema } from "@rebasepro/common";
+import { col, defineAuthTable, type InitializedDriver } from "@corabase/types";
+import { compileSchema } from "@corabase/common";
 import { buildTableRegistry } from "../src/model/build-registry";
 import { unreadDriver } from "./helpers/spg-a-driver";
 

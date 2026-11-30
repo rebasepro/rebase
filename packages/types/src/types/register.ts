@@ -7,14 +7,14 @@ import type { DatabaseOf } from "../schema/infer";
  * `context.data`, `rebase.dataAsAdmin`, a cron's `ctx.rebase` and a function's
  * `ctx.rebase` accept any collection by any name and hand back open records.
  *
- * A project that generated its types with `rebase generate-sdk` registers its
+ * A project that generated its types with `corabase generate-sdk` registers its
  * `Database` once, in any file the TypeScript program includes:
  *
  * ```ts
  * // src/rebase-env.d.ts — or the top of any module file
  * import type { Database } from "./generated/database.types";
  *
- * declare module "@rebasepro/types" {
+ * declare module "@corabase/types" {
  *     interface Register {
  *         database: Database;
  *     }
@@ -30,7 +30,7 @@ import type { DatabaseOf } from "../schema/infer";
  * {@link DatabaseOf} for what that can and cannot know):
  *
  * ```ts
- * declare module "@rebasepro/types" {
+ * declare module "@corabase/types" {
  *     interface Register {
  *         tables: typeof import("./backend/schema");
  *     }

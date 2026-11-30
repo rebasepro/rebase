@@ -1,5 +1,5 @@
 ---
-sourceHash: 7c8d0492d7fcfa15
+sourceHash: efa25e45b41735c3
 title: "Ricetta: Blog CMS"
 sidebar_label: Blog CMS
 description: Crea un CMS completo per blog con articoli, autori, categorie, rich text editing e caricamento immagini — tabelle in backend/schema, presentazione in frontend/src/cms.
@@ -20,7 +20,7 @@ Tre file in `backend/schema/`. Definiscono ciò che il database e l'API impongon
 
 ```ts
 // backend/schema/authors.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const authors = defineTable("authors", {
     columns: {
@@ -38,7 +38,7 @@ export const authors = defineTable("authors", {
 
 ```ts
 // backend/schema/categories.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const categories = defineTable("categories", {
     columns: {
@@ -55,7 +55,7 @@ export const categories = defineTable("categories", {
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel, policy } from "@rebasepro/server/schema";
+import { defineTable, col, rel, policy } from "@corabase/server/schema";
 import { authors } from "./authors";
 import { categories } from "./categories";
 
@@ -134,7 +134,7 @@ Il pannello di amministrazione esegue il rendering di tutti e tre senza ulterior
 
 ```tsx
 // frontend/src/cms/articles.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { articles } from "../../../backend/schema/articles";
 
 export const articlesCms = customizeTable<typeof articles>("articles", {
@@ -156,7 +156,7 @@ export const articlesCms = customizeTable<typeof articles>("articles", {
 
 ```tsx
 // frontend/src/cms/authors.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { authors } from "../../../backend/schema/authors";
 
 export const authorsCms = customizeTable<typeof authors>("authors", {
@@ -169,7 +169,7 @@ export const authorsCms = customizeTable<typeof authors>("authors", {
 
 1. Salva i tre file delle tabelle in `backend/schema/` ed esportali da `backend/schema/index.ts` — una `defineTable` non esportata dall'index bloccherà l'avvio.
 2. Salva i file di personalizzazione in `frontend/src/cms/` e aggiungili a `<RebaseCMS tableCustomizations={[articlesCms, authorsCms]}>` in `App.tsx`.
-3. Con `rebase dev` in esecuzione, questo è tutto: il salvataggio rigenera lo schema, riavvia il backend e all'avvio vengono create le tabelle, la tabella di giunzione e le relative policy di row-level security. Al di fuori di `rebase dev`, sul tuo database PostgreSQL, esegui `rebase schema generate` e poi `rebase db push`.
+3. Con `corabase dev` in esecuzione, questo è tutto: il salvataggio rigenera lo schema, riavvia il backend e all'avvio vengono create le tabelle, la tabella di giunzione e le relative policy di row-level security. Al di fuori di `corabase dev`, sul tuo database PostgreSQL, esegui `corabase schema generate` e poi `corabase db push`.
 
 Ora hai a disposizione un CMS per blog completamente funzionale con:
 - Gestione degli autori con caricamento degli avatar

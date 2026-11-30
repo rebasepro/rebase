@@ -1,6 +1,6 @@
-import type { Property, PropertyBuilderProps, StringProperty } from "@rebasepro/cms-types";
-import { resolveProperty } from "@rebasepro/cms-types";
-import { resetDeprecationWarningsForTests } from "@rebasepro/common";
+import type { Property, PropertyBuilderProps, StringProperty } from "@corabase/cms-types";
+import { resolveProperty } from "@corabase/cms-types";
+import { resetDeprecationWarningsForTests } from "@corabase/common";
 
 /** A `dynamicProps` builder is handed the record's id as `id`. */
 describe("resolveProperty: what a dynamicProps builder is handed", () => {

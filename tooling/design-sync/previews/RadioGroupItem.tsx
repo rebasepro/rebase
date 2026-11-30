@@ -1,5 +1,5 @@
 import React from "react";
-import { RadioGroup, RadioGroupItem, Label } from "@rebasepro/ui";
+import { RadioGroup, RadioGroupItem, Label } from "@corabase/ui";
 
 // RadioGroupItem only renders inside a RadioGroup — full parent composition,
 // focused on item-level render states rather than group-level layout.

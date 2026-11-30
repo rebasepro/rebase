@@ -6,13 +6,13 @@
  * which Node's built-in type stripping cannot resolve. So every command that
  * reads a project's `backend/schema` (or any other project module) imports it
  * through jiti, with this one importer — handed to `loadBackendSchema(dir, {
- * importModule })` from `@rebasepro/server`, so the CLI reads tables exactly
+ * importModule })` from `@corabase/server`, so the CLI reads tables exactly
  * as the server does.
  */
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SchemaModuleImporter } from "@rebasepro/server";
+import type { SchemaModuleImporter } from "@corabase/server";
 
 /**
  * An importer for the modules of the project at `root`.
@@ -26,7 +26,7 @@ import type { SchemaModuleImporter } from "@rebasepro/server";
  * @param root the project root, absolute
  * @param aliases module specifiers mapped to files. A user's project resolves
  *   through its own `node_modules` and passes none; tests and in-repo runs point
- *   `@rebasepro/*` at the workspace's source so they never read a stale `dist`.
+ *   `@corabase/*` at the workspace's source so they never read a stale `dist`.
  */
 export async function createSchemaModuleImporter(root: string, aliases: Record<string, string> = {}): Promise<SchemaModuleImporter> {
     const cache = createRequire(import.meta.url).cache;

@@ -22,8 +22,8 @@
  * Layers 3 and 4 are data (`UiTablePreferences`): never a schema fact, never
  * code.
  */
-import type { AdminCollection, TableCustomization } from "@rebasepro/cms-types";
-import type { TableDescriptor, UiPreferences } from "@rebasepro/types";
+import type { AdminCollection, TableCustomization } from "@corabase/cms-types";
+import type { TableDescriptor, UiPreferences } from "@corabase/types";
 import { collectionsFromTables } from "../../tables/project_table";
 import { applyTableCustomizations, type TableCollection } from "../../tables/apply_customization";
 import { applyUiPreferences, uiConfigPreferences } from "./ui_preferences";

@@ -11,7 +11,7 @@ import {
     type JoinStep,
     type JsonShape,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     canReadColumn,
     type FieldViewer,
@@ -27,7 +27,7 @@ import {
     restrictedKeys,
     textMaxLength,
     validationPattern
-} from "@rebasepro/common";
+} from "@corabase/common";
 import { ApiError } from "../errors";
 
 /**

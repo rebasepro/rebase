@@ -29,8 +29,8 @@ import {
     Typography,
     SendIcon,
     WebhookIcon
-} from "@rebasepro/ui";
-import { ConfirmationDialog, useSnackbarController, useTableDescriptors, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { ConfirmationDialog, useSnackbarController, useTableDescriptors, useTranslation } from "@corabase/app";
 import {
     asBoolean,
     asNullableString,

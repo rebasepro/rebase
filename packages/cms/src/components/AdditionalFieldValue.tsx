@@ -1,4 +1,4 @@
-import type { AdditionalFieldDelegate, RebaseContext } from "@rebasepro/cms-types";
+import type { AdditionalFieldDelegate, RebaseContext } from "@corabase/cms-types";
 import React, { useEffect, useState } from "react";
 
 export interface AdditionalFieldValueProps<M extends Record<string, unknown>> {

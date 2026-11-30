@@ -11,7 +11,7 @@
  * - Properties without `storageId` fallback to "(default)"
  */
 
-import { DEFAULT_STORAGE_SOURCE_KEY } from "@rebasepro/types";
+import { DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
 
 import { StorageController } from "./types";
 import { canonicalStorageId } from "./keys";
@@ -23,7 +23,7 @@ import { logger } from "../utils/logger";
  * - A property doesn't specify a storageId
  *
  * An alias rather than a second `"(default)"` literal: the same string is the
- * registry key here, the source key a project declares in `rebase.json`, and
+ * registry key here, the source key a project declares in `corabase.json`, and
  * the scope baked into a download token. Two literals that must stay equal are
  * a divergence waiting to happen — and this one would silently unscope tokens.
  */
@@ -45,7 +45,7 @@ export const DEFAULT_STORAGE_ID = DEFAULT_STORAGE_SOURCE_KEY;
  * because that is what makes a caller reach for a second source in the first
  * place, so the fallback returns plausible bytes rather than an error.
  *
- * It is also reachable without an attacker: a source declared in `rebase.json`
+ * It is also reachable without an attacker: a source declared in `corabase.json`
  * but not configured by the environment is skipped at boot and never
  * registered, while `GET /sources` still advertises it. The client asks for a
  * source it was told exists and silently gets a different bucket's contents.

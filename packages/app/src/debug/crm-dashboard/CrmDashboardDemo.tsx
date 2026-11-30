@@ -18,7 +18,7 @@ import {
     MailIcon,
     PhoneIcon,
     CalendarIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 import { DashboardMetrics } from "./DashboardMetrics";
 import { PipelineOverview } from "./PipelineOverview";

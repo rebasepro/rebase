@@ -1,7 +1,7 @@
 import { CollectionConfig, isRelationalCollectionConfig } from "../types/collections";
 import { Property, RelationProperty } from "../types/properties";
 import { ResolvedRelation } from "../types/relation_kinds";
-import { toSnakeCase, toWireKey } from "@rebasepro/utils";
+import { toSnakeCase, toWireKey } from "@corabase/utils";
 
 import { resolveRelation } from "./resolve_relation";
 

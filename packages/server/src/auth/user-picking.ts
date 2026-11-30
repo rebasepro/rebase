@@ -23,14 +23,14 @@
  * @module
  */
 import type { Context } from "hono";
-import { checkTableOperation, referencesUsers, securityRuleToConditions } from "@rebasepro/common";
+import { checkTableOperation, referencesUsers, securityRuleToConditions } from "@corabase/common";
 import {
     isAnonymousUid,
     policy,
     type PolicyExpression,
     type SecurityRule,
     type TableDescriptor
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { hasScope } from "./access";
 

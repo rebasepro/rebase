@@ -9,7 +9,7 @@ import {
     Button,
     ChevronLeftIcon,
     ChevronRightIcon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 /* ── Types ─────────────────────────────────────────────── */
 

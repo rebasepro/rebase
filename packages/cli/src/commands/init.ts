@@ -20,7 +20,7 @@ import type { PackageManager, PMCommands } from "../utils/package-manager";
 import { promptForConsent } from "../telemetry/consent";
 import { durationBucket, recordEvent } from "../telemetry";
 import { hasSeenStarNudge, initRepoLine, markStarNudgeSeen } from "../star-nudge";
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 import { AGENT_KEYS, AGENTS, type AgentKey, reportRootPointers, resolveAgentNames } from "./skills";
 import { writeRootPointers } from "../utils/root-pointer";
 import { configureAgents, printAgentSetup, promptForAgents, retargetScaffoldMcpConfig } from "./agent-setup";
@@ -47,7 +47,7 @@ const cliRoot = findParentDir(__dirname, "cli");
 
 /**
  * A path under this CLI's `templates/`: the scaffold (`template/`), its
- * overlays and presets, and the outputs shipped beside them. `rebase apps add`
+ * overlays and presets, and the outputs shipped beside them. `corabase apps add`
  * builds from the same files `init` does.
  */
 export function templatesPath(...segments: string[]): string {
@@ -70,12 +70,12 @@ export async function copyTemplateTree(from: string, to: string): Promise<void> 
 
 /**
  * A template file's text with the project written in: `{{PROJECT_NAME}}`, and
- * every `"@rebasepro/<package>": "workspace:*"` pinned to `version`.
+ * every `"@corabase/<package>": "workspace:*"` pinned to `version`.
  */
 export function fillTemplatePlaceholders(content: string, projectName: string, version: string): string {
     return content
         .replace(/\{\{PROJECT_NAME\}\}/g, () => projectName)
-        .replace(/"(@rebasepro\/[^"]+)":\s*"workspace:\*"/g, (_match, pkgName: string) => `"${pkgName}": "${version}"`);
+        .replace(/"(@corabase\/[^"]+)":\s*"workspace:\*"/g, (_match, pkgName: string) => `"${pkgName}": "${version}"`);
 }
 
 const PROJECT_NAME_RE = /^[a-z0-9][a-z0-9._-]*$/;
@@ -191,7 +191,7 @@ export interface BuildQuestionsParams {
 }
 
 /**
- * Builds the interactive prompt questions for `rebase init`.
+ * Builds the interactive prompt questions for `corabase init`.
  * Exported for testability — all prompt `type` values must match
  * types registered by the installed version of inquirer.
  */
@@ -356,14 +356,14 @@ export function formatCdTarget(cwd: string, targetDirectory: string): string {
     return path.relative(cwd, targetDirectory);
 }
 
-/** Help for `rebase init` — the flags were previously only discoverable by
+/** Help for `corabase init` — the flags were previously only discoverable by
  * triggering the non-TTY error. */
 export function printInitHelp(): void {
     console.log(`
-${chalk.bold("rebase init")} — Create a new Corabase project
+${chalk.bold("corabase init")} — Create a new Corabase project
 
 ${chalk.bold("Usage")}
-  rebase init ${chalk.blue("[name]")} [options]
+  corabase init ${chalk.blue("[name]")} [options]
 
   ${chalk.gray("The name may be a nested path (apps/my-app) or \".\" for the current directory.")}
   ${chalk.gray("Asks when omitted; defaults to \"my-app\", and takes it without asking under --yes.")}
@@ -394,10 +394,10 @@ ${chalk.bold("What gets scaffolded")}
               ${chalk.gray("--template has no effect: there are no tables to seed.")}
 
 ${chalk.bold("Examples")}
-  ${chalk.gray("$")} rebase init my-shop --template ecommerce --install
-  ${chalk.gray("$")} rebase init my-api --headless --yes
-  ${chalk.gray("$")} rebase init . --yes --git
-  ${chalk.gray("$")} rebase init my-app --yes --agent claude,cursor
+  ${chalk.gray("$")} corabase init my-shop --template ecommerce --install
+  ${chalk.gray("$")} corabase init my-api --headless --yes
+  ${chalk.gray("$")} corabase init . --yes --git
+  ${chalk.gray("$")} corabase init my-app --yes --agent claude,cursor
 `);
 }
 
@@ -430,12 +430,12 @@ function isPromptCancel(error: unknown): boolean {
     return error instanceof Error && error.name === "ExitPromptError";
 }
 
-/** The flags `rebase init` takes. */
+/** The flags `corabase init` takes. */
 export const INIT_FLAGS = {
     "--git": Boolean,
     "--install": Boolean,
     // The default, spelled out. `arg` has no negation, so without this entry a
-    // CI script that writes what reads naturally — `rebase init app --yes
+    // CI script that writes what reads naturally — `corabase init app --yes
     // --no-install` — died on "Unknown or unexpected option", and both the
     // README and the Quickstart documented a flag the parser rejected. When
     // both are passed, the explicit "no" wins.
@@ -465,7 +465,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
     });
 
     // The first positional arg after "init" is the project name. Under the old
-    // permissive parse a mistyped flag took that slot — `rebase init --headles
+    // permissive parse a mistyped flag took that slot — `corabase init --headles
     // shop` scaffolded a directory called `--headles` — and the misspelling that
     // caused it was accepted in silence.
     const nameArg = positionals[0];
@@ -516,7 +516,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
     const namedAgents = resolveAgentNames(args["--agent"] ?? []);
 
     // `--no-install` is an explicit "no", not merely the absence of a "yes": it
-    // suppresses the interactive question too, so `rebase init app --no-install`
+    // suppresses the interactive question too, so `corabase init app --no-install`
     // asks one fewer thing rather than asking and ignoring the answer.
     const noInstall = args["--no-install"] === true;
     const installFlag = noInstall ? false : (args["--install"] ?? false);
@@ -615,7 +615,7 @@ async function promptForOptions(rawArgs: string[], pm: PackageManager): Promise<
  * The command a reader with no terminal is told to run instead: the one they
  * typed, as they typed it, with `--yes`.
  *
- * It used to be one fixed example, `rebase init <name> --yes --template blog`,
+ * It used to be one fixed example, `corabase init <name> --yes --template blog`,
  * whatever had been passed — so `init intro-app --headless --database-url …
  * --introspect --install` was told to scaffold a blog. Every word after `init`
  * is repeated in its place, and `invocation` is `rebase` as the reader started
@@ -684,7 +684,7 @@ function capitalize(text: string): string {
 
 /**
  * Redeem the one-time setup key from the console's setup page and write the
- * `.rebase/cloud.json` link into the scaffold, so `rebase cloud deploy` etc.
+ * `.rebase/cloud.json` link into the scaffold, so `corabase cloud deploy` etc.
  * work in the new directory with no further flags. `--project` carries the
  * project's slug (its subdomain, as shown in console URLs); the control plane
  * also accepts a raw id for old copies of the command.
@@ -695,7 +695,7 @@ function capitalize(text: string): string {
 async function linkScaffoldToCloud(options: InitOptions): Promise<void> {
     if (!options.cloudProject && !options.setupKey) return;
 
-    const linkLater = `Link it later with ${chalk.bold("rebase cloud login")} then ${chalk.bold("rebase cloud link")}.`;
+    const linkLater = `Link it later with ${chalk.bold("corabase cloud login")} then ${chalk.bold("corabase cloud link")}.`;
     if (!options.cloudProject || !options.setupKey) {
         console.warn(chalk.yellow("  --project and --setup-key go together; skipping the cloud link."));
         console.warn(chalk.yellow(`  ${linkLater}`));
@@ -831,8 +831,8 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         // Introspection was requested but did not run. Point at the steps that
         // finish the job rather than claiming backend/schema exists.
         lines.push(note("Introspection did not run — finish it with:"));
-        lines.push(cmd(pm.exec("rebase", ["schema", "introspect", "--force"])));
-        lines.push(cmd(pm.exec("rebase", ["schema", "generate"])));
+        lines.push(cmd(pm.exec("corabase", ["schema", "introspect", "--force"])));
+        lines.push(cmd(pm.exec("corabase", ["schema", "generate"])));
         lines.push("");
         lines.push(note("Then start the development server:"));
         lines.push(runDev);
@@ -857,7 +857,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
             // developer never configured: the managed one listens on a port
             // derived per project, and only `db url` knows it.
             lines.push(note("   With psql, against the database dev started:"));
-            lines.push(cmd([`psql "$(${pm.exec("rebase", ["db", "url"]).join(" ")})"`]));
+            lines.push(cmd([`psql "$(${pm.exec("corabase", ["db", "url"]).join(" ")})"`]));
         }
         lines.push(note("   A table is served once row-level security is enabled on it, and a"));
         lines.push(note("   policy is what opens its rows:"));
@@ -889,7 +889,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         // "schema" covers two things `dev` does before serving: generating the
         // Drizzle schema from backend/schema, and applying the tables to the
         // database. The push-and-Docker steps are documented under
-        // `rebase dev --help`.
+        // `corabase dev --help`.
         lines.push(runDev);
         lines.push(note("Starts the database (no Docker), the API and the admin panel, and prints their URLs."));
         lines.push(note("To use a Postgres of your own, uncomment DATABASE_URL in .env first."));
@@ -898,9 +898,9 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
     lines.push("");
     // Both halves of the first-admin rule, once, here.
     //
-    // `init` has just written REBASE_ADMIN_EMAIL and a generated password into
+    // `init` has just written CORABASE_ADMIN_EMAIL and a generated password into
     // `.env`, and they belong to the *production* boot — the compose stack, where
-    // the first-registration window is shut. `rebase dev` reads the same file, so
+    // the first-registration window is shut. `corabase dev` reads the same file, so
     // without this line the honest reading of that `.env` is "these are my
     // credentials", and the first documented step (register, become the admin)
     // reads as broken.
@@ -911,11 +911,11 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
         // password rather than the default invitation: the invitation's link
         // opens the admin's reset page, which a headless project does not serve.
         lines.push(note("There is no sign-in screen here: with dev running, create the first admin:"));
-        lines.push(cmd(pm.exec("rebase", ["users", "create", "you@example.com", "--role", "admin", "--password", "<a password>"])));
-        lines.push(note("(under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead)."));
+        lines.push(cmd(pm.exec("corabase", ["users", "create", "you@example.com", "--role", "admin", "--password", "<a password>"])));
+        lines.push(note("(under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead)."));
     } else {
         lines.push(note("Sign in: the first account you register becomes the admin"));
-        lines.push(note("(under docker compose, the REBASE_ADMIN_EMAIL account in .env is created instead)."));
+        lines.push(note("(under docker compose, the CORABASE_ADMIN_EMAIL account in .env is created instead)."));
     }
 
     // `--headless --introspect` had these two claims fighting: the step above
@@ -925,9 +925,9 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
     if (headless) lines.push(introspected
             ? chalk.gray("This starts a headless API (Hono + PostgreSQL) over the tables just ")
                 + chalk.gray("generated from your database in backend/schema. Edit them to change what the ")
-                + chalk.gray("API exposes; its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set REBASE_ENABLE_SWAGGER=true).")
+                + chalk.gray("API exposes; its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set CORABASE_ENABLE_SWAGGER=true).")
             : chalk.gray("This starts a headless API (Hono + PostgreSQL). There is no backend/schema: ")
-                + chalk.gray("the API is derived from your database schema. Once it serves a table, its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set REBASE_ENABLE_SWAGGER=true)."));
+                + chalk.gray("the API is derived from your database schema. Once it serves a table, its OpenAPI document is /api/docs for signed-in callers (Swagger UI: set CORABASE_ENABLE_SWAGGER=true)."));
 
     // What to do once it runs: the first run is one command, and the reader's
     // next question is where their own code goes.
@@ -958,8 +958,8 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
 /**
  * The closing "AI agents" lines about skills, each command one its reader can run.
  *
- * `rebase skills install` with no `--agent` prompts, and refuses without a
- * TTY — so printing it bare at the end of `rebase init --yes`, the agent and
+ * `corabase skills install` with no `--agent` prompts, and refuses without a
+ * TTY — so printing it bare at the end of `corabase init --yes`, the agent and
  * CI path, told that reader to run a command that answers "Cannot prompt".
  * Named agents are spelled out (a refresh must not depend on detection, which
  * never finds Copilot); otherwise a TTY reader gets the prompt, anyone else
@@ -967,7 +967,7 @@ export function initNextSteps(input: InitNextStepsInput): string[] {
  */
 export function agentNextSteps(agents: readonly AgentKey[], interactive: boolean, pm: PMCommands): string[] {
     const both = (args: string[]): string =>
-        `  ${chalk.cyan(["rebase", ...args].join(" "))}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("rebase", args).join(" "))}`;
+        `  ${chalk.cyan(["corabase", ...args].join(" "))}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("corabase", args).join(" "))}`;
     if (agents.length > 0) {
         return [
             chalk.gray(`  Set up for ${agents.map(a => AGENTS[a].label).join(", ")}. Commit the files to share them;`),
@@ -1000,7 +1000,7 @@ export function agentNextSteps(agents: readonly AgentKey[], interactive: boolean
  * command that does, and when to run it.
  */
 export function appMcpNextSteps(pm: PMCommands): string[] {
-    const both = `  ${chalk.cyan("rebase mcp connect")}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("rebase", ["mcp", "connect"]).join(" "))}`;
+    const both = `  ${chalk.cyan("corabase mcp connect")}  ${chalk.gray("or")}  ${chalk.cyan(pm.exec("corabase", ["mcp", "connect"]).join(" "))}`;
     return [
         chalk.gray("  Your app has an MCP server too: Claude Code, Cursor or VS Code can read and edit"),
         chalk.gray(`  your data as you, under your permissions. With ${pm.run("dev").join(" ")} running:`),
@@ -1010,10 +1010,10 @@ export function appMcpNextSteps(pm: PMCommands): string[] {
 }
 
 /**
- * What a directory may already hold for `rebase init` to scaffold into it.
+ * What a directory may already hold for `corabase init` to scaffold into it.
  *
  * `git clone` of an empty repository, or `git init`, leaves exactly `.git` —
- * and `rebase init . --yes --git` is the help's own example. Counting every
+ * and `corabase init . --yes --git` is the help's own example. Counting every
  * entry as "not empty" refused the one directory that example is most likely
  * to be typed in. The entries here are a repository's metadata, the files
  * operating systems drop into any folder, and a licence: none of them is
@@ -1148,7 +1148,7 @@ async function createProject(options: InitOptions) {
     await applyHeadless(options.targetDirectory, options.headless);
 
     // Not when introspecting: the tables are about to come from the
-    // database, and `rebase build` writes the graph they declare.
+    // database, and `corabase build` writes the graph they declare.
     if (!options.introspect) {
         writeShippedResourceGraph(options.targetDirectory, options.headless ? "headless" : applied ?? "blog");
     }
@@ -1164,7 +1164,7 @@ async function createProject(options: InitOptions) {
     // frontend` in a pnpm project is a second package manager reading a
     // lockfile it did not write.
     await writeProjectPackageManagerIntoManifest(options.targetDirectory, options.pmCommands);
-    // The scaffold's `.mcp.json` runs the project's own `@rebasepro/mcp`
+    // The scaffold's `.mcp.json` runs the project's own `@corabase/mcp`
     // through the package manager, and it ships spelled for pnpm.
     retargetScaffoldMcpConfig(options.targetDirectory, options.pm);
 
@@ -1185,10 +1185,10 @@ async function createProject(options: InitOptions) {
 
     const { pm, pmCommands } = options;
     const installCmd = pmCommands.install;
-    const execCmd = pmCommands.exec("rebase", ["schema", "introspect", "--force"]);
+    const execCmd = pmCommands.exec("corabase", ["schema", "introspect", "--force"]);
     // No --schema-dir: backend/schema is the default, and a path written
     // here is resolved from where the reader runs it — the project root.
-    const generateCmd = pmCommands.exec("rebase", ["schema", "generate"]);
+    const generateCmd = pmCommands.exec("corabase", ["schema", "generate"]);
 
     // Whether the install succeeded, so a failed one is printed as a step still to take.
     let installed = false;
@@ -1224,7 +1224,7 @@ async function createProject(options: InitOptions) {
                     stdio: "inherit",
                     // Tells the driver it runs inside init, which closes on its
                     // own next steps: no migration-oriented advice in between.
-                    env: { REBASE_INIT_SCAFFOLD: "1" }
+                    env: { CORABASE_INIT_SCAFFOLD: "1" }
                 });
                 // The scaffold holds the blank preset's schema.generated.ts;
                 // regenerate it from the introspected tables or the
@@ -1232,7 +1232,7 @@ async function createProject(options: InitOptions) {
                 await execa(generateCmd[0], generateCmd.slice(1), {
                     cwd: options.targetDirectory,
                     stdio: "inherit",
-                    env: { REBASE_INIT_SCAFFOLD: "1" }
+                    env: { CORABASE_INIT_SCAFFOLD: "1" }
                 });
                 console.log(chalk.green("  Database successfully introspected!"));
                 introspected = true;
@@ -1335,7 +1335,7 @@ async function applyHeadless(targetDirectory: string, headless: boolean): Promis
 
     fs.rmSync(path.join(targetDirectory, "frontend"), { recursive: true,
 force: true });
-    // `rebase dev` and `rebase build` read the absence of this directory as
+    // `corabase dev` and `corabase build` read the absence of this directory as
     // "introspect from the database".
     fs.rmSync(path.join(targetDirectory, "backend", "schema"), { recursive: true,
 force: true });
@@ -1361,18 +1361,18 @@ force: true });
 }
 
 /**
- * Rewrite `rebase.json`'s static-app build command for this project's package manager.
+ * Rewrite `corabase.json`'s static-app build command for this project's package manager.
  *
  * The template must spell one of them, and it spells npm. In a pnpm project
  * that is a second package manager invoked against a lockfile it did not
- * write — `rebase build` then either installs a second tree or fails on a
+ * write — `corabase build` then either installs a second tree or fails on a
  * workspace flag npm and pnpm spell differently.
  */
 async function writeProjectPackageManagerIntoManifest(
     targetDirectory: string,
     pmCommands: PMCommands
 ): Promise<void> {
-    const manifestPath = path.join(targetDirectory, "rebase.json");
+    const manifestPath = path.join(targetDirectory, "corabase.json");
     if (!fs.existsSync(manifestPath)) return;
 
     try {
@@ -1392,7 +1392,7 @@ async function writeProjectPackageManagerIntoManifest(
             fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 4)}\n`, "utf8");
         }
     } catch {
-        // A manifest that will not parse is `rebase build`'s problem to report,
+        // A manifest that will not parse is `corabase build`'s problem to report,
         // and scaffolding must not fail on a cosmetic rewrite.
     }
 }
@@ -1447,17 +1447,17 @@ export async function applyPreset(targetDirectory: string, preset: TemplatePrese
 /**
  * Where the generated Drizzle schema for each preset ships, beside the template.
  *
- * `rebase dev` regenerates `backend/src/schema.generated.ts` on every start, and
+ * `corabase dev` regenerates `backend/src/schema.generated.ts` on every start, and
  * the Studio's schema editor refuses to commit over a dirty copy of it — a
  * schema change must not sweep up somebody's work in progress. So whatever
  * `init` writes there, and commits under `--git`, has to be byte-for-byte what
  * that first regeneration produces. A stub (`export const tables = {}`) was
- * rewritten on the first `rebase dev`, and every new project's first Studio
+ * rewritten on the first `corabase dev`, and every new project's first Studio
  * edit was refused with `SCHEMA_EDIT_DIRTY_TREE` before its owner had changed
  * a thing.
  *
  * The file cannot be generated here: generation loads `backend/schema`, and
- * its files import `@rebasepro/server/schema`, which the project does not have
+ * its files import `@corabase/server/schema`, which the project does not have
  * until it is installed — `init --git` without `--install` commits first. So
  * each preset's output is generated in this repository and shipped, and
  * `init-generated-schema.test.ts` fails the moment one of them differs from
@@ -1483,19 +1483,19 @@ export type ScaffoldShape = TemplatePreset | "headless";
 /**
  * Where each scaffold shape's `rebase.resources.json` ships, beside the template.
  *
- * `rebase resources --check` is the CI gate for that file, and a fresh
+ * `corabase resources --check` is the CI gate for that file, and a fresh
  * scaffold failed it before anything had changed: `backend/resources.ts`
  * declares `main = database()`, `backend/functions/hello.ts` is a function,
- * and nothing had written the graph — `rebase build` does, on its first run.
+ * and nothing had written the graph — `corabase build` does, on its first run.
  * So `init` writes it, and a fresh project starts consistent with its own
  * gate, with the file in its first commit.
  *
  * It cannot be derived here for the reason the schema cannot (see
  * `shippedSchemaPath`): deriving evaluates `backend/schema`, which imports
- * `@rebasepro/server/schema`, and the project has none until it is installed. So
+ * `@corabase/server/schema`, and the project has none until it is installed. So
  * each shape's graph is derived in this repository and shipped, and
  * `init-resource-graph.test.ts` fails the moment one differs from what
- * `rebase resources --write` writes for that shape.
+ * `corabase resources --write` writes for that shape.
  */
 export function shippedResourceGraphPath(shape: ScaffoldShape): string {
     return path.resolve(cliRoot!, "templates", "resource-graphs", `${shape}.json`);
@@ -1509,7 +1509,7 @@ function writeShippedResourceGraph(targetDirectory: string, shape: ScaffoldShape
 /**
  * The one registry call `init` makes, and what it is for.
  *
- * Every `@rebasepro/*` package in this repository carries the same version —
+ * Every `@corabase/*` package in this repository carries the same version —
  * `check:publishable-set` fails the build on the first PR after a bump if any
  * of them drifts — so the version to pin is known before the network is
  * touched: it is this CLI's own. Asking npm eleven times, once per package,
@@ -1521,8 +1521,8 @@ function writeShippedResourceGraph(targetDirectory: string, shape: ScaffoldShape
  * One call remains, and it asks a different question. Lockstep is enforced in
  * the repository, not on the registry: a release can still ship the CLI and
  * leave a package behind, which is exactly what happened to
- * `@rebasepro/agent-skills` across three releases. So this probes a single
- * package — `@rebasepro/server`, the one a project cannot run without — to see
+ * `@corabase/agent-skills` across three releases. So this probes a single
+ * package — `@corabase/server`, the one a project cannot run without — to see
  * whether this version really made it out. A gap is a refusal, because the
  * alternative is scaffolding a project that cannot install.
  *
@@ -1536,7 +1536,7 @@ type ReleaseProbe =
     | { kind: "unreachable"; reason: string };
 
 /** The package the probe asks about. Not the CLI: the CLI is what is running. */
-const RELEASE_PROBE_PACKAGE = "@rebasepro/server";
+const RELEASE_PROBE_PACKAGE = "@corabase/server";
 
 async function probeRelease(version: string): Promise<ReleaseProbe> {
     try {
@@ -1574,20 +1574,20 @@ async function replacePlaceholders(options: InitOptions) {
         const content = fs.readFileSync(fullPath, "utf-8");
         fileContents.set(fullPath, content);
 
-        const matches = [...content.matchAll(/"(@rebasepro\/[^"]+)":\s*"workspace:\*"/g)];
+        const matches = [...content.matchAll(/"(@corabase\/[^"]+)":\s*"workspace:\*"/g)];
         for (const match of matches) allPackages.add(match[1]);
     }
 
     // `latest` means this CLI could not read its own manifest — there is no
     // version to confirm, and nothing to gain from asking.
-    const skipProbe = parseEnvBoolean(process.env.REBASE_E2E) === true || version === "unknown";
+    const skipProbe = parseEnvBoolean(process.env.CORABASE_E2E) === true || version === "unknown";
     const probe: ReleaseProbe = skipProbe ? { kind: "published" } : await probeRelease(version);
 
     if (probe.kind === "gap") {
         throw new Refusal(
             `Corabase ${version} is not fully published to npm.\n\n` +
             `${RELEASE_PROBE_PACKAGE} has no ${version} release — the registry has ${probe.found}.\n` +
-            `Every @rebasepro package ships at one version, so scaffolding would pin ${allPackages.size}\n` +
+            `Every @corabase package ships at one version, so scaffolding would pin ${allPackages.size}\n` +
             `dependencies at a version that is not there, and the install would fail.\n\n` +
             "That is a release gap in Corabase itself — not a problem with your machine,\n" +
             "your network, or your package manager.\n\n" +
@@ -1598,11 +1598,11 @@ async function replacePlaceholders(options: InitOptions) {
     }
 
     if (probe.kind === "published") {
-        console.log(chalk.gray(`  Pinning ${allPackages.size} @rebasepro package(s) to ${version}...`));
+        console.log(chalk.gray(`  Pinning ${allPackages.size} @corabase package(s) to ${version}...`));
     }
 
     if (probe.kind === "unreachable") {
-        console.log(chalk.gray(`  Pinning @rebasepro packages to ${version} (this CLI's version).`));
+        console.log(chalk.gray(`  Pinning @corabase packages to ${version} (this CLI's version).`));
         console.log(chalk.yellow(`  Could not reach npm to confirm the release: ${probe.reason}`));
         console.log(chalk.gray("  The pin is right either way — install will say so if the version is missing."));
     }
@@ -1673,7 +1673,7 @@ const COMPOSE_DB_PORT_SPAN = 200;
  * Every project used to start at 5432 and take the first free port. Nothing a
  * scaffold does claims that port — its container does not exist yet — so
  * projects scaffolded side by side all landed on the same one: blog, ecommerce
- * and blank all got 5433. `rebase dev --docker` in the second one then found
+ * and blank all got 5433. `corabase dev --docker` in the second one then found
  * the first one's database answering there.
  *
  * Not 5432 at all: it is the port a Postgres installed on this machine later
@@ -1736,7 +1736,7 @@ function readCliVersion(): string {
  *
  * A prerelease therefore falls back to `latest`, which is correct rather than
  * merely available: a bundle's manifest declares the runtime range it needs
- * (`^1`), the image supplies only `@rebasepro/server`, and the framework a
+ * (`^1`), the image supplies only `@corabase/server`, and the framework a
  * bundle runs is installed from its own `deps.declared` at boot. The current
  * stable runtime boots a canary bundle by design.
  *
@@ -1779,7 +1779,7 @@ function setEnvValue(content: string, key: string, value: string, header?: strin
  * nothing about TLS.
  *
  * A local Postgres — Homebrew, Postgres.app, a container — serves no TLS, and
- * Atlas, which `rebase db push`, `db generate` and `db migrate` run, requires it
+ * Atlas, which `corabase db push`, `db generate` and `db migrate` run, requires it
  * unless the URL says otherwise: `pq: SSL is not enabled on the server`. The URL
  * `init` writes when it picks the database has always carried the parameter; a
  * URL passed with `--database-url` reached `.env` without it, so the app
@@ -1821,7 +1821,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // Owner-only from the first byte. `copyFileSync` copies the *source's*
         // permissions and the packaged `.env.example` is 0644, so the file that
         // is about to receive a generated JWT_SECRET, the database password and
-        // REBASE_SERVICE_KEY was world-readable for the whole of `init` — on a
+        // CORABASE_SERVICE_KEY was world-readable for the whole of `init` — on a
         // shared build box or a multi-user machine, any local account could read
         // another project's service key, which the API treats as a full admin
         // credential. `.rebase/state.json` (dev-port.ts) and `telemetry.json`
@@ -1850,7 +1850,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         envContent = envContent.replace(
             /^(# ║ {2})(Copy this file to \.env and fill in the values)( +║)$/m,
             (_match, open: string, old: string, close: string) => {
-                const replacement = "Generated by `rebase init` — the secrets below are already set";
+                const replacement = "Generated by `corabase init` — the secrets below are already set";
                 // Keep the box drawn: pad or clip to the width the line had.
                 const width = old.length + close.length - 1;
                 return open + replacement.slice(0, width).padEnd(width, " ") + "║";
@@ -1866,8 +1866,8 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // one on every boot and silently invalidates the previous run's tokens,
         // so write a stable one now rather than making each restart a logout.
         envContent = envContent.replace(
-            /^#\s*REBASE_SERVICE_KEY=.*$/m,
-            `REBASE_SERVICE_KEY=${serviceKey}`
+            /^#\s*CORABASE_SERVICE_KEY=.*$/m,
+            `CORABASE_SERVICE_KEY=${serviceKey}`
         );
 
         // Read back rather than hardcoded, so this tracks whatever PORT the
@@ -1883,7 +1883,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // guesses its allowed origins eventually allows the wrong one. But
         // Compose interpolates the WHOLE file before selecting services, so
         // `docker compose up -d db` — step 1 of the "Next steps" printed at the
-        // end of `rebase init` — failed on a variable the `db` service does not
+        // end of `corabase init` — failed on a variable the `db` service does not
         // use. So did `docker compose config`: the file could not be read at all.
         //
         // The guard is right; a generated project should satisfy it. The compose
@@ -1919,10 +1919,10 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // The runtime now refuses it at boot; this default is one it accepts.
         envContent = setEnvValue(
             envContent,
-            "REBASE_ADMIN_EMAIL",
+            "CORABASE_ADMIN_EMAIL",
             "admin@example.com",
             "# ── The first admin account, in production only ──────────────────────\n" +
-            "# `rebase dev` ignores both of these: on a laptop the first account to\n" +
+            "# `corabase dev` ignores both of these: on a laptop the first account to\n" +
             "# register becomes the admin, and it says so at boot. In production —\n" +
             "# `docker compose up`, or anything with NODE_ENV=production — that\n" +
             "# window is shut, because the server answers on a hostname before you\n" +
@@ -1930,7 +1930,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             "# Created once, while the user table is empty. Change the email to\n" +
             "# yours, sign in, and change the password below."
         );
-        envContent = setEnvValue(envContent, "REBASE_ADMIN_PASSWORD", adminPassword);
+        envContent = setEnvValue(envContent, "CORABASE_ADMIN_PASSWORD", adminPassword);
 
         // Blank the build-time API URL rather than shipping `http://localhost:3001`.
         //
@@ -1939,16 +1939,16 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // ships the literal, `frontend/vite.config.ts` sets `envDir: ".."` so
         // `vite build` reads *this* file, and the managed bundle is built on the
         // developer's own machine — so `.env` being gitignored does not save
-        // anyone. A stock scaffold deployed with `rebase cloud deploy` served
+        // anyone. A stock scaffold deployed with `corabase cloud deploy` served
         // HTML that passed every health check while every XHR from the live site
-        // went to the developer's laptop. `rebase cloud env set VITE_API_URL=…`
+        // went to the developer's laptop. `corabase cloud env set VITE_API_URL=…`
         // refuses build-time variables, so there was no recovery from the
         // platform side either.
         //
         // Empty is not a missing value, it is the correct one: the client falls
         // back to `window.location.origin`, which is the right shape for a
         // single-origin bundle and the only one that keeps working when a custom
-        // domain is added. `rebase dev` injects the port it actually bound, so
+        // domain is added. `corabase dev` injects the port it actually bound, so
         // local development is unaffected.
         // The template ships it blank, so this is belt-and-braces for a project
         // whose .env.example was edited or predates that change.
@@ -1956,7 +1956,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
 
         // Pin the runtime image `docker-compose.yml` pulls.
         //
-        // The compose file reads `rebasepro/server:${REBASE_VERSION:-latest}`,
+        // The compose file reads `rebasepro/server:${CORABASE_VERSION:-latest}`,
         // and unset it resolves to `latest` — a tag that moves under a running
         // deployment. That is precisely the hazard `cloudbuild-runtime.yaml`
         // designed away for the managed fleet, which pins releases by digest
@@ -1965,12 +1965,12 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
         // guarantee, and it costs one line here.
         //
         // It also makes the compose header's upgrade instruction true: "To
-        // upgrade Corabase, change REBASE_VERSION and restart" is a no-op while
+        // upgrade Corabase, change CORABASE_VERSION and restart" is a no-op while
         // the value is unset and the tag floats.
         const { tag: runtimeVersion, note } = resolveRuntimeImageTag(readCliVersion());
-        const pinned = `${note ? `${note}\n` : ""}REBASE_VERSION=${runtimeVersion}`;
-        envContent = /^#?\s*REBASE_VERSION=.*$/m.test(envContent)
-            ? envContent.replace(/^#?\s*REBASE_VERSION=.*$/m, pinned)
+        const pinned = `${note ? `${note}\n` : ""}CORABASE_VERSION=${runtimeVersion}`;
+        envContent = /^#?\s*CORABASE_VERSION=.*$/m.test(envContent)
+            ? envContent.replace(/^#?\s*CORABASE_VERSION=.*$/m, pinned)
             : `${envContent.trimEnd()}\n\n# The Corabase runtime image tag docker-compose.yml pulls.\n# Change this and restart to upgrade; your project bundle is untouched.\n${pinned}\n`;
 
         if (databaseUrl) {
@@ -1989,7 +1989,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             // Imported lazily: this is the only line in `init` that needs the
             // Postgres package, and a static import would load pg + drizzle on
             // every CLI invocation.
-            const { pinSearchPath } = await import("@rebasepro/server-postgres");
+            const { pinSearchPath } = await import("@corabase/server-postgres");
             const pinnedUrl = disableSslOnLoopback(pinSearchPath(databaseUrl));
             // DATABASE_PASSWORD is still written even though the URL points
             // elsewhere: docker-compose.yml interpolates it into both
@@ -2010,7 +2010,7 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
             envContent = envContent.replace(
                 /^DATABASE_URL=.*$/m,
                 // sslmode=disable: the paired docker-compose Postgres has no TLS,
-                // and Go-based tooling (atlas, via `rebase db push`) defaults to
+                // and Go-based tooling (atlas, via `corabase db push`) defaults to
                 // requiring SSL when the URL doesn't say otherwise.
                 //
                 // 127.0.0.1 rather than `localhost`: the name resolves to `::1`
@@ -2023,14 +2023,14 @@ export async function configureEnvFile(targetDirectory: string, databaseUrl?: st
                 // further one outright:
                 //   extra key/value separator "=" in URI query parameter: "options"
                 // That is every libpq caller — `pg_dump`/`pg_restore` behind
-                // `rebase db backup|restore`, and a plain `psql "$DATABASE_URL"`
+                // `corabase db backup|restore`, and a plain `psql "$DATABASE_URL"`
                 // copied out of this very file. It is not a version quirk; 15
                 // through 18 all refuse it. node-postgres parses URLs itself and
-                // accepts the literal form, which is why `rebase dev` and
-                // `rebase db push` worked and this shipped broken for so long.
+                // accepts the literal form, which is why `corabase dev` and
+                // `corabase db push` worked and this shipped broken for so long.
                 // `pinSearchPath` (the --database-url branch above) has always
                 // emitted the encoded form; this line is what disagreed.
-                // Commented out, not omitted. `rebase dev` starts a managed
+                // Commented out, not omitted. `corabase dev` starts a managed
                 // PostgreSQL when nothing names a database, which is what makes
                 // a fresh project one command rather than four. The compose URL
                 // stays here, one `#` away, because the alternative — a project

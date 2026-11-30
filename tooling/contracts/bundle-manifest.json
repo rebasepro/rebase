@@ -108,7 +108,7 @@
   },
   "deps": {
     "declared": {
-      "@rebasepro/server": "^1.0.0"
+      "@corabase/server": "^1.0.0"
     }
   },
   "build": {

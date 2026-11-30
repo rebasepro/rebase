@@ -23,7 +23,7 @@ export function translateEn(key: string, vars?: Record<string, string | number>)
 }
 
 /**
- * `useTranslation` for a mocked `@rebasepro/app`. It goes through a hook, as
+ * `useTranslation` for a mocked `@corabase/app`. It goes through a hook, as
  * the real one does, so a render test still trips over a component that calls
  * its hooks in a different order from one render to the next.
  */

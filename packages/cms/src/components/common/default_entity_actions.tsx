@@ -22,9 +22,9 @@ import {
     Unlink2Icon,
     Typography,
     lazyChunk
-} from "@rebasepro/ui";
-import type { User } from "@rebasepro/types";
-import type { EntityAction, UserCreationResult } from "@rebasepro/cms-types";
+} from "@corabase/ui";
+import type { User } from "@corabase/types";
+import type { EntityAction, UserCreationResult } from "@corabase/cms-types";
 import {
     apiBaseOf,
     populateFetchCache,
@@ -32,7 +32,7 @@ import {
     useRebaseClient,
     useSnackbarController,
     useTranslation
-} from "@rebasepro/app";
+} from "@corabase/app";
 // Lazy: the navigation layer imports the account actions from this module on
 // every page, and the delete dialog renders the record's preview — a static
 // import here put the entity preview stack on the login screen.
@@ -40,9 +40,9 @@ const DeleteEntityDialog = lazyChunk(() => import("../DeleteEntityDialog").then(
 import { addRecentId } from "../CollectionViewBinding/utils";
 import { navigateToEntity } from "../../util/navigation_utils";
 import { callerHoldsScope } from "../../util/caller_scopes";
-import { resolveDefaultSelectedView } from "@rebasepro/app";
+import { resolveDefaultSelectedView } from "@corabase/app";
 import { CreationResultDialog } from "../admin/CreationResultDialog";
-import { entityOfRow, useAdminUserRequest } from "@rebasepro/app";
+import { entityOfRow, useAdminUserRequest } from "@corabase/app";
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 export const editEntityAction: EntityAction = {

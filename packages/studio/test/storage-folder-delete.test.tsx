@@ -4,7 +4,7 @@
 import React from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { StorageListResult, StorageReference } from "@rebasepro/types";
+import type { StorageListResult, StorageReference } from "@corabase/types";
 import { useEnTranslation } from "./en-translation";
 
 /**
@@ -75,7 +75,7 @@ function objectStore(keys: string[], options: { undeletable?: string[] } = {}) {
 let store = objectStore([]);
 const snackbarOpen = jest.fn();
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => useEnTranslation(),
     useStorageSource: () => store,
     useStorageSources: () => ({ registry: {}, sources: { default: store } }),
@@ -87,8 +87,8 @@ jest.mock("@rebasepro/app", () => ({
 
 // The dialog's confirm button is a `LoadingButton`, which the kit's stub
 // renders as a plain div; here it is a button that can be pressed.
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         LoadingButton: ({ children, onClick, disabled }: { children: React.ReactNode; onClick?: () => void; disabled?: boolean }) =>
             <button type="button" onClick={onClick} disabled={disabled}>{children}</button>

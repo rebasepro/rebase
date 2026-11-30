@@ -1,5 +1,5 @@
 /**
- * `REBASE_ATLAS_DEV_URL`: the empty database Atlas plans against, named
+ * `CORABASE_ATLAS_DEV_URL`: the empty database Atlas plans against, named
  * rather than derived.
  *
  * The derived `<db>_dev_diff` is made with CREATE DATABASE beside the real
@@ -20,17 +20,17 @@ describe("atlasDevDatabaseUrl", () => {
         });
     });
 
-    it("uses the database REBASE_ATLAS_DEV_URL names, which the CLI must not create or drop", () => {
+    it("uses the database CORABASE_ATLAS_DEV_URL names, which the CLI must not create or drop", () => {
         const dev = "postgresql://postgres@127.0.0.1:61234/postgres?sslmode=disable";
-        expect(ATLAS_DEV_URL_ENV).toBe("REBASE_ATLAS_DEV_URL");
-        expect(atlasDevDatabaseUrl(url, { REBASE_ATLAS_DEV_URL: dev })).toEqual({ url: dev, named: true });
+        expect(ATLAS_DEV_URL_ENV).toBe("CORABASE_ATLAS_DEV_URL");
+        expect(atlasDevDatabaseUrl(url, { CORABASE_ATLAS_DEV_URL: dev })).toEqual({ url: dev, named: true });
     });
 
     it("ignores an empty value", () => {
-        expect(atlasDevDatabaseUrl(url, { REBASE_ATLAS_DEV_URL: "  " }).named).toBe(false);
+        expect(atlasDevDatabaseUrl(url, { CORABASE_ATLAS_DEV_URL: "  " }).named).toBe(false);
     });
 
     it("refuses to plan against the database it is changing", () => {
-        expect(() => atlasDevDatabaseUrl(url, { REBASE_ATLAS_DEV_URL: url })).toThrow(/same database/);
+        expect(() => atlasDevDatabaseUrl(url, { CORABASE_ATLAS_DEV_URL: url })).toThrow(/same database/);
     });
 });

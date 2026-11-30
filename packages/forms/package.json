@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/forms",
+  "name": "@corabase/forms",
   "version": "0.38.1",
   "description": "Schema-driven form components for Corabase, the open-source Postgres BaaS.",
   "keywords": [

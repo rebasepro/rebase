@@ -1,10 +1,10 @@
 import { RebaseApiError, Transport } from "./transport";
-import { AUTH_FLOW_HEADER, RebaseClientError } from "@rebasepro/types";
+import { AUTH_FLOW_HEADER, RebaseClientError } from "@corabase/types";
 import { requestAppleAuthorization } from "./apple-sign-in";
-import type { AuthConfigDocument, AuthChangeEvent, RebaseSession, AuthTokens, DeviceSession, User } from "@rebasepro/types";
+import type { AuthConfigDocument, AuthChangeEvent, RebaseSession, AuthTokens, DeviceSession, User } from "@corabase/types";
 
-// Re-export canonical types so `import { RebaseSession } from "@rebasepro/client"` keeps working
-export type { RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@rebasepro/types";
+// Re-export canonical types so `import { RebaseSession } from "@corabase/client"` keeps working
+export type { RebaseSession, AuthTokens, AuthChangeEvent, DeviceSession } from "@corabase/types";
 
 /** Minimal, non-sensitive user profile returned by {@link findUserByEmail}. */
 export interface PublicUserProfile {
@@ -37,7 +37,7 @@ const EMPTY_USER: User = { uid: "", email: null, displayName: null, photoURL: nu
  * What `GET /auth/config` answers: the backend's auth capability document, and
  * whether it serves storage.
  *
- * Declared once, in `@rebasepro/types`, and re-exported here under the name the
+ * Declared once, in `@corabase/types`, and re-exported here under the name the
  * endpoint uses. The SDK used to carry its own near-copy of it, which listed an
  * `emailServiceEnabled` flag no backend has ever sent and omitted half of what
  * every backend does send.
@@ -1129,8 +1129,8 @@ redirectUri });
                     `[rebase] POST ${authPath}/refresh was refused as malformed ` +
                     `(${res.status}${err.code ? ` ${err.code}` : ""}): ${err.message}. ` +
                     "The client and server disagree on the refresh request, so this session " +
-                    "cannot be renewed and retrying will not help. Check that @rebasepro/client " +
-                    "and @rebasepro/server are on compatible versions, and that `authFlowMode` " +
+                    "cannot be renewed and retrying will not help. Check that @corabase/client " +
+                    "and @corabase/server are on compatible versions, and that `authFlowMode` " +
                     "matches the server's `cookieAuth`."
                 );
             }
@@ -1455,7 +1455,7 @@ refreshToken: session.refreshToken };
      * Sign in with a token the platform hosting the backend minted for a
      * project's owner (`POST /auth/platform-signin`). The admin panel reads it
      * from its address, where the platform's console put it; see
-     * `@rebasepro/app`'s `platform-signin.ts`.
+     * `@corabase/app`'s `platform-signin.ts`.
      */
     async function signInWithPlatformToken(token: string) {
         const fetchFn = getFetch();

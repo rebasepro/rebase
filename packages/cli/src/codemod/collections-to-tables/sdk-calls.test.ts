@@ -3,7 +3,7 @@
  * rule, a receiver recognised by type, receivers left alone, generated files
  * skipped, and a second run that finds nothing to do.
  *
- * `REBASE_WRITE_CODEMOD_FIXTURES=1` rewrites the expected tree.
+ * `CORABASE_WRITE_CODEMOD_FIXTURES=1` rewrites the expected tree.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -14,13 +14,13 @@ import { rewriteSdkCalls } from "./sdk-calls";
 
 const FIXTURE = path.join(__dirname, "__fixtures__", "sdk-calls");
 const REPO = path.resolve(__dirname, "..", "..", "..", "..", "..");
-const UPDATE = process.env.REBASE_WRITE_CODEMOD_FIXTURES === "1";
+const UPDATE = process.env.CORABASE_WRITE_CODEMOD_FIXTURES === "1";
 
 function workspaceAliases(): Record<string, string> {
     const aliases: Record<string, string> = {};
     for (const name of fs.readdirSync(path.join(REPO, "packages"))) {
         const source = path.join(REPO, "packages", name, "src", "index.ts");
-        if (fs.existsSync(source)) aliases[`@rebasepro/${name}`] = source;
+        if (fs.existsSync(source)) aliases[`@corabase/${name}`] = source;
     }
     return aliases;
 }
@@ -55,7 +55,7 @@ const run = (dir: string) => rewriteSdkCalls(dir, {
     collectionsDir: path.join(dir, "config", "collections")
 });
 
-describe("rebase migrate sdk-calls", () => {
+describe("corabase migrate sdk-calls", () => {
     it("rewrites every rule, as recorded, and leaves what is not the SDK", async () => {
         const dir = materialize();
         const { files, report } = await run(dir);
@@ -91,7 +91,7 @@ describe("rebase migrate sdk-calls", () => {
         // A receiver the list does not name, recognised by its type.
         const typedUse = fs.readFileSync(path.join(dir, "typed/src/use.ts"), "utf8");
         expect(typedUse).toContain(`surface.table("posts")`);
-        // Typed by the 0.30 package the project still has installed: `collection` declared by @rebasepro is the SDK too.
+        // Typed by the 0.30 package the project still has installed: `collection` declared by @corabase is the SDK too.
         expect(fs.readFileSync(path.join(dir, "typed/src/installed.ts"), "utf8")).toContain(`surface.table("posts")`);
         // Typed as the project's own interface, but a `.data` slot called with a literal table: a
         // `.collection(` left there is a TypeError on 0.31 no type check reports, so it is rewritten and listed.
@@ -146,7 +146,7 @@ describe("rebase migrate sdk-calls", () => {
         expect(hooks).toContain(`afterRead: ({ values: row }) => row`);
         expect(hooks).toContain(`props.table.slug`);
         expect(hooks).toContain(`props.context.data.table("audit")`);
-        expect(hooks).toContain(`import type { TableHooks } from "@rebasepro/types";`);
+        expect(hooks).toContain(`import type { TableHooks } from "@corabase/types";`);
         expect(fs.readFileSync(path.join(dir, "backend/storage.ts"), "utf8")).toContain(`({ table: collection, operation }`);
         // The provable boot option is rewritten; the rest is a manual step.
         expect(fs.readFileSync(path.join(dir, "backend/src/index.ts"), "utf8")).toContain(`schemaDir: path.join(__dirname, "../schema")`);

@@ -8,7 +8,7 @@ import {
     storageEnvSuffix,
     type DataSourceDefinition,
     type StorageSourceDefinition
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { BackendStorageConfig } from "../storage/types";
 import { storageBucketVariable } from "../storage/source-variables";
 import { localStorageForced } from "../init/storage";
@@ -59,7 +59,7 @@ export interface ResolveStorageOptions {
  * The default key maps to no suffix at all, which is what keeps every existing
  * single-database deployment working untouched.
  *
- * The rule itself lives in `@rebasepro/types` so the CLI and any control plane
+ * The rule itself lives in `@corabase/types` so the CLI and any control plane
  * derive identical names from identical keys; this wrapper exists only to raise
  * it as a `BundleError`, which is what the rest of boot reports failures as.
  */
@@ -200,12 +200,12 @@ export function assertDistinctSuffixes(
 /**
  * The driver package for a server-transport data source.
  *
- * Postgres is the only server engine. `REBASE_DRIVER` (or
- * `REBASE_DRIVER__<KEY>`) may still name another package, for a build of the
+ * Postgres is the only server engine. `CORABASE_DRIVER` (or
+ * `CORABASE_DRIVER__<KEY>`) may still name another package, for a build of the
  * Postgres driver that is not the published one; it does not open the door to
  * another engine.
  */
-const POSTGRES_DRIVER_PACKAGE = "@rebasepro/server-postgres";
+const POSTGRES_DRIVER_PACKAGE = "@corabase/server-postgres";
 
 /** The spellings of the one server engine a data source may declare. */
 const POSTGRES_ENGINES: ReadonlySet<string> = new Set(["postgres", "postgresql"]);
@@ -217,7 +217,7 @@ const RETIRED_ENGINES: ReadonlySet<string> = new Set(["mongodb", "mongo"]);
  * Refuse a server-transport data source on any engine but Postgres, naming it.
  *
  * The `database` resource kind still lists `"mongodb"` among its engines —
- * that list is a literal every published copy of `@rebasepro/types` compares,
+ * that list is a literal every published copy of `@corabase/types` compares,
  * so it cannot be edited — which means a `database("events", { engine:
  * "mongodb" })` passes declaration and has to be stopped here, before anything
  * tries to load a driver package that no longer exists.
@@ -287,7 +287,7 @@ export function resolveDataSourceConnection(env: EnvBag, definition: DataSourceD
 
     const engine = definition.engine || "postgres";
     assertServerEngine(engine, definition.key);
-    const driverPackage = readVar(env, "REBASE_DRIVER", suffixes) || POSTGRES_DRIVER_PACKAGE;
+    const driverPackage = readVar(env, "CORABASE_DRIVER", suffixes) || POSTGRES_DRIVER_PACKAGE;
 
     const poolConfig = resolvePoolConfig(env, suffixes);
     const pooled = readVar(env, "DATABASE_POOLED", suffixes)?.trim().toLowerCase() === "true";
@@ -398,7 +398,7 @@ function resolvePoolConfig(env: EnvBag, suffixes: readonly string[]): Record<str
  * what distinguishes one source from another and must never fall back — and so
  * are `STORAGE_TYPE` and `STORAGE_PATH`, which describe this source alone.
  *
- * Exported because `rebase status` has to tell a developer *which* variable a
+ * Exported because `corabase status` has to tell a developer *which* variable a
  * bucket is actually waiting on, and deriving that list a second time is how it
  * would come to disagree with the resolver below. `resource-env-bases.test.ts`
  * holds it to the reader each base is passed to.
@@ -469,7 +469,7 @@ export function resolveStorageBackend(
     // when that is set. Derived from `defaultBasePath` instead, a named source
     // ignored `STORAGE_PATH` and landed in the runtime's bundle directory —
     // the container's own filesystem in the self-host compose file, and
-    // emptied by every `rebase build` — while the default sat on the volume.
+    // emptied by every `corabase build` — while the default sat on the volume.
     // Beside it, one volume mounted over their parent holds every source.
     const defaultDirectory = withoutTrailingSeparator(readVar(env, "STORAGE_PATH", [""]) ?? defaultBasePath);
     const localBasePath = readVar(env, "STORAGE_PATH", suffixes)
@@ -508,7 +508,7 @@ export function resolveStorageBackend(
     //
     //   STORAGE_TYPE__MEDIA=s3 with no bucket  → someone configured this and got
     //                                            it wrong. Refuse.
-    //   `rebase.json` declares media: s3, and
+    //   `corabase.json` declares media: s3, and
     //   the environment says nothing            → the bucket has not been
     //                                            attached yet. Not an error.
     //
@@ -608,13 +608,13 @@ export function resolveStorageBackend(
         };
         const brokerUrl = processVar("STORAGE_BROKER_URL");
         const projectId = processVar("STORAGE_BROKER_PROJECT");
-        const serviceKey = processVar("REBASE_SERVICE_KEY");
+        const serviceKey = processVar("CORABASE_SERVICE_KEY");
         if (!brokerUrl || !projectId || !serviceKey) {
             if (!explicit) return standIn("platform");
             const missing = [
                 !brokerUrl && "STORAGE_BROKER_URL",
                 !projectId && "STORAGE_BROKER_PROJECT",
-                !serviceKey && "REBASE_SERVICE_KEY"
+                !serviceKey && "CORABASE_SERVICE_KEY"
             ].filter(Boolean).join(", ");
             throw new BundleError(
                 `Storage source "${key}" is set to platform storage but ${missing} ${missing.includes(",") ? "are" : "is"} unset.`,
@@ -776,7 +776,7 @@ function isSameOrInside(a: string, b: string): boolean {
  *
  * Two sources over one directory or one bucket are one namespace under two
  * names: a file uploaded to `media` is listed, served and deletable through
- * the default, and `rebase storage move` between them copies a directory onto
+ * the default, and `corabase storage move` between them copies a directory onto
  * itself. Nothing fails, so nothing would tell the developer. A source aliased
  * with `default: true` is one backend with a second name, not two, and is
  * skipped.

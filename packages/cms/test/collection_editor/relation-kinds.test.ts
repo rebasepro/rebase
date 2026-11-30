@@ -1,4 +1,4 @@
-import { RelationKind } from "@rebasepro/types";
+import { RelationKind } from "@corabase/types";
 
 import {
     RELATION_KINDS,

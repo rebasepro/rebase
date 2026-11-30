@@ -2,9 +2,9 @@
 Names, labels, and the one thing that matters here: deriving each unit's
 environment from the topology rather than asking an operator to restate it.
 
-The variables below are the ones a human gets wrong silently. `REBASE_ROLE` on
+The variables below are the ones a human gets wrong silently. `CORABASE_ROLE` on
 the wrong unit serves no HTTP while `/health` still answers, so readiness passes
-and every request 404s. A missing `REBASE_MIGRATE_ON_BOOT=none` is a boot
+and every request 404s. A missing `CORABASE_MIGRATE_ON_BOOT=none` is a boot
 refusal on a non-provisioning role — correct, and on Kubernetes that is a crash
 loop with its reason in a log nobody is watching. `TRUSTED_PROXY_HOPS` off by
 one puts every caller in one rate-limit bucket.
@@ -142,11 +142,11 @@ is what lets one Deployment carry a different build than its siblings.
     secretKeyRef:
       name: {{ include "rebase.secretName" . }}
       key: JWT_SECRET
-- name: REBASE_SERVICE_KEY
+- name: CORABASE_SERVICE_KEY
   valueFrom:
     secretKeyRef:
       name: {{ include "rebase.secretName" . }}
-      key: REBASE_SERVICE_KEY
+      key: CORABASE_SERVICE_KEY
 {{- if .Values.config.corsOrigins }}
 - name: CORS_ORIGINS
   value: {{ .Values.config.corsOrigins | quote }}
@@ -163,61 +163,61 @@ is what lets one Deployment carry a different build than its siblings.
   value: "true"
 {{- end }}
 {{- if or .Values.config.adminEmail .Values.existingSecret }}
-- name: REBASE_ADMIN_EMAIL
+- name: CORABASE_ADMIN_EMAIL
   valueFrom:
     secretKeyRef:
       name: {{ include "rebase.secretName" . }}
-      key: REBASE_ADMIN_EMAIL
+      key: CORABASE_ADMIN_EMAIL
       optional: true
-- name: REBASE_ADMIN_PASSWORD
+- name: CORABASE_ADMIN_PASSWORD
   valueFrom:
     secretKeyRef:
       name: {{ include "rebase.secretName" . }}
-      key: REBASE_ADMIN_PASSWORD
+      key: CORABASE_ADMIN_PASSWORD
       optional: true
 {{- end }}
-- name: REBASE_RATE_LIMIT_STORE
+- name: CORABASE_RATE_LIMIT_STORE
   value: {{ include "rebase.rateLimitStore" . | quote }}
 {{- if .Values.mcp.enabled }}
-{{/* Written by the chart, not by the project: REBASE_MCP_ENABLED is a topology
+{{/* Written by the chart, not by the project: CORABASE_MCP_ENABLED is a topology
      variable and `_validate.tpl` refuses it in `config.env`. Without this block
      the refusal would leave a Helm operator no supported way to turn the surface
      on at all. */}}
-- name: REBASE_MCP_ENABLED
+- name: CORABASE_MCP_ENABLED
   value: "true"
-- name: REBASE_PUBLIC_URL
+- name: CORABASE_PUBLIC_URL
   value: {{ .Values.mcp.publicUrl | quote }}
 {{- if not .Values.mcp.openRegistration }}
-- name: REBASE_MCP_OPEN_REGISTRATION
+- name: CORABASE_MCP_OPEN_REGISTRATION
   value: "false"
 {{- end }}
 {{- end }}
 {{- if .Values.sharedState.requireSchemaMatch }}
-- name: REBASE_REQUIRE_SCHEMA_MATCH
+- name: CORABASE_REQUIRE_SCHEMA_MATCH
   value: "true"
 {{- end }}
 {{- if eq .Values.bundle.mode "url" }}
 {{/* A unit may fetch a bundle of its own — that is what makes one unit
      releasable without the others. Absent, it fetches the release's. */}}
-- name: REBASE_BUNDLE_URL
+- name: CORABASE_BUNDLE_URL
   value: {{ default .Values.bundle.url $unit.bundleUrl | quote }}
 {{/* Unpack into the volume above rather than the container's writable layer.
      The runtime fetches, unpacks and installs the bundle's dependencies itself,
      and an install holds three copies of the tree at once — the archive, npm's
      cache and the extracted node_modules — so this is the one place in a pod's
-     life that needs real disk. REBASE_BUNDLE is deliberately NOT set: it means
+     life that needs real disk. CORABASE_BUNDLE is deliberately NOT set: it means
      "already on disk" and would skip the fetch entirely. */}}
-- name: REBASE_BUNDLE_FETCH_DIR
+- name: CORABASE_BUNDLE_FETCH_DIR
   value: {{ .Values.bundle.path | quote }}
 {{- if .Values.bundle.token }}
-- name: REBASE_BUNDLE_TOKEN
+- name: CORABASE_BUNDLE_TOKEN
   valueFrom:
     secretKeyRef:
       name: {{ include "rebase.secretName" . }}
-      key: REBASE_BUNDLE_TOKEN
+      key: CORABASE_BUNDLE_TOKEN
 {{- end }}
 {{- else }}
-- name: REBASE_BUNDLE
+- name: CORABASE_BUNDLE
   value: {{ .Values.bundle.path | quote }}
 {{- end }}
 {{- range $key, $value := .Values.config.env }}
@@ -238,25 +238,25 @@ both have an opinion is one where the failure is invisible.
 {{- $role := .role -}}
 {{- $root := .root -}}
 {{- if $root.Values.split }}
-- name: REBASE_ROLE
+- name: CORABASE_ROLE
   value: {{ $role | quote }}
 {{- end }}
 {{- $provisions := and $root.Values.provision (eq (include "rebase.jobOwnsSchema" $root) "false") (or (eq $role "api") (eq $role "all")) -}}
 {{- if not $root.Values.provision }}
 {{/* The database changes only through the operator's own change process:
      nothing in this release creates or alters anything in it. */}}
-- name: REBASE_PROVISION
+- name: CORABASE_PROVISION
   value: "false"
-- name: REBASE_MIGRATE_ON_BOOT
+- name: CORABASE_MIGRATE_ON_BOOT
   value: "none"
 {{- else if $provisions }}
-- name: REBASE_MIGRATE_ON_BOOT
+- name: CORABASE_MIGRATE_ON_BOOT
   value: {{ $root.Values.migrationJob.mode | quote }}
 {{- else }}
 {{/* Every non-provisioning process, including the api when the Job owns DDL.
      The runtime REFUSES to boot a functions or worker role that would also
      provision, so omitting this is a crash loop rather than a race. */}}
-- name: REBASE_MIGRATE_ON_BOOT
+- name: CORABASE_MIGRATE_ON_BOOT
   value: "none"
 {{- end }}
 {{/*
@@ -283,27 +283,27 @@ CDN or a cloud load balancer of their own raises it, because only they can know.
 {{- end }}
 {{- if eq $role "functions" }}
 {{- with $root.Values.functions.only }}
-- name: REBASE_FUNCTIONS_ONLY
+- name: CORABASE_FUNCTIONS_ONLY
   value: {{ join "," . | quote }}
 {{- end }}
 {{- with $root.Values.functions.exclude }}
-- name: REBASE_FUNCTIONS_EXCLUDE
+- name: CORABASE_FUNCTIONS_EXCLUDE
   value: {{ join "," . | quote }}
 {{- end }}
 {{/* This unit sits behind the ingress only — one hop, same as the api. It is
      stated rather than left to the default because the api-side proxy path
-     (REBASE_FUNCTIONS_UPSTREAM) would add a second hop, and the difference
+     (CORABASE_FUNCTIONS_UPSTREAM) would add a second hop, and the difference
      between them is every caller sharing one rate-limit bucket. */}}
 - name: TRUSTED_PROXY_HOPS
   value: "1"
 {{- end }}
 {{- if eq $role "worker" }}
 {{- if ne (toString $root.Values.worker.cronScheduler) "<nil>" }}
-- name: REBASE_CRON_SCHEDULER
+- name: CORABASE_CRON_SCHEDULER
   value: {{ $root.Values.worker.cronScheduler | quote }}
 {{- end }}
 {{- if ne (toString $root.Values.worker.jobWorkers) "<nil>" }}
-- name: REBASE_JOB_WORKERS
+- name: CORABASE_JOB_WORKERS
   value: {{ $root.Values.worker.jobWorkers | quote }}
 {{- end }}
 {{- end }}
@@ -313,9 +313,9 @@ CDN or a cloud load balancer of their own raises it, because only they can know.
      is what takes them off the request path — whether or not a functions unit
      exists beside them. */}}
 {{- if $root.Values.worker.enabled }}
-- name: REBASE_CRON_SCHEDULER
+- name: CORABASE_CRON_SCHEDULER
   value: "false"
-- name: REBASE_JOB_WORKERS
+- name: CORABASE_JOB_WORKERS
   value: "false"
 {{- end }}
 {{- end }}
@@ -330,7 +330,7 @@ get its own project, or the deployment is one eviction away from an empty
 container.
 
 The runtime downloads and unpacks into a temporary directory of its own
-choosing, and `REBASE_BUNDLE` is deliberately NOT set in this mode because an
+choosing, and `CORABASE_BUNDLE` is deliberately NOT set in this mode because an
 explicit path always wins over a URL. So what this mounts is writable scratch at
 /tmp, not a bundle directory: the download is several hundred megabytes for a
 project with real dependencies, and a node whose ephemeral storage fills up

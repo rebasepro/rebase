@@ -13,9 +13,9 @@ import { At, checkFilm, Headline, lines, Log, Prompt, useBody, useCue, useStage,
  * as it does — the device that runs through the whole film.
  *
  * All real: the MIT licence; the Postgres hosts the docs list; the deploy
- * guides that exist (docs/deploy); `rebase db backup` and its own lines
+ * guides that exist (docs/deploy); `corabase db backup` and its own lines
  * (server-postgres backup-cli.ts; the file name is buildBackupFilename's);
- * `rebase eject` and the five lines it prints (cli/src/commands/eject.ts).
+ * `corabase eject` and the five lines it prints (cli/src/commands/eject.ts).
  */
 
 const ACCENT = CHROMA.coral;
@@ -27,7 +27,7 @@ const SCRIPT = lines([
     ["data", "Your data lives in plain Postgres tables, in a database you choose: your own server, Neon, Supabase, RDS or Cloud SQL."],
     ["run", "You can deploy it anywhere a container runs, with guides for AWS, Google Cloud, Azure, Fly, Railway and Hetzner."],
     ["backup", "Backups are standard Postgres dumps: one command takes them, and another restores them."],
-    ["eject", "And rebase eject writes the entry point, the Dockerfile and the compose file into your repo."],
+    ["eject", "And corabase eject writes the entry point, the Dockerfile and the compose file into your repo."],
     ["close", "No vendor sits between you and your data. Corabase is open source, and the backend is yours."],
 ]);
 
@@ -173,7 +173,7 @@ const Run: React.FC = () => {
             <Headline text="It runs anywhere a container runs." accent={ACCENT} mark={["anywhere"]} />
             <At x={x} y={y} w={tall ? w : 1300}>
                 <Window title="zsh">
-                    <Prompt command="rebase build" at={6} size={tall ? 26 : 30} />
+                    <Prompt command="corabase build" at={6} size={tall ? 26 : 30} />
                     <Prompt command="docker compose up -d" at={t} size={tall ? 26 : 30} />
                 </Window>
                 <div style={{ display: "grid", gridTemplateColumns: tall ? "1fr 1fr" : "repeat(3, 1fr)", gap: 14, marginTop: 26 }}>
@@ -204,10 +204,10 @@ const Backup: React.FC = () => {
             <Headline text="Backups are ordinary Postgres dumps." accent={ACCENT} mark={["ordinary"]} />
             <At x={x} y={y} w={tall ? w : 1300}>
                 <Window title="zsh">
-                    <Prompt command="rebase db backup --out ./backups" at={6} size={p} rate={0.45} />
+                    <Prompt command="corabase db backup --out ./backups" at={6} size={p} rate={0.45} />
                     <Log size={size} lines={[{ text: "  ✓ Backup written to backups/rebase-app-20261025T090000Z.dump", at: 26, color: GREEN }]} />
                     <div style={{ height: 14 }} />
-                    <Prompt command="rebase db restore backups/rebase-app-…dump" at={restore} size={p} rate={0.4} />
+                    <Prompt command="corabase db restore backups/rebase-app-…dump" at={restore} size={p} rate={0.4} />
                     <Log size={size} lines={[{ text: `  ✓ Restore completed into "app".`, at: restore + 24, color: GREEN }]} />
                 </Window>
             </At>
@@ -227,14 +227,14 @@ const Eject: React.FC = () => {
         ["backend/src/env.ts", "the environment it reads"],
         ["Dockerfile", "your image"],
         ["docker-compose.custom.yml", "runs it"],
-        ["rebase.json", "runtime: custom"],
+        ["corabase.json", "runtime: custom"],
     ];
     return (
         <>
             <Headline text="The server code can be yours too." accent={ACCENT} mark={["yours"]} />
             <At x={x} y={y} w={tall ? w : 1300}>
                 <Window title="zsh">
-                    <Prompt command="rebase eject" at={6} size={tall ? 26 : 30} />
+                    <Prompt command="corabase eject" at={6} size={tall ? 26 : 30} />
                     <Log
                         size={size}
                         lines={[

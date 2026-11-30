@@ -22,7 +22,7 @@ import {
     DEFAULT_LIST_LIMIT,
     DEFAULT_VECTOR_LIST_LIMIT,
     MAX_LIST_LIMIT
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 const RUNS = Number(process.env.FC_RUNS ?? 5000);
 

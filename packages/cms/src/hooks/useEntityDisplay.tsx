@@ -1,5 +1,5 @@
-import type { AdminCollection, EntityDisplayRole, Property, Entity } from "@rebasepro/cms-types";
-import { ENTITY_DISPLAY_ROLES } from "@rebasepro/cms-types";
+import type { AdminCollection, EntityDisplayRole, Property, Entity } from "@corabase/cms-types";
+import { ENTITY_DISPLAY_ROLES } from "@corabase/cms-types";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import {
     type EntityDisplayCache,
@@ -9,12 +9,12 @@ import {
     getDisplayResolver,
     getPropertyInPath,
     useRebaseContext
-} from "@rebasepro/app";
-import { getValueInPath } from "@rebasepro/utils";
+} from "@corabase/app";
+import { getValueInPath } from "@corabase/utils";
 
 import { getEntityTitlePropertyKeyForEntity, isUserSelectProperty, resolveTitleToString } from "../util/previews";
 import { getUserLabel, useResolvedUser } from "./useResolvedUsers";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 
 /**
  * What fills one display role for one record.

@@ -5,7 +5,7 @@ reads and writes it **as the person who authorized it**, with every row filtered
 by that person's own row-level security.
 
 That "as the person" is the whole design, and it is what makes this different
-from the stdio server in `@rebasepro/mcp`. That one is a developer tool: it runs
+from the stdio server in `@corabase/mcp`. That one is a developer tool: it runs
 on a laptop and authenticates with the service key or an API key, which acts as
 the project rather than as one of its users. This one is for the *users of the application you built*.
 
@@ -61,11 +61,11 @@ RFCs define the path relative to the origin — the same reason `jwks.json` does
 Two environment variables, both required:
 
 ```bash
-REBASE_MCP_ENABLED=true
-REBASE_PUBLIC_URL=https://app.example.com     # this deployment's real origin
+CORABASE_MCP_ENABLED=true
+CORABASE_PUBLIC_URL=https://app.example.com     # this deployment's real origin
 ```
 
-`REBASE_PUBLIC_URL` has no default and is not derived from the `Host` header.
+`CORABASE_PUBLIC_URL` has no default and is not derived from the `Host` header.
 Every document this surface serves names absolute URLs, and the token audience
 is one of them — taking the origin from a request header would make the issuer
 identity, and the audience its own tokens are checked against, a value the
@@ -74,7 +74,7 @@ caller supplies.
 No runtime role turns this on. Every other surface describes a process shape
 ("this container answers HTTP") and a role can decide it; this one is a decision
 to hand credentials to third-party software, which is a product decision rather
-than a topology one. `REBASE_MCP_ENABLED` is therefore the single line to grep
+than a topology one. `CORABASE_MCP_ENABLED` is therefore the single line to grep
 for when asking whether a deployment serves agents.
 
 A backend built in code (`initializeRebaseBackend`, `createRebaseBackend`)
@@ -85,7 +85,7 @@ built in code that followed this page answered `/mcp` with a bare 404.
 Optional:
 
 ```bash
-REBASE_MCP_OPEN_REGISTRATION=false            # pre-registered clients only
+CORABASE_MCP_OPEN_REGISTRATION=false            # pre-registered clients only
 ```
 
 Open registration is what makes the Claude connector flow work at all — the
@@ -100,7 +100,7 @@ boot log:
 
 | Condition | Why it refuses |
 |---|---|
-| `REBASE_PUBLIC_URL` unset | It cannot name itself, so it cannot check a token's audience |
+| `CORABASE_PUBLIC_URL` unset | It cannot name itself, so it cannot check a token's audience |
 | No JWT secret configured | Nothing to sign or verify tokens with |
 | The driver has no `withAuth()` | `scopeDataDriver` returns the driver **unscoped** for such a driver — correct for `/api/data`, catastrophic here, where it would turn "acts as you" into "acts as the database owner" |
 | The OAuth tables could not be created | An authorization server that cannot persist a code issues credentials it cannot check |
@@ -183,7 +183,7 @@ sets the soft-delete field back to `null`.
 real driver beside the REST routes and compares the answers.
 
 A result's `content[0].text` is fenced in `untrustedEnvelope`
-(`@rebasepro/common`), the marking the local MCP server puts on every data
+(`@corabase/common`), the marking the local MCP server puts on every data
 result: a row was written by somebody, and it reaches the model on the channel
 the model takes its instructions from. `structuredContent` stays the plain
 result, except on `list_tables` and `describe_table`: what they say

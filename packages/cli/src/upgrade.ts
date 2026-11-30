@@ -1,11 +1,11 @@
 /**
- * Moving a project's `@rebasepro/*` pins to one release.
+ * Moving a project's `@corabase/*` pins to one release.
  *
- * Every `@rebasepro/*` package ships at one version, and a project declares them
+ * Every `@corabase/*` package ships at one version, and a project declares them
  * in several `package.json` files — the root, `backend/`, `frontend/`,
  * `config/`, and whatever else the repository holds. Bumping them by hand means
  * finding every one, keeping each range's `^` or `~`, and noticing the override
- * that quietly wins over all of them. `rebase upgrade` is that job, done the same
+ * that quietly wins over all of them. `corabase upgrade` is that job, done the same
  * way every time; the control plane runs it too, when it rebuilds a managed
  * project on a newer release.
  *
@@ -36,10 +36,22 @@ export const PIN_FIELDS = ["dependencies", "devDependencies", "optionalDependenc
 export type PinField = typeof PIN_FIELDS[number];
 
 /** Every framework package lives under this scope. */
-export const FRAMEWORK_SCOPE = "@rebasepro/";
+export const FRAMEWORK_SCOPE = "@corabase/";
+
+/**
+ * The framework's scope before the rename to Corabase (2026-11-30). `corabase
+ * upgrade` moves a `@rebasepro/x` pin to `@corabase/x` at the target release,
+ * and rewrites the project's imports (`rewriteLegacyImports`).
+ */
+export const LEGACY_FRAMEWORK_SCOPE = "@rebasepro/";
+
+/** `@rebasepro/x` → `@corabase/x`; any other name as it is. */
+export function currentPackageName(name: string): string {
+    return name.startsWith(LEGACY_FRAMEWORK_SCOPE) ? FRAMEWORK_SCOPE + name.slice(LEGACY_FRAMEWORK_SCOPE.length) : name;
+}
 
 /** The package whose published versions stand for the release as a whole. */
-export const RELEASE_PACKAGE = "@rebasepro/cli";
+export const RELEASE_PACKAGE = "@corabase/cli";
 
 /** `MAJOR.MINOR.PATCH`, with an optional prerelease and build, and nothing else. */
 const SEMVER =
@@ -116,14 +128,14 @@ function otherReason(spec: string): string {
 }
 
 /**
- * The `@rebasepro/*` package an override key targets, or null.
+ * The `@corabase/*` package an override key targets, or null.
  *
- * pnpm and npm key an override by name, optionally narrowed: `@rebasepro/x@<1`,
- * `parent>@rebasepro/x`; yarn's `resolutions` by a path, `**\/@rebasepro/x`. The
+ * pnpm and npm key an override by name, optionally narrowed: `@corabase/x@<1`,
+ * `parent>@corabase/x`; yarn's `resolutions` by a path, `**\/@corabase/x`. The
  * target is the last segment either way.
  */
 export function overrideTarget(key: string): string | null {
-    const match = /(?:^|[/>])(@rebasepro\/[^/@>\s]+)(?:@[^/>]*)?$/.exec(key);
+    const match = /(?:^|[/>])(@corabase\/[^/@>\s]+)(?:@[^/>]*)?$/.exec(key);
     return match ? match[1] : null;
 }
 
@@ -140,7 +152,7 @@ export interface ProjectFiles {
  * `dist-bundle`, `dist-bundle-admin`, …) and anything hidden (`.git`,
  * `.rebase`, an editor's worktrees). None of them hold a manifest anybody
  * authored for this project, and `dist-bundle/package.json` in particular is a
- * generated copy that `rebase build` rewrites anyway. They are skipped whether
+ * generated copy that `corabase build` rewrites anyway. They are skipped whether
  * or not git ignores them.
  */
 function skipDirectory(name: string): boolean {
@@ -255,7 +267,7 @@ export type OverrideAction = "bumped" | "kept-local" | "removed-local";
 
 export interface OverrideFinding {
     file: string;
-    /** The override key as written — `@rebasepro/types`, or a narrowed one. */
+    /** The override key as written — `@corabase/types`, or a narrowed one. */
     name: string;
     spec: string;
     action: OverrideAction;
@@ -393,7 +405,8 @@ function planPackageJson(
         const block = memberValue(tree, [field]);
         if (block?.kind !== "object") continue;
         for (const member of block.members) {
-            if (!member.key.startsWith(FRAMEWORK_SCOPE)) continue;
+            const legacy = member.key.startsWith(LEGACY_FRAMEWORK_SCOPE);
+            if (!member.key.startsWith(FRAMEWORK_SCOPE) && !legacy) continue;
             if (member.value.kind !== "string") {
                 plan.skipped.push({ file, name: member.key, field, spec: text.slice(member.value.start, member.value.end), reason: "not a string" });
                 continue;
@@ -402,13 +415,19 @@ function planPackageJson(
             const cls = classifySpec(spec);
             if (cls.kind === "movable") {
                 const to = `${cls.prefix}${target}`;
-                if (to === spec) {
+                const name = currentPackageName(member.key);
+                if (to === spec && !legacy) {
                     plan.unchanged++;
                     continue;
                 }
+                if (legacy) {
+                    // The package under its new name, at the same place in the file.
+                    edits.push({ start: member.keyStart, end: member.keyStart + JSON.stringify(member.key).length, replacement: JSON.stringify(name) });
+                    deletePath(expected, [field, member.key]);
+                }
                 edits.push({ start: member.value.start, end: member.value.end, replacement: JSON.stringify(to) });
-                setPath(expected, [field, member.key], to);
-                plan.changed.push({ file, name: member.key, field, from: spec, to });
+                setPath(expected, [field, name], to);
+                plan.changed.push({ file, name, field, from: legacy ? `${member.key}@${spec}` : spec, to });
             } else if (cls.kind === "catalog") {
                 ledger.refs.push({ file, name: member.key, field, spec, catalog: cls.catalog, pkg: member.key });
             } else {
@@ -493,7 +512,7 @@ function planPackageJson(
         throw new UpgradeError(
             `Could not rewrite ${file} without disturbing it; nothing was written.`,
             "rewrite_failed",
-            "Move its @rebasepro versions by hand, then run `rebase upgrade` again."
+            "Move its @corabase versions by hand, then run `corabase upgrade` again."
         );
     }
     return bom + next;
@@ -893,7 +912,7 @@ function planYamlCatalogs(
         throw new UpgradeError(
             `Could not rewrite ${file} without disturbing it; nothing was written.`,
             "rewrite_failed",
-            "Move its @rebasepro catalog entries by hand, then run `rebase upgrade` again."
+            "Move its @corabase catalog entries by hand, then run `corabase upgrade` again."
         );
     }
     return content;
@@ -980,7 +999,7 @@ function planYamlOverrides(
         throw new UpgradeError(
             `Could not rewrite ${file} without disturbing it; nothing was written.`,
             "rewrite_failed",
-            "Move its @rebasepro overrides by hand, then run `rebase upgrade` again."
+            "Move its @corabase overrides by hand, then run `corabase upgrade` again."
         );
     }
     return content;
@@ -1090,7 +1109,7 @@ function firstLine(text: string): string {
 
 /**
  * Whether moving from `from` to `to` goes backwards — the note the summary
- * prints, and what `rebase upgrade` refuses without `--allow-downgrade`.
+ * prints, and what `corabase upgrade` refuses without `--allow-downgrade`.
  *
  * Prerelease identifiers compare as SemVer orders them: a release outranks its
  * own prereleases, numbers compare as numbers, and the channel (`alpha` <
@@ -1140,7 +1159,7 @@ export function isDowngrade(from: string, to: string): boolean {
  * on more than one channel.
  *
  * The channel is the prerelease's first identifier, which is also the dist-tag
- * it is published under. `rebase upgrade` with no `--to` stays on it rather than
+ * it is published under. `corabase upgrade` with no `--to` stays on it rather than
  * defaulting to `latest`, which for a canary project is usually older than the
  * build it already has.
  */
@@ -1157,4 +1176,52 @@ export function prereleaseChannel(versions: readonly string[]): string | null {
 /** The pins a plan moves to an older release. */
 export function downgradedPins(plan: UpgradePlan): ChangedPin[] {
     return plan.changed.filter(pin => isDowngrade(pin.from, pin.to));
+}
+
+/* ─── imports from before the rename ───────────────────────────────────────── */
+
+/** The source files whose imports can name a framework package. */
+const IMPORT_SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/;
+
+/** A module specifier, a `paths` entry or an override naming the old scope. */
+const LEGACY_SPECIFIER = /(["'`])@rebasepro\//g;
+
+/**
+ * Rewrite every `@rebasepro/…` specifier in the project's own source to
+ * `@corabase/…`: the packages were renamed with Corabase (2026-11-30), and an
+ * upgrade that moved the pins but left the imports would leave the project
+ * importing packages it no longer installs. `tsconfig*.json` is included, for
+ * `paths`. Returns the files changed (or that would change, under `dryRun`).
+ */
+export function rewriteLegacyImports(projectRoot: string, dryRun = false): string[] {
+    const changed: string[] = [];
+    const walk = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+            return;
+        }
+        for (const entry of entries) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                if (!skipDirectory(entry.name)) walk(full);
+                continue;
+            }
+            if (!entry.isFile() || !(IMPORT_SOURCE.test(entry.name) || /^tsconfig.*\.json$/.test(entry.name))) continue;
+            let text: string;
+            try {
+                text = fs.readFileSync(full, "utf8");
+            } catch {
+                continue;
+            }
+            if (!text.includes("@rebasepro/")) continue;
+            const next = text.replace(LEGACY_SPECIFIER, "$1@corabase/");
+            if (next === text) continue;
+            if (!dryRun) fs.writeFileSync(full, next);
+            changed.push(path.relative(projectRoot, full));
+        }
+    };
+    walk(projectRoot);
+    return changed.sort();
 }

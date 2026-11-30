@@ -235,13 +235,13 @@ describe("the runtime's entrypoints", () => {
      */
     it.each([
         ["the rebase-server bin", path.join(PACKAGE_ROOT, "bin/rebase-server.js"), "../dist/index.es.js"],
-        ["the container entrypoint", path.join(REPO_ROOT, "infra/docker/entrypoint.mjs"), "\"@rebasepro/server\""]
+        ["the container entrypoint", path.join(REPO_ROOT, "infra/docker/entrypoint.mjs"), "\"@corabase/server\""]
     ])("%s installs the cache before importing the server", (_name, file, serverImport) => {
         const source = fs.readFileSync(file, "utf8");
         const install = source.indexOf("installEsmResolveCache();");
         const server = source.indexOf(`await import(${serverImport.startsWith("\"") ? serverImport : JSON.stringify(serverImport)})`);
         expect(install).toBeGreaterThan(-1);
         expect(server).toBeGreaterThan(install);
-        expect(source).not.toMatch(/^import [^;]*from "(\.\.\/dist\/index\.es\.js|@rebasepro\/server)";/m);
+        expect(source).not.toMatch(/^import [^;]*from "(\.\.\/dist\/index\.es\.js|@corabase\/server)";/m);
     });
 });

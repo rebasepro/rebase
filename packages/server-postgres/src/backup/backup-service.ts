@@ -11,7 +11,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import type { execa as Execa } from "execa";
-import type { StorageController } from "@rebasepro/server";
+import type { StorageController } from "@corabase/server";
 import { pgToolVariable, resolvePgBinary } from "./pg-binary";
 import {
     BackupDestination,
@@ -133,13 +133,13 @@ const SHARED_SESSION_ENGINE = /\(PGlite\b/i;
  * The managed development database is PGlite: one session behind a socket
  * server, so what `pg_dump` sets for itself — `search_path` emptied,
  * `row_security` off, `PREPARE dumpEnumType …` — stays set for every client
- * after it, a running `rebase dev` included. One `rebase db backup` there left
+ * after it, a running `corabase dev` included. One `corabase db backup` there left
  * every API request answering 500 "table does not exist", a restart did not
- * help (the database outlives `rebase dev`), and the next backup failed on
+ * help (the database outlives `corabase dev`), and the next backup failed on
  * `prepared statement "dumpenumtype" already exists`.
  *
  * `RESET ALL` and `DEALLOCATE ALL`, not `DISCARD ALL`: that would also drop
- * the `LISTEN` a running `rebase dev`'s realtime holds on the same session.
+ * the `LISTEN` a running `corabase dev`'s realtime holds on the same session.
  * Best effort: it runs after the tool, whose own outcome is what the caller
  * reports.
  */
@@ -282,7 +282,7 @@ export async function createDump(opts: {
         // pg_dump creates its `--file=` target before it finishes connecting,
         // so any failure here — a URL libpq rejects, a dropped connection, a
         // full disk — leaves a 0-byte file behind that nothing else removed.
-        // That corpse is not inert: `rebase db backups list` shows it as an
+        // That corpse is not inert: `corabase db backups list` shows it as an
         // ordinary entry, and `selectBackupsToPrune` ranks by timestamp alone,
         // so it occupies a protected `keepMinimum` slot and can push a real
         // backup out of retention. A missing backup is honest; an empty file
@@ -294,7 +294,7 @@ export async function createDump(opts: {
         if (!diagnosis) throw error;
         throw new BackupToolError(
             diagnosis,
-            "Run `rebase db backup --help` for the flag, and read what it says about partial dumps."
+            "Run `corabase db backup --help` for the flag, and read what it says about partial dumps."
         );
     }
 
@@ -716,7 +716,7 @@ export function describeUnreadableDump(file: string, pgRestoreStderr: string): {
         .find(line => line.length > 0);
     const quoted = said ? ` (pg_restore: ${said})` : "";
     const unchanged = "Nothing was restored or changed.";
-    const elsewhere = "Restore from another backup (`rebase db backups list` lists them), or copy this one again from where it came from.";
+    const elsewhere = "Restore from another backup (`corabase db backups list` lists them), or copy this one again from where it came from.";
 
     if (said && /unsupported version \(([\d.]+)\) in file header/.test(said)) {
         return {
@@ -726,7 +726,7 @@ export function describeUnreadableDump(file: string, pgRestoreStderr: string): {
     }
     if (said && /does not appear to be a valid archive/.test(said)) {
         return {
-            message: `${file} is not a backup pg_restore can read${quoted}. \`rebase db restore\` takes the .dump files \`rebase db backup\` writes. ${unchanged}`,
+            message: `${file} is not a backup pg_restore can read${quoted}. \`corabase db restore\` takes the .dump files \`corabase db backup\` writes. ${unchanged}`,
             hint: elsewhere
         };
     }
@@ -896,10 +896,10 @@ export async function listBackups(
     }
     // The server's lister, not a second copy of it: a listing is paged, in
     // ascending key order, and this one read a single page of 1,000 — the
-    // OLDEST backups — so `rebase db backups list` stopped showing new ones,
+    // OLDEST backups — so `corabase db backups list` stopped showing new ones,
     // and retention ranked a page that held none of the newest. The two copies
     // had already drifted apart once (over the roles sidecar).
-    const { listBackupObjects } = await import("@rebasepro/server");
+    const { listBackupObjects } = await import("@corabase/server");
     const listed = await listBackupObjects(dest, storage);
     return listed.map((info) => ({
         key: info.key,

@@ -13,7 +13,7 @@ import { CORS_EXPOSED_HEADERS, resolveCorsOptions, type RebaseBootEnv } from "..
  * Outside the CORS-safelisted few (`Content-Type`, `Cache-Control`, …) a
  * cross-origin `fetch` sees a header only when `Access-Control-Expose-Headers`
  * names it. The runtime sent none, so in every cross-origin setup — and every
- * `rebase dev` project is one, a Vite frontend on its own port talking to the
+ * `corabase dev` project is one, a Vite frontend on its own port talking to the
  * backend's — `etagOf(row)` was always `undefined` and an `ifMatch` update went
  * out with no `If-Match`: a conditional write silently became an unconditional
  * one. `retryAfterSeconds` and `requestId` on a 429 were lost the same way.
@@ -28,7 +28,7 @@ const REPO = path.resolve(__dirname, "..", "..", "..");
 const CLIENT_SRC = path.join(REPO, "packages", "client", "src");
 /**
  * The resumable upload the SDK sends a large file through. It lives in
- * `@rebasepro/common`, shared with the admin panel, and reads its responses
+ * `@corabase/common`, shared with the admin panel, and reads its responses
  * through a `header("X")` accessor.
  */
 const RESUMABLE_UPLOAD_SRC = path.join(REPO, "packages", "common", "src", "util", "resumable-upload.ts");

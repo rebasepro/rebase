@@ -1,17 +1,17 @@
 import type { FieldProps, PropertyFieldBindingProps } from "../../types/fields";
-import type { ArrayProperty } from "@rebasepro/cms-types";
+import type { ArrayProperty } from "@corabase/cms-types";
 import React, { useState } from "react";
 ;
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { ArrayContainer, ArrayEntryParams } from "../../components/ArrayContainer";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { getArrayResolvedProperties, getDefaultValueFor } from "@rebasepro/cms-types";
+import { ErrorBoundary } from "@corabase/ui";
+import { getArrayResolvedProperties, getDefaultValueFor } from "@corabase/cms-types";
 import { getIconForProperty } from "../../util/property_utils";
 import { PropertyFieldBinding } from "../PropertyFieldBinding";
-import { ExpandablePanel, Typography } from "@rebasepro/ui";
-import { isDisabled, useAuthController, useTranslation } from "@rebasepro/app";
-import { mergeDeep } from "@rebasepro/utils";
+import { ExpandablePanel, Typography } from "@corabase/ui";
+import { isDisabled, useAuthController, useTranslation } from "@corabase/app";
+import { mergeDeep } from "@corabase/utils";
 
 /**
  * Generic array field that allows reordering and renders the child property

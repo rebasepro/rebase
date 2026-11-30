@@ -5,7 +5,7 @@
  * sticky `activeProject`. That stickiness is what let a session working in a
  * directory linked to one Corabase Cloud project read the status of another
  * customer's project: a server installed once for the whole machine (with
- * `REBASE_PROJECT_DIR` pointing at its own install directory) had been
+ * `CORABASE_PROJECT_DIR` pointing at its own install directory) had been
  * switched to that other project in an earlier session, and every tool kept
  * acting on it, with no project argument anywhere to say otherwise. A
  * `delete_user`, an `env_set` or a deploy would have gone to the same place.
@@ -47,7 +47,7 @@ export interface ScopeEntry {
 
 /**
  * Walk up from `startDir` to the project root the way the CLI does
- * (`rebase.json`, or `backend/` beside `config/`). Stops below the home
+ * (`corabase.json`, or `backend/` beside `config/`). Stops below the home
  * directory: `~/.rebase` is the CLI's own configuration, not a project.
  */
 export function findProjectRoot(startDir: string): string | null {
@@ -55,7 +55,7 @@ export function findProjectRoot(startDir: string): string | null {
     const home = resolve(homedir());
     for (;;) {
         if (dir === home) return null;
-        if (existsSync(join(dir, "rebase.json"))) return dir;
+        if ((existsSync(join(dir, "corabase.json")) || existsSync(join(dir, "rebase.json")))) return dir;
         if (existsSync(join(dir, "backend")) && existsSync(join(dir, "config"))) return dir;
         const parent = dirname(dir);
         if (parent === dir) return null;

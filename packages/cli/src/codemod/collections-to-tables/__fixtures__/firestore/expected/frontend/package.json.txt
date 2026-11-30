@@ -2,7 +2,7 @@
     "name": "firestore-frontend",
     "type": "module",
     "dependencies": {
-        "@rebasepro/cms": "workspace:*",
-        "@rebasepro/cms-types": "workspace:*"
+        "@corabase/cms": "workspace:*",
+        "@corabase/cms-types": "workspace:*"
     }
 }

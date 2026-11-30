@@ -4,12 +4,12 @@
  * script on the page before the click.
  *
  * The popup itself is `client.auth.signInWithApplePopup` in
- * `@rebasepro/client`, which this package reaches only structurally — so the
+ * `@corabase/client`, which this package reaches only structurally — so the
  * script URL is repeated here. Once the tag this adds has loaded, the client
  * finds `window.AppleID` and opens the popup without loading anything.
  */
 
-/** Must match `APPLE_JS_SDK_URL` in `@rebasepro/client`. */
+/** Must match `APPLE_JS_SDK_URL` in `@corabase/client`. */
 const APPLE_JS_SDK_URL = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleauth.js";
 
 /** Whether an `appleLogin` rejection is the visitor closing the popup or declining. */

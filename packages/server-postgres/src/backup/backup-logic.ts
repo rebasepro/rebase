@@ -66,7 +66,7 @@ export async function pruneWith(
  *
  * `pg_dump` creates its `--file=` target before it finishes connecting, so any
  * failure — a URL libpq rejects, a dropped connection, a full disk — leaves a
- * 0-byte file behind. That corpse is not inert: `rebase db backups list` used
+ * 0-byte file behind. That corpse is not inert: `corabase db backups list` used
  * to show it as an ordinary entry, and `selectBackupsToPrune` ranks by
  * timestamp alone, so it occupies a protected `keepMinimum` slot and can push
  * a real backup out of retention.

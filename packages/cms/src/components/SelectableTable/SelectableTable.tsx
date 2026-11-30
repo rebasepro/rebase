@@ -1,15 +1,15 @@
 import { createSelectionStore, AdminSelectedCell } from "./SelectionStore";
-import type { WhereFilterOp } from "@rebasepro/types";
-import type { Property } from "@rebasepro/cms-types";
+import type { WhereFilterOp } from "@corabase/types";
+import type { Property } from "@corabase/cms-types";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { FilterValues } from "@rebasepro/types";
-import { CollectionSize, EntityTableController, SelectedCellProps, AdminCollection, Entity } from "@rebasepro/cms-types";
-import { CellRendererParams, VirtualTable, VirtualTableColumn, VirtualTableFilterValues, VirtualTableSortKey, OnRowClickParams } from "@rebasepro/ui";
-import { DEFAULT_PAGE_SIZE, DataCollectionTableController, OnCellValueChange, OnColumnResizeParams } from "@rebasepro/app";
-import { FilterFormFieldProps } from "@rebasepro/ui";
-import { isKeyHandled, useOutsideAlerter } from "@rebasepro/ui";
+import { FilterValues } from "@corabase/types";
+import { CollectionSize, EntityTableController, SelectedCellProps, AdminCollection, Entity } from "@corabase/cms-types";
+import { CellRendererParams, VirtualTable, VirtualTableColumn, VirtualTableFilterValues, VirtualTableSortKey, OnRowClickParams } from "@corabase/ui";
+import { DEFAULT_PAGE_SIZE, DataCollectionTableController, OnCellValueChange, OnColumnResizeParams } from "@corabase/app";
+import { FilterFormFieldProps } from "@corabase/ui";
+import { isKeyHandled, useOutsideAlerter } from "@corabase/ui";
 import { SelectableTableContext } from "./SelectableTableContext";
-import { getRowHeight } from "@rebasepro/app";
+import { getRowHeight } from "@corabase/app";
 import { FilterFieldBinding } from "./filters/FilterFieldBinding";
 
 export type SelectableTableProps<M extends Record<string, unknown>> = {

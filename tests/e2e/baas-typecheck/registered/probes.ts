@@ -8,9 +8,9 @@
  * reporting one as unused means the surface went back to untyped. The
  * unmarked lines are what must keep compiling.
  */
-import { buildSdkData } from "@rebasepro/common";
-import { createCallContext, defineCron, defineFunction, rebase } from "@rebasepro/server";
-import type { TableHooks, DataDriver, RebaseSdkData, RegisteredDatabase, TableDescriptor } from "@rebasepro/types";
+import { buildSdkData } from "@corabase/common";
+import { createCallContext, defineCron, defineFunction, rebase } from "@corabase/server";
+import type { TableHooks, DataDriver, RebaseSdkData, RegisteredDatabase, TableDescriptor } from "@corabase/types";
 
 import type { Database } from "../src/typed-sdk/database.types";
 

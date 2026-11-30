@@ -6,7 +6,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { en } from "../../app/src/locales/en";
 import { lookupEn } from "./en-translation";
-import type { SqlScriptResult } from "@rebasepro/types";
+import type { SqlScriptResult } from "@corabase/types";
 
 /**
  * The console holds every value as the database's text, so "Export JSON"
@@ -45,7 +45,7 @@ const translation = {
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useRebaseContext: () => ({ databaseAdmin }),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),

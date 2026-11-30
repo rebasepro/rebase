@@ -2,8 +2,8 @@
  * `rebase` starts without loading every command.
  *
  * `cli.ts` imported each command module statically, so every invocation —
- * `rebase --version`, `rebase --help`, `rebase db --help`, and the two times
- * `rebase dev` re-runs the CLI itself — loaded inquirer (every interactive
+ * `corabase --version`, `corabase --help`, `corabase db --help`, and the two times
+ * `corabase dev` re-runs the CLI itself — loaded inquirer (every interactive
  * command), execa, the SDK client (cloud), the code generator (generate-sdk)
  * and the server packages (auth): 231 ES modules and 125–144 ms from the built
  * CLI, against a Node floor of 35–42 ms. Each command module is now imported
@@ -26,10 +26,10 @@ const COMMAND_ONLY = [
     "inquirer",
     "@inquirer/",
     "execa",
-    "@rebasepro/client",
-    "@rebasepro/codegen",
-    "@rebasepro/server",
-    "@rebasepro/server-postgres",
+    "@corabase/client",
+    "@corabase/codegen",
+    "@corabase/server",
+    "@corabase/server-postgres",
     "drizzle-orm"
 ];
 

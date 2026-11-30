@@ -1,7 +1,7 @@
 import { DataService } from "../src/services/dataService";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { integer, PgDialect, pgTable, text } from "drizzle-orm/pg-core";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { is, Param, SQL } from "drizzle-orm";

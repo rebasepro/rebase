@@ -8,7 +8,7 @@
  */
 import { createServer } from "http";
 import { Hono } from "hono";
-import type { BackendBootstrapper } from "@rebasepro/types";
+import type { BackendBootstrapper } from "@corabase/types";
 import { initializeRebaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import { fakeBootstrapper, fakeDataDriver } from "./helpers/server-b-fakes";

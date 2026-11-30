@@ -23,7 +23,7 @@
  * this, code saved by a token narrowed to one table ran, as whoever opened
  * it, on every table they reach — and could save or delete apps of theirs.
  *
- * Independent of `REBASE_MCP_ENABLED`: no credential leaves the backend.
+ * Independent of `CORABASE_MCP_ENABLED`: no credential leaves the backend.
  *
  * @module
  */

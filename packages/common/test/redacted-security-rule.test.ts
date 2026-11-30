@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineTable } from "@rebasepro/types";
-import type { SecurityRule } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { col, defineTable } from "@corabase/types";
+import type { SecurityRule } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import {
     SchemaDefinitionError,
     compileTables

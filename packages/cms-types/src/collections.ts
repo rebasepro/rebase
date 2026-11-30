@@ -19,12 +19,12 @@
 // value use. Written as a type import it is the compiler's job instead of a
 // bundler's habit. `check:headless` loads this graph and proves it.
 import type React from "react";
-import type { EntityStatus, FilterValues, OrderByTuple, User } from "@rebasepro/types";
+import type { EntityStatus, FilterValues, OrderByTuple, User } from "@corabase/types";
 import type { Entity } from "./types/entities";
 import type { Property } from "./types/properties";
 
 import type { RebaseContext } from "./rebase_context";
-import type { AdminCollection, PropertyPath } from "@rebasepro/cms-types";
+import type { AdminCollection, PropertyPath } from "@corabase/cms-types";
 
 /**
  * Configuration for Kanban board view mode.

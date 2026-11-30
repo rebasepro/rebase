@@ -1,5 +1,5 @@
 import type { FieldProps } from "../../types/fields";
-import type { ArrayProperty, Property } from "@rebasepro/cms-types";
+import type { ArrayProperty, Property } from "@corabase/cms-types";
 import React, { useCallback } from "react";
 
 ;
@@ -7,8 +7,8 @@ import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { EnumValuesChip } from "../../preview";
 import { getIconForProperty } from "../../util/property_utils";
-import { getLabelOrConfigFrom, enumToObjectEntries } from "@rebasepro/cms-types";
-import { iconSize, MultiSelect, MultiSelectItem, XIcon } from "@rebasepro/ui";
+import { getLabelOrConfigFrom, enumToObjectEntries } from "@corabase/cms-types";
+import { iconSize, MultiSelect, MultiSelectItem, XIcon } from "@corabase/ui";
 
 /**
  * This fields renders a dropdown with multiple selection.

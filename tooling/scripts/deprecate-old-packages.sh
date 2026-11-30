@@ -1,9 +1,9 @@
 #!/bin/bash
 #
-# Deprecate every @rebasepro package on npm that this repo no longer publishes.
+# Deprecate every @corabase package on npm that this repo no longer publishes.
 #
 # The scope holds 43 packages; the repo publishes 20. The other 23 are still
-# installable and still serve code, and `@rebasepro/server-core@0.9.0` is a  # version-pin: ignore — a package that no longer exists, named as it shipped
+# installable and still serve code, and `@corabase/server-core@0.9.0` is a  # version-pin: ignore — a package that no longer exists, named as it shipped
 # perfectly working install of a package that is no longer built. Deprecating
 # puts a pointer to the replacement in front of anyone who installs one.
 #
@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
     -h|--help)
       echo "Usage: $0 [--dry-run] [-y]"
       echo ""
-      echo "Deprecates the @rebasepro packages this repo no longer publishes,"
+      echo "Deprecates the @corabase packages this repo no longer publishes,"
       echo "each pointing at what replaced it. npm opens a browser for the"
       echo "passkey; no code is needed. Already-deprecated packages are skipped."
       echo ""
@@ -50,7 +50,7 @@ done
 # server-mongo is neither: it was published, and retired with MongoDB support,
 # so it has no successor — `retired_message` says why instead (as it does for
 # the two older names that once pointed at it).
-# All 23 names in the @rebasepro scope that this repo no longer publishes.
+# All 23 names in the @corabase scope that this repo no longer publishes.
 # data_export, data_import and editor are already deprecated; they stay listed so
 # this is a complete audit of the scope rather than of the work outstanding.
 RENAMED_KEYS=(
@@ -86,7 +86,7 @@ renamed_to() {
 retired_message() {
   case "$1" in
     server-mongo|server-mongodb|mongodb)
-      echo "MongoDB support was removed from Corabase: Postgres is the only server engine. Use @rebasepro/server-postgres. This package is no longer built or published." ;;
+      echo "MongoDB support was removed from Corabase: Postgres is the only server engine. Use @corabase/server-postgres. This package is no longer built or published." ;;
     *) echo "" ;;
   esac
 }
@@ -100,7 +100,7 @@ message_for() {
   fi
   new=$(renamed_to "$old")
   if [ -n "$new" ]; then
-    echo "Renamed to @rebasepro/$new — install that instead. This package is no longer built or published."
+    echo "Renamed to @corabase/$new — install that instead. This package is no longer built or published."
   else
     echo "Never released — an early prototype that is not part of Corabase. See https://www.npmjs.com/org/rebasepro for the current packages."
   fi
@@ -124,7 +124,7 @@ echo ""
 
 TO_DO=()
 for old in "${RENAMED_KEYS[@]}"; do
-  state=$(curl -sS "https://registry.npmjs.org/@rebasepro%2f$old" 2>/dev/null | node -e '
+  state=$(curl -sS "https://registry.npmjs.org/@corabase%2f$old" 2>/dev/null | node -e '
     let s = "";
     process.stdin.on("data", (d) => (s += d)).on("end", () => {
       let j;
@@ -137,12 +137,12 @@ for old in "${RENAMED_KEYS[@]}"; do
     })')
 
   new=$(renamed_to "$old")
-  label="@rebasepro/$old"
+  label="@corabase/$old"
   case "$state" in
     done)      printf "  ✓ %-38s already deprecated\n" "$label" ;;
     absent)    printf "  ∅ %-38s not on npm\n" "$label" ;;
     todo)      if [ -n "$new" ]; then
-                 printf "  → %-38s will point at @rebasepro/%s\n" "$label" "$new"
+                 printf "  → %-38s will point at @corabase/%s\n" "$label" "$new"
                else
                  printf "  → %-38s will be marked never-released\n" "$label"
                fi
@@ -181,12 +181,12 @@ echo ""
 FAILED=()
 for old in "${TO_DO[@]}"; do
   echo "------------------------------------------------------------"
-  echo "🚫 @rebasepro/$old"
+  echo "🚫 @corabase/$old"
   echo "   $(message_for "$old")"
   # Not captured: npm must keep the terminal to run its own 2FA. '*' covers
   # every published version, not just latest — an install of any of them should
   # say so.
-  if ! npm deprecate "@rebasepro/$old@*" "$(message_for "$old")" < /dev/tty; then
+  if ! npm deprecate "@corabase/$old@*" "$(message_for "$old")" < /dev/tty; then
     echo "   ✗ Failed." >&2
     FAILED+=("$old")
   fi
@@ -196,7 +196,7 @@ echo ""
 if [ ${#FAILED[@]} -gt 0 ]; then
   echo "⚠️  ${#FAILED[@]} of ${#TO_DO[@]} failed:"
   for p in "${FAILED[@]}"; do
-    echo "     - @rebasepro/$p"
+    echo "     - @corabase/$p"
   done
   echo "   Re-running is safe: deprecated packages are skipped."
   exit 1

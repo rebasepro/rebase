@@ -2,13 +2,13 @@
  * Runtime pieces of the channel bus that are not the contract itself.
  *
  * The interface, the frame shape and the implementer's contract live in
- * `@rebasepro/types` (`types/channel_bus.ts`), so a transport shipped as its own
+ * `@corabase/types` (`types/channel_bus.ts`), so a transport shipped as its own
  * package — a Redis one, say — depends on the contract and not on this database
  * adapter. They are re-exported here for convenience: code already importing
  * from the adapter should not have to know where the types are declared.
  */
 
-import type { ChannelBusFrame } from "@rebasepro/types";
+import type { ChannelBusFrame } from "@corabase/types";
 
 export type {
     ChannelBus,
@@ -16,8 +16,8 @@ export type {
     ChannelBusHandler,
     ChannelBusConfig,
     ChannelBusSetting
-} from "@rebasepro/types";
-export { isChannelBusInstance } from "@rebasepro/types";
+} from "@corabase/types";
+export { isChannelBusInstance } from "@corabase/types";
 
 /**
  * The default: no cross-instance delivery at all.

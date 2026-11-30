@@ -20,8 +20,8 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import type { AdminCollection, RebaseContext, SelectedCellProps, StringProperty, Entity } from "@rebasepro/cms-types";
-import type { DataCollectionTableController, OnCellValueChangeParams } from "@rebasepro/app";
+import type { AdminCollection, RebaseContext, SelectedCellProps, StringProperty, Entity } from "@corabase/cms-types";
+import type { DataCollectionTableController, OnCellValueChangeParams } from "@corabase/app";
 
 // jsdom has no ResizeObserver; the popup observes its own size to stay on screen.
 if (typeof globalThis.ResizeObserver === "undefined") {
@@ -36,7 +36,7 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 type SaveCall = { values: Record<string, unknown>; previousValues?: Record<string, unknown> };
 const saves: SaveCall[] = [];
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         saveEntityWithCallbacks: async (props: SaveCall & { afterSave?: () => void }) => {
             saves.push({ values: props.values, previousValues: props.previousValues });
@@ -52,7 +52,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/form", () => ({

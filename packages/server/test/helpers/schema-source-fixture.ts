@@ -18,7 +18,7 @@ export const SCHEMA_FILES: Record<string, string> = {
         ""
     ].join("\n"),
     "users.ts": [
-        "import { defineTable, col, rel } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col, rel } from \"@corabase/server/schema\";",
         "import { posts } from \"./posts\";",
         "",
         "export const users = defineTable(\"users\", {",
@@ -34,7 +34,7 @@ export const SCHEMA_FILES: Record<string, string> = {
         ""
     ].join("\n"),
     "posts.ts": [
-        "import { defineTable, col, rel } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col, rel } from \"@corabase/server/schema\";",
         "import { users } from \"./users\";",
         "",
         "/**",
@@ -68,7 +68,7 @@ export const SCHEMA_FILES: Record<string, string> = {
         ""
     ].join("\n"),
     "tags.ts": [
-        "import { defineTable, col } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col } from \"@corabase/server/schema\";",
         "",
         "export const tags = defineTable(\"tags\", {",
         "    columns: {",
@@ -80,7 +80,7 @@ export const SCHEMA_FILES: Record<string, string> = {
         ""
     ].join("\n"),
     "archived.ts": [
-        "import { defineTable, col } from \"@rebasepro/server/schema\";",
+        "import { defineTable, col } from \"@corabase/server/schema\";",
         "",
         "const shared = {",
         "    columns: { id: col.uuid().primaryKey().defaultRandom() },",

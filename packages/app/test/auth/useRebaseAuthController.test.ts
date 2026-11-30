@@ -1,6 +1,6 @@
 import { renderHook, act } from "@testing-library/react";
 import { useRebaseAuthController } from "../../src/auth/useRebaseAuthController";
-import type { AuthChangeEvent, RebaseSession } from "@rebasepro/types";
+import type { AuthChangeEvent, RebaseSession } from "@corabase/types";
 import type { ClientAuth } from "../../src/auth/types";
 import { fakeAuthConfig } from "../helpers/fakes";
 

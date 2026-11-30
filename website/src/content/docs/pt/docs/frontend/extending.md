@@ -1,5 +1,5 @@
 ---
-sourceHash: 7b184bd2f66df9a1
+sourceHash: 92419e44c3899e83
 title: Estendendo o Corabase
 sidebar_label: Estendendo o Corabase
 description: Um guia de decisão para escolher o mecanismo de extensão correto — plugins, slots, substituições de componentes, visualizações de entidades, ações e muito mais.
@@ -16,7 +16,7 @@ Cada mecanismo abaixo é a mesma coisa por baixo dos panos: um componente React 
 :::
 
 Tudo aqui se refere ao **painel administrativo**. Para o servidor — restringir uma leitura,
-adicionar uma rota, incorporar o driver em seu próprio processo, `rebase eject` — consulte
+adicionar uma rota, incorporar o driver em seu próprio processo, `corabase eject` — consulte
 [O Corabase não faz X](/docs/backend/extending), que é o mesmo tipo de tabela
 para o backend.
 
@@ -41,11 +41,11 @@ para o backend.
 | Colocar um indicador no card da página inicial de uma coleção | slot `home.card.widget` | app/plugin | [Slots](/docs/frontend/slots) |
 | Injetar UI em um local específico da interface estrutural | `slots` | app/plugin | [Slots](/docs/frontend/slots) |
 | Distribuir várias extensões como uma única unidade instalável | `plugins` | app | [Plugins](/docs/plugins) |
-| Estilizar o que acabei de construir | `@rebasepro/ui` + tokens de tema | qualquer | [Estilizando UI Personalizada](/docs/frontend/styling) |
+| Estilizar o que acabei de construir | `@corabase/ui` + tokens de tema | qualquer | [Estilizando UI Personalizada](/docs/frontend/styling) |
 
 :::tip[Seja o que for que você escolher, construa a partir do kit]
 Cada mecanismo abaixo entrega a você um componente React e não diz nada sobre como
-preenchê-lo. Use componentes `@rebasepro/ui` e os tokens de cor do tema em vez
+preenchê-lo. Use componentes `@corabase/ui` e os tokens de cor do tema em vez
 de CSS escrito à mão — uma visualização personalizada ainda é uma visualização de administração, e uma
 cor hardcoded fica invisível em um dos dois temas. Consulte
 [Estilizando UI Personalizada](/docs/frontend/styling).
@@ -139,7 +139,7 @@ oferecida no alternador de visualizações da coleção ao lado de Lista, Tabela
 
 ```tsx
 // frontend/src/cms/tasks.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 import { MapView } from "../../../../../components/MapView";
 
@@ -162,7 +162,7 @@ Ou registre o componente uma vez e referencie-o por chave:
 ```
 
 ```tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { tasks } from "../../../backend/schema/tasks";
 
 export const tasksCms = customizeTable<typeof tasks>("tasks", {
@@ -192,8 +192,8 @@ ao lado dela, `tableController.ids[i]` para `tableController.rows[i]`.
 `selectionController` também opera com ids e linhas:
 
 ```tsx
-import type { CollectionCustomViewParams } from "@rebasepro/cms-types";
-import { Card, Typography } from "@rebasepro/ui";
+import type { CollectionCustomViewParams } from "@corabase/cms-types";
+import { Card, Typography } from "@corabase/ui";
 
 function CardsView({ tableController, highlightedIds, onRowClick }: CollectionCustomViewParams) {
     return <div className="grid grid-cols-3 gap-4 p-4">
@@ -260,7 +260,7 @@ painel exibe, esta não é a página certa. O servidor possui sua própria hiera
 | Ocultar/redigir um valor na saída | hook `afterRead` | [Hooks de tabela](/docs/collections/callbacks) |
 | Adicionar um endpoint próprio | função personalizada | [Funções Personalizadas](/docs/backend/custom-functions) |
 | Fazer a busca encontrar substrings *e* ignorar acentos | `search.mode: "hybrid"` | [Busca](/docs/backend/search) |
-| Controlar o processo do servidor | servidor personalizado, depois `rebase eject` | [Estendendo o servidor](/docs/backend/extending) |
+| Controlar o processo do servidor | servidor personalizado, depois `corabase eject` | [Estendendo o servidor](/docs/backend/extending) |
 
 → [O Corabase não faz X](/docs/backend/extending)
 

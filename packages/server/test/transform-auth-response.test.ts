@@ -13,7 +13,7 @@ import { createAuthRoutes, AuthModuleConfig } from "../src/auth/routes";
 import { mockAuthRepository } from "./helpers/server-b-fakes";
 import { configureJwt, hashRefreshToken } from "../src/auth/jwt";
 import type { AuthHooks } from "../src/auth/auth-hooks";
-import type { AuthResponsePayload, TransformAuthResponseContext } from "@rebasepro/types";
+import type { AuthResponsePayload, TransformAuthResponseContext } from "@corabase/types";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
 

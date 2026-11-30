@@ -32,15 +32,15 @@ import { describe, expect, it, beforeAll, afterAll } from "@jest/globals";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { sql as drizzleSql } from "drizzle-orm";
-import type { PostgresPolicy } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { policyToSecurityRule } from "@rebasepro/common";
+import type { PostgresPolicy } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { policyToSecurityRule } from "@corabase/common";
 import { compileRulePolicies } from "./helpers/legacy-policies";
 
 import { RLS_BOOTSTRAP_STATEMENTS } from "../src/schema/rls-bootstrap-sql";
-import { applyAuthContext, REBASE_USER_ROLE } from "../src/security/rls-enforcement";
+import { applyAuthContext, CORABASE_USER_ROLE } from "../src/security/rls-enforcement";
 import type { RequestIdentity } from "../src/security/rls-settings";
-import { adminRequestRoleFor, REBASE_ADMIN_ROLE } from "@rebasepro/types";
+import { adminRequestRoleFor, CORABASE_ADMIN_ROLE } from "@corabase/types";
 import { planTablePolicies } from "../src/schema/generate-postgres-ddl-logic";
 import {
     POLICY_SHAPE_CALLERS,
@@ -82,11 +82,11 @@ const sqlState = (err: unknown): string => {
 
 class Rollback extends Error {}
 
-const ADMIN_REQUEST_ROLE = adminRequestRoleFor(REBASE_USER_ROLE);
+const ADMIN_REQUEST_ROLE = adminRequestRoleFor(CORABASE_USER_ROLE);
 
 /** How the boot runs requests once the admin request role is provisioned. */
 const IDENTITY: RequestIdentity = {
-    roleFor: () => REBASE_USER_ROLE,
+    roleFor: () => CORABASE_USER_ROLE,
     settingsFor: () => [],
     adminRoleFor: () => ADMIN_REQUEST_ROLE
 };
@@ -94,11 +94,11 @@ const IDENTITY: RequestIdentity = {
 async function bootDatabase(): Promise<PGlite> {
     const db = new PGlite();
     for (const statement of RLS_BOOTSTRAP_STATEMENTS) await db.exec(statement);
-    await db.exec(`CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;`);
-    await db.exec("GRANT USAGE ON SCHEMA public, rebase TO " + REBASE_USER_ROLE + ";");
-    await db.exec(`CREATE ROLE ${REBASE_ADMIN_ROLE} NOLOGIN NOINHERIT;`);
+    await db.exec(`CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;`);
+    await db.exec("GRANT USAGE ON SCHEMA public, rebase TO " + CORABASE_USER_ROLE + ";");
+    await db.exec(`CREATE ROLE ${CORABASE_ADMIN_ROLE} NOLOGIN NOINHERIT;`);
     await db.exec(`CREATE ROLE ${ADMIN_REQUEST_ROLE} NOLOGIN NOINHERIT;`);
-    await db.exec(`GRANT ${REBASE_USER_ROLE}, ${REBASE_ADMIN_ROLE} TO ${ADMIN_REQUEST_ROLE} WITH INHERIT TRUE, SET FALSE;`);
+    await db.exec(`GRANT ${CORABASE_USER_ROLE}, ${CORABASE_ADMIN_ROLE} TO ${ADMIN_REQUEST_ROLE} WITH INHERIT TRUE, SET FALSE;`);
     return db;
 }
 
@@ -216,7 +216,7 @@ describe("hoisting row-independent policy predicates into initPlans", () => {
         await db.exec(POLICY_SHAPE_DDL);
         for (const [table, { rows }] of Object.entries(POLICY_SHAPE_ROWS)) {
             await db.exec(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY;`);
-            await db.exec(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${table} TO ${REBASE_USER_ROLE};`);
+            await db.exec(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${table} TO ${CORABASE_USER_ROLE};`);
             for (const row of rows) {
                 const columns = Object.keys(row);
                 await db.exec(`INSERT INTO ${table} (${columns.join(", ")}) VALUES (${columns.map(c => literal(row[c])).join(", ")});`);
@@ -345,7 +345,7 @@ describe("the planner, under the injected baseline policy", () => {
             CREATE TABLE big (id integer PRIMARY KEY, title text);
             INSERT INTO big SELECT g, repeat('lorem ipsum ', 10) || g FROM generate_series(1, ${ROWS}) g;
             ALTER TABLE big ENABLE ROW LEVEL SECURITY;
-            GRANT SELECT ON big TO ${REBASE_USER_ROLE};
+            GRANT SELECT ON big TO ${CORABASE_USER_ROLE};
         `);
         for (const statement of planTablePolicies(compileSet([big]))[0].policyStatements) await db.exec(statement);
         await db.exec("ANALYZE big;");

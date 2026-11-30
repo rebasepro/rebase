@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asStringArray, isRecord, useAdminFetch, type AdminFetchOptions } from "../../utils/adminFetch";
 import { SqlBlock } from "./SqlBlock";
 

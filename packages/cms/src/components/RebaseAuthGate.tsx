@@ -3,10 +3,10 @@ import {
     useRebaseRegistry,
     useAuthController,
     useComponentOverride
-} from "@rebasepro/app";
-import { CircularProgressCenter } from "@rebasepro/ui";
-import { LoginView, readEmailLinkAction } from "@rebasepro/app";
-import type { AuthControllerExtended } from "@rebasepro/cms-types";
+} from "@corabase/app";
+import { CircularProgressCenter } from "@corabase/ui";
+import { LoginView, readEmailLinkAction } from "@corabase/app";
+import type { AuthControllerExtended } from "@corabase/cms-types";
 
 /**
  * Auth gate component that handles the authentication flow.

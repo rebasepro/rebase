@@ -1,5 +1,5 @@
 import React from "react";
-import { ErrorView, useTranslation } from "@rebasepro/app";
+import { ErrorView, useTranslation } from "@corabase/app";
 
 /**
  * The collections or views could not be resolved: a `collections` or `views`

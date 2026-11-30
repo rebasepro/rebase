@@ -15,7 +15,7 @@ Since 0.17.0 a bucket is a **declared resource**, not a backend option. A scaffo
 
 ```ts
 // backend/resources.ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const files = bucket({ engine: "s3" });           // the default bucket: S3_BUCKET, S3_REGION, …
 export const media = bucket("media", { engine: "s3" });  // a named one: S3_BUCKET__MEDIA, S3_REGION__MEDIA, …
@@ -25,7 +25,7 @@ export const media = bucket("media", { engine: "s3" });  // a named one: S3_BUCK
 - **Shared credentials.** `bucket("media", { engine: "s3", account: "minio" })` keeps its own `S3_BUCKET__MEDIA` but falls back to `S3_ACCESS_KEY_ID__MINIO`, `S3_SECRET_ACCESS_KEY__MINIO`, `S3_ENDPOINT__MINIO` (and region, path style) when no per-bucket value is set.
 - **One default.** Uploads whose column names no `source` go to the default-keyed `bucket()`, or to a named bucket marked `default: true`. Mark one; do not rely on declaration order.
 - **Engines** are `local`, `s3` and `gcs` on the server. `transport: "direct"` declares a bucket the client talks to itself, with the backend out of the path.
-- **Unbound is not an error.** In development an unbound bucket stands in as a local directory; in production it stays off — requests naming it answer `501 STORAGE_SOURCE_NOT_CONFIGURED`, and an unbound default answers requests that name no source with `501 STORAGE_NOT_CONFIGURED`. `rebase status` names the variable it is waiting on. A project that declares no bucket at all still gets one default bucket, typed by `STORAGE_TYPE`.
+- **Unbound is not an error.** In development an unbound bucket stands in as a local directory; in production it stays off — requests naming it answer `501 STORAGE_SOURCE_NOT_CONFIGURED`, and an unbound default answers requests that name no source with `501 STORAGE_NOT_CONFIGURED`. `corabase status` names the variable it is waiting on. A project that declares no bucket at all still gets one default bucket, typed by `STORAGE_TYPE`.
 - **Point a column at a bucket by handle:** `col.storage({ path: "media/", source: media })` (the key string works too).
 
 The `storage` option below is the **ejected / custom-server** form — what you pass when you call `initializeRebaseBackend` yourself. Passing the removed `storageSources` config key is refused at boot.
@@ -172,7 +172,7 @@ Notes:
 Store files on the local filesystem. Best for development and simple single-server deployments.
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 const backend = await initializeRebaseBackend({
     server, app,
@@ -317,7 +317,7 @@ The backend validates storage-related environment variables via a Zod schema. Th
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
 | `STORAGE_TYPE` | `"local" \| "s3" \| "gcs"` | `"local"` | Storage provider type |
-| `STORAGE_PATH` | `string` | `<project>/uploads` | Base path for local storage / TUS temp directory. A relative path is read from the directory the server runs in: the project root under `rebase dev`, `backend/` after `rebase eject` — so suggest an absolute path. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>` (unless `STORAGE_PATH__<KEY>` names its own), so a durable volume goes on its parent |
+| `STORAGE_PATH` | `string` | `<project>/uploads` | Base path for local storage / TUS temp directory. A relative path is read from the directory the server runs in: the project root under `corabase dev`, `backend/` after `corabase eject` — so suggest an absolute path. A named local bucket keeps its files beside it, in `<STORAGE_PATH>__<key>` (unless `STORAGE_PATH__<KEY>` names its own), so a durable volume goes on its parent |
 | `FORCE_LOCAL_STORAGE` | `"true" \| "false"` | `false` | Allow local storage in production. Without it the local backend is not registered and uploads answer `501 STORAGE_NOT_CONFIGURED` — the backend still boots |
 | `S3_BUCKET` | `string` | — | S3 bucket name |
 | `S3_REGION` | `string` | `"auto"` | S3 region |
@@ -366,7 +366,7 @@ GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
 (`putObject`, `getObject`, `getSignedUrl`, `deleteObject`, `listObjects`). It is `undefined` only if no `storage` is configured — guard for that.
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 // Store bytes (e.g. a generated report, an uploaded build context, a thumbnail)
 if (!rebase.storage) throw new Error("Object storage is not configured");
@@ -404,7 +404,7 @@ await s3.send(new PutObjectCommand({ Bucket, Key, Body }));        // ❌ bypass
 ✅ **Correct:** `await rebase.storage.putObject({ key, file })` (above).
 
 *(The only place a cloud SDK is imported directly is inside the storage
-controllers in `@rebasepro/server` themselves — application code always goes
+controllers in `@corabase/server` themselves — application code always goes
 through `rebase.storage`.)*
 
 ## REST API Endpoints
@@ -796,7 +796,7 @@ Concurrent requests for the same uncached variant produce one transform. The cac
 
 ## Client SDK Methods
 
-The `@rebasepro/client` package provides a `StorageSource` interface via `createStorage(transport)`. These methods are available on `client.storage` (or through the React/Studio hooks).
+The `@corabase/client` package provides a `StorageSource` interface via `createStorage(transport)`. These methods are available on `client.storage` (or through the React/Studio hooks).
 
 The methods take no `storageId` argument: a source object is bound to one backend, and sends its `storageId` (as a query parameter, and a form field on uploads) on every request. `client.storage` is the default source; `client.createStorageSource(key)` returns one bound to a named backend. `client.storageRegistry.get(key)` answers only for sources already registered — from the client's `storageSources` option or after `client.fetchStorageSources()` — so do not fall back from it to `client.storage`, which would quietly write to the default backend:
 
@@ -910,7 +910,7 @@ A file is a `col.storage()` column in the table's `defineTable`
 
 ```typescript
 // backend/schema/products.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -951,7 +951,7 @@ A file inside a JSON document is `json.storage({ … })` with the same options.
 
 Browser-side upload functions (a computed path, `processFile`, `postProcess`)
 are presentation: `fields.<key>.storage` in the table's `customizeTable`
-(see `rebase-tables`). The orphan sweep (`rebase storage orphans`) counts a
+(see `rebase-tables`). The orphan sweep (`corabase storage orphans`) counts a
 file as referenced while a row holds its path.
 
 ## Frontend Storage Sources
@@ -961,7 +961,7 @@ The `<Rebase>` component accepts a `storageSources` prop to register client-side
 ### Registering Storage Sources
 
 ```tsx
-import type { RebaseStorageSource } from "@rebasepro/app";
+import type { RebaseStorageSource } from "@corabase/app";
 import { myExternalStorageSource } from "./my-external-storage";
 
 <Rebase
@@ -1000,7 +1000,7 @@ import { myExternalStorageSource } from "./my-external-storage";
 Registered storage sources are exposed to the component tree via `StorageSourcesContext`, mirroring the `DataSourcesContext` pattern:
 
 ```typescript
-import { useStorageSources } from "@rebasepro/app";
+import { useStorageSources } from "@corabase/app";
 
 function MyUploadComponent() {
     // `registry` holds the definitions, `sources` the live clients — both keyed by
@@ -1027,7 +1027,7 @@ function MyUploadComponent() {
 
 ## Storage Browser (Studio)
 
-The `@rebasepro/studio` package includes a built-in `StorageView` component:
+The `@corabase/studio` package includes a built-in `StorageView` component:
 - Browse uploaded files and folders with a tree sidebar
 - Drag-and-drop file uploads
 - Image, video, and audio previews with metadata
@@ -1056,7 +1056,7 @@ File type application/zip is not allowed on this storage source. Allowed types: 
 The storage module exports two convenience arrays:
 
 ```typescript
-import { IMAGE_MIME_TYPES, DOCUMENT_MIME_TYPES } from "@rebasepro/server";
+import { IMAGE_MIME_TYPES, DOCUMENT_MIME_TYPES } from "@corabase/server";
 
 // IMAGE_MIME_TYPES:
 // ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "image/bmp", "image/tiff"]

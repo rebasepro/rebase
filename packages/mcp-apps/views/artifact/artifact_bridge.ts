@@ -8,7 +8,7 @@
  * what the view would tell the model goes nowhere, and it is always full
  * screen: the page is the whole frame.
  */
-import { isRecord, type HostContext, type ToolResult, type ViewBridge } from "@rebasepro/cms/mcp-view";
+import { isRecord, type HostContext, type ToolResult, type ViewBridge } from "@corabase/cms/mcp-view";
 
 /** The part of the artifact runtime's `mcp` capability this channel calls. */
 export interface ArtifactMcp {

@@ -5,7 +5,7 @@
  * row (another row, a version in row history, or app code holding it in a plain
  * string may still name it), so deleting with the row would break whichever of
  * those exists. What was missing is the clean-up that can see all of them —
- * `rebase storage orphans --delete`, which somebody had to remember to run.
+ * `corabase storage orphans --delete`, which somebody had to remember to run.
  *
  * This is that, on a schedule. Each sweep is the same two calls the admin route
  * makes: `findOrphans` reads every row and history entry, and keeps a file
@@ -18,8 +18,8 @@
  * result, a timeout that aborts the scan, and a place in the admin's cron list
  * where it can be paused or run by hand.
  */
-import type { CronJobContext, StorageSourceDefinition } from "@rebasepro/types";
-import { DEFAULT_STORAGE_SOURCE_KEY } from "@rebasepro/types";
+import type { CronJobContext, StorageSourceDefinition } from "@corabase/types";
+import { DEFAULT_STORAGE_SOURCE_KEY } from "@corabase/types";
 
 import type { LoadedCronJob } from "../cron/cron-loader";
 import { deleteScannedOrphans, findOrphans, type ReferenceSources } from "./maintenance";

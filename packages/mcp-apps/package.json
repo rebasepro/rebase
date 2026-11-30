@@ -1,5 +1,5 @@
 {
-  "name": "@rebasepro/mcp-apps",
+  "name": "@corabase/mcp-apps",
   "version": "0.27.0",
   "private": true,
   "description": "The MCP App view for Corabase: the admin panel's own collection views and record forms, in a client like Claude, over the server's tools.",
@@ -48,7 +48,7 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "@rebasepro/ui": "workspace:*",
+    "@corabase/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.1.2",
     "@types/react": "^19.2.17",

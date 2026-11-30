@@ -1,5 +1,5 @@
 ---
-sourceHash: ca9183c91cec0f0c
+sourceHash: 3eefdbce71d8a75d
 title: Configuration du stockage
 sidebar_label: Configuration du stockage
 description: Configurez les backends de stockage sur système de fichiers local, compatibles S3 ou GCS/Firebase Storage pour les téléversements de fichiers, les images et les médias.
@@ -185,7 +185,7 @@ Trois choses à savoir avant de l'activer :
 
 Le préfixe n'est pas accessible depuis l'API. Le lire ou y écrire directement renvoie **400 `INVALID_STORAGE_KEY`** : toutes les règles d'accès du produit — qu'il s'agisse de `storageAuthorize` ou des politiques déclaratives — sont définies par rapport à la clé *source*, et un rendu servi sous son propre chemin répondrait à une demande non formulée.
 
-`_rebase/maintenance/` est réservé de la même manière. `rebase storage orphans` y conserve l'enregistrement de chaque analyse, au sein de la source analysée, afin que le processus qui exécute l'analyse et celui qui renvoie son état lisent le même enregistrement. Un appelant capable d'écrire un enregistrement pourrait choisir ce qu'une suppression ultérieure élimine ; lire, écrire ou lister ce préfixe renvoie donc également une erreur 400. Les enregistrements sont supprimés 7 jours après leur dernière écriture, au moment où débute l'analyse suivante de cette source.
+`_rebase/maintenance/` est réservé de la même manière. `corabase storage orphans` y conserve l'enregistrement de chaque analyse, au sein de la source analysée, afin que le processus qui exécute l'analyse et celui qui renvoie son état lisent le même enregistrement. Un appelant capable d'écrire un enregistrement pourrait choisir ce qu'une suppression ultérieure élimine ; lire, écrire ou lister ce préfixe renvoie donc également une erreur 400. Les enregistrements sont supprimés 7 jours après leur dernière écriture, au moment où débute l'analyse suivante de cette source.
 
 ### Ce qui est servi
 
@@ -209,7 +209,7 @@ La quantité de données d'un fichier que le serveur garde simultanément en mé
 | Variable | Description |
 |----------|-------------|
 | `STORAGE_TYPE` | `"local"`, `"s3"`, ou `"gcs"` |
-| `STORAGE_PATH` | Répertoire de stockage local (par défaut : `<project>/uploads`, sous `rebase dev` ainsi que dans un serveur généré par `rebase eject`). Un chemin relatif est résolu depuis le répertoire d'exécution du serveur, qui correspond à `backend/` après un `rebase eject`. Un bucket local nommé conserve ses fichiers à proximité, dans `<STORAGE_PATH>__<key>`, à moins que `STORAGE_PATH__<KEY>` n'en définisse un spécifique |
+| `STORAGE_PATH` | Répertoire de stockage local (par défaut : `<project>/uploads`, sous `corabase dev` ainsi que dans un serveur généré par `corabase eject`). Un chemin relatif est résolu depuis le répertoire d'exécution du serveur, qui correspond à `backend/` après un `corabase eject`. Un bucket local nommé conserve ses fichiers à proximité, dans `<STORAGE_PATH>__<key>`, à moins que `STORAGE_PATH__<KEY>` n'en définisse un spécifique |
 | `S3_BUCKET` | Nom du bucket S3 |
 | `S3_REGION` | Région AWS (par défaut : `"auto"`) |
 | `S3_ACCESS_KEY_ID` | Clé d'accès AWS |
@@ -232,13 +232,13 @@ La quantité de données d'un fichier que le serveur garde simultanément en mé
 Un projet peut disposer de plusieurs buckets. Déclarez chacun d'eux dans `backend/resources.ts` — l'emplacement unique lu par la plateforme, le runtime et la console :
 
 ```ts
-import { bucket } from "@rebasepro/types";
+import { bucket } from "@corabase/types";
 
 export const uploads = bucket({ engine: "s3" });    // the default one
 export const media = bucket("media", { engine: "s3", label: "Media" });
 ```
 
-Exécutez ensuite `rebase resources --write`, qui régénère `rebase.resources.json` afin qu'un hébergeur puisse lire votre topologie sans exécuter de build. Voir [Sources multiples](/docs/backend/multiple-sources) pour la gestion conjointe des bases de données, des buckets et des topics.
+Exécutez ensuite `corabase resources --write`, qui régénère `rebase.resources.json` afin qu'un hébergeur puisse lire votre topologie sans exécuter de build. Voir [Sources multiples](/docs/backend/multiple-sources) pour la gestion conjointe des bases de données, des buckets et des topics.
 
 Chaque source est configurée à partir des **mêmes noms de variables portant son propre suffixe**. La source par défaut n'utilise aucun suffixe, un projet à bucket unique conserve donc les noms simples présentés ci-dessus sans rien devoir déclarer, et l'ajout de buckets nommés à ses côtés n'altère pas ces variables ([détails](/docs/backend/multiple-sources/#which-bucket-receives-an-unqualified-upload)) :
 
@@ -287,7 +287,7 @@ export const voice = bucket("voice", { engine: "s3", orphanSweep: { olderThanHou
 export const media = bucket("media", { orphanSweep: true }); // a week, daily at 04:17 UTC
 ```
 
-Chaque balayage déclaré constitue une tâche cron, nommée `storage-orphan-sweep-<bucket>` (`storage-orphan-sweep-default` pour le bucket par défaut). Elle exécute l'analyse sous-jacente à `rebase storage orphans --delete`. Cette analyse parcourt chaque ligne de chaque table ainsi que chaque entrée d'historique, et conserve :
+Chaque balayage déclaré constitue une tâche cron, nommée `storage-orphan-sweep-<bucket>` (`storage-orphan-sweep-default` pour le bucket par défaut). Elle exécute l'analyse sous-jacente à `corabase storage orphans --delete`. Cette analyse parcourt chaque ligne de chaque table ainsi que chaque entrée d'historique, et conserve :
 
 - un fichier qui demeure référencé par un quelconque élément ;
 - un fichier plus récent que `olderThanHours` (au minimum 24 heures, une semaine par défaut) ;
@@ -300,7 +300,7 @@ Elle vérifie ensuite une nouvelle fois chaque fichier juste avant de procéder 
 Le frontend découvre les sources du serveur via `GET /api/storage/sources`, une source de type `server` n'a donc pas besoin d'entrée spécifique. Passez `storageSources` au fournisseur `<Rebase>` pour une source de type `direct`, qui téléverse directement vers son fournisseur, ou pour définir vous-même un libellé ou un transport :
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 
 <Rebase
     apiUrl="https://api.example.com"

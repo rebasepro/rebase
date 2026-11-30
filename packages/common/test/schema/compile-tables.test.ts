@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, defineView, json, rel, sql } from "@rebasepro/types";
-import type { TableDescriptor } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, defineView, json, rel, sql } from "@corabase/types";
+import type { TableDescriptor } from "@corabase/types";
 
 import { compileTable, compileTables, describeColumn } from "../../src/schema/compile-tables";
 

@@ -20,12 +20,12 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { sql } from "drizzle-orm";
 import { pgTable, text, uuid } from "drizzle-orm/pg-core";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { PostgresBackendDriver } from "../src/PostgresBackendDriver";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";
 import { RealtimeService } from "../src/services/realtimeService";
-import { applyAuthContext, REBASE_USER_ROLE, type SqlTx } from "../src/security/rls-enforcement";
+import { applyAuthContext, CORABASE_USER_ROLE, type SqlTx } from "../src/security/rls-enforcement";
 import { isRoleSwitchingPermissionError } from "../src/utils/pg-error-utils";
 import { testUser } from "./helpers/spg-a-driver";
 
@@ -36,7 +36,7 @@ describe("applyAuthContext round trips", () => {
         const sent: unknown[] = [];
         const tx: SqlTx = { execute: async (query) => { sent.push(query); } };
 
-        await applyAuthContext(tx, AUTH, REBASE_USER_ROLE);
+        await applyAuthContext(tx, AUTH, CORABASE_USER_ROLE);
 
         expect(sent).toHaveLength(1);
     });
@@ -59,7 +59,7 @@ describe("applyAuthContext against Postgres", () => {
         pglite = new PGlite();
         await pglite.waitReady;
         await pglite.exec(`
-            CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;
+            CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
             CREATE ROLE "Mixed Case" NOLOGIN;
             CREATE ROLE limited NOLOGIN;
         `);
@@ -76,11 +76,11 @@ describe("applyAuthContext against Postgres", () => {
 
     it("runs the transaction as the role, with the GUCs readable after the switch", async () => {
         const inside = await db.transaction(async (tx) => {
-            await applyAuthContext(tx, AUTH, REBASE_USER_ROLE);
+            await applyAuthContext(tx, AUTH, CORABASE_USER_ROLE);
             return whoAmI(tx);
         });
 
-        expect(inside).toEqual({ role: REBASE_USER_ROLE, uid: "user-1", roles: "editor" });
+        expect(inside).toEqual({ role: CORABASE_USER_ROLE, uid: "user-1", roles: "editor" });
     });
 
     it("takes a role name verbatim, as the quoted SET ROLE did", async () => {
@@ -93,11 +93,11 @@ describe("applyAuthContext against Postgres", () => {
     });
 
     it("leaves nothing behind on the connection after COMMIT or ROLLBACK", async () => {
-        await db.transaction(async (tx) => { await applyAuthContext(tx, AUTH, REBASE_USER_ROLE); });
+        await db.transaction(async (tx) => { await applyAuthContext(tx, AUTH, CORABASE_USER_ROLE); });
         expect(await whoAmI(db)).toEqual({ role: "postgres", uid: "", roles: "" });
 
         await db.transaction(async (tx) => {
-            await applyAuthContext(tx, AUTH, REBASE_USER_ROLE);
+            await applyAuthContext(tx, AUTH, CORABASE_USER_ROLE);
             tx.rollback();
         }).catch(() => undefined);
         expect(await whoAmI(db)).toEqual({ role: "postgres", uid: "", roles: "" });
@@ -136,7 +136,7 @@ describe("applyAuthContext against Postgres", () => {
         // deployment `_roleSwitchingUnavailable` exists for.
         await pglite.exec("SET SESSION AUTHORIZATION limited");
 
-        const { old, now } = await refusals(REBASE_USER_ROLE);
+        const { old, now } = await refusals(CORABASE_USER_ROLE);
 
         expect(now).toEqual(old);
         expect(now.code).toBe("42501");
@@ -173,12 +173,12 @@ describe("an authenticated read on the driver", () => {
         pglite = new PGlite();
         await pglite.waitReady;
         await pglite.exec(`
-            CREATE ROLE ${REBASE_USER_ROLE} NOLOGIN;
+            CREATE ROLE ${CORABASE_USER_ROLE} NOLOGIN;
             CREATE TABLE notes (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id text, title text);
             ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
-            CREATE POLICY own ON notes FOR SELECT TO ${REBASE_USER_ROLE}
+            CREATE POLICY own ON notes FOR SELECT TO ${CORABASE_USER_ROLE}
                 USING (owner_id = current_setting('app.uid', true));
-            GRANT SELECT ON notes TO ${REBASE_USER_ROLE};
+            GRANT SELECT ON notes TO ${CORABASE_USER_ROLE};
         `);
         mine = (await pglite.query<{ id: string }>("INSERT INTO notes (owner_id, title) VALUES ('user-1', 'mine') RETURNING id")).rows[0].id;
         theirs = (await pglite.query<{ id: string }>("INSERT INTO notes (owner_id, title) VALUES ('user-2', 'theirs') RETURNING id")).rows[0].id;
@@ -192,7 +192,7 @@ describe("an authenticated read on the driver", () => {
             logger: { logQuery: (query: string) => { statements.push(query); } }
         });
         driver = new PostgresBackendDriver(orm, new RealtimeService(orm, registry), registry);
-        driver.rlsUserRole = REBASE_USER_ROLE;
+        driver.rlsUserRole = CORABASE_USER_ROLE;
     });
 
     afterEach(async () => {

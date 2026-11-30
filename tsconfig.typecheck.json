@@ -1,5 +1,5 @@
 {
-  "//": "Authoritative whole-monorepo type check. Resolves @rebasepro/* to SOURCE (not dist), so it is immune to stale build output, build ordering, and incremental caches. Run via `pnpm typecheck`. This is the gate that `pnpm build` (esbuild, no type-check) does NOT provide.",
+  "//": "Authoritative whole-monorepo type check. Resolves @corabase/* to SOURCE (not dist), so it is immune to stale build output, build ordering, and incremental caches. Run via `pnpm typecheck`. This is the gate that `pnpm build` (esbuild, no type-check) does NOT provide.",
   "compilerOptions": {
     "noEmit": true,
     "composite": false,
@@ -29,139 +29,139 @@
       "node"
     ],
     "paths": {
-      "@rebasepro/cms": [
+      "@corabase/cms": [
         "./packages/cms/src"
       ],
-      // The MCP view runtime whole, as `@rebasepro/mcp-apps` (private, built
+      // The MCP view runtime whole, as `@corabase/mcp-apps` (private, built
       // from source) reaches it; the published subpath exports only its entry
       // points (`packages/cms/src/mcp-view.ts`).
-      "@rebasepro/cms/mcp-view": [
+      "@corabase/cms/mcp-view": [
         "./packages/cms/src/mcp_view/index.tsx"
       ],
-      "@rebasepro/cms/*": [
+      "@corabase/cms/*": [
         "./packages/cms/src/*"
       ],
-      "@rebasepro/cms-types": [
+      "@corabase/cms-types": [
         "./packages/cms-types/src"
       ],
-      "@rebasepro/cms-types/*": [
+      "@corabase/cms-types/*": [
         "./packages/cms-types/src/*"
       ],
-      "@rebasepro/app": [
+      "@corabase/app": [
         "./packages/app/src"
       ],
-      "@rebasepro/app/*": [
+      "@corabase/app/*": [
         "./packages/app/src/*"
       ],
-      "@rebasepro/cli": [
+      "@corabase/cli": [
         "./packages/cli/src"
       ],
-      "@rebasepro/cli/*": [
+      "@corabase/cli/*": [
         "./packages/cli/src/*"
       ],
-      "@rebasepro/client": [
+      "@corabase/client": [
         "./packages/client/src"
       ],
-      "@rebasepro/client/*": [
+      "@corabase/client/*": [
         "./packages/client/src/*"
       ],
-      "@rebasepro/firebase": [
+      "@corabase/firebase": [
         "./packages/firebase/src"
       ],
-      "@rebasepro/firebase/*": [
+      "@corabase/firebase/*": [
         "./packages/firebase/src/*"
       ],
-      "@rebasepro/common": [
+      "@corabase/common": [
         "./packages/common/src"
       ],
-      "@rebasepro/common/*": [
+      "@corabase/common/*": [
         "./packages/common/src/*"
       ],
-      "@rebasepro/forms": [
+      "@corabase/forms": [
         "./packages/forms/src"
       ],
-      "@rebasepro/forms/*": [
+      "@corabase/forms/*": [
         "./packages/forms/src/*"
       ],
-      "@rebasepro/mcp": [
+      "@corabase/mcp": [
         "./packages/mcp/src"
       ],
-      "@rebasepro/mcp/*": [
+      "@corabase/mcp/*": [
         "./packages/mcp/src/*"
       ],
-      "@rebasepro/mcp-apps": [
+      "@corabase/mcp-apps": [
         "./packages/mcp-apps/src"
       ],
-      "@rebasepro/plugin-ai": [
+      "@corabase/plugin-ai": [
         "./packages/plugin-ai/src"
       ],
-      "@rebasepro/plugin-ai/*": [
+      "@corabase/plugin-ai/*": [
         "./packages/plugin-ai/src/*"
       ],
-      "@rebasepro/plugin-insights": [
+      "@corabase/plugin-insights": [
         "./packages/plugin-insights/src"
       ],
-      "@rebasepro/plugin-insights/*": [
+      "@corabase/plugin-insights/*": [
         "./packages/plugin-insights/src/*"
       ],
-      "@rebasepro/plugin-review": [
+      "@corabase/plugin-review": [
         "./packages/plugin-review/src"
       ],
-      "@rebasepro/plugin-review/*": [
+      "@corabase/plugin-review/*": [
         "./packages/plugin-review/src/*"
       ],
-      "@rebasepro/inference": [
+      "@corabase/inference": [
         "./packages/inference/src"
       ],
-      "@rebasepro/inference/*": [
+      "@corabase/inference/*": [
         "./packages/inference/src/*"
       ],
-      "@rebasepro/codegen": [
+      "@corabase/codegen": [
         "./packages/codegen/src"
       ],
-      "@rebasepro/codegen/*": [
+      "@corabase/codegen/*": [
         "./packages/codegen/src/*"
       ],
-      "@rebasepro/server": [
+      "@corabase/server": [
         "./packages/server/src"
       ],
-      "@rebasepro/server/*": [
+      "@corabase/server/*": [
         "./packages/server/src/*"
       ],
-      "@rebasepro/server-postgres": [
+      "@corabase/server-postgres": [
         "./packages/server-postgres/src"
       ],
-      "@rebasepro/server-postgres/*": [
+      "@corabase/server-postgres/*": [
         "./packages/server-postgres/src/*"
       ],
-      "@rebasepro/studio": [
+      "@corabase/studio": [
         "./packages/studio/src"
       ],
-      "@rebasepro/studio/*": [
+      "@corabase/studio/*": [
         "./packages/studio/src/*"
       ],
-      "@rebasepro/types": [
+      "@corabase/types": [
         "./packages/types/src"
       ],
-      "@rebasepro/types/*": [
+      "@corabase/types/*": [
         "./packages/types/src/*"
       ],
-      "@rebasepro/ui": [
+      "@corabase/ui": [
         "./packages/ui/src"
       ],
-      "@rebasepro/ui/*": [
+      "@corabase/ui/*": [
         "./packages/ui/src/*"
       ],
-      "@rebasepro/rls-check": [
+      "@corabase/rls-check": [
         "./packages/rls-check/src"
       ],
-      "@rebasepro/rls-check/*": [
+      "@corabase/rls-check/*": [
         "./packages/rls-check/src/*"
       ],
-      "@rebasepro/utils": [
+      "@corabase/utils": [
         "./packages/utils/src"
       ],
-      "@rebasepro/utils/*": [
+      "@corabase/utils/*": [
         "./packages/utils/src/*"
       ]
     },
@@ -179,7 +179,7 @@
     // packages/cms/test/recipes; this line keeps them compiling.
     "packages/cms/recipes",
     "packages/cms-types/src",
-    // `@rebasepro/app` has had a `paths` entry above for as long as this file
+    // `@corabase/app` has had a `paths` entry above for as long as this file
     // has existed, but never a line here — so the package every admin project
     // mounts was read only as far as something else imported it, and the files
     // nothing imported were never opened at all. 147 files, and clean.

@@ -52,7 +52,7 @@ export const bootEnvExtension = z.object({
      * that needs it and the assets are simply absent when there is nothing to
      * serve. A platform putting a CDN in front turns it off.
      */
-    REBASE_SERVE_STATIC: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
+    CORABASE_SERVE_STATIC: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
     /**
      * What the runtime may do to the database schema at boot.
      *
@@ -72,29 +72,29 @@ export const bootEnvExtension = z.object({
      * (`infra/docker/entrypoint.mjs`), because a full push computes a diff and will
      * happily `DROP COLUMN` — and a container restart must never be able to
      * destroy a production column as a side effect of rescheduling. Reshaping
-     * and destructive changes stay a deliberate `rebase db generate` + `rebase
-     * db migrate`, or a reviewed `rebase db push` from a checkout.
+     * and destructive changes stay a deliberate `corabase db generate` + `rebase
+     * db migrate`, or a reviewed `corabase db push` from a checkout.
      */
-    REBASE_MIGRATE_ON_BOOT: z.enum(["none", "ensure", "push", ""]).optional(),
+    CORABASE_MIGRATE_ON_BOOT: z.enum(["none", "ensure", "push", ""]).optional(),
     /**
      * `false`: this deployment changes nothing in its database. No table,
      * column, index, function, trigger, policy, role or grant — the framework's
-     * own included, which `REBASE_MIGRATE_ON_BOOT=none` leaves on — is created
+     * own included, which `CORABASE_MIGRATE_ON_BOOT=none` leaves on — is created
      * or altered, at boot or by a request; what is missing is reported by name
      * instead. For a database whose schema only changes through a change
-     * process: run a provisioning step (`REBASE_PROVISION_ONLY=true`, with
-     * `REBASE_PROVISION_SQL_OUT` to keep the SQL it ran) under that process.
+     * process: run a provisioning step (`CORABASE_PROVISION_ONLY=true`, with
+     * `CORABASE_PROVISION_SQL_OUT` to keep the SQL it ran) under that process.
      *
      * See `resolveProvisionEnv` in `boot/provision.ts`.
      */
-    REBASE_PROVISION: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
+    CORABASE_PROVISION: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
     /**
-     * A file a provisioning run (`REBASE_PROVISION_ONLY=true`) writes every
+     * A file a provisioning run (`CORABASE_PROVISION_ONLY=true`) writes every
      * schema change it executed to, in order, as a SQL script — the reviewable
      * record a change process applies with psql. Refused on a process that
      * serves, which would write it while it kept running.
      */
-    REBASE_PROVISION_SQL_OUT: z.string().optional(),
+    CORABASE_PROVISION_SQL_OUT: z.string().optional(),
     /**
      * Add `includeSubDomains` to the `Strict-Transport-Security` header.
      *
@@ -102,28 +102,28 @@ export const bootEnvExtension = z.object({
      * of the host that sent it, for six months — hosts this process does not
      * serve. Turn it on when every subdomain of the domain is HTTPS-only.
      */
-    REBASE_HSTS_INCLUDE_SUBDOMAINS: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
+    CORABASE_HSTS_INCLUDE_SUBDOMAINS: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
     /**
      * `true`: stop the boot when a function or cron file failed while importing,
      * rather than serve without it. Off by default: see `requireFilesLoaded` on
      * `createRebaseBackend`.
      */
-    REBASE_REQUIRE_FILES_LOADED: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
+    CORABASE_REQUIRE_FILES_LOADED: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
     /**
      * The deployment this process runs, as the platform that started it names
      * it. Only logged — on the line that says the runtime is listening — so a
      * log can be tied to the deploy that printed it.
      */
-    REBASE_DEPLOYMENT_ID: z.string().optional(),
+    CORABASE_DEPLOYMENT_ID: z.string().optional(),
     /** Expose Prometheus metrics at `/metrics`. Off unless asked for. */
-    REBASE_METRICS: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
+    CORABASE_METRICS: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
     /**
      * Bearer token guarding `/metrics`. When unset the endpoint is open to
      * anyone who can reach the port, which is fine on a private network and not
      * fine on a public one — hence the boot-time warning rather than a silent
      * default.
      */
-    REBASE_METRICS_TOKEN: z.string().optional(),
+    CORABASE_METRICS_TOKEN: z.string().optional(),
     // Case and surrounding space are not part of the value, as the logger
     // (`getMinLevel`) already reads it: `LOG_LEVEL=DEBUG` used to turn debug
     // logging on and then fail the boot here.
@@ -268,7 +268,7 @@ export const bootEnvExtension = z.object({
     APPLE_PRIVATE_KEY: z.string().optional(),
 
     // ── API surface ──────────────────────────────────────────────────────────
-    REBASE_BASE_PATH: z.string().default("/api"),
+    CORABASE_BASE_PATH: z.string().default("/api"),
     /**
      * The OpenAPI surface: `/api/docs` (the spec) and `/api/swagger` (the UI).
      *
@@ -283,7 +283,7 @@ export const bootEnvExtension = z.object({
      * The spec is always routed: the console's API Explorer fetches
      * `/api/docs` as an administrator, and a 404 reads as a project with no API.
      */
-    REBASE_ENABLE_SWAGGER: z.enum(["true", "false", ""]).optional()
+    CORABASE_ENABLE_SWAGGER: z.enum(["true", "false", ""]).optional()
         .transform(v => (v === undefined || v === "" ? undefined : v === "true")),
     /**
      * Maximum request body size, in **bytes**.
@@ -297,20 +297,20 @@ export const bootEnvExtension = z.object({
      * Blank is unset, for the same reason: coerced, `""` is 0, and 0 is the
      * explicit "no limit" — see {@link numericEnvVar}.
      */
-    REBASE_MAX_BODY_SIZE: optionalNumericEnvVar(z.coerce
-        .number({ message: "REBASE_MAX_BODY_SIZE must be a number of bytes (e.g. 10485760)" })
+    CORABASE_MAX_BODY_SIZE: optionalNumericEnvVar(z.coerce
+        .number({ message: "CORABASE_MAX_BODY_SIZE must be a number of bytes (e.g. 10485760)" })
         .int()
         .nonnegative()
         .optional()),
-    REBASE_COMPRESSION: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
-    REBASE_HISTORY: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
+    CORABASE_COMPRESSION: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
+    CORABASE_HISTORY: z.enum(["true", "false", ""]).default("true").transform(v => v !== "false"),
     /**
      * `true` turns on Web Push (`push: true`): the `/push` routes, the
      * `rebase.push_subscriptions` table and `rebase.push`. Off by default. The
-     * keys are `REBASE_VAPID_PUBLIC_KEY`, `REBASE_VAPID_PRIVATE_KEY` and
-     * `REBASE_VAPID_SUBJECT`, read where push is set up.
+     * keys are `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` and
+     * `CORABASE_VAPID_SUBJECT`, read where push is set up.
      */
-    REBASE_PUSH: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
+    CORABASE_PUSH: z.enum(["true", "false", ""]).default("false").transform(v => v === "true"),
     /** Comma-separated origins allowed to make credentialed cross-origin calls. */
     CORS_ORIGINS: z.string().optional(),
 
@@ -329,7 +329,7 @@ export const bootEnvExtension = z.object({
      * See `resolveRole` in `boot/role.ts` for exactly what each one mounts and
      * owns, and for the combinations that refuse to boot.
      */
-    REBASE_ROLE: z.enum(["all", "api", "functions", "worker", ""]).default("all")
+    CORABASE_ROLE: z.enum(["all", "api", "functions", "worker", ""]).default("all")
         .transform(v => (v === "" ? "all" as const : v)),
     /**
      * Override whether this process runs the cron scheduler's timers.
@@ -338,10 +338,10 @@ export const bootEnvExtension = z.object({
      * are independent questions: a three-way split wants cron off the `api`
      * process, a two-way split wants it on. Unset follows the role.
      */
-    REBASE_CRON_SCHEDULER: z.enum(["true", "false", ""]).optional()
+    CORABASE_CRON_SCHEDULER: z.enum(["true", "false", ""]).optional()
         .transform(v => (v === undefined || v === "" ? undefined : v === "true")),
     /** Override whether this process runs job-queue workers. Unset follows the role. */
-    REBASE_JOB_WORKERS: z.enum(["true", "false", ""]).optional()
+    CORABASE_JOB_WORKERS: z.enum(["true", "false", ""]).optional()
         .transform(v => (v === undefined || v === "" ? undefined : v === "true")),
     /**
      * Override whether this process runs the scheduled RLS audit. Unset follows
@@ -351,7 +351,7 @@ export const bootEnvExtension = z.object({
      * scans on its own timer, which is redundant rather than unsafe — so a split
      * deployment sets it false everywhere but one process.
      */
-    REBASE_RLS_AUDIT: z.enum(["true", "false", ""]).optional()
+    CORABASE_RLS_AUDIT: z.enum(["true", "false", ""]).optional()
         .transform(v => (v === undefined || v === "" ? undefined : v === "true")),
     /**
      * Serve `/mcp` and the OAuth authorization server that issues its tokens,
@@ -362,11 +362,11 @@ export const bootEnvExtension = z.object({
      * credentials to third-party software, and it should be made by a person
      * rather than inherited from a container's job title.
      *
-     * `REBASE_PUBLIC_URL` must be set alongside it: every document the surface
+     * `CORABASE_PUBLIC_URL` must be set alongside it: every document the surface
      * serves names absolute URLs, and the token audience is one of them. With
      * it missing the surface declines to mount and says so.
      */
-    REBASE_MCP_ENABLED: z.enum(["true", "false", ""]).optional()
+    CORABASE_MCP_ENABLED: z.enum(["true", "false", ""]).optional()
         .transform(v => (v === undefined || v === "" ? undefined : v === "true")),
     /**
      * This deployment's externally reachable origin, e.g. `https://app.example.com`.
@@ -375,7 +375,7 @@ export const bootEnvExtension = z.object({
      * the `Host` header would make the issuer identity — and the audience its
      * own tokens are checked against — a value the caller supplies.
      */
-    REBASE_PUBLIC_URL: z.string().url().optional(),
+    CORABASE_PUBLIC_URL: z.string().url().optional(),
     /**
      * Comma-separated function names this process serves. Unset means all.
      *
@@ -383,9 +383,9 @@ export const bootEnvExtension = z.object({
      * not a warning — the deployment exists to serve that function, and a typo
      * that silently serves nothing is the failure this must not have.
      */
-    REBASE_FUNCTIONS_ONLY: z.string().optional(),
+    CORABASE_FUNCTIONS_ONLY: z.string().optional(),
     /** Comma-separated function names to skip. Applied after `_ONLY`. */
-    REBASE_FUNCTIONS_EXCLUDE: z.string().optional(),
+    CORABASE_FUNCTIONS_EXCLUDE: z.string().optional(),
     /**
      * Base URL of the process serving `/api/functions/*`.
      *
@@ -396,7 +396,7 @@ export const bootEnvExtension = z.object({
      * `rebase.functions` calls are forwarded; its port serves none. An http(s)
      * URL, or the boot stops.
      */
-    REBASE_FUNCTIONS_UPSTREAM: z.string().optional(),
+    CORABASE_FUNCTIONS_UPSTREAM: z.string().optional(),
 
     // ── Live schema editing from a bundle ────────────────────────────────────
     /**
@@ -408,26 +408,26 @@ export const bootEnvExtension = z.object({
      * read from the repository, rewritten, committed back through the Git Data
      * API, and its DDL run on this database. Admin-only, like the rest of
      * `/api/admin`, and applied only by a person (see
-     * `REBASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`). Needs one credential:
-     * `REBASE_LIVE_SCHEMA_GITHUB_TOKEN`, or the three `_GITHUB_APP_*`.
+     * `CORABASE_LIVE_SCHEMA_ALLOW_MACHINE_APPLY`). Needs one credential:
+     * `CORABASE_LIVE_SCHEMA_GITHUB_TOKEN`, or the three `_GITHUB_APP_*`.
      */
-    REBASE_LIVE_SCHEMA_REPOSITORY: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_REPOSITORY: z.string().optional(),
     /** The branch the commit lands on. Defaults to `main`. */
-    REBASE_LIVE_SCHEMA_BRANCH: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_BRANCH: z.string().optional(),
     /** Where `backend/schema` lives in that repository. Defaults to `backend/schema`. */
-    REBASE_LIVE_SCHEMA_PATH: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_PATH: z.string().optional(),
     /**
      * Removed — read only to refuse the boot with what replaced it
-     * (`REBASE_LIVE_SCHEMA_PATH`): it named a `config/collections` directory,
+     * (`CORABASE_LIVE_SCHEMA_PATH`): it named a `config/collections` directory,
      * which nothing reads any more.
      */
-    REBASE_LIVE_SCHEMA_COLLECTIONS_PATH: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_COLLECTIONS_PATH: z.string().optional(),
     /** A token with read and write access to the repository's contents. */
-    REBASE_LIVE_SCHEMA_GITHUB_TOKEN: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_GITHUB_TOKEN: z.string().optional(),
     /** A GitHub App instead of a token: its id, installation and private key (PEM, escaped PEM or base64). */
-    REBASE_LIVE_SCHEMA_GITHUB_APP_ID: z.string().optional(),
-    REBASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID: z.string().optional(),
-    REBASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: z.string().optional()
+    CORABASE_LIVE_SCHEMA_GITHUB_APP_ID: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_GITHUB_APP_INSTALLATION_ID: z.string().optional(),
+    CORABASE_LIVE_SCHEMA_GITHUB_APP_PRIVATE_KEY: z.string().optional()
 });
 
 export type RebaseBootEnv = RebaseEnv & z.infer<typeof bootEnvExtension>;
@@ -436,7 +436,7 @@ export type RebaseBootEnv = RebaseEnv & z.infer<typeof bootEnvExtension>;
  * Load and validate the environment for a bundle boot.
  *
  * Does not read `.env` files — that is the deployment's job (a container gets
- * real environment variables; `rebase dev` and `rebase start` load dotenv before
+ * real environment variables; `corabase dev` and `corabase start` load dotenv before
  * calling in).
  */
 export function loadBootEnv(): RebaseBootEnv {
@@ -474,14 +474,14 @@ export function isLocalhostOrigin(origin: string): boolean {
 }
 
 /**
- * Who this process serves the OpenAPI docs to: `REBASE_ENABLE_SWAGGER` as
+ * Who this process serves the OpenAPI docs to: `CORABASE_ENABLE_SWAGGER` as
  * written, `undefined` when unset — the server's default in `init/docs.ts`,
  * the schema endpoint's audience, in every environment. It used to be
  * "public in development, admin-only in production": a development server
  * published every table and column to whoever reached it.
  */
 export function resolveEnableSwagger(env: RebaseBootEnv): boolean | undefined {
-    return env.REBASE_ENABLE_SWAGGER;
+    return env.CORABASE_ENABLE_SWAGGER;
 }
 
 /** A CORS origin resolver of the shape Hono's `cors()` middleware expects. */
@@ -636,7 +636,7 @@ export function resolveCorsOrigin(env: CorsEnv): CorsOriginResolver {
  *
  * Outside the CORS-safelisted few, a cross-origin `fetch` sees a header only
  * when `Access-Control-Expose-Headers` names it — and the runtime named none.
- * So in every cross-origin setup (every `rebase dev` project: a Vite frontend on
+ * So in every cross-origin setup (every `corabase dev` project: a Vite frontend on
  * its own port) the SDK read no `ETag`, `etagOf(row)` was always `undefined`,
  * and an `ifMatch` update went out with no `If-Match` — a conditional write
  * silently made unconditional. A 429's `Retry-After` and the `X-Request-ID` an

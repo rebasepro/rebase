@@ -29,7 +29,7 @@ function productionEnv(overrides: Record<string, string | undefined> = {}): void
     Object.assign(process.env, {
         NODE_ENV: "production",
         JWT_SECRET: "j".repeat(48),
-        REBASE_SERVICE_KEY: "s".repeat(48),
+        CORABASE_SERVICE_KEY: "s".repeat(48),
         CORS_ORIGINS: "https://app.example.com",
         DATABASE_URL: "postgresql://db.example.com:5432/app"
     });

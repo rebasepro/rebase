@@ -5,21 +5,21 @@
 # the superuser, the first time the data volume is empty. This one gives the
 # runtime the same shape of database Corabase Cloud gives it:
 #
-#   - `rebase_app` (REBASE_DB_USER), a NON-superuser that owns the `rebase`
-#     database (REBASE_DB_NAME). The runtime
+#   - `rebase_app` (CORABASE_DB_USER), a NON-superuser that owns the `rebase`
+#     database (CORABASE_DB_NAME). The runtime
 #     connects as it. A superuser connection passes every privilege check, so a
 #     schema that only boots because of one would boot here and fail on Cloud,
 #     where the owner is not a superuser either.
 #   - `vector` created as the superuser, in template1 and so in every database
-#     made from it — `rebase`, the scratch copy `rebase db push` plans in, and
-#     `rebase db branch` copies. It is the one extension the scaffold may need
+#     made from it — `rebase`, the scratch copy `corabase db push` plans in, and
+#     `corabase db branch` copies. It is the one extension the scaffold may need
 #     that a non-superuser cannot create; `pg_trgm` and `unaccent` (search) are
 #     trusted, so the owner creates those itself.
 #   - the framework roles row-level security switches to, created up front so
 #     the owner needs no CREATEROLE — the same statements Cloud runs at initdb.
 #
-# `rebase_app` also holds CREATEDB, which Cloud's owner does not: `rebase db push`
-# and `rebase db branch` create databases beside this one, and here they run
+# `rebase_app` also holds CREATEDB, which Cloud's owner does not: `corabase db push`
+# and `corabase db branch` create databases beside this one, and here they run
 # against this server directly.
 #
 # Finally the superuser loses its password, so it cannot be reached over the
@@ -31,12 +31,12 @@
 # ──────────────────────────────────────────────────────────────────────────────
 set -eu
 
-: "${REBASE_DB_USER:?REBASE_DB_USER must be set on the db service}"
-: "${REBASE_DB_PASSWORD:?REBASE_DB_PASSWORD must be set on the db service}"
-: "${REBASE_DB_NAME:?REBASE_DB_NAME must be set on the db service}"
+: "${CORABASE_DB_USER:?CORABASE_DB_USER must be set on the db service}"
+: "${CORABASE_DB_PASSWORD:?CORABASE_DB_PASSWORD must be set on the db service}"
+: "${CORABASE_DB_NAME:?CORABASE_DB_NAME must be set on the db service}"
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
-    -v app_role="$REBASE_DB_USER" -v app_password="$REBASE_DB_PASSWORD" -v superuser="$POSTGRES_USER" -v app_db="$REBASE_DB_NAME" <<'SQL'
+    -v app_role="$CORABASE_DB_USER" -v app_password="$CORABASE_DB_PASSWORD" -v superuser="$POSTGRES_USER" -v app_db="$CORABASE_DB_NAME" <<'SQL'
 \connect template1
 CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 

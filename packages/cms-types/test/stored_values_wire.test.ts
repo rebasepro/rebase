@@ -1,5 +1,5 @@
-import { type CollectionConfig, EntityReference, EntityRelation, GeoPoint, Vector, wrapAsEntityData } from "@rebasepro/cms-types";
-import type { FindParams } from "@rebasepro/types";
+import { type CollectionConfig, EntityReference, EntityRelation, GeoPoint, Vector, wrapAsEntityData } from "@corabase/cms-types";
+import type { FindParams } from "@corabase/types";
 import { collectionEntityDataOptions } from "../src/data/collection_view_model";
 import { sdkClient } from "./helpers/inert-driver";
 

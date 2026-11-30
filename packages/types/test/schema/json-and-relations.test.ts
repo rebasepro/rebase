@@ -78,7 +78,7 @@ describe("json.* — shapes", () => {
 
     it("recognises a field builder by its brand", () => {
         expect(isJsonField(json.string())).toBe(true);
-        expect(isJsonField({ brand: "rebase.json-field", shape: { kind: "string" } })).toBe(true);
+        expect(isJsonField({ brand: "corabase.json-field", shape: { kind: "string" } })).toBe(true);
         expect(isJsonField({ shape: {} })).toBe(false);
         expect(isJsonField(undefined)).toBe(false);
     });

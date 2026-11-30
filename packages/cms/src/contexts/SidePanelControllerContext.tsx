@@ -1,4 +1,4 @@
-import type { SidePanelController } from "@rebasepro/cms-types";
+import type { SidePanelController } from "@corabase/cms-types";
 import React from "react";
 ;
 

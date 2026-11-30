@@ -24,8 +24,8 @@ import {
     ToggleButtonGroup,
     Tooltip,
     Typography
-} from "@rebasepro/ui";
-import { useSnackbarController, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useSnackbarController, useTranslation } from "@corabase/app";
 import { asNumber, isRecord, useAdminFetch } from "../../utils/adminFetch";
 import { TablesDiagram } from "../SchemaVisualizer/TablesDiagram";
 import { CreateTableDialog } from "./CreateTableDialog";

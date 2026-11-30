@@ -11,7 +11,7 @@ import {
     GeoPoint,
     Vector,
     Entity
-} from "@rebasepro/cms-types";
+} from "@corabase/cms-types";
 import { downloadEntitiesExport, entryToCSVRow, getEntityCSVExportableData } from "../../src/data_export/export/export";
 import { parseCsvToObjects } from "../../src/data_import/utils/csv";
 import { mapJsonParse, unflattenObject } from "../../src/data_import/utils/transforms";

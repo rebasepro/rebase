@@ -17,10 +17,10 @@ import {
     SelectItem,
     TextField,
     Typography
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
-import { RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL } from "@rebasepro/types";
-import { REBASE_USER_ROLE } from "@rebasepro/common";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
+import { RLS_JWT_SQL, RLS_ROLES_SQL, RLS_UID_SQL } from "@corabase/types";
+import { CORABASE_USER_ROLE } from "@corabase/common";
 import {
     COMMAND_OPTIONS,
     POLICY_PRESETS,
@@ -330,12 +330,12 @@ export const PolicyEditor = ({
                                 {t("studio_policy_help_step2_desc")}
                             </Typography>
                             {/* Database roles, which is all a `TO` list can name. Every
-                                API request runs as REBASE_USER_ROLE, so "signed-in users"
+                                API request runs as CORABASE_USER_ROLE, so "signed-in users"
                                 and "anonymous visitors" are not roles a policy can target
                                 — they are conditions, and the templates write them as such. */}
                             <ul className="list-disc pl-5 space-y-1 text-sm text-text-secondary dark:text-text-secondary-dark">
                                 <li><strong>public</strong>: {t("studio_policy_help_role_public")}</li>
-                                <li><strong>{REBASE_USER_ROLE}</strong>: {t("studio_policy_help_role_rebase_user")}</li>
+                                <li><strong>{CORABASE_USER_ROLE}</strong>: {t("studio_policy_help_role_rebase_user")}</li>
                             </ul>
                             <Typography variant="body2" className="text-text-secondary dark:text-text-secondary-dark mt-1">
                                 {t("studio_policy_help_roles_not_users")}

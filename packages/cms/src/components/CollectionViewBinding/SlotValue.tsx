@@ -3,7 +3,7 @@ import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { PropertyPreview } from "../../preview";
 import { StorageThumbnail } from "../../preview/components/StorageThumbnail";
 import { UrlComponentPreview } from "../../preview/components/UrlComponentPreview";
-import { Chip } from "@rebasepro/ui";
+import { Chip } from "@corabase/ui";
 import type { PreviewSlot } from "./usePreviewSlots";
 
 export interface SlotValueProps {

@@ -6,7 +6,7 @@ description: Put your brand on the admin — colour, fonts, corners, surfaces, l
 
 ## Overview
 
-Every part of the admin — the drawer, the tables, the forms, the dialogs, Studio, the sign-in screen — is drawn from one set of design tokens in `@rebasepro/ui`. Change a token in your own stylesheet and every part that uses it follows, in both themes.
+Every part of the admin — the drawer, the tables, the forms, the dialogs, Studio, the sign-in screen — is drawn from one set of design tokens in `@corabase/ui`. Change a token in your own stylesheet and every part that uses it follows, in both themes.
 
 So rebranding has two levels, and you rarely need the second:
 
@@ -19,9 +19,9 @@ One line. Put a `@theme` block after the imports in `frontend/src/index.css`:
 
 ```css
 @import "tailwindcss";
-@import "@rebasepro/ui/index.css" layer(base);
+@import "@corabase/ui/index.css" layer(base);
 
-@source "../node_modules/@rebasepro";
+@source "../node_modules/@corabase";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -70,7 +70,7 @@ Everything that says "primary" moves with it: filled buttons, links, checked che
 | `background` | A base colour whose hue and lightness tint the neutral ramp and the surfaces. Optional. |
 | `contrast` | `"normal"` (the default) or `"high"`, for stronger hairlines and text steps. |
 
-Every value is worked out in OKLCH and kept inside sRGB, and `--color-on-primary` is chosen to read on the accent. The result is a `<style data-rebase-theme>` element with the light and dark tokens, added to the document head while `<Rebase>` is mounted. `deriveRebaseTheme` and `buildThemeStyleSheet` from `@rebasepro/ui` give you the same tokens and stylesheet outside `<Rebase>`.
+Every value is worked out in OKLCH and kept inside sRGB, and `--color-on-primary` is chosen to read on the accent. The result is a `<style data-rebase-theme>` element with the light and dark tokens, added to the document head while `<Rebase>` is mounted. `deriveRebaseTheme` and `buildThemeStyleSheet` from `@corabase/ui` give you the same tokens and stylesheet outside `<Rebase>`.
 
 ## Fonts
 
@@ -151,7 +151,7 @@ By default the admin follows the operating system, shows a theme toggle, and rem
 To ship a single theme, own the mode yourself. Hand `<Rebase>` a `modeController` whose `setMode` ignores the toggle, and put the matching class on `<html>` — with your own controller, Corabase leaves the page's classes alone:
 
 ```tsx
-import type { ModeController } from "@rebasepro/app";
+import type { ModeController } from "@corabase/app";
 
 // Dark only. `frontend/index.html` also needs <html class="dark">.
 const darkOnly: ModeController = {
@@ -167,7 +167,7 @@ const darkOnly: ModeController = {
 `<RebaseShell>` takes the name and logo shown in the drawer. The same logo appears on the built-in sign-in screen. Put the files in `frontend/public/`:
 
 ```tsx
-import { RebaseShell } from "@rebasepro/cms";
+import { RebaseShell } from "@corabase/cms";
 
 export function Shell() {
     return <RebaseShell title="Acme Ops" logo="/logo.svg" logoDark="/logo-dark.svg"/>;
@@ -190,7 +190,7 @@ The built-in sign-in screen picks up your brand colour, fonts, surfaces and the 
 To change its copy or add your own content, hand `<RebaseAuth>` a configured `LoginView`. In the scaffolded `App.tsx`, `authController` is already in scope:
 
 ```tsx
-import { LoginView, RebaseAuth } from "@rebasepro/app";
+import { LoginView, RebaseAuth } from "@corabase/app";
 
 <RebaseAuth loginView={
     <LoginView

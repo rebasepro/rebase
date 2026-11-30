@@ -1,5 +1,5 @@
 import React from "react";
-import { cls, defaultBorderMixin, Typography } from "@rebasepro/ui";
+import { cls, defaultBorderMixin, Typography } from "@corabase/ui";
 import { diffStagedChange, type FieldChange } from "../config/diff";
 import type { StagedChange } from "../config/types";
 import { useReviewTranslation } from "../i18n";

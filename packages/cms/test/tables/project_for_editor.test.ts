@@ -11,9 +11,9 @@
  * runs against the wire rather than a hand-written imitation of it.
  */
 import { describe, expect, it } from "@jest/globals";
-import { col, defineAuthTable, defineTable, rel, type AnyTableDef, type TableDescriptor } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { checkOperation, type Entity } from "@rebasepro/cms-types";
+import { col, defineAuthTable, defineTable, rel, type AnyTableDef, type TableDescriptor } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { checkOperation, type Entity } from "@corabase/cms-types";
 import { schemaViewFor, serializeTables } from "../../../server/src/api/schema-tables";
 import { collectionsFromTables } from "../../src/tables";
 import { signedIn } from "./fixtures";

@@ -51,7 +51,7 @@ account's verified `factors`. Pass that token to `challenge` and
 `verifyChallenge` to get the session:
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 type MfaRequired = {
     mfaToken: string;

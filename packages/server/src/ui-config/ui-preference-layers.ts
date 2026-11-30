@@ -4,7 +4,7 @@
  * view payload (`mcp/mcp-view.ts`).
  *
  * Three layers, in the order the panel folds them (see `compose_collections`
- * in `@rebasepro/cms`):
+ * in `@corabase/cms`):
  *
  * 1. **shipped** — `frontend/src/cms/ui-config.json`, the reviewed
  *    presentation the project's frontend imports as `<RebaseCMS uiConfig>`.
@@ -18,7 +18,7 @@
  *
  * @module
  */
-import type { UiPreferences } from "@rebasepro/types";
+import type { UiPreferences } from "@corabase/types";
 import { readUiConfigFile } from "./ui-config-routes";
 import type { UiPreferencesStore } from "./ui-preferences-store";
 

@@ -8,7 +8,7 @@
 import React from "react";
 import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { RebaseI18nProvider } from "@rebasepro/app";
+import { RebaseI18nProvider } from "@corabase/app";
 
 import { SchemaChangeDialog } from "../../src/collection_editor/SchemaChangeDialog";
 import type { LiveSchemaResult } from "../../src/collection_editor/liveSchemaClient";

@@ -5,7 +5,7 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { afterEach, describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import type { TableDescriptorsState } from "@rebasepro/app";
+import type { TableDescriptorsState } from "@corabase/app";
 import { failedTables, LOADING_TABLES, NO_TABLES, unavailableTables } from "./helpers/tableDescriptors";
 
 /**
@@ -26,7 +26,7 @@ function english(key: keyof typeof en): string {
     return text;
 }
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({
         t: (key: string) => en[key as keyof typeof en] ?? key,
         i18n: { language: "en" }
@@ -89,7 +89,7 @@ describe("SchemaVisualizer with nothing to draw", () => {
         tables = NO_TABLES;
         render(<SchemaVisualizer/>);
 
-        expect(await screen.findByText(/rebase schema introspect/)).toBeTruthy();
+        expect(await screen.findByText(/corabase schema introspect/)).toBeTruthy();
         expect(screen.getByText(/backend\/schema/)).toBeTruthy();
     });
 });

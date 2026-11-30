@@ -3,7 +3,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-import { isSchemaDefinitionError } from "@rebasepro/common";
+import { isSchemaDefinitionError } from "@corabase/common";
 import { loadBackendSchema } from "../src/schema/load-schema";
 import { resolveDeclaredTables } from "../src/schema/declared-tables";
 
@@ -23,7 +23,7 @@ const write = (file: string, source: string): void => {
 };
 
 const posts = `
-import { defineTable, col } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/types";
 export const posts = defineTable("posts", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text() },
     rls: "admin-only"
@@ -31,7 +31,7 @@ export const posts = defineTable("posts", {
 `;
 
 const rpc = `
-import { defineRpc, json } from "@rebasepro/types";
+import { defineRpc, json } from "@corabase/types";
 export const getPublicProposal = defineRpc("get_public_proposal", { access: "public", args: { token: json.string().required() } });
 export const myTrips = defineRpc("my_trips", { access: "authenticated" });
 `;
@@ -87,7 +87,7 @@ export { myTrips } from "./rpc";
     it("refuses two RPCs under one name", async () => {
         write("posts.ts", posts);
         write("index.ts", `
-import { defineRpc } from "@rebasepro/types";
+import { defineRpc } from "@corabase/types";
 export { posts } from "./posts";
 export const a = defineRpc("same_name", { access: "public" });
 export const b = defineRpc("same_name", { access: "authenticated" });

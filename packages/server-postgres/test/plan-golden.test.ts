@@ -30,7 +30,7 @@
  *
  * ## Re-recording
  *
- *     UPDATE_PLAN_GOLDEN=1 pnpm --filter @rebasepro/server-postgres test -- plan-golden
+ *     UPDATE_PLAN_GOLDEN=1 pnpm --filter @corabase/server-postgres test -- plan-golden
  *
  * rewrites every golden (and removes the stale ones). That is legitimate ONLY
  * when a change to generated output is intended and has been reviewed — the
@@ -59,7 +59,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { isSchemaDefinitionError } from "@rebasepro/common";
+import { isSchemaDefinitionError } from "@corabase/common";
 import { INPUT_ADJUSTMENTS, PLAN_GOLDEN_ALLOWED_DIFFERENCES, PLAN_REFUSAL_ALLOWED_MESSAGES, compileSet, planCollections } from "./helpers/plan-tables";
 import {
     PLAN_REFUSALS,
@@ -73,7 +73,7 @@ import {
     type PlanCorpus,
     type PlanCorpusOptions
 } from "./helpers/plan-corpus";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 const UPDATE = process.env.UPDATE_PLAN_GOLDEN === "1";
 
@@ -191,19 +191,19 @@ describe("the outputs do not depend on input order", () => {
 });
 
 describe("the planner's ambient inputs are pinned", () => {
-    it("an exported REBASE_RLS_* variable does not reach a render", () => {
+    it("an exported CORABASE_RLS_* variable does not reach a render", () => {
         const set = corpus.sets.find(s => s.id === "policy-shapes");
         if (!set) throw new Error("the policy-shapes set is missing");
         const before = render(set.collections, set.options);
-        process.env.REBASE_RLS_ADMIN_POLICIES = "public";
-        process.env.REBASE_RLS_DEFAULT_POLICIES = "false";
-        process.env.REBASE_RLS_POLICY_TARGET = "requestRole";
+        process.env.CORABASE_RLS_ADMIN_POLICIES = "public";
+        process.env.CORABASE_RLS_DEFAULT_POLICIES = "false";
+        process.env.CORABASE_RLS_POLICY_TARGET = "requestRole";
         try {
             expect(render(set.collections, set.options)).toEqual(before);
         } finally {
-            delete process.env.REBASE_RLS_ADMIN_POLICIES;
-            delete process.env.REBASE_RLS_DEFAULT_POLICIES;
-            delete process.env.REBASE_RLS_POLICY_TARGET;
+            delete process.env.CORABASE_RLS_ADMIN_POLICIES;
+            delete process.env.CORABASE_RLS_DEFAULT_POLICIES;
+            delete process.env.CORABASE_RLS_POLICY_TARGET;
         }
     });
 });

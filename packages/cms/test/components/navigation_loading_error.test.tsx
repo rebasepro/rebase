@@ -5,7 +5,7 @@ import React from "react";
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { NavigationStateController } from "@rebasepro/cms-types";
+import type { NavigationStateController } from "@corabase/cms-types";
 
 /**
  * A failure while resolving the collections or views was caught, logged and
@@ -31,7 +31,7 @@ const mockNavigationState: { current: NavigationStateController } = {
 
 // Every hook answers with the same object on every render, as the real
 // providers do: the home page derives state from these in effects.
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const translation = { t: (key: string) => key };
     const customization = { plugins: [], propertyConfigs: {}, entityActions: [], components: {}, resolvedSlots: [] };
     const adminMode = { mode: "content" };
@@ -56,7 +56,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/navigation/contexts/CollectionRegistryContext", () => ({

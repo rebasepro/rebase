@@ -15,7 +15,7 @@
  * auto-approved `db push`.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { generateSchema } from "./generate-drizzle-schema-logic";
 import {

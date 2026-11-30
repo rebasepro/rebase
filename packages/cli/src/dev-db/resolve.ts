@@ -4,7 +4,7 @@
  * Before this existed every command that needed Postgres read `DATABASE_URL`
  * for itself, which was fine while there was exactly one answer. Introducing a
  * managed database makes the question real: a project may have no
- * `DATABASE_URL` at all and still expect `rebase db push` to work, and a
+ * `DATABASE_URL` at all and still expect `corabase db push` to work, and a
  * project that *does* set one must never be quietly redirected somewhere else.
  *
  * So the rule is ordered and boring, and the order is the promise:
@@ -13,7 +13,7 @@
  *   2. `DATABASE_URL` in the shell environment
  *   3. the database branch this checkout is switched to
  *   4. `DATABASE_URL` in the project's `.env`
- *   5. `--docker`, or the last `rebase dev` having run with it
+ *   5. `--docker`, or the last `corabase dev` having run with it
  *   6. the managed PGlite database
  *
  * An explicit connection string always wins. That is the whole point of the
@@ -22,14 +22,14 @@
  * with no cleverness in between. The managed database is what fills the vacuum
  * when nobody has said anything, and it is the only case where the CLI picks.
  *
- * The second half of (5) is `rebase dev --docker` remembered, so that `rebase
+ * The second half of (5) is `corabase dev --docker` remembered, so that `rebase
  * db url`, `db push` and the rest reach the database a dev server is on rather
  * than start an empty PGlite beside it (`last-dev-database.ts`). It is exactly
  * as strong as the flag it stands in for, and no stronger.
  *
  * The branch at (3) is the one addition that is not an explicit connection
  * string, and it sits where it does deliberately. It has to outrank `.env` or
- * `rebase db branch switch` would silently do nothing on every project that
+ * `corabase db branch switch` would silently do nothing on every project that
  * sets `DATABASE_URL` — which is every project not on the managed database.
  * It must not outrank (1) or (2), because a flag on this command line and a
  * variable in this shell are more immediate than a switch made yesterday.
@@ -52,7 +52,7 @@ export type DevDatabaseSource =
     | "branch"
     /** `--docker`. */
     | "docker"
-    /** `--docker`, on the last `rebase dev` rather than this command line. */
+    /** `--docker`, on the last `corabase dev` rather than this command line. */
     | "last-dev"
     /** Nobody said anything, so the managed database fills in. */
     | "managed";
@@ -89,7 +89,7 @@ export interface ResolveDevDatabaseInput {
     /** `--docker`, if given. */
     flagDocker?: boolean;
     /**
-     * Whether the last `rebase dev` ran with `--docker`. Followed only while
+     * Whether the last `corabase dev` ran with `--docker`. Followed only while
      * the compose file still names a database, since there is none to go back
      * to otherwise.
      */
@@ -167,7 +167,7 @@ export function resolveDevDatabase(input: ResolveDevDatabaseInput = {}): DevData
  * The order stays as documented: asking for Docker says how to get a database,
  * and a `DATABASE_URL` that already names one wins. But a flag on this command
  * line that changes nothing without a word reads as a flag that worked. Only the
- * typed flag is reported — the last `rebase dev --docker` standing in for it is
+ * typed flag is reported — the last `corabase dev --docker` standing in for it is
  * a default, and losing to `.env` is what a default does.
  */
 export function outrankedDockerFlagNotice(database: DevDatabase, flagDocker: boolean | undefined): string | null {
@@ -179,8 +179,8 @@ export function outrankedDockerFlagNotice(database: DevDatabase, flagDocker: boo
         case "environment":
             return `${ignored} DATABASE_URL in the environment outranks it. Unset it to use Postgres in Docker.`;
         case "branch":
-            return `${ignored} branch "${database.branch}" (rebase db branch switch) outranks it. ` +
-                "`rebase db branch switch --off` returns to the database in .env.";
+            return `${ignored} branch "${database.branch}" (corabase db branch switch) outranks it. ` +
+                "`corabase db branch switch --off` returns to the database in .env.";
         case "env-file":
             return `${ignored} DATABASE_URL in .env outranks it. Comment that line out to use Postgres in Docker.`;
     }
@@ -198,12 +198,12 @@ export function describeDevDatabase(database: DevDatabase): string {
                 case "env-file":
                     return "your database (DATABASE_URL in .env)";
                 case "branch":
-                    return `branch "${database.branch}" (rebase db branch switch)`;
+                    return `branch "${database.branch}" (corabase db branch switch)`;
             }
             break;
         case "docker":
             return database.source === "last-dev"
-                ? "Postgres in Docker, as the last `rebase dev --docker` did"
+                ? "Postgres in Docker, as the last `corabase dev --docker` did"
                 : "Postgres in Docker";
         case "managed":
             return "the managed development database (PGlite)";

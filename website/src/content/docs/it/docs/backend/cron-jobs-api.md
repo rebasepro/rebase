@@ -1,5 +1,5 @@
 ---
-sourceHash: c2791c1efd808695
+sourceHash: d3fa6322381e8bb3
 title: "API dei Cron Job"
 sidebar_label: "API dei Cron Job"
 description: "Elenca, avvia, metti in pausa e riprendi i cron job tramite l'API REST, oppure con il client.cron dell'SDK tipizzato."
@@ -12,7 +12,7 @@ La lettura richiede lo scope `cron:read`. L'avvio, la sospensione e la ripresa r
 una chiave API creata con essi, che è ciò che dovrebbe usare uno scheduler esterno:
 
 ```bash
-rebase api-keys create -n "Scheduler" --scopes cron:read,cron:write
+corabase api-keys create -n "Scheduler" --scopes cron:read,cron:write
 ```
 
 Vedi [Ruoli e scope](/docs/backend/roles-and-scopes/).
@@ -27,7 +27,7 @@ Vedi [Ruoli e scope](/docs/backend/roles-and-scopes/).
 
 ### Esempio: Elencare tutti i job
 
-`$TOKEN` è un token di accesso per un account che possiede `cron:read`: effettua il login e usa l'`accessToken` restituito dalla risposta di autenticazione. Una chiave API che possiede lo scope funziona allo stesso modo. `$API_URL` corrisponde a quanto stampato da `rebase dev` — la porta viene calcolata in base al percorso del progetto, quindi non ce n'è una fissa.
+`$TOKEN` è un token di accesso per un account che possiede `cron:read`: effettua il login e usa l'`accessToken` restituito dalla risposta di autenticazione. Una chiave API che possiede lo scope funziona allo stesso modo. `$API_URL` corrisponde a quanto stampato da `corabase dev` — la porta viene calcolata in base al percorso del progetto, quindi non ce n'è una fissa.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" "$API_URL/api/admin/cron"
@@ -121,7 +121,7 @@ descritto in [Cron su più istanze](/docs/backend/cron-across-instances/#pausing
 L'SDK tipizzato di Corabase espone un namespace `cron` per tutte le operazioni:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: import.meta.env.VITE_API_URL });
 

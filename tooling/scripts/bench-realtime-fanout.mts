@@ -84,7 +84,7 @@ const src = (rel: string) => pathToFileURL(path.join(pkg, rel)).href;
 const { RealtimeService } = await import(src("src/services/realtimeService.ts")) as typeof import("../../packages/server-postgres/src/services/realtimeService");
 const { PostgresBackendDriver } = await import(src("src/PostgresBackendDriver.ts")) as typeof import("../../packages/server-postgres/src/PostgresBackendDriver");
 const { FixtureTableRegistry } = await import(src("test/helpers/tables.ts")) as typeof import("../../packages/server-postgres/test/helpers/tables");
-const { ensureAppRole, REBASE_USER_ROLE } = await import(src("src/security/rls-enforcement.ts")) as typeof import("../../packages/server-postgres/src/security/rls-enforcement");
+const { ensureAppRole, CORABASE_USER_ROLE } = await import(src("src/security/rls-enforcement.ts")) as typeof import("../../packages/server-postgres/src/security/rls-enforcement");
 const { provisionWalPublication } = await import(src("src/services/cdc/wal-cdc.ts")) as typeof import("../../packages/server-postgres/src/services/cdc/wal-cdc");
 
 // ── Postgres ─────────────────────────────────────────────────────────────
@@ -176,11 +176,11 @@ async function runScenario(url: string, admin: InstanceType<typeof pg.Client>, s
     const realtime = new RealtimeService(drizzle(pool), registry);
     const readDriver = new PostgresBackendDriver(drizzle(pool), realtime, registry);
     realtime.setDataDriver(readDriver);
-    readDriver.rlsUserRole = REBASE_USER_ROLE;
-    realtime.rlsUserRole = REBASE_USER_ROLE;
+    readDriver.rlsUserRole = CORABASE_USER_ROLE;
+    realtime.rlsUserRole = CORABASE_USER_ROLE;
     // Writes go through their own pool, so its statements are not counted.
     const writer = new PostgresBackendDriver(drizzle(writerPool), realtime, registry);
-    writer.rlsUserRole = REBASE_USER_ROLE;
+    writer.rlsUserRole = CORABASE_USER_ROLE;
 
     const tables = [{ schema: "public", table: "notes", identityColumns: ["id"] }];
     await realtime.enableWalCdc(url, tables);

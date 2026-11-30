@@ -46,8 +46,8 @@ export default defineConfig({
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     resolve: {
         alias: [
-            { find: /^@rebasepro\/cms\/mcp-view$/, replacement: `${PACKAGES}/cms/src/mcp_view/index.tsx` },
-            { find: /^@rebasepro\/([a-z-]+)$/, replacement: `${PACKAGES}/$1/src/index.ts` },
+            { find: /^@corabase\/cms\/mcp-view$/, replacement: `${PACKAGES}/cms/src/mcp_view/index.tsx` },
+            { find: /^@corabase\/([a-z-]+)$/, replacement: `${PACKAGES}/$1/src/index.ts` },
             { find: /^react-router$/, replacement: path.resolve(PACKAGES, "cms/node_modules/react-router") }
         ],
         dedupe: ["react", "react-dom", "react-router"]

@@ -3,7 +3,7 @@
  * six families offered one. Five printed an error and then a screen of help —
  * which pushes the one line that says what happened off the top of a CI log —
  * and `telemetry` printed only the help, so a typo was indistinguishable from
- * `rebase telemetry --help` apart from an exit code nobody reads at a prompt.
+ * `corabase telemetry --help` apart from an exit code nobody reads at a prompt.
  */
 import { describe, expect, it } from "vitest";
 import { suggestCommand, unknownCommandMessage } from "./unknown-command";
@@ -55,20 +55,20 @@ describe("suggestCommand", () => {
 describe("unknownCommandMessage", () => {
     it("is one line, with the correction and where to read the rest", () => {
         expect(unknownCommandMessage("statsu", TOP_LEVEL)).toBe(
-            'Unknown command "statsu" — did you mean `status`? Run `rebase --help` for the rest.'
+            'Unknown command "statsu" — did you mean `status`? Run `corabase --help` for the rest.'
         );
     });
 
     it("names the family when there is one", () => {
         expect(unknownCommandMessage("reset-pasword", ["reset-password"], "auth")).toBe(
             'Unknown auth command "reset-pasword" — did you mean `reset-password`? '
-            + "Run `rebase auth --help` for the rest."
+            + "Run `corabase auth --help` for the rest."
         );
     });
 
     it("still points at the help when it has nothing to suggest", () => {
         expect(unknownCommandMessage("zzzz", TOP_LEVEL)).toBe(
-            'Unknown command "zzzz". Run `rebase --help` for the ones there are.'
+            'Unknown command "zzzz". Run `corabase --help` for the ones there are.'
         );
     });
 
@@ -84,8 +84,8 @@ describe("unknownCommandMessage", () => {
 });
 
 /**
- * `rebase deploy` said `Unknown command "deploy". Run rebase --help` — and the
- * command is one level down, as `rebase cloud deploy`. A word that is a whole
+ * `corabase deploy` said `Unknown command "deploy". Run corabase --help` — and the
+ * command is one level down, as `corabase cloud deploy`. A word that is a whole
  * command of a family is the family's command, said as such.
  */
 describe("a command that lives in a family", () => {
@@ -93,7 +93,7 @@ describe("a command that lives in a family", () => {
 
     it("is suggested as the family's command", () => {
         expect(unknownCommandMessage("deploy", TOP_LEVEL, "", families)).toBe(
-            'Unknown command "deploy" — did you mean `cloud deploy`? Run `rebase --help` for the rest.'
+            'Unknown command "deploy" — did you mean `cloud deploy`? Run `corabase --help` for the rest.'
         );
         expect(unknownCommandMessage("login", TOP_LEVEL, "", families)).toContain("`cloud login`");
     });
@@ -104,14 +104,14 @@ describe("a command that lives in a family", () => {
 
     it("is only ever a whole word, never a guess one level down", () => {
         expect(unknownCommandMessage("deplyo", TOP_LEVEL, "", families)).toBe(
-            'Unknown command "deplyo". Run `rebase --help` for the ones there are.'
+            'Unknown command "deplyo". Run `corabase --help` for the ones there are.'
         );
     });
 });
 
 /**
  * The line repeats what was typed, and what was typed can be a connection
- * string: `rebase db "postgres://u:pw@h/db"` — a URL pasted where the command
+ * string: `corabase db "postgres://u:pw@h/db"` — a URL pasted where the command
  * goes — printed the password into the terminal, the CI log and the issue.
  */
 describe("a connection string where the command goes", () => {

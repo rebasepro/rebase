@@ -6,7 +6,7 @@ import {
   TableRow,
   TableCell,
   Chip
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 const COLLECTIONS = [
   { id: "c1", name: "users", type: "table", rows: "128,442", rls: true },

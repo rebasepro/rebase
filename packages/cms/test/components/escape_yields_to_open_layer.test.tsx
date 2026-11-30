@@ -16,8 +16,8 @@
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { EntityTableController } from "@rebasepro/cms-types";
-import { Button, Dialog, DialogTitle, isKeyHandled, Menu, MenuItem } from "@rebasepro/ui";
+import type { EntityTableController } from "@corabase/cms-types";
+import { Button, Dialog, DialogTitle, isKeyHandled, Menu, MenuItem } from "@corabase/ui";
 
 const mockNavigate = jest.fn();
 jest.mock("react-router", () => ({
@@ -26,7 +26,7 @@ jest.mock("react-router", () => ({
     useLocation: () => ({ pathname: "/c/products/5", search: "", hash: "", state: null, key: "k" })
 }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const overrides: Record<string, unknown> = {
         useLargeLayout: () => true
     };
@@ -34,14 +34,14 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 
 /** The record panel: a form with an actions menu, as EditViewBinding renders one. */
 jest.mock("../../src/components/EditViewBinding", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const ui = require("@rebasepro/ui") as typeof import("@rebasepro/ui");
+    const ui = require("@corabase/ui") as typeof import("@corabase/ui");
     return {
         EditViewBinding: () => (
             <ui.Menu trigger={<ui.Button>Record actions</ui.Button>}>

@@ -157,7 +157,7 @@ EXCEPTION
     WHEN duplicate_object OR unique_violation THEN NULL;
     WHEN insufficient_privilege THEN
         RAISE EXCEPTION 'Corabase writes its server-or-admin policies TO rebase_admin, which does not exist, and % may not create it.', current_user
-            USING HINT = 'Run CREATE ROLE rebase_admin NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (REBASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
+            USING HINT = 'Run CREATE ROLE rebase_admin NOLOGIN; as an administrator, or declare database({ rls: { adminPolicies: "public" } }) (CORABASE_RLS_ADMIN_POLICIES=public) to write them TO public.';
 END
 $rebase_admin_role$;
 

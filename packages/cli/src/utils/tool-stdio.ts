@@ -4,7 +4,7 @@
  *
  * Inherited, so its output streams as it happens. With `quietStdout` its stdout
  * goes to stderr instead, for a command whose own stdout carries a result:
- * `rebase cloud deploy --json` owes stdout exactly one
+ * `corabase cloud deploy --json` owes stdout exactly one
  * JSON value, and a `vite v6 building…` line in front of it is a result no
  * parser can read. The tool's output still reaches the person watching.
  */

@@ -1,5 +1,5 @@
 ---
-sourceHash: 672544756a4dc974
+sourceHash: 17c570bd03cfcf85
 title: Aggregati e ricerca
 sidebar_label: Aggregati e ricerca
 description: "Conta, somma e raggruppa con l'SDK, filtra all'interno delle colonne JSON ed esegui ricerche full-text e vettoriali dal client."
@@ -334,13 +334,13 @@ per ogni riga della tabella. Esegui la paginazione con `meta.hasMore`, che riman
   entrambe le soluzioni possibili.
 
 La colonna, il suo indice ANN e il comando `CREATE EXTENSION` vengono generati in
-`.rebase/sql/vector.sql`, accanto a `schema.sql` e `policies.sql`, e `rebase db
+`.rebase/sql/vector.sql`, accanto a `schema.sql` e `policies.sql`, e `corabase db
 push` li applica automaticamente. Risiedono in un file a parte perché Atlas — il
 motore alla base di `db push` — calcola le differenze materializzando `schema.sql` in un
 database temporaneo (scratch database) che viene azzerato all'inizio di ogni esecuzione; di conseguenza, un `VECTOR(n)` ivi contenuto
 verrebbe risolto a fronte di un database che non può mai avere pgvector.
 
-`rebase db generate` aggiunge quel file alla migrazione generata, in modo che una
+`corabase db generate` aggiunge quel file alla migrazione generata, in modo che una
 migrazione rieseguita su un database pulito crei anche la colonna. Una modifica alla sola
 proprietà vector non produce alcuna migrazione, poiché lo schema confrontato da Atlas
 rimane invariato — `db generate` lo segnala quando accade.

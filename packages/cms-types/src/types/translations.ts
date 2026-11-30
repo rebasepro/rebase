@@ -7,7 +7,7 @@ export type DeepPartial<T> = T extends object
     : T;
 
 /**
- * All user-visible strings used internally by @rebasepro/app.
+ * All user-visible strings used internally by @corabase/app.
  * Pass a `DeepPartial<RebaseTranslations>` via the `translations` prop
  * on your Corabase entry-point component to override any key, or to add
  * a new locale.
@@ -245,7 +245,7 @@ export interface RebaseTranslations {
     mcp_off_title: string;
     /** Why an administrator would turn /mcp on */
     mcp_off_description: string;
-    /** How to turn /mcp on under rebase dev */
+    /** How to turn /mcp on under corabase dev */
     mcp_off_local: string;
     /** Before the variables that turn /mcp on for a deployment */
     mcp_off_deployed: string;

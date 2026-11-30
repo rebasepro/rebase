@@ -4,11 +4,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 // The hook reads only its API base, auth token and the access simulation out
-// of `@rebasepro/app`. The config object is hoisted, not rebuilt per call: the
+// of `@corabase/app`. The config object is hoisted, not rebuilt per call: the
 // real one comes from a context and is referentially stable, and the hook's
 // fetch callback keys off its identity.
 const simulationState: { simulation: { role?: string; userId?: string } | null } = { simulation: null };
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const apiConfig = { apiUrl: "http://api.test",
         getAuthToken: async () => "token" };
     return {

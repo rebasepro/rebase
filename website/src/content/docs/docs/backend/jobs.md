@@ -28,8 +28,8 @@ external system.
 :::note[Where this goes]
 **Managed runtime** — nowhere. `jobs` takes handler *functions*, which no
 environment variable and no `backend/storage.ts` or `backend/hooks.ts` export can carry, so a scaffolded
-project cannot enable the queue. Run `rebase eject` (or write a
-[custom server](/docs/backend/custom-server/)) to reach it. `REBASE_JOB_WORKERS`
+project cannot enable the queue. Run `corabase eject` (or write a
+[custom server](/docs/backend/custom-server/)) to reach it. `CORABASE_JOB_WORKERS`
 in `.env` only decides whether an already-enabled queue's workers run in *this*
 process.
 
@@ -111,7 +111,7 @@ be what you get by default.
   drops what it could not deliver is indistinguishable from one with nothing to
   do.
 - **A failure no retry can change** → throw `PermanentJobError`, from
-  `@rebasepro/server`: the job goes to `failed` on this attempt, with the
+  `@corabase/server`: the job goes to `failed` on this attempt, with the
   message as its `last_error`, instead of spending its remaining attempts.
 
 ```sql
@@ -189,13 +189,13 @@ than being dead-lettered.
 
 ## Storage orphan scans
 
-`rebase storage orphans` runs on this queue when it is on: each scan, and each
+`corabase storage orphans` runs on this queue when it is on: each scan, and each
 delete from a scan, is a `storage.orphans` job, with one attempt. The backend
 registers the handler itself, in every process with storage configured, and
 only processes whose job workers are on run it. A scan is bound by
 `timeoutMs` like any job, so a source too big to scan in 15 minutes needs a
 higher `timeoutMs`, or 0. Without the queue, the server runs the scan inside
-its own process instead. See [the CLI](/docs/cli/#rebase-storage).
+its own process instead. See [the CLI](/docs/cli/#corabase-storage).
 
 ## Durable webhooks
 
@@ -204,7 +204,7 @@ default, which means a crash or a deploy between the change and the delivery
 drops the event. Hand it the queue and each delivery becomes a row:
 
 ```typescript no-verify
-import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@rebasepro/server";
+import { WebhookDispatcher, WEBHOOK_DELIVERY_TASK } from "@corabase/server";
 
 const { jobQueue } = await initializeRebaseBackend({ jobs: { enabled: true } });
 

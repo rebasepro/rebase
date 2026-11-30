@@ -1,5 +1,5 @@
 ---
-sourceHash: 9cb7e5e254f5f30c
+sourceHash: 77da137d04b2b261
 title: Tabelle
 sidebar_label: Tabelle
 description: "Dichiara tabelle Postgres in backend/schema con defineTable: colonne, relazioni e una postura di sicurezza a livello di riga obbligatoria. Ogni tabella diventa SQL, policy, route REST, realtime e MCP, e tipi per l'SDK."
@@ -12,7 +12,7 @@ serve la tabella tramite REST, realtime ed MCP, e tipizza l'SDK.
 
 ```ts
 // backend/schema/posts.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const posts = defineTable("posts", {
@@ -70,7 +70,7 @@ e nient'altro.
 
 ```ts
 // backend/schema/index.ts
-import type { DefaultRls } from "@rebasepro/server/schema";
+import type { DefaultRls } from "@corabase/server/schema";
 
 export { users } from "./users";
 export { posts } from "./posts";
@@ -85,7 +85,7 @@ export const defaultRls: DefaultRls = [
 `defaultRls` è opzionale. Viene letto solo dalle tabelle che specificano
 `rls: "inherit"`; un progetto che non utilizza mai `"inherit"` non ne ha bisogno.
 
-La directory è `backend/schema` a meno che `rebase.json` non ne indichi un'altra con
+La directory è `backend/schema` a meno che `corabase.json` non ne indichi un'altra con
 la chiave `tables`. La chiave `schema` mantiene il suo vecchio significato: il modulo Drizzle
 generato.
 
@@ -106,7 +106,7 @@ legge le tabelle direttamente dal database attivo all'avvio e serve solo quelle
 con la row-level security abilitata. Consulta [Solo backend](/docs/getting-started/headless/).
 
 I file di schema sono puro TypeScript senza dipendenze dal server:
-`@rebasepro/server/schema` non carica alcunché del server. Un frontend può eseguire
+`@corabase/server/schema` non carica alcunché del server. Un frontend può eseguire
 `import type { posts } from "../../backend/schema/posts"` per tipizzare il proprio codice
 in base a una tabella, senza includere codice backend nel bundle del browser.
 
@@ -114,7 +114,7 @@ in base a una tabella, senza includere codice backend nel bundle del browser.
 
 | Dalla dichiarazione | Corabase genera |
 |---|---|
-| `columns`, `relations`, `indexes` | il comando `CREATE TABLE`, le foreign key, le tabelle di giunzione e gli indici, scritti in `schema.sql` da `rebase db push` e `rebase db generate` |
+| `columns`, `relations`, `indexes` | il comando `CREATE TABLE`, le foreign key, le tabelle di giunzione e gli indici, scritti in `schema.sql` da `corabase db push` e `corabase db generate` |
 | `rls`, `tenant`, the auth table | `ENABLE ROW LEVEL SECURITY` e un `CREATE POLICY` per ogni regola e operazione, in `policies.sql` |
 | `search`, vector columns | la colonna generata `tsvector` e gli indici GIN e ANN |
 | the slug | le route REST sotto `/api/data/<slug>`, le sottoscrizioni realtime, gli strumenti MCP e il documento OpenAPI |
@@ -190,7 +190,7 @@ Non esiste alcuna colonna `id` implicita. Ogni tabella deve contrassegnare almen
 con `.primaryKey()`:
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const invoices = defineTable("invoices", {
     columns: {
@@ -228,8 +228,8 @@ database. Viene rifiutato in tre momenti:
    una colonna che non è un builder `col.*`, una relazione che non è il risultato di un
    `rel.*`, una relazione con la stessa chiave di una colonna o l'assenza di una `rls` utilizzabile. Questo
    intercetta anche codice JavaScript e cast che il controllo dei tipi non può rilevare.
-3. **Alla compilazione dello schema.** `rebase db generate`, `rebase db push`,
-   `rebase doctor` e l'avvio del server compilano tutte le tabelle insieme e si interrompono con
+3. **Alla compilazione dello schema.** `corabase db generate`, `corabase db push`,
+   `corabase doctor` e l'avvio del server compilano tutte le tabelle insieme e si interrompono con
    un errore `SchemaDefinitionError` che elenca ogni problema, indicando la tabella, la
    colonna o la relazione interessata e cosa scrivere in alternativa:
 

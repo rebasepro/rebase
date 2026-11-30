@@ -1,5 +1,5 @@
 /**
- * `findUnmigratedSchema` — the offline half of `rebase verify`'s migration
+ * `findUnmigratedSchema` — the offline half of `corabase verify`'s migration
  * step: do the migration files still build what the collections declare?
  *
  * The migrations below are written the way Atlas writes them (quoted,
@@ -8,7 +8,7 @@
  * dollar-quoted function bodies full of `;` and `--`, and `ADD COLUMN IF NOT
  * EXISTS` for the columns Atlas is never shown.
  */
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { findUnmigratedSchema, replayMigrationTables } from "../src/schema/migration-freshness";
 import { compileSet } from "./helpers/plan-tables";
 

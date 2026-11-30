@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { BackendBootstrapper, CompiledTable, DatabaseAdapter, InitializedDriver } from "@rebasepro/types";
-import { col, defineAuthTable } from "@rebasepro/types";
+import type { BackendBootstrapper, CompiledTable, DatabaseAdapter, InitializedDriver } from "@corabase/types";
+import { col, defineAuthTable } from "@corabase/types";
 import { adapterToBootstrapper } from "../src/boot/driver";
 import { wrapDatabaseAdapter } from "../src/backend/create-backend";
 import { fakeDataDriver } from "./helpers/server-a-fakes";
@@ -125,7 +125,7 @@ describe("CAPABILITIES covers the adapter protocol", () => {
     it("names every optional method on DatabaseAdapter", () => {
         const require_ = createRequire(__filename);
         const source = readFileSync(
-            require_.resolve("@rebasepro/types/package.json").replace(/package\.json$/, "src/types/database_adapter.ts"),
+            require_.resolve("@corabase/types/package.json").replace(/package\.json$/, "src/types/database_adapter.ts"),
             "utf8"
         );
         const declared = new Set<string>();

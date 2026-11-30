@@ -1,5 +1,5 @@
 import React from "react";
-import { Chip, TagIcon } from "@rebasepro/ui";
+import { Chip, TagIcon } from "@corabase/ui";
 
 // The 15 real CHIP_COLORS keys. NOTE: UIReferenceView passes "purpleDark" /
 // "blueDark", which are NOT keys of CHIP_COLORS — those chips fall through to

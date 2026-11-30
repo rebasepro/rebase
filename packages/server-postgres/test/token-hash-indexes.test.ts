@@ -13,7 +13,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { DataDriver } from "@rebasepro/types";
+import type { DataDriver } from "@corabase/types";
 import { ensureAuthTablesExist } from "../src/auth/ensure-tables";
 import { createApiKeyStore } from "../../server/src/auth/api-keys/api-key-store";
 import { fakeDataDriver } from "./helpers/spg-c-socket";

@@ -19,9 +19,9 @@
  */
 
 import fc from "fast-check";
-import { PolicyExpression, PolicyShorthand, SecurityRule, isPolicyShorthand, policy } from "@rebasepro/types";
-import { getPolicyNameHash, newShapeHashInput } from "@rebasepro/utils";
-import { toSnakeCase } from "@rebasepro/utils";
+import { PolicyExpression, PolicyShorthand, SecurityRule, isPolicyShorthand, policy } from "@corabase/types";
+import { getPolicyNameHash, newShapeHashInput } from "@corabase/utils";
+import { toSnakeCase } from "@corabase/utils";
 import { sqlToPolicy } from "../../src/util/policy/sqlToPolicy";
 import { findAnonymousGrants } from "../../src/util/policy/sqlToPolicy";
 import { policyToPostgres } from "../helpers/legacy-policies";

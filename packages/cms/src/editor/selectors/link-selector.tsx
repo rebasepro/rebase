@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, CheckIcon, cls, focusedDisabled, iconSize, Popover, TextField, Trash2Icon, Typography } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { Button, CheckIcon, cls, focusedDisabled, iconSize, Popover, TextField, Trash2Icon, Typography } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import { useProseMirrorContext } from "../hooks/useProseMirrorContext";
 import { getMarkAttributes, isMarkActive, setMark, unsetMark } from "../utils/prosemirror-utils";
 import { schema } from "../schema";

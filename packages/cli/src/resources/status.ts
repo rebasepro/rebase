@@ -5,7 +5,7 @@
  * ## Why this exists
  *
  * Every piece of this was already knowable and none of it was visible in one
- * place. `rebase resources` lists what you declared. The environment holds the
+ * place. `corabase resources` lists what you declared. The environment holds the
  * variables. The resolvers decide whether a source is usable. So the question a
  * developer actually has — *"why does uploading to `media` answer 501"* — could
  * only be answered by knowing the suffix rule, deriving the variable name by
@@ -22,7 +22,7 @@
  * that is about to refuse to start.
  *
  * The variable *names* come from each kind's `envBases`, and the verdicts from
- * the resolver `@rebasepro/server` registers per kind — one object per kind,
+ * the resolver `@corabase/server` registers per kind — one object per kind,
  * held to `envBases` by `resource-env-bases.test.ts`. A kind this view has
  * never heard of is judged by whatever resolver its package registered.
  */
@@ -35,7 +35,7 @@ import {
     type DataSourceDefinition,
     type ResourceDeclaration,
     type ResourceGraph
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** One environment variable a resource reads, and whether it is there. */
 export interface ResourceBinding {
@@ -124,12 +124,12 @@ export function bindingsFor(
 /**
  * What the managed development database covers, when a project is on it.
  *
- * `rebase init` leaves `DATABASE_URL` commented out on purpose and the managed
+ * `corabase init` leaves `DATABASE_URL` commented out on purpose and the managed
  * PGlite fills the vacuum — the documented first-run state. Judging that state
  * by the environment alone produced `○ (default) postgres · DATABASE_URL not
- * set` and the remedy "set DATABASE_URL", at the same moment `rebase db url`
+ * set` and the remedy "set DATABASE_URL", at the same moment `corabase db url`
  * was printing a working connection string for the same project and
- * `rebase dev` was serving from it. The status view was reading the one place
+ * `corabase dev` was serving from it. The status view was reading the one place
  * the answer deliberately is not.
  *
  * Resolved by the caller, because deciding it needs the project's `.env`, its
@@ -149,7 +149,7 @@ export interface ManagedDatabaseStatus {
 /**
  * The compose `db` service, when a project is on Postgres in Docker.
  *
- * `rebase dev --docker` is remembered, and every command follows it with the
+ * `corabase dev --docker` is remembered, and every command follows it with the
  * scaffold's `DATABASE_URL` still commented out — so, judged by `.env` alone,
  * this view said the default database had no connection string while `rebase
  * dev --docker` served the project from it. Unlike the managed database it
@@ -165,14 +165,14 @@ export interface DockerDatabaseStatus {
 }
 
 /**
- * The resolver-side of status, as `@rebasepro/server` registers it per kind.
+ * The resolver-side of status, as `@corabase/server` registers it per kind.
  *
  * Passed in rather than imported so this module stays testable without a
  * server, and so a kind registered by a plugin is judged by the resolver the
  * plugin brought with it rather than by a switch here.
  */
 export interface StatusResolvers {
-    /** `resourceResolver(kind)` from `@rebasepro/server`. */
+    /** `resourceResolver(kind)` from `@corabase/server`. */
     resolverFor: (kind: string) => {
         accountScoped?: readonly string[];
         resolve: (
@@ -181,7 +181,7 @@ export interface StatusResolvers {
             context: { production: boolean; defaultBasePath: string }
         ) => { state: "ready" | "unbound" | "blocked" | "code"; detail?: string; standsIn?: string };
     } | undefined;
-    /** `resolveDataSources` from `@rebasepro/server`, for the whole-set check. */
+    /** `resolveDataSources` from `@corabase/server`, for the whole-set check. */
     resolveDataSources: (env: EnvBag, definitions: DataSourceDefinition[]) => unknown;
     /** Whether the process being judged is production. Status judges for development by default. */
     production?: boolean;
@@ -240,7 +240,7 @@ function withDefaultUrl(env: EnvBag, url: string | null | undefined): EnvBag {
 /**
  * Resolve every declared resource against an environment.
  *
- * Each kind's verdict comes from the resolver `@rebasepro/server` registered
+ * Each kind's verdict comes from the resolver `@corabase/server` registered
  * for it — the same one boot calls — so this view cannot say "ready" about a
  * binding boot would refuse. A kind with no resolver is reported as such
  * rather than skipped: a resource nobody shows is one nobody remembers to
@@ -286,7 +286,7 @@ export function computeStatus(
                 ...base,
                 state: "broken",
                 detail: `this runtime has no resolver for a "${declaration.kind}" — boot refuses it by name. ` +
-                    "Upgrade @rebasepro/server, or remove the declaration."
+                    "Upgrade @corabase/server, or remove the declaration."
             });
             continue;
         }
@@ -305,7 +305,7 @@ export function computeStatus(
                 detail: managed.url
                     ? "the managed development database (PGlite), this project only"
                     : "the managed development database (PGlite), this project only — "
-                        + "not running; start it with `rebase dev`"
+                        + "not running; start it with `corabase dev`"
             });
             continue;
         }

@@ -332,8 +332,8 @@ vitest's half of a two-runner split. They need a built `dist` and a database,
 which is why they are not in the unit lane:
 
 ```bash
-pnpm --filter @rebasepro/server-postgres run build
-pnpm --filter @rebasepro/server-postgres test:e2e
+pnpm --filter @corabase/server-postgres run build
+pnpm --filter @corabase/server-postgres test:e2e
 ```
 
 Docker is what supplies the database: each file boots and tears down its own

@@ -1,5 +1,5 @@
 import React from "react";
-import { GitHubIcon, Typography } from "@rebasepro/ui";
+import { GitHubIcon, Typography } from "@corabase/ui";
 
 const SIZES = [16, 24, 32, 48];
 const COLORS: { label: string; className: string }[] = [

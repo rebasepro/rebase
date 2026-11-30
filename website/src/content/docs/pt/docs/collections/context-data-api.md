@@ -1,5 +1,5 @@
 ---
-sourceHash: aaaaecaefd6bb6c4
+sourceHash: 5c04a29c1fd369f5
 title: A API context.data
 sidebar_label: API context.data
 description: Leia e escreva em outras tabelas a partir de um table hook com context.data — seus métodos, os privilégios com os quais é executado, semântica de transações e a conexão que um hook mantém.
@@ -50,7 +50,7 @@ Cada acessor de tabela (`context.data.<slug>`) fornece estes métodos:
 
 ### Limites conhecidos em processo
 
-A mesma superfície via HTTP (`@rebasepro/client`) faz algumas coisas que a versão
+A mesma superfície via HTTP (`@corabase/client`) faz algumas coisas que a versão
 em processo (`context.data`, `rebase.data`, `rebase.dataAsAdmin`) não faz.
 Nada disso é novo na versão 0.31:
 
@@ -143,7 +143,7 @@ o commit.
 :::caution[Esta página costumava dizer o oposto]
 Versões anteriores desta página afirmavam que os hooks (então chamados de callbacks) sempre ignoravam o RLS e tinham "acesso total ao banco de dados, independentemente das permissões do usuário acionador". Isso estava errado, e errado na direção insegura — incentivava hooks escritos sob a suposição de que sempre poderiam ver tudo.
 
-O comportamento acima é verificado de ponta a ponta em relação ao Postgres pelo caso `"scopes context.data to the caller when a callback runs on a user request"` na suíte de aplicação de RLS do `@rebasepro/server-postgres`.
+O comportamento acima é verificado de ponta a ponta em relação ao Postgres pelo caso `"scopes context.data to the caller when a callback runs on a user request"` na suíte de aplicação de RLS do `@corabase/server-postgres`.
 :::
 
 ## Semântica de transações
@@ -211,7 +211,7 @@ Portanto:
 - Se muitos hooks lentos forem executados simultaneamente por design, aumente o `DB_POOL_MAX`, dentro do limite
   que o `max_connections` do banco de dados permitir para cada instância.
 - Com
-  `REBASE_METRICS=true`, o `/metrics` relata `rebase_db_pool_wait_ms`: quanto tempo
+  `CORABASE_METRICS=true`, o `/metrics` relata `rebase_db_pool_wait_ms`: quanto tempo
   cada consulta aguardou por uma conexão. Um pool saudável mantém isso próximo de zero; uma cauda
   que cresce com o tráfego indica requisições aguardando na fila por conexões retidas
   pelos hooks. Consulte [Metrics](/docs/deployment/self-hosting/#metrics).

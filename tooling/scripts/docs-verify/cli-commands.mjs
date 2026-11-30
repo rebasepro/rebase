@@ -33,7 +33,7 @@ function read(root, rel) {
  * Collecting every `case` in a file is what this replaced, and a command
  * module has more than one switch: `apps.ts` also switches on `app.type`, and
  * `cloud/index.ts` dispatches `cloud projects list` in a second function. So
- * `rebase apps backend` and `rebase cloud list` read as subcommands, and a doc
+ * `corabase apps backend` and `corabase cloud list` read as subcommands, and a doc
  * telling a reader to run them passed while both exit 1.
  *
  * @returns {Map<string, string>|null} label → body, or null when there is no such switch
@@ -114,7 +114,7 @@ export function loadCliCommands(root) {
 
     // Every command module that dispatches on its subcommand, found rather
     // than listed: `telemetry` switches on one too, and a hand-written list of
-    // five had left it out, so `rebase telemetry frobnicate` passed.
+    // five had left it out, so `corabase telemetry frobnicate` passed.
     /** @type {Map<string, Set<string>|null>} */
     const sub = new Map();
     for (const rel of globSync("packages/cli/src/commands/*.ts", { cwd: root })) {
@@ -130,7 +130,7 @@ export function loadCliCommands(root) {
     // `schema` and `db` do not dispatch themselves — they hand rawArgs to the
     // active database driver, so the real subcommand list lives there. `schema`
     // is written as `subcommand === "x"`; `db` gates on an explicit allowlist
-    // first, and that allowlist is the authority on what `rebase db` accepts.
+    // first, and that allowlist is the authority on what `corabase db` accepts.
     const driver = read(root, "packages/server-postgres/src/cli.ts");
     const driverSubs = new Set([...driver.matchAll(/subcommand === "([a-z][a-z0-9-]*)"/g)].map(m => m[1]));
     if (driverSubs.size) sub.set("schema", driverSubs);
@@ -142,7 +142,7 @@ export function loadCliCommands(root) {
         sub.set("db", driverSubs);
     }
 
-    // The driver's allowlist is not the whole of `rebase db`.
+    // The driver's allowlist is not the whole of `corabase db`.
     //
     // `db.ts` answers `pull`, `stop` and `reset` ITSELF and returns before the
     // driver is ever reached — they are about the managed development database,
@@ -260,7 +260,7 @@ export function loadCliFlags(root) {
             .matchAll(/"(-{1,2}[A-Za-z][\w-]*)"\s*:/g)].map(m => m[1]));
 
     const flags = new Map();
-    // A spec that declares no flags is still a spec: `rebase telemetry` parses
+    // A spec that declares no flags is still a spec: `corabase telemetry` parses
     // strictly with `spec: {}`, so it accepts none. Registering nothing for it
     // left the command "not flag-checked", and every flag a doc gave it passed.
     const add = (command, source) => {
@@ -271,7 +271,7 @@ export function loadCliFlags(root) {
     };
 
     // Every module under commands/, indexed by its filename. `generate_sdk.ts`
-    // backs `rebase generate-sdk`, so both spellings are registered.
+    // backs `corabase generate-sdk`, so both spellings are registered.
     for (const rel of globSync("packages/cli/src/commands/*.ts", { cwd: root })) {
         const base = path.basename(rel, ".ts");
         if (base.endsWith(".test")) continue;
@@ -287,7 +287,7 @@ export function loadCliFlags(root) {
 
     // Commands `cli.ts` parses in its own dispatch, with no module of their
     // own to read: `generate-sdk`'s strict spec is written inline in its
-    // `case`, so `rebase generate-sdk --ouput ./sdk` — the typo that spec
+    // `case`, so `corabase generate-sdk --ouput ./sdk` — the typo that spec
     // exists to reject — passed here.
     for (const [command, body] of switchCases(read(root, "packages/cli/src/cli.ts"), "command") ?? []) {
         add(command, body);
@@ -298,7 +298,7 @@ export function loadCliFlags(root) {
         add("db", driver);
         add("schema", driver);
     }
-    // `rebase schema reconcile` parses `--drop` and `--yes` in its own module,
+    // `corabase schema reconcile` parses `--drop` and `--yes` in its own module,
     // which `schema.ts` hands the argv to.
     add("schema", read(root, "packages/cli/src/commands/schema-reconcile.ts"));
     // The same for the subcommands other modules answer on a group's behalf:
@@ -310,7 +310,7 @@ export function loadCliFlags(root) {
 
     // `db backup` parses its own argv in the backup module rather than in the
     // driver's cli.ts, so without this the union is missing `--out` — the flag
-    // `rebase db --help` puts in its own examples. The symptom is a docs
+    // `corabase db --help` puts in its own examples. The symptom is a docs
     // finding against a command that works, which is worse than no finding: it
     // sends a reader to "fix" correct documentation.
     for (const rel of globSync("packages/server-postgres/src/backup/*.ts", { cwd: root })) {
@@ -348,7 +348,7 @@ export function loadCliFlags(root) {
  * project has no such bin — and `rebase-mcp` on npm is somebody else's
  * package. With `--no` (or its older spelling `--no-install`) npx refuses to
  * install and fails instead, so it can only ever run the project's own copy:
- * `npx --no rebase-mcp` is how an npm project starts the `@rebasepro/mcp` it
+ * `npx --no rebase-mcp` is how an npm project starts the `@corabase/mcp` it
  * pinned. `pnpm exec <bin>` never installs at all, so it needs no such flag.
  */
 export const NPX_LOCAL_ONLY_FLAGS = new Set(["--no", "--no-install"]);
@@ -357,9 +357,9 @@ export const NPX_LOCAL_ONLY_FLAGS = new Set(["--no", "--no-install"]);
  * Binary names declared by workspace packages, mapped to the package that ships
  * them.
  *
- * The CLI's binary is `rebase`; its package is `@rebasepro/cli`. `rebase` on
+ * The CLI's binary is `rebase`; its package is `@corabase/cli`. `rebase` on
  * the public registry is an unrelated third party's package, so a doc that says
- * `npm install -g rebase` or `npx rebase …` sends the reader to install and
+ * `npm install -g rebase` or `npx corabase …` sends the reader to install and
  * execute a stranger's code. Deriving the mapping means every future package
  * whose bin name differs from its package name is covered the day it lands.
  */
@@ -383,13 +383,13 @@ export function loadWorkspaceBins(root) {
 
 /**
  * Marketing copy says "rebase is", "rebase and", "corabase.dev" constantly, so a
- * bare `rebase <word>` match is only a command in two shapes:
+ * bare `corabase <word>` match is only a command in two shapes:
  *
- *   1. after a shell prompt or a package runner — `$ rebase db push`;
- *   2. as a quoted string in *data* position — `command: "rebase db push"` or
- *      `const cmd = "rebase dev"`. The CLI page keeps its commands as data and
+ *   1. after a shell prompt or a package runner — `$ corabase db push`;
+ *   2. as a quoted string in *data* position — `command: "corabase db push"` or
+ *      `const cmd = "corabase dev"`. The CLI page keeps its commands as data and
  *      adds the `$` in the template, so shape 1 alone never sees them; that is
- *      exactly where `rebase auth bootstrap` (no such subcommand) sat.
+ *      exactly where `corabase auth bootstrap` (no such subcommand) sat.
  *
  * Data position is what keeps shape 2 honest. A quoted string anywhere would
  * also match `search("rebase tutorial")`, where "rebase tutorial" is a search

@@ -36,7 +36,7 @@ the stack of anything the driver rethrows. The logger strips that span out of
 every line it writes, and prints `[redacted]` where it was.
 
 The statement is rarely the answer anyway: the reason is in the `caused by:`
-lines underneath. When you do need it, set `REBASE_LOG_RAW_QUERIES=true` in
+lines underneath. When you do need it, set `CORABASE_LOG_RAW_QUERIES=true` in
 development and the SQL is printed instead. It is ignored outside development,
 so a variable that leaks into a production environment cannot un-redact
 anything there.
@@ -58,7 +58,7 @@ docker compose up -d db       # the service a Corabase scaffold ships
 brew services start postgresql@18
 ```
 
-Or run `rebase dev` with no `DATABASE_URL` at all, which starts a managed PGlite
+Or run `corabase dev` with no `DATABASE_URL` at all, which starts a managed PGlite
 database for you and needs nothing installed.
 
 If the host and port in the box are not the ones you expected, `DATABASE_URL` in
@@ -83,18 +83,18 @@ host you end up connecting to is not the one you wrote.
 
 ## `SchemaDefinitionError` — the schema does not compile
 
-Boot, `rebase db generate`, `db push`, `generate-sdk` and `doctor` compile the
+Boot, `corabase db generate`, `db push`, `generate-sdk` and `doctor` compile the
 tables `backend/schema/index.ts` exports before anything else, and stop when any
 table does not compile — no `rls`, `"inherit"` with no `defaultRls`, a relation
 to a table the index does not export, a `defineTable` in a sibling file the index
 leaves out — naming every table, key and problem at once. Fix each one;
-`rebase verify` reports the same list without starting anything.
+`corabase verify` reports the same list without starting anything.
 
 ## `config/collections` is refused
 
 A project from before 0.31 keeps its data model in `config/collections`, which
 nothing reads any more: the runtime, every CLI command and a format-2 bundle
-are refused with `rebase migrate collections-to-tables` in the message. Run it
+are refused with `corabase migrate collections-to-tables` in the message. Run it
 on a clean git tree; it rewrites the project as `backend/schema` and
 `frontend/src/cms`, proves the generated SQL unchanged, and prints the steps
 left to you. See [Upgrading 0.30 to 0.31](https://corabase.dev/docs/upgrading/0-30-to-0-31/).
@@ -127,7 +127,7 @@ distinguishes them:
 - **A row-level security policy denied the row** — the message above. The
   access-control system is working; the caller asked for something their
   policies do not permit. Check the table's `rls` in `backend/schema`, and run
-  `npx @rebasepro/rls-check` for a read-only audit of what the database will
+  `npx @corabase/rls-check` for a read-only audit of what the database will
   actually enforce.
 - **The role lacks a `GRANT`.** The message names the object instead:
 
@@ -156,15 +156,15 @@ SCHEMA_DRIFT — Schema drift: table "posts" does not exist.
 The code and the database disagree. In development:
 
 ```bash
-rebase db push        # apply the tables to the database
-rebase doctor         # the full three-way drift report
+corabase db push        # apply the tables to the database
+corabase doctor         # the full three-way drift report
 ```
 
 On a managed Cloud tenant, `db push` cannot reach the database — the runtime
 applies the schema at boot instead, so redeploy rather than pushing.
 
 If a table exists but a column does not, the usual cause is a table file
-that was edited without regenerating: run `rebase schema generate` and push
+that was edited without regenerating: run `corabase schema generate` and push
 again.
 
 ## `Error: EOF` from `db push` on the managed database
@@ -175,10 +175,10 @@ Error: EOF
 ```
 
 The managed development database takes a few connections at a time, and a
-running `rebase dev` holds some of them. Atlas, which plans the push, opens two
+running `corabase dev` holds some of them. Atlas, which plans the push, opens two
 more, and one was closed under it. Nothing was applied, so the command is safe
 to run again; the dev server closes idle connections after 30 seconds. If it
-keeps failing, stop `rebase dev` while you push.
+keeps failing, stop `corabase dev` while you push.
 
 The push closes its
 own connections before Atlas starts, which leaves Atlas room in the usual case,
@@ -192,17 +192,17 @@ Port 3001 is in use — trying 3002.
 
 Dev binds the next free port and says so. The message matters because everything
 else — your frontend's `VITE_API_URL`, a bookmark, a `curl` — is still pointing
-at the old one. The usual cause is a previous `rebase dev` still holding the
+at the old one. The usual cause is a previous `corabase dev` still holding the
 socket.
 
 Pass `--port` to pin one, or stop the other process. In production there is no
 retry: the configured port is the port, and `EADDRINUSE` is fatal.
 
-## The backend crashed and `rebase dev` kept running
+## The backend crashed and `corabase dev` kept running
 
 A backend that throws on boot does not stop the watcher — it prints the stack and
 waits for a file change. When the backend has not announced itself within
-`REBASE_DEV_READY_TIMEOUT_MS` (30 seconds by default), `rebase dev` reports this:
+`CORABASE_DEV_READY_TIMEOUT_MS` (30 seconds by default), `corabase dev` reports this:
 
 ```
   ✗ The backend has not started after 30s.
@@ -229,7 +229,7 @@ boot log:
 The usual causes: a dependency imported but not in `package.json`, a relative
 import missing its extension (`./util` rather than `./util.js` — the project is
 ESM, so the extension is required), and a file that exports something other than
-a Hono app. Author with `defineFunction(...)` from `@rebasepro/server/functions`
+a Hono app. Author with `defineFunction(...)` from `@corabase/server/functions`
 to get that last one as a compile error instead — that subpath, not the package
 root, so the function stays portable.
 
@@ -238,7 +238,7 @@ skipped entry rather than served.
 
 Once the server is up, a function that throws at request time answers the JSON
 error envelope and logs the reason; a function that never returns is cut off at
-`REBASE_FUNCTIONS_TIMEOUT_MS` and answers `504 FUNCTION_TIMEOUT`.
+`CORABASE_FUNCTIONS_TIMEOUT_MS` and answers `504 FUNCTION_TIMEOUT`.
 
 ## Is it up? `/livez` and `/health`
 

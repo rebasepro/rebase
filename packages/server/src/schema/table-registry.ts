@@ -1,4 +1,4 @@
-import type { CompiledTable, TableDescriptor, TableHooks } from "@rebasepro/types";
+import type { CompiledTable, TableDescriptor, TableHooks } from "@corabase/types";
 
 /**
  * What the server's request-time code reads of one table: its descriptor and

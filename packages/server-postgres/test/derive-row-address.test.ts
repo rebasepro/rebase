@@ -1,4 +1,4 @@
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { deriveRowAddress } from "../src/services/collection-helpers";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";

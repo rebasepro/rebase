@@ -1,7 +1,7 @@
 /**
  * Each database is judged by its own connection string.
  *
- * `rebase status` asks the runtime's resolver about every declared database.
+ * `corabase status` asks the runtime's resolver about every declared database.
  * With no dev database standing in for the default — a production `.env` with
  * no `DATABASE_URL` — a bound `database("analytics")` with its own
  * `DATABASE_URL__ANALYTICS` was marked ✗ with the default's message, "Data
@@ -10,7 +10,7 @@
  * the implicit default to any set that does not declare one.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { ResourceDeclaration } from "@rebasepro/types";
+import type { ResourceDeclaration } from "@corabase/types";
 import { resourceResolver } from "../src/boot/resource-resolvers";
 import { resolveDataSources } from "../src/boot/sources";
 

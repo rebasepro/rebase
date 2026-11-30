@@ -1,4 +1,4 @@
-import { AuthSchemaHealth, DataDriver, HealthCheckResult, RealtimeListenerHealth, RealtimeProvider, isSQLAdmin } from "@rebasepro/types";
+import { AuthSchemaHealth, DataDriver, HealthCheckResult, RealtimeListenerHealth, RealtimeProvider, isSQLAdmin } from "@corabase/types";
 import { describeCauseChain, logger, redactSensitiveText } from "../utils/logger";
 
 /**

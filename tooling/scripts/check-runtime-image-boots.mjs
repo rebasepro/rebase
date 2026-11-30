@@ -12,9 +12,9 @@
  * `<bundle>/manifest.json` to exist before the runtime was even imported, it
  * passed `bundleDir` unconditionally (which tells `bootFromBundle` a bundle is
  * already located, skipping the download), and the Dockerfile baked
- * `REBASE_BUNDLE=/bundle` (which makes `shouldFetchBundle()` false). Each of the
+ * `CORABASE_BUNDLE=/bundle` (which makes `shouldFetchBundle()` false). Each of the
  * three is invisible to a gate that reads a manifest, because in the manifest
- * everything is correct — `REBASE_BUNDLE_URL` is set, the volume is mounted, the
+ * everything is correct — `CORABASE_BUNDLE_URL` is set, the volume is mounted, the
  * env is right. The image simply refused it.
  *
  * So this gate does the one thing the others cannot: it runs the container.
@@ -84,7 +84,7 @@ if (!dockerProbe.ok) {
 
 // ── 1. A bundle to serve ─────────────────────────────────────────────────────
 //
-// Deliberately minimal and hand-written rather than produced by `rebase build`:
+// Deliberately minimal and hand-written rather than produced by `corabase build`:
 // this gate is about the image's handling of a bundle, and a build step here
 // would make a CLI failure look like an image failure. The shape is the
 // contract — `manifest.json` is what both `loadBundle` and `bundleRootIn` look
@@ -108,7 +108,7 @@ fs.writeFileSync(path.join(bundleDir, "manifest.json"), JSON.stringify({
 }, null, 2));
 fs.mkdirSync(path.join(bundleDir, "backend", "schema"), { recursive: true });
 fs.writeFileSync(path.join(bundleDir, "backend", "schema", "index.js"), [
-    "import { defineTable, col } from \"@rebasepro/server/schema\";",
+    "import { defineTable, col } from \"@corabase/server/schema\";",
     "console.log('[bundle] schema evaluated');",
     "export const bootCheck = defineTable(\"boot_check\", {",
     "    columns: { id: col.uuid().primaryKey().defaultRandom() },",
@@ -191,8 +191,8 @@ function bootLogs(name, extraArgs) {
     const result = docker(["run", "-d", "--name", name, "--network", NET,
         "-e", `DATABASE_URL=${DB_URL}`,
         "-e", "JWT_SECRET=0123456789abcdef0123456789abcdef",
-        "-e", "REBASE_SERVICE_KEY=0123456789abcdef0123456789abcdef",
-        "-e", "REBASE_MIGRATE_ON_BOOT=ensure",
+        "-e", "CORABASE_SERVICE_KEY=0123456789abcdef0123456789abcdef",
+        "-e", "CORABASE_MIGRATE_ON_BOOT=ensure",
         // Required in production, and correctly refused when absent — supplying
         // it here keeps this gate about the bundle rather than about env rules.
         "-e", "CORS_ORIGINS=https://boot-check.example",
@@ -223,17 +223,17 @@ check("mode=image", /listening on port/i.test(mounted),
 
 console.log(`${DIM}booting mode=url (runtime fetches its own bundle)…${NC}`);
 const fetched = bootLogs("rebase-boot-fetched", [
-    "-e", "REBASE_BUNDLE_URL=http://rebase-boot-files:8000/bundle.tar.gz",
-    "-e", "REBASE_BUNDLE_FETCH_DIR=/bundle"
+    "-e", "CORABASE_BUNDLE_URL=http://rebase-boot-files:8000/bundle.tar.gz",
+    "-e", "CORABASE_BUNDLE_FETCH_DIR=/bundle"
 ]);
 
 // The three original blockers, each asserted by its own symptom, so a
 // regression names which one came back rather than just "url mode broke".
 check("mode=url", !/No bundle found at/.test(fetched),
     "the entrypoint refused to start because nothing was on disk yet — it must stand aside " +
-    `when REBASE_BUNDLE_URL is set:\n${fetched.slice(-1200)}`);
+    `when CORABASE_BUNDLE_URL is set:\n${fetched.slice(-1200)}`);
 check("mode=url", !/dist-bundle|No manifest\.json found/.test(fetched),
-    "the runtime looked for a bundle on disk instead of fetching — either REBASE_BUNDLE is " +
+    "the runtime looked for a bundle on disk instead of fetching — either CORABASE_BUNDLE is " +
     `still set in the image, or the entrypoint passed bundleDir:\n${fetched.slice(-1200)}`);
 check("mode=url", !/not a Corabase bundle|unpacked without a/.test(fetched),
     `the bundle downloaded but was not recognised — the marker filename disagrees:\n${fetched.slice(-1200)}`);
@@ -263,8 +263,8 @@ check("mode=url", /listening on port/i.test(fetched),
 console.log(`${DIM}booting mode=url into a directory the runtime does not own…${NC}`);
 const foreign = bootLogs("rebase-boot-foreign-dir", [
     "--tmpfs", "/bundle:rw,mode=0775,uid=0,gid=1000",
-    "-e", "REBASE_BUNDLE_URL=http://rebase-boot-files:8000/bundle.tar.gz",
-    "-e", "REBASE_BUNDLE_FETCH_DIR=/bundle"
+    "-e", "CORABASE_BUNDLE_URL=http://rebase-boot-files:8000/bundle.tar.gz",
+    "-e", "CORABASE_BUNDLE_FETCH_DIR=/bundle"
 ]);
 
 check("mode=url foreign dir", !/Cannot change mode|Exiting with failure status/.test(foreign),
@@ -294,7 +294,7 @@ check("backups", dump.status === 0,
 //
 // Booting the image with neither a bundle nor a URL starts in zero-code BaaS
 // mode (PostgreSQL introspection + auth + storage + realtime + admin APIs).
-// Setting REBASE_BUNDLE to a nonexistent path must still refuse loudly, so a
+// Setting CORABASE_BUNDLE to a nonexistent path must still refuse loudly, so a
 // broken deploy configuration never silently drops into zero-code mode.
 console.log(`${DIM}booting with neither a bundle nor a URL (zero-code BaaS mode)…${NC}`);
 const zeroCode = bootLogs("rebase-boot-zero-code", []);
@@ -305,10 +305,10 @@ const studioCheck = docker(["exec", "rebase-boot-zero-code", "node", "-e",
 check("zero-code studio", studioCheck.status === 0,
     `GET /_studio did not serve the built-in Studio console:\n${studioCheck.stderr || studioCheck.stdout}`);
 
-console.log(`${DIM}booting with an explicit missing REBASE_BUNDLE (must refuse)…${NC}`);
-const missingExplicit = bootLogs("rebase-boot-missing-explicit", ["-e", "REBASE_BUNDLE=/does-not-exist"]);
+console.log(`${DIM}booting with an explicit missing CORABASE_BUNDLE (must refuse)…${NC}`);
+const missingExplicit = bootLogs("rebase-boot-missing-explicit", ["-e", "CORABASE_BUNDLE=/does-not-exist"]);
 check("explicit missing bundle", /No bundle found at \/does-not-exist/.test(missingExplicit),
-    `started despite an explicit missing REBASE_BUNDLE — it must refuse:\n${missingExplicit.slice(-1200)}`);
+    `started despite an explicit missing CORABASE_BUNDLE — it must refuse:\n${missingExplicit.slice(-1200)}`);
 
 // ── Report ───────────────────────────────────────────────────────────────────
 for (const fn of cleanup) { try { fn(); } catch { /* best effort */ } }

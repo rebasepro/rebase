@@ -8,8 +8,8 @@ import path from "node:path";
 /**
  * A built-in part that does not fit is copied into the user's project and
  * registered as its override (see recipes/README.md). The copy compiles only if
- * everything the part imports is a public export of `@rebasepro/cms` or
- * `@rebasepro/app`, which `pnpm report:override-copyability` measures.
+ * everything the part imports is a public export of `@corabase/cms` or
+ * `@corabase/app`, which `pnpm report:override-copyability` measures.
  *
  * The parts below are copyable today. One stops being copyable the moment its
  * file imports something internal, and nothing else would notice: the part

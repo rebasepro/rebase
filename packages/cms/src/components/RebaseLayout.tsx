@@ -4,7 +4,7 @@ import {
     useAdminModeController,
     useComponentOverride,
     useRebaseRegistry
-} from "@rebasepro/app";
+} from "@corabase/app";
 
 import { Scaffold } from "./app/Scaffold";
 import { Drawer } from "./app/Drawer";
@@ -12,7 +12,7 @@ import { DefaultAppBar } from "./DefaultAppBar";
 import { SideDialogs } from "./SideDialogs";
 import { AdminModeSyncer } from "./AdminModeSyncer";
 import { CommandPalette } from "./CommandPalette";
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 
 export interface RebaseLayoutProps {
     /** Title shown in the drawer. */

@@ -1,5 +1,5 @@
 import React from "react";
-import { Tabs, Tab, cls, defaultBorderMixin, Button } from "@rebasepro/ui";
+import { Tabs, Tab, cls, defaultBorderMixin, Button } from "@corabase/ui";
 
 // Tab only renders as a child of Tabs (reads its `variant` from Tabs'
 // internal context) — full parent composition below. Tabs is not

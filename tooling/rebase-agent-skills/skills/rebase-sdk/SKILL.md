@@ -7,18 +7,18 @@ description: Guide for using the Corabase generated TypeScript SDK and client li
 
 The Corabase SDK consists of two packages that work together to provide end-to-end type-safe access to a Corabase backend:
 
-- **`@rebasepro/client`** — The runtime client with CRUD, auth, realtime, storage, and more
+- **`@corabase/client`** — The runtime client with CRUD, auth, realtime, storage, and more
 - **SDK Generator** — Generates TypeScript types from the tables in `backend/schema` (via CLI or MCP tool)
 
 The generated types are passed as a generic parameter to the client, providing full type safety across all operations.
 
-> **IMPORTANT FOR AGENTS:** Make sure the SDK types are current before writing client code. While `rebase dev` is running they are: it regenerates them on start and on every save under `backend/schema/`. Otherwise use the `rebase_generate_sdk` MCP tool or `npx @rebasepro/cli generate-sdk` CLI command. The generated types live at `./generated/sdk/database.types.ts` relative to the project root.
+> **IMPORTANT FOR AGENTS:** Make sure the SDK types are current before writing client code. While `corabase dev` is running they are: it regenerates them on start and on every save under `backend/schema/`. Otherwise use the `rebase_generate_sdk` MCP tool or `npx @corabase/cli generate-sdk` CLI command. The generated types live at `./generated/sdk/database.types.ts` relative to the project root.
 
 ## SDK Generation
 
 ### How to Generate
 
-**Under `rebase dev`:** nothing to run. It regenerates `./generated/sdk/` on start and on every save under `backend/schema/`. Generate it yourself in CI, in a frontend repository with no `backend/schema` (`generate-sdk --from link` or `--from <url>`), or when `rebase dev` is not running.
+**Under `corabase dev`:** nothing to run. It regenerates `./generated/sdk/` on start and on every save under `backend/schema/`. Generate it yourself in CI, in a frontend repository with no `backend/schema` (`generate-sdk --from link` or `--from <url>`), or when `corabase dev` is not running.
 
 **Via MCP tool (preferred):**
 
@@ -27,7 +27,7 @@ Use the `rebase_generate_sdk` MCP tool — no parameters required. It compiles t
 **Via CLI:**
 
 ```bash
-npx @rebasepro/cli generate-sdk
+npx @corabase/cli generate-sdk
 ```
 
 ### What Gets Generated
@@ -97,7 +97,7 @@ and `Update`.
 ## Client Initialization
 
 ```typescript
-import { createRebaseClient } from '@rebasepro/client';
+import { createRebaseClient } from '@corabase/client';
 import { tablesDictionary, type Database } from './generated/sdk/database.types';
 
 const rebase = createRebaseClient<Database>({
@@ -110,7 +110,7 @@ const rebase = createRebaseClient<Database>({
 
 ### Typed SDK Return Type
 
-The `createRebaseClient<DB>()` factory returns a reconciled client type of `CreateRebaseClientResult<DB>` (which extends the base `RebaseClient` from `@rebasepro/types`). 
+The `createRebaseClient<DB>()` factory returns a reconciled client type of `CreateRebaseClientResult<DB>` (which extends the base `RebaseClient` from `@corabase/types`). 
 
 Passing your generated `Database` type maps camelCase table names (e.g. `posts`) to their database schemas (`Row`, `Insert`, and `Update` types), providing autocomplete and type safety across the entire `data` layer.
 
@@ -136,7 +136,7 @@ For server-side scripts or service-to-service calls, pass a service key as the `
 const rebase = createRebaseClient<Database>({
     baseUrl: 'https://api.myapp.com',
     tables: tablesDictionary,
-    token: process.env.REBASE_SERVICE_KEY,
+    token: process.env.CORABASE_SERVICE_KEY,
 });
 ```
 
@@ -472,7 +472,7 @@ not an empty result.
 Use `or`, `and`, and `cond` helpers for complex filters:
 
 ```typescript
-import { or, and, cond } from '@rebasepro/client';
+import { or, and, cond } from '@corabase/client';
 
 const result = await rebase.data.posts
     .where(or(
@@ -756,7 +756,7 @@ browser may revoke the permission of a site that receives pushes and shows
 nothing.
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "https://api.example.com" });
 await navigator.serviceWorker.register("/sw.js");
@@ -838,7 +838,7 @@ await rebase.offline!.pending({ orphaned: true });  // writes queued while signe
 `isOfflineError(error)` distinguishes "offline with nothing local to answer with" from a request that genuinely failed:
 
 ```typescript
-import { isOfflineError } from '@rebasepro/client';
+import { isOfflineError } from '@corabase/client';
 
 try {
     await rebase.data.products.find();
@@ -896,7 +896,7 @@ const { items, nextPageToken } = await rebase.storage.listObjects('prefix/', {
 On the frontend, register direct storage sources via the `storageSources` prop on `<Rebase>`:
 
 ```tsx
-import { useFirebaseStorageSource } from "@rebasepro/firebase";
+import { useFirebaseStorageSource } from "@corabase/firebase";
 
 // Inside a component. `source` must implement `StorageSource`; a bare
 // `getStorage()` handle has none of its methods, and the first upload throws.
@@ -1018,7 +1018,7 @@ A common pattern for using the SDK in a React application:
 
 ```typescript
 // src/client.ts
-import { createRebaseClient } from '@rebasepro/client';
+import { createRebaseClient } from '@corabase/client';
 import { tablesDictionary, type Database } from './generated/sdk/database.types';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
@@ -1028,7 +1028,7 @@ export const rebase = createRebaseClient<Database>({ baseUrl: API_URL, tables: t
 ```typescript
 // src/hooks/useTable.ts
 import { useState, useEffect } from 'react';
-import type { FindParams } from '@rebasepro/client';
+import type { FindParams } from '@corabase/client';
 import { rebase } from '../client';
 
 export function useTable<T extends keyof Database>(

@@ -1,4 +1,4 @@
-import type { CollectionConfigsBuilder } from "@rebasepro/cms-types";
+import type { CollectionConfigsBuilder } from "@corabase/cms-types";
 import type { CollectionSources } from "./compose_collections";
 import { registeredCollection } from "./registered_collection";
 

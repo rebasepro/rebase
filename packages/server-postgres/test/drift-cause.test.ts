@@ -7,7 +7,7 @@ import { describeSchemaDriftCause } from "../src/PostgresBootstrapper";
  * every data route 500s — produces no stack trace and no failing check, so the
  * warning is the only artifact anyone has. It was wrong in the way that costs
  * the most: it asserted that a schema-creation step runs at boot and pointed at
- * REBASE_MIGRATE_ON_BOOT and at driver-version skew. For an app booting through
+ * CORABASE_MIGRATE_ON_BOOT and at driver-version skew. For an app booting through
  * a path with no provisioning step, nothing read that variable and the driver
  * was current, so every suggestion was a dead end and the real cause was never
  * mentioned.
@@ -22,11 +22,11 @@ describe("describeSchemaDriftCause", () => {
     it("says nothing ran, and quotes why, when provisioning declined", () => {
         const out = text({
             attempted: false,
-            reason: "REBASE_MIGRATE_ON_BOOT=none, leaving the schema untouched."
+            reason: "CORABASE_MIGRATE_ON_BOOT=none, leaving the schema untouched."
         });
 
         expect(out).toContain("No schema-creation step ran");
-        expect(out).toContain("REBASE_MIGRATE_ON_BOOT=none");
+        expect(out).toContain("CORABASE_MIGRATE_ON_BOOT=none");
         // The drift is downstream of that reason; sending someone to a
         // migration tool instead is what wasted the original investigation.
         expect(out).toContain("will not change it");
@@ -66,7 +66,7 @@ describe("describeSchemaDriftCause", () => {
             const out = text(provisioning);
             expect(out).not.toContain("bump");
             expect(out).not.toContain("too old");
-            expect(out).not.toMatch(/redeploy with REBASE_MIGRATE_ON_BOOT/);
+            expect(out).not.toMatch(/redeploy with CORABASE_MIGRATE_ON_BOOT/);
         }
     });
 });

@@ -1,7 +1,7 @@
-import type { AdminCollection } from "@rebasepro/cms-types";
-import { EntityReference } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
+import { EntityReference } from "@corabase/cms-types";
 import React from "react";
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import {
     ArrowRightToLineIcon,
     Button,
@@ -13,7 +13,7 @@ import {
     SearchIcon,
     TextField,
     Tooltip
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 import { ReferencePreview } from "../../preview";
 import { navigateToEntity } from "../../util/navigation_utils";
 import { OpenEntityMode } from "../../util/view_mode";

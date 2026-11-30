@@ -1,5 +1,5 @@
 /**
- * Terminal output for the `rebase db|schema|doctor` commands.
+ * Terminal output for the `corabase db|schema|doctor` commands.
  *
  * These commands used to write every line through `logger`, and that is a
  * category error with three separate consequences:
@@ -9,7 +9,7 @@
  *    lined up with anything;
  *  - `logger` is gated by `LOG_LEVEL`, which ships in the scaffold's own
  *    `.env.example` — a developer who quietened their dev server with
- *    `LOG_LEVEL=warn` got a `rebase db push` that printed almost nothing and
+ *    `LOG_LEVEL=warn` got a `corabase db push` that printed almost nothing and
  *    still exited non-zero, indistinguishable from a crash;
  *  - under `NODE_ENV=production` `logger` emits JSON, so the whole report
  *    became log records with the chalk escape codes embedded in them.
@@ -23,10 +23,10 @@
  * caller, not the severity: anything a developer reads because they typed a
  * command goes here, anything a server emits while running goes to `logger`.
  *
- * Errors and warnings go to stderr so `rebase db push > plan.txt` keeps the
+ * Errors and warnings go to stderr so `corabase db push > plan.txt` keeps the
  * diagnosis on the terminal where it is readable.
  */
-import { parseEnvBoolean } from "@rebasepro/types";
+import { parseEnvBoolean } from "@corabase/types";
 
 /** One line of human-facing output on stdout. */
 export const out = (line = ""): void => {
@@ -44,10 +44,10 @@ export const outError = (line = ""): void => {
 };
 
 /**
- * Whether a failure should be printed with its stack — `rebase --debug`, which
- * the launcher passes down as `REBASE_DEBUG`, or `REBASE_DEBUG` set by hand.
+ * Whether a failure should be printed with its stack — `corabase --debug`, which
+ * the launcher passes down as `CORABASE_DEBUG`, or `CORABASE_DEBUG` set by hand.
  */
-export const wantsStack = (): boolean => parseEnvBoolean(process.env.REBASE_DEBUG) === true;
+export const wantsStack = (): boolean => parseEnvBoolean(process.env.CORABASE_DEBUG) === true;
 
 /**
  * An error as a person reads it: its message, and its stack only under
@@ -80,7 +80,7 @@ export const describeFailure = (error: unknown): string => {
 };
 
 /**
- * Whether an error is `SchemaDefinitionError` (`@rebasepro/common`), told by
+ * Whether an error is `SchemaDefinitionError` (`@corabase/common`), told by
  * its code so this module does not import the package.
  */
 function isSchemaDefinitionRefusal(error: Error): boolean {
@@ -95,7 +95,7 @@ function isSchemaDefinitionRefusal(error: Error): boolean {
  *
  * Drizzle reports a failed query as `Failed query: <sql>` and a `params:` line
  * and keeps the error underneath in `cause`, so the message alone names a query
- * and no reason: `rebase console -e` printed exactly that, `--debug` included.
+ * and no reason: `corabase console -e` printed exactly that, `--debug` included.
  * The values stay off the terminal: they are whatever the code passed, a
  * password hash or a token as readily as an id.
  */

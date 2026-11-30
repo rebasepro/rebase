@@ -1,12 +1,12 @@
 /**
- * `rebase db backup` on the managed database while `rebase dev` runs.
+ * `corabase db backup` on the managed database while `corabase dev` runs.
  *
  * The managed database is one PGlite session every connection shares, so what
  * `pg_dump` sets for itself stayed set for everyone after it: `search_path`
  * empty and `row_security` off. After one backup every API request answered
- * 500 "table does not exist", restarting `rebase dev` did not help (the
+ * 500 "table does not exist", restarting `corabase dev` did not help (the
  * database outlives it), and a second backup failed on `prepared statement
- * "dumpenumtype" already exists`. Only `rebase db stop` recovered.
+ * "dumpenumtype" already exists`. Only `corabase db stop` recovered.
  *
  * Built here as the daemon builds it (PGlite, the socket server with the same
  * limit, the notification proxy in front), with two connections held for the
@@ -19,7 +19,7 @@ import pg from "pg";
 import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { resetSharedSession } from "@rebasepro/server-postgres";
+import { resetSharedSession } from "@corabase/server-postgres";
 
 import { MANAGED_SERVER_MAX_CONNECTIONS } from "./constraints";
 import { managedUrl } from "./daemon";
@@ -64,7 +64,7 @@ describe("db backup against the managed database while a dev server holds connec
         await proxy.start();
         url = managedUrl(listenPort);
 
-        // A running `rebase dev`: its pool's connection and a LISTEN one.
+        // A running `corabase dev`: its pool's connection and a LISTEN one.
         for (let i = 0; i < 2; i++) {
             const client = new pg.Client({ connectionString: url });
             await client.connect();
@@ -100,7 +100,7 @@ describe("db backup against the managed database while a dev server holds connec
         all: true,
         env: {
             DATABASE_URL: url,
-            REBASE_DEV_DATABASE_KIND: "managed",
+            CORABASE_DEV_DATABASE_KIND: "managed",
             // The code under test, not the last build.
             TSX_TSCONFIG_PATH: path.join(REPO, "tsconfig.typecheck.json")
         }

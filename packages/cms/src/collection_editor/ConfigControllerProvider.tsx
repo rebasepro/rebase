@@ -2,8 +2,8 @@ import React, { useMemo } from "react";
 import { deepEqual as equal } from "fast-equals";
 
 import { CollectionsConfigController } from "./types/config_controller";
-import { useBridgeRegistration } from "@rebasepro/app";
-import type { StudioSchemaEditing } from "@rebasepro/app";
+import { useBridgeRegistration } from "@corabase/app";
+import type { StudioSchemaEditing } from "@corabase/app";
 
 export const ConfigControllerContext = React.createContext<CollectionsConfigController>({} as CollectionsConfigController);
 
@@ -34,8 +34,8 @@ export const ConfigControllerProvider = React.memo(
          *
          * The RLS editor used to POST a mapped table's rules straight to
          * `/schema-editor/collection/save`: no plan, no confirmation, no sight
-         * of the SQL. Studio cannot import this controller (`@rebasepro/cms`
-         * is a *peer* of `@rebasepro/studio`, and Studio has to run without
+         * of the SQL. Studio cannot import this controller (`@corabase/cms`
+         * is a *peer* of `@corabase/studio`, and Studio has to run without
          * it), so it arrives over the bridge, and `available` is what a caller
          * checks before reaching for it.
          */

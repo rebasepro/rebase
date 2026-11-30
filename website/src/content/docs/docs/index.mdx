@@ -63,7 +63,7 @@ tables down in `backend/schema/` when it wants them in code.
 ## Quick Start
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 cd my-app
 ```
 
@@ -75,15 +75,15 @@ pnpm run dev
 ```
 
 That is the whole first run. There is no database to install and no schema step:
-with no `DATABASE_URL` set, `rebase dev` starts a managed PostgreSQL (PGlite) in
+with no `DATABASE_URL` set, `corabase dev` starts a managed PostgreSQL (PGlite) in
 the project directory, generates the schema from your tables, and creates
 the tables at boot.
 
-**Read the URLs from the output.** `rebase dev` picks a free port per project
+**Read the URLs from the output.** `corabase dev` picks a free port per project
 rather than fixed ones, so they differ between projects and between machines.
 The first account you register becomes the admin — on your machine. A
-production deployment names its admin instead, with `REBASE_ADMIN_EMAIL` and
-`REBASE_ADMIN_PASSWORD` (see [Configuration](/docs/getting-started/configuration/)).
+production deployment names its admin instead, with `CORABASE_ADMIN_EMAIL` and
+`CORABASE_ADMIN_PASSWORD` (see [Configuration](/docs/getting-started/configuration/)).
 
 To use your own Postgres instead, uncomment `DATABASE_URL` in `.env` and run
 `pnpm run dev` again.

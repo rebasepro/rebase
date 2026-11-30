@@ -1,8 +1,8 @@
 import {
     AUTH_USERS_TABLE,
-    REBASE_INTERNAL_TABLES,
+    CORABASE_INTERNAL_TABLES,
     withheldTablesIn,
-    REBASE_USER_ROLE,
+    CORABASE_USER_ROLE,
     revokeInternalTableAccess,
     revokeInternalTableSql
 } from "./internal-tables";
@@ -17,7 +17,7 @@ import {
  * produces a boot that looks completely normal.
  *
  * The list membership assertions matter as much as the SQL ones. A table
- * revoked at creation but missing from `REBASE_INTERNAL_TABLES` is stranded on
+ * revoked at creation but missing from `CORABASE_INTERNAL_TABLES` is stranded on
  * every database provisioned before that revoke shipped — the boot-time sweep
  * in `ensureAppRole` iterates this list and nothing else can repair an
  * already-granted table.
@@ -26,7 +26,7 @@ describe("internal table access", () => {
 
     // ─── The list itself ─────────────────────────────────────────────────────
 
-    describe("REBASE_INTERNAL_TABLES", () => {
+    describe("CORABASE_INTERNAL_TABLES", () => {
 
         it("covers every table a creator revokes at creation time", () => {
             // Kept in sync by hand with the `revokeInternalTableSql` call sites.
@@ -48,7 +48,7 @@ describe("internal table access", () => {
                 "ui_preferences"
             ];
 
-            const missing = revokedAtCreation.filter((table) => !REBASE_INTERNAL_TABLES.includes(table));
+            const missing = revokedAtCreation.filter((table) => !CORABASE_INTERNAL_TABLES.includes(table));
             expect(missing).toEqual([]);
         });
 
@@ -62,18 +62,18 @@ describe("internal table access", () => {
                 "recovery_codes",
                 "user_identities"
             ]) {
-                expect(REBASE_INTERNAL_TABLES).toContain(table);
+                expect(CORABASE_INTERNAL_TABLES).toContain(table);
             }
         });
 
         it("leaves `users` out, because revoking there breaks sign-in", () => {
             // The auth user table is also a collection: RLS enabled, policies
             // applied, and users read their own row through it.
-            expect(REBASE_INTERNAL_TABLES).not.toContain("users");
+            expect(CORABASE_INTERNAL_TABLES).not.toContain("users");
         });
 
         it("has no duplicates", () => {
-            expect(new Set(REBASE_INTERNAL_TABLES).size).toBe(REBASE_INTERNAL_TABLES.length);
+            expect(new Set(CORABASE_INTERNAL_TABLES).size).toBe(CORABASE_INTERNAL_TABLES.length);
         });
     });
 
@@ -95,7 +95,7 @@ describe("internal table access", () => {
 
             expect(sql).toContain(`WHERE key = 'request_roles'`);
             expect(sql).toContain(`to_regclass('"rebase"."schema_meta"') IS NOT NULL`);
-            expect(sql).toContain(`COALESCE(request_roles, ARRAY['${REBASE_USER_ROLE}'])`);
+            expect(sql).toContain(`COALESCE(request_roles, ARRAY['${CORABASE_USER_ROLE}'])`);
         });
 
         it("guards on the role existing, so an unprivileged install is a no-op", () => {
@@ -149,7 +149,7 @@ describe("internal table access", () => {
             // Unregistered, RLS was off and caller SQL read every password hash.
             expect(withheldTablesIn("rebase")).toContain(AUTH_USERS_TABLE.table);
             expect(withheldTablesIn("public")).not.toContain("users");
-            expect(REBASE_INTERNAL_TABLES).not.toContain("users");
+            expect(CORABASE_INTERNAL_TABLES).not.toContain("users");
             const executed: string[] = [];
             await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "rebase");
             expect(executed.some(sql => sql.includes('to_regclass(\'"rebase"."users"\') IS NULL'))).toBe(true);
@@ -161,7 +161,7 @@ describe("internal table access", () => {
             await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "rebase");
 
             expect(executed).toHaveLength(withheldTablesIn("rebase").length);
-            for (const table of REBASE_INTERNAL_TABLES) {
+            for (const table of CORABASE_INTERNAL_TABLES) {
                 expect(executed.some((sql) => sql.includes(`"rebase"."${table}"`))).toBe(true);
             }
         });

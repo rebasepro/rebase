@@ -1,5 +1,5 @@
 ---
-sourceHash: 37529ca70076b6a4
+sourceHash: 1ab7cac9e587d505
 title: "Authentification multifacteur"
 sidebar_label: "Authentification multifacteur"
 description: "Les facteurs TOTP avec le SDK Corabase : en enrôler un, la seconde étape d'une connexion, les codes de récupération et la suppression d'un facteur."
@@ -45,7 +45,7 @@ await client.auth.mfa.verify(factor.id, "418293");
 Une connexion sur un compte enrôlé en MFA ne renvoie aucune session. Elle est refusée avec `401 MFA_REQUIRED`, et les `details` de l'erreur contiennent un `mfaToken` et les `factors` vérifiés du compte. Passez ce jeton à `challenge` et `verifyChallenge` pour obtenir la session :
 
 ```typescript
-import { RebaseApiError } from "@rebasepro/client";
+import { RebaseApiError } from "@corabase/client";
 
 type MfaRequired = {
     mfaToken: string;

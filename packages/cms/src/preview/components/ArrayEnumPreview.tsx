@@ -1,9 +1,9 @@
 import React from "react";
 
-import { EnumValueConfig } from "@rebasepro/cms-types";
+import { EnumValueConfig } from "@corabase/cms-types";
 import type { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { EnumValuesChip } from "./EnumValuesChip";
-import { ErrorBoundary } from "@rebasepro/ui";
+import { ErrorBoundary } from "@corabase/ui";
 
 /**
  * @group Preview components

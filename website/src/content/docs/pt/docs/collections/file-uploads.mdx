@@ -1,5 +1,5 @@
 ---
-sourceHash: 2813a331b4153057
+sourceHash: 226fd814f7bde824
 title: Campos de upload de arquivos
 sidebar_label: Uploads de arquivos
 description: "Como o CMS renderiza uma coluna col.storage() como um campo de upload: as regras que o servidor aplica à coluna, as funções exclusivas do navegador adicionadas pelo customizeTable, campos de arquivo único e múltiplos arquivos, e o que acontece com os arquivos armazenados."
@@ -27,7 +27,7 @@ partir do CMS.
 
 ```ts
 // backend/schema/listings.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {
@@ -59,7 +59,7 @@ reordenável por arrastar e soltar. Todas as opções se aplicam a cada arquivo.
 
 ```tsx
 // frontend/src/cms/listings.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { listings } from "../../../backend/schema/listings";
 
 export const listingsCms = customizeTable<typeof listings>("listings", {
@@ -134,8 +134,8 @@ um novo objeto, e nada remove o anterior: duas linhas podem conter a mesma
 chave, então o CMS não tem como saber se um arquivo não está em uso. Objetos aos quais nenhuma linha aponta permanecem
 no bucket e são cobrados até que você os exclua pelo navegador de armazenamento do
 Studio, com `client.storage.deleteObject(key)` ou com uma regra de ciclo de vida no
-bucket. `rebase storage orphans` lista os arquivos não referenciados por nenhuma linha e os
-exclui com `--delete`; consulte [a CLI](/docs/cli/#rebase-storage).
+bucket. `corabase storage orphans` lista os arquivos não referenciados por nenhuma linha e os
+exclui com `--delete`; consulte [a CLI](/docs/cli/#corabase-storage).
 
 ## Movendo uma coluna para outro bucket
 
@@ -143,7 +143,7 @@ Um campo de arquivo armazena a chave do objeto, não seu bucket. Alterar o `sour
 de uma coluna aponta todos os valores existentes para o novo bucket, onde essas chaves não
 existem, fazendo com que as pré-visualizações de arquivos mais antigos retornem "não encontrado". Copie primeiro os objetos para o
 novo bucket mantendo as mesmas chaves, com
-`rebase storage move --from <old> --to <new> --prefix <path>` ou com as ferramentas do
+`corabase storage move --from <old> --to <new> --prefix <path>` ou com as ferramentas do
 próprio provedor, como `aws s3 sync` ou `gcloud storage cp`, ou mantenha o bucket antigo
 para os arquivos existentes.
 

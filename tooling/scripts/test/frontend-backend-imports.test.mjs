@@ -62,9 +62,9 @@ test("a package linked into node_modules under any name is the backend when the 
     assert.deepEqual(findings.map(f => `${path.basename(f.file)}:${f.line} ${f.specifier}`).sort(), ["Page.vue:2 ../../backend/schema/tags", "a.ts:1 my-api/schema/posts"]);
 });
 
-test("a frontend's Vite config must call rebaseBackendGuard() imported from @rebasepro/app/vitePlugin", () => {
+test("a frontend's Vite config must call rebaseBackendGuard() imported from @corabase/app/vitePlugin", () => {
     const root = tree({
-        "a/vite.config.ts": "import { rebaseBackendGuard } from \"@rebasepro/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };",
+        "a/vite.config.ts": "import { rebaseBackendGuard } from \"@corabase/app/vitePlugin\";\nexport default { plugins: [rebaseBackendGuard()] };",
         "b/vite.config.ts": "// rebaseBackendGuard() would go here\nexport default { plugins: [] };",
         "c/src/main.ts": ""
     });

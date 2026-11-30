@@ -4,7 +4,7 @@
  */
 import path from "node:path";
 import type { SourceFile } from "ts-morph";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import type { AstContext, CollectionSite } from "./ast";
 import { toPosix } from "./ast";

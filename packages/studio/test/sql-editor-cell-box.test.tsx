@@ -14,7 +14,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
     useRebaseContext: () => ({}),
     useStudioCollectionRegistry: () => ({ collections: [], getCollection: () => undefined }),
@@ -30,8 +30,8 @@ jest.mock("@rebasepro/app", () => ({
 }));
 jest.mock("../src/components/SQLEditor/MonacoEditor", () => ({ MonacoEditor: () => null }));
 // The kit's autosizing textarea, as a textarea.
-jest.mock("@rebasepro/ui", () => {
-    const stub = jest.requireActual<Record<string, unknown>>("@rebasepro/ui");
+jest.mock("@corabase/ui", () => {
+    const stub = jest.requireActual<Record<string, unknown>>("@corabase/ui");
     const overrides: Record<string, unknown> = {
         TextareaAutosize: ({ defaultValue, onBlur, onKeyDown, onFocus }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) =>
             <textarea defaultValue={defaultValue} onBlur={onBlur} onKeyDown={onKeyDown} onFocus={onFocus}/>

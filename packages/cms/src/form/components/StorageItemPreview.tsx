@@ -1,12 +1,12 @@
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { StringProperty } from "@corabase/cms-types";
 import React from "react";
 
 import { PreviewSize } from "../../types/components/PropertyPreviewProps";
 import { PropertyPreview } from "../../preview";
 
-import { cls, IconButton, Tooltip } from "@rebasepro/ui";
-import { ErrorBoundary, FileTextIcon, XIcon } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { cls, IconButton, Tooltip } from "@corabase/ui";
+import { ErrorBoundary, FileTextIcon, XIcon } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 interface StorageItemPreviewProps {
     name: string;

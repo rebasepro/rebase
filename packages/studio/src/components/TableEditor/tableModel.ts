@@ -1,4 +1,4 @@
-import type { PostgresPolicy } from "@rebasepro/types";
+import type { PostgresPolicy } from "@corabase/types";
 import { asBoolean, asNullableString, asNumber, asString, asStringArray, isRecord } from "../../utils/adminFetch";
 
 /**

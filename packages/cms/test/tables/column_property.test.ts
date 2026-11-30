@@ -4,10 +4,10 @@
  * so a projection that names the wrong facts fails here, not in a browser.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { ColumnDescriptor, ColumnType } from "@rebasepro/types";
-import type { Property } from "@rebasepro/cms-types";
-import { getColorSchemeForKey, getColorSchemeForSeed } from "@rebasepro/ui";
-import { isReadOnly } from "@rebasepro/app";
+import type { ColumnDescriptor, ColumnType } from "@corabase/types";
+import type { Property } from "@corabase/cms-types";
+import { getColorSchemeForKey, getColorSchemeForSeed } from "@corabase/ui";
+import { isReadOnly } from "@corabase/app";
 import { getDefaultFieldId } from "../../src/components/field_ids";
 import { enumValueColor, propertyFromColumn } from "../../src/tables";
 import { column } from "./fixtures";

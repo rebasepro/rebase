@@ -1,5 +1,5 @@
 ---
-sourceHash: 6a56fe0f4ac9a11a
+sourceHash: 0397905a0cf1ecee
 title: Déployer Corabase sur Fly.io
 description: Découvrez comment déployer Corabase mondialement ou restreindre son déploiement aux centres de données européens avec Fly.io.
 sidebar_label: Fly.io
@@ -7,7 +7,7 @@ sidebar_label: Fly.io
 
 Fly.io exécute des conteneurs Docker au plus près de vos utilisateurs sur un réseau Anycast mondial, et offre une grande flexibilité quant à l'emplacement des données — une solution idéale pour un déploiement Corabase ciblé strictement sur l'Europe. Fly dispose de centres de données à **Amsterdam (ams)**, **Francfort (fra)**, **Madrid (mad)** et **Paris (cdg)**.
 
-Rien sur cette page n'est spécifique à Fly concernant votre projet. Un déploiement Corabase est composé de deux éléments distincts — l'image runtime publiée, et le **bundle** produit par `rebase build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, via le [Helm chart](/docs/deployment/kubernetes) et ici.
+Rien sur cette page n'est spécifique à Fly concernant votre projet. Un déploiement Corabase est composé de deux éléments distincts — l'image runtime publiée, et le **bundle** produit par `corabase build` — et ce même bundle s'exécute sous Docker Compose sur un ordinateur portable, sur Corabase Cloud, via le [Helm chart](/docs/deployment/kubernetes) et ici.
 
 ## 1. Initialiser l'application Fly
 
@@ -29,10 +29,10 @@ Si vos tables déclarent une colonne `col.vector()`, activez l'extension une seu
 
 ## 2. Construire le bundle et faire pointer fly.toml vers l'image runtime
 
-Il n'y a **aucune image applicative à construire à partir de vos sources**. `rebase build` produit un répertoire `dist-bundle` contenant vos tables compilées, vos fonctions, vos tâches cron et — si votre projet déclare une application statique — votre frontend compilé :
+Il n'y a **aucune image applicative à construire à partir de vos sources**. `corabase build` produit un répertoire `dist-bundle` contenant vos tables compilées, vos fonctions, vos tâches cron et — si votre projet déclare une application statique — votre frontend compilé :
 
 ```bash
-rebase build
+corabase build
 ```
 
 Commitez un `Dockerfile` de trois lignes à la racine du projet :
@@ -75,11 +75,11 @@ Mettre à jour Corabase plus tard consiste simplement à modifier cette ligne `F
 ```bash
 fly secrets set \
   JWT_SECRET=your_super_long_randomly_generated_secure_string \
-  REBASE_SERVICE_KEY=another_super_long_randomly_generated_secure_string \
+  CORABASE_SERVICE_KEY=another_super_long_randomly_generated_secure_string \
   CORS_ORIGINS=https://my-rebase-app.fly.dev \
   FRONTEND_URL=https://my-rebase-app.fly.dev \
-  REBASE_ADMIN_EMAIL=you@example.com \
-  REBASE_ADMIN_PASSWORD=$(openssl rand -hex 12) \
+  CORABASE_ADMIN_EMAIL=you@example.com \
+  CORABASE_ADMIN_PASSWORD=$(openssl rand -hex 12) \
   -a my-rebase-app
 ```
 
@@ -95,19 +95,19 @@ Puis `fly open`.
 
 ## 5. Le schéma
 
-**Le runtime crée les tables manquantes au démarrage, y compris celles déclarées par `backend/schema`.** `REBASE_MIGRATE_ON_BOOT` a pour valeur par défaut `ensure`, qui est additif sur l'ensemble du schéma — il crée les tables, colonnes et types enum manquants et applique leur sécurité au niveau des lignes (row-level security) — de sorte que le premier démarrage sur une base de données vide est directement prêt à servir vos tables.
+**Le runtime crée les tables manquantes au démarrage, y compris celles déclarées par `backend/schema`.** `CORABASE_MIGRATE_ON_BOOT` a pour valeur par défaut `ensure`, qui est additif sur l'ensemble du schéma — il crée les tables, colonnes et types enum manquants et applique leur sécurité au niveau des lignes (row-level security) — de sorte que le premier démarrage sur une base de données vide est directement prêt à servir vos tables.
 
 Ce que `ensure` ne fait jamais, en revanche, c'est modifier quelque chose qui existe déjà : il ne modifie pas le type d'une colonne, ne supprime rien et n'édite pas les étiquettes d'un enum existant, car le redémarrage d'une machine ne doit pas altérer un schéma en tant qu'effet secondaire d'un déploiement.
 
 Une chose nécessite donc toujours la CLI, exécutée depuis un checkout local ou un job de CI :
 
 ```bash
-rebase db push
+corabase db push
 ```
 
 Toute modification qui n'est pas purement additive — une colonne renommée, un type restreint, un champ supprimé.
 
-Pour un Postgres Fly privé, ouvrez un tunnel avec `fly proxy 5432 -a <your-db-app>` et faites pointer `DATABASE_URL` vers `localhost:5432`. L'image runtime étant fournie sans la CLI, celle-ci ne s'exécute jamais à l'intérieur de la machine et une `release_command` ne peut pas non plus l'appeler. Pour des migrations versionnées, commitez les fichiers de migration avec `rebase db generate` et exécutez plutôt `rebase db migrate` en tant qu'étape de release.
+Pour un Postgres Fly privé, ouvrez un tunnel avec `fly proxy 5432 -a <your-db-app>` et faites pointer `DATABASE_URL` vers `localhost:5432`. L'image runtime étant fournie sans la CLI, celle-ci ne s'exécute jamais à l'intérieur de la machine et une `release_command` ne peut pas non plus l'appeler. Pour des migrations versionnées, commitez les fichiers de migration avec `corabase db generate` et exécutez plutôt `corabase db migrate` en tant qu'étape de release.
 
 ## Stockage de fichiers
 

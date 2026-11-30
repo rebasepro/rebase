@@ -5,8 +5,8 @@ import os from "os";
 import path from "path";
 import { pathToFileURL } from "url";
 
-import { isSchemaDefinitionError, type SchemaDefinitionError } from "@rebasepro/common";
-import { LEGACY_LAYOUT_REMEDY } from "@rebasepro/types";
+import { isSchemaDefinitionError, type SchemaDefinitionError } from "@corabase/common";
+import { LEGACY_LAYOUT_REMEDY } from "@corabase/types";
 import {
     compileLoadedSchema,
     isSchemaLoadError,
@@ -31,7 +31,7 @@ const write = (file: string, source: string): void => {
 };
 
 const table = (name: string, rls = `"admin-only"`, extra = ""): string => `
-import { defineTable, col } from "@rebasepro/types";
+import { defineTable, col } from "@corabase/types";
 export const ${name} = defineTable("${name}", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text() },
     rls: ${rls},${extra}
@@ -74,7 +74,7 @@ describe("loadBackendSchema — the index is authoritative", () => {
         write("posts.ts", table("posts"));
         write("authors.ts", table("authors"));
         write("index.ts", `
-import { defineView, col } from "@rebasepro/types";
+import { defineView, col } from "@corabase/types";
 export { posts } from "./posts";
 export { authors } from "./authors";
 export { posts as alsoPosts } from "./posts";
@@ -268,7 +268,7 @@ describe("loadBackendSchema — fails closed, end to end", () => {
     it("refuses a relation to a table the index does not list", async () => {
         write("authors.ts", table("authors"));
         write("posts.ts", `
-import { defineTable, col, rel } from "@rebasepro/types";
+import { defineTable, col, rel } from "@corabase/types";
 import { authors } from "./authors";
 export const posts = defineTable("posts", {
     columns: { id: col.uuid().primaryKey().defaultRandom() },
@@ -287,7 +287,7 @@ export const posts = defineTable("posts", {
 
     it("refuses two auth tables", async () => {
         const auth = (name: string): string => `
-import { defineAuthTable, col } from "@rebasepro/types";
+import { defineAuthTable, col } from "@corabase/types";
 export const ${name} = defineAuthTable("${name}", {
     columns: { id: col.uuid().primaryKey().defaultRandom() },
     rls: "admin-only"
@@ -367,7 +367,7 @@ describe("loadBackendSchema — a compiled schema whose relative imports have no
         fs.writeFileSync(path.join(root, "package.json"), `{ "type": "module" }\n`);
     });
 
-    it("says the import needs its extension, and that rebase build adds it — keeping Node's message", async () => {
+    it("says the import needs its extension, and that corabase build adds it — keeping Node's message", async () => {
         write("index.js", `export { users } from "./users";\n`);
         write("users.js", "export const users = 1;\n");
 
@@ -379,7 +379,7 @@ describe("loadBackendSchema — a compiled schema whose relative imports have no
         if (!isSchemaLoadError(error)) throw error;
         expect(error.file).toBe(path.join(path.resolve(dir), "index.js"));
         expect(error.message).toContain(`Cannot find module '${path.join(fs.realpathSync(dir), "users")}'`);
-        expect(error.message).toContain("The import `./users` in index.js has no extension, which Node's ESM loader needs on a relative import: write `./users.js` in the source, or build with `rebase build`, which adds it.");
+        expect(error.message).toContain("The import `./users` in index.js has no extension, which Node's ESM loader needs on a relative import: write `./users.js` in the source, or build with `corabase build`, which adds it.");
         expect(error.message).toContain("Every module in backend/schema must import cleanly");
     });
 
@@ -393,6 +393,6 @@ describe("loadBackendSchema — a compiled schema whose relative imports have no
 
         if (!isSchemaLoadError(error)) throw error;
         expect(error.message).toContain("Cannot find module");
-        expect(error.message).not.toContain("rebase build");
+        expect(error.message).not.toContain("corabase build");
     });
 });

@@ -1,6 +1,6 @@
-import { useTranslation } from "@rebasepro/app";
+import { useTranslation } from "@corabase/app";
 import type { FieldProps } from "../../types/fields";
-import type { NumberProperty, StringProperty } from "@rebasepro/cms-types";
+import type { NumberProperty, StringProperty } from "@corabase/cms-types";
 import React, { useCallback } from "react";
 
 import {
@@ -13,8 +13,8 @@ import {
     TextareaAutosize,
     TextField,
     XIcon
-} from "@rebasepro/ui";
-import { PreviewType } from "@rebasepro/cms-types";
+} from "@corabase/ui";
+import { PreviewType } from "@corabase/cms-types";
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { PropertyPreview } from "../../preview";

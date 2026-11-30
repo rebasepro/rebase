@@ -1,9 +1,9 @@
 /**
- * `rebase db branch` beside a client that holds the source open, and from a
+ * `corabase db branch` beside a client that holds the source open, and from a
  * checkout switched to a branch.
  *
  * - `create --force` disconnected the other sessions once, then copied. A
- *   client that reconnects — a running `rebase dev`'s realtime listener does —
+ *   client that reconnects — a running `corabase dev`'s realtime listener does —
  *   was back before `CREATE DATABASE … TEMPLATE` counted the sessions in about
  *   three tries of twenty, and the error then said to re-run with `--force`.
  *   The source now refuses new connections for the copy, and is opened again
@@ -12,7 +12,7 @@
  * - With `--force` passed, a refusal never says to pass `--force`.
  * - `prune --older-than 0d --yes` dropped the branch the checkout was switched
  *   to, which `delete` refuses. The CLI names that database to the driver
- *   (`REBASE_ACTIVE_BRANCH_DATABASE`), which keeps it and says so — and `list`
+ *   (`CORABASE_ACTIVE_BRANCH_DATABASE`), which keeps it and says so — and `list`
  *   marks it, where every branch had the same bullet.
  * - A forced create stopped mid-copy by anything but Ctrl-C or SIGTERM — a
  *   closed terminal (SIGHUP), a SIGKILL — left its source refusing every
@@ -108,7 +108,7 @@ describe("db branch with other clients connected, and from a switched checkout",
 
     beforeEach(() => {
         process.env.DATABASE_URL = container.connectionString;
-        delete process.env.REBASE_ACTIVE_BRANCH_DATABASE;
+        delete process.env.CORABASE_ACTIVE_BRANCH_DATABASE;
         workDir = fs.mkdtempSync(path.join(os.tmpdir(), "rebase-branch-force-"));
         process.chdir(workDir);
         stdout = [];
@@ -124,7 +124,7 @@ describe("db branch with other clients connected, and from a switched checkout",
     afterEach(() => {
         vi.restoreAllMocks();
         process.chdir(original.cwd);
-        delete process.env.REBASE_ACTIVE_BRANCH_DATABASE;
+        delete process.env.CORABASE_ACTIVE_BRANCH_DATABASE;
         if (original.DATABASE_URL === undefined) delete process.env.DATABASE_URL;
         else process.env.DATABASE_URL = original.DATABASE_URL;
         fs.rmSync(workDir, { recursive: true, force: true });
@@ -202,7 +202,7 @@ describe("db branch with other clients connected, and from a switched checkout",
     it("prune keeps the branch this checkout is switched to, says so, and list marks it", async () => {
         expect((await run(["db", "branch", "create", "mine"])).code).toBe(0);
         expect((await run(["db", "branch", "create", "other"])).code).toBe(0);
-        process.env.REBASE_ACTIVE_BRANCH_DATABASE = "rb_mine";
+        process.env.CORABASE_ACTIVE_BRANCH_DATABASE = "rb_mine";
 
         const listed = await run(["db", "branch", "list"]);
         expect(listed.said).toMatch(/● mine \(current — this checkout is on it\)/);
@@ -212,7 +212,7 @@ describe("db branch with other clients connected, and from a switched checkout",
         const pruned = await run(["db", "branch", "prune", "--older-than", "0d", "--yes"]);
         expect(pruned.code, pruned.said).toBe(0);
         expect(pruned.said).toContain("mine — this checkout is switched to it, so it is kept");
-        expect(pruned.said).toContain("rebase db branch switch --off");
+        expect(pruned.said).toContain("corabase db branch switch --off");
         expect(pruned.said).toMatch(/● other — 0 days old; branch and database will be dropped/);
         const left = await databases();
         expect(left).toContain("rb_mine");
@@ -248,7 +248,7 @@ describe("db branch with other clients connected, and from a switched checkout",
             }
             Object.assign(env, {
                 DATABASE_URL: urlFor(SOURCE),
-                // `@rebasepro/*` from this checkout's source, as the vitest aliases do.
+                // `@corabase/*` from this checkout's source, as the vitest aliases do.
                 TSX_TSCONFIG_PATH: path.resolve(pkgRoot, "../../tsconfig.typecheck.json")
             });
             return execa(process.execPath, ["--import", loader, path.join(pkgRoot, "src/cli.ts"), "db", "branch", "create", name, "--force"], {
@@ -308,7 +308,7 @@ describe("db branch with other clients connected, and from a switched checkout",
             const listed = await run(["db", "branch", "list"]);
 
             expect(listed.code, listed.said).toBe(0);
-            expect(listed.said).toContain(`"${SOURCE}" was refusing every connection — an interrupted \`rebase db branch create --force\` had closed it for the copy. It is open again.`);
+            expect(listed.said).toContain(`"${SOURCE}" was refusing every connection — an interrupted \`corabase db branch create --force\` had closed it for the copy. It is open again.`);
             expect(await allowsConnections(SOURCE)).toBe(true);
 
             // Said once, for a database that was closed, and never otherwise.
@@ -416,13 +416,13 @@ describe("db branch with other clients connected, and from a switched checkout",
                 const banner = diagnoseDbError(refused, urlFor(SOURCE)) ?? "";
                 expect(banner).toContain(`Database "${SOURCE}" at`);
                 expect(banner).toContain("is closed to new connections");
-                expect(banner).toContain("rebase db branch list");
+                expect(banner).toContain("corabase db branch list");
                 expect(banner).toContain(`ALTER DATABASE "${SOURCE}" ALLOW_CONNECTIONS true;`);
 
                 // And the check every driver command runs first stops on it, saying the same.
                 await expect(checkDatabaseConnectivity(urlFor(SOURCE))).rejects.toThrow(Exited);
                 const said = stderr.join("\n");
-                expect(said).toContain("rebase db branch list");
+                expect(said).toContain("corabase db branch list");
                 expect(said).toContain(`ALTER DATABASE "${SOURCE}" ALLOW_CONNECTIONS true;`);
             } finally {
                 await admin.query(`ALTER DATABASE "${SOURCE}" ALLOW_CONNECTIONS true`);

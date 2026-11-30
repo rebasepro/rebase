@@ -1,5 +1,5 @@
 ---
-sourceHash: 16a76ee38e2288d4
+sourceHash: 9441dcfa11737103
 title: Stockage et fichiers
 sidebar_label: Stockage
 description: Téléversez, téléchargez, listez et supprimez des fichiers à l'aide du module de stockage du SDK typé Corabase.
@@ -89,7 +89,7 @@ Le SDK met en cache les URL signées afin d'éviter les appels serveur redondant
 Un texte qui intègre un fichier — par exemple les images dans un champ Markdown — ne peut pas non plus contenir d'URL privée ; il utilise donc une **référence de stockage** à la place : `rebase-storage:posts/cover.png`, avec `?storageId=media` lorsque le fichier se trouve dans une source nommée. C'est ce que l'éditeur Markdown du panneau d'administration enregistre pour une image téléversée. Remplacez les références par des URL lors du rendu du texte :
 
 ```typescript
-import { resolveStorageReferences } from "@rebasepro/client";
+import { resolveStorageReferences } from "@corabase/client";
 
 const post = await client.data.table("posts").findById("post-1");
 const body = await resolveStorageReferences(String(post?.body ?? ""), client);

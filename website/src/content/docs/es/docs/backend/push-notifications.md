@@ -1,5 +1,5 @@
 ---
-sourceHash: e840124a76b29f53
+sourceHash: 0ff927335d776c00
 title: Notificaciones push
 sidebar_label: Notificaciones push
 description: Web Push para los navegadores de tus usuarios — Chrome, Firefox, Edge y Safari en iPhone, iPad y Mac — enviado desde funciones y tareas cron con rebase.push.
@@ -27,13 +27,13 @@ Requiere tres piezas:
 Push está desactivado hasta que lo habilites.
 
 :::note[Dónde va esto]
-**Runtime gestionado** — `REBASE_PUSH=true` en `.env`.
+**Runtime gestionado** — `CORABASE_PUSH=true` en `.env`.
 
 **Ejected** — `push: true` en `initializeRebaseBackend({ … })`.
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 await initializeRebaseBackend({
     app,
@@ -53,9 +53,9 @@ firmados con la clave privada correspondiente. Configura el par y una dirección
 que los servicios push puedan comunicarse contigo:
 
 ```bash
-REBASE_VAPID_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
-REBASE_VAPID_PRIVATE_KEY=UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls
-REBASE_VAPID_SUBJECT=mailto:ops@example.com
+CORABASE_VAPID_PUBLIC_KEY=BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+CORABASE_VAPID_PRIVATE_KEY=UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls
+CORABASE_VAPID_SUBJECT=mailto:ops@example.com
 ```
 
 Genera un par una sola vez con `npx web-push generate-vapid-keys` y consérvalo. Si
@@ -63,8 +63,8 @@ cambias las claves, todas las suscripciones existentes dejarán de recibir mensa
 navegador tendrá que suscribirse de nuevo, lo cual hace `client.push.subscribe()` por sí
 mismo la próxima vez que se ejecute.
 
-`REBASE_VAPID_SUBJECT` es una dirección `mailto:` o una URL `https://`. Apple rechaza
-los mensajes que no incluyan una válida. Si no está configurado, se utilizará el origen de `REBASE_PUBLIC_URL`
+`CORABASE_VAPID_SUBJECT` es una dirección `mailto:` o una URL `https://`. Apple rechaza
+los mensajes que no incluyan una válida. Si no está configurado, se utilizará el origen de `CORABASE_PUBLIC_URL`
 cuando este sea `https`.
 
 **En desarrollo** puedes omitir todo esto. Si no hay claves configuradas, el servidor
@@ -109,7 +109,7 @@ Con un usuario que haya iniciado sesión, registra el worker y suscríbete. Llam
 un clic, ya que Safari solo solicita permisos dentro de un gesto de usuario:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "https://api.example.com" });
 
@@ -140,7 +140,7 @@ Arroja un `RebaseClientError` con uno de los siguientes códigos:
 Para detener las notificaciones en este navegador:
 
 ```typescript
-import { createRebaseClient } from "@rebasepro/client";
+import { createRebaseClient } from "@corabase/client";
 
 const client = createRebaseClient({ baseUrl: "https://api.example.com" });
 
@@ -154,7 +154,7 @@ const subscription = await client.push.getSubscription(); // ahora es null
 de trabajos (job handlers), al igual que `rebase.email`.
 
 ```typescript
-import { defineCron, rebase } from "@rebasepro/server";
+import { defineCron, rebase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 9 * * *",
@@ -190,7 +190,7 @@ Pasa una función en lugar de un objeto y se llamará una vez por cada navegador
 esa suscripción:
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 const words: Record<string, { title: string; body: string }> = {
     en: { title: "Ada is asking you to a game", body: "Tap to join" },
@@ -218,7 +218,7 @@ antes de enviar nada, al igual que una opción no válida.
 ### Quién tiene las notificaciones activadas
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 const browsers = await rebase.push.subscriptionsOf("user-123");
 // [{ id, userId, endpointHost: "web.push.apple.com", lang: "es", createdAt, lastSentAt }]
@@ -240,7 +240,7 @@ id de suscripción. `subscribe()` devuelve ese id en el navegador y
 
 ```typescript
 // backend/schema/reminder-settings.ts
-import { col, defineTable } from "@rebasepro/server/schema";
+import { col, defineTable } from "@corabase/server/schema";
 
 export const reminderSettings = defineTable("reminder_settings", {
     columns: {
@@ -258,7 +258,7 @@ Una tarea cron cada hora lee entonces las filas programadas para esa hora y env�
 navegadores:
 
 ```typescript
-import { defineCron, rebase } from "@rebasepro/server";
+import { defineCron, rebase } from "@corabase/server";
 
 export default defineCron({
     schedule: "0 * * * *",
@@ -303,7 +303,7 @@ una dirección interna. Para permitir otro servicio push, por ejemplo un doble d
 inclúyelo en `push.allowedHosts`:
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
+import { initializeRebaseBackend } from "@corabase/server";
 
 await initializeRebaseBackend({
     app,
@@ -330,7 +330,7 @@ el estado del servicio push. El remitente integrado firma, cifra y envía con
 `fetch`. Para enviar a través de un relay o registrar mensajes en pruebas, pasa el tuyo propio:
 
 ```typescript
-import { initializeRebaseBackend, type PushSender } from "@rebasepro/server";
+import { initializeRebaseBackend, type PushSender } from "@corabase/server";
 
 const recorded: string[] = [];
 const sender: PushSender = {
@@ -347,7 +347,7 @@ await initializeRebaseBackend({
 });
 ```
 
-`createWebPushSender(keys, subject)` de `@rebasepro/server` construye el remitente
+`createWebPushSender(keys, subject)` de `@corabase/server` construye el remitente
 integrado, en caso de que desees envolverlo.
 
 ## Relacionado

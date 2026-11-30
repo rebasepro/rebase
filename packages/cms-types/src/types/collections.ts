@@ -1,17 +1,17 @@
 import type { CollectionCallbacks } from "./entity_callbacks";
-import type { AuthCollectionContext, AuthCollectionCreateResult, AuthCollectionResetResult } from "@rebasepro/types";
+import type { AuthCollectionContext, AuthCollectionCreateResult, AuthCollectionResetResult } from "@corabase/types";
 
 import type { EnumValues, Properties, PostgresProperties, FirebaseProperties } from "./properties";
 
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 import type { Relation } from "./relation_kinds";
-import type { SecurityRule } from "@rebasepro/types";
-import type { RoleDefinition, ScopeDefinition } from "@rebasepro/types";
-import { getDataSourceCapabilities } from "@rebasepro/types";
-import type { WhereFilterOp, FilterValues } from "@rebasepro/types";
-import type { SearchConfig } from "@rebasepro/types";
+import type { SecurityRule } from "@corabase/types";
+import type { RoleDefinition, ScopeDefinition } from "@corabase/types";
+import { getDataSourceCapabilities } from "@corabase/types";
+import type { WhereFilterOp, FilterValues } from "@corabase/types";
+import type { SearchConfig } from "@corabase/types";
 import type { CollectionIndex } from "./indexes";
-import type { CollectionTenantConfig } from "@rebasepro/types";
+import type { CollectionTenantConfig } from "@corabase/types";
 
 /**
  * Base interface containing all driver-agnostic collection properties.
@@ -800,7 +800,7 @@ export interface AuthCollectionConfig {
      *
      * Set to `false` to disable, or pass a custom `EntityAction` to replace the UI.
      *
-     * The object form is an `EntityAction` from `@rebasepro/cms-types`, typed
+     * The object form is an `EntityAction` from `@corabase/cms-types`, typed
      * here as `object` because it is a React component with admin controllers in
      * its props and nothing on the server reads it — only whether the built-in
      * action is injected, which is the boolean.

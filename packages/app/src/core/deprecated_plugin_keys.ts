@@ -1,5 +1,5 @@
-import type { RebasePlugin } from "@rebasepro/cms-types";
-import { warnDeprecated } from "@rebasepro/common";
+import type { RebasePlugin } from "@corabase/cms-types";
+import { warnDeprecated } from "@corabase/common";
 
 /**
  * Warn, once per plugin and key, about plugin keys that are declared on

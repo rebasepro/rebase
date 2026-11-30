@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { EntityStatus } from "@rebasepro/types";
-import type { FormexController } from "@rebasepro/forms";
+import type { EntityStatus } from "@corabase/types";
+import type { FormexController } from "@corabase/forms";
 import { useSafeSnackbarController } from "../collection_editor/useSafeSnackbarController";
 
 /**

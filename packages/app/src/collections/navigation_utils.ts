@@ -1,7 +1,7 @@
 
 
-import { getSubcollections } from "@rebasepro/cms-types";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import { getSubcollections } from "@corabase/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 
 export function removeInitialAndTrailingSlashes(s: string): string {
     return removeInitialSlash(removeTrailingSlash(s));

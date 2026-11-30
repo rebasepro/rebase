@@ -1,5 +1,5 @@
 ---
-sourceHash: 68889fa478e78c27
+sourceHash: 8b2c831696c64cf7
 title: Colonnes
 sidebar_label: Colonnes
 description: "Chaque constructeur et modificateur col.* : le type Postgres créé, le type lu et écrit par un client, et ce que l'API applique — nullabilité, valeurs par défaut, stamps, validation, ensembles de valeurs fermés, accès et stockage."
@@ -8,7 +8,7 @@ description: "Chaque constructeur et modificateur col.* : le type Postgres cré�
 Une colonne est un constructeur `col.*`, affiné par des modificateurs. Le constructeur détermine le type Postgres ; les modificateurs définissent tout le reste : si la colonne peut être nulle, sa valeur par défaut, sa validation, et qui peut la lire et l'écrire.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -108,7 +108,7 @@ Les colonnes acceptent les valeurs nulles par défaut. `.notNull()` et `.primary
 Une valeur par défaut correspond à `.default()`, `` .default(sql`…`) ``, `.defaultNow()`, `.dbDefault()`, `.serverDefault()`, `.defaultRandom()`, `.generatedByDefaultAsIdentity()`, un stamp ou un constructeur serial. Une colonne dotée d'une valeur par défaut peut être omise lors d'une création :
 
 ```ts
-import { defineTable, col, sql } from "@rebasepro/server/schema";
+import { defineTable, col, sql } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -148,7 +148,7 @@ Une colonne ne peut contenir qu'un seul stamp. En appeler un second différent l
 `.userId()` indique qu'une colonne contient l'identifiant d'un utilisateur. Il s'agit d'une sémantique, pas d'un type : la colonne reste de type `text` (ou `varchar`, `char`, `uuid`), et le descripteur fourni par le serveur porte la mention `semantic: "user"`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -189,7 +189,7 @@ Cela fonctionne sur `col.text()`, `col.varchar()`, `col.char()` et `col.uuid()`,
 Une `RegExp` est stockée sous la forme de sa source et de ses indicateurs (flags), et une borne `Date` sous la forme de sa chaîne ISO, de sorte que les règles transmises sur le réseau sont celles que le serveur vérifie.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const signups = defineTable("signups", {
     columns: {
@@ -215,7 +215,7 @@ Deux façons de n'accepter que certaines valeurs :
 Tous typent la colonne comme l'union de leurs valeurs : `status` ci-dessous est `"draft" | "published"` sur la ligne, `kind` est `"news" | "guide"`, et `rating` est `1 | 2 | 3 | 4 | 5`.
 
 ```ts
-import { defineTable, col, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, pgEnum } from "@corabase/server/schema";
 
 const reviewStatus = pgEnum("review_status", ["draft", "published"]);
 
@@ -262,7 +262,7 @@ La sécurité au niveau des lignes (RLS) détermine les lignes auxquelles un app
 `col.storage(options)` contient le chemin d'un fichier dans un bucket de stockage. La route d'upload applique `accept` et `maxBytes`, et le nettoyage des fichiers orphelins considère le fichier comme référencé tant qu'une ligne conserve son chemin. `.multiple()` permet à la colonne de contenir plusieurs chemins (`TEXT[]`).
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {

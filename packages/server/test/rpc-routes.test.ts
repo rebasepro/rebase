@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { Hono, type MiddlewareHandler } from "hono";
-import type { CallerSqlOptions } from "@rebasepro/types";
+import type { CallerSqlOptions } from "@corabase/types";
 import { defineRpc, json } from "../src/schema/index";
 import { createRpcRouter } from "../src/rpc/rpc-routes";
 import type { HonoEnv } from "../src/api/types";

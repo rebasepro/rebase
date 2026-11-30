@@ -1,5 +1,5 @@
 ---
-sourceHash: 78ee353c05b95d09
+sourceHash: 98e4a8dfad9c7277
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable gibt an, wie sich die Collection einer Tabelle von dem unterscheidet, was das CMS ableitet: Labels, Icon, Ansichten, Kanban, Display-Slots, Formular-Layout, Aktionen und feldbezogene Optionen mit React-Komponenten, die als Wert importiert werden. Jede Option mit Typ und Auswirkung."
@@ -14,7 +14,7 @@ jede andere importiert wird.
 
 ```tsx
 // frontend/src/cms/posts.tsx
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { posts } from "../../../backend/schema/posts";
 import { CustomMarkdownEditor } from "../../../../../components/CustomMarkdownEditor";
 
@@ -431,7 +431,7 @@ Schlüssel in `previewFields` oder weisen Sie dem Feld eine `Preview`-Komponente
 | Option | Typ | Auswirkung |
 |---|---|---|
 | `previewFields` | `string[]` | Felder des Ziels, die im Chip für eine verknüpfte Zeile angezeigt werden. Maximal drei finden Platz. |
-| `defaultValue` | `EntityRelation \| EntityRelation[]` | Verknüpfte Zeile(n), mit denen das Formular eines neuen Datensatzes initial befüllt wird: `new EntityRelation(id, "<target slug>")` (`EntityRelation` aus `@rebasepro/cms-types`) oder eine Liste für To-Many-Relationen. Wird erst beim Speichern des Formulars geschrieben. Der spalteneigene Standardwert lautet `.default()` auf der Spalte. |
+| `defaultValue` | `EntityRelation \| EntityRelation[]` | Verknüpfte Zeile(n), mit denen das Formular eines neuen Datensatzes initial befüllt wird: `new EntityRelation(id, "<target slug>")` (`EntityRelation` aus `@corabase/cms-types`) oder eine Liste für To-Many-Relationen. Wird erst beim Speichern des Formulars geschrieben. Der spalteneigene Standardwert lautet `.default()` auf der Spalte. |
 | `widget` | `"select" \| "dialog"` | Art und Weise, wie eine verknüpfte Zeile ausgewählt wird. |
 | `fixedFilter` | `FilterValues` | Bietet nur Zeilen an, die diesen Filter erfüllen. |
 | `includeId` | `boolean` | Zeigt die ID der verknüpften Zeile in Vorschauen an. |
@@ -462,7 +462,7 @@ für Schicht zusammengesetzt:
 Eine standardmäßig generierte `App.tsx` bindet die Datei bereits ein:
 
 ```tsx
-import { RebaseCMS } from "@rebasepro/cms";
+import { RebaseCMS } from "@corabase/cms";
 import { tableCustomizations } from "./cms";
 import uiConfig from "./cms/ui-config.json";
 
@@ -474,7 +474,7 @@ Ansichtsmodi, Spaltenreihenfolge, ausgeblendete Spalten, Enum-Labels und -Farben
 Kanban und Abfragestandards. Ein Schema-Fakt gelangt niemals dorthin; diese
 befinden sich in `backend/schema`.
 
-`rebase build` übernimmt `frontend/src/cms/ui-config.json` in das Bundle
+`corabase build` übernimmt `frontend/src/cms/ui-config.json` in das Bundle
 (`entry.uiConfig`), sodass ein bereitgestelltes Backend diese ebenfalls kennt:
 `GET /api/admin/ui-config` liefert sie als `shipped` neben den Workspace- und
 Benutzerebenen aus. MCP-Ansichten und `describe_table` fassen dieselben drei
@@ -482,11 +482,11 @@ Ebenen zusammen – die Datei, den Workspace und die benutzereigene Ebene (keine
 einem API-Schlüssel) –, sodass ein Agent genau die Labels, Reihenfolgen, ausgeblendeten
 Spalten und Enum-Labels sieht wie ein Benutzer im Panel.
 
-`rebase verify` prüft jeden `customizeTable`-Aufruf in `frontend/src/cms` gegen die
+`corabase verify` prüft jeden `customizeTable`-Aufruf in `frontend/src/cms` gegen die
 Tabellen, ohne ihn auszuführen: Es erkennt Anpassungen für Tabellen oder Felder, die
 nicht existieren, erforderliche Spalten, die das Formular ausblendet, doppelt angepasste
 Tabellen, eine `ui-config.json`, die an kein `<RebaseCMS>` übergeben wird, sowie
-Vite-Konfigurationen ohne `rebaseBackendGuard()`. Siehe [`rebase verify`](/docs/cli/#rebase-verify).
+Vite-Konfigurationen ohne `rebaseBackendGuard()`. Siehe [`corabase verify`](/docs/cli/#corabase-verify).
 
 ## Nächste Schritte
 

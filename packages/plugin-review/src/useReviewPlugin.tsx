@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import type { AnySlotContribution, CollectionActionsProps, RebasePlugin } from "@rebasepro/cms-types";
+import type { AnySlotContribution, CollectionActionsProps, RebasePlugin } from "@corabase/cms-types";
 import type { ReviewConfig } from "./config/types";
 import { ReviewQueueButton } from "./components/ReviewQueueButton";
 
@@ -16,7 +16,7 @@ import { ReviewQueueButton } from "./components/ReviewQueueButton";
  *
  * @example
  * ```tsx
- * import { useReviewPlugin } from "@rebasepro/plugin-review";
+ * import { useReviewPlugin } from "@corabase/plugin-review";
  * import { review } from "../config/review";
  *
  * const reviewPlugin = useReviewPlugin(review);

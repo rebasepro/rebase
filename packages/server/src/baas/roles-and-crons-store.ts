@@ -11,7 +11,7 @@ import {
     validateScopes,
     type AccessModel,
     type SQLAdmin
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { ApiError, errorHandler } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { callerScopes, hasScope, scopeMissing } from "../auth/access";

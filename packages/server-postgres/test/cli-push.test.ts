@@ -1,5 +1,5 @@
 /**
- * What `rebase db push` runs after the dry-run, in order.
+ * What `corabase db push` runs after the dry-run, in order.
  *
  * A push whose dry-run said "Schema is synced" — the common re-run — used to
  * run `atlas schema apply` a second time anyway. Atlas planned the same diff

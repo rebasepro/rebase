@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { AdminCollection } from "@rebasepro/cms-types";
+import type { AdminCollection } from "@corabase/cms-types";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -39,7 +39,7 @@ function FormStub({ row, children }: { row?: { title?: unknown }, children?: Rea
     </div>;
 }
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const data = { table: () => ({}) };
     const rebaseContext = {};
     const customization = { plugins: [], propertyConfigs: {}, entityActions: [], entityViews: [], components: {}, resolvedSlots: [] };
@@ -62,7 +62,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useAdminContext", () => ({ useAdminContext: () => ({ sidePanelController: { open: () => undefined } }) }));
@@ -70,7 +70,7 @@ jest.mock("../../src/components/SideDialogs", () => ({
     useSideDialogContext: () => ({ close: () => undefined, setBlocked: () => undefined })
 }));
 
-import { AuthControllerContext, RebaseI18nProvider } from "@rebasepro/app";
+import { AuthControllerContext, RebaseI18nProvider } from "@corabase/app";
 import { EditViewBinding } from "../../src/components/EditViewBinding";
 import { UrlContext } from "../../src/hooks/navigation/contexts/UrlContext";
 import { fakeAuthController, fakeUser } from "../helpers/fakes";

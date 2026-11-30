@@ -7,7 +7,7 @@
  * Frozen with the model: these are the rules the derived names the database
  * already holds were computed with. Never "improve" one.
  */
-import { generateForeignKeyName, toSnakeCase, toWireKey } from "@rebasepro/utils";
+import { generateForeignKeyName, toSnakeCase, toWireKey } from "@corabase/utils";
 
 import {
     isLegacyPostgresCollection,

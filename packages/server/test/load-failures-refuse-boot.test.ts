@@ -4,8 +4,8 @@ import fs from "fs";
 import { createServer } from "node:http";
 import os from "os";
 import path from "path";
-import type { BackendBootstrapper, InitializedDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, InitializedDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 
 import { reportBootFailure } from "../src/boot/boot";
 import { bootEnvExtension } from "../src/boot/env";
@@ -175,13 +175,13 @@ describe("files that failed to load", () => {
     });
 });
 
-describe("REBASE_REQUIRE_FILES_LOADED", () => {
-    const read = (value: string | undefined) => bootEnvExtension.shape.REBASE_REQUIRE_FILES_LOADED.parse(value);
+describe("CORABASE_REQUIRE_FILES_LOADED", () => {
+    const read = (value: string | undefined) => bootEnvExtension.shape.CORABASE_REQUIRE_FILES_LOADED.parse(value);
 
     it("reaches the backend from a bundle boot, since a variable nothing passes on does nothing", () => {
         const source = fs.readFileSync(path.join(__dirname, "../src/boot/boot.ts"), "utf8");
         const call = source.slice(source.indexOf("= await createRebaseBackend({"));
-        expect(call.slice(0, call.indexOf("\n    });"))).toContain("requireFilesLoaded: env.REBASE_REQUIRE_FILES_LOADED");
+        expect(call.slice(0, call.indexOf("\n    });"))).toContain("requireFilesLoaded: env.CORABASE_REQUIRE_FILES_LOADED");
     });
 
     it("is off unless asked for, blank included", () => {

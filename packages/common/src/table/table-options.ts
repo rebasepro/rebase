@@ -1,5 +1,5 @@
-import type { ColumnDescriptor, TableDescriptor, TenantDescriptor } from "@rebasepro/types";
-import { DEFAULT_TENANT_BYPASS_ROLES } from "@rebasepro/types";
+import type { ColumnDescriptor, TableDescriptor, TenantDescriptor } from "@corabase/types";
+import { DEFAULT_TENANT_BYPASS_ROLES } from "@corabase/types";
 import { DEFAULT_TABLE_SCHEMA } from "../schema/derive-names";
 
 /**

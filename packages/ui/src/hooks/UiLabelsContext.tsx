@@ -6,7 +6,7 @@ import React, { createContext, useContext, useMemo } from "react";
  * the table's error title, the search bar's names, the split view's back
  * button and divider, the metric blocks' change and period phrases, and the
  * relative-time phrases of `formatRelativeTime`
- * (`@rebasepro/utils`).
+ * (`@corabase/utils`).
  *
  * A label that carries a value is a function of it, so a translation can
  * choose its own plural form.
@@ -53,7 +53,7 @@ export interface UiLabels {
      * tag (`"de"`, `"pt-BR"`). The runtime's own when absent.
      */
     locale?: string;
-    /** The phrases `formatRelativeTime` (`@rebasepro/utils`) takes as `labels`. */
+    /** The phrases `formatRelativeTime` (`@corabase/utils`) takes as `labels`. */
     relativeTime: UiRelativeTimeLabels;
 }
 
@@ -110,7 +110,7 @@ export interface UiLabelsProviderProps {
 }
 
 /**
- * Gives the kit's own words in another language. `@rebasepro/app` mounts one
+ * Gives the kit's own words in another language. `@corabase/app` mounts one
  * filled from its translations; without a provider the kit speaks English.
  *
  * @example

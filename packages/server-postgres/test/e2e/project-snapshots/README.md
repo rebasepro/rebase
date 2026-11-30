@@ -94,12 +94,12 @@ nothing about whether an upgrade preserved it.
 4. **the tables are still locked** — RLS on, policies present. An upgrade that
    leaves a table readable by every signed-in user is the fail-open case;
 5. **a stale generated schema is diagnosed** — the boot either resolves or fails
-   naming the generated file and `rebase schema generate`, and never advises
+   naming the generated file and `corabase schema generate`, and never advises
    pinning a column the migration has just moved away from. Following that advice
    is what turned a recoverable state into a broken config.
 
 Requires Docker. Run it with:
 
 ```bash
-pnpm --filter @rebasepro/server-postgres test:e2e project-upgrade
+pnpm --filter @corabase/server-postgres test:e2e project-upgrade
 ```

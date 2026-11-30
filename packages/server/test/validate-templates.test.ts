@@ -31,7 +31,7 @@ afterAll(() => {
     for (const dir of scratch) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-/** A preset's `backend/schema` as `rebase init` lays it out: the blog's, minus its tables, with the preset's over it. */
+/** A preset's `backend/schema` as `corabase init` lays it out: the blog's, minus its tables, with the preset's over it. */
 function presetSchema(preset: string): string {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), `rebase-template-${preset}-`));
     scratch.push(root);

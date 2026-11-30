@@ -1,5 +1,5 @@
 ---
-sourceHash: 09d7f8ebbca60d6e
+sourceHash: 8082a2714fcd6a36
 title: Schema as Code
 sidebar_label: Schema as Code
 description: Cómo Corabase utiliza las tablas de TypeScript en backend/schema como la única fuente de verdad para el esquema de su base de datos, API, SDK y panel de administración.
@@ -43,7 +43,7 @@ Tus tablas se leen una vez y se emiten de dos formas: como un esquema de Drizzle
                                   │
             ┌─────────────────────┴─────────────────────┐
             ▼                                           ▼
-   rebase schema generate                   (db push and db generate write
+   corabase schema generate                   (db push and db generate write
             │                               the SQL below on every run, into
             ▼                               .rebase/sql/, which is not committed)
   backend/src/schema.generated.ts                       │
@@ -55,12 +55,12 @@ Tus tablas se leen una vez y se emiten de dos formas: como un esquema de Drizzle
                                                         │
                                           ┌─────────────┴─────────────┐
                                           ▼                           ▼
-                                   rebase db push              rebase db generate
+                                   corabase db push              corabase db generate
                                    Atlas plans the diff        Atlas writes the diff
                                    and applies it now          to drizzle/migrations/
                                           │                           │
                                           │                           ▼
-                                          │                    rebase db migrate
+                                          │                    corabase db migrate
                                           │                    applies them in order
                                           └─────────────┬─────────────┘
                                                         ▼
@@ -75,7 +75,7 @@ Dada esta tabla:
 
 <!-- schema-sample: table -->
 ```ts
-import { defineTable, col, sql } from "@rebasepro/server/schema";
+import { defineTable, col, sql } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -146,7 +146,7 @@ Cuando Corabase actualiza el esquema de la base de datos, mapea las tablas que d
 1. **Exclusión de tablas no mapeadas**: Antes de cada push, la CLI lista todas las tablas y vistas en la base de datos y le pasa a Atlas un `--exclude` para cada una a la que ninguna tabla declarada (o tabla de unión/junction de una tabla declarada) esté mapeada, de modo que Atlas nunca planifique un cambio sobre ella. Si no se puede leer la base de datos, el push se interrumpe en lugar de ejecutarse con una lista parcial.
 2. **Esquemas que no declaras**: El esquema `rebase` (tablas de autenticación, funciones auxiliares de RLS, la tabla de revisiones de Atlas), cualquier esquema `auth` y cualquier otro esquema en el que no resida ninguna tabla declarada —el de otra aplicación, o los esquemas `storage`, `realtime` y `extensions` de una base de datos Supabase— se excluyen por completo, de modo que un push nunca pueda planificar un `DROP SCHEMA … CASCADE`. Cualquier tipo enum (o dominio) que utilice la columna de una tabla no mapeada se excluye junto con ella, a menos que una tabla declarada también lo utilice.
 3. **Objetos que Atlas no puede modelar**: Las columnas de búsqueda, los índices vectoriales y los triggers también se excluyen de Atlas y se aplican desde sus propios archivos generados.
-4. **Control de cambios destructivos (Destructive-Change Gate)**: `rebase db push` ejecuta primero el plan en seco (dry-run). Cualquier sentencia que destruya datos —una columna o tabla eliminada, un cambio de tipo con pérdida de datos— detiene el push: en una terminal te pedirá que escribas `yes`, y en entornos sin terminal (CI, scripts, agentes) se rechazará a menos que pases `--allow-destructive`.
+4. **Control de cambios destructivos (Destructive-Change Gate)**: `corabase db push` ejecuta primero el plan en seco (dry-run). Cualquier sentencia que destruya datos —una columna o tabla eliminada, un cambio de tipo con pérdida de datos— detiene el push: en una terminal te pedirá que escribas `yes`, y en entornos sin terminal (CI, scripts, agentes) se rechazará a menos que pases `--allow-destructive`.
 5. **Propiedad de índices por nombre**: Los índices son el único objeto que reside *en* una tabla mapeada, por lo que el filtrado de tablas no puede protegerlos — y anteriormente un push planificaba un `DROP INDEX` para cualquier índice ausente en el estado deseado, lo que afectaba a todos los creados manualmente. Corabase ahora nombra los índices que genera como `<table>_<columns>_ix_<7 hex>` (`_ux_` cuando es único), un formato que ningún otro generador de nombres produce aquí, y excluye todo lo demás de la comparación por nombre. Un índice que hayas escrito a mano, o que provenga de una introspección, nunca se toca; una declaración que elimines sí se descarta, lo cual es el comportamiento esperado. Consulta **[Índices](/docs/backend/indexes)**.
 
 ## Próximos pasos

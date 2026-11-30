@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Every `import { … } from "@rebasepro/…"` in a doc names something that exists.
+ * Every `import { … } from "@corabase/…"` in a doc names something that exists.
  *
  * ## What this catches
  *
@@ -12,7 +12,7 @@
  * It had two live instances on 2026-08-27:
  *
  *  - `rebase-backend-postgres`'s SKILL.md told people to
- *    `import { initializeRebaseBackend, configureJwt } from "@rebasepro/server"`
+ *    `import { initializeRebaseBackend, configureJwt } from "@corabase/server"`
  *    as the FIX for a confusing dual-package error — and `configureJwt` was
  *    internal, so the remedy for a hard-to-diagnose failure was itself a failure.
  *    (Fixed by exporting it: the advice was right.)
@@ -24,7 +24,7 @@
  *
  * `contracts/server.api.txt` is the recorded public surface of exactly the
  * packages the runtime provides, so it is the authority for those and for
- * nothing else. Imports from any other package — `@rebasepro/ui`,
+ * nothing else. Imports from any other package — `@corabase/ui`,
  * `/admin`, `/server-postgres` — are skipped rather than guessed at: a check
  * that reports names it has no baseline for is a check people learn to ignore.
  */
@@ -39,11 +39,11 @@ const RED = "\x1b[0;31m", GREEN = "\x1b[0;32m", DIM = "\x1b[2m", NC = "\x1b[0m";
 
 /** The packages `contracts/server.api.txt` actually records. */
 const COVERED = new Set([
-    "@rebasepro/server",
-    "@rebasepro/types",
-    "@rebasepro/common",
-    "@rebasepro/utils",
-    "@rebasepro/client"
+    "@corabase/server",
+    "@corabase/types",
+    "@corabase/common",
+    "@corabase/utils",
+    "@corabase/client"
 ]);
 
 const DOC_ROOTS = ["tooling/rebase-agent-skills/skills", "docs", "website/src/content/docs"];
@@ -60,7 +60,7 @@ const HISTORICAL = [/CHANGELOG\.md$/i, /\/audits\//];
  * An upgrade page for an EARLIER version may import what a later release
  * removed, and only that: the same rule `verify:docs` applies to history
  * (`docs-verify/history.mjs`, fed by `removed-in-<release>.json`). The
- * 0.17 → 0.18 guide names `isRelationRequired` from `@rebasepro/common`, which
+ * 0.17 → 0.18 guide names `isRelationRequired` from `@corabase/common`, which
  * was right for 0.18 and is gone in 0.31; any other unknown name there still fails.
  */
 const REMOVED = loadRemovedNames();
@@ -102,7 +102,7 @@ const problems = [];
 for (const rel of files) {
     if (HISTORICAL.some(re => re.test(rel))) continue;
     const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
-    for (const m of text.matchAll(/import\s*\{([^}]+)\}\s*from\s*["'](@rebasepro\/[a-z-]+)["']/g)) {
+    for (const m of text.matchAll(/import\s*\{([^}]+)\}\s*from\s*["'](@corabase\/[a-z-]+)["']/g)) {
         if (!COVERED.has(m[2])) continue;
         for (let name of m[1].split(",")) {
             name = name.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0].trim();

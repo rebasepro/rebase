@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
-import { policy, type SecurityRule } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { policy, type SecurityRule } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { ensureTablePolicies } from "../src/schema/ensure-policies";
 import type { Queryable } from "../src/schema/ensure-tables";
 import { generatePostgresPoliciesDdl } from "../src/schema/generate-postgres-ddl-logic";

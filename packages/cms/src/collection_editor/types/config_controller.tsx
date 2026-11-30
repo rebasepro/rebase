@@ -1,7 +1,7 @@
 import type React from "react";
-import type { TableDescriptor, TablePatch, UnmappedTable } from "@rebasepro/types";
-import type { Property } from "@rebasepro/cms-types";
-import { NavigationGroupMapping, AdminCollection } from "@rebasepro/cms-types";
+import type { TableDescriptor, TablePatch, UnmappedTable } from "@corabase/types";
+import type { Property } from "@corabase/cms-types";
+import { NavigationGroupMapping, AdminCollection } from "@corabase/cms-types";
 
 export interface CollectionsSetupInfo {
     status: "ongoing" | "complete" | "error";

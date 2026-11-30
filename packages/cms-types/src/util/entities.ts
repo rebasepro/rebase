@@ -1,6 +1,6 @@
 import {
     EntityStatus
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     Entity,
     EntityValues
@@ -15,7 +15,7 @@ import {
     Property
 } from "../types/properties";
 import { DEFAULT_ONE_OF_TYPE, DEFAULT_ONE_OF_VALUE } from "./one_of";
-import { mergeDeep } from "@rebasepro/utils";
+import { mergeDeep } from "@corabase/utils";
 
 export function isPropertyBuilder(property?: Property) {
     return typeof property?.dynamicProps === "function";

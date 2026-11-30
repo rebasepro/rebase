@@ -1,9 +1,9 @@
 /**
- * `rebase db pull`'s restore, against a real Postgres in Docker.
+ * `corabase db pull`'s restore, against a real Postgres in Docker.
  *
  * A pull replaces the local database's contents, and `pg_restore --clean` did
  * not: it drops the objects the dump holds, one by one and without CASCADE, so
- * anything local the source lacks gets in its way. After `rebase db migrate`
+ * anything local the source lacks gets in its way. After `corabase db migrate`
  * (which creates `rebase.atlas_schema_revisions`), every pull from a database
  * that had never run it ended in
  *
@@ -33,7 +33,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { dumpArgs, dumpEnv, findPgTool, restoreCopy, type PullPlan } from "./pull";
 
-const container = `${process.env.REBASE_E2E_CONTAINER_PREFIX || "rebase-pull-it-"}${crypto.randomUUID().slice(0, 8)}`;
+const container = `${process.env.CORABASE_E2E_CONTAINER_PREFIX || "rebase-pull-it-"}${crypto.randomUUID().slice(0, 8)}`;
 let base = "";
 let work = "";
 
@@ -114,7 +114,7 @@ afterAll(async () => {
     await execa("docker", ["rm", "-f", "-v", container], { reject: false });
 });
 
-/** What a project that has never run `rebase db migrate` holds. */
+/** What a project that has never run `corabase db migrate` holds. */
 const SOURCE = `
     CREATE SCHEMA rebase;
     CREATE TABLE rebase.users (id serial PRIMARY KEY, email text UNIQUE NOT NULL);

@@ -406,7 +406,7 @@ A page opens in art and closes in colour.
 
 ## 7. Surfaces and components
 
-Product UI is built from `@rebasepro/ui` and nothing else. The rules that make
+Product UI is built from `@corabase/ui` and nothing else. The rules that make
 it recognisable:
 
 - **Flat, hairlined, quiet.** Surfaces separate by a step of the graphite

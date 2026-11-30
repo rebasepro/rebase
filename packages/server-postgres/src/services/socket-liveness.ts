@@ -18,8 +18,8 @@
  */
 
 import { WebSocket, type WebSocketServer } from "ws";
-import { logger } from "@rebasepro/server";
-import { unref } from "@rebasepro/utils";
+import { logger } from "@corabase/server";
+import { unref } from "@corabase/utils";
 import { noteServerClose } from "./socket-stats";
 
 /**

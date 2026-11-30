@@ -181,13 +181,13 @@ describe("email logo", () => {
     const user = { email: "john@example.com",
 displayName: "John Doe" };
     const resetUrl = "https://example.com/reset?token=abc123";
-    const REBASE_LOGO = "https://corabase.dev/img/logo_small.png";
+    const CORABASE_LOGO = "https://corabase.dev/img/logo_small.png";
 
     describe("resolveEmailBranding", () => {
         it("an unconfigured app is Corabase's own mail: default name and default mark", () => {
             expect(resolveEmailBranding(undefined)).toEqual({
                 appName: "Corabase",
-                logoUrl: REBASE_LOGO
+                logoUrl: CORABASE_LOGO
             });
         });
 
@@ -196,7 +196,7 @@ displayName: "John Doe" };
             // APP_NAME is z.string().default("Corabase") in the cloud, the demo app
             // and the eject template, so appName is never undefined there. Keying
             // the fallback on undefined would ship a logo nobody ever sees.
-            expect(resolveEmailBranding({ appName: "Corabase" }).logoUrl).toBe(REBASE_LOGO);
+            expect(resolveEmailBranding({ appName: "Corabase" }).logoUrl).toBe(CORABASE_LOGO);
         });
 
         it("an app that named itself but set no logo gets NO logo, not Corabase's", () => {
@@ -244,14 +244,14 @@ logoUrl });
         });
 
         it.each([
-            ["password reset", () => getPasswordResetTemplate(resetUrl, user, "Corabase", REBASE_LOGO)],
-            ["email verification", () => getEmailVerificationTemplate(resetUrl, user, "Corabase", REBASE_LOGO)],
-            ["user invitation", () => getUserInvitationTemplate(resetUrl, user, "Corabase", REBASE_LOGO)],
-            ["welcome", () => getWelcomeEmailTemplate(user, "Corabase", undefined, REBASE_LOGO)],
-            ["magic link", () => getMagicLinkTemplate(resetUrl, user, "Corabase", REBASE_LOGO)]
+            ["password reset", () => getPasswordResetTemplate(resetUrl, user, "Corabase", CORABASE_LOGO)],
+            ["email verification", () => getEmailVerificationTemplate(resetUrl, user, "Corabase", CORABASE_LOGO)],
+            ["user invitation", () => getUserInvitationTemplate(resetUrl, user, "Corabase", CORABASE_LOGO)],
+            ["welcome", () => getWelcomeEmailTemplate(user, "Corabase", undefined, CORABASE_LOGO)],
+            ["magic link", () => getMagicLinkTemplate(resetUrl, user, "Corabase", CORABASE_LOGO)]
         ])("the %s template renders the logo above the card", (_label, build) => {
             const { html } = build();
-            expect(html).toContain(`src="${REBASE_LOGO}"`);
+            expect(html).toContain(`src="${CORABASE_LOGO}"`);
             // Sized by attribute as well as CSS, for Outlook's Word renderer.
             expect(html).toContain(`width="48" height="48"`);
             // Above the card, not inside it.
@@ -262,7 +262,7 @@ logoUrl });
             // At the body's inherited 16px, "Corabase" overflows the 48px box and a
             // client that blocks remote images renders "Rebas". Verified in a
             // browser: 12px plus an auto height lets the name through intact.
-            const { html } = getPasswordResetTemplate(resetUrl, user, "Corabase", REBASE_LOGO);
+            const { html } = getPasswordResetTemplate(resetUrl, user, "Corabase", CORABASE_LOGO);
             const img = html.slice(html.indexOf("<img"), html.indexOf(">", html.indexOf("<img")));
             expect(img).toContain("height: auto");
             expect(img).toContain("font-size: 12px");
@@ -283,7 +283,7 @@ logoUrl });
         });
 
         it("leaves the plain-text body untouched", () => {
-            const withLogo = getPasswordResetTemplate(resetUrl, user, "Corabase", REBASE_LOGO);
+            const withLogo = getPasswordResetTemplate(resetUrl, user, "Corabase", CORABASE_LOGO);
             const without = getPasswordResetTemplate(resetUrl, user, "Corabase");
             expect(withLogo.text).toBe(without.text);
         });
@@ -296,7 +296,7 @@ describe("email colour", () => {
     const theme = readFileSync(join(__dirname, "../../ui/src/theme.css"), "utf8");
     const primary = theme.match(/--color-primary:\s*(#[0-9a-fA-F]{6})/)?.[1]?.toLowerCase();
 
-    it("uses @rebasepro/ui's primary for the button and links, and no other blue", () => {
+    it("uses @corabase/ui's primary for the button and links, and no other blue", () => {
         expect(primary).toMatch(/^#[0-9a-f]{6}$/);
         const { html } = getPasswordResetTemplate("https://example.com/reset?token=abc", { email: "a@b.co" });
         const lower = html.toLowerCase();

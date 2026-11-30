@@ -1,4 +1,4 @@
-import { customizeTable, updateRecord } from "@rebasepro/cms";
+import { customizeTable, updateRecord } from "@corabase/cms";
 import type { orders } from "../../../backend/schema/orders";
 import { text, copyToClipboard } from "./lib/actions";
 import { joinParts, fullName, included, money } from "./lib/display";

@@ -10,7 +10,7 @@
  * @module
  */
 
-import { revokeInternalTableSql } from "@rebasepro/common";
+import { revokeInternalTableSql } from "@corabase/common";
 import type { StagedChange, StagedChangeOperation, StagedChangeStatus } from "../config/types";
 
 /** Runs one parameterised statement on the owner connection and returns its rows. @group Review */

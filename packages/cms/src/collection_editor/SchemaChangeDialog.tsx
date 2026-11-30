@@ -36,8 +36,8 @@ import {
     DialogTitle,
     ExpandablePanel,
     Typography
-} from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 
 import type { LiveSchemaPlan, LiveSchemaResult, WithheldConstraint } from "./liveSchemaClient";
 

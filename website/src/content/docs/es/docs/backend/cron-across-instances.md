@@ -1,5 +1,5 @@
 ---
-sourceHash: 362b02517a300411
+sourceHash: 5b70161d5798c4d7
 title: Cron en múltiples instancias
 sidebar_label: Cron en múltiples instancias
 description: "Cómo se comportan los cron jobs con más de un proceso de servidor: una ejecución por slot, un slot que un reinicio perdió, una pausa que cada réplica respeta y ejecuciones que nunca se superponen."
@@ -17,7 +17,7 @@ Las tablas se enumeran en
 [Database Persistence Schema](/docs/backend/cron-jobs/#database-persistence-schema).
 Con `cronPersistence: false`, nada coordina los procesos:
 cada uno ejecuta cada job, por lo que debe activar el programador en solo uno de ellos
-(`REBASE_CRON_SCHEDULER`).
+(`CORABASE_CRON_SCHEDULER`).
 
 ## Recuperación de slots perdidos
 
@@ -63,7 +63,7 @@ al worker, cuando la solicitud fue atendida por un proceso `api` que no ejecuta 
 También sobrevive a reinicios y redespliegues: un job pausado en Studio permanece pausado.
 
 `$TOKEN` es un token de acceso de administrador y `$API_URL` la dirección que imprimió
-`rebase dev` — consulte la [API REST](/docs/backend/cron-jobs-api/).
+`corabase dev` — consulte la [API REST](/docs/backend/cron-jobs-api/).
 
 ```bash
 # Pause, for every process, until someone resumes it

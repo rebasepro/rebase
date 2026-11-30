@@ -10,7 +10,7 @@
  * MCP: the data API then served every tenant's rows, private columns included.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { SQLAdmin } from "@rebasepro/types";
+import type { SQLAdmin } from "@corabase/types";
 import { createDbAdminRoutes } from "../src/baas/db-admin-routes";
 
 type Row = Record<string, unknown>;

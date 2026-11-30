@@ -7,8 +7,8 @@
  * in — so relation thunks between modules resolve to each other, exactly as
  * they would across files.
  */
-import { col, defineAuthTable, defineTable, defineView, isColumnBuilder, isRelationDef, json, pgEnum, rel, sql } from "@rebasepro/types";
-import type { ColumnDef } from "@rebasepro/types";
+import { col, defineAuthTable, defineTable, defineView, isColumnBuilder, isRelationDef, json, pgEnum, rel, sql } from "@corabase/types";
+import type { ColumnDef } from "@corabase/types";
 
 import { deriveColumnName } from "../../src/schema/derive-names";
 

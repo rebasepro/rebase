@@ -1,6 +1,6 @@
-import { EntityStatus } from "@rebasepro/types";
+import { EntityStatus } from "@corabase/types";
 
-import { EntityCustomViewParams, AdminCollection } from "@rebasepro/cms-types";
+import { EntityCustomViewParams, AdminCollection } from "@corabase/cms-types";
 import { FormContext } from "../fields";
 import { FormexController } from "./formex";
 import { EntityFormActionsProps } from "./EntityFormActionsProps";

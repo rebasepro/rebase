@@ -17,7 +17,7 @@ import type { SecurityRule } from "../../../legacy-model";
  * in the backend's environment; access then rests entirely on these rules,
  * which is what they are for.
  *
- * These live here, next to the collections, because `rebase db push`
+ * These live here, next to the collections, because `corabase db push`
  * generates the Postgres policies from these files — that is what actually
  * enforces access. A default declared on the server could never reach the
  * database.
@@ -34,7 +34,7 @@ roles: ["admin"] }
 
 export const collections = [postsCollection, authorsCollection, tagsCollection, usersCollection];
 
-// What `rebase dev`, `rebase db push` and the admin panel do when they read this
+// What `corabase dev`, `corabase db push` and the admin panel do when they read this
 // directory, done here as well: a collection with no `securityRules` of its own
 // gets `defaultSecurityRules`, on the collection object itself, so a relation's
 // target carries them too. So this array is safe to hand to a backend of your

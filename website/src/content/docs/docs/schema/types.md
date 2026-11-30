@@ -8,7 +8,7 @@ A table's TypeScript types are read off its declaration. Nothing is written
 twice: change a column, and every type derived from it changes with it.
 
 ```ts
-import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@rebasepro/server/schema";
+import { defineTable, col, type InferRow, type InferInsert, type InferUpdate } from "@corabase/server/schema";
 
 export const posts = defineTable("posts", {
     columns: {
@@ -68,7 +68,7 @@ the column when you want its exact type; the generated SDK types are exact
 either way.
 
 ```ts
-import { defineTable, col, rel, type InferRow } from "@rebasepro/server/schema";
+import { defineTable, col, rel, type InferRow } from "@corabase/server/schema";
 import { users } from "./users";
 
 export const comments = defineTable("comments", {
@@ -91,11 +91,11 @@ type Comment = InferRow<typeof comments>;
 `ColumnKeyOf<typeof posts>` is the union of a table's column keys, and
 `RelationKeyOf<typeof posts>` the union of its relation names. Both work on
 views too. Use them to type code that takes a column or a relation by name.
-They come from `@rebasepro/types`, which `@rebasepro/server/schema` does not
+They come from `@corabase/types`, which `@corabase/server/schema` does not
 re-export them from:
 
 ```ts
-import type { ColumnKeyOf, RelationKeyOf } from "@rebasepro/types";
+import type { ColumnKeyOf, RelationKeyOf } from "@corabase/types";
 import type { posts } from "./posts";
 
 type PostColumn = ColumnKeyOf<typeof posts>;     // "id" | "title" | "status" | …
@@ -116,7 +116,7 @@ field's `.transform()` receives `T | undefined`, or `T` after `.required()`.
 A frontend may import a table's **type** from `backend/schema`, never its value:
 
 ```ts
-import type { InferRow } from "@rebasepro/server/schema";
+import type { InferRow } from "@corabase/server/schema";
 import type { posts } from "../../backend/schema/posts";
 
 export function PostTitle({ post }: { post: InferRow<typeof posts> }) {

@@ -95,7 +95,7 @@ Ranked. Anything below the line is a feature, not a claim.
 
 1. **Security lives in the database.** Row-level security, fail-closed by
    default, generated from your collection definition — not middleware you can
-   forget to call. `npx @rebasepro/rls-check $DATABASE_URL` proves it against a
+   forget to call. `npx @corabase/rls-check $DATABASE_URL` proves it against a
    database we have never seen, in ten seconds, with nothing installed.
 2. **One definition, every surface.** A collection compiles to a Drizzle schema,
    REST routes, an OpenAPI spec, typed SDK accessors, RLS policies — and, if you
@@ -228,7 +228,7 @@ Every major page is a variation on the same three acts:
 /startups /agencies /kit-digital /europe    campaign pages
 ```
 
-Plus `/ui` — the `@rebasepro/ui` component gallery. It is not in the nav; it is
+Plus `/ui` — the `@corabase/ui` component gallery. It is not in the nav; it is
 reached from `/cms` and `/developers`, and it says what it is for (the library
 your custom fields should be built with) instead of "Build Beautifully, Build
 Fast".
@@ -263,7 +263,7 @@ Each page must answer its question, carry at least one **live demo** (not a card
 grid), and end with the same close: `ClosingCta.astro`, and nothing else. It
 renders *Try the demo* → `/demo` (localised and in the IA; the one link to
 `demo.corabase.dev` is on `/demo` itself, via `demoHref`), the command
-`pnpm dlx @rebasepro/cli init`, and *Read the docs*. Labels are sentence case.
+`pnpm dlx @corabase/cli init`, and *Read the docs*. Labels are sentence case.
 Before 2026-09-02 ten pages stacked a hand-rolled close above the shared one,
 every vs page stacked four asks, and the demo button had eight labels and two
 destinations. `/kit-digital` is the exception: its ask is a call, so it keeps
@@ -455,7 +455,7 @@ there once. Do not re-implement any of them inline on a page.
     each declared their own `font-semibold`/`font-medium` + `tracking-tight`,
     disagreeing with each other at the same rendered size. They are gone; the
     size class is the only thing a page states.
-- **Two display tiers, defined in `@rebasepro/ui/theme.css`** so the panel and
+- **Two display tiers, defined in `@corabase/ui/theme.css`** so the panel and
   the console inherit them: `text-display-1` (40→76px) for the home hero only,
   `text-display-2` (36→64px) for every deep-page hero and every home section
   head. Both are fluid — German and French run 15-25% longer, and a fixed size
@@ -578,7 +578,7 @@ there once. Do not re-implement any of them inline on a page.
 - **Meta titles are `<Page> — Corabase Postgres BaaS`**, em dash: a new name alone says nothing about what the product is, in search or in model answers, so the suffix carries the category (2026-11-24; the reason then was that "Rebase" lost to git rebase, and the name became Corabase on 2026-11-30). `Layout.astro`'s default
   title, description and the Organization JSON-LD read `index.meta.*`; a page
   that sets no meta gets the home page's, never a stale string of its own.
-- **Only the GitHub org is a real social handle.** `@rebasepro` on X is an
+- **Only the GitHub org is a real social handle.** `@corabase` on X is an
   unrelated account, `x.com/rebaseco` does not exist, and the LinkedIn page that
   was in `sameAs` is Corabase Australia. Do not add a handle you have not opened.
 

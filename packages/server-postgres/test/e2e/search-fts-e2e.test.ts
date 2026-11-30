@@ -13,7 +13,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import pg from "pg";
-import { LegacyPostgresCollectionConfig, LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyPostgresCollectionConfig, LegacyCollectionConfig } from "@corabase/common/migrate";
 import { startPgContainer, stopPgContainer, type PgContainer } from "./pg-setup";
 import { generatePostgresDdl } from "../../src/schema/generate-postgres-ddl-logic";
 import { compileSet, searchSpecOf } from "../helpers/plan-tables";
@@ -57,7 +57,7 @@ describe("opt-in full-text search, end to end", () => {
         client = new pg.Client({ connectionString: container.connectionString });
         await client.connect();
 
-        // Exactly what `rebase db push` would write — no hand-edits.
+        // Exactly what `corabase db push` would write — no hand-edits.
         const ddl = await generatePostgresDdl(compileSet([talents as LegacyCollectionConfig]), { includePolicies: false });
         await client.query(ddl);
 

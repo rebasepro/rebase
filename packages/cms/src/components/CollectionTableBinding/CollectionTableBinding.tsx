@@ -1,14 +1,14 @@
-import type { AdditionalFieldDelegate, AdminCollection } from "@rebasepro/cms-types";
+import type { AdditionalFieldDelegate, AdminCollection } from "@corabase/cms-types";
 import { AdditionalFieldValue } from "../AdditionalFieldValue";
-import { rowOfEntity } from "@rebasepro/app";
+import { rowOfEntity } from "@corabase/app";
 import React, { useCallback, useContext, useMemo, useRef } from "react";
-import { User } from "@rebasepro/types";
-import { CollectionSize, RebaseContext, Property, Entity } from "@rebasepro/cms-types";
+import { User } from "@corabase/types";
+import { CollectionSize, RebaseContext, Property, Entity } from "@corabase/cms-types";
 import { PropertyTableCell } from "./PropertyTableCell";
-import { ErrorBoundary } from "@rebasepro/ui";
-import { useRebaseContext, useCollectionScope, useCustomizationController } from "@rebasepro/app";
+import { ErrorBoundary } from "@corabase/ui";
+import { useRebaseContext, useCollectionScope, useCustomizationController } from "@corabase/app";
 import { useCollectionLargeLayout } from "../CollectionViewBinding/useCollectionLargeLayout";
-import { CellRendererParams, VirtualTableColumn } from "@rebasepro/ui";
+import { CellRendererParams, VirtualTableColumn } from "@corabase/ui";
 import { CollectionRowActions } from "./CollectionRowActions";
 import { CollectionTableToolbar } from "./internal/CollectionTableToolbar";
 import { CollectionTableBindingProps } from "./CollectionTableBindingProps";
@@ -16,11 +16,11 @@ import { EntityTableCell } from "./internal/EntityTableCell";
 import { CustomFieldValidator } from "../../form/validation";
 import { renderSkeletonText, useDateFnsLocale } from "../../preview";
 import { propertiesToColumns } from "./column_utils";
-import { ErrorView } from "@rebasepro/app";
+import { ErrorView } from "@corabase/app";
 import { SelectableTable } from "../SelectableTable/SelectableTable";
-import { cls } from "@rebasepro/ui";
-import { getRowHeight, isDisabled } from "@rebasepro/app";
-import { getValueInPath } from "@rebasepro/utils";
+import { cls } from "@corabase/ui";
+import { getRowHeight, isDisabled } from "@corabase/app";
+import { getValueInPath } from "@corabase/utils";
 import { deepEqual as equal } from "fast-equals";
 
 /**

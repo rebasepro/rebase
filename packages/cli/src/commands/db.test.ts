@@ -1,5 +1,5 @@
 /**
- * `rebase db` argument handling.
+ * `corabase db` argument handling.
  *
  * The plugin CLI runs with `cwd: backendDir` — it must, because that is where
  * the plugin and its dependencies resolve from — while the developer types the
@@ -22,7 +22,7 @@ const ROOT = path.resolve("/projects/my-app");
 
 /**
  * Every spelling the driver's backup spec accepts — `backup-cli.ts` aliases
- * `--output` and `-o` onto `--out`, and `rebase db backup --help` advertises
+ * `--output` and `-o` onto `--out`, and `corabase db backup --help` advertises
  * `--output`. The suite used to cover two of the three, and the uncovered one
  * was the one that was broken: `--output ./backups` reached the driver
  * unresolved and wrote under `backend/`.
@@ -34,10 +34,10 @@ describe("absolutizeLocalPathArgs", () => {
         "resolves a relative %s against the directory the user is standing in",
         flag => {
             /*
-             * The reported bug: `rebase db backup --out ./backups` from the
+             * The reported bug: `corabase db backup --out ./backups` from the
              * project root wrote to `backend/backups` while the success line
              * echoed the path as typed, so the file existed and the location
-             * printed was wrong. That exact invocation is in `rebase db
+             * printed was wrong. That exact invocation is in `corabase db
              * --help`'s own examples.
              */
             const out = absolutizeLocalPathArgs(["db", "backup", flag, "./backups"], ROOT);
@@ -137,7 +137,7 @@ describe("atlasDevDatabaseFor", () => {
 
     it.each(["push", "generate", "migrate"])("starts one for db %s on the managed database", async (sub) => {
         const { start } = fake();
-        const dev = await atlasDevDatabaseFor(["node", "rebase", "db", sub], "managed", {}, start);
+        const dev = await atlasDevDatabaseFor(["node", "corabase", "db", sub], "managed", {}, start);
         expect(start).toHaveBeenCalledTimes(1);
         expect(dev?.url).toContain("127.0.0.1:61000");
     });
@@ -145,7 +145,7 @@ describe("atlasDevDatabaseFor", () => {
     it("starts none against a real Postgres, where the driver makes <db>_dev_diff", async () => {
         const { start } = fake();
         for (const kind of ["url", "docker", "external"]) {
-            expect(await atlasDevDatabaseFor(["node", "rebase", "db", "push"], kind, {}, start)).toBeUndefined();
+            expect(await atlasDevDatabaseFor(["node", "corabase", "db", "push"], kind, {}, start)).toBeUndefined();
         }
         expect(start).not.toHaveBeenCalled();
     });
@@ -153,15 +153,15 @@ describe("atlasDevDatabaseFor", () => {
     it("starts none for subcommands that do not use Atlas", async () => {
         const { start } = fake();
         for (const sub of ["backup", "restore", "backups", "branch", "pull"]) {
-            expect(await atlasDevDatabaseFor(["node", "rebase", "db", sub], "managed", {}, start)).toBeUndefined();
+            expect(await atlasDevDatabaseFor(["node", "corabase", "db", sub], "managed", {}, start)).toBeUndefined();
         }
         expect(start).not.toHaveBeenCalled();
     });
 
-    it("starts none when REBASE_ATLAS_DEV_URL already names one", async () => {
+    it("starts none when CORABASE_ATLAS_DEV_URL already names one", async () => {
         const { start } = fake();
         const dev = await atlasDevDatabaseFor(
-            ["node", "rebase", "db", "push"], "managed", { REBASE_ATLAS_DEV_URL: "postgresql://me@localhost/scratch" }, start
+            ["node", "corabase", "db", "push"], "managed", { CORABASE_ATLAS_DEV_URL: "postgresql://me@localhost/scratch" }, start
         );
         expect(dev).toBeUndefined();
         expect(start).not.toHaveBeenCalled();
@@ -173,14 +173,14 @@ describe("atlasDevDatabaseFor", () => {
         });
         try {
             const failing = vi.fn(async () => { throw new Error("Could not load \"@electric-sql/pglite\""); });
-            const error = await atlasDevDatabaseFor(["node", "rebase", "db", "push"], "managed", {}, failing)
+            const error = await atlasDevDatabaseFor(["node", "corabase", "db", "push"], "managed", {}, failing)
                 .then(() => undefined, (e: unknown) => e);
-            // A value, not an exit: `rebase dev` runs this path in-process.
+            // A value, not an exit: `corabase dev` runs this path in-process.
             expect(error).toBeInstanceOf(ManagedDatabaseRefusal);
             const output = (error as ManagedDatabaseRefusal).lines.join("\n");
             expect(output).toContain("@electric-sql/pglite");
             expect(output).toContain("DATABASE_URL");
-            expect(output).toContain("REBASE_ATLAS_DEV_URL");
+            expect(output).toContain("CORABASE_ATLAS_DEV_URL");
         } finally {
             exit.mockRestore();
         }
@@ -189,7 +189,7 @@ describe("atlasDevDatabaseFor", () => {
 
 describe("refuseBranchOnManagedDatabase", () => {
     /**
-     * Measured on a fresh `rebase init` scaffold: `branch create` answered
+     * Measured on a fresh `corabase init` scaffold: `branch create` answered
      * `✓ Branch "feature_x" created successfully.`, `branch list` showed it at
      * 7.1 MB, and connecting to `rb_feature_x` reported `current_database()` =
      * `postgres`. A table created "in the branch" appeared in the parent.
@@ -214,32 +214,32 @@ describe("refuseBranchOnManagedDatabase", () => {
     };
 
     it("refuses db branch on the managed database", () => {
-        const { refused, output } = call(["node", "rebase", "db", "branch", "create", "x"], "managed");
+        const { refused, output } = call(["node", "corabase", "db", "branch", "create", "x"], "managed");
         expect(refused).toBe(true);
         expect(output).toContain("does not work on the managed development database");
     });
 
     it.each(["create", "list", "info", "delete"])("refuses branch %s, not create alone", (action) => {
-        // `list` used to end with "Create one with: rebase db branch create",
+        // `list` used to end with "Create one with: corabase db branch create",
         // which is an invitation to do the broken thing.
-        const { refused } = call(["node", "rebase", "db", "branch", action], "managed");
+        const { refused } = call(["node", "corabase", "db", "branch", action], "managed");
         expect(refused).toBe(true);
     });
 
     it("says why, in terms of what would actually happen to the data", () => {
-        const { output } = call(["node", "rebase", "db", "branch", "create", "x"], "managed");
+        const { output } = call(["node", "corabase", "db", "branch", "create", "x"], "managed");
         expect(output).toContain("the copy would be the");
         expect(output).toContain("PGlite");
     });
 
     it("names something that works rather than merely declining", () => {
-        const { output } = call(["node", "rebase", "db", "branch", "create", "x"], "managed");
-        expect(output).toContain("rebase dev --docker");
+        const { output } = call(["node", "corabase", "db", "branch", "create", "x"], "managed");
+        expect(output).toContain("corabase dev --docker");
         expect(output).toContain("DATABASE_URL");
     });
 
     it.each(["external", "docker"])("allows branching on a real Postgres (%s)", (kind) => {
-        const { refused } = call(["node", "rebase", "db", "branch", "create", "x"], kind);
+        const { refused } = call(["node", "corabase", "db", "branch", "create", "x"], kind);
         expect(refused).toBe(false);
     });
 
@@ -248,7 +248,7 @@ describe("refuseBranchOnManagedDatabase", () => {
         // atlasDevDatabaseFor); backup is not refused at all, and restore has
         // its own refusal (refuseRestoreOnManagedDatabase).
         for (const sub of ["push", "backup", "restore", "pull"]) {
-            expect(call(["node", "rebase", "db", sub], "managed").refused).toBe(false);
+            expect(call(["node", "corabase", "db", sub], "managed").refused).toBe(false);
         }
     });
 });
@@ -256,7 +256,7 @@ describe("refuseBranchOnManagedDatabase", () => {
 describe("refuseRestoreOnManagedDatabase", () => {
     /**
      * A backup carries its rows as COPY data, and the managed database's
-     * socket server cannot take `COPY … FROM stdin`: `rebase db restore
+     * socket server cannot take `COPY … FROM stdin`: `corabase db restore
      * --clean` into it hung the daemon, and every command after it, until
      * the daemon was killed.
      */
@@ -269,20 +269,20 @@ describe("refuseRestoreOnManagedDatabase", () => {
         }
         return { refused: false, output: "" };
     };
-    const line = (...words: string[]) => ["node", "rebase", "db", "restore", "./backups/app.dump", ...words];
+    const line = (...words: string[]) => ["node", "corabase", "db", "restore", "./backups/app.dump", ...words];
 
     it.each([[["--clean", "--yes"]], [["--yes"]], [[]]])("refuses a restore into the managed database (%j)", (words) => {
         const { refused, output } = call(line(...words), "managed");
         expect(refused).toBe(true);
-        expect(output).toContain("rebase db restore does not work on the managed development database.");
+        expect(output).toContain("corabase db restore does not work on the managed development database.");
         expect(output).toContain("COPY");
         expect(output).toContain("Nothing was restored.");
     });
 
     it("names the restore that works, and how the copy then reaches the managed database", () => {
         const { output } = call(line("--clean", "--yes"), "managed");
-        expect(output).toContain("rebase db restore ./backups/app.dump --docker --clean --yes");
-        expect(output).toContain("rebase db pull --from");
+        expect(output).toContain("corabase db restore ./backups/app.dump --docker --clean --yes");
+        expect(output).toContain("corabase db pull --from");
     });
 
     it.each(["external", "docker"])("restores into a real Postgres (%s)", (kind) => {
@@ -291,27 +291,27 @@ describe("refuseRestoreOnManagedDatabase", () => {
 
     it("leaves the other db subcommands alone", () => {
         for (const sub of ["push", "backup", "pull", "backups"]) {
-            expect(call(["node", "rebase", "db", sub], "managed").refused).toBe(false);
+            expect(call(["node", "corabase", "db", sub], "managed").refused).toBe(false);
         }
     });
 });
 
-describe("the examples in `rebase db --help`", () => {
+describe("the examples in `corabase db --help`", () => {
     /**
      * `db branch` is refused on the managed development database, by the
      * guard above, in this same file. On the project the CLI had just
-     * scaffolded, the first thing `rebase db --help` offered used to be a
+     * scaffolded, the first thing `corabase db --help` offered used to be a
      * command that answers with a refusal. `db push` works there now, through
      * a throwaway Atlas database, and is offered.
      */
     // eslint-disable-next-line no-control-regex
     const plain = (kind: Parameters<typeof dbExamples>[0]) => dbExamples(kind).replace(/\x1b\[[0-9;]*m/g, "");
 
-    const REFUSED_ON_MANAGED = ["rebase db branch"];
-    const FULL_WORKFLOW = ["rebase db push", "rebase db generate", "rebase db migrate", "rebase db branch"];
+    const REFUSED_ON_MANAGED = ["corabase db branch"];
+    const FULL_WORKFLOW = ["corabase db push", "corabase db generate", "corabase db migrate", "corabase db branch"];
 
     it("offers db push on the managed database, for the changes boot will not make", () => {
-        expect(plain("managed")).toContain("rebase db push");
+        expect(plain("managed")).toContain("corabase db push");
     });
 
     it("offers nothing the managed database refuses", () => {
@@ -323,14 +323,14 @@ describe("the examples in `rebase db --help`", () => {
 
     it("leads with something that works there", () => {
         const first = plain("managed").split("\n").find(l => l.trim() && !l.trim().startsWith("#"))!;
-        expect(first).toContain("rebase schema generate");
+        expect(first).toContain("corabase schema generate");
     });
 
     it("names how to get a database those commands do work on", () => {
         // Declining without naming the alternative is how a reader concludes
         // their install is broken.
         const examples = plain("managed");
-        expect(examples).toContain("rebase dev --docker");
+        expect(examples).toContain("corabase dev --docker");
         expect(examples).toContain("DATABASE_URL");
     });
 
@@ -347,7 +347,7 @@ describe("the examples in `rebase db --help`", () => {
  * database — the connection string is already in a place the child reads — so
  * `db pull`, which read only `prepared.env.DATABASE_URL ?? process.env
  * .DATABASE_URL`, answered `✗ No local database to pull into.` on the standard
- * configuration: `DATABASE_URL` in `.env` and nowhere else. `rebase db url` on
+ * configuration: `DATABASE_URL` in `.env` and nowhere else. `corabase db url` on
  * the same project printed the URL. Exporting it in the shell made the pull
  * work, which is how a broken command comes to look like a user error.
  */

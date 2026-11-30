@@ -1,5 +1,5 @@
 ---
-sourceHash: 963af8e4b34aac80
+sourceHash: 8db4a89e8a1c3bfa
 title: Arrays und JSON-Felder
 sidebar_label: Arrays und JSON
 description: "Wie das CMS Array- und jsonb-Spalten darstellt – wiederholbare Listen, Mehrfachauswahlen, strukturierte Gruppen, Block-Editoren und freie Schlüssel/Wert-Dokumente – und wie customizeTable deren Elemente und verschachtelte Schlüssel anpasst."
@@ -14,7 +14,7 @@ wenn dies nicht der Fall ist.
 
 ```ts
 // backend/schema/pages.ts
-import { defineTable, col, json } from "@rebasepro/server/schema";
+import { defineTable, col, json } from "@corabase/server/schema";
 
 export const pages = defineTable("pages", {
     columns: {
@@ -81,7 +81,7 @@ das CMS dafür ein Formular darstellen soll.
 
 ```tsx
 // frontend/src/cms/pages.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { pages } from "../../../backend/schema/pages";
 
 export const pagesCms = customizeTable<typeof pages>("pages", {

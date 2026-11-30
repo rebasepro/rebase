@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { DEFAULT_LIST_LIMIT, FindParams, FindResult, MAX_LIST_LIMIT, isUnsupported } from "@rebasepro/types";
+import { DEFAULT_LIST_LIMIT, FindParams, FindResult, MAX_LIST_LIMIT, isUnsupported } from "@corabase/types";
 import { messageOf, useSdkData } from "./sdkData";
 import { useStableFilterValues } from "./useStableFilterValues";
 

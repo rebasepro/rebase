@@ -1,5 +1,5 @@
 ---
-sourceHash: 68889fa478e78c27
+sourceHash: 8b2c831696c64cf7
 title: Spalten
 sidebar_label: Spalten
 description: "Jeder col.*-Builder und Modifikator: der Postgres-Typ, den jeder erzeugt, der Typ, den ein Client liest und schreibt, und was die API erzwingt – Nullable-Status, Standardwerte, Stamps, Validierung, geschlossene Wertemengen, Zugriff und Speicher."
@@ -8,7 +8,7 @@ description: "Jeder col.*-Builder und Modifikator: der Postgres-Typ, den jeder e
 Eine Spalte ist ein `col.*`-Builder, der durch Modifikatoren verfeinert wird. Der Builder bestimmt den Postgres-Typ; die Modifikatoren bestimmen alles andere: ob die Spalte null sein darf, ihren Standardwert, ihre Validierung sowie wer sie lesen und schreiben darf.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const products = defineTable("products", {
     columns: {
@@ -108,7 +108,7 @@ Spalten sind standardmäßig nullable. `.notNull()` und `.primaryKey()` machen e
 Ein Standardwert ist eine der folgenden Optionen: `.default()`, `` .default(sql`…`) ``, `.defaultNow()`, `.dbDefault()`, `.serverDefault()`, `.defaultRandom()`, `.generatedByDefaultAsIdentity()`, ein Stamp oder ein Serial-Builder. Eine Spalte mit einem Standardwert kann beim Erstellen weggelassen werden:
 
 ```ts
-import { defineTable, col, sql } from "@rebasepro/server/schema";
+import { defineTable, col, sql } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -148,7 +148,7 @@ Eine Spalte kann genau einen Stamp haben. Der Aufruf eines zweiten, abweichenden
 `.userId()` gibt an, dass eine Spalte die ID eines Benutzers enthält. Es handelt sich um eine semantische Bedeutung, nicht um einen Typ: Die Spalte bleibt `text` (oder `varchar`, `char`, `uuid`), und der vom Server bereitgestellte Deskriptor trägt `semantic: "user"`.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const tickets = defineTable("tickets", {
     columns: {
@@ -189,7 +189,7 @@ Dies funktioniert auf `col.text()`, `col.varchar()`, `col.char()` und `col.uuid(
 Ein `RegExp` wird als Quelle und Flags gespeichert, und eine `Date`-Grenze als ISO-String, sodass die über die Leitung bereitgestellten Regeln genau den Regeln entsprechen, die der Server überprüft.
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const signups = defineTable("signups", {
     columns: {
@@ -215,7 +215,7 @@ Zwei Wege, um nur bestimmte Werte zu akzeptieren:
 Alle Varianten typisieren die Spalte als Union ihrer Werte: `status` unten ist `"draft" | "published"` in der Zeile, `kind` ist `"news" | "guide"` und `rating` ist `1 | 2 | 3 | 4 | 5`.
 
 ```ts
-import { defineTable, col, pgEnum } from "@rebasepro/server/schema";
+import { defineTable, col, pgEnum } from "@corabase/server/schema";
 
 const reviewStatus = pgEnum("review_status", ["draft", "published"]);
 
@@ -262,7 +262,7 @@ Row-Level Security bestimmt, welche Zeilen ein Aufrufer erreicht. Drei Modifikat
 `col.storage(options)` speichert den Pfad einer Datei in einem Storage-Bucket. Die Upload-Route erzwingt `accept` und `maxBytes`, und der Orphan-Bereinigungsprozess zählt die Datei als referenziert, solange eine Zeile ihren Pfad hält. `.multiple()` sorgt dafür, dass die Spalte mehrere Pfade enthält (`TEXT[]`).
 
 ```ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const listings = defineTable("listings", {
     columns: {

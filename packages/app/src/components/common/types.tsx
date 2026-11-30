@@ -1,5 +1,5 @@
-import type { Property, Entity } from "@rebasepro/cms-types";
-import { CollectionSize, SelectedCellProps } from "@rebasepro/cms-types";
+import type { Property, Entity } from "@corabase/cms-types";
+import { CollectionSize, SelectedCellProps } from "@corabase/cms-types";
 
 export type DataCollectionTableController<M extends Record<string, unknown>> = {
 

@@ -1,4 +1,4 @@
-import type { User } from "@rebasepro/types";
+import type { User } from "@corabase/types";
 
 /**
  * Capabilities advertised by an auth provider.

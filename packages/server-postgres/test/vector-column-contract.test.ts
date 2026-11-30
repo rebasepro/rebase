@@ -1,7 +1,7 @@
 /**
  * A `{ type: "vector" }` property is Corabase's to apply, not Atlas's.
  *
- * `rebase db push` hands Atlas a desired state and Atlas computes the diff by
+ * `corabase db push` hands Atlas a desired state and Atlas computes the diff by
  * *materialising* that state in a dev database. The dev database is created
  * empty, and Atlas empties it again at the start of every run — measured, with
  * the extension present before the run and gone after — so `VECTOR(384)` is
@@ -24,7 +24,7 @@
  * everything vector-shaped in the file Corabase applies, and the same names on
  * both sides so the exclude list and the DDL cannot drift apart.
  */
-import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig, LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
 import {
     generatePostgresDdl,
     generatePostgresVectorDdl,

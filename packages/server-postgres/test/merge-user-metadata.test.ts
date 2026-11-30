@@ -1,7 +1,7 @@
 /**
  * `mergeUserMetadata` sets and removes single keys of an account's metadata
  * and leaves the others — where the platform's grant of `admin` is recorded
- * (`platform-grants.ts` in `@rebasepro/server`).
+ * (`platform-grants.ts` in `@corabase/server`).
  *
  * Against a real Postgres (PGlite): what is stored is the database's answer.
  */

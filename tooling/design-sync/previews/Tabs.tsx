@@ -1,5 +1,5 @@
 import React from "react";
-import { Tabs, Tab, Typography, IconButton, SettingsIcon, cls, defaultBorderMixin } from "@rebasepro/ui";
+import { Tabs, Tab, Typography, IconButton, SettingsIcon, cls, defaultBorderMixin } from "@corabase/ui";
 
 // The .d.ts only lists `variant?: "standard" | "boxy" | "pill"` — no
 // "default". UIReferenceView labels its first example "variant=\"default\""

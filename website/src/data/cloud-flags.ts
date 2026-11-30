@@ -11,7 +11,7 @@ export type RegionId = "europe-west1" | "fsn1";
 export const CLOUD_FLAGS = {
     /**
      * Strangers can sign up and pay on their own: the control plane runs with
-     * REBASE_SELF_SERVE_SIGNUP on and the Cloud terms are published. Off, the
+     * CORABASE_SELF_SERVE_SIGNUP on and the Cloud terms are published. Off, the
      * site keeps "private beta" and "Request access".
      */
     selfServe: false,
@@ -26,7 +26,7 @@ export const CLOUD_FLAGS = {
      * are sold there again.
      */
     region: "fsn1" as RegionId,
-    /** A project can sleep when idle and is billed the sleeping rate (needs the runtime release and REBASE_SLEEP_BILLING). */
+    /** A project can sleep when idle and is billed the sleeping rate (needs the runtime release and CORABASE_SLEEP_BILLING). */
     sleep: false,
     /** File storage keeps a second copy in Nuremberg and recovers deleted files for 30 days (the storage broker). */
     fileSecondCopy: false

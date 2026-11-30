@@ -12,8 +12,8 @@
  * OAuth authorization server nobody decided to run.
  */
 import { Hono } from "hono";
-import type { BackendBootstrapper, DataDriver } from "@rebasepro/types";
-import type { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import type { BackendBootstrapper, DataDriver } from "@corabase/types";
+import type { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { initializeRebaseBackend } from "../src/init";
 import type { HonoEnv } from "../src/api/types";
 import type { ScopeIdentity } from "../src/auth/rls-scope";
@@ -75,9 +75,9 @@ async function boot(options: {
     authRepository?: object;
 } = {}): Promise<Hono<HonoEnv>> {
     const app = new Hono<HonoEnv>();
-    const previous = process.env.REBASE_PUBLIC_URL;
-    if (options.publicUrl === undefined) delete process.env.REBASE_PUBLIC_URL;
-    else process.env.REBASE_PUBLIC_URL = options.publicUrl;
+    const previous = process.env.CORABASE_PUBLIC_URL;
+    if (options.publicUrl === undefined) delete process.env.CORABASE_PUBLIC_URL;
+    else process.env.CORABASE_PUBLIC_URL = options.publicUrl;
 
     try {
         await initializeRebaseBackend({
@@ -90,8 +90,8 @@ async function boot(options: {
             surfaces: options.mcp === undefined ? undefined : { mcp: options.mcp }
         });
     } finally {
-        if (previous === undefined) delete process.env.REBASE_PUBLIC_URL;
-        else process.env.REBASE_PUBLIC_URL = previous;
+        if (previous === undefined) delete process.env.CORABASE_PUBLIC_URL;
+        else process.env.CORABASE_PUBLIC_URL = previous;
     }
     return app;
 }
@@ -121,7 +121,7 @@ describe("it declines rather than degrades", () => {
         return { said, restore: () => { spyError.mockRestore(); spyWarn.mockRestore(); } };
     }
 
-    it("refuses without REBASE_PUBLIC_URL, and says why", async () => {
+    it("refuses without CORABASE_PUBLIC_URL, and says why", async () => {
         // It cannot name itself, so it cannot check a token's audience. Deriving
         // the origin from the Host header would make the audience a value the
         // caller supplies.
@@ -130,7 +130,7 @@ describe("it declines rather than degrades", () => {
         restore();
 
         expect(await mounted(app)).toBe(false);
-        expect(said.join("\n")).toMatch(/REBASE_PUBLIC_URL/);
+        expect(said.join("\n")).toMatch(/CORABASE_PUBLIC_URL/);
     });
 
     it("refuses a driver that cannot scope by user, and says why", async () => {
@@ -210,12 +210,12 @@ describe("when it does mount", () => {
         expect((await res.json() as { client_id: string }).client_id).toMatch(/^mcp_/);
     });
 
-    it.each(["false", "0", "no", "off"])("closes registration on REBASE_MCP_OPEN_REGISTRATION=%s", async (value) => {
+    it.each(["false", "0", "no", "off"])("closes registration on CORABASE_MCP_OPEN_REGISTRATION=%s", async (value) => {
         // Any spelling of no. The check was `!== "false"`, so `=0` — the way
         // most people write "off" — left an authorization server handing out
         // client IDs to anyone who asked.
-        const previous = process.env.REBASE_MCP_OPEN_REGISTRATION;
-        process.env.REBASE_MCP_OPEN_REGISTRATION = value;
+        const previous = process.env.CORABASE_MCP_OPEN_REGISTRATION;
+        process.env.CORABASE_MCP_OPEN_REGISTRATION = value;
         try {
             const app = await boot({ mcp: true, publicUrl: PUBLIC_URL });
             const res = await app.request("/api/oauth/register", {
@@ -229,8 +229,8 @@ describe("when it does mount", () => {
             });
             expect(res.status).toBe(403);
         } finally {
-            if (previous === undefined) delete process.env.REBASE_MCP_OPEN_REGISTRATION;
-            else process.env.REBASE_MCP_OPEN_REGISTRATION = previous;
+            if (previous === undefined) delete process.env.CORABASE_MCP_OPEN_REGISTRATION;
+            else process.env.CORABASE_MCP_OPEN_REGISTRATION = previous;
         }
     });
 
@@ -308,10 +308,10 @@ describe("when it does mount", () => {
     });
 });
 
-describe("a server `rebase dev` started names its own loopback address", () => {
-    // `rebase dev` switches the surface on (`REBASE_MCP_ENABLED`) and states
-    // `REBASE_DEV_PORT_EXPLICIT` on every backend it spawns. With no
-    // REBASE_PUBLIC_URL, the server's own address is the public URL: never the
+describe("a server `corabase dev` started names its own loopback address", () => {
+    // `corabase dev` switches the surface on (`CORABASE_MCP_ENABLED`) and states
+    // `CORABASE_DEV_PORT_EXPLICIT` on every backend it spawns. With no
+    // CORABASE_PUBLIC_URL, the server's own address is the public URL: never the
     // request's Host header, which would make the audience caller-supplied.
     const saved: Record<string, string | undefined> = {};
     const set = (vars: Record<string, string | undefined>) => {
@@ -330,7 +330,7 @@ describe("a server `rebase dev` started names its own loopback address", () => {
     });
 
     it("mounts on http://localhost:<PORT> before the server has bound", async () => {
-        set({ REBASE_DEV_PORT_EXPLICIT: "false", PORT: "3914" });
+        set({ CORABASE_DEV_PORT_EXPLICIT: "false", PORT: "3914" });
         const app = await boot({ mcp: true, publicUrl: undefined });
 
         const res = await app.request("/.well-known/oauth-protected-resource/mcp");
@@ -345,13 +345,13 @@ describe("a server `rebase dev` started names its own loopback address", () => {
     });
 
     it("never derives one in production", async () => {
-        set({ REBASE_DEV_PORT_EXPLICIT: "false", PORT: "3914", NODE_ENV: "production" });
+        set({ CORABASE_DEV_PORT_EXPLICIT: "false", PORT: "3914", NODE_ENV: "production" });
         const app = await boot({ mcp: true, publicUrl: undefined });
         expect(await mounted(app)).toBe(false);
     });
 
-    it("prefers a configured REBASE_PUBLIC_URL", async () => {
-        set({ REBASE_DEV_PORT_EXPLICIT: "false", PORT: "3914" });
+    it("prefers a configured CORABASE_PUBLIC_URL", async () => {
+        set({ CORABASE_DEV_PORT_EXPLICIT: "false", PORT: "3914" });
         const app = await boot({ mcp: true, publicUrl: PUBLIC_URL });
         const res = await app.request("/.well-known/oauth-protected-resource/mcp");
         expect(await res.json()).toMatchObject({ resource: `${PUBLIC_URL}/mcp` });
@@ -359,7 +359,7 @@ describe("a server `rebase dev` started names its own loopback address", () => {
 
     // Last: the bound port is process state, and outranks PORT from here on.
     it("follows the port the server actually bound, which moves after the routes are built", async () => {
-        set({ REBASE_DEV_PORT_EXPLICIT: "false", PORT: "3914" });
+        set({ CORABASE_DEV_PORT_EXPLICIT: "false", PORT: "3914" });
         const app = await boot({ mcp: true, publicUrl: undefined });
 
         // The routes exist; now the server binds somewhere other than PORT —

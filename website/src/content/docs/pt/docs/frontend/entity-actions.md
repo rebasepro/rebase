@@ -1,5 +1,5 @@
 ---
-sourceHash: eb907148639a58a2
+sourceHash: 6d7ee9afa76c76f4
 title: Ações de Entidade
 sidebar_label: Ações de Entidade
 description: Adicione botões de ação personalizados a entidades para arquivamento, publicação, exportação, clonagem e muito mais.
@@ -16,8 +16,8 @@ o `updateRecord` cobre a escrita que a maioria delas realiza.
 ```tsx
 // frontend/src/cms/products.tsx
 import React from "react";
-import { customizeTable, updateRecord, resolveSelection } from "@rebasepro/cms";
-import type { CollectionActionsProps } from "@rebasepro/cms-types";
+import { customizeTable, updateRecord, resolveSelection } from "@corabase/cms";
+import type { CollectionActionsProps } from "@corabase/cms-types";
 import type { products } from "../../../backend/schema/products";
 
 function PublishSelected({ selectionController, collection, context }: CollectionActionsProps) {

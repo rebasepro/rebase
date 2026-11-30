@@ -8,12 +8,12 @@
         "build": "vite build && tsc"
     },
     "dependencies": {
-        "@rebasepro/app": "workspace:*",
-        "@rebasepro/client": "workspace:*",
-        "@rebasepro/cms": "workspace:*",
-        "@rebasepro/firebase": "workspace:*",
-        "@rebasepro/types": "workspace:*",
-        "@rebasepro/ui": "workspace:*",
+        "@corabase/app": "workspace:*",
+        "@corabase/client": "workspace:*",
+        "@corabase/cms": "workspace:*",
+        "@corabase/firebase": "workspace:*",
+        "@corabase/types": "workspace:*",
+        "@corabase/ui": "workspace:*",
         "firebase": "^12.16.0",
         "react": "^19.2.8",
         "react-dom": "^19.2.8",

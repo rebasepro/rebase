@@ -47,8 +47,8 @@ function follow(rows: string[]): string {
 
 const L1 = "[10:00:00] 📦 Managed deploy — runtime 1.22.0\n";
 const L2 = "[10:00:05] Applying the runtime to the tenant namespace...\n";
-const FAILED = "\n❌ Deployment Failed: the bundle's @rebasepro/server-postgres@0.19.0 is below this "
-    + "runtime's floor 0.21.0 — run `rebase upgrade`.\n";
+const FAILED = "\n❌ Deployment Failed: the bundle's @corabase/server-postgres@0.19.0 is below this "
+    + "runtime's floor 0.21.0 — run `corabase upgrade`.\n";
 
 describe("nextLogChunk", () => {
     it("prints the whole log once, with no heartbeat, however often the heartbeat is rewritten", () => {
@@ -106,7 +106,7 @@ class Exited extends Error {
     }
 }
 
-describe("rebase cloud logs --follow", () => {
+describe("corabase cloud logs --follow", () => {
     let written: string[];
 
     beforeEach(() => {
@@ -146,7 +146,7 @@ describe("rebase cloud logs --follow", () => {
             url: "https://cp.example"
         });
 
-        const done = logsCommand(["node", "rebase", "cloud", "logs", "--follow"], "shop").catch((e: unknown) => e);
+        const done = logsCommand(["node", "corabase", "cloud", "logs", "--follow"], "shop").catch((e: unknown) => e);
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(await done).toMatchObject({ code: 1 });
@@ -155,11 +155,11 @@ describe("rebase cloud logs --follow", () => {
 });
 
 /**
- * `rebase cloud logs --json` printed the human page (emoji header, raw log),
- * so `rebase cloud logs --json | jq` failed on every run, and piping the
+ * `corabase cloud logs --json` printed the human page (emoji header, raw log),
+ * so `corabase cloud logs --json | jq` failed on every run, and piping the
  * command at all turns JSON mode on.
  */
-describe("rebase cloud logs in JSON mode", () => {
+describe("corabase cloud logs in JSON mode", () => {
     let stdout: string[];
 
     function client(rows: Array<Record<string, unknown>>, runtime?: { logs?: string }): void {
@@ -205,7 +205,7 @@ describe("rebase cloud logs in JSON mode", () => {
     it("prints the latest deployment's log as one object", async () => {
         client([{ id: "d1", status: "failed", logs: L1 + L2 + FAILED }]);
 
-        await logsCommand(["node", "rebase", "cloud", "logs", "--json"], "shop");
+        await logsCommand(["node", "corabase", "cloud", "logs", "--json"], "shop");
 
         expect(result()).toEqual({ deploymentId: "d1", status: "failed", logs: L1 + L2 + FAILED });
     });
@@ -213,7 +213,7 @@ describe("rebase cloud logs in JSON mode", () => {
     it("leaves the heartbeat out of a build still running", async () => {
         client([{ id: "d1", status: "deploying", logs: L1 + beat("2026-09-23T10:00:00.000Z") }]);
 
-        await logsCommand(["node", "rebase", "cloud", "logs", "--json"], "shop");
+        await logsCommand(["node", "corabase", "cloud", "logs", "--json"], "shop");
 
         expect(result()).toEqual({ deploymentId: "d1", status: "deploying", logs: L1 });
     });
@@ -224,7 +224,7 @@ describe("rebase cloud logs in JSON mode", () => {
             { id: "d1", status: "success", logs: `${L1 + L2}\n🎉 Managed deploy complete.\n` }
         ]);
 
-        const done = logsCommand(["node", "rebase", "cloud", "logs", "--json", "--follow"], "shop");
+        const done = logsCommand(["node", "corabase", "cloud", "logs", "--json", "--follow"], "shop");
         await vi.advanceTimersByTimeAsync(5_000);
         await done;
 
@@ -238,7 +238,7 @@ describe("rebase cloud logs in JSON mode", () => {
     it("says there is no deployment yet", async () => {
         client([]);
 
-        await logsCommand(["node", "rebase", "cloud", "logs", "--json"], "shop");
+        await logsCommand(["node", "corabase", "cloud", "logs", "--json"], "shop");
 
         expect(result()).toEqual({ deploymentId: null, status: null, logs: null });
     });
@@ -246,7 +246,7 @@ describe("rebase cloud logs in JSON mode", () => {
     it("prints the runtime log as one object", async () => {
         client([], { logs: "GET /api/health 200\n" });
 
-        await logsCommand(["node", "rebase", "cloud", "logs", "--json", "--runtime"], "shop");
+        await logsCommand(["node", "corabase", "cloud", "logs", "--json", "--runtime"], "shop");
 
         // The pods, the state and the resume cursor ride along since `--follow`
         // learned to follow; the log is still the one field it always was.
@@ -310,7 +310,7 @@ describe("a follow that cannot read the status for a moment", () => {
             { id: "d1", status: "success", logs: L1 + L2 }
         ]);
 
-        const done = logsCommand(["node", "rebase", "cloud", "logs", "--json", "--follow"], "shop");
+        const done = logsCommand(["node", "corabase", "cloud", "logs", "--json", "--follow"], "shop");
         await vi.advanceTimersByTimeAsync(10_000);
         await done;
 
@@ -320,7 +320,7 @@ describe("a follow that cannot read the status for a moment", () => {
     it("stops on a refusal that another read will not change", async () => {
         const findById = reads([status(403), { id: "d1", status: "success", logs: L1 }]);
 
-        const done = logsCommand(["node", "rebase", "cloud", "logs", "--json", "--follow"], "shop").catch((e: unknown) => e);
+        const done = logsCommand(["node", "corabase", "cloud", "logs", "--json", "--follow"], "shop").catch((e: unknown) => e);
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(await done).toMatchObject({ code: 1 });
@@ -330,7 +330,7 @@ describe("a follow that cannot read the status for a moment", () => {
     it("gives up when the status stays unreadable, saying the build may still be running", async () => {
         reads([status(503)]);
 
-        const done = logsCommand(["node", "rebase", "cloud", "logs", "--json", "--follow"], "shop").catch((e: unknown) => e);
+        const done = logsCommand(["node", "corabase", "cloud", "logs", "--json", "--follow"], "shop").catch((e: unknown) => e);
         await vi.advanceTimersByTimeAsync(5 * 60_000);
 
         expect(await done).toMatchObject({ code: 1 });

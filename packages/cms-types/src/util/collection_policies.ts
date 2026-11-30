@@ -2,7 +2,7 @@
  * The policy compiler's view of a CMS collection.
  *
  * The backend compiles rules against compiled tables (`policyTableFromDescriptor`,
- * `compileTableRulePolicies`, `tableEffectiveRules` in `@rebasepro/common`). The
+ * `compileTableRulePolicies`, `tableEffectiveRules` in `@corabase/common`). The
  * panel's collection editor holds a collection view model, so it calls these
  * collection-shaped entry points, which build a {@link PolicyTable} from the
  * collection and compile through the same code.
@@ -13,7 +13,7 @@ import {
     type CollectionTenantConfig,
     type PolicyExpression,
     type SecurityRule
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     isPostgresCollectionConfig,
     type AuthCollectionConfig,
@@ -25,7 +25,7 @@ import {
 import {
     type ResolvedRelation
 } from "../types/relation_kinds";
-import { getPolicyNamesForRules, toSnakeCase } from "@rebasepro/utils";
+import { getPolicyNamesForRules, toSnakeCase } from "@corabase/utils";
 import {
     compilePolicyExpression,
     compileTableRulePolicies,
@@ -38,7 +38,7 @@ import {
     type PolicyTable,
     type ResolvePolicyTable,
     type RulePolicySwitches
-} from "@rebasepro/common";
+} from "@corabase/common";
 import {
     findRelation,
     getTableName,

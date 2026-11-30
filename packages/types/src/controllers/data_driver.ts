@@ -191,7 +191,7 @@ export interface FetchCollectionProps<M extends Record<string, unknown> = Record
      * - a list of `[field, direction]` tuples applied in order of significance,
      *   which carries a multi-column sort and ignores `order` entirely.
      *
-     * `normalizeDriverOrderBy` in `@rebasepro/common` collapses the pair to the
+     * `normalizeDriverOrderBy` in `@corabase/common` collapses the pair to the
      * list form. A driver that has not been taught the list form should read it
      * through that helper rather than assume a string: handed an array, `String()`
      * would produce a field name like `roles,asc` and the sort would 400 (or,
@@ -532,7 +532,7 @@ export interface CallerSqlOptions {
  * Implement this interface to connect a custom backend (or use a built-in
  * driver such as the Firestore one) and register it on
  * `<Rebase dataSources>`. The SDK reads a driver through `buildSdkData`
- * (`@rebasepro/common`), and tables are routed to it by their `dataSource` key.
+ * (`@corabase/common`), and tables are routed to it by their `dataSource` key.
  *
  * For *consuming* data in application code, use `client.data` /
  * `context.data` instead — this interface is only for providing it.
@@ -741,7 +741,7 @@ export interface DataDriver {
      * carry `{ "$ref": "<name>.<field>" }` markers in `values` or `id`, which
      * the driver resolves against the rows earlier operations wrote — the
      * driver, because inside the transaction is the only place those rows
-     * exist. `@rebasepro/server` exports `resolveBatchRefs` so the resolution
+     * exist. `@corabase/server` exports `resolveBatchRefs` so the resolution
      * is one implementation rather than one per driver.
      *
      * Resolves to one entry per operation, aligned to the input: the written
@@ -819,7 +819,7 @@ export interface DataDriver {
      * `afterRead`, no per-field read rules.
      *
      * For whole-store sweeps run by the server itself, never for a read served
-     * to anyone. `rebase storage orphans` reads it to find the files no row
+     * to anyone. `corabase storage orphans` reads it to find the files no row
      * names: read through `fetchCollection` instead, a `beforeQuery` scoping
      * rows to `context.user` (there is none in a sweep) or an `afterRead` that
      * rewrites a file field hides references, and the files they name are
@@ -898,7 +898,7 @@ export interface DataDriver {
     // ── Admin capabilities ─────────────────────────────────────────────
     //
     // Admin operations are now modelled as capability-specific interfaces
-    // (SQLAdmin, SchemaAdmin, BranchAdmin) in `@rebasepro/types/backend`.
+    // (SQLAdmin, SchemaAdmin, BranchAdmin) in `@corabase/types/backend`.
     //
     // Drivers that support admin features should expose them here.
     // Consumers should use the `isSQLAdmin()`, `isSchemaAdmin()` etc.

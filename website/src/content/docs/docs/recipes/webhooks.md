@@ -20,7 +20,7 @@ So: never `await` an outbound HTTP request in a hook. Queue it.
 
 ## Slack Notification on New Order
 
-`WebhookDispatcher` is exported from `@rebasepro/server`. `enqueueEntityChange` returns
+`WebhookDispatcher` is exported from `@corabase/server`. `enqueueEntityChange` returns
 immediately — the POST happens once the write commits, never for one that rolls back — and the
 dispatcher validates the destination, signs the payload, bounds every attempt with a deadline and
 retries failures.
@@ -37,7 +37,7 @@ import {
     WEBHOOK_DELIVERY_TASK,
     type QueuedWebhookDelivery,
     type RebaseBackendInstance
-} from "@rebasepro/server";
+} from "@corabase/server";
 
 // Call once, with what `initializeRebaseBackend({ …, jobs: { enabled: true } })` returned.
 export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
@@ -88,7 +88,7 @@ after one attempt with the reason; anything else is retried like any job. See
 
 `setTableHooks` **replaces** the hooks the `orders` table declares. If it
 declares some, keep them: pass `composeTableHooks(declared, { afterSave })`,
-with `composeTableHooks` from `@rebasepro/common` and `declared` the table's own
+with `composeTableHooks` from `@corabase/common` and `declared` the table's own
 `hooks` (`orders.config.hooks`). See
 [Combining hook sets](/docs/collections/callbacks/#combining-hook-sets).
 
@@ -99,7 +99,7 @@ deliveries are queued in memory, in the process that made the change. That is si
 enough for a notification you can afford to lose:
 
 ```typescript
-import { WebhookDispatcher, type RebaseBackendInstance } from "@rebasepro/server";
+import { WebhookDispatcher, type RebaseBackendInstance } from "@corabase/server";
 
 // Server-only, like the version above: call it with what `initializeRebaseBackend` returned.
 export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
@@ -133,7 +133,7 @@ export function sendOrderWebhooks(backend: RebaseBackendInstance): void {
 ```
 
 Keep the dispatcher out of the table file itself. `backend/schema` is loaded by every command that
-reads the schema — `rebase db push`, `generate-sdk`, `doctor` — and a dispatcher built at the top of
+reads the schema — `corabase db push`, `generate-sdk`, `doctor` — and a dispatcher built at the top of
 the file would be built by each of them. Attach it where the backend is created, as above.
 
 A crash or a deploy between the commit and the delivery drops the event. Each webhook has its own
@@ -177,7 +177,7 @@ If you are posting a hand-built body to one endpoint and do not want the dispatc
 rules still apply — bound the request, and never let its failure reach the caller:
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 type Order = { customer_name: string; total: number };
 
@@ -216,7 +216,7 @@ once per connection, not once per delivery.
 `afterDelete` receives the deleted row flat, as `values` — the table's columns, not an entity wrapper.
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 type Product = { name: string; description: string; price: number; shopify_id: string };
 
@@ -270,7 +270,7 @@ after it runs**. On a request it runs once the rollback is done, outside the fai
 delivery it hands to the dispatcher's queue is kept rather than rolled back with the write.
 
 ```typescript
-import type { TableHooks } from "@rebasepro/server/schema";
+import type { TableHooks } from "@corabase/server/schema";
 
 const hooks: TableHooks = {
     afterSave: async ({ values }) => {

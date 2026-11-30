@@ -18,7 +18,7 @@ import { useContext } from "react";
  *
  * @group Hooks and utilities
  */
-import { SideDialogPanelProps, SideDialogsController } from "@rebasepro/cms-types";
+import { SideDialogPanelProps, SideDialogsController } from "@corabase/cms-types";
 
 export type { SideDialogPanelProps, SideDialogsController };
 

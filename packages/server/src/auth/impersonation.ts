@@ -27,7 +27,7 @@
  */
 
 import type { Context, MiddlewareHandler } from "hono";
-import { hasAdminRole, IMPERSONATE_HEADER, type AuthenticatedUser, type DataDriver } from "@rebasepro/types";
+import { hasAdminRole, IMPERSONATE_HEADER, type AuthenticatedUser, type DataDriver } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { scopeDataDriver } from "./rls-scope";

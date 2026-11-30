@@ -1,5 +1,5 @@
 ---
-sourceHash: feef9a5f5738153f
+sourceHash: bc6c3c65f7e20b6a
 title: Campos Personalizados
 sidebar_label: Campos Personalizados
 description: Crie campos de formulário personalizados para edição de entidades com acesso total ao contexto do formulário, valores da entidade e hooks do Corabase.
@@ -30,8 +30,8 @@ Um campo personalizado é um componente React que recebe `FieldProps`:
 ```tsx
 // frontend/src/fields/ColorPickerField.tsx
 import React from "react";
-import type { FieldProps } from "@rebasepro/cms";
-import type { StringProperty } from "@rebasepro/cms-types";
+import type { FieldProps } from "@corabase/cms";
+import type { StringProperty } from "@corabase/cms-types";
 
 export function ColorPickerField({ value, setValue, error, showError, minimalistView }: FieldProps<StringProperty>) {
     return (
@@ -67,7 +67,7 @@ export function ColorPickerField({ value, setValue, error, showError, minimalist
 
 ```tsx
 // frontend/src/cms/brands.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { brands } from "../../../backend/schema/brands";
 import { ColorPickerField } from "../fields/ColorPickerField";
 import { ColorPreview } from "../fields/ColorPreview";
@@ -95,8 +95,8 @@ Um campo personalizado pode ler todo o registro enquanto ele está sendo editado
 
 ```tsx
 import React from "react";
-import type { FieldProps } from "@rebasepro/cms";
-import type { NumberProperty } from "@rebasepro/cms-types";
+import type { FieldProps } from "@corabase/cms";
+import type { NumberProperty } from "@corabase/cms-types";
 
 export function PriceWithTaxField({ value, setValue, context }: FieldProps<NumberProperty>) {
     const taxRate = Number(context.values.taxRate ?? 0.1);
@@ -130,7 +130,7 @@ O `Preview` renderiza o valor fora do formulário. Ele recebe `FieldPreviewProps
 ```tsx
 // frontend/src/fields/ColorPreview.tsx
 import React from "react";
-import type { FieldPreviewProps } from "@rebasepro/cms-types";
+import type { FieldPreviewProps } from "@corabase/cms-types";
 
 export function ColorPreview({ value }: FieldPreviewProps) {
     const color = typeof value === "string" ? value : "transparent";

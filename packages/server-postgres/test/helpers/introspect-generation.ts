@@ -3,10 +3,10 @@
  * what it wrote, and planning it — so a test can hold the generated project
  * to what the database holds.
  */
-import { compileSchema } from "@rebasepro/common";
-import { col, defineAuthTable, defineTable, defineView, isColumnBuilder, isTableDef, isViewDef, json, pgEnum, rel, sql } from "@rebasepro/types";
-import type { AnyTableDef, AnyViewDef } from "@rebasepro/types";
-import { toSnakeCase } from "@rebasepro/utils";
+import { compileSchema } from "@corabase/common";
+import { col, defineAuthTable, defineTable, defineView, isColumnBuilder, isTableDef, isViewDef, json, pgEnum, rel, sql } from "@corabase/types";
+import type { AnyTableDef, AnyViewDef } from "@corabase/types";
+import { toSnakeCase } from "@corabase/utils";
 
 import { generateSchemaModules, type SchemaGeneration } from "../../src/schema/introspect-db-logic";
 import { classifyTables } from "../../src/schema/introspect-db-structure";

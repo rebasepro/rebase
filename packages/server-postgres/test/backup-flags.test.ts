@@ -2,7 +2,7 @@
  * `db backup`, `db restore` and `db backups list` refuse a flag they do not take.
  *
  * They parsed permissively, and an undeclared flag in a permissive parse is a
- * positional. So `rebase db restore <dump> --targt-db u3_typo --create-db --yes`
+ * positional. So `corabase db restore <dump> --targt-db u3_typo --create-db --yes`
  * dropped the misspelled target, fell back to DATABASE_URL's own database and
  * restored into the live one; only pg_restore's "schema already exists" stopped
  * it, and with `--clean` on the line nothing would have. `db backup --ot ../x`
@@ -189,8 +189,8 @@ describe("the restore's confirmation", () => {
 describe("db backups with an action it does not have", () => {
     it("names the one it has, the way every db command does", () => {
         expect(unknownBackupsAction("lst"))
-            .toBe("Unknown db backups command \"lst\" — did you mean `list`? Run `rebase db backups --help` for the rest.");
+            .toBe("Unknown db backups command \"lst\" — did you mean `list`? Run `corabase db backups --help` for the rest.");
         expect(unknownBackupsAction("show"))
-            .toBe("Unknown db backups command \"show\". Run `rebase db backups --help` for the ones there are.");
+            .toBe("Unknown db backups command \"show\". Run `corabase db backups --help` for the ones there are.");
     });
 });

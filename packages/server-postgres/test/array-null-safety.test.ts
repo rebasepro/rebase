@@ -4,7 +4,7 @@ import {
     serializeDataToServer
 } from "../src/data-transformer";
 import { liftedColumnOf, runtimeTableOf } from "./helpers/codec-columns";
-import type { LegacyProperty, LegacyPostgresProperties, LegacyCollectionConfig, LegacyPostgresCollectionConfig, LegacyPostgresProperty } from "@rebasepro/common/migrate";
+import type { LegacyProperty, LegacyPostgresProperties, LegacyCollectionConfig, LegacyPostgresCollectionConfig, LegacyPostgresProperty } from "@corabase/common/migrate";
 
 // ─────────────────────────────────────────────────────────────
 // Fixture helpers

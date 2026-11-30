@@ -32,9 +32,9 @@ export default defineConfig(() => ({
     },
         resolve: {
         alias: {
-            "@rebasepro/server": path.resolve(__dirname, "../server/src"),
-            "@rebasepro/codegen": path.resolve(__dirname, "../codegen/src"),
-            "@rebasepro/types": path.resolve(__dirname, "../types/src")
+            "@corabase/server": path.resolve(__dirname, "../server/src"),
+            "@corabase/codegen": path.resolve(__dirname, "../codegen/src"),
+            "@corabase/types": path.resolve(__dirname, "../types/src")
         }
     },
     plugins: []

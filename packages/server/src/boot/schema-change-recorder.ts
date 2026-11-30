@@ -336,9 +336,9 @@ export function renderSchemaChangeScript(
     context: { runtimeVersion?: string; database?: string }
 ): string {
     const header = [
-        "-- Schema changes made by a Corabase provisioning run (REBASE_PROVISION_ONLY=true).",
+        "-- Schema changes made by a Corabase provisioning run (CORABASE_PROVISION_ONLY=true).",
         "--",
-        ...(context.runtimeVersion ? [`-- Runtime: @rebasepro/server ${context.runtimeVersion}`] : []),
+        ...(context.runtimeVersion ? [`-- Runtime: @corabase/server ${context.runtimeVersion}`] : []),
         ...(context.database ? [`-- Recorded against: ${context.database}`] : []),
         `-- Statements: ${statements.length}`,
         "--",

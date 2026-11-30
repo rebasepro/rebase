@@ -33,8 +33,8 @@ that a resource declaration replaced and boot refuses it by name, with the
 :::
 
 ```typescript
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createPostgresAdapter } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createPostgresAdapter } from "@corabase/server-postgres";
 import path from "node:path";
 import { env } from "./env";
 
@@ -69,17 +69,17 @@ That call is the **ejected** shape — the one you write yourself after `rebase
 eject`, or in a custom server. A scaffolded project does not have it: the
 published runtime boots the project, and each option arrives as an environment
 variable in `.env`, an export from `backend/storage.ts` or `backend/hooks.ts`,
-or a directory the bundle declares in `rebase.json`.
+or a directory the bundle declares in `corabase.json`.
 
 Both paths reach the same `RebaseBackendConfig`. This is the whole map.
 
 | Option | Managed runtime |
 |---|---|
-| `basePath` | `REBASE_BASE_PATH` (default `/api`) |
-| `tables`, `schemaDir`, `defaultRls` | the `backend/schema/` directory (the `tables` key of `rebase.json`): the tables and the `defaultRls` its `index.ts` exports |
+| `basePath` | `CORABASE_BASE_PATH` (default `/api`) |
+| `tables`, `schemaDir`, `defaultRls` | the `backend/schema/` directory (the `tables` key of `corabase.json`): the tables and the `defaultRls` its `index.ts` exports |
 | `rpc` | the `defineRpc` declarations `backend/schema/index.ts` exports — see [SQL functions as RPC](/docs/backend/rpc/) |
 | `functions`, `functionsDir` | `backend/functions/` |
-| `functionsTimeoutMs` | `REBASE_FUNCTIONS_TIMEOUT_MS` |
+| `functionsTimeoutMs` | `CORABASE_FUNCTIONS_TIMEOUT_MS` |
 | `crons`, `cronsDir` | `backend/crons/` |
 | `bootstrappers`, `database` | `DATABASE_URL`, plus a `database("<key>")` declaration in `backend/resources.ts` for every database beyond the default |
 | `auth` | `JWT_SECRET`, the `OAUTH_*` variables, and the table `backend/schema` declares with `defineAuthTable` |
@@ -91,15 +91,15 @@ Both paths reach the same `RebaseBackendConfig`. This is the whole map.
 | `storageInsecureAllowAnyAuthenticated` | `STORAGE_ALLOW_ANY_AUTHENTICATED` |
 | `storageDownloadTokenTtl` | `STORAGE_DOWNLOAD_TOKEN_TTL` |
 | `hooks` | `export const hooks` from `backend/hooks.ts` — global table hooks |
-| `history` | `REBASE_HISTORY` (on by default) — the boolean form only |
-| `push` | `REBASE_PUSH`, with `REBASE_VAPID_*` for the keys — the boolean form only |
-| `enableSwagger` | `REBASE_ENABLE_SWAGGER`; unset serves `/api/docs` to the schema endpoint's audience, `true` publishes it with the Swagger UI, `false` keeps it behind the admin gate |
-| `compression` | `REBASE_COMPRESSION` |
-| `maxBodySize` | `REBASE_MAX_BODY_SIZE` |
+| `history` | `CORABASE_HISTORY` (on by default) — the boolean form only |
+| `push` | `CORABASE_PUSH`, with `CORABASE_VAPID_*` for the keys — the boolean form only |
+| `enableSwagger` | `CORABASE_ENABLE_SWAGGER`; unset serves `/api/docs` to the schema endpoint's audience, `true` publishes it with the Swagger UI, `false` keeps it behind the admin gate |
+| `compression` | `CORABASE_COMPRESSION` |
+| `maxBodySize` | `CORABASE_MAX_BODY_SIZE` |
 | `logging` | `LOG_LEVEL` |
-| `liveSchema` | `REBASE_LIVE_SCHEMA_REPOSITORY` and its `REBASE_LIVE_SCHEMA_*` credentials — the repository form only |
-| `rlsAudit` | `REBASE_RLS_AUDIT` |
-| `provisionSchema`, `surfaces`, `ownership`, `functionsSelection`, `functionsUpstream` | `REBASE_ROLE` — see [Split Processes](/docs/deployment/split-processes/) |
+| `liveSchema` | `CORABASE_LIVE_SCHEMA_REPOSITORY` and its `CORABASE_LIVE_SCHEMA_*` credentials — the repository form only |
+| `rlsAudit` | `CORABASE_RLS_AUDIT` |
+| `provisionSchema`, `surfaces`, `ownership`, `functionsSelection`, `functionsUpstream` | `CORABASE_ROLE` — see [Split Processes](/docs/deployment/split-processes/) |
 | `corsHandled` | CORS is installed by the runtime from `CORS_ORIGINS` |
 | `schemaVersion`, `runtimeVersion` | the build stamps both into the bundle |
 | `app`, `server`, `provisioningDriverResult` | the runtime creates them |
@@ -107,7 +107,7 @@ Both paths reach the same `RebaseBackendConfig`. This is the whole map.
 ### Options with no managed route
 
 These have no environment variable and no module export. They are reachable
-only from a hand-written `initializeRebaseBackend` call — `rebase eject`, or a
+only from a hand-written `initializeRebaseBackend` call — `corabase eject`, or a
 [custom server](/docs/backend/custom-server/):
 
 `rateLimit` · `jobs` · `csrf` · `cronPersistence` ·
@@ -275,8 +275,8 @@ observe:
 
 | Key | Default | What it does |
 |---|---|---|
-| `compression` | `true` | gzip/deflate on API responses, negotiated from `Accept-Encoding`. Already-compressed, streamed and `no-transform` bodies are left alone, and so are bodies under 1 KB (gzip costs more than it saves there), so it is safe to leave on — a large JSON list typically drops by ~20x. Set `false` when nginx, Cloudflare or another proxy in front already compresses, to avoid paying twice. Environment: `REBASE_COMPRESSION`. |
-| `maxBodySize` | `10485760` (10MB) | Ceiling for request bodies on API routes; `0` disables it. Storage uploads use the storage config's own `maxFileSize` (50MB), which wins for those routes. Environment: `REBASE_MAX_BODY_SIZE`. |
+| `compression` | `true` | gzip/deflate on API responses, negotiated from `Accept-Encoding`. Already-compressed, streamed and `no-transform` bodies are left alone, and so are bodies under 1 KB (gzip costs more than it saves there), so it is safe to leave on — a large JSON list typically drops by ~20x. Set `false` when nginx, Cloudflare or another proxy in front already compresses, to avoid paying twice. Environment: `CORABASE_COMPRESSION`. |
+| `maxBodySize` | `10485760` (10MB) | Ceiling for request bodies on API routes; `0` disables it. Storage uploads use the storage config's own `maxFileSize` (50MB), which wins for those routes. Environment: `CORABASE_MAX_BODY_SIZE`. |
 | `csrf` | off | **Opt-in.** A BaaS API is called by mobile apps, SPAs on other domains and CLI tools, none of which send an `Origin` a fixed list would accept — so this is not on by default. Turn it on with the origins your browser clients use. No environment form: eject to set it. |
 | `cronPersistence` | `true` | Whether run logs reach `rebase.cron_logs`. `false` keeps the jobs running and the history in memory only, which the Studio panel then loses on restart. |
 | `schemaEditor` | on outside production, when `schemaDir` is set | Forces the schema-editor routes on or off. The editor rewrites the `backend/schema` *source files*, so it needs a directory to write to — and a built bundle has none, which is why a deployment never has it. |
@@ -318,7 +318,7 @@ as Hono sub-apps, `services`, its own JWT keys, access model, API-key store and
 rate limiters, and `verifyCredential(token)`; see
 [Custom Server Integration](/docs/backend/custom-server/).
 
-> **Note:** While the `instance` exposes these internal services, application code (such as custom functions and cron jobs) should use the `rebase` singleton from `@rebasepro/server` to interact with the backend API. Inside a request, cron run or job, `rebase` is the backend serving it; elsewhere it is the process default, which `initializeRebaseBackend` sets to its backend.
+> **Note:** While the `instance` exposes these internal services, application code (such as custom functions and cron jobs) should use the `rebase` singleton from `@corabase/server` to interact with the backend API. Inside a request, cron run or job, `rebase` is the backend serving it; elsewhere it is the process default, which `initializeRebaseBackend` sets to its backend.
 
 ## REST API
 

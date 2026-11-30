@@ -191,7 +191,7 @@ export function indexAdoptionStatement(adoption: IndexAdoption): string {
 
 /**
  * A migration's `CREATE INDEX` of a declared (Corabase-named) index, written
- * `CREATE INDEX IF NOT EXISTS`. `rebase db migrate` adopts an identical
+ * `CREATE INDEX IF NOT EXISTS`. `corabase db migrate` adopts an identical
  * existing index before it applies — renaming it to the declared name — and
  * the migration's own statement then finds it there instead of failing on the
  * name. An index named any other way is left as Atlas wrote it.

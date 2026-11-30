@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "@jest/globals";
 import http from "http";
 import WebSocket from "ws";
 import { createPostgresWebSocket } from "../src/websocket";
-import type { FetchCollectionProps } from "@rebasepro/types";
+import type { FetchCollectionProps } from "@corabase/types";
 import type { SocketDataDriver } from "../src/websocket";
 import { fakeDataDriver, fakeSocketRealtime } from "./helpers/spg-c-socket";
 

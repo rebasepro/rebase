@@ -1,10 +1,10 @@
-import type { Properties } from "@rebasepro/cms-types";
-import type { Property } from "@rebasepro/cms-types";
+import type { Properties } from "@corabase/cms-types";
+import type { Property } from "@corabase/cms-types";
 import React from "react";
-import { defaultBorderMixin, Typography } from "@rebasepro/ui";
+import { defaultBorderMixin, Typography } from "@corabase/ui";
 import { PropertyPreview } from "../preview";
 import { PreviewSize } from "../types/components/PropertyPreviewProps";
-import { getValueInPath } from "@rebasepro/utils";
+import { getValueInPath } from "@corabase/utils";
 
 /**
  * Build a readable label for a path and resolve the property

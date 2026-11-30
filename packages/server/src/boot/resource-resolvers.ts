@@ -1,15 +1,15 @@
 /**
  * How each resource kind is bound, registered per kind.
  *
- * `@rebasepro/types` registers what a kind *is* — its engines, its options,
+ * `@corabase/types` registers what a kind *is* — its engines, its options,
  * the variable bases it binds from. This is the other half: what the runtime
  * does with those variables. Keeping it a registry rather than a switch is
  * what makes the next kind an afternoon: a `cache` arrives as a spec in
- * `@rebasepro/types`, a resolver here, and a driver — and nothing else in the
- * boot path, `rebase status` or the gate that holds the two halves together
+ * `@corabase/types`, a resolver here, and a driver — and nothing else in the
+ * boot path, `corabase status` or the gate that holds the two halves together
  * has to learn its name.
  *
- * Two readers, one answer. Boot calls a resolver to bind; `rebase status`
+ * Two readers, one answer. Boot calls a resolver to bind; `corabase status`
  * calls the same resolver to say whether a binding would succeed. The first
  * time those two disagreed, status would be reassuring somebody about a
  * deployment that was about to refuse to start — which is why status has no
@@ -31,7 +31,7 @@ import {
     resourceToStorageSource,
     type ResourceDeclaration,
     type ResourceGraph
-} from "@rebasepro/types";
+} from "@corabase/types";
 import { localStorageForced } from "../init/storage.js";
 import { BundleError } from "./bundle.js";
 import { storageBucketVariable } from "../storage/source-variables.js";
@@ -97,7 +97,7 @@ export function resourceResolver(kind: string): ResourceResolver | undefined {
     return resolvers.get(kind);
 }
 
-/** Every registered resolver, for the gate and for `rebase doctor`. */
+/** Every registered resolver, for the gate and for `corabase doctor`. */
 export function resourceResolvers(): ResourceResolver[] {
     return [...resolvers.values()];
 }
@@ -116,7 +116,7 @@ export function assertEveryKindBindable(graph: ResourceGraph): void {
     throw new BundleError(
         `This runtime cannot bind resource kind(s) ${unknown.map(k => `"${k}"`).join(", ")}. ` +
             `It binds: ${known}.`,
-        "The project was built by a newer Corabase than this runtime. Upgrade @rebasepro/server, " +
+        "The project was built by a newer Corabase than this runtime. Upgrade @corabase/server, " +
             "or remove the declaration. Refused rather than ignored: a declaration this process " +
             "cannot honour would otherwise boot as if it were not there."
     );
@@ -138,7 +138,7 @@ const databaseResolver: ResourceResolver = {
         "DATABASE_DIRECT_URL",
         "DATABASE_POOLED",
         "ADMIN_CONNECTION_STRING",
-        "REBASE_DRIVER",
+        "CORABASE_DRIVER",
         "DB_POOL_MAX",
         "DB_POOL_IDLE_TIMEOUT",
         "DB_POOL_CONNECT_TIMEOUT"
@@ -244,11 +244,11 @@ registerResourceResolver(codeOnly("cron", "scheduled in-process; each slot claim
 registerResourceResolver(codeOnly("function", (declaration) => `mounted at /api/functions/${declaration.key}`));
 
 /**
- * Every kind `@rebasepro/types` registers that this runtime cannot bind.
+ * Every kind `@corabase/types` registers that this runtime cannot bind.
  *
  * Empty in a consistent build. Non-empty means the two packages disagree —
  * a kind was added to one and not the other — which the gate reports and
- * `rebase doctor` can show.
+ * `corabase doctor` can show.
  */
 export function unbindableKinds(): string[] {
     return resourceKinds().map(k => k.kind).filter(kind => !resolvers.has(kind));

@@ -1,4 +1,4 @@
-import { CollectionRegistry, CollectionConfig } from "@rebasepro/cms-types";
+import { CollectionRegistry, CollectionConfig } from "@corabase/cms-types";
 
 /**
  * A slug may contain slashes. Firestore apps address versioned or

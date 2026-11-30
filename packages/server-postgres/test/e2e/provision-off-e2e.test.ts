@@ -1,12 +1,12 @@
 /**
  * E2E: a deployment whose database changes only through somebody else's change
- * process — `REBASE_PROVISION=false` — as real processes, against a real
+ * process — `CORABASE_PROVISION=false` — as real processes, against a real
  * Postgres.
  *
  * ## What it proves
  *
  * 1. **The provisioning run's recording is the schema.** A run with
- *    `REBASE_PROVISION_ONLY=true` and `REBASE_PROVISION_SQL_OUT` against one
+ *    `CORABASE_PROVISION_ONLY=true` and `CORABASE_PROVISION_SQL_OUT` against one
  *    empty database writes a script; `psql` applies that script to a second
  *    empty database, and the runtime then serves from it. Nothing else touched
  *    the second database, so whatever the runtime needed, the script had.
@@ -25,7 +25,7 @@
  * Spawns `rebase-server` rather than booting in the test runner, for the reason
  * `split-roles-e2e.test.ts` gives: the driver and the project's functions load
  * through native dynamic `import`, which a test runner's module sandbox cannot
- * service. So this runs the built dist — build `@rebasepro/server-postgres...`
+ * service. So this runs the built dist — build `@corabase/server-postgres...`
  * first.
  *
  * Requires Docker.
@@ -76,7 +76,7 @@ function baseEnv(databaseUrl: string): Record<string, string> {
     const env: Record<string, string> = {};
     for (const [key, value] of Object.entries(process.env)) {
         // The test decides every provisioning variable; none leaks in from the shell.
-        if (value !== undefined && !key.startsWith("REBASE_PROVISION") && key !== "REBASE_MIGRATE_ON_BOOT") {
+        if (value !== undefined && !key.startsWith("CORABASE_PROVISION") && key !== "CORABASE_MIGRATE_ON_BOOT") {
             env[key] = value;
         }
     }
@@ -85,12 +85,12 @@ function baseEnv(databaseUrl: string): Record<string, string> {
         NODE_ENV: "test",
         DATABASE_URL: databaseUrl,
         JWT_SECRET,
-        REBASE_SERVICE_KEY: SERVICE_KEY,
+        CORABASE_SERVICE_KEY: SERVICE_KEY,
         PORT: "0",
         LOG_LEVEL: "info",
         // The shared counters are a table made on first use: one more thing a
         // process that provisions nothing must find already there.
-        REBASE_RATE_LIMIT_STORE: "sql"
+        CORABASE_RATE_LIMIT_STORE: "sql"
     };
 }
 
@@ -199,11 +199,11 @@ beforeAll(async () => {
     // the packages its files import, linked as an installed project has them.
     const SERVER_ROOT = path.resolve(DRIVER_ROOT, "..", "server");
     const modules = path.join(projectDir, "node_modules");
-    await fs.mkdir(path.join(modules, "@rebasepro"), { recursive: true });
+    await fs.mkdir(path.join(modules, "@corabase"), { recursive: true });
     for (const [name, target] of [
-        ["@rebasepro/server-postgres", DRIVER_ROOT],
-        ["@rebasepro/server", SERVER_ROOT],
-        ["@rebasepro/types", path.resolve(DRIVER_ROOT, "..", "types")],
+        ["@corabase/server-postgres", DRIVER_ROOT],
+        ["@corabase/server", SERVER_ROOT],
+        ["@corabase/types", path.resolve(DRIVER_ROOT, "..", "types")],
         ["drizzle-orm", await fs.realpath(path.join(DRIVER_ROOT, "node_modules", "drizzle-orm"))],
         ["hono", await fs.realpath(path.join(SERVER_ROOT, "node_modules", "hono"))]
     ] as const) {
@@ -212,7 +212,7 @@ beforeAll(async () => {
     // The fixture's table, opened to every operation: this suite writes as
     // well as reads.
     await fs.writeFile(path.join(projectDir, "backend", "schema", "index.js"), `
-import { col, defineTable } from "@rebasepro/types";
+import { col, defineTable } from "@corabase/types";
 
 export const notes = defineTable("notes", {
     table: "split_notes",
@@ -234,8 +234,8 @@ export const notes = defineTable("notes", {
     // ── 1. The provisioning run, recorded ────────────────────────────────────
     const run = await runToExit({
         ...baseEnv(urlFor("recorded_from")),
-        REBASE_PROVISION_ONLY: "true",
-        REBASE_PROVISION_SQL_OUT: sqlFile
+        CORABASE_PROVISION_ONLY: "true",
+        CORABASE_PROVISION_SQL_OUT: sqlFile
     });
     if (run.code !== 0) throw new Error(`The provisioning run failed (${run.code}).\n${run.output}`);
     recorded = await fs.readFile(sqlFile, "utf-8");
@@ -300,11 +300,11 @@ describe("the provisioning run's recording", () => {
     });
 });
 
-describe("REBASE_PROVISION=false, serving", () => {
+describe("CORABASE_PROVISION=false, serving", () => {
     it("signs up, writes with an Idempotency-Key, lists API keys — and sends no schema change at all", async () => {
         const serving = await start({
             ...baseEnv(urlFor("managed", CONSOLE_ROLE, CONSOLE_PASSWORD)),
-            REBASE_PROVISION: "false"
+            CORABASE_PROVISION: "false"
         });
         try {
             expect(serving.output()).toContain("Provisioning is off");
@@ -360,14 +360,14 @@ describe("REBASE_PROVISION=false, serving", () => {
     }, 180_000);
 });
 
-describe("REBASE_PROVISION=false, refusing by name", () => {
+describe("CORABASE_PROVISION=false, refusing by name", () => {
     it("refuses a database with no auth tables, naming each, rather than failing every sign-in", async () => {
-        const refused = await runToExit({ ...baseEnv(urlFor("bare")), REBASE_PROVISION: "false" });
+        const refused = await runToExit({ ...baseEnv(urlFor("bare")), CORABASE_PROVISION: "false" });
 
         expect(refused.code).not.toBe(0);
         expect(refused.output).toContain("Auth cannot run on this database");
         expect(refused.output).toContain("\"rebase\".\"refresh_tokens\"");
-        expect(refused.output).toContain("REBASE_PROVISION_ONLY=true");
+        expect(refused.output).toContain("CORABASE_PROVISION_ONLY=true");
         const [tables] = await admin<{ n: number }>("bare",
             "SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname IN ('public', 'rebase')");
         expect(tables.n).toBe(0);
@@ -378,7 +378,7 @@ describe("REBASE_PROVISION=false, refusing by name", () => {
         try {
             // As the superuser: requests then run as `rebase_user`, which is the
             // role whose reach a provisioning boot would have cut back.
-            const refused = await runToExit({ ...baseEnv(urlFor("managed")), REBASE_PROVISION: "false" });
+            const refused = await runToExit({ ...baseEnv(urlFor("managed")), CORABASE_PROVISION: "false" });
 
             expect(refused.code).not.toBe(0);
             // That table and no other: the recorded provisioning left nothing
@@ -393,22 +393,22 @@ describe("REBASE_PROVISION=false, refusing by name", () => {
     it("refuses a provisioning run that may not provision", async () => {
         const refused = await runToExit({
             ...baseEnv(urlFor("managed")),
-            REBASE_PROVISION: "false",
-            REBASE_PROVISION_ONLY: "true"
+            CORABASE_PROVISION: "false",
+            CORABASE_PROVISION_ONLY: "true"
         });
 
         expect(refused.code).not.toBe(0);
-        expect(refused.output).toContain("REBASE_PROVISION=false and REBASE_PROVISION_ONLY=true");
+        expect(refused.output).toContain("CORABASE_PROVISION=false and CORABASE_PROVISION_ONLY=true");
     }, 120_000);
 
     it("refuses a recording on a process that serves", async () => {
         const refused = await runToExit({
             ...baseEnv(urlFor("managed")),
-            REBASE_PROVISION_SQL_OUT: path.join(workDir, "never.sql")
+            CORABASE_PROVISION_SQL_OUT: path.join(workDir, "never.sql")
         });
 
         expect(refused.code).not.toBe(0);
-        expect(refused.output).toContain("REBASE_PROVISION_SQL_OUT is written by a provisioning run");
+        expect(refused.output).toContain("CORABASE_PROVISION_SQL_OUT is written by a provisioning run");
         await expect(fs.stat(path.join(workDir, "never.sql"))).rejects.toThrow();
     }, 120_000);
 });

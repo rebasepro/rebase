@@ -5,7 +5,7 @@
  *   node tooling/scripts/codemod/moved-symbols-table.mjs           # write it
  *   node tooling/scripts/codemod/moved-symbols-table.mjs --check   # exit 1 when it is stale
  *
- * The symbols that left `@rebasepro/types` / `@rebasepro/common` (or moved
+ * The symbols that left `@corabase/types` / `@corabase/common` (or moved
  * between packages) are recorded in two files next to the headless guard:
  *
  * - `tooling/scripts/headless-guard/moved-symbols.json` — `{ symbol, from, to,
@@ -15,7 +15,7 @@
  *   guard refuses back in the kernel, keyed by destination package, with no
  *   `from`.
  *
- * `rebase migrate sdk-calls` rewrites a project's imports from that table, but
+ * `corabase migrate sdk-calls` rewrites a project's imports from that table, but
  * the CLI is published and cannot read `tooling/` at run time, so this script
  * writes it as a checked-in module:
  * `packages/cli/src/codemod/collections-to-tables/moved-symbols.generated.ts`.
@@ -41,8 +41,8 @@ const OUTPUT = "packages/cli/src/codemod/collections-to-tables/moved-symbols.gen
 /** The release a project migrates from: where a missing `from` is read. */
 const BASE_REF = "v0.30.1";
 const KERNEL = [
-    { name: "@rebasepro/types", entry: "packages/types/src/index.ts" },
-    { name: "@rebasepro/common", entry: "packages/common/src/index.ts" }
+    { name: "@corabase/types", entry: "packages/types/src/index.ts" },
+    { name: "@corabase/common", entry: "packages/common/src/index.ts" }
 ];
 
 function git(...args) {

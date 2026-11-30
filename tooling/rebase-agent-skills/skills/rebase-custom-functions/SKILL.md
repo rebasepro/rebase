@@ -15,7 +15,7 @@ Custom functions let you add arbitrary HTTP endpoints to your Corabase backend. 
 2. Default-export a **Hono app** (or a factory function that returns one)
 3. Corabase auto-mounts it at `/api/functions/{filename}`
 
-> **🚨 IMPORT PATH — ALWAYS `@rebasepro/server/functions`, NEVER `@rebasepro/server`.**
+> **🚨 IMPORT PATH — ALWAYS `@corabase/server/functions`, NEVER `@corabase/server`.**
 > Inside `backend/functions/` use the `/functions` subpath. It is the portable
 > authoring surface — it pulls in nothing that requires Node, so the function can
 > run on any JavaScript runtime — and it carries typed context accessors
@@ -25,15 +25,15 @@ Custom functions let you add arbitrary HTTP endpoints to your Corabase backend. 
 
 ## Setup
 
-**Nothing to enable in a scaffolded project.** `rebase dev`, `rebase build` and the runtime discover `backend/functions/` on their own — the scaffold ships `backend/functions/hello.ts` — and the backend app's `functions` key in `rebase.json` moves the directory if you need to. There is no `backend/src/index.ts` to edit.
+**Nothing to enable in a scaffolded project.** `corabase dev`, `corabase build` and the runtime discover `backend/functions/` on their own — the scaffold ships `backend/functions/hello.ts` — and the backend app's `functions` key in `corabase.json` moves the directory if you need to. There is no `backend/src/index.ts` to edit.
 
 Only an **ejected** project, or a server you wire yourself, hands the functions
 to the backend — as values, or as a directory:
 
 ```typescript
 import path from "node:path";
-import { initializeRebaseBackend, loadFunctions } from "@rebasepro/server";
-import { createPostgresAdapter, createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend, loadFunctions } from "@corabase/server";
+import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import sendInvoice from "../functions/send-invoice";
 
 const { db, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
@@ -63,8 +63,8 @@ where you want it. It carries its own auth context, so `getUser(c)`,
 `getDriver(c)` and the `require*` guards work inside it at any path:
 
 ```typescript
-import { createRebaseBackend, loadFunctions, type HonoEnv } from "@rebasepro/server";
-import { createPostgresAdapter, createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+import { createRebaseBackend, loadFunctions, type HonoEnv } from "@corabase/server";
+import { createPostgresAdapter, createPostgresDatabaseConnection } from "@corabase/server-postgres";
 import { Hono } from "hono";
 
 const { db, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
@@ -92,7 +92,7 @@ would:
 
 ```typescript
 // backend/functions/send-invoice.ts
-import { defineFunction, requireAuth } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/", requireAuth, async (c) => {
@@ -126,7 +126,7 @@ You can also export a factory function:
 ```typescript
 // backend/functions/webhooks.ts
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server/functions";
+import type { HonoEnv } from "@corabase/server/functions";
 
 export default function () {
     const app = new Hono<HonoEnv>();
@@ -159,7 +159,7 @@ export default function () {
 // backend/functions/admin-export.ts
 import {
     defineFunction, requireAuth, requireAdmin, requireRole, requireDriver
-} from "@rebasepro/server/functions";
+} from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     // 401 for anonymous callers.
@@ -194,7 +194,7 @@ one (`cron:write`, `users:read`, …) or an **app scope** the project declares u
 
 ```typescript
 // backend/functions/deploy.ts
-import { defineFunction, requireAuth, requireScope, hasScope, getScopes } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, requireScope, hasScope, getScopes } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     // 403 SCOPE_MISSING (details.requiredScope) unless the caller holds
@@ -219,7 +219,7 @@ export default defineFunction((app) => {
 - A role may list app scopes and admin-plane scopes, never data-plane ones.
 - These read the identity the router resolved. On a route registered on your own
   Hono app *outside* the Corabase routers, use `requireAuth` + `requireScope` from
-  `@rebasepro/server` (the root), where `requireAuth` verifies the JWT itself.
+  `@corabase/server` (the root), where `requireAuth` verifies the JWT itself.
 
 Put guards in the **route's own middleware slot**, as above — not
 `app.use("/*", requireAuth)`. `use()` covers only routes declared *below* it, so
@@ -230,7 +230,7 @@ a route appended later at the bottom of the file is silently unprotected.
 Use the typed accessors, never a cast:
 
 ```typescript
-import { defineFunction, getUser, getUserId, getRoles, isAdmin } from "@rebasepro/server/functions";
+import { defineFunction, getUser, getUserId, getRoles, isAdmin } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/me", (c) => {
@@ -252,7 +252,7 @@ compare-and-swap `UPDATE … WHERE rev = $3 RETURNING`, `count(*) FILTER (…)`,
 CTE), write the SQL — **as the caller**, never as the owner:
 
 ```typescript
-import { defineFunction, getSql } from "@rebasepro/server/functions";
+import { defineFunction, getSql } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/stats", async (c) => {
@@ -299,7 +299,7 @@ the same `sql`.
 > configuration inside the handler.
 
 ```typescript
-import { defineFunction, requireEnv, lazyResource } from "@rebasepro/server/functions";
+import { defineFunction, requireEnv, lazyResource } from "@corabase/server/functions";
 
 // Built once, on first use — not at import time.
 const apiKey = lazyResource((env) => env.PRICING_API_KEY ?? "");
@@ -316,7 +316,7 @@ export default defineFunction((app) => {
 ```
 
 `getEnv(c)` returns the whole bag; `env(c, "NAME")` one value (trimmed, blank =
-unset). `rebase doctor` reports module-scope reads.
+unset). `corabase doctor` reports module-scope reads.
 
 ## Work that outlives the response
 
@@ -326,7 +326,7 @@ unset). `rebase doctor` reports module-scope reads.
 > isolate-based host needs to keep the isolate alive past the response.
 
 ```typescript
-import { defineFunction, requireAuth, waitUntil } from "@rebasepro/server/functions";
+import { defineFunction, requireAuth, waitUntil } from "@corabase/server/functions";
 
 export default defineFunction((app, { rebase }) => {
     app.post("/orders", requireAuth, async (c) => {
@@ -356,7 +356,7 @@ seconds.
 > backend's own store.
 
 ```typescript
-import { defineFunction, rateLimit, checkRateLimit } from "@rebasepro/server/functions";
+import { defineFunction, rateLimit, checkRateLimit } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     // Middleware: answers 429 with Retry-After once the caller is over.
@@ -371,7 +371,7 @@ export default defineFunction((app) => {
 ```
 
 Counts are per process by default and shared across replicas and roles with
-`REBASE_RATE_LIMIT_STORE=sql`. The default key is `clientAddress(c)`, the
+`CORABASE_RATE_LIMIT_STORE=sql`. The default key is `clientAddress(c)`, the
 caller's address by the `TRUSTED_PROXY_HOPS` rule the auth limiters use, never
 a header the caller wrote; pass `key` to count per user, room or anything else (a function of `c` for the middleware, a string for `checkRateLimit`). `name` namespaces the count, so two limits on the same caller never share one.
 
@@ -383,7 +383,7 @@ a header the caller wrote; pass `key` to count per user, room or anything else (
 > the platform already provides.
 
 ```typescript
-import { rebase } from "@rebasepro/server/functions";
+import { rebase } from "@corabase/server/functions";
 
 await rebase.dataAsAdmin.table("orders").find({ where: { status: ["==", "paid"] } });
 // `storage` is undefined when the deployment configured none — check it
@@ -401,8 +401,8 @@ await rebase.email.send({ to, subject, html: "<p>Thanks for your order.</p>" });
 | Auth / users | `rebase.auth` / `getUser(c)` | custom JWT parsing |
 
 **Web Push (`rebase.push`).** Off until the backend has `push: true`
-(`REBASE_PUSH=true` on the managed runtime) and VAPID keys
-(`REBASE_VAPID_PUBLIC_KEY`, `REBASE_VAPID_PRIVATE_KEY`, `REBASE_VAPID_SUBJECT`;
+(`CORABASE_PUSH=true` on the managed runtime) and VAPID keys
+(`CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY`, `CORABASE_VAPID_SUBJECT`;
 outside production a pair is generated into `.rebase-dev-secrets.json`). Corabase
 stores each browser's subscription in `rebase.push_subscriptions` (a caller
 reads and deletes only their own) and drops a browser its push service answers
@@ -410,7 +410,7 @@ reads and deletes only their own) and drops a browser its push service answers
 **rebase-sdk**); the server sends:
 
 ```typescript
-import { rebase } from "@rebasepro/server";
+import { rebase } from "@corabase/server";
 
 declare const userId: string, ids: string[];
 const { sent, removed, failed } = await rebase.push.sendToUser(userId, { title: "Your order shipped", url: "/orders/42" }, { ttl: 3600, urgency: "high" });
@@ -428,7 +428,7 @@ per-browser settings in a table keyed by the subscription id.
 Importing a provider SDK hardcodes one backend, bypasses the app's config
 (`STORAGE_TYPE`, `DATABASE_URL`, SMTP, …), and defeats the point of the platform.
 The only code that touches provider SDKs is the adapters **inside**
-`@rebasepro/server`.
+`@corabase/server`.
 
 ### Reserved Identity Values in `c.get("user")`
 
@@ -455,7 +455,7 @@ The `user` object set by the auth middleware uses reserved values for system ide
 
 > **CRITICAL FOR AGENTS**: When calling custom backend functions from the frontend, **ALWAYS** use `client.functions.invoke()`. **NEVER** use raw `fetch()`, manually construct URLs, or manually extract auth tokens from `localStorage`. The SDK handles all of this automatically.
 
-The `@rebasepro/client` SDK provides a `functions` namespace that handles:
+The `@corabase/client` SDK provides a `functions` namespace that handles:
 - **Automatic routing** — appends `/api/functions/{name}` to the client's configured `baseUrl`
 - **Automatic authentication** — injects the current session's JWT into the `Authorization: Bearer` header
 - **Standardized errors** — throws `RebaseApiError` on non-2xx responses, matching the behavior of collection methods
@@ -509,7 +509,7 @@ const result = await client.functions.invoke<ExtractResult>('extract-job', { url
 Errors follow the same pattern as collection methods:
 
 ```typescript
-import { RebaseApiError } from '@rebasepro/client';
+import { RebaseApiError } from '@corabase/client';
 
 try {
     const result = await client.functions.invoke('process-payment', { orderId });
@@ -557,7 +557,7 @@ const result = await client.functions.invoke('extract-job', { url });
 
 A request to a function has 30 seconds, then answers `504 FUNCTION_TIMEOUT`
 (the handler keeps running; pass `getSignal(c)` to `fetch` so outbound calls
-stop). `functionsTimeoutMs` / `REBASE_FUNCTIONS_TIMEOUT_MS` changes it for
+stop). `functionsTimeoutMs` / `CORABASE_FUNCTIONS_TIMEOUT_MS` changes it for
 every function, and `0` disables it. A function that waits on a slow service
 declares its own, as the second argument of `defineFunction`:
 
@@ -569,15 +569,15 @@ export default defineFunction((app) => {
 
 It replaces the server-wide timeout for that function only, longer or shorter,
 and applies even where the server-wide one is `0`. The server caps it at
-`REBASE_FUNCTIONS_MAX_TIMEOUT_MS` (5 minutes by default); a function that asks
+`CORABASE_FUNCTIONS_MAX_TIMEOUT_MS` (5 minutes by default); a function that asks
 for more gets the cap.
 
 ## Logging
 
-Import `logger` from `@rebasepro/server/functions`, not `console`:
+Import `logger` from `@corabase/server/functions`, not `console`:
 
 ```typescript no-verify
-import { logger } from "@rebasepro/server/functions";
+import { logger } from "@corabase/server/functions";
 
 logger.info("charged", { orderId, amountCents });
 ```
@@ -595,7 +595,7 @@ run as the caller under row-level security:
 
 ```typescript no-verify
 // backend/schema/rpc.ts — exported from backend/schema/index.ts
-import { defineRpc, json } from "@rebasepro/server/schema";
+import { defineRpc, json } from "@corabase/server/schema";
 
 export const myTrips = defineRpc("my_trips", {
     access: "authenticated",                       // or "public": anyone, always rate-limited
@@ -641,7 +641,7 @@ restriction on what you may write — every deployment today is Node — but an
 agent writing a new function should default to the portable choice, because it
 costs nothing and cannot be retrofitted cheaply.
 
-**Portable:** everything from `@rebasepro/server/functions`; `requireDriver(c)`
+**Portable:** everything from `@corabase/server/functions`; `requireDriver(c)`
 and `rebase.dataAsAdmin`; `rebase.auth`/`storage`/`email`; `fetch`, `URL`,
 `crypto.subtle`, `TextEncoder`.
 
@@ -655,8 +655,8 @@ instead of `waitUntil`; relying on a handler continuing after its request timed
 out.
 
 `runtimeKey()` / `isNodeRuntime()` let a function degrade rather than fail.
-`rebase build` records a per-function verdict in the bundle manifest and
-`rebase doctor` reports it without building.
+`corabase build` records a per-function verdict in the bundle manifest and
+`corabase doctor` reports it without building.
 
 ## References
 

@@ -1,5 +1,5 @@
-import type { ColumnDescriptor, ColumnType, TableDescriptor } from "@rebasepro/types";
-import { isNumericColumnType } from "@rebasepro/types";
+import type { ColumnDescriptor, ColumnType, TableDescriptor } from "@corabase/types";
+import { isNumericColumnType } from "@corabase/types";
 
 import type { PrimaryKeyInfo } from "../util/identity";
 import { isDateOnlyType, isSerialType } from "./column-types";

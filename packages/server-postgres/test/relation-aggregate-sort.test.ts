@@ -1,9 +1,9 @@
 import { describe, expect, it, beforeEach, jest } from "@jest/globals";
 import { AnyPgColumn, integer, pgTable, PgDialect, primaryKey, serial, timestamp, varchar } from "drizzle-orm/pg-core";
 import { SQL } from "drizzle-orm";
-import { encodeRelationAggregateSort, parseRelationAggregateSort } from "@rebasepro/types";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { ApiError } from "@rebasepro/server";
+import { encodeRelationAggregateSort, parseRelationAggregateSort } from "@corabase/types";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
+import { ApiError } from "@corabase/server";
 import { FetchService } from "../src/services/FetchService";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";

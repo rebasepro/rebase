@@ -32,14 +32,14 @@ Transport values:
 
 ```ts
 // backend/resources.ts
-import { database } from "@rebasepro/types";
+import { database } from "@corabase/types";
 
 export const analytics = database("analytics");   // DATABASE_URL__ANALYTICS
 ```
 
 ```ts
 // backend/schema/page_views.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 import { analytics } from "../resources";
 
 export const pageViews = defineTable("page_views", {
@@ -63,7 +63,7 @@ its policies in its own database, and routes every request — REST, realtime,
   `503 NOT_CONFIGURED`, the database's key in the message and in `details.database`.
 - A `database("x", { engine: "mongodb" })` (the `database` kind's frozen engine
   list still admits the name) refuses the boot: Postgres is the only server
-  engine. `REBASE_DRIVER__<KEY>` overrides the driver *package*, never the engine.
+  engine. `CORABASE_DRIVER__<KEY>` overrides the driver *package*, never the engine.
 - A `direct` or `custom` declaration is client-only: the backend holds no
   connection and demands no configuration for it.
 
@@ -83,7 +83,7 @@ its policies in its own database, and routes every request — REST, realtime,
 - Only register **direct** and **custom** sources. The backend's tables, in any
   of its databases, ride the `client`.
 - A Firestore collection is declared in the frontend with
-  `defineFirestoreCollection` from `@rebasepro/firebase` and passed as an
+  `defineFirestoreCollection` from `@corabase/firebase` and passed as an
   `externalCollection`. It never appears in `backend/schema`.
 - Routing is automatic and resolved by path against the registry — list and
   record views, references, the board view, import/export and programmatic
@@ -120,7 +120,7 @@ its policies in its own database, and routes every request — REST, realtime,
 
 ## The shared resolver
 
-`resolveDataSource(collection, registry)` in `@rebasepro/common` is the single
+`resolveDataSource(collection, registry)` in `@corabase/common` is the single
 source of truth the panel's router and editor use:
 
 ```ts
@@ -132,7 +132,7 @@ const { key, engine, transport, databaseId, capabilities } =
 
 `backend/schema` holds only Postgres tables, so every SQL tool — the generated
 Drizzle schema and DDL, boot-time table creation and RLS, the `db push` include
-list, `rebase doctor` — reads exactly the tables declared there. A Firestore
+list, `corabase doctor` — reads exactly the tables declared there. A Firestore
 collection cannot reach any of them: it is declared in the frontend. Before
 0.31 one directory held every engine's collections and each tool had to filter
 the SQL ones out — a Firestore collection called `exercises` once put a real,
@@ -143,22 +143,22 @@ Within those tables, each database gets its own. The generated Drizzle schema
 (`src/schema.generated.ts`) holds every table, because the server reads it for
 all of its databases. Everything that is applied to a database — boot's table
 creation and policies, and the DDL, migrations and include list of
-`rebase db push | generate | migrate` — holds only the tables that database
+`corabase db push | generate | migrate` — holds only the tables that database
 stores: those whose `database` names it, and on the default database those that
 name none.
 
 ## Several databases from the CLI
 
-`rebase db push`, `rebase db generate` and `rebase db migrate` act on one
+`corabase db push`, `corabase db generate` and `corabase db migrate` act on one
 database per run. Without a flag it is the default database, at `DATABASE_URL`,
 with only the default database's tables — exactly what these commands do in a
 project with one database.
 
 ```bash
-rebase db push                          # the default database
-rebase db push --database analytics     # analytics, at DATABASE_URL__ANALYTICS
-rebase db generate --database analytics # a migration for analytics alone
-rebase db migrate --all-databases       # the default, then every declared database
+corabase db push                          # the default database
+corabase db push --database analytics     # analytics, at DATABASE_URL__ANALYTICS
+corabase db generate --database analytics # a migration for analytics alone
+corabase db migrate --all-databases       # the default, then every declared database
 ```
 
 - `--database <key>` names a database declared in `backend/resources.ts`. Its
@@ -178,9 +178,9 @@ rebase db migrate --all-databases       # the default, then every declared datab
   default database, so a run on another database creates neither. The RLS
   helper functions and the request role are set up in each database, as boot
   does.
-- On `rebase dev`'s managed database, every `rebase db`, `doctor`, `console`,
+- On `corabase dev`'s managed database, every `corabase db`, `doctor`, `console`,
   `verify` and `schema` command binds `DATABASE_URL__<KEY>` for each declared
-  database, as `rebase dev` does, unless you set the variable yourself.
+  database, as `corabase dev` does, unless you set the variable yourself.
 
 ## What is gone
 

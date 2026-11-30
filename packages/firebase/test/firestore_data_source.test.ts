@@ -95,7 +95,7 @@ describe("useFirestoreDataSource", () => {
     });
 
     it("registers Firestore's capabilities when it runs", () => {
-        const key = Symbol.for("@rebasepro/types.dataSourceCapabilities.v1");
+        const key = Symbol.for("@corabase/types.dataSourceCapabilities.v1");
         const registered: unknown = Reflect.get(globalThis, key);
         if (registered instanceof Map) registered.delete("firestore");
         render({ key: "firestore", firebaseApp });

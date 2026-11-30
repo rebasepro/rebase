@@ -1,8 +1,8 @@
 /**
  * Adopting a database is a round trip, and the round trip must be a no-op.
  *
- * The documented path for an existing database is `rebase schema introspect`,
- * then `rebase db push`. Nothing ever ran the two together, and they read a
+ * The documented path for an existing database is `corabase schema introspect`,
+ * then `corabase db push`. Nothing ever ran the two together, and they read a
  * column two different ways: introspection wrote `type: "number"` for an
  * `integer` and the planner reads that as `NUMERIC`; `validation.max` for a
  * `varchar(40)` and the planner makes it `TEXT`; a `time` as a timestamp
@@ -42,7 +42,7 @@ const tsxBin = path.join(monorepoRoot, "node_modules", ".bin", "tsx");
 /** The matrix: every column kind and every relation kind `db push` builds, as `backend/schema`. */
 const MATRIX: Record<string, string> = {
     "people.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { categories } from "./categories";
 import { addresses } from "./addresses";
 import { profiles } from "./profiles";
@@ -76,7 +76,7 @@ export const people = defineTable("people", {
     rls: "admin-only"
 });`,
     "categories.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { people } from "./people";
 export const categories = defineTable("categories", {
     columns: { id: col.integer().primaryKey().generatedByDefaultAsIdentity(), title: col.text() },
@@ -88,7 +88,7 @@ export const categories = defineTable("categories", {
     ]
 });`,
     "addresses.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { people } from "./people";
 export const addresses = defineTable("addresses", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), line: col.text() },
@@ -96,7 +96,7 @@ export const addresses = defineTable("addresses", {
     rls: "admin-only"
 });`,
     "profiles.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { people } from "./people";
 export const profiles = defineTable("profiles", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), handle: col.text() },
@@ -104,7 +104,7 @@ export const profiles = defineTable("profiles", {
     rls: "admin-only"
 });`,
     "orders.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 export const orders = defineTable("orders", {
     table: "order",
     columns: { id: col.integer().primaryKey().generatedByDefaultAsIdentity(), select: col.text(), group: col.enum(["a", "b"]) },
@@ -112,7 +112,7 @@ export const orders = defineTable("orders", {
     rls: "admin-only"
 });`,
     "series.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { news } from "./news";
 export const series = defineTable("series", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), title: col.text() },
@@ -120,7 +120,7 @@ export const series = defineTable("series", {
     rls: "admin-only"
 });`,
     "news.ts": `
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { series } from "./series";
 export const news = defineTable("news", {
     columns: { id: col.uuid().primaryKey().defaultRandom(), headline: col.text() },
@@ -128,7 +128,7 @@ export const news = defineTable("news", {
     rls: "admin-only"
 });`,
     "long_things.ts": `
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 export const longThings = defineTable("long_things", {
     table: "long_things_tbl",
     columns: {
@@ -199,8 +199,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema modules import `@rebasepro/server/schema` from a directory
-    // outside the workspace; the typecheck config maps every `@rebasepro/*`
+    // The schema modules import `@corabase/server/schema` from a directory
+    // outside the workspace; the typecheck config maps every `@corabase/*`
     // onto source, so the driver and the modules share one copy of the builders.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
@@ -209,7 +209,7 @@ function cleanEnv(connectionString: string): Record<string, string> {
 /** A backend dir and its schema dir, as a project lays them out. */
 function scratchProject(name: string): { backend: string; schema: string } {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), `rebase-${name}-`));
-    fs.writeFileSync(path.join(base, "rebase.json"), JSON.stringify({ rebase: "^1" }));
+    fs.writeFileSync(path.join(base, "corabase.json"), JSON.stringify({ corabase: "^1" }));
     const backend = path.join(base, "backend");
     const schema = path.join(backend, "schema");
     fs.mkdirSync(schema, { recursive: true });

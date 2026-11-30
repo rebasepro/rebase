@@ -1,5 +1,5 @@
 /**
- * `rebase cloud` context subcommands: link, unlink, use, open.
+ * `corabase cloud` context subcommands: link, unlink, use, open.
  *
  * `link` associates the current directory with a cloud project by writing
  * `.rebase/cloud.json`; deploy/logs/status then operate on it with no flags.
@@ -107,7 +107,7 @@ async function linkDirect(target: string, rawArgs: string[]): Promise<void> {
         () => {
             note(chalk.dim(`Written to ${projectLinkPath()}`));
             noteBlank();
-            note(`Next: ${chalk.cyan("rebase generate-sdk --from link")}`, "");
+            note(`Next: ${chalk.cyan("corabase generate-sdk --from link")}`, "");
         },
         {
             success: true,
@@ -125,10 +125,10 @@ async function linkDirect(target: string, rawArgs: string[]): Promise<void> {
 export const CREATE_NEW_PROJECT = "__create_new_project__";
 
 /**
- * The choices `rebase cloud link` offers, with creating a project first and
+ * The choices `corabase cloud link` offers, with creating a project first and
  * therefore the default. With only the existing projects listed, one Enter on
  * a fresh scaffold linked it to whichever project came first (a live one), and
- * the next `rebase cloud deploy` would have sent this app there.
+ * the next `corabase cloud deploy` would have sent this app there.
  */
 export function linkPickerChoices(projects: ProjectRow[]): Array<{ name: string; value: ProjectRow | typeof CREATE_NEW_PROJECT }> {
     return [
@@ -147,11 +147,11 @@ export function linkPickerChoices(projects: ProjectRow[]): Array<{ name: string;
 export function createFromLinkArgs(launcher: readonly string[], url: string | undefined): string[] {
     // Only the interpreter and script words are kept: the rest of the link line
     // was already parsed by `linkCommand`.
-    return [launcher[0] ?? "node", launcher[1] ?? "rebase", "cloud", "projects", "create", "--link", ...(url ? ["--url", url] : [])];
+    return [launcher[0] ?? "node", launcher[1] ?? "corabase", "cloud", "projects", "create", "--link", ...(url ? ["--url", url] : [])];
 }
 
 /**
- * The picker `rebase cloud link` opens, shared with a `rebase cloud deploy`
+ * The picker `corabase cloud link` opens, shared with a `corabase cloud deploy`
  * run in a directory that is not linked yet: create a new project (first, and
  * the default), or pick an existing one. Creating runs `projects create --link`
  * with `createArgs`, which writes the link itself; `CREATE_NEW_PROJECT` is
@@ -208,11 +208,11 @@ export function linkToProject(url: string, project: ProjectRow): string {
 }
 
 /** The first remedy an unlinked, non-interactive `deploy` names. */
-export const CREATE_AND_LINK_COMMAND = "rebase cloud projects create --name <n> --subdomain <s> --link";
+export const CREATE_AND_LINK_COMMAND = "corabase cloud projects create --name <n> --subdomain <s> --link";
 
 /**
- * The project `rebase cloud deploy` acts on: `--project`, else the linked one —
- * and, in a directory linked to neither, the choice `rebase cloud link` offers
+ * The project `corabase cloud deploy` acts on: `--project`, else the linked one —
+ * and, in a directory linked to neither, the choice `corabase cloud link` offers
  * (create a new project first, or pick one), after which the deploy goes on.
  *
  * A scaffold's last step is `pnpm run deploy`, and it used to end there:
@@ -229,7 +229,7 @@ export async function resolveDeployProjectRef(rawArgs: string[]): Promise<string
     if (!hasCredentials(rawArgs)) {
         fail(
             `Not logged in to ${chalk.cyan(resolveCloudUrl(rawArgs))}, and this directory is not linked to a project.`,
-            `Run ${chalk.bold("rebase cloud login")} first, then deploy again`
+            `Run ${chalk.bold("corabase cloud login")} first, then deploy again`
                 + (canPrompt()
                     ? ": it offers to create the project."
                     : `, after ${chalk.bold(CREATE_AND_LINK_COMMAND)} or with ${chalk.bold("--project <slug>")}.`),
@@ -241,7 +241,7 @@ export async function resolveDeployProjectRef(rawArgs: string[]): Promise<string
         fail(
             "No project specified and this directory is not linked.",
             `Create one for it with ${chalk.bold(CREATE_AND_LINK_COMMAND)}, `
-                + `or pass ${chalk.bold("--project <slug>")}, or run ${chalk.bold("rebase cloud link")}.`,
+                + `or pass ${chalk.bold("--project <slug>")}, or run ${chalk.bold("corabase cloud link")}.`,
             "no_project"
         );
     }
@@ -265,7 +265,7 @@ export async function resolveDeployProjectRef(rawArgs: string[]): Promise<string
     }
     const linked = readLink()?.projectId;
     if (!linked) {
-        fail("No project was linked, so there is nothing to deploy to.", `Run ${chalk.bold("rebase cloud link")}.`, "no_project");
+        fail("No project was linked, so there is nothing to deploy to.", `Run ${chalk.bold("corabase cloud link")}.`, "no_project");
     }
     noteBlank();
     return linked;
@@ -286,14 +286,14 @@ export async function linkCommand(rawArgs: string[]): Promise<void> {
     });
 
     // A positional URL means "this exact backend", which needs no login and no
-    // control plane. `rebase cloud link https://api.example.com`
+    // control plane. `corabase cloud link https://api.example.com`
     const positional = positionals.find(value => /^https?:\/\//i.test(value));
     if (positional) {
         await linkDirect(positional, rawArgs);
         return;
     }
 
-    // Anything else is a project, as `--project` names one: `rebase cloud link
+    // Anything else is a project, as `--project` names one: `corabase cloud link
     // my-app` used to drop the slug and open the picker (or, with no terminal,
     // ask for `--project`).
     const positionalProject = positionals.find(value => !/^https?:\/\//i.test(value));
@@ -319,7 +319,7 @@ export async function linkCommand(rawArgs: string[]): Promise<void> {
                 fail(`Project ${projectRef} not found.`, undefined, "project_not_found");
             }
         } else {
-            // The picker needs a terminal. Without this, `rebase cloud link`
+            // The picker needs a terminal. Without this, `corabase cloud link`
             // run by an agent parked on a select prompt forever.
             requireInteractive("a project to link", "--project <slug>");
             const picked = await pickProjectOrCreate(client, url, createFromLinkArgs(rawArgs.slice(0, 2), args["--url"]));
@@ -356,7 +356,7 @@ export async function linkCommand(rawArgs: string[]): Promise<void> {
 }
 
 export function unlinkCommand(rawArgs: string[]): void {
-    // It took no arguments at all, so `rebase cloud unlink --frobnicate`
+    // It took no arguments at all, so `corabase cloud unlink --frobnicate`
     // removed the link and exited 0.
     parseCloudArgs({ spec: {},
 rawArgs,
@@ -427,7 +427,7 @@ export async function selectOrgCommand(rawArgs: string[]): Promise<void> {
             : undefined;
 
         if (!chosen && !target) {
-            requireInteractive("an organization", "rebase cloud use <org-id|slug>");
+            requireInteractive("an organization", "corabase cloud use <org-id|slug>");
             const { picked } = await inquirer.prompt([
                 {
                     type: "select",

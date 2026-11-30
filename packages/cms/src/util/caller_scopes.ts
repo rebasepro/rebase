@@ -1,4 +1,4 @@
-import { scopeGrants } from "@rebasepro/types";
+import { scopeGrants } from "@corabase/types";
 
 /**
  * Does the signed-in caller hold `scope`? Read off the controller's

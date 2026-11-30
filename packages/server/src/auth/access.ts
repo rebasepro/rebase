@@ -36,7 +36,7 @@ import {
     type AuthTableDescriptor,
     type RoleDefinition,
     type ScopeDefinition
-} from "@rebasepro/types";
+} from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError } from "../api/errors";
 import { refuse } from "./middleware";

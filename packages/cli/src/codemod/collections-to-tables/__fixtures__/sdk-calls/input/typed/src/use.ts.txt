@@ -1,4 +1,4 @@
-import type { CreateRebaseClientResult } from "@rebasepro/client";
+import type { CreateRebaseClientResult } from "@corabase/client";
 
 /** The project's own structural client: its type is not the SDK, so its calls stay. */
 interface Finder { collection(slug: string): { find(): Promise<unknown[]> } }

@@ -1,5 +1,5 @@
 /**
- * The first boot after `rebase db migrate` leaves the policies migrate applied
+ * The first boot after `corabase db migrate` leaves the policies migrate applied
  * alone.
  *
  * A boot re-applies a table's policies — a DROP and a CREATE each, an ACCESS
@@ -34,7 +34,7 @@ const cliScript = path.join(pkgRoot, "src", "cli.ts");
 const tsxBin = path.join(monorepoRoot, "node_modules", ".bin", "tsx");
 
 const TABLES: Record<string, string> = {
-    "posts.ts": `import { col, defineTable, rel } from "@rebasepro/types";
+    "posts.ts": `import { col, defineTable, rel } from "@corabase/types";
 import { tags } from "./tags";
 
 export const posts = defineTable("posts", {
@@ -52,7 +52,7 @@ export const posts = defineTable("posts", {
     ]
 });
 `,
-    "tags.ts": `import { col, defineTable } from "@rebasepro/types";
+    "tags.ts": `import { col, defineTable } from "@corabase/types";
 
 export const tags = defineTable("tags", {
     columns: {
@@ -73,8 +73,8 @@ function cleanEnv(connectionString: string): Record<string, string> {
         if (/^(npm_|PNPM_|pnpm_|NPM_)/i.test(key)) delete env[key];
     }
     env.DATABASE_URL = connectionString;
-    // The schema modules import `@rebasepro/types` from outside the workspace;
-    // the typecheck config maps every `@rebasepro/*` onto source.
+    // The schema modules import `@corabase/types` from outside the workspace;
+    // the typecheck config maps every `@corabase/*` onto source.
     env.TSX_TSCONFIG_PATH = path.join(monorepoRoot, "tsconfig.typecheck.json");
     return env;
 }

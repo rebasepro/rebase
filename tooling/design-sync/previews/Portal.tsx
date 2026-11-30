@@ -1,5 +1,5 @@
 import React from "react";
-import { Portal, Typography } from "@rebasepro/ui";
+import { Portal, Typography } from "@corabase/ui";
 
 // Portal.Root teleports its children into another DOM node. To keep the
 // teleported content visible inside the preview card (instead of jumping to

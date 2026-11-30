@@ -35,7 +35,7 @@ const host: { capabilities: { codebase: boolean; requestIdentity?: { kind: "serv
 
 import { NO_TABLES } from "./helpers/tableDescriptors";
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useStudioCapabilities: () => host.capabilities,
     useRebaseContext: () => ({
         authController: { user: { uid: "admin-1", email: "admin@example.test", displayName: null, roles: session.roles } }
@@ -64,7 +64,7 @@ jest.mock("@rebasepro/app", () => ({
     )
 }));
 
-jest.mock("@rebasepro/client", () => ({
+jest.mock("@corabase/client", () => ({
     createRebaseClient: (options: Record<string, unknown>) => {
         built.push(options);
         return {

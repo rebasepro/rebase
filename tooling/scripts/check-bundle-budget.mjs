@@ -34,7 +34,7 @@
  *     `@rollup/plugin-commonjs`'s shared `require` shim is a virtual module
  *     matching no chunk rule, Rollup parked it in `vendor-exceljs`, and the
  *     entry imported that chunk to get a ten-line helper.
- *   * `lucide-react` (822 kB) — `@rebasepro/ui` re-exported lucide's whole
+ *   * `lucide-react` (822 kB) — `@corabase/ui` re-exported lucide's whole
  *     `icons` map, which holds a reference to every icon in the library and so
  *     cannot be tree-shaken at all.
  *   * `date-fns` (641 kB) — `import * as locales from "date-fns/locale"`, to
@@ -71,7 +71,7 @@
  * useful client app (create a client, read a page). It also fails when the
  * bundle carries a module it must not: `object-hash` and `json-logic-js` rode
  * in every client app (43 kB minified, almost a quarter of it) because
- * @rebasepro/utils and @rebasepro/common shipped as one file each.
+ * @corabase/utils and @corabase/common shipped as one file each.
  *
  *     pnpm check:bundle            # verify
  *     pnpm check:bundle --update   # bank the current measurement
@@ -193,7 +193,7 @@ export const FORBIDDEN_IN_EAGER = [
     {
         test: /packages\/app\/src\/debug\//,
         label: "the /debug/ui design reference",
-        why: "a hidden dev route; the app lazy-loads @rebasepro/app/debug"
+        why: "a hidden dev route; the app lazy-loads @corabase/app/debug"
     },
     {
         test: /packages\/cms\/src\/(form\/EntityForm\.tsx|components\/CollectionViewBinding\/(CollectionViewBinding|useCollectionViewState|CollectionViewContent|CollectionViewDialogs)\.tsx|components\/(Edit|Detail)ViewBinding\.tsx|components\/SidePanelBinding\.tsx)$/,
@@ -304,13 +304,13 @@ export const PROBES = {
             {
                 test: /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?object-hash\//,
                 label: "object-hash",
-                why: "only `getHashValue` (@rebasepro/utils objects) uses it; the package must stay one file per " +
+                why: "only `getHashValue` (@corabase/utils objects) uses it; the package must stay one file per " +
                     "module (preserveModules) with `\"sideEffects\": false`, so a client that never hashes leaves it out"
             },
             {
                 test: /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?json-logic-js\//,
                 label: "json-logic-js",
-                why: "only the panel's condition evaluator (@rebasepro/cms-types) uses it; nothing a client SDK bundle " +
+                why: "only the panel's condition evaluator (@corabase/cms-types) uses it; nothing a client SDK bundle " +
                     "reaches may import it"
             }
         ]

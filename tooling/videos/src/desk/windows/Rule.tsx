@@ -15,7 +15,7 @@ import { useTone } from "../../Plane";
  * schema, you added a rule to a file that already described your table.
  *
  * THE FILE IS THE REAL ONE: the head of `backend/schema/orders.ts` as
- * `rebase schema introspect` generated it for this table (captured
+ * `corabase schema introspect` generated it for this table (captured
  * 2026-11-20), with its two introspection comments left out and `rls`
  * written at the top of the definition — where the generated
  * `rls: "admin-only"` it replaces would be, had it been generated first;
@@ -27,7 +27,7 @@ import { useTone } from "../../Plane";
  * the companion-policy lines around it left out.
  */
 
-const FILE = `import { defineTable, col, rel } from "@rebasepro/server/schema";
+const FILE = `import { defineTable, col, rel } from "@corabase/server/schema";
 import { customers } from "./customers";
 import { orderItems } from "./order_items";
 

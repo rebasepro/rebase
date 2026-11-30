@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { client } from "./client";
-import type { User, RebaseSession } from "@rebasepro/client";
+import type { User, RebaseSession } from "@corabase/client";
 
 // ===== Auth Hook =====
 export function useAuth() {

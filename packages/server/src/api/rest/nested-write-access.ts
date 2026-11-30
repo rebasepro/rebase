@@ -1,5 +1,5 @@
-import type { RelationDescriptor, TableDescriptor } from "@rebasepro/types";
-import { type FieldViewer, keyForColumn } from "@rebasepro/common";
+import type { RelationDescriptor, TableDescriptor } from "@corabase/types";
+import { type FieldViewer, keyForColumn } from "@corabase/common";
 import { assertJunctionWritable, assertNoClosedFields, type RelatedTableLookup } from "./write-validation";
 
 /** The last hop of a nested path: the parent table, the relation it names, and that relation's target table. */

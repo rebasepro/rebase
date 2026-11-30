@@ -1,6 +1,6 @@
-import { compileTables, type AnySchemaDef } from "@rebasepro/common";
-import { collectionsToTableDefs, type LiftOptions, type LegacyCollectionConfig } from "@rebasepro/common/migrate";
-import { isRelationDef, isTableDef, isViewDef, type TableDescriptor } from "@rebasepro/types";
+import { compileTables, type AnySchemaDef } from "@corabase/common";
+import { collectionsToTableDefs, type LiftOptions, type LegacyCollectionConfig } from "@corabase/common/migrate";
+import { isRelationDef, isTableDef, isViewDef, type TableDescriptor } from "@corabase/types";
 
 /**
  * Legacy collections as the descriptors the generator reads: lifted with

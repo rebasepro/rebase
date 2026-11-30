@@ -2,14 +2,14 @@
  * Type definitions for API keys.
  *
  * The wire contract — scopes, the masked key, the create/update payloads —
- * lives in `@rebasepro/types`, because the client SDK needs the same shapes.
+ * lives in `@corabase/types`, because the client SDK needs the same shapes.
  * Only {@link ApiKey}, the database row carrying `key_hash`, is server-side
  * and stays here.
  *
  * @module
  */
 
-import type { ApiKeyKind } from "@rebasepro/types";
+import type { ApiKeyKind } from "@corabase/types";
 
 export type {
     ApiKeyKind,
@@ -18,7 +18,7 @@ export type {
     CreateApiKeyRequest,
     CreatePersonalKeyRequest,
     UpdateApiKeyRequest
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /**
  * Full database row for an API key.

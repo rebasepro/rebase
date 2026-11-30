@@ -4,7 +4,7 @@
  * `PGLiteSocketServer` (0.2.9) sets its limit on the listening socket, so Node
  * closes a connection over it as soon as it is accepted, before a byte is read:
  * every client read it as a dropped connection. Two backends beside
- * `rebase dev` failed with "Connection terminated unexpectedly" and a stack,
+ * `corabase dev` failed with "Connection terminated unexpectedly" and a stack,
  * which reads as "the database is down".
  *
  * The proxy answers such a client the way Postgres answers one over its
@@ -69,9 +69,9 @@ describe("the proxy in front of a managed database with no free connection", () 
             expect(refusal.severity).toBe("FATAL");
             expect(refusal.message).toBe(
                 "The managed development database has no free connection: it accepts only a few at a time, " +
-                "and other clients hold them — a running `rebase dev` holds some."
+                "and other clients hold them — a running `corabase dev` holds some."
             );
-            expect(refusal.hint).toContain("rebase dev --docker");
+            expect(refusal.hint).toContain("corabase dev --docker");
 
             // The client that holds the connection is untouched.
             expect((await holder.query("SELECT 1 AS n")).rows).toEqual([{ n: 1 }]);

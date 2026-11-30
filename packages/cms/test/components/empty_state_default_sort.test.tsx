@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from "react";
-import type { FilterValues } from "@rebasepro/types";
+import type { FilterValues } from "@corabase/types";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -35,7 +35,7 @@ const mockState: {
     canCreate: boolean;
 } = { filterValues: undefined, sortBy: undefined, searchString: undefined, canCreate: true };
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     const translation = { t: (key: string) => key };
     const data = { table: () => ({ count: async () => 0, find: async () => ({ data: [] }) }) };
     const auth = { user: { uid: "u1" } };
@@ -77,7 +77,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 jest.mock("../../src/hooks/useAdminContext", () => ({ useAdminContext: () => ({}) }));

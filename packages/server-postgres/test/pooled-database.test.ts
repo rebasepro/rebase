@@ -15,7 +15,7 @@ jest.mock("pg", () => {
 
 const warn = jest.fn();
 const info = jest.fn();
-jest.mock("@rebasepro/server", () => ({
+jest.mock("@corabase/server", () => ({
     logger: { error: jest.fn(), warn: (...args: unknown[]) => warn(...args), info: (...args: unknown[]) => info(...args), debug: jest.fn() }
 }));
 

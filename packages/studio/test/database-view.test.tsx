@@ -32,7 +32,7 @@ jest.mock("react-router", () => {
     };
 });
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useApiBase: () => "/api",
     useApiConfig: () => ({ apiUrl: "http://localhost:3000", getAuthToken: async () => "test-token" }),
     useAuthController: () => ({ getAuthToken: async () => "test-token" }),

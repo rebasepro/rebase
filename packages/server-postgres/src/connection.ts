@@ -1,6 +1,6 @@
 import { Pool, PoolConfig } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { logger } from "@rebasepro/server";
+import { logger } from "@corabase/server";
 
 import { reportPoolError } from "./pool-disconnects";
 import { serverKeyOf, trackConnectionDemand } from "./connection-budget";
@@ -65,7 +65,7 @@ export interface PostgresPoolConfig {
  * because a malformed limit must not silently serialize a production server.
  */
 export function poolMaxCeiling(env: NodeJS.ProcessEnv = process.env): number | null {
-    const raw = env.REBASE_DB_POOL_MAX;
+    const raw = env.CORABASE_DB_POOL_MAX;
     if (typeof raw !== "string") return null;
 
     // Plain decimal digits only. `Number` would also accept `1e3`, `0x10` and
@@ -226,7 +226,7 @@ function registerPooled(pool: Pool, opts: Required<PostgresPoolConfig>): void {
 /**
  * Count `pool` toward this process's connection demand, until it is ended —
  * see `connection-budget.ts`. `requested` is the size asked for before
- * `REBASE_DB_POOL_MAX`, or `undefined` for a pool the ceiling does not apply to.
+ * `CORABASE_DB_POOL_MAX`, or `undefined` for a pool the ceiling does not apply to.
  */
 export function trackPoolDemand(
     pool: Pool,
@@ -365,7 +365,7 @@ export function guardPoolAgainstDirtyRelease(pool: Pool, label: string): void {
  * @param connectionString  Postgres connection URL
  * @param schema            Optional Drizzle schema for the relational API
  * @param poolConfig        Optional pool tuning (merged over defaults)
- * @param env               Where the pool-size ceiling `REBASE_DB_POOL_MAX`
+ * @param env               Where the pool-size ceiling `CORABASE_DB_POOL_MAX`
  *                          is read from (see {@link poolMaxCeiling}); pass
  *                          `{}` to read none.
  *
@@ -387,7 +387,7 @@ export function createPostgresDatabaseConnection(
     const pool = new Pool(pgPoolConfig);
     registerPooled(pool, opts);
     // A caller that read no ceiling (`env` not the process's) sized the pool
-    // itself, and REBASE_DB_POOL_MAX would not change it.
+    // itself, and CORABASE_DB_POOL_MAX would not change it.
     trackPoolDemand(pool, pgPoolConfig, "main pool", env === process.env ? opts.max : undefined, opts.pooled);
 
     // ── Pool event logging ────────────────────────────────────────────────

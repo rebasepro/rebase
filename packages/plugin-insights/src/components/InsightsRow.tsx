@@ -1,5 +1,5 @@
 import React from "react";
-import { KpiGrid } from "@rebasepro/ui";
+import { KpiGrid } from "@corabase/ui";
 import type { InsightDefinition } from "../types";
 import { useInsightsEngine } from "../engine/InsightsProvider";
 import { DEFAULT_PERIOD_DAYS } from "../engine/InsightsEngine";
@@ -9,7 +9,7 @@ import { InsightWidget } from "./InsightWidget";
  * A row of insight tiles. When any of them compares with the previous period,
  * the row says which period once, above the tiles, rather than on each.
  *
- * @deprecated Use `KpiGrid` with `KpiTile`s from `@rebasepro/ui` instead.
+ * @deprecated Use `KpiGrid` with `KpiTile`s from `@corabase/ui` instead.
  */
 export function InsightsRow({
     insights,

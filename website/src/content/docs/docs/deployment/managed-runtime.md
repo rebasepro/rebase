@@ -4,10 +4,10 @@ sidebar_label: Managed Runtime
 description: What a backend with runtime "managed" can and cannot do on Corabase Cloud — packages and binaries, memory and CPU, timeouts and body sizes, the filesystem, in-memory state, secrets, storage for generated files, and outbound network.
 ---
 
-A backend app declared like this in `rebase.json` runs on the **managed
+A backend app declared like this in `corabase.json` runs on the **managed
 runtime**:
 
-```json title="rebase.json"
+```json title="corabase.json"
 {
     "apps": {
         "backend": { "type": "backend", "runtime": "managed" }
@@ -15,7 +15,7 @@ runtime**:
 }
 ```
 
-Managed means you ship a bundle, not an image. `rebase cloud deploy` builds your
+Managed means you ship a bundle, not an image. `corabase cloud deploy` builds your
 tables, `backend/functions/` and crons into `dist-bundle`, uploads it, and
 Corabase Cloud boots it on the published `rebasepro/server` image. You never write
 a Dockerfile, and you also cannot change what is in the image. This page lists
@@ -31,16 +31,16 @@ not promised yet are collected [at the end](#not-promised-yet).
 |---|---|
 | Node version | Node 22, on Debian slim, `linux`/`x64` |
 | npm packages | Yes, from the public registry or a private one. Installed into the bundle when you deploy |
-| Native modules (`.node`, node-gyp) | No. `rebase cloud deploy` refuses the bundle |
+| Native modules (`.node`, node-gyp) | No. `corabase cloud deploy` refuses the bundle |
 | WebAssembly | Yes |
 | Spawn a child process | Yes, for a `linux`/`x64` binary an npm package ships. See [Binaries](#binaries-and-child-processes) |
-| Memory and CPU | Set per project with `rebase cloud compute`. See [Compute](#compute-and-instances) |
+| Memory and CPU | Set per project with `corabase cloud compute`. See [Compute](#compute-and-instances) |
 | Instances | 1 by default, always on. You can pin up to 5, or let the autoscaler go up to 16 |
 | Function timeout | 30 seconds, then `504 FUNCTION_TIMEOUT`. Configurable up to 10 minutes |
 | Request body | 10 MiB, then `413`. Configurable, up to the 64 MiB the edge accepts |
 | Writable filesystem | Yes, but it is temporary and belongs to one instance |
 | Module-level state (a `Map` cache) | Survives between requests on one instance. Lost on every deploy and restart, and not shared between instances |
-| Environment variables and secrets | `rebase cloud env set`, applied at the next deploy |
+| Environment variables and secrets | `corabase cloud env set`, applied at the next deploy |
 | File storage | A bucket per project, served by your backend at `/api/storage/file/…` |
 | Outbound HTTP | Yes, on ports 80 and 443 (and 465, 587, 993 for mail). Other ports are blocked. One fixed outbound IP: `207.175.138.15` |
 
@@ -50,7 +50,7 @@ not promised yet are collected [at the end](#not-promised-yet).
 (Debian), and your bundle runs on `linux`/`x64` as a non-root user. Your
 `tsconfig` and the Node version on your machine do not change this.
 
-**Dependencies.** `rebase cloud deploy` installs the dependencies your
+**Dependencies.** `corabase cloud deploy` installs the dependencies your
 `package.json` files declare into the bundle, for `linux`/`x64`, and uploads
 them with it, so a new instance has nothing to install. A bundle that would pass
 the 1 GB upload limit with them is uploaded without them, and the deploy says
@@ -63,14 +63,14 @@ so: each instance then installs them as it starts, with `npm ci` (or
 - **Only registry versions install.** A `file:`, `link:`, `git+…` or `github:`
   dependency fails the build, because the runtime has nothing to resolve it
   against.
-- **Some packages come from the image, not from you.** `@rebasepro/server`,
-  `@rebasepro/types`, `@rebasepro/client`, `@rebasepro/common`,
-  `@rebasepro/utils`, `hono`, `@hono/node-server` and `zod` are removed from the
+- **Some packages come from the image, not from you.** `@corabase/server`,
+  `@corabase/types`, `@corabase/client`, `@corabase/common`,
+  `@corabase/utils`, `hono`, `@hono/node-server` and `zod` are removed from the
   bundle's dependencies and the image's own copies are linked in, so your
-  version of them does not apply. Other `@rebasepro/*` packages, such as the
+  version of them does not apply. Other `@corabase/*` packages, such as the
   database driver, install from your `package.json` like any dependency.
   `typescript` and `tsx` are removed too; they are build tools.
-- **Private packages need an `.npmrc`.** `rebase build` copies the project's
+- **Private packages need an `.npmrc`.** `corabase build` copies the project's
   `.npmrc` (and `backend/.npmrc`) into the bundle, so the install uses the same
   registry settings as your machine. Every credential in it must be an
   environment reference, never the token itself; a literal token fails the
@@ -82,14 +82,14 @@ so: each instance then installs them as it starts, with `npm ci` (or
   ```
 
   ```bash
-  rebase cloud env set NPM_TOKEN=ghp_… --secret
+  corabase cloud env set NPM_TOKEN=ghp_… --secret
   ```
 
 The bundle upload is capped at 1 GB, compressed.
 
 **Native modules are refused.** A package that ships a compiled `.node` binary
-cannot load on the managed runtime. `rebase build` warns about it, and
-`rebase cloud deploy` stops before uploading:
+cannot load on the managed runtime. `corabase build` warns about it, and
+`corabase cloud deploy` stops before uploading:
 
 ```text no-verify
 This bundle depends on native modules (sharp), which the managed runtime cannot run
@@ -132,14 +132,14 @@ Each project runs in its own pods. Memory and CPU are per instance, and you set
 them with the [compute dials](/docs/deployment/cloud/#compute-and-what-it-costs):
 
 ```bash
-rebase cloud compute                              # what the project reserves now
-rebase cloud compute set --cpu 500m --memory 1Gi
+corabase cloud compute                              # what the project reserves now
+corabase cloud compute set --cpu 500m --memory 1Gi
 ```
 
 A project that never set a dial runs as a burstable pod. On Belgium
 (europe-west1) the default reserves 100m CPU and 384Mi and can burst to 2 CPU
 and 2 GiB; in Falkenstein and Helsinki memory may stretch to 1.4× the request
-and CPU to 10× (at most 1.7 vCPU). `rebase cloud compute` shows your project's
+and CPU to 10× (at most 1.7 vCPU). `corabase cloud compute` shows your project's
 numbers.
 
 Instances:
@@ -197,10 +197,10 @@ deploys or as storage for uploads. That is also why
 
 | Limit | Default | Change it with |
 |---|---|---|
-| Function timeout | 30 s, then `504` with code `FUNCTION_TIMEOUT` | `REBASE_FUNCTIONS_TIMEOUT_MS` (`0` turns it off), or one function's own `defineFunction(…, { timeoutMs })` |
-| A function's own timeout, at most | 300 s | `REBASE_FUNCTIONS_MAX_TIMEOUT_MS` |
+| Function timeout | 30 s, then `504` with code `FUNCTION_TIMEOUT` | `CORABASE_FUNCTIONS_TIMEOUT_MS` (`0` turns it off), or one function's own `defineFunction(…, { timeoutMs })` |
+| A function's own timeout, at most | 300 s | `CORABASE_FUNCTIONS_MAX_TIMEOUT_MS` |
 | Waiting on your instance, at the edge | 10 minutes between reads or writes | Fixed |
-| Request body, `/api/*` routes without a limit of their own | 10 MiB, then `413 PAYLOAD_TOO_LARGE` | `REBASE_MAX_BODY_SIZE`, in bytes |
+| Request body, `/api/*` routes without a limit of their own | 10 MiB, then `413 PAYLOAD_TOO_LARGE` | `CORABASE_MAX_BODY_SIZE`, in bytes |
 | Request body at the edge | 64 MiB | Fixed |
 | One file through `POST /api/storage/upload` | 50 MB | `STORAGE_MAX_FILE_SIZE` |
 | Anonymous calls to `/api/functions/*` | 3000 per IP per 15 minutes | `rateLimit.anonymousFunctions` |
@@ -213,7 +213,7 @@ Some details:
   [Timeouts and Rate Limits](/docs/backend/custom-functions/#timeouts-and-rate-limits).
 - **The edge waits longer than the runtime.** The ingress in front of your
   instances waits up to 10 minutes, so the limit a request hits is the runtime's,
-  which answers JSON and aborts the signal. Raise `REBASE_FUNCTIONS_TIMEOUT_MS`
+  which answers JSON and aborts the signal. Raise `CORABASE_FUNCTIONS_TIMEOUT_MS`
   up to that, or give the one function that needs it its own
   [`timeoutMs`](/docs/backend/custom-functions/#timeouts-and-rate-limits). For work that takes longer, or that must survive a deploy (an
   instance drains for 15 seconds), answer at once and do the work in a
@@ -232,13 +232,13 @@ A request from a well-known uptime monitor (matched on its `User-Agent`), or one
 ## Environment variables and secrets
 
 Set them with the CLI or in the console. There is no field for them in
-`rebase.json`.
+`corabase.json`.
 
 ```bash
-rebase cloud env set TTS_API_URL=https://api.example.com/v1/speech
-rebase cloud env set TTS_API_KEY=sk-… --secret   # write-only: never shown again
-rebase cloud env list                            # names only, never values
-rebase cloud deploy                              # applies the change
+corabase cloud env set TTS_API_URL=https://api.example.com/v1/speech
+corabase cloud env set TTS_API_KEY=sk-… --secret   # write-only: never shown again
+corabase cloud env list                            # names only, never values
+corabase cloud deploy                              # applies the change
 ```
 
 - **A change applies at the next deploy.** Running instances keep the values
@@ -248,13 +248,13 @@ rebase cloud deploy                              # applies the change
   total. Names follow `[A-Za-z_][A-Za-z0-9_]*`.
 - **Some names are reserved.** The platform sets `DATABASE_URL`,
   `DATABASE_DIRECT_URL`, `DATABASE_READ_URL`, `JWT_SECRET`,
-  `REBASE_SERVICE_KEY`, `PORT` and `NODE_ENV` itself, and pins how the process
-  runs (`REBASE_ROLE`, `TRUSTED_PROXY_HOPS`, …). Setting one of those is
+  `CORABASE_SERVICE_KEY`, `PORT` and `NODE_ENV` itself, and pins how the process
+  runs (`CORABASE_ROLE`, `TRUSTED_PROXY_HOPS`, …). Setting one of those is
   refused, and the error lists them all.
 - **`CORS_ORIGINS` starts from your domains.** The platform sets it to the
   project's host and its verified [custom domains](/docs/deployment/cloud/#the-rest-of-the-surface).
   A `CORS_ORIGINS` you set is added to that list, for a frontend served from
-  somewhere else: `rebase cloud env set CORS_ORIGINS=https://app.example.org`.
+  somewhere else: `corabase cloud env set CORS_ORIGINS=https://app.example.org`.
 - **The storage variables are defaults.** The platform writes the `STORAGE_*`
   and `S3_*` variables for its bucket, and a value you set wins.
 - **Build-time names are refused.** `VITE_`, `NEXT_PUBLIC_`, `PUBLIC_` and
@@ -264,7 +264,7 @@ rebase cloud deploy                              # applies the change
 In a function, read them inside the handler, never at the top of the file:
 
 ```typescript
-import { defineFunction, requireEnv } from "@rebasepro/server/functions";
+import { defineFunction, requireEnv } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.get("/status", async (c) => {
@@ -283,12 +283,12 @@ fail to load, and its routes answer `404`. See
 A Cloud project gets file storage once you create it:
 
 ```bash
-rebase cloud storage create   # a managed bucket and its credentials
-rebase cloud deploy           # the running backend gets the credentials at deploy
+corabase cloud storage create   # a managed bucket and its credentials
+corabase cloud deploy           # the running backend gets the credentials at deploy
 ```
 
 Or point the project at a bucket you already own with
-`rebase cloud storage attach` (S3, R2, MinIO, any S3-compatible bucket).
+`corabase cloud storage attach` (S3, R2, MinIO, any S3-compatible bucket).
 Without either, uploads answer `501 STORAGE_NOT_CONFIGURED`. More buckets are
 declared in `backend/resources.ts`; see
 [Several Buckets](/docs/backend/storage/#several-buckets).
@@ -325,7 +325,7 @@ lookup on a warm instance; the bucket is the real cache, so a deploy loses
 nothing.
 
 ```typescript
-import { defineFunction, getSignal, requireEnv } from "@rebasepro/server/functions";
+import { defineFunction, getSignal, requireEnv } from "@corabase/server/functions";
 
 const known = new Map<string, true>(); // per instance, lost on deploy: that is fine
 
@@ -429,13 +429,13 @@ Move the backend to `"runtime": "custom"` when it needs:
 - a long-lived connection to something outside the allowed ports.
 
 A custom runtime builds your own Dockerfile, and you own the image from then
-on. `rebase cloud deploy --eject` makes the switch. See
+on. `corabase cloud deploy --eject` makes the switch. See
 [Corabase Cloud](/docs/deployment/cloud/#deploy).
 
 ## Not promised yet
 
-- **Log history.** `rebase cloud logs --runtime` reads from the instances that
-  are running, and `rebase cloud debug logs --previous` from the last run of
+- **Log history.** `corabase cloud logs --runtime` reads from the instances that
+  are running, and `corabase cloud debug logs --previous` from the last run of
   one that restarted. Output from an instance a deploy replaced is gone. Write
   anything you need to keep to the database or to a log service of your own.
 - **Scale to zero** is not offered. Every backend runs at least one instance at

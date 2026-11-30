@@ -20,7 +20,7 @@ import type {
     TableIndexPredicate,
     TenantDescriptor,
     TenantSource
-} from "@rebasepro/types";
+} from "@corabase/types";
 import {
     DEFAULT_DATA_SOURCE_KEY,
     columnTypeLabel,
@@ -31,8 +31,8 @@ import {
     isTableDef,
     isViewDef,
     resourceKeyOf
-} from "@rebasepro/types";
-import { toPostgresIdentifier } from "@rebasepro/utils";
+} from "@corabase/types";
+import { toPostgresIdentifier } from "@corabase/utils";
 
 import { authSecretsMissingExclusion } from "../collections/auth-secrets";
 import { DEFAULT_SOFT_DELETE_FIELD } from "../collections/soft-delete";

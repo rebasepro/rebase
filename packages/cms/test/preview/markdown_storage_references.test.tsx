@@ -16,7 +16,7 @@ import { render, renderHook, waitFor } from "@testing-library/react";
 let minted = 0;
 const getSignedUrl = jest.fn(async (key: string) => ({ url: `https://api.example.com/api/storage/file/${key}?token=t${++minted}` }));
 
-jest.mock("@rebasepro/app", () => {
+jest.mock("@corabase/app", () => {
     // One object each, as the providers hand out.
     const source = { getSignedUrl };
     const sources = { registry: {}, sources: {} };
@@ -28,7 +28,7 @@ jest.mock("@rebasepro/app", () => {
         get: (_t, key: string | symbol) =>
             (typeof key === "string" && key in overrides)
                 ? overrides[key]
-                : (jest.requireActual("@rebasepro/app") as Record<string | symbol, unknown>)[key]
+                : (jest.requireActual("@corabase/app") as Record<string | symbol, unknown>)[key]
     });
 });
 

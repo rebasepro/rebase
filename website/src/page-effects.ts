@@ -83,7 +83,7 @@ type CliRunner = "pnpm" | "npm";
 function applyCliRunner(runner: CliRunner) {
   const prefix = runner === "npm" ? "npx" : "pnpm dlx";
   document.querySelectorAll<HTMLElement>("[data-cli-init-bar]").forEach((bar) => {
-    const pkg = bar.dataset.cliPackage || "@rebasepro/cli";
+    const pkg = bar.dataset.cliPackage || "@corabase/cli";
     const verb = bar.dataset.cliVerb || "init";
     const command = `${prefix} ${pkg} ${verb}`;
 

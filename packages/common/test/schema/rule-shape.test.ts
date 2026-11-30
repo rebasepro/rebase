@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
-import { TABLE_BRAND, col, isTableDef, policy, type AnyTableDef, type SecurityRule } from "@rebasepro/types";
-import { type LegacyCollectionConfig, type LegacyPostgresCollectionConfig } from "@rebasepro/common/migrate";
-import { getPolicyNameHash, isNewShapeRule } from "@rebasepro/utils";
+import { TABLE_BRAND, col, isTableDef, policy, type AnyTableDef, type SecurityRule } from "@corabase/types";
+import { type LegacyCollectionConfig, type LegacyPostgresCollectionConfig } from "@corabase/common/migrate";
+import { getPolicyNameHash, isNewShapeRule } from "@corabase/utils";
 
 import { compileTables } from "../../src/schema/compile-tables";
 import { isSchemaDefinitionError, type SchemaDefinitionProblem } from "../../src/schema/errors";

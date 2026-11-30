@@ -1,12 +1,12 @@
 /**
  * The checks that need no database, and that catch what breaks a first run.
  *
- * `rebase doctor` compared three descriptions of a schema, which is the right
+ * `corabase doctor` compared three descriptions of a schema, which is the right
  * check for a project that is working and the wrong one for a project that has
  * never worked. Everything that stops a first run — the wrong Node, two
  * lockfiles disagreeing, two tables claiming one slug, a `JWT_SECRET`
  * short enough to be guessed, a half-installed workspace with three versions of
- * `@rebasepro/server` in it — happens before a single table is compared, and
+ * `@corabase/server` in it — happens before a single table is compared, and
  * doctor said nothing about any of it.
  *
  * Every function here is pure: it takes what it read and returns findings. The
@@ -51,7 +51,7 @@ export interface AtlasBinaryState {
  * The Atlas release Windows readers are sent: the floor of the scaffold's
  * `@ariga/atlas` range, the oldest release it accepts (the npm version is the
  * Atlas version). `tooling/scripts/check-templates.mjs` holds it to that range,
- * beside the same constant in `@rebasepro/server-postgres`.
+ * beside the same constant in `@corabase/server-postgres`.
  */
 export const ATLAS_WINDOWS_VERSION = "1.2.3";
 
@@ -74,7 +74,7 @@ function atlasAddCommand(manager: string, workspaceDir: string | null | undefine
  * run: `@ariga/atlas` downloads its platform binary in `preinstall`, pnpm 10+
  * and npm 12+ refuse a dependency's lifecycle scripts unless allowlisted, and
  * the install exits 0 either way. The scaffold allowlists it, so this is a
- * problem for the person who added `@rebasepro/server-postgres` to a project
+ * problem for the person who added `@corabase/server-postgres` to a project
  * they already had — five lines of `ERR_PNPM_IGNORED_BUILDS` and
  * `Failed to create bin … ENOENT`, several screens up, with nothing saying that
  * a schema push will fail later.
@@ -95,7 +95,7 @@ export function checkAtlasBinary(state: AtlasBinaryState | null): EnvironmentFin
             check: "atlas",
             severity: "warning",
             message: "atlas.exe is not on PATH — the @ariga/atlas npm package has no Windows build, so "
-                + "`db push`, `db generate` and `db migrate` will fail. `rebase dev` does not need it.",
+                + "`db push`, `db generate` and `db migrate` will fail. `corabase dev` does not need it.",
             fix: `Download https://release.ariga.io/atlas/atlas-windows-amd64-v${ATLAS_WINDOWS_VERSION}.exe, `
                 + "save it as atlas.exe in a folder on PATH, and open a new terminal. "
                 + "Step by step: https://corabase.dev/docs/getting-started/windows/"
@@ -321,7 +321,7 @@ export function parseEnvFile(text: string): Record<string, string> {
 
 // ── Version skew ─────────────────────────────────────────────────────────
 
-/** One `@rebasepro/*` dependency, and where it was declared. */
+/** One `@corabase/*` dependency, and where it was declared. */
 export interface DeclaredDependency {
     /** Where it was declared, relative to the project root. */
     file: string;
@@ -331,7 +331,7 @@ export interface DeclaredDependency {
 }
 
 /**
- * The same `@rebasepro/*` package pinned to different versions in one project.
+ * The same `@corabase/*` package pinned to different versions in one project.
  *
  * A Corabase project declares them in several package.json files — the root, the
  * backend, the frontend — and nothing has ever compared
@@ -346,7 +346,7 @@ export function checkVersionSkew(declared: DeclaredDependency[]): EnvironmentFin
     const byPackage = new Map<string, Map<string, string[]>>();
 
     for (const dependency of declared) {
-        if (!dependency.name.startsWith("@rebasepro/")) continue;
+        if (!(dependency.name.startsWith("@corabase/") || dependency.name.startsWith("@rebasepro/"))) continue;
         if (dependency.range.startsWith("workspace:") || dependency.range.startsWith("link:")) continue;
         if (dependency.range === "*" || dependency.range === "latest") continue;
 
@@ -365,7 +365,7 @@ export function checkVersionSkew(declared: DeclaredDependency[]): EnvironmentFin
             check: "versions",
             severity: "error",
             message: `${name} is pinned to different versions in this project: ${described}.`,
-            fix: "Run `rebase upgrade` to pin every @rebasepro package to one release and reinstall. Two copies of a Corabase package break `instanceof` between them, which fails as a type guard rejecting its own type."
+            fix: "Run `corabase upgrade` to pin every @corabase package to one release and reinstall. Two copies of a Corabase package break `instanceof` between them, which fails as a type guard rejecting its own type."
         });
     }
     return findings;

@@ -12,7 +12,7 @@
  * thing: the same store answers an imperative caller (an export, a breadcrumb
  * built outside the tree), and it is testable without a renderer.
  */
-import type { EntityDisplayRole } from "@rebasepro/cms-types";
+import type { EntityDisplayRole } from "@corabase/cms-types";
 
 type CacheEntry = ({
     /** Set once resolved. `null` means "resolved to nothing", not "unknown". */
@@ -56,7 +56,7 @@ export function entityDisplayKey(
  * Built on first use rather than at module scope. Importing a module should not
  * construct anything: it runs during SSR where there is nothing to cache, and it
  * made the modules that read this store unimportable from any test that stubs
- * `@rebasepro/app`.
+ * `@corabase/app`.
  */
 let sharedCache: EntityDisplayCache | undefined;
 

@@ -1,9 +1,9 @@
-import type { AppView } from "@rebasepro/cms-types";
+import type { AppView } from "@corabase/cms-types";
 import React, { useEffect } from "react";
 import { useLocation } from "react-router";
 ;
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
-import { useAdminModeController } from "@rebasepro/app";
+import { useAdminModeController } from "@corabase/app";
 export interface AdminModeSyncerProps {
     /**
      * Map of views designated as 'Studio' views.

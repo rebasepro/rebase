@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { isUnsupported } from "@rebasepro/types";
+import { isUnsupported } from "@corabase/types";
 import { createRebaseClient } from "./index";
 import { setGlobalWebSocket } from "../test/support/global-websocket";
 

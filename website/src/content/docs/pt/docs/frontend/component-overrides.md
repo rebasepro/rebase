@@ -1,5 +1,5 @@
 ---
-sourceHash: a421719008cc9d4a
+sourceHash: d6148eea3a4e7e2c
 title: Substituições de Componentes (Swizzling)
 sidebar_label: Substituições de Componentes
 description: Substitua componentes de interface padrão por implementações personalizadas no nível da aplicação ou da coleção.
@@ -22,7 +22,7 @@ As substituições de componentes podem ser aplicadas **globalmente** no nível 
 Para substituir componentes globalmente em toda a sua aplicação, passe um objeto `components` para o provedor raiz `<Rebase>`.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
@@ -64,7 +64,7 @@ Para substituir componentes de apenas uma tabela, passe `components` em seu `cus
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ProductCustomForm } from "../../../../../components/ProductCustomForm";
 import { ProductsEmptyState } from "../../../../../components/ProductsEmptyState";
@@ -153,11 +153,11 @@ Esses componentes podem ser substituídos globalmente (atuando como padrões par
 `"DetailView"`, `"EntityPreview"` e `"EditView.FormActions"` não possuem o prefixo `Entity.`. `"Entity.DetailView"`, `"Entity.Preview"` e `"Entity.FormActions"` não fazem parte da união — eles causam erros de tipo e, em JavaScript puro, a substituição simplesmente nunca é aplicada.
 :::
 
-Seu substituto recebe as mesmas props que o componente integrado recebeu. O mapa de substituição não nomeia um tipo de props por chave — `ComponentOverride<P>` define `P` por padrão como `Record<string, unknown>` — portanto, tipifique o parâmetro você mesmo ou passe um argumento de tipo quando quiser que as props sejam validadas. Alguns dos componentes integrados exportam um tipo de props que você pode importar e reutilizar: `CollectionViewProps` (`@rebasepro/ui`); `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps` e `FilterFieldBindingProps` (`@rebasepro/cms-types`); `EntityFormProps`, `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`, `DetailViewBindingProps`, `DrawerNavigationItemProps` e `DrawerNavigationGroupProps` (`@rebasepro/cms`); `LoginViewProps` (`@rebasepro/app`). Os demais não possuem tipos de props exportados — defina o formato que você de fato lê.
+Seu substituto recebe as mesmas props que o componente integrado recebeu. O mapa de substituição não nomeia um tipo de props por chave — `ComponentOverride<P>` define `P` por padrão como `Record<string, unknown>` — portanto, tipifique o parâmetro você mesmo ou passe um argumento de tipo quando quiser que as props sejam validadas. Alguns dos componentes integrados exportam um tipo de props que você pode importar e reutilizar: `CollectionViewProps` (`@corabase/ui`); `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps` e `FilterFieldBindingProps` (`@corabase/cms-types`); `EntityFormProps`, `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`, `DetailViewBindingProps`, `DrawerNavigationItemProps` e `DrawerNavigationGroupProps` (`@corabase/cms`); `LoginViewProps` (`@corabase/app`). Os demais não possuem tipos de props exportados — defina o formato que você de fato lê.
 
 ### O que uma substituição de `Collection.View` deve respeitar
 
-O `Collection.View` é o que um `CollectionPanel` renderiza, de modo que as props do painel chegam à sua substituição como `CollectionViewBindingProps` (`@rebasepro/cms`), distribuídas sobre as da própria coleção. Uma substituição que as ignore quebra todas as páginas que incorporam a coleção. Respeite pelo menos estas:
+O `Collection.View` é o que um `CollectionPanel` renderiza, de modo que as props do painel chegam à sua substituição como `CollectionViewBindingProps` (`@corabase/cms`), distribuídas sobre as da própria coleção. Uma substituição que as ignore quebra todas as páginas que incorporam a coleção. Respeite pelo menos estas:
 
 | Prop | O que o chamador espera |
 |---|---|

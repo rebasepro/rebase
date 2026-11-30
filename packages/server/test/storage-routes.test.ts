@@ -340,7 +340,7 @@ describe("Storage routes — multi-backend routing (registry)", () => {
             sources: [
                 { key: "(default)", engine: "local", transport: "server" },
                 { key: "secondary", engine: "local", transport: "server", label: "Secondary" },
-                // Declared in `rebase.json` but absent from the registry —
+                // Declared in `corabase.json` but absent from the registry —
                 // the shape a source takes when the environment supplies no
                 // credentials for it: boot skips it rather than crash-looping
                 // the backend, so it exists on paper and nowhere else.

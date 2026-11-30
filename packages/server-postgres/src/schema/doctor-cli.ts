@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CLI entry point for `rebase doctor`.
+ * CLI entry point for `corabase doctor`.
  * Invoked via tsx by the server-postgres CLI plugin.
  */
 import path from "path";
@@ -75,7 +75,7 @@ async function main() {
     // A phase that was skipped by a fault is different, and `blocked` is what
     // separates the two: "no DATABASE_URL" is a local situation somebody may be
     // content with, while "the DATABASE_URL you set refuses connections" would
-    // otherwise let `rebase doctor` go green in CI against a database it never
+    // otherwise let `corabase doctor` go green in CI against a database it never
     // reached.
     const blocked = [report.collectionsToSchema, report.schemaToDatabase, report.collectionsToSdk]
         .some(phase => phase.blocked);

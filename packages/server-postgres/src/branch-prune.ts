@@ -1,5 +1,5 @@
 /**
- * What `rebase db branch prune` should remove, decided without a database.
+ * What `corabase db branch prune` should remove, decided without a database.
  *
  * Branching had no cleanup story at all: no TTL, no prune, no `delete --all`,
  * and every branch is a **full-size copy** — `CREATE DATABASE ... TEMPLATE`
@@ -24,7 +24,7 @@
  *    This is the ordinary case and the reason the command exists.
  *
  * Atlas's scratch databases are reported alongside but never removed by
- * default. `rebase db push` creates `<db>_dev_diff` to compute its diff against
+ * default. `corabase db push` creates `<db>_dev_diff` to compute its diff against
  * and does not always clean it up, so they accumulate next to the branches and
  * look like them. They are not branches, and one may belong to an Atlas run
  * happening right now — so this names them and leaves the decision to a flag.
@@ -60,7 +60,7 @@ export interface PrunePlan {
  * a child process that cannot read it. Spelled the same in
  * `packages/cli/src/commands/db.ts`.
  */
-export const ACTIVE_BRANCH_DATABASE_ENV = "REBASE_ACTIVE_BRANCH_DATABASE";
+export const ACTIVE_BRANCH_DATABASE_ENV = "CORABASE_ACTIVE_BRANCH_DATABASE";
 
 /** True when nothing at all needs doing. */
 export function planIsEmpty(plan: PrunePlan, includeDevDiff: boolean): boolean {

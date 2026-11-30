@@ -1,5 +1,5 @@
 ---
-sourceHash: 7a2bb4cc0eb69f17
+sourceHash: b372b5ecc6bc3e1c
 title: Interroger les relations
 sidebar_label: Relations
 description: "Inclure des entités liées dans une requête et lire une table enfant via son parent grâce aux accesseurs de relations du SDK."
@@ -181,7 +181,7 @@ Le seul cas où les trois formes se confondent est lorsqu'une relation porte exa
 
 ### Includes typés
 
-`rebase generate-sdk` écrit le graphe de relations dans votre type `Database`, ainsi que deux helpers basés sur celui-ci :
+`corabase generate-sdk` écrit le graphe de relations dans votre type `Database`, ainsi que deux helpers basés sur celui-ci :
 
 ```typescript no-verify
 import type { IncludeFor, RowWith } from "./database.types";
@@ -202,7 +202,7 @@ Les noms que vous passez à `include()` sont les clés des `relations` de la tab
 
 ```ts
 // backend/schema/articles.ts
-import { defineTable, col, rel } from "@rebasepro/server/schema";
+import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 import { categories } from "./categories";
 

@@ -18,8 +18,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Node, Statement } from "ts-morph";
-import type { LegacyEnumValues, LiftNote } from "@rebasepro/common/migrate";
-import { enumValueLabel, labelFromIdentifier, singularLabel } from "@rebasepro/utils";
+import type { LegacyEnumValues, LiftNote } from "@corabase/common/migrate";
+import { enumValueLabel, labelFromIdentifier, singularLabel } from "@corabase/utils";
 
 import type { Member, PathSegment } from "./ast";
 import { collectReferences, memberOf, nodeAtPath, nodeText, postDeclarationAssignments, resolveObject, spreadSource, unwrap } from "./ast";
@@ -859,7 +859,7 @@ function printModule(plan: PlanContext, builder: Builder, options: Record<string
     const componentLines = [...builder.componentImports].map(([local, { specifier, imported }]) =>
         imported === "default" ? `import ${local} from ${JSON.stringify(specifier)};` : `import { ${imported === local ? local : `${imported} as ${local}`} } from ${JSON.stringify(specifier)};`);
     const imports = [
-        `import { customizeTable } from "@rebasepro/cms";`,
+        `import { customizeTable } from "@corabase/cms";`,
         `import type { ${name.identifier} } from ${JSON.stringify(generatedSpecifier(file, name.file, plan.specifierStyle))};`,
         ...componentLines,
         ...[...builder.libImports].map(([specifier, imported]) => `import { ${[...imported].join(", ")} } from ${JSON.stringify(specifier)};`),
@@ -867,7 +867,7 @@ function printModule(plan: PlanContext, builder: Builder, options: Record<string
     ];
     // A column list naming an additional field: the key is branded, as the type asks
     // (`"score" as AdditionalFieldKey` — a bare string is not a column id).
-    if (brandAdditionalFieldKeys(options)) imports.push(`import type { AdditionalFieldKey } from "@rebasepro/cms-types";`);
+    if (brandAdditionalFieldKeys(options)) imports.push(`import type { AdditionalFieldKey } from "@corabase/cms-types";`);
     let body: string;
     try {
         body = printValue(options, "", "options");

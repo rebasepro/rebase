@@ -3,8 +3,8 @@
  * is handed by `CollectionPanel.onRowClick` and reads with `useRows`.
  */
 import { describe, expect, it } from "@jest/globals";
-import type { CollectionConfig } from "@rebasepro/cms-types";
-import { EntityRelation } from "@rebasepro/cms-types";
+import type { CollectionConfig } from "@corabase/cms-types";
+import { EntityRelation } from "@corabase/cms-types";
 import { copyRow, fromWireRow, toWireRow } from "../src/util/wire_row";
 
 const people = {

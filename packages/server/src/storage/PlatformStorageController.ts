@@ -4,7 +4,7 @@
  * presigned URLs that the platform's storage broker signs.
  *
  * The process holds NO object-store credential. It holds its own service key
- * (`REBASE_SERVICE_KEY`), which the broker accepts for this project only, and
+ * (`CORABASE_SERVICE_KEY`), which the broker accepts for this project only, and
  * asks the broker to sign each request: a GET for this key, a PUT of exactly
  * this many bytes, a list of this folder. The broker prepends the project's
  * prefix and refuses anything that could reach outside it, so nothing this
@@ -54,7 +54,7 @@ import type {
     StorageReference,
     UploadFileProps,
     UploadFileResult
-} from "@rebasepro/types";
+} from "@corabase/types";
 
 /** Files up to this size are one PUT; larger ones go in parts of (at least) this size. */
 export const PLATFORM_PART_SIZE = 8 * 1024 * 1024;

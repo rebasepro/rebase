@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { Button, Typography } from "@rebasepro/ui";
+import { Button, Typography } from "@corabase/ui";
 import { useTranslation } from "../hooks";
 
 export function NotFoundPage() {

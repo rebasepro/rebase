@@ -9,11 +9,11 @@ import {
     UpdateKanbanColumnsOrderParams,
     TableSourceInfo
 } from "./types/config_controller";
-import type { TableDescriptor, TablePatch, UiTablePreferences, UnmappedTable } from "@rebasepro/types";
+import type { TableDescriptor, TablePatch, UiTablePreferences, UnmappedTable } from "@corabase/types";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { AdminCollection, AdminPostgresCollection, EnumValues, FirebaseProperty, PostgresProperty, Property } from "@rebasepro/cms-types";
-import { DEFAULT_API_PATH } from "@rebasepro/app";
+import type { AdminCollection, AdminPostgresCollection, EnumValues, FirebaseProperty, PostgresProperty, Property } from "@corabase/cms-types";
+import { DEFAULT_API_PATH } from "@corabase/app";
 import { useLiveSchemaEditing } from "./useLiveSchemaEditing";
 import { LiveSchemaError, type SchemaEditProblem } from "./liveSchemaClient";
 import type { SplitEdit } from "./split_edit";

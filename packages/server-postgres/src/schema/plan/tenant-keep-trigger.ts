@@ -2,7 +2,7 @@
  * `tenant`'s immutability, as a database trigger.
  *
  * The driver refuses an update that moves a row to another tenant
- * (`TENANT_IMMUTABLE`, see `resolveTenantWrite` in `@rebasepro/common`), and
+ * (`TENANT_IMMUTABLE`, see `resolveTenantWrite` in `@corabase/common`), and
  * the restrictive tenant policy cannot: a policy sees the new row or the old
  * one, never both, so a caller who belongs to two tenants passes it while
  * moving a row from one to the other. Every writer that is not the driver —
@@ -21,11 +21,11 @@
  * `bypassRoles` re-creates the binding rather than leaving the old list in
  * force.
  */
-import { REBASE_SCHEMA } from "@rebasepro/types";
+import { CORABASE_SCHEMA } from "@corabase/types";
 import type { TriggerPlan } from "./types";
 
 /** The one trigger function, qualified. A frozen derived name. */
-export const KEEP_TENANT_FN = `${REBASE_SCHEMA}.keep_tenant`;
+export const KEEP_TENANT_FN = `${CORABASE_SCHEMA}.keep_tenant`;
 
 /** The trigger's name on `table`. A frozen derived name. */
 export const keepTenantTriggerName = (table: string): string => `${table}_keep_tenant`;

@@ -10,7 +10,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
 
 // `tableModel` reads with `adminFetch`'s parsers; nothing here renders.
-jest.mock("@rebasepro/app", () => ({}));
+jest.mock("@corabase/app", () => ({}));
 
 import { settingsMetaPatch, type DbTableInfo, type SettingsForm } from "../src/components/TableEditor/tableModel";
 

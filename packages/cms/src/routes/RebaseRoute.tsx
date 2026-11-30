@@ -1,5 +1,5 @@
 
-import type { ViewMode, AdminCollection } from "@rebasepro/cms-types";
+import type { ViewMode, AdminCollection } from "@corabase/cms-types";
 import { useLocation } from "react-router";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
@@ -11,14 +11,14 @@ import {
     LazyDetailViewBinding as DetailViewBinding,
     LazyEditViewBinding as EditViewBinding
 } from "../components/lazy_record_views";
-import { ErrorView, NotFoundPage, useCustomizationController, useTranslation, useUserConfigurationPersistence, useComponentOverride, useNavigationBlocker } from "@rebasepro/app";
+import { ErrorView, NotFoundPage, useCustomizationController, useTranslation, useUserConfigurationPersistence, useComponentOverride, useNavigationBlocker } from "@corabase/app";
 import { resolveCollectionOpenMode } from "../util/collection_open_mode";
 import { isPathWithinRecord } from "../util/navigation_utils";
-import { UnsavedChangesDialog } from "@rebasepro/app";
-import { CenteredView, CircularProgressCenter } from "@rebasepro/ui";
-import { NavigationViewCollectionInternal, NavigationViewEntityCustomInternal, NavigationViewInternal } from "@rebasepro/app";
-import { getNavigationEntriesFromPath } from "@rebasepro/app";
-import { toArray } from "@rebasepro/utils";
+import { UnsavedChangesDialog } from "@corabase/app";
+import { CenteredView, CircularProgressCenter } from "@corabase/ui";
+import { NavigationViewCollectionInternal, NavigationViewEntityCustomInternal, NavigationViewInternal } from "@corabase/app";
+import { getNavigationEntriesFromPath } from "@corabase/app";
+import { toArray } from "@corabase/utils";
 import { useCollectionRegistryController } from "../hooks/navigation/contexts/CollectionRegistryContext";
 import { useUrlController } from "../hooks/navigation/contexts/UrlContext";
 import { useBreadcrumbsController } from "../hooks/useBreadcrumbsController";

@@ -1,5 +1,5 @@
 ---
-sourceHash: da0e92b405afdeed
+sourceHash: 02e4b5ef1046a661
 title: Daten schreiben
 sidebar_label: Daten schreiben
 description: create, upsert, update und delete mit dem SDK — Feldoperationen, bedingte Schreibvorgänge, Idempotenzschlüssel, Batch-Schreibvorgänge und tabellenübergreifendes Schreiben in einer einzigen Transaktion.
@@ -169,7 +169,7 @@ und bereinigt die markierten Zeilen endgültig.
 sich geändert hat, seit Sie sie gelesen haben:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 const post = await client.data.posts.get(1);
 await client.data.posts.update(1, { title: "New" }, { ifMatch: etagOf(post) });
@@ -192,7 +192,7 @@ bedingte Änderungen ohne zwischenzeitlichen Lesevorgang verkettet werden könne
 `listenById()`-Callback empfängt, trägt die Version, die dieser Frame darstellt:
 
 ```typescript
-import { etagOf } from "@rebasepro/client";
+import { etagOf } from "@corabase/client";
 
 let shown: Record<string, unknown> | undefined;
 client.data.posts.listenById(1, (post) => {

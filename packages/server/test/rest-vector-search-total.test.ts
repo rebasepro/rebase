@@ -30,7 +30,7 @@ import { errorHandler } from "../src/api/errors";
 import type { HonoEnv } from "../src/api/types";
 import { fakeDataDriver } from "./helpers/server-b-fakes";
 import { DataDriver } from "../../types/src/controllers/data_driver";
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { VectorSearchParams } from "../../types/src/controllers/data_driver";
 import { tablesFromCollections } from "./helpers/tables";
 

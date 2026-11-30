@@ -1,10 +1,10 @@
 /**
- * `rebase cloud sleep` — a project that sleeps when nobody uses it.
+ * `corabase cloud sleep` — a project that sleeps when nobody uses it.
  *
- *   rebase cloud sleep [status]                 whether it is on, after how long, and whether it sleeps now
- *   rebase cloud sleep on [--after 15m|30m|1h|4h]
- *   rebase cloud sleep off
- *   rebase cloud sleep wake                     wake it now instead of on the next request
+ *   corabase cloud sleep [status]                 whether it is on, after how long, and whether it sleeps now
+ *   corabase cloud sleep on [--after 15m|30m|1h|4h]
+ *   corabase cloud sleep off
+ *   corabase cloud sleep wake                     wake it now instead of on the next request
  *
  * The setting is two columns of the project row, written through the data API
  * like every other dial: `sleepWhenIdle` and `sleepAfterMinutes` (15, 30, 60 or
@@ -119,7 +119,7 @@ export async function sleepCommand(action: string | undefined, rawArgs: string[]
     const afterFlag = flags["--after"];
     let after: number | undefined;
     if (afterFlag !== undefined) {
-        if (action !== "on") fail("--after goes with `rebase cloud sleep on`.", "e.g. `rebase cloud sleep on --after 1h`", "bad_request");
+        if (action !== "on") fail("--after goes with `corabase cloud sleep on`.", "e.g. `corabase cloud sleep on --after 1h`", "bad_request");
         after = parseSleepAfter(afterFlag);
         if (after === undefined) {
             fail(`--after ${afterFlag} is not an idle period.`, `Use ${Object.keys(SLEEP_PERIODS).join(", ")}.`, "bad_request");
@@ -164,9 +164,9 @@ async function status(client: CloudClient, projectId: string, ref: string): Prom
             ]);
             console.log("");
             noteBlank();
-            if (setting.asleep) note(`Wake it now with ${chalk.cyan("rebase cloud sleep wake")}, or let the next request do it.`);
+            if (setting.asleep) note(`Wake it now with ${chalk.cyan("corabase cloud sleep wake")}, or let the next request do it.`);
             else if (setting.enabled) note(SLEEP_CAVEAT);
-            else note(`Turn it on with ${chalk.cyan("rebase cloud sleep on --after 30m")}.`);
+            else note(`Turn it on with ${chalk.cyan("corabase cloud sleep on --after 30m")}.`);
             console.log("");
         },
         {
@@ -226,7 +226,7 @@ async function wake(client: CloudClient, projectId: string, ref: string): Promis
             if (state === "awake") success(`${ref} is awake.`);
             else if (state === "waking") success(`${ref} is waking up; it serves again in about a minute.`);
             else if (state === "queued") note(`${ref} is waiting its turn to wake: the region is short of room. It wakes as soon as there is.`);
-            else if (state === "stopped") note(`${ref} is stopped by its owner, not asleep. Start it with ${chalk.cyan("rebase cloud start")}.`);
+            else if (state === "stopped") note(`${ref} is stopped by its owner, not asleep. Start it with ${chalk.cyan("corabase cloud start")}.`);
             else note(`${ref} could not be woken now (${state}). Try again in a minute.`);
         },
         { state }

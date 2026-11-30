@@ -7,7 +7,7 @@ description: "rateLimit and checkRateLimit for custom functions: 429s with Retry
 For a route that costs something per call (a paid API, an email, a notification), `rateLimit` is middleware that answers `429` with `Retry-After`, and `checkRateLimit` decides inside a handler, keyed by anything:
 
 ```typescript
-import { defineFunction, rateLimit, checkRateLimit } from "@rebasepro/server/functions";
+import { defineFunction, rateLimit, checkRateLimit } from "@corabase/server/functions";
 
 export default defineFunction((app) => {
     app.post("/invite", rateLimit({ name: "invite", limit: 40, windowMs: 3_600_000 }), (c) => c.json({ ok: true }));
@@ -18,6 +18,6 @@ export default defineFunction((app) => {
 });
 ```
 
-Counts live where the backend keeps its own: per process by default, shared across replicas with `REBASE_RATE_LIMIT_STORE=sql` (see [Configuration](/docs/getting-started/configuration/) and [Running multiple instances](/docs/deployment/multiple-instances/)). A `Map` in module scope only ever counts per process. The default key, `clientAddress(c)`, follows `TRUSTED_PROXY_HOPS`, never a header the caller wrote.
+Counts live where the backend keeps its own: per process by default, shared across replicas with `CORABASE_RATE_LIMIT_STORE=sql` (see [Configuration](/docs/getting-started/configuration/) and [Running multiple instances](/docs/deployment/multiple-instances/)). A `Map` in module scope only ever counts per process. The default key, `clientAddress(c)`, follows `TRUSTED_PROXY_HOPS`, never a header the caller wrote.
 
 For the rest of what a function can do, see [Custom Functions](/docs/backend/custom-functions/).

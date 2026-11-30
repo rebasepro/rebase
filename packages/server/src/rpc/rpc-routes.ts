@@ -22,7 +22,7 @@
  * @module
  */
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import { DEFAULT_PUBLIC_RPC_RATE_LIMIT, scopeGrants, type AnyRpcDef, type RpcRateLimit } from "@rebasepro/types";
+import { DEFAULT_PUBLIC_RPC_RATE_LIMIT, scopeGrants, type AnyRpcDef, type RpcRateLimit } from "@corabase/types";
 import type { HonoEnv } from "../api/types";
 import { ApiError, errorHandler } from "../api/errors";
 import { recordMountPath } from "../api/mount-path";

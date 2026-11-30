@@ -1,5 +1,5 @@
 /**
- * `rebase storage orphans` and `rebase storage move`, against a fake backend.
+ * `corabase storage orphans` and `corabase storage move`, against a fake backend.
  *
  * The server decides what is unused and does the copying; what the command
  * owes is to ask, to never delete without a yes, and to keep asking for the
@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** The `.env` the commands see. A test that needs another one swaps it and puts it back. */
 const project = vi.hoisted(() => ({
-    env: { REBASE_SERVICE_KEY: "svc_test_key", REBASE_BASE_URL: "http://rebase.test" } as Record<string, string>
+    env: { CORABASE_SERVICE_KEY: "svc_test_key", CORABASE_BASE_URL: "http://rebase.test" } as Record<string, string>
 }));
 
 vi.mock("../utils/project", async importOriginal => {
@@ -89,7 +89,7 @@ afterEach(() => {
     process.exitCode = undefined;
 });
 
-describe("rebase storage orphans", () => {
+describe("corabase storage orphans", () => {
     it("starts a scan with the service key, asks about it until it is done, and deletes nothing", async () => {
         answers.push(scan.queued, scan.running, scan.completed);
         await storageCommand("orphans", argv("storage", "orphans", "--source", "media", "--older-than", "48"));
@@ -205,7 +205,7 @@ describe("rebase storage orphans", () => {
     });
 });
 
-describe("rebase storage move", () => {
+describe("corabase storage move", () => {
     it("asks for page after page until the folder is done", async () => {
         answers.push(
             { moved: [{ key: "avatars/1.png", outcome: "copied" }, { key: "avatars/2.png", outcome: "exists" }], cursor: "c1" },
@@ -277,7 +277,7 @@ describe("rebase storage move", () => {
 
     it("names the flag a typo was one swap away from, and sends nothing", async () => {
         await expect(storageCommand("move", argv("storage", "move", "--form", "(default)", "--to", "media")))
-            .rejects.toThrow("`rebase storage move` has no option --form — did you mean --from? Nothing was run.");
+            .rejects.toThrow("`corabase storage move` has no option --form — did you mean --from? Nothing was run.");
         await expect(storageCommand("orphans", argv("storage", "orphans", "--older-then", "48")))
             .rejects.toThrow(/did you mean --older-than\?/);
         expect(calls).toEqual([]);
@@ -291,10 +291,10 @@ describe("rebase storage move", () => {
 
 describe("with no server to reach", () => {
     it("sends the service key nowhere — not to .env's PORT", async () => {
-        // Every scaffold writes PORT=3001, and with `rebase dev` stopped that
+        // Every scaffold writes PORT=3001, and with `corabase dev` stopped that
         // was where the key went: to whatever else listened there.
         const saved = project.env;
-        project.env = { REBASE_SERVICE_KEY: "svc_this_project", PORT: "3001" };
+        project.env = { CORABASE_SERVICE_KEY: "svc_this_project", PORT: "3001" };
         vi.spyOn(process, "exit").mockImplementation((code) => {
             throw new Error(`exit:${code}`);
         });

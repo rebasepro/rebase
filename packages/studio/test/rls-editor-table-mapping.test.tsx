@@ -5,9 +5,9 @@ import { en } from "../../app/src/locales/en";
 import React from "react";
 import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { col, defineTable } from "@rebasepro/types";
-import type { AnyTableDef } from "@rebasepro/types";
-import type { TableDescriptorsState } from "@rebasepro/app";
+import { col, defineTable } from "@corabase/types";
+import type { AnyTableDef } from "@corabase/types";
+import type { TableDescriptorsState } from "@corabase/app";
 import { servedTables } from "./helpers/servedTables";
 import { NO_TABLES, readyTables } from "./helpers/tableDescriptors";
 
@@ -52,7 +52,7 @@ const translation = {
     i18n: { language: "en" }
 };
 
-jest.mock("@rebasepro/app", () => ({
+jest.mock("@corabase/app", () => ({
     useTranslation: () => translation,
     useNavigationGroupLabel: () => (group: string) => group,
     useStudioSchemaEditing: () => ({ available: true, updateCollection: jest.fn() }),

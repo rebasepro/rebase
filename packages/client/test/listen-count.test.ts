@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
-import { isUnsupported } from "@rebasepro/types";
+import { isUnsupported } from "@corabase/types";
 import { RebaseWebSocketClient } from "../src/websocket";
 import { createTableClient } from "../src/table";
 import type { Transport } from "../src/transport";

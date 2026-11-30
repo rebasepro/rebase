@@ -11,8 +11,8 @@
  * `describeTables(…, { purpose: "generate" })` and prints the descriptors as
  * `backend/schema` source for a developer to edit and commit.
  */
-import type { CompiledTable, TableDescriptor } from "@rebasepro/types";
-import { compileDescribedTables, isSchemaDefinitionError } from "@rebasepro/common";
+import type { CompiledTable, TableDescriptor } from "@corabase/types";
+import { compileDescribedTables, isSchemaDefinitionError } from "@corabase/common";
 
 import {
     TableRow,

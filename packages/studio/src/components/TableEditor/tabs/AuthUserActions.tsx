@@ -14,8 +14,8 @@ import {
     Tooltip,
     Typography,
     UserCheckIcon
-} from "@rebasepro/ui";
-import { useAdminUserRequest, useSnackbarController, useTableDescriptors, useTranslation } from "@rebasepro/app";
+} from "@corabase/ui";
+import { useAdminUserRequest, useSnackbarController, useTableDescriptors, useTranslation } from "@corabase/app";
 import type { DbTableInfo } from "../tableModel";
 
 /**

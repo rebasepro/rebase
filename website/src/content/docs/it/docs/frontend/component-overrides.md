@@ -1,5 +1,5 @@
 ---
-sourceHash: a421719008cc9d4a
+sourceHash: d6148eea3a4e7e2c
 title: Override dei componenti (Swizzling)
 sidebar_label: Override dei componenti
 description: Esegui l'override dei componenti UI predefiniti con implementazioni personalizzate a livello di applicazione o di collection.
@@ -22,7 +22,7 @@ Gli override dei componenti possono essere applicati **globalmente** a livello d
 Per eseguire l'override dei componenti a livello globale nell'intera applicazione, passa un oggetto `components` al provider principale `<Rebase>`.
 
 ```tsx
-import { Rebase } from "@rebasepro/app";
+import { Rebase } from "@corabase/app";
 import { MyAppBar } from "./components/MyAppBar";
 
 function App() {
@@ -67,7 +67,7 @@ il file viene eseguito solo nel browser.
 
 ```tsx
 // frontend/src/cms/products.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { products } from "../../../backend/schema/products";
 import { ProductCustomForm } from "../../../../../components/ProductCustomForm";
 import { ProductsEmptyState } from "../../../../../components/ProductsEmptyState";
@@ -166,19 +166,19 @@ Il componente sostitutivo riceve le stesse props fornite al componente predefini
 mappa degli override non specifica un tipo di props per chiave — `ComponentOverride<P>` imposta di default
 `P` a `Record<string, unknown>` — quindi tipizza tu stesso il parametro, oppure passa un argomento
 di tipo, quando desideri verificare i tipi delle props. Alcuni dei componenti predefiniti esportano un
-tipo per le props che puoi importare e riutilizzare: `CollectionViewProps` (`@rebasepro/ui`);
+tipo per le props che puoi importare e riutilizzare: `CollectionViewProps` (`@corabase/ui`);
 `CollectionEmptyStateProps`, `CollectionActionsProps`, `SidePanelBindingProps`
-e `FilterFieldBindingProps` (`@rebasepro/cms-types`); `EntityFormProps`,
+e `FilterFieldBindingProps` (`@corabase/cms-types`); `EntityFormProps`,
 `EntityFormBindingProps`, `EntityFormActionsProps`, `CollectionTableBindingProps`,
 `DetailViewBindingProps`, `DrawerNavigationItemProps` e
-`DrawerNavigationGroupProps` (`@rebasepro/cms`); `LoginViewProps`
-(`@rebasepro/app`). Gli altri non dispongono di un tipo esportato per le props: scrivi la struttura (shape) che
+`DrawerNavigationGroupProps` (`@corabase/cms`); `LoginViewProps`
+(`@corabase/app`). Gli altri non dispongono di un tipo esportato per le props: scrivi la struttura (shape) che
 effettivamente leggi.
 
 ### Cosa deve rispettare un override di `Collection.View`
 
 `Collection.View` è ciò che viene disegnato da un `CollectionPanel`, quindi le props del pannello raggiungono
-il tuo override come `CollectionViewBindingProps` (`@rebasepro/cms`), propagate (spread) su quelle
+il tuo override come `CollectionViewBindingProps` (`@corabase/cms`), propagate (spread) su quelle
 della collection stessa. Un componente sostitutivo che le ignora compromette ogni pagina in cui è incorporata
 la collection. Rispetta almeno queste:
 

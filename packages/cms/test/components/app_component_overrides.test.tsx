@@ -9,20 +9,20 @@
  * `AppComponentName`, the docs' override table and the `<Rebase components>`
  * example — and nothing passed them to `useComponentOverride`, so setting one
  * did nothing, silently. `component-override-render-sites.test.ts` in
- * `@rebasepro/cms-types` keeps every declared name resolved somewhere; this
+ * `@corabase/cms-types` keeps every declared name resolved somewhere; this
  * renders the three and checks the override is what arrives.
  */
 import React from "react";
 import { describe, expect, jest, test } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import type { ComponentOverrideMap, NavigationEntry } from "@rebasepro/cms-types";
+import type { ComponentOverrideMap, NavigationEntry } from "@corabase/cms-types";
 
 const authState: { user: unknown, initialLoading: boolean } = { user: null, initialLoading: false };
 const registry: { authConfig?: { loginView?: React.ReactNode } } = {};
 
-jest.mock("@rebasepro/app", () => {
-    const actual = jest.requireActual("@rebasepro/app") as Record<string, unknown>;
+jest.mock("@corabase/app", () => {
+    const actual = jest.requireActual("@corabase/app") as Record<string, unknown>;
     const overrides: Record<string, unknown> = {
         useAdminModeController: () => ({ mode: "cms" }),
         useRebaseRegistry: () => registry,
@@ -48,7 +48,7 @@ jest.mock("../../src/components/HomePage/NavigationCardBinding", () => ({
     NavigationCardBinding: ({ name }: { name: string }) => <div>default card: {name}</div>
 }));
 
-import { GlobalComponentOverrideProvider } from "@rebasepro/app";
+import { GlobalComponentOverrideProvider } from "@corabase/app";
 import { RebaseLayout } from "../../src/components/RebaseLayout";
 import { RebaseAuthGate } from "../../src/components/RebaseAuthGate";
 import { SortableNavigationCard } from "../../src/components/HomePage/HomePageDnD";

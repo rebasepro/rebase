@@ -1,5 +1,5 @@
 import React from "react";
-import { TextField } from "@rebasepro/ui";
+import { TextField } from "@corabase/ui";
 
 // Ported from UIReferenceView's "Form Inputs" section.
 export const States = () => (

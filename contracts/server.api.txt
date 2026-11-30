@@ -4,7 +4,7 @@
 # These exports change underneath already-deployed bundles when the fleet
 # is moved onto a new image. Removing one breaks tenants at boot.
 
-## @rebasepro/server
+## @corabase/server
 class ApiError { badRequest, code, conflict, databaseUnavailable, details, expected, forbidden, internal, notFound, serviceUnavailable, statusCode, unauthenticated, unauthorized }
 class BlockedUrlError
 class BundleError { hint }
@@ -41,10 +41,12 @@ const DEFAULT_MAX_FILE_SIZE
 const DEFAULT_REFERRER_POLICY
 const DEFAULT_STORAGE_ID
 const DOCUMENT_MIME_TYPES
+const ENV_PREFIX
 const ETAG_HEADER
 const FIELD_OPERATORS
 const IF_MATCH_HEADER
 const IMAGE_MIME_TYPES
+const LEGACY_ENV_PREFIX
 const MCP_APP_URI
 const MCP_VIEW_TOOLS
 const PROBE_HEADER
@@ -86,6 +88,7 @@ function _resetRebaseMock
 function _setRebaseMock
 function accessModelFromAuthTable
 function activeDevEmailSink
+function aliasLegacyEnvironment
 function assertAllowedOutboundUrl
 function assertDistinctSuffixes
 function assertEmailLinkBases
@@ -619,7 +622,7 @@ type TopologyEnvVar
 type UserInvitationTemplateFunction
 type WelcomeEmailTemplateFunction
 
-## @rebasepro/types
+## @corabase/types
 class ColumnBuilder { $data, $default, $defaultFn, $flags, $kind, $onUpdate, $onUpdateFn, $type, access, array, brand, dbDefault, def, default, defaultNow, defaultRandom, describe, generatedAlwaysAs, generatedAlwaysAsIdentity, generatedByDefaultAsIdentity, multiple, notNull, onCreateNow, onCreateUser, onUpdateNow, onUpdateUser, oneOf, primaryKey, private, readOnly, references, serverDefault, transform, unique, userId, validate }
 class JsonField { $data, $kind, $required, brand, default, describe, onCreateNow, onCreateUser, onUpdateNow, onUpdateUser, oneOf, required, shape, transform, userId, validate }
 class ListLimitError { code, details, maxLimit, requestId, retryAfterSeconds, status }
@@ -640,6 +643,9 @@ const BUILT_IN_SCOPE_DESCRIPTIONS
 const BUNDLE_FORMAT_VERSION
 const CANONICAL_TO_REST
 const COLUMN_BRAND
+const CORABASE_ADMIN_REQUEST_ROLE
+const CORABASE_ADMIN_ROLE
+const CORABASE_SCHEMA
 const DATA_PLANE_SCOPES
 const DEFAULT_CAPABILITIES { filterOperators, filterableRelationKinds, key, label, relationAggregateSorts, supportsColumnTypes, supportsRLS, supportsRealtime, supportsReferences, supportsRelationFieldFilters, supportsRelations, supportsSQLAdmin, supportsSchemaAdmin, supportsSubcollections, supportsVectors }
 const DEFAULT_COMMIT_PATHS { schemaFile }
@@ -678,15 +684,12 @@ const MAX_IMPORTED_USER_ID_LENGTH
 const MAX_INCLUDE_DEPTH
 const MAX_LIST_LIMIT
 const MAX_USERS_PER_IMPORT
-const MCP_APP_MODULES { @rebasepro/app, @rebasepro/cms, @rebasepro/ui, react, react/jsx-runtime }
+const MCP_APP_MODULES { @corabase/app, @corabase/cms, @corabase/ui, react, react/jsx-runtime }
 const NULL_OPS
 const POLICY_EXPRESSION_KINDS
 const POSTGRES_CAPABILITIES { filterOperators, filterableRelationKinds, key, label, relationAggregateSorts, supportsColumnTypes, supportsRLS, supportsRealtime, supportsReferences, supportsRelationFieldFilters, supportsRelations, supportsSQLAdmin, supportsSchemaAdmin, supportsSubcollections, supportsVectors }
 const PRECOMPRESS_MIN_BYTES
 const PUBLIC_STORAGE_PREFIX
-const REBASE_ADMIN_REQUEST_ROLE
-const REBASE_ADMIN_ROLE
-const REBASE_SCHEMA
 const RECOMMENDED_STORAGE_RULES
 const RELATION_BRAND
 const RELEVANCE_SORT_FIELD
@@ -1123,7 +1126,7 @@ interface RebaseClient { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket
 interface RebaseErrorInit { cause, code, details, requestId, retryAfterSeconds, status }
 interface RebaseProjectContract { runtime, schemaVersion, tables }
 interface RebaseProjectLink { apiUrl, org, project }
-interface RebaseProjectManifest { $schema, apps, rebase, telemetry }
+interface RebaseProjectManifest { $schema, apps, corabase, rebase, telemetry }
 interface RebaseServerClient { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, push, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, sqlAsAdmin, storage, storageRegistry, ws }
 interface RebaseSession { accessToken, expiresAt, refreshToken, user }
 interface RebaseStaticAppConfig { build, cleanUrls, cms, frameAncestors, output, path, redirects, root, routes, spa, type }
@@ -1472,7 +1475,7 @@ type WireFilterValues
 type WirePrimaryKeys
 type WireRelation
 
-## @rebasepro/client
+## @corabase/client
 class MemoryOfflineStore { clear, deleteCache, dequeue, enqueue, getCache, listCache, listCacheEntries, listQueue, setCache, setCacheMany }
 class RebaseApiError { code, details, requestId, retryAfterSeconds, status }
 class RebaseClientError { code, details, requestId, retryAfterSeconds, status }
@@ -1617,7 +1620,7 @@ type WhereFilterOp
 type WhereFor
 type WhereValueFor
 
-## @rebasepro/common
+## @corabase/common
 class CursorError { code }
 class CursorMismatchError { code }
 class IncludeSpecError { code }
@@ -1633,6 +1636,10 @@ const CALLBACK_REJECTED
 const CLAUDE_CONNECTORS_URL
 const COLUMN_MODIFIER_ORDER
 const COMPOSITE_ID_SEPARATOR
+const CORABASE_INTERNAL_PREFIXES
+const CORABASE_INTERNAL_SCHEMAS
+const CORABASE_INTERNAL_TABLES
+const CORABASE_USER_ROLE
 const DEFAULT_DOWNLOAD_URL_CACHE_ENTRIES
 const DEFAULT_FIND_ALL_MAX_ROWS
 const DEFAULT_MAX_PAGES
@@ -1649,10 +1656,6 @@ const MCP_CLIENT_KEYS
 const MCP_METADATA_PATH
 const MCP_REMOTE_ONLY_CLIENTS
 const PAGE_WITH_OFFSET_MESSAGE
-const REBASE_INTERNAL_PREFIXES
-const REBASE_INTERNAL_SCHEMAS
-const REBASE_INTERNAL_TABLES
-const REBASE_USER_ROLE
 const REQUEST_ROLE_CANDIDATES_SQL
 const RESERVED_QUERY_KEYS
 const RESUMABLE_UPLOAD_THRESHOLD
@@ -1967,7 +1970,7 @@ type TenantWriteDecision
 type TriState
 type ValueCodec
 
-## @rebasepro/utils
+## @corabase/utils
 const ADMIN_REQUEST_POLICY_SUFFIX
 const MAX_SEARCH_TERMS
 const defaultDateFormat
@@ -2052,7 +2055,7 @@ type FormatRelativeTimeOptions { labels, maxMs, now }
 type ReadStoredJsonOptions { accept, fallback, storage }
 type RelativeTimeLabels { daysAgo, hoursAgo, inAMoment, inDays, inHours, inMinutes, justNow, minutesAgo }
 
-## @rebasepro/server/functions
+## @corabase/server/functions
 class ApiError { badRequest, code, conflict, databaseUnavailable, details, expected, forbidden, internal, notFound, serviceUnavailable, statusCode, unauthenticated, unauthorized }
 const logger { child, debug, error, info, warn }
 const rebase { admin, apiKeys, apiPath, auth, backups, baseUrl, bucket, call, createStorageSource, cron, dataAsAdmin, email, fetchStorageSources, functions, personalKeys, push, resolveToken, rpc, schema, setAuthTokenGetter, setOnUnauthorized, setToken, simulate, sql, sqlAsAdmin, storage, storageRegistry, ws }
@@ -2100,7 +2103,7 @@ interface UserProfile { displayName, email, emailVerified, isAnonymous, photoURL
 type BackgroundWork
 type HonoEnv { Variables }
 
-## @rebasepro/server/schema
+## @corabase/server/schema
 const col { bigint, bigserial, bit, boolean, bytea, char, cidr, custom, date, decimal, doublePrecision, enum, geopoint, halfvec, inet, integer, interval, json, jsonb, line, macaddr, macaddr8, numeric, point, real, serial, smallint, smallserial, sparsevec, storage, text, time, timestamp, uuid, varchar, vector }
 const json { array, boolean, date, geopoint, number, object, oneOf, storage, string, unknown }
 const policy { and, authClaim, authRoles, authUid, authenticated, compare, existsIn, false, field, literal, not, or, outerField, raw, registered, rolesContain, rolesOverlap, serverContext, true }
@@ -2166,7 +2169,7 @@ type SecurityRule
 type TableIndexPredicate
 type TableRow
 
-## @rebasepro/common/migrate
+## @corabase/common/migrate
 const LEGACY_ADMIN_COLLECTION_KEYS
 const LEGACY_ADMIN_PROPERTY_KEYS
 function collectionToTableDef { defaultRls, notCarried, table }

@@ -1,5 +1,5 @@
-import { createRebaseClient } from "@rebasepro/client";
-import type { FunctionInvokeOptions, RebaseSession, User } from "@rebasepro/types";
+import { createRebaseClient } from "@corabase/client";
+import type { FunctionInvokeOptions, RebaseSession, User } from "@corabase/types";
 import type { CloudClient } from "../../src/commands/cloud/context";
 
 /**

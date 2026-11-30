@@ -1,7 +1,7 @@
 /**
  * Which of the deployment's public origins a request reached.
  *
- * A backend has one public origin (`REBASE_PUBLIC_URL`), and the MCP surface
+ * A backend has one public origin (`CORABASE_PUBLIC_URL`), and the MCP surface
  * builds everything a client checks from it: the protected-resource and
  * authorization-server documents, the issuer, the token audience and the
  * `WWW-Authenticate` challenge. A deployment that moves to a new name (as
@@ -10,7 +10,7 @@
  * the URL it fetched them from, or it refuses them (RFC 8414 §3.3, RFC 9728 §3.3).
  *
  * So the documents are answered for the origin the request named, but only when
- * that origin is one the operator configured (`REBASE_PUBLIC_URL_ALIASES`). An
+ * that origin is one the operator configured (`CORABASE_PUBLIC_URL_ALIASES`). An
  * origin is never taken from the request itself: a Host header is the client's
  * to write, and an issuer built from it is an issuer anyone could choose. Any
  * other Host gets the primary, as before.
@@ -48,7 +48,7 @@ export function publicUrlForRequest(
 }
 
 /**
- * Parse `REBASE_PUBLIC_URL_ALIASES`: comma-separated origins. An entry that is
+ * Parse `CORABASE_PUBLIC_URL_ALIASES`: comma-separated origins. An entry that is
  * not an http(s) origin is reported through `warn` and dropped, so a typo costs
  * that alias and not the whole MCP surface.
  */
@@ -60,11 +60,11 @@ export function parsePublicUrlAliases(raw: string | undefined, warn: (message: s
         try {
             url = new URL(entry);
         } catch {
-            warn(`REBASE_PUBLIC_URL_ALIASES: "${entry}" is not a URL — ignored.`);
+            warn(`CORABASE_PUBLIC_URL_ALIASES: "${entry}" is not a URL — ignored.`);
             continue;
         }
         if ((url.protocol !== "https:" && url.protocol !== "http:") || (url.pathname !== "/" && url.pathname !== "") || url.search || url.hash) {
-            warn(`REBASE_PUBLIC_URL_ALIASES: "${entry}" is not an origin like https://app.example.com — ignored.`);
+            warn(`CORABASE_PUBLIC_URL_ALIASES: "${entry}" is not an origin like https://app.example.com — ignored.`);
             continue;
         }
         out.push(url.origin);

@@ -1,5 +1,5 @@
 ---
-sourceHash: da994a38996e0659
+sourceHash: 74d9a5027bc71f78
 title: Hooks-Referenz
 sidebar_label: Hooks
 description: Von Corabase bereitgestellte React-Hooks für den Zugriff auf Authentifizierung, Daten, Navigation, Seitenleisten, Speicher und UI-Zustand.
@@ -14,7 +14,7 @@ Corabase bietet React-Hooks für den Zugriff auf Framework-Funktionen aus jeder 
 Der Master-Hook – Zugriff auf alles:
 
 ```typescript
-import { useRebaseContext } from "@rebasepro/app";
+import { useRebaseContext } from "@corabase/app";
 
 function MyComponent() {
     const context = useRebaseContext();
@@ -42,7 +42,7 @@ genau wie `useRowWrites`. Verwenden Sie es dort, wo React-State nicht passt: im
 Zugriff auf Authentifizierungsstatus und -funktionen:
 
 ```typescript
-import { useAuthController } from "@rebasepro/app";
+import { useAuthController } from "@corabase/app";
 
 function UserMenu() {
     const auth = useAuthController();
@@ -64,7 +64,7 @@ Lesen und Schreiben von Zeilen einer Collection in der Struktur, wie der Server 
 Die Zeilen jeder Collection stammen aus der von ihr deklarierten Datenquelle (`dataSource`, siehe [Mehrere Datenquellen](/docs/backend/multiple-sources)), und die jeder anderen Collection aus der Standard-Datenquelle der App. Mit einem `client` ist der Standard `client.data`, und Aggregate laufen über HTTP. Ohne Client ist es der Treiber der Standard-Datenquelle (beispielsweise ein Firebase-Treiber). Wo die Datenquelle Subscriptions unterstützt, bleiben die Zeilen live. Wo dies nicht möglich ist, liest jeder Hook einer Collection nach jedem Schreibvorgang auf diese innerhalb desselben `<Rebase>`-Providers erneut (über `useRowWrites`, `context.data`, ein Datensatz-Formular oder eine Collection-Ansicht) sowie nach jeder vom Treiber der Datenquelle gemeldeten Änderung. Das Gleiche gilt für die Collection-Ansichten des Admins. Optionen werden nach Wert verglichen, sodass ein Inline-Objekt nicht bei jedem Rendern einen neuen Lesevorgang auslöst. `error` ist ein Nachrichten-String, und ein fehlschlagender Schreibvorgang wird mit einem Rejection-Fehler beendet.
 
 ```typescript
-import { useRowWrites, useRows } from "@rebasepro/app";
+import { useRowWrites, useRows } from "@corabase/app";
 type Order = { id: number; status: string; total: number; created_at: string };
 function PendingOrders() {
     const { rows, hasMore, loadMore } = useRows<Order>("orders", {
@@ -97,8 +97,8 @@ Hook zur Auswertung von Rollen und Berechtigungen für den aktuellen Benutzer. E
 
 ```tsx
 import React from "react";
-import { usePermissions } from "@rebasepro/app";
-import { useCollectionRegistryController } from "@rebasepro/cms";
+import { usePermissions } from "@corabase/app";
+import { useCollectionRegistryController } from "@corabase/cms";
 
 function CreateProductButton() {
     const { canCreate } = usePermissions();
@@ -137,7 +137,7 @@ Utility-Hook zum Kopieren oder Ausschneiden von Text in die Zwischenablage, mit 
 > Beachten Sie die genaue Schreibweise von `isCoppied` (mit zwei `p`) im Rückgabe-Payload.
 
 ```typescript
-import { useClipboard } from "@rebasepro/app";
+import { useClipboard } from "@corabase/app";
 
 function CopyButton({ text }) {
     const { copy, isCoppied } = useClipboard({ copiedDuration: 2000 });
@@ -174,7 +174,7 @@ function CopyButton({ text }) {
 Entitäten programmatisch in einem Seiten-Panel öffnen:
 
 ```typescript
-import { useSidePanel } from "@rebasepro/cms";
+import { useSidePanel } from "@corabase/cms";
 
 function OpenProductButton({ productId }) {
     const sidePanel = useSidePanel();
@@ -206,7 +206,7 @@ Methoden:
 Toast-Benachrichtigungen anzeigen:
 
 ```typescript
-import { useSnackbarController } from "@rebasepro/app";
+import { useSnackbarController } from "@corabase/app";
 
 function SaveButton() {
     const snackbar = useSnackbarController();
@@ -254,7 +254,7 @@ zweier Anträge nacheinander lässt Ihnen für jeden einen Weg zurück.
 Zugriff auf Dateispeicheroperationen:
 
 ```typescript
-import { useStorageSource } from "@rebasepro/app";
+import { useStorageSource } from "@corabase/app";
 
 function FileUploader() {
     const storage = useStorageSource();
@@ -275,7 +275,7 @@ function FileUploader() {
 Hell-/Dunkel-Design (Light/Dark Mode) steuern:
 
 ```typescript
-import { useModeController } from "@rebasepro/app";
+import { useModeController } from "@corabase/app";
 
 function ThemeToggle() {
     const mode = useModeController();
@@ -296,7 +296,7 @@ Struktur – und ihre IDs daneben; genau die Strings, die `selectedIds` und
 `useSidePanel().open` erwarten:
 
 ```typescript
-import { useSelectionDialog } from "@rebasepro/cms";
+import { useSelectionDialog } from "@corabase/cms";
 
 function SelectProduct() {
     const selectionDialog = useSelectionDialog({
@@ -324,8 +324,8 @@ als `selectionController` (auf einem `CollectionPanel` über
 `collectionOverrides`) und lesen Sie aus, was der Benutzer dort auswählt:
 
 ```tsx
-import { CollectionPanel, useSelectionController } from "@rebasepro/cms";
-import { Button } from "@rebasepro/ui";
+import { CollectionPanel, useSelectionController } from "@corabase/cms";
+import { Button } from "@corabase/ui";
 
 function ShipOrders() {
     const selection = useSelectionController(ordersCollection);
@@ -350,7 +350,7 @@ collection })` liest die Zeilen einer Query-Auswahl und liefert in beiden Modi `
 Zugriff auf den Navigationsstatus und aufgelöste Collections:
 
 ```typescript
-import { useNavigationStateController } from "@rebasepro/cms";
+import { useNavigationStateController } from "@corabase/cms";
 
 function MyComponent() {
     const navigation = useNavigationStateController();
@@ -366,7 +366,7 @@ function MyComponent() {
 Ruft die zugrundeliegende typisierte SDK-Instanz (`RebaseClient`) aus dem React-Kontext ab. Dies ist nützlich, um direkte SDK-Operationen (wie das Aufrufen benutzerdefinierter Endpunkte oder manuelle Uploads) innerhalb Ihrer Komponenten auszuführen.
 
 ```typescript
-import { useRebaseClient } from "@rebasepro/app";
+import { useRebaseClient } from "@corabase/app";
 
 function CustomAction() {
     const client = useRebaseClient();
@@ -385,7 +385,7 @@ function CustomAction() {
 Verhindert die Navigation oder das Verlassen der Seite, wenn Formulardaten ungespeicherte Änderungen enthalten. Fragt vor einem Neuladen oder Schließen des Tabs (`beforeunload`) nach und im Admin-Bereich unter einem React Router Data-Router (`createBrowserRouter`) über `useBlocker` auch vor einer In-App-Navigation. Unter jedem anderen Router, wie einem einfachen `<BrowserRouter>`, greift nur die Bestätigung auf Browser-Ebene.
 
 ```typescript
-import { useUnsavedChangesDialog } from "@rebasepro/app";
+import { useUnsavedChangesDialog } from "@corabase/app";
 import { useState } from "react";
 
 function EditForm() {
@@ -427,7 +427,7 @@ der einen Controller zur Übergabe als `effectiveRoleController` erstellte, ist 
 „Simulate access“ veraltet und gibt beim Aufruf eine einmalige Warnung aus.
 
 ```typescript
-import { useEffectiveRoleController } from "@rebasepro/app";
+import { useEffectiveRoleController } from "@corabase/app";
 
 function RoleSwitcher() {
     const { effectiveRole, setEffectiveRole } = useEffectiveRoleController();
@@ -448,7 +448,7 @@ function RoleSwitcher() {
 Wechseln der Ansichtsmodi des Admin-Layouts innerhalb des Admin-Panels.
 
 ```typescript
-import { useAdminModeController } from "@rebasepro/app";
+import { useAdminModeController } from "@corabase/app";
 
 function ModeToggle() {
     const { mode, setMode } = useAdminModeController(); // mode is "cms" | "studio"
@@ -462,7 +462,7 @@ function ModeToggle() {
 Dialogfenster imperativ von beliebiger Stelle im Komponentenbaum öffnen.
 
 ```typescript
-import { useDialogsController } from "@rebasepro/app";
+import { useDialogsController } from "@corabase/app";
 import { MyCustomDialog } from "./MyCustomDialog";
 
 function OpenModalButton() {
@@ -485,7 +485,7 @@ function OpenModalButton() {
 CMS-UI-Aktionen und Benutzerereignisse global erfassen.
 
 ```typescript
-import { useAnalyticsController } from "@rebasepro/app";
+import { useAnalyticsController } from "@corabase/app";
 import { useEffect } from "react";
 
 function AnalyticsLogger() {

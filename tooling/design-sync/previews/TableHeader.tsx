@@ -9,7 +9,7 @@ import {
   IconButton,
   Tooltip,
   Trash2Icon
-} from "@rebasepro/ui";
+} from "@corabase/ui";
 
 const USERS = [
   { uid: "1", email: "maria.chen@corabase.dev", displayName: "Maria Chen", roles: [{ id: "admin", name: "Admin", isAdmin: true }] },

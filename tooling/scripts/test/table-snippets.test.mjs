@@ -42,9 +42,9 @@ const fence = (code) => "```ts\n" + code + "\n```\n";
 
 test("a valid table, with a relation to a table the page shows in another fence, has no problem", () => {
     const results = check([
-        fence(`import { defineTable, col } from "@rebasepro/server/schema";
+        fence(`import { defineTable, col } from "@corabase/server/schema";
 export const users = defineTable("users", { columns: { id: col.uuid().primaryKey() }, rls: "admin-only" });`),
-        fence(`import { defineTable, col, rel } from "@rebasepro/server/schema";
+        fence(`import { defineTable, col, rel } from "@corabase/server/schema";
 import { users } from "./users";
 export const posts = defineTable("posts", {
     columns: { id: col.uuid().primaryKey(), authorId: col.uuid() },
@@ -56,7 +56,7 @@ export const posts = defineTable("posts", {
 });
 
 test("a relation to a table the page never shows is the reader's business, not a finding", () => {
-    const [[, problems]] = check(fence(`import { defineTable, col, rel } from "@rebasepro/server/schema";
+    const [[, problems]] = check(fence(`import { defineTable, col, rel } from "@corabase/server/schema";
 import { authors } from "./authors";
 export const books = defineTable("books", {
     columns: { id: col.uuid().primaryKey(), authorId: col.uuid() },
@@ -67,7 +67,7 @@ export const books = defineTable("books", {
 });
 
 test("a table the compiler refuses is reported at its fence, by table", () => {
-    const [[, problems]] = check(fence(`import { defineTable, col } from "@rebasepro/server/schema";
+    const [[, problems]] = check(fence(`import { defineTable, col } from "@corabase/server/schema";
 export const notes = defineTable("notes", { columns: { body: col.text() }, rls: "admin-only" });`));
     assert.ok(problems.length > 0);
     assert.ok(problems.every(p => p.startsWith("notes: ")), problems.join("\n"));
@@ -81,7 +81,7 @@ body: col.text()`));
 });
 
 test("customizeTable runs for real: an old admin name is an error at the fence", () => {
-    const [[, result]] = check(fence(`import { customizeTable } from "@rebasepro/cms";
+    const [[, result]] = check(fence(`import { customizeTable } from "@corabase/cms";
 export const postsCms = customizeTable("posts", { propertiesOrder: ["title"] });`));
     assert.match(result, /^error: .*fieldOrder/s);
 });

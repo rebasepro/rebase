@@ -5,7 +5,7 @@ description: Guide for setting up and managing the Corabase PostgreSQL backend w
 
 # Corabase PostgreSQL Backend
 
-> **WARNING FOR AGENTS**: If you are writing a script or performing data tasks (e.g., seeding, migrating content), **default to using the Corabase SDK** (`@rebasepro/client` or `@rebasepro/server`). **NEVER** use `psql` or owner-level SQL (`rebase.sql()`) to manipulate application data unless specifically instructed to do so for low-level debugging: it circumvents schema validation, access controls, and lifecycle hooks. When the SDK cannot express a query, run it as the caller with `getSql(c)`, which keeps row-level security (see `rebase-custom-functions`).
+> **WARNING FOR AGENTS**: If you are writing a script or performing data tasks (e.g., seeding, migrating content), **default to using the Corabase SDK** (`@corabase/client` or `@corabase/server`). **NEVER** use `psql` or owner-level SQL (`rebase.sql()`) to manipulate application data unless specifically instructed to do so for low-level debugging: it circumvents schema validation, access controls, and lifecycle hooks. When the SDK cannot express a query, run it as the caller with `getSql(c)`, which keeps row-level security (see `rebase-custom-functions`).
 
 Corabase uses PostgreSQL as its primary database, with Drizzle ORM for type-safe schema management and migrations.
 
@@ -16,12 +16,12 @@ Tables (backend/schema, TypeScript) → Drizzle Schema (generated) → PostgreSQ
 ```
 
 The backend uses a **two-step process**:
-1. **`rebase schema generate`** compiles the tables in `backend/schema/` (`defineTable`, see `rebase-tables`) and generates a Drizzle ORM schema file (`schema.generated.ts`)
-2. **`rebase db push`** or **`rebase db generate` + `rebase db migrate`** applies the schema to the database
+1. **`corabase schema generate`** compiles the tables in `backend/schema/` (`defineTable`, see `rebase-tables`) and generates a Drizzle ORM schema file (`schema.generated.ts`)
+2. **`corabase db push`** or **`corabase db generate` + `corabase db migrate`** applies the schema to the database
 
 The backend also applies the additive part at every boot, on any database: missing
 tables, columns and enum types, and the tables' RLS policies
-(`REBASE_MIGRATE_ON_BOOT=ensure`, the default; `none` opts out). It never drops,
+(`CORABASE_MIGRATE_ON_BOOT=ensure`, the default; `none` opts out). It never drops,
 renames or narrows — that is what step 2 is for.
 
 On the way, `db push` and `db generate` render the tables to SQL in `.rebase/sql/`
@@ -33,9 +33,9 @@ are what you commit, in `drizzle/migrations/`.
 
 ## Prerequisites
 
-- A PostgreSQL to run against — or none: with `DATABASE_URL` unset (how `rebase init`
-  leaves `.env`), `rebase dev` starts a managed PostgreSQL (PGlite) under `.rebase/`,
-  and every command below but `db branch` finds it. `rebase db url` prints whichever one is in use
+- A PostgreSQL to run against — or none: with `DATABASE_URL` unset (how `corabase init`
+  leaves `.env`), `corabase dev` starts a managed PostgreSQL (PGlite) under `.rebase/`,
+  and every command below but `db branch` finds it. `corabase db url` prints whichever one is in use
 - For your own PostgreSQL (local, Docker, or a cloud one): PostgreSQL 14+, and
   `DATABASE_URL` set in the project root's `.env` file
 - pnpm installed
@@ -46,53 +46,53 @@ are what you commit, in `drizzle/migrations/`.
 # From the project root directory:
 
 # 1. Generate Drizzle schema from the tables in backend/schema
-rebase schema generate
+corabase schema generate
 
 # 2. Push changes directly to database (no migration files)
-rebase db push
+corabase db push
 ```
 
 ## Production Workflow (With Migrations)
 
 ```bash
 # 1. Generate Drizzle schema
-rebase schema generate
+corabase schema generate
 
 # 2. Generate SQL migration files (creates timestamped .sql in ./drizzle/migrations/)
-rebase db generate
+corabase db generate
 
 # 3. Review the generated SQL before applying!
 
 # 4. Apply migrations
-rebase db migrate
+corabase db migrate
 ```
 
 ## Command Reference
 
 | Command | Description | When to Use |
 |---------|-------------|-------------|
-| `rebase schema generate` | `backend/schema` → Drizzle schema | Always first step |
-| `rebase schema introspect` | DB → `defineTable` files in `backend/schema` | Adopting an existing database (Preferred) |
-| `rebase db push` | Apply schema directly to DB | Development |
-| `rebase db generate` | Generate schema + create SQL migration files | Production prep |
-| `rebase db migrate` | Run pending migrations | Production deploy |
-| `rebase db branch` | Create / list / inspect / diff / switch / delete / prune a database branch | Feature work (needs a real PostgreSQL) |
-| `rebase db backup` | Write a backup of the current database (default `./backups` where you run `rebase`) | Before a risky change |
-| `rebase db backups list` | List the backups taken so far | Picking one to restore |
-| `rebase db restore` | Restore the database from a backup | Recovery |
-| `rebase db pull` | Copy another database into local dev (`--from <url>`, `--anonymize`, all-or-nothing); never writes to the source | Working against real data locally |
-| `rebase db url` | Print the connection string this project uses | Piping into `psql` |
-| `rebase db stop` | Stop the managed local database. It comes back on the same port, and a running `rebase dev` reconnects once any command starts it again | Freeing the port |
-| `rebase db reset` | Delete and recreate the managed local database | A clean slate in dev |
-| `rebase db request-role migrate --to <role>` | Move the database to new request role(s), in this database only | Giving a project on a shared cluster a role of its own |
-| `rebase db provision --print` | Print the request-role setup SQL | A DBA creates roles, not Corabase |
+| `corabase schema generate` | `backend/schema` → Drizzle schema | Always first step |
+| `corabase schema introspect` | DB → `defineTable` files in `backend/schema` | Adopting an existing database (Preferred) |
+| `corabase db push` | Apply schema directly to DB | Development |
+| `corabase db generate` | Generate schema + create SQL migration files | Production prep |
+| `corabase db migrate` | Run pending migrations | Production deploy |
+| `corabase db branch` | Create / list / inspect / diff / switch / delete / prune a database branch | Feature work (needs a real PostgreSQL) |
+| `corabase db backup` | Write a backup of the current database (default `./backups` where you run `rebase`) | Before a risky change |
+| `corabase db backups list` | List the backups taken so far | Picking one to restore |
+| `corabase db restore` | Restore the database from a backup | Recovery |
+| `corabase db pull` | Copy another database into local dev (`--from <url>`, `--anonymize`, all-or-nothing); never writes to the source | Working against real data locally |
+| `corabase db url` | Print the connection string this project uses | Piping into `psql` |
+| `corabase db stop` | Stop the managed local database. It comes back on the same port, and a running `corabase dev` reconnects once any command starts it again | Freeing the port |
+| `corabase db reset` | Delete and recreate the managed local database | A clean slate in dev |
+| `corabase db request-role migrate --to <role>` | Move the database to new request role(s), in this database only | Giving a project on a shared cluster a role of its own |
+| `corabase db provision --print` | Print the request-role setup SQL | A DBA creates roles, not Corabase |
 
 <!-- docs-verify: ignore -->
 > **IMPORTANT FOR AGENTS:** `push`, `generate`, `migrate`, `branch`, `backup`, `backups`,
 > `restore`, `request-role`, `provision`, `pull`, `url`, `stop` and `reset` are the whole list — anything else exits 1.
-> In particular there is no `rebase db studio`.
+> In particular there is no `corabase db studio`.
 >
-> `rebase db push` refuses a destructive change on a non-TTY (dropped column, dropped
+> `corabase db push` refuses a destructive change on a non-TTY (dropped column, dropped
 > table, a column type change that can lose values, such as `timestamptz` → `date` or
 > `numeric` → `integer`, or a primary key change, which gives every row a new id). In CI or from an agent, pass `--allow-destructive`
 > once you have confirmed the data loss is intended. From 0.25 the same check stops the drop
@@ -103,21 +103,21 @@ rebase db migrate
 
 | Package | Purpose |
 |---------|---------|
-| `@rebasepro/server` | Hono server coordinator, API generation, auth, storage, env validation |
-| `@rebasepro/server-postgres` | PostgreSQL bootstrapper, data driver, connection helpers, realtime (LISTEN/NOTIFY) |
-| `@rebasepro/types` | Shared TypeScript type definitions (`TableDef`, `TableDescriptor`, `SecurityRule`, etc.) |
-| `@rebasepro/server/schema` | Table authoring: `defineTable`, `defineAuthTable`, `defineView`, `col`, `rel`, `json` — loads no server code |
+| `@corabase/server` | Hono server coordinator, API generation, auth, storage, env validation |
+| `@corabase/server-postgres` | PostgreSQL bootstrapper, data driver, connection helpers, realtime (LISTEN/NOTIFY) |
+| `@corabase/types` | Shared TypeScript type definitions (`TableDef`, `TableDescriptor`, `SecurityRule`, etc.) |
+| `@corabase/server/schema` | Table authoring: `defineTable`, `defineAuthTable`, `defineView`, `col`, `rel`, `json` — loads no server code |
 
 ## Connection Functions
 
-All connection functions are exported from `@rebasepro/server-postgres`.
+All connection functions are exported from `@corabase/server-postgres`.
 
 ### createPostgresDatabaseConnection()
 
 The primary connection factory. Creates a Drizzle-backed Postgres connection with a production-grade pool.
 
 ```typescript
-import { createPostgresDatabaseConnection } from "@rebasepro/server-postgres";
+import { createPostgresDatabaseConnection } from "@corabase/server-postgres";
 
 const { db, pool, connectionString } = createPostgresDatabaseConnection(
     process.env.DATABASE_URL!,
@@ -147,7 +147,7 @@ function createPostgresDatabaseConnection(
 Creates a connection to a read replica for distributing read queries. Uses a default pool max of **10**.
 
 ```typescript
-import { createReadReplicaConnection } from "@rebasepro/server-postgres";
+import { createReadReplicaConnection } from "@corabase/server-postgres";
 
 const readResources = createReadReplicaConnection(
     process.env.DATABASE_READ_URL!,
@@ -172,7 +172,7 @@ function createReadReplicaConnection(
 Creates a direct (non-pooled) connection for session-level features incompatible with PgBouncer transaction mode: **LISTEN/NOTIFY**, prepared statements, advisory locks. Uses a smaller default pool max of **5**.
 
 ```typescript
-import { createDirectDatabaseConnection } from "@rebasepro/server-postgres";
+import { createDirectDatabaseConnection } from "@corabase/server-postgres";
 
 const directResources = createDirectDatabaseConnection(
     process.env.DATABASE_DIRECT_URL!,
@@ -206,14 +206,14 @@ All three connection functions accept an optional `PostgresPoolConfig` for progr
 | `keepAlive` | `boolean` | `true` | Enable TCP keep-alive |
 | `searchPath` | `string \| false` | `"public"` | `search_path` pinned on every connection; `false` sends none |
 
-`REBASE_DB_POOL_MAX`, when set, is a ceiling on every pool's `max` in the process.
+`CORABASE_DB_POOL_MAX`, when set, is a ceiling on every pool's `max` in the process.
 
 ## DatabasePoolManager
 
 The `DatabasePoolManager` manages multiple database connection pools dynamically. Used internally by the bootstrapper when `adminConnectionString` is configured — enables cross-database operations like branching and SQL execution against arbitrary databases.
 
 ```typescript
-import { DatabasePoolManager } from "@rebasepro/server-postgres";
+import { DatabasePoolManager } from "@corabase/server-postgres";
 
 const poolManager = new DatabasePoolManager(process.env.ADMIN_CONNECTION_STRING!);
 
@@ -257,12 +257,12 @@ The `DatabaseAdapter` API — a simpler, flattened interface that wraps the boot
 
 ```typescript
 import { Hono } from "hono";
-import type { HonoEnv } from "@rebasepro/server";
+import type { HonoEnv } from "@corabase/server";
 import { getRequestListener } from "@hono/node-server";
 import { createServer } from "http";
 import path from "path";
-import { initializeRebaseBackend } from "@rebasepro/server";
-import { createPostgresDatabaseConnection, createPostgresAdapter } from "@rebasepro/server-postgres";
+import { initializeRebaseBackend } from "@corabase/server";
+import { createPostgresDatabaseConnection, createPostgresAdapter } from "@corabase/server-postgres";
 import { tables, enums, relations } from "./schema.generated.js";
 // backend/schema/index.ts: every table, and the defaultRls of its "inherit" tables.
 import { users, posts, tags, defaultRls } from "../schema/index.js";
@@ -313,7 +313,7 @@ it, `createRebaseBackend` (new in 0.25) takes the same options plus a required
 The bootstrapper protocol — database-specific logic is encapsulated in bootstrapper objects:
 
 ```typescript no-verify
-import { createPostgresDatabaseConnection, createPostgresBootstrapper } from "@rebasepro/server-postgres";
+import { createPostgresDatabaseConnection, createPostgresBootstrapper } from "@corabase/server-postgres";
 import { tables, enums, relations } from "./schema.generated.js";
 
 const { db, pool, connectionString } = createPostgresDatabaseConnection(process.env.DATABASE_URL!);
@@ -383,8 +383,8 @@ import {
     openPostgresDriver,
     openRebase,
     postgresDriverConfigFromEnv
-} from "@rebasepro/server-postgres";
-import { compileSchema } from "@rebasepro/common";
+} from "@corabase/server-postgres";
+import { compileSchema } from "@corabase/common";
 import { users, posts, defaultRls } from "../schema";
 
 // `openRebase` and `openPostgresDriver` take the tables compiled: each
@@ -392,7 +392,7 @@ import { users, posts, defaultRls } from "../schema";
 const tables = compileSchema([users, posts], { defaultRls });
 
 // The shortcut: dataAsAdmin, sql, withAuth(user), close(). No DDL, no env reads.
-// Typed by the Database `rebase generate-sdk --register` registers, or openRebase<Database>(…).
+// Typed by the Database `corabase generate-sdk --register` registers, or openRebase<Database>(…).
 // Pass `hooks` (backend/hooks.ts) so a script write runs the global hooks too.
 const rebase = await openRebase({ databaseUrl: process.env.DATABASE_URL!, tables });
 await rebase.close();
@@ -405,15 +405,15 @@ const { driver, internals } = await openPostgresDriver(pgConfig, { tables, provi
 
 `internals` is typed (`PostgresDriverInternals`: `db`, `readDb`, `registry`,
 `realtimeService`, `driver`, `poolManager`, `provisioned`), so nothing needs a
-cast. `rebase console` is `openRebase` in a REPL — see the `rebase-basics`
+cast. `corabase console` is `openRebase` in a REPL — see the `rebase-basics`
 skill.
 
 ### RebaseBackendConfig Options
 
 The full `RebaseBackendConfig` table — every option, its default, and what the runtime fills it from — is in the **`rebase-basics`** skill: `../rebase-basics/references/backend-configuration.md`. Two defaults differ between a hand-written call and the runtime, and are the ones to check first:
 
-- **`history`** is off when omitted from `initializeRebaseBackend`; the runtime passes `REBASE_HISTORY`, which defaults to `true`.
-- **`enableSwagger`** is unset by default: `/api/docs` is served to the schema endpoint's audience, each caller the tables they may see, and there is no Swagger UI. `true` (`REBASE_ENABLE_SWAGGER=true`) publishes the whole spec, `false` keeps it admin-only.
+- **`history`** is off when omitted from `initializeRebaseBackend`; the runtime passes `CORABASE_HISTORY`, which defaults to `true`.
+- **`enableSwagger`** is unset by default: `/api/docs` is served to the schema endpoint's audience, each caller the tables they may see, and there is no Swagger UI. `true` (`CORABASE_ENABLE_SWAGGER=true`) publishes the whole spec, `false` keeps it admin-only.
 
 ### Auth Configuration (RebaseAuthConfig)
 
@@ -424,7 +424,7 @@ The full `RebaseBackendConfig` table — every option, its default, and what the
 | `refreshExpiresIn` | `string` | `"30d"` | Refresh token TTL |
 | `requireAuth` | `boolean` | `true` | Require auth for data routes |
 | `allowRegistration` | `boolean` | **`false`** | Enable user self-registration |
-| `serviceKey` | `string` | — (the runtime passes `REBASE_SERVICE_KEY`) | Service-to-service auth key (≥32 chars). Unset, the backend generates an internal per-boot key for the singleton's control-plane calls only |
+| `serviceKey` | `string` | — (the runtime passes `CORABASE_SERVICE_KEY`) | Service-to-service auth key (≥32 chars). Unset, the backend generates an internal per-boot key for the singleton's control-plane calls only |
 | `defaultRole` | `string` | — | Default role for new users |
 | `email` | `EmailConfig` | — | SMTP email configuration |
 | `google` | `{ clientId, clientSecret? }` | — | Google OAuth |
@@ -447,13 +447,13 @@ The full `RebaseBackendConfig` table — every option, its default, and what the
 
 ### loadEnv()
 
-The `loadEnv()` function validates all environment variables at startup using Zod. It is exported from `@rebasepro/server`.
+The `loadEnv()` function validates all environment variables at startup using Zod. It is exported from `@corabase/server`.
 
 **Basic usage:**
 
 ```typescript
 import dotenv from "dotenv";
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 
 dotenv.config({ path: "../../.env" });
 
@@ -464,7 +464,7 @@ export const env = loadEnv();
 
 ```typescript
 import dotenv from "dotenv";
-import { loadEnv } from "@rebasepro/server";
+import { loadEnv } from "@corabase/server";
 import { z } from "zod";
 
 dotenv.config({ path: "../../.env" });
@@ -489,7 +489,7 @@ function loadEnv<E extends z.ZodObject<z.ZodRawShape>>(options: { extend: E }): 
 
 ### Dev-Mode Auto-Generated Secrets
 
-In non-production mode, `loadEnv()` **auto-generates** `JWT_SECRET` and `REBASE_SERVICE_KEY` if not set, so developers can start without manual setup. They are cached in `.rebase-dev-secrets.json` (gitignored), so existing tokens survive a restart. Only when that file cannot be written are they regenerated on every boot, and boot warns that they are ephemeral.
+In non-production mode, `loadEnv()` **auto-generates** `JWT_SECRET` and `CORABASE_SERVICE_KEY` if not set, so developers can start without manual setup. They are cached in `.rebase-dev-secrets.json` (gitignored), so existing tokens survive a restart. Only when that file cannot be written are they regenerated on every boot, and boot warns that they are ephemeral.
 
 ### Full Environment Variable Reference
 
@@ -510,7 +510,7 @@ In non-production mode, `loadEnv()` **auto-generates** `JWT_SECRET` and `REBASE_
 | `JWT_REFRESH_EXPIRES_IN` | No | `30d` | Refresh token TTL |
 | `GOOGLE_CLIENT_ID` | No | — | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | No | — | Google OAuth client secret |
-| `REBASE_SERVICE_KEY` | No | Auto-generated in dev | Service-to-service auth key |
+| `CORABASE_SERVICE_KEY` | No | Auto-generated in dev | Service-to-service auth key |
 | `ALLOW_REGISTRATION` | No | `false` | Enable user self-registration |
 | `ALLOW_LOCALHOST_IN_PRODUCTION` | No | `false` | Allow localhost URLs in production env vars |
 | `CORS_ORIGINS` | No (⚠ required in prod) | — | Comma-separated allowed origins |
@@ -546,7 +546,7 @@ A project has no `drizzle.config.ts` and runs no `drizzle-kit`: do not create on
   Atlas's `atlas.sum` beside them.
 - Atlas plans against a second, empty database: `<db>_dev_diff` on a real server,
   a throwaway in-memory PGlite on the managed one, or the one
-  `REBASE_ATLAS_DEV_URL` names.
+  `CORABASE_ATLAS_DEV_URL` names.
 - **Only tables declared in `backend/schema` (and their many-to-many junctions) are in
   scope.** Every other table is excluded from the diff, so Atlas never drops it;
   the `rebase` schema (auth tables, RLS helpers, Atlas's revision table) is never
@@ -562,9 +562,9 @@ A project has no `drizzle.config.ts` and runs no `drizzle-kit`: do not create on
 Functions, triggers, CHECK constraints and grants go in `backend/sql/*.sql`.
 Do not run them by hand, and do not put them in a boot hook:
 
-- `rebase db push` applies the files in name order, after the tables and views
-  and before the policies. `rebase dev` applies them at boot, and so does a
-  deploy: `rebase build` carries them in the bundle.
+- `corabase db push` applies the files in name order, after the tables and views
+  and before the policies. `corabase dev` applies them at boot, and so does a
+  deploy: `corabase build` carries them in the bundle.
 - Each file runs in its own transaction and is recorded by hash in
   `rebase.sql_files`, so it runs again only when its content changes. **Write
   every file so it is safe to run again** (`CREATE OR REPLACE FUNCTION`,
@@ -572,31 +572,31 @@ Do not run them by hand, and do not put them in a boot hook:
 - A failing file is rolled back and stops the push, or the boot, naming the
   file and Postgres' error.
 - A file whose name starts with `_` is a draft and is skipped.
-- Nothing is applied under `REBASE_PROVISION=false` or
-  `REBASE_MIGRATE_ON_BOOT=none`. A backend that builds its own adapter names
+- Nothing is applied under `CORABASE_PROVISION=false` or
+  `CORABASE_MIGRATE_ON_BOOT=none`. A backend that builds its own adapter names
   the directory: `createPostgresAdapter({ sqlDir: "backend/sql" })`.
 
-`rebase schema introspect` writes what it could not carry into table files
+`corabase schema introspect` writes what it could not carry into table files
 (functions, triggers, extensions, CHECKs, composite or cross-schema foreign
 keys) to `backend/sql/_introspected-left-behind.sql`. Review it, make it safe
 to run again, and rename it without the leading `_` to have it applied.
 
 ### Adopting a Supabase database
 
-`rebase schema introspect --from supabase` translates Supabase's conventions
+`corabase schema introspect --from supabase` translates Supabase's conventions
 for a database you are leaving: an `auth.uid()` default becomes
 `.onCreateUser()`, a column holding a Supabase user id becomes
 `col.text().userId()` (`rebase.users.id` and `rebase.uid()` are text), and a
 policy `TO authenticated` / `TO anon` becomes a signed-in / signed-out
 condition; a `service_role`-only policy is dropped. Leave the flag off when
 Corabase runs beside Supabase on the same database. Accounts come over with
-`rebase users import --password-hashes bcrypt` (see the **`rebase-auth`** skill).
+`corabase users import --password-hashes bcrypt` (see the **`rebase-auth`** skill).
 
 ### Policies the tables no longer declare
 
-`rebase db push` lists policies on your tables that no table declares as "left
+`corabase db push` lists policies on your tables that no table declares as "left
 in force" and leaves them: after a table moves to `rls: "admin-only"`, its old
-policies still grant access. `rebase db push --prune-policies` drops them in
+policies still grant access. `corabase db push --prune-policies` drops them in
 the transaction that applies the declared ones, gated like a dropped column (a
 prompt on a terminal, `--allow-destructive` elsewhere). Tables `backend/schema`
 does not declare, and the `rebase` schema, are never touched.
@@ -688,11 +688,11 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
 
 > [!WARNING]
 > **JWT Dual-Package Hazard (Monorepos / pnpm)**
-> When running a backend inside a monorepo workspace (especially with `tsx` and `--preserve-symlinks`), you may encounter a `RebaseApiError: JWT secret not configured. Call configureJwt() first` error. This occurs because Node.js resolves two different module instances of `@rebasepro/server`.
+> When running a backend inside a monorepo workspace (especially with `tsx` and `--preserve-symlinks`), you may encounter a `RebaseApiError: JWT secret not configured. Call configureJwt() first` error. This occurs because Node.js resolves two different module instances of `@corabase/server`.
 >
 > **Fix:** Explicitly call `configureJwt` in your backend's entry point **before** `initializeRebaseBackend`:
 > ```typescript
-> import { initializeRebaseBackend, configureJwt } from "@rebasepro/server";
+> import { initializeRebaseBackend, configureJwt } from "@corabase/server";
 >
 > configureJwt({
 >     secret: process.env.JWT_SECRET!,
@@ -707,7 +707,7 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
 
 ## Important Notes
 
-- **To import a legacy database**, use `rebase schema introspect`: it writes one `defineTable`
+- **To import a legacy database**, use `corabase schema introspect`: it writes one `defineTable`
   module per table into `backend/schema/` and an export for each in `index.ts`, with
   `rls: "admin-only"` on every table — write the real rules before anyone but an admin needs
   the rows.
@@ -736,7 +736,7 @@ The `shutdown(timeoutMs?: number, options?: { server })` method (default timeout
   is excluded from the diff and never touched. Deleting a declaration still drops that index, on
   purpose. Never rename a hand-written index to look generated.
 - **Review generated SQL** — always inspect the new migration in `./drizzle/migrations/` before applying
-- **Schema directory** — Tables are defined in `backend/schema/` (or `rebase.json`'s `apps.<backend>.tables`; `--schema-dir <dir>` on every command).
+- **Schema directory** — Tables are defined in `backend/schema/` (or `corabase.json`'s `apps.<backend>.tables`; `--schema-dir <dir>` on every command).
 
 ## Troubleshooting
 

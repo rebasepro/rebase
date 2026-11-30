@@ -1,5 +1,5 @@
 ---
-sourceHash: 8e6d7b5d495d9275
+sourceHash: 5ca4ea54391f6fcf
 title: Layout del form
 sidebar_label: Layout del form
 description: "Organizza il form di un record: larghezze dei campi su una griglia a quattro colonne, sezioni con titolo e comprimibili, la barra laterale dei metadati e un componente che sostituisce il form generato."
@@ -14,7 +14,7 @@ Un campo con un'etichetta lunga, un testo di aiuto superiore a 60 caratteri, `co
 
 ```ts
 // backend/schema/orders.ts
-import { defineTable, col } from "@rebasepro/server/schema";
+import { defineTable, col } from "@corabase/server/schema";
 
 export const orders = defineTable("orders", {
     columns: {
@@ -34,7 +34,7 @@ export const orders = defineTable("orders", {
 
 ```tsx
 // frontend/src/cms/orders.tsx
-import { customizeTable } from "@rebasepro/cms";
+import { customizeTable } from "@corabase/cms";
 import type { orders } from "../../../backend/schema/orders";
 
 export const ordersCms = customizeTable<typeof orders>("orders", {
@@ -84,8 +84,8 @@ Ogni voce viene verificata rispetto alla tabella. Le voci che il server non invi
 
 ```tsx
 import React from "react";
-import { customizeTable } from "@rebasepro/cms";
-import type { EntityCustomViewParams } from "@rebasepro/cms-types";
+import { customizeTable } from "@corabase/cms";
+import type { EntityCustomViewParams } from "@corabase/cms-types";
 import type { orders } from "../../../backend/schema/orders";
 
 function OrderForm({ row, modifiedValues }: EntityCustomViewParams) {

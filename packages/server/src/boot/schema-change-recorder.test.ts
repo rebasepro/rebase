@@ -144,7 +144,7 @@ describe("renderSchemaChangeScript", () => {
         expect(script).toContain("CREATE TABLE IF NOT EXISTS rebase.jobs (\n    id TEXT PRIMARY KEY\n);");
         expect(script).toContain("DO $grant$ BEGIN NULL; END $grant$;");
         expect(script).not.toContain(";;");
-        expect(script).toContain("-- Runtime: @rebasepro/server 0.26.0");
+        expect(script).toContain("-- Runtime: @corabase/server 0.26.0");
         expect(script).toContain("-- Recorded against: db.internal:5432/app");
         expect(script).toContain("-- Statements: 2");
     });

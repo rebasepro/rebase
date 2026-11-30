@@ -9,8 +9,8 @@ import {
     type VirtualElement,
     type Placement
 } from "@floating-ui/dom";
-import { IconButton, Tooltip, defaultBorderMixin, cls } from "@rebasepro/ui";
-import { useTranslation } from "@rebasepro/app";
+import { IconButton, Tooltip, defaultBorderMixin, cls } from "@corabase/ui";
+import { useTranslation } from "@corabase/app";
 import {
     addColumnBefore,
     addColumnAfter,
@@ -37,9 +37,9 @@ const isSelectionInTable = (state: EditorState) => {
     return false;
 };
 
-// We create separate icon components if they don't exist in @rebasepro/ui
+// We create separate icon components if they don't exist in @corabase/ui
 // using basic SVGs for now, or we can use existing ones if we know them.
-// Wait, I will use generic SVGs for these since I don't know if @rebasepro/ui has them.
+// Wait, I will use generic SVGs for these since I don't know if @corabase/ui has them.
 
 export const TableBubble = forwardRef<HTMLDivElement, TableBubbleProps>(
     ({

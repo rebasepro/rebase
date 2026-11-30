@@ -29,7 +29,7 @@
  */
 
 import type { Context } from "hono";
-import { normalizeEmail } from "@rebasepro/common";
+import { normalizeEmail } from "@corabase/common";
 import { ApiError } from "../api/errors";
 import type { HonoEnv } from "../api/types";
 import { logger } from "../utils/logger";

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { isStorageReference } from "@rebasepro/types";
+import { isStorageReference } from "@corabase/types";
 import { ReactNodeViewProps } from "./ReactNodeView";
-import { cls } from "@rebasepro/ui";
+import { cls } from "@corabase/ui";
 import { isRenewableImageSrc, loadableImageSrc } from "../extensions/Image";
 
 export const ImageComponent: React.FC<ReactNodeViewProps> = ({ node, view, getPos }) => {

@@ -1,7 +1,7 @@
 import { EnumValuesChip } from "../../../preview";
 import React, { useCallback, useEffect } from "react";
-import { MultiSelect, MultiSelectItem, Select, SelectItem } from "@rebasepro/ui";
-import { resolveEnumValues, EnumValues } from "@rebasepro/cms-types";
+import { MultiSelect, MultiSelectItem, Select, SelectItem } from "@corabase/ui";
+import { resolveEnumValues, EnumValues } from "@corabase/cms-types";
 
 export function VirtualTableSelect(props: {
     name: string;

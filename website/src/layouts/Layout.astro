@@ -97,7 +97,7 @@ const siteSchema = {
                 height: 512,
             },
             // Only profiles that are actually ours. `x.com/rebaseco` 404s and
-            // `@rebasepro` on X belongs to an unrelated account; the LinkedIn
+            // `@corabase` on X belongs to an unrelated account; the LinkedIn
             // company page named here was a different company called Corabase.
             sameAs: ["https://github.com/rebasepro/rebase"],
         },
@@ -204,7 +204,7 @@ const twitterImageType = /\.jpe?g$/.test(ogImage) ? "image/jpeg" : "image/png";
 
 <!DOCTYPE html>
 <!-- `data-theme` drives Tailwind (see the `@custom-variant dark` in global.css);
-     `class="dark"` is what the RUNTIME reads. @rebasepro/ui/index.css keys
+     `class="dark"` is what the RUNTIME reads. @corabase/ui/index.css keys
      `color-scheme` off `html.dark`, and Chip picks its palette in JS from
      `documentElement.classList.contains("dark")` — with only the attribute set,
      every real <Chip> on this site rendered its LIGHT scheme on a black page.

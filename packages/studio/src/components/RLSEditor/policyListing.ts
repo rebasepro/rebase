@@ -1,6 +1,6 @@
-import { isRedactedSecurityRule, REBASE_ADMIN_REQUEST_ROLE, REBASE_ADMIN_ROLE } from "@rebasepro/types";
-import type { PolicyDescriptor, PostgresPolicy, RlsDescriptor, SecurityOperation, SecurityRule } from "@rebasepro/types";
-import { getPolicyNamesForRule, getPolicyOperations } from "@rebasepro/utils";
+import { isRedactedSecurityRule, CORABASE_ADMIN_REQUEST_ROLE, CORABASE_ADMIN_ROLE } from "@corabase/types";
+import type { PolicyDescriptor, PostgresPolicy, RlsDescriptor, SecurityOperation, SecurityRule } from "@corabase/types";
+import { getPolicyNamesForRule, getPolicyOperations } from "@corabase/utils";
 
 /** A part of a policy the database can hold differently from its declaration. */
 export type PolicyDriftField = "roles" | "command" | "mode" | "USING" | "WITH CHECK";
@@ -118,7 +118,7 @@ function sameRoles(a: readonly string[], b: readonly string[]): boolean {
 /**
  * Where a live policy differs from the one the code compiles to.
  *
- * The same comparison `rebase doctor` makes: the `TO` list, the command, the
+ * The same comparison `corabase doctor` makes: the `TO` list, the command, the
  * mode, and whether each clause is there at all. Never the clause text —
  * Postgres rewrites an expression when it stores it, so the text of a policy
  * that matches its declaration exactly still differs from the declaration's.
@@ -185,12 +185,12 @@ export function listPolicies(
         // beside an admin-only policy where it made that role safe: Corabase's,
         // and compared like any declared policy when it is there. Not listed
         // when absent — a server that cannot make the role safe writes none.
-        if (served.roles.includes(REBASE_ADMIN_REQUEST_ROLE) && !existing) continue;
+        if (served.roles.includes(CORABASE_ADMIN_REQUEST_ROLE) && !existing) continue;
         const compiled = servedAsPostgresPolicy(served, tableName);
         // A policy compiled TO rebase_admin is written TO public by a server
         // whose admin switch is not live — its documented fallback, not drift.
         // Only that one form is accepted.
-        const fellBack = existing !== undefined && sameRoles(compiled.roles, [REBASE_ADMIN_ROLE]) && sameRoles(existing.roles, ["public"]);
+        const fellBack = existing !== undefined && sameRoles(compiled.roles, [CORABASE_ADMIN_ROLE]) && sameRoles(existing.roles, ["public"]);
         const declaredPolicy = fellBack ? { ...compiled, roles: ["public"] } : compiled;
         const rule = served.rule !== undefined ? { rule: served.rule } : {};
         if (existing) {

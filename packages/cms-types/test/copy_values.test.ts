@@ -1,4 +1,4 @@
-import type { PostgresCollectionConfig } from "@rebasepro/cms-types";
+import type { PostgresCollectionConfig } from "@corabase/cms-types";
 import { getCopyValues } from "../src/util/copy";
 
 /**

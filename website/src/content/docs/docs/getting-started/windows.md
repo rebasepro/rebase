@@ -9,8 +9,8 @@ A Corabase project installs and runs on Windows. One tool needs an extra step:
 package, `@ariga/atlas`, ships Linux and macOS builds only, so on Windows you
 install Atlas's own Windows binary instead.
 
-Only three commands use Atlas: [`rebase db push`, `rebase db generate` and
-`rebase db migrate`](/docs/cli/database/#commands). Running the app does not. `rebase dev` creates missing
+Only three commands use Atlas: [`corabase db push`, `corabase db generate` and
+`corabase db migrate`](/docs/cli/database/#commands). Running the app does not. `corabase dev` creates missing
 tables and columns at boot without it, so you can start building before you
 install it.
 
@@ -25,7 +25,7 @@ server exactly, use [WSL2](#alternative-wsl2) instead.
 ## 2. Create the project
 
 ```bash
-pnpm dlx @rebasepro/cli init my-app
+pnpm dlx @corabase/cli init my-app
 ```
 
 The install prints a failed `preinstall` for `@ariga/atlas`, with
@@ -71,12 +71,12 @@ so once `atlas.exe` is on `PATH` the three commands find it:
 pnpm run db:push
 ```
 
-[`rebase doctor`](/docs/cli/#rebase-doctor) checks it too. Until `atlas.exe` is on `PATH` it warns, and links
+[`corabase doctor`](/docs/cli/#corabase-doctor) checks it too. Until `atlas.exe` is on `PATH` it warns, and links
 back to this page.
 
 ## A project created before this
 
-A project scaffolded by an older `@rebasepro/cli` declares `@ariga/atlas` under
+A project scaffolded by an older `@corabase/cli` declares `@ariga/atlas` under
 `dependencies`, and its install fails on Windows with
 `ELIFECYCLE Command failed with exit code 1`. Move it to `optionalDependencies`
 in `backend/package.json`:

@@ -45,7 +45,7 @@ Offline, this filters and sorts the rows the client holds. That includes rows fe
 If there is genuinely nothing to answer with (a table the app has never read), the read throws a recognisable error rather than a bare `TypeError`:
 
 ```typescript
-import { isOfflineError } from "@rebasepro/client";
+import { isOfflineError } from "@corabase/client";
 
 try {
     await client.data.posts.find();
@@ -290,7 +290,7 @@ createRebaseClient({
 Any environment can persist the local database by implementing `OfflineStore` — a namespaced key/value surface with a read-cache area and a queue area. This is how you back it with AsyncStorage in React Native, or with the filesystem in Electron:
 
 ```typescript no-verify
-import type { OfflineStore } from "@rebasepro/client";
+import type { OfflineStore } from "@corabase/client";
 
 class AsyncStorageOfflineStore implements OfflineStore {
     // Read cache: getCache, setCache, setCacheMany, deleteCache,
@@ -322,7 +322,7 @@ The client is not a replica of your database, and it does not pretend to be:
 
 ```tsx
 import React from "react";
-import type { CreateRebaseClientResult } from "@rebasepro/client";
+import type { CreateRebaseClientResult } from "@corabase/client";
 
 export function SyncIndicator({ client }: { client: CreateRebaseClientResult }) {
     const offline = client.offline!;

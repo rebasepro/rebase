@@ -15,7 +15,7 @@
  * while the path that actually serves it is untested. The dead method is gone
  * and the assertion now runs against `toRestRow`, which is what production uses.
  */
-import { LegacyCollectionConfig } from "@rebasepro/common/migrate";
+import { LegacyCollectionConfig } from "@corabase/common/migrate";
 import { toRestRow } from "../src/services/row-pipeline";
 import { PostgresTableRegistry } from "../src/model/PostgresTableRegistry";
 import { FixtureTableRegistry } from "./helpers/tables";

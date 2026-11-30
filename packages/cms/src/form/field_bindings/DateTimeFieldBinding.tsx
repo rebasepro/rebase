@@ -1,13 +1,13 @@
 import type { FieldProps } from "../../types/fields";
-import type { DateProperty } from "@rebasepro/cms-types";
+import type { DateProperty } from "@corabase/cms-types";
 import React, { useContext } from "react";
 
 import { FieldHelperText } from "../components/FieldHelperText";
 import { LabelWithIcon } from "../components/LabelWithIcon";
 import { FormDensityContext } from "../FormFieldsContext";
-import { useCustomizationController } from "@rebasepro/app";
+import { useCustomizationController } from "@corabase/app";
 import { getIconForProperty } from "../../util/property_utils";
-import { DateTimeField } from "@rebasepro/ui";
+import { DateTimeField } from "@corabase/ui";
 import { getDatePropertyMode, getDatePropertyTimezone } from "../../preview/util";
 
 type DateTimeFieldProps = FieldProps<DateProperty>;

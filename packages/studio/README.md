@@ -1,11 +1,11 @@
-# @rebasepro/studio
+# @corabase/studio
 
 Developer tools layer for [Corabase](https://corabase.dev), the open-source Postgres BaaS — provides 11 lazy-loaded tools (SQL Console, JS Console, RLS Editor, Storage, Cron Jobs, Schema Visualizer, Branches, Backups, API Explorer, Logs Explorer, API Keys) plus a customizable home page.
 
 ## Installation
 
 ```bash
-pnpm add @rebasepro/studio
+pnpm add @corabase/studio
 ```
 
 ESM-only: `"type": "module"` with no CommonJS build, so it is loaded with
@@ -17,11 +17,11 @@ of it resolves too: Node has supported `require(esm)` since 22.12.
 - `react` ^19.2.7
 - `react-dom` ^19.2.7
 - `react-router` ^8.3.0
-- `@rebasepro/cms` (optional)
+- `@corabase/cms` (optional)
 
 ## What This Package Does
 
-`@rebasepro/studio` registers a set of developer tools into the Corabase CMS. The `<RebaseStudio>` component renders nothing visible — it declaratively registers tool views into the Corabase registry. Each tool (Monaco-based editors, xyflow graph, etc.) is lazy-loaded so it stays out of the initial bundle.
+`@corabase/studio` registers a set of developer tools into the Corabase CMS. The `<RebaseStudio>` component renders nothing visible — it declaratively registers tool views into the Corabase registry. Each tool (Monaco-based editors, xyflow graph, etc.) is lazy-loaded so it stays out of the initial bundle.
 
 ## Available Tools
 
@@ -47,8 +47,8 @@ All 11 tools are enabled by default. A table declared with `defineTable` in `bac
 |---|---|---|
 | `RebaseStudio` | Component | Main entry point — registers tools into the Corabase registry |
 | `StudioHomePage` | Component | Default home page with tool cards and SDK quick-start snippet |
-| `StudioBridgeProvider` | Component | Re-exported from `@rebasepro/app` |
-| `StudioBridgeContext` | Context | Re-exported from `@rebasepro/app` |
+| `StudioBridgeProvider` | Component | Re-exported from `@corabase/app` |
+| `StudioBridgeContext` | Context | Re-exported from `@corabase/app` |
 | `useStudioCollectionRegistry` | Hook | Access the collection registry |
 | `useStudioSidePanelController` | Hook | Control the side entity panel |
 | `useStudioUrlController` | Hook | URL state management |
@@ -59,7 +59,7 @@ All 11 tools are enabled by default. A table declared with `defineTable` in `bac
 | `BreadcrumbsController` | Type | Breadcrumb controller interface |
 
 Individual tools (e.g. `SQLEditor`, `SchemaVisualizer`) are **not** exported —
-not from the barrel, and not by path either. `@rebasepro/studio` exports `.`
+not from the barrel, and not by path either. `@corabase/studio` exports `.`
 and nothing else, so a deep import fails at resolution with
 `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
@@ -71,7 +71,7 @@ beside them, pass an `AppView` to `<RebaseStudio devViews>`.
 ## Quick Start
 
 ```tsx
-import { RebaseStudio } from "@rebasepro/studio";
+import { RebaseStudio } from "@corabase/studio";
 
 // Inside your Corabase app — enable all 11 tools (default)
 <RebaseStudio />
@@ -95,7 +95,7 @@ import { RebaseStudio } from "@rebasepro/studio";
 
 ## Related Packages
 
-- `@rebasepro/app` — Bridge, registry, and navigation primitives
-- `@rebasepro/ui` — Component library used by Studio tools
-- `@rebasepro/cms` — The CMS layer (optional peer dep)
-- `@rebasepro/types` — Shared type definitions
+- `@corabase/app` — Bridge, registry, and navigation primitives
+- `@corabase/ui` — Component library used by Studio tools
+- `@corabase/cms` — The CMS layer (optional peer dep)
+- `@corabase/types` — Shared type definitions

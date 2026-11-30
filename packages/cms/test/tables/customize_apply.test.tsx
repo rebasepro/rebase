@@ -1,10 +1,10 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { col, defineTable, json, rel } from "@rebasepro/types";
-import { compileTables } from "@rebasepro/common";
-import { getDefaultValuesFor, type ArrayProperty, type MapProperty, type Property, EntityRelation } from "@rebasepro/cms-types";
-import type { AdminPostgresCollection, FieldProps } from "@rebasepro/cms-types";
-import { applyTableCustomization, applyTableCustomizations, customizeTable, updateRecord } from "@rebasepro/cms";
+import { col, defineTable, json, rel } from "@corabase/types";
+import { compileTables } from "@corabase/common";
+import { getDefaultValuesFor, type ArrayProperty, type MapProperty, type Property, EntityRelation } from "@corabase/cms-types";
+import type { AdminPostgresCollection, FieldProps } from "@corabase/cms-types";
+import { applyTableCustomization, applyTableCustomizations, customizeTable, updateRecord } from "@corabase/cms";
 // The projector (slice C1) is not on the package entry yet; read it from its module.
 import { collectionsFromTables } from "../../src/tables/project_table";
 import { resetCustomizationWarnings, type TableCollection } from "../../src/tables/apply_customization";

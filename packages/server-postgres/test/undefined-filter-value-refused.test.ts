@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { PgDialect, integer, jsonb, pgTable, serial, varchar } from "drizzle-orm/pg-core";
-import { ApiError } from "@rebasepro/server";
-import { deserializeInclude, normalizeInclude } from "@rebasepro/common";
+import { ApiError } from "@corabase/server";
+import { deserializeInclude, normalizeInclude } from "@corabase/common";
 import { DrizzleConditionBuilder } from "../src/utils/drizzle-conditions";
 
 /**
