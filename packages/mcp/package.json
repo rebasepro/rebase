@@ -39,6 +39,7 @@
   },
   "type": "module",
   "bin": {
+    "mcp": "bin/rebase-mcp.js",
     "corabase-mcp": "bin/rebase-mcp.js",
     "rebase-mcp": "bin/rebase-mcp.js"
   },

@@ -11,6 +11,11 @@ La traduction est à venir. Le contenu ci-dessous est en anglais.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`pnpm dlx @corabase/cli` and `pnpm dlx @corabase/mcp` run again.** 0.39.0 gave each package several binaries and none named after it, so pnpm refused with `ERR_PNPM_DLX_MULTIPLE_BINS` and the quickstart's first command, `pnpm dlx @corabase/cli init`, failed. `@corabase/cli` adds a `cli` binary and `@corabase/mcp` an `mcp` one, which are the names pnpm runs; `npx` was not affected.
+
+
 ## [0.39.0] - 2026-11-30
 
 ### Breaking
