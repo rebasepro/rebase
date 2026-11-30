@@ -172,6 +172,18 @@ so `{ status: ["like", "draft%"] }` works on a status stored as a Postgres enum.
 On a number, a date or any other field that is not text they are refused with a
 400 `INVALID_FILTER_OPERATOR`.
 
+### A value that is `undefined`
+
+A condition whose value is `undefined`, such as `{ ownerId: ["!=", uid] }` with
+`uid` unset, is refused with `INVALID_FILTER` before any request is sent. That
+holds for `where`, every leaf of a `logical` group, and the `where` and
+`logical` of an `include` at any depth, in listings, counts, aggregates,
+`updateWhere` / `deleteWhere` and the `listen` calls. Sent as is, the condition
+would widen the query: `!= undefined` reads as "not the word undefined", and
+every row matches. To skip a condition, leave its key out; to match SQL NULL,
+compare with `null` or use `is-null`. The server refuses a condition with no
+value the same way, with a 400 `INVALID_FILTER_VALUE`.
+
 ### Ignoring case: `lower(field)`
 
 A filter key may fold a text field to one case — `lower(artist)` or

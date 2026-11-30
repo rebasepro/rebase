@@ -320,6 +320,15 @@ A relation name that does not exist, or a column the target does not have, is a
 400 naming the target's real columns. It is never a dropped condition: dropping
 a filter key would *widen* the read to every row.
 
+The target's column rules apply to the path as they would to a read of the
+target itself: a `.private()` column of the target is answered as one it does
+not have (400 `UNKNOWN_FILTER_FIELD`), and a column the caller's roles may not
+read (`access.read`) is 400 `FIELD_NOT_READABLE`. Otherwise a filter like
+`"author.ssn": ["like", "123%"]` would reveal the column one guess at a time. The
+same holds for an aggregate sort over the column, over the realtime socket, and
+for the filter of `updateWhere` / `deleteWhere`. Server code with no caller in
+scope filters on such columns as before.
+
 ### Sort by an aggregate over a relation
 
 ```typescript
