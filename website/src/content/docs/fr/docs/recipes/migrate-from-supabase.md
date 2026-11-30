@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ad66554e31ae57e
+sourceHash: 61ed75ddc58be04e
 title: "Recette : Migrer depuis Supabase"
 sidebar_label: Migrer depuis Supabase
 description: "Transférez un projet Supabase vers Corabase : introspectez le schéma, appliquez les objets SQL qui ne sont pas des tables, copiez les données en conservant les identifiants d'utilisateurs, portez les edge functions et déployez, le tout depuis le CLI."
@@ -26,12 +26,12 @@ cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 |---|---|
 | `owner_id uuid default auth.uid()` | `col.text().onCreateUser().userId()` : le serveur écrit l'identifiant de l'appelant |
 | `owner_id uuid references auth.users(id)` | `col.text().userId()`, et la clé étrangère listée sous « Non reporté » |
-| `auth.uid()` dans une politique | `rebase.uid()` |
+| `auth.uid()` dans une politique | `cora.uid()` |
 | `TO authenticated` / `TO anon` | le rôle est supprimé et la règle exige un appelant connecté / déconnecté |
 | une politique uniquement `TO service_role` | supprimée : le code serveur s'exécute dans le propre contexte du serveur |
 | index simples | les `indexes` de la table |
 
-Les colonnes d'identifiant utilisateur deviennent `text` car `rebase.users.id` et `rebase.uid()` sont de type text : une colonne `uuid` comparée à `rebase.uid()` dans une politique échoue.
+Les colonnes d'identifiant utilisateur deviennent `text` car `cora.users.id` et `cora.uid()` sont de type text : une colonne `uuid` comparée à `cora.uid()` dans une politique échoue.
 
 L'exécution se termine par une liste de ce qui n'a **pas** été reporté (fonctions, déclencheurs, extensions, contraintes CHECK, autres index, clés étrangères composites) et écrit le code SQL correspondant dans `backend/sql/_introspected-left-behind.sql`, un brouillon que `cora db push` n'applique pas tant que vous ne l'avez pas renommé.
 
@@ -45,14 +45,14 @@ cora db push
 
 ## 3. Appliquer les objets SQL
 
-Modifiez `backend/sql/_introspected-left-behind.sql` de la même manière que les tables ont été adaptées : `auth.uid()` → `rebase.uid()`, `auth.users` → `rebase.users`, aucun `GRANT … TO anon, authenticated`. Les fonctions qui appelaient `pg_net` sont plus adaptées sous la forme d'une [fonction personnalisée](/docs/backend/custom-functions/). Rendez chaque instruction réexécutable en toute sécurité (`DROP TRIGGER IF EXISTS` avant chaque `CREATE TRIGGER`), puis renommez le fichier en supprimant le `_` initial et poussez :
+Modifiez `backend/sql/_introspected-left-behind.sql` de la même manière que les tables ont été adaptées : `auth.uid()` → `cora.uid()`, `auth.users` → `cora.users`, aucun `GRANT … TO anon, authenticated`. Les fonctions qui appelaient `pg_net` sont plus adaptées sous la forme d'une [fonction personnalisée](/docs/backend/custom-functions/). Rendez chaque instruction réexécutable en toute sécurité (`DROP TRIGGER IF EXISTS` avant chaque `CREATE TRIGGER`), puis renommez le fichier en supprimant le `_` initial et poussez :
 
 ```bash
 mv backend/sql/_introspected-left-behind.sql backend/sql/introspected.sql
 cora db push
 ```
 
-`cora db push` applique chaque fichier `.sql` dans `backend/sql` par ordre alphabétique, après les tables et avant les politiques, et enregistre chacun d'eux par son hachage dans `rebase.sql_files`, afin qu'un fichier ne soit réexécuté que lorsqu'il change. Un déploiement les applique de la même manière (étape 8).
+`cora db push` applique chaque fichier `.sql` dans `backend/sql` par ordre alphabétique, après les tables et avant les politiques, et enregistre chacun d'eux par son hachage dans `cora.sql_files`, afin qu'un fichier ne soit réexécuté que lorsqu'il change. Un déploiement les applique de la même manière (étape 8).
 
 Une fonction que le navigateur appelait avec `supabase.rpc('fn')` est déclarée avec [`defineRpc`](/docs/backend/rpc/), aux côtés des tables. Elle est ensuite servie sur `POST /api/rpc/<name>` et s'exécute en tant qu'appelant sous la sécurité au niveau des lignes, de sorte qu'une fonction `SECURITY DEFINER` se comporte comme elle le faisait sur Supabase :
 

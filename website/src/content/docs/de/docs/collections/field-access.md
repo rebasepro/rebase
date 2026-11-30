@@ -1,5 +1,5 @@
 ---
-sourceHash: d15af5cc592e52e0
+sourceHash: ff6ca85d0759282a
 title: Feldzugriff
 sidebar_label: Feldzugriff
 description: "Lese- und Schreibberechtigungen pro Spalte nach Rolle mit .access(), Spalten, die den Server nie verlassen mit .private(), und Spalten, die Clients nicht schreiben können mit .readOnly(). Ein Aufrufer, den die Richtlinien der Zeile durchlassen, erhält dennoch keine Spalte, die seine Rollen nicht lesen dürfen."
@@ -47,7 +47,7 @@ dieser Unterschied macht das gesamte Feature aus.
 | `[]` | Niemand, über die API, mit keinem Privileg — nicht `admin`, nicht der Service-Schlüssel, kein prozessinternes Lesen. |
 | `["hr"]` | Ein Aufrufer mit `hr` **oder** `admin` **oder** vertrauenswürdiger Servercode ohne dahinterstehenden Request. |
 
-Rollen sind Corabase-Anwendungsrollen — dieselben, die `rebase.roles()` innerhalb
+Rollen sind Corabase-Anwendungsrollen — dieselben, die `cora.roles()` innerhalb
 einer Richtlinie zurückgibt und gegen die `policy.rolesOverlap` kompiliert. Sie stammen aus dem
 Aufrufkontext: `user.roles` im authentifizierten Request.
 

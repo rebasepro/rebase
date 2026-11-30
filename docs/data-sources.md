@@ -108,7 +108,7 @@ its policies in its own database, and routes every request — REST, realtime,
   driver.
 - **Row security is Postgres RLS, in every database.** Each table's `rls` is
   compiled to policies in the database that holds it, and every request runs
-  under them as `rebase_user`.
+  under them as `cora_user`.
 - **Direct data sources bypass Corabase auth entirely.** A Firestore collection is
   reached straight from the client, so the Corabase JWT, RLS and API keys never
   apply — security is governed by Firestore's own rules and token.

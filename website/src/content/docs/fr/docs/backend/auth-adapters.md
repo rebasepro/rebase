@@ -1,5 +1,5 @@
 ---
-sourceHash: 106d0d2f8bce2551
+sourceHash: 4e71c8aa2c83d4d8
 title: Adaptateurs d'authentification personnalisés
 sidebar_label: Adaptateurs d'authentification personnalisés
 description: Remplacez l'authentification intégrée de Corabase par Clerk, Firebase Auth ou votre propre fournisseur d'identité en implémentant le contrat AuthAdapter.
@@ -86,15 +86,15 @@ Quel que soit le fournisseur d'authentification externe choisi, votre adaptateur
 
 ```typescript
 export interface AuthenticatedUser {
-  uid: string;                    // Maps to pg local 'app.uid' -> rebase.uid()
+  uid: string;                    // Maps to pg local 'app.uid' -> cora.uid()
   email: string;                  // User email address
   displayName?: string | null;    // Optional display name
   photoUrl?: string | null;        // Optional avatar URL
-  roles: string[];                // Maps to pg local 'app.user_roles' -> rebase.roles()
+  roles: string[];                // Maps to pg local 'app.user_roles' -> cora.roles()
   isAdmin: boolean;               // Informational: authorization reads `roles` (give the `admin` role)
-  isAnonymous?: boolean;          // A guest session. Maps to 'app.is_anonymous' -> rebase.is_anonymous()
+  isAnonymous?: boolean;          // A guest session. Maps to 'app.is_anonymous' -> cora.is_anonymous()
   rawToken?: string;              // The original token string (for downstream forwarding)
-  claims?: Record<string, any>;   // Custom claims/metadata (available in rebase.jwt())
+  claims?: Record<string, any>;   // Custom claims/metadata (available in cora.jwt())
   scopes?: string[];              // Narrower than the user's roles (set for an API key)
 }
 ```

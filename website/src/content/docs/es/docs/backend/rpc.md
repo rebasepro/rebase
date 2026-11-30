@@ -1,5 +1,5 @@
 ---
-sourceHash: bac0fe46735b1676
+sourceHash: c34b3529f5f5ad4d
 title: Funciones SQL como RPC
 sidebar_label: Funciones SQL (RPC)
 description: "Exponga una función de Postgres en POST /api/rpc/<name> con defineRpc: declarada por función, argumentos validados, ejecutada como el invocador bajo seguridad a nivel de fila, con límite de peticiones para las públicas."
@@ -141,7 +141,7 @@ en RFC 3339, un `bigint` como número cuando cabe.
 Cada llamada abre una transacción como el invocador, con la misma identidad que
 utiliza la API de datos, por lo que una función `SECURITY INVOKER` (por defecto)
 ve exactamente las filas que las políticas del invocador le permiten, y
-`rebase.uid()` dentro de ella es el invocador. Un invocador anónimo de un RPC
+`cora.uid()` dentro de ella es el invocador. Un invocador anónimo de un RPC
 público se ejecuta como la identidad anónima: una política que requiere un
 usuario le oculta todas las filas. Una función `SECURITY DEFINER` se ejecuta como
 el rol propietario de la misma, que es la forma en que una función entrega a un

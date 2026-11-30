@@ -1,5 +1,5 @@
 ---
-sourceHash: bac0fe46735b1676
+sourceHash: c34b3529f5f5ad4d
 title: Fonctions SQL en tant que RPC
 sidebar_label: Fonctions SQL (RPC)
 description: "Exposer une fonction Postgres sur POST /api/rpc/<name> avec defineRpc : déclarée par fonction, arguments validés, exécutée en tant qu'appelant sous la sécurité au niveau des lignes, celles publiques limitées en débit."
@@ -137,7 +137,7 @@ Les valeurs sont formatées comme le fait `/api/data` : un `timestamptz` au form
 
 Chaque appel ouvre une transaction au nom de l'appelant, avec la même identité que celle
 utilisée par l'API de données. Ainsi, une fonction `SECURITY INVOKER` (par défaut) voit exactement les lignes
-que les politiques de l'appelant lui permettent de voir, et `rebase.uid()` à l'intérieur de celle-ci correspond à l'appelant.
+que les politiques de l'appelant lui permettent de voir, et `cora.uid()` à l'intérieur de celle-ci correspond à l'appelant.
 Un appelant anonyme d'un RPC public s'exécute sous l'identité anonyme : une politique
 qui exige un utilisateur lui masquera toutes les lignes. Une fonction `SECURITY DEFINER`
 s'exécute sous le rôle de son propriétaire, ce qui permet à une fonction de transmettre une ligne à un

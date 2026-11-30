@@ -1,5 +1,5 @@
 ---
-sourceHash: e142586f05f865ec
+sourceHash: 97fa1cd78b50cd31
 title: Temps réel & WebSocket
 sidebar_label: Temps réel
 description: Synchronisation des données en temps réel, canaux de diffusion et suivi de présence via WebSocket.
@@ -315,12 +315,12 @@ Un canal est créé par quiconque le nomme. Si un client pouvait choisir sa prop
 
 ### Stockage
 
-Les canaux avec rétention utilisent deux tables dans le schéma `rebase`, créées automatiquement au démarrage dès qu'au moins une règle est configurée :
+Les canaux avec rétention utilisent deux tables dans le schéma `cora`, créées automatiquement au démarrage dès qu'au moins une règle est configurée :
 
 | Table | Contenu |
 |---|---|
-| `rebase.channel_messages` | Les messages conservés, indexés par `(channel, seq)` |
-| `rebase.channel_cursors` | Le numéro de séquence le plus élevé émis par canal |
+| `cora.channel_messages` | Les messages conservés, indexés par `(channel, seq)` |
+| `cora.channel_cursors` | Le numéro de séquence le plus élevé émis par canal |
 
 La purge a lieu au fur et à mesure de l'arrivée des messages, avec une régulation (throttle) par canal afin que le coût dépende du temps écoulé plutôt que du volume d'écriture. Elle ne supprime jamais que des lignes de `channel_messages` — les curseurs sont conservés indéfiniment (il s'agit d'une petite ligne par canal), car réinitialiser la séquence d'un canal modifierait la signification du point de reprise sauvegardé par un client.
 

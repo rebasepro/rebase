@@ -1,5 +1,5 @@
 ---
-sourceHash: 7b65d709d66ef7eb
+sourceHash: ee681a81e71e9eb7
 title: Row-Level-Security
 sidebar_label: Row-Level-Security
 description: "Jede Tabelle deklariert ihre RLS-Grundhaltung – admin-only, inherit oder eine Liste von Regeln – und Corabase kompiliert sie zu Postgres-Row-Level-Security-Policies. Regelformen, Kurzschreibweisen für Bedingungen, defaultRls und was fail-closed ist."
@@ -93,7 +93,7 @@ Eine Regel entspricht einer dieser Formen. Das Mischen von zweien in einer Regel
 | Zugriff mit Check | `{ access: "authenticated", check: { state: "open" } }` | nur die Zugriffsprüfung | der Check, abgesichert durch die Zugriffsprüfung |
 | Strukturiert | `{ condition: policy.rolesOverlap(["moderator"]) }` | die Bedingung | `check`, andernfalls die Bedingung |
 | Reines SQL | `{ using: "{published_at} > now() - interval '30 days'" }` | das SQL | `withCheck`, andernfalls `using` |
-| Nur reiner Check | `{ operation: "insert", withCheck: "{owner_id} = rebase.uid()" }` | keine Zeilen | das SQL |
+| Nur reiner Check | `{ operation: "insert", withCheck: "{owner_id} = cora.uid()" }` | keine Zeilen | das SQL |
 | Nur Rollen | `{ operation: "delete", roles: ["admin"] }` | jede Zeile, für die Rollen | identisch |
 
 Jede Form akzeptiert auch die gemeinsamen Schlüssel:
@@ -107,7 +107,7 @@ Jede Form akzeptiert auch die gemeinsamen Schlüssel:
 | `name` | abgeleitet | Der Policy-Name. Ohne diesen wird der Name aus der Tabelle, der Operation und einem Hash der Regel abgeleitet, sodass das Bearbeiten einer Regel deren Policy umbenennt. |
 | `pgRoles` | `["public"]` | Native Postgres-Rollen: die `TO`-Klausel von `CREATE POLICY`. Nicht identisch mit `roles`. |
 
-`roles` sind Corabase-Anwendungsrollen, die in der Spalte `roles` der Benutzertabelle gespeichert und innerhalb einer Policy über `rebase.roles()` ausgelesen werden. Es sind keine Postgres-Rollen: Namen wie `anon` oder `authenticated` gehören zu `pgRoles`, und unter `roles` erzeugen sie eine Bedingung, die kein Benutzer erfüllt. Nahezu jedes Projekt benötigt `roles`.
+`roles` sind Corabase-Anwendungsrollen, die in der Spalte `roles` der Benutzertabelle gespeichert und innerhalb einer Policy über `cora.roles()` ausgelesen werden. Es sind keine Postgres-Rollen: Namen wie `anon` oder `authenticated` gehören zu `pgRoles`, und unter `roles` erzeugen sie eine Bedingung, die kein Benutzer erfüllt. Nahezu jedes Projekt benötigt `roles`.
 
 :::note[Aus Version 0.30 migrierte Regeln]
 Der 0.30-Compiler hat nur eine Klausel einer Regel gelesen und kannte außer `"public"` keinen `access`-Wert, sodass vier Varianten jetzt etwas anderes gewähren – ein einfaches `access: "authenticated"` gewährte zuvor nichts und lässt nun jeden angemeldeten Aufrufer zu. `cora migrate collections-to-tables` listet jeden dieser Fälle unter „Review before deploying“ auf; siehe [den Upgrade-Leitfaden](/docs/upgrading/0-30-to-0-31/#review-before-deploying-these-rules-change-meaning).
@@ -128,7 +128,7 @@ export const notes = defineTable("notes", {
 });
 ```
 
-Dies generiert `USING ((owner_id)::text = (SELECT rebase.uid()))`.
+Dies generiert `USING ((owner_id)::text = (SELECT cora.uid()))`.
 `ownerField` benennt einen Spaltenschlüssel, eine SQL-Spalte oder eine `belongsTo`-Relation (deren Fremdschlüsselspalte). Es vergleicht die Spalte mit der ID des Aufrufers; es befüllt sie nicht. `.onCreateUser()` veranlasst den Server, beim Erstellen die ID des Aufrufers zu schreiben – unabhängig davon, was im Request gesendet wurde –, was dem Vergleich überhaupt erst Bedeutung verleiht.
 
 ### Öffentlicher Zugriff
@@ -213,7 +213,7 @@ Innerhalb von `existsIn` benennt `policy.field()` eine Spalte der anderen Tabell
 | `policy.rolesContain(roles)` | der Aufrufer besitzt **alle** dieser Rollen |
 | `policy.authenticated()` | ein angemeldeter Aufrufer |
 | `policy.registered()` | ein angemeldeter Aufrufer mit Account, kein Gast |
-| `policy.serverContext()` | `rebase.uid() IS NULL`; siehe den Sicherheitshinweis unten |
+| `policy.serverContext()` | `cora.uid() IS NULL`; siehe den Sicherheitshinweis unten |
 | `policy.existsIn({ table, where })` | ein korreliertes `EXISTS` über eine andere Tabelle; ohne `table` wird beim Kompilieren des Schemas abgelehnt |
 | `policy.raw(sql)` | das SQL, unverändert eingefügt |
 
@@ -222,7 +222,7 @@ Innerhalb von `existsIn` benennt `policy.field()` eine Spalte der anderen Tabell
 | `policy.field(name)` | eine Spalte der geprüften Zeile oder innerhalb von `existsIn` der anderen Tabelle |
 | `policy.outerField(name)` | innerhalb von `existsIn`, eine Spalte der geprüften Zeile |
 | `policy.literal(value)` | ein String, eine Zahl, ein Boolean oder `null` |
-| `policy.authUid()` | `rebase.uid()` |
+| `policy.authUid()` | `cora.uid()` |
 | `policy.authRoles()` | die Rollen des Aufrufers als Array |
 | `policy.authClaim(name)` | ein benutzerdefinierter Claim auf dem Session-Token, gecastet auf den Typ der verglichenen Spalte |
 
@@ -230,7 +230,7 @@ Innerhalb von `existsIn` benennt `policy.field()` eine Spalte der anderen Tabell
 
 ### Reines SQL
 
-`using` und `withCheck` akzeptieren SQL. `{column}` wird zur Spalte der Tabelle aufgelöst, und der Aufrufer ist als `rebase.uid()`, `rebase.roles()` (kommagetrennte Rollen) und `rebase.jwt()` (die Claims des Tokens als `jsonb`) verfügbar:
+`using` und `withCheck` akzeptieren SQL. `{column}` wird zur Spalte der Tabelle aufgelöst, und der Aufrufer ist als `cora.uid()`, `cora.roles()` (kommagetrennte Rollen) und `cora.jwt()` (die Claims des Tokens als `jsonb`) verfügbar:
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
@@ -244,31 +244,37 @@ export const tasks = defineTable("tasks", {
     rls: [
         {
             operation: "select",
-            using: "EXISTS (SELECT 1 FROM org_members m WHERE m.org_id = {org_id} AND m.user_id = rebase.uid())",
+            using: "EXISTS (SELECT 1 FROM org_members m WHERE m.org_id = {org_id} AND m.user_id = cora.uid())",
         },
         { operation: "update", mode: "restrictive", using: "{is_locked} = false", withCheck: "{is_locked} = false" },
     ],
 });
 ```
 
+Vor 0.40 lagen diese Funktionen im Schema `rebase`, und `rebase.uid()` und seine
+Geschwister funktionieren weiter: Raw-SQL in einer Regel wird beim Kompilieren auf `cora.*`
+umgeschrieben, und eine auf 0.40 umgezogene Datenbank behält `rebase` als
+Kompatibilitätsschema mit Wrappern, für SQL, das außerhalb Ihrer Tabellen steht. Siehe
+[Upgrade von 0.39 auf 0.40](/docs/upgrading/0-39-to-0-40/).
+
 Reines SQL wird allein von Postgres durchgesetzt: Das CMS kann es nicht auswerten. Bevorzugen Sie die Kurzschreibweise oder eine strukturierte Bedingung, wo immer sich dasselbe ausdrücken lässt.
 
 ## Einmal pro Anweisung ausgewertet
 
-Jeder Teil einer Regel, der die Zeile nicht liest – die ID des Aufrufers, eine Rollenprüfung, ein Claim, `serverContext()` –, wird innerhalb einer skalaren Unterabfrage kompiliert. Eine Owner-Regel wird zu `(user_id)::text = (SELECT rebase.uid())`. Postgres berechnet eine solche Unterabfrage einmal pro Anweisung statt einmal pro Zeile und plant so, als ob die Prüfung die Hälfte der Tabelle statt 1,5 % davon passiert, wodurch auch tiefe Seiten einer großen Tabelle auf ihrem Index bleiben. Wer was lesen oder schreiben darf, bleibt unverändert, mit einer Ausnahme (siehe unten).
+Jeder Teil einer Regel, der die Zeile nicht liest – die ID des Aufrufers, eine Rollenprüfung, ein Claim, `serverContext()` –, wird innerhalb einer skalaren Unterabfrage kompiliert. Eine Owner-Regel wird zu `(user_id)::text = (SELECT cora.uid())`. Postgres berechnet eine solche Unterabfrage einmal pro Anweisung statt einmal pro Zeile und plant so, als ob die Prüfung die Hälfte der Tabelle statt 1,5 % davon passiert, wodurch auch tiefe Seiten einer großen Tabelle auf ihrem Index bleiben. Wer was lesen oder schreiben darf, bleibt unverändert, mit einer Ausnahme (siehe unten).
 
-Reines SQL wird genauso behandelt, wenn Corabase seine Struktur lesen kann (`owner_id = rebase.uid()` tut dies). Alles andere wird unverändert eingefügt; kapseln Sie die Aufrufe daher selbst: `(SELECT rebase.uid())`.
+Reines SQL wird genauso behandelt, wenn Corabase seine Struktur lesen kann (`owner_id = cora.uid()` tut dies). Alles andere wird unverändert eingefügt; kapseln Sie die Aufrufe daher selbst: `(SELECT cora.uid())`.
 
 Weil die Policies jeder Tabelle jetzt eine Unterabfrage enthalten, darf eine Regel ihre eigene Tabelle nicht lesen, und die Regeln zweier Tabellen dürfen sich nicht gegenseitig lesen: Postgres weigert sich, eine Policy zu expandieren, deren Unterabfrage zu einer Tabelle zurückführt, die es gerade expandiert. Eine `team_members`-Regel mit `EXISTS (SELECT 1 FROM team_members …)` scheitert dann bei jeder Anweisung, die sie schützt, mit `infinite recursion detected in policy for relation "team_members"` (42P17) – für angemeldete Benutzer ebenso wie für den Service-Key und `dataAsAdmin`. `cora verify` meldet jede solche Regel als Fehler. Verlagern Sie das Lesen in eine `SECURITY DEFINER`-Funktion mit `SET search_path = ''`, die Postgres nicht expandiert, legen Sie sie mit eigenem SQL an und rufen Sie sie aus der Regel auf: `using: "public.is_team_manager({team_id})"`.
 
 ## `authenticated()` und `registered()`
 
-Einem Request ganz ohne Sitzung wird eine Sentinel-ID zugewiesen, sodass `rebase.uid()` bei einem Request niemals `NULL` ist und `policy.authenticated()` (wie `access: "authenticated"`) diesen ausschließt.
+Einem Request ganz ohne Sitzung wird eine Sentinel-ID zugewiesen, sodass `cora.uid()` bei einem Request niemals `NULL` ist und `policy.authenticated()` (wie `access: "authenticated"`) diesen ausschließt.
 
 Ein **Gast** verhält sich anders: `POST /auth/anonymous` erstellt eine echte Benutzerzeile mit einer echten Sitzung, sodass ein Gast jede Prüfung besteht, die auf die ID schaut. `policy.registered()` (und `access: "registered"`) entspricht `authenticated()` plus „kein Gast“. Verwenden Sie dies überall dort, wo eine Regel eine Person betrifft, die zur Verantwortung gezogen werden könnte – das Verfassen einer Bewertung, der Beitritt zu einer Organisation, das Ausgeben von Geld –, und `authenticated()`, wo Gäste willkommen sind: ein Warenkorb vor dem Checkout, ein Entwurf vor der Registrierung.
 
 :::caution[`serverContext()` wird durch `dataAsAdmin` nicht erfüllt]
-Es kompiliert zu `rebase.uid() IS NULL`, was nur für integrierte Abläufe gilt, die ohne Benutzer ausgeführt werden (Registrierung, Migrationen). `rebase.dataAsAdmin` läuft als `uid: "service"` mit der Rolle `admin`, daher ist es dort **false**. Eine Tabelle mit `defaultPolicies: false`, deren einzige Regel `serverContext()` ist, weist diese Schreibvorgänge ab und liefert für diese Lesevorgänge keine Zeilen zurück. `rebase.sql()` ist der Zugriffsweg, der Policies umgeht.
+Es kompiliert zu `cora.uid() IS NULL`, was nur für integrierte Abläufe gilt, die ohne Benutzer ausgeführt werden (Registrierung, Migrationen). `rebase.dataAsAdmin` läuft als `uid: "service"` mit der Rolle `admin`, daher ist es dort **false**. Eine Tabelle mit `defaultPolicies: false`, deren einzige Regel `serverContext()` ist, weist diese Schreibvorgänge ab und liefert für diese Lesevorgänge keine Zeilen zurück. `rebase.sql()` ist der Zugriffsweg, der Policies umgeht.
 :::
 
 ## Permissiv und restriktiv
@@ -284,11 +290,11 @@ Eine Tabelle kann nicht versehentlich erreichbar werden:
 - **Beim Kompilieren des Schemas** – `cora db generate`, `cora db push`, `cora doctor` und beim Serverstart – wird das Schema abgelehnt bei `"inherit"` ohne `defaultRls`, bei `"admin-only"` mit `defaultPolicies: false` sowie bei einer Regel, die eine Spalte benennt, die die Tabelle nicht besitzt (in `ownerField`, einem Schlüssel der Kurzschreibweise oder einem `policy.field()`). Ein Tippfehler in einer Regel würde andernfalls `CREATE POLICY` erreichen und dort fehlschlagen – bei einer Tabelle, deren Row-Level-Security bereits aktiviert ist, wodurch sie für jeden gesperrt bliebe.
 - **Ohne ein Schema**, wenn das Backend die Tabellen aus der Datenbank liest, wird eine Tabelle ohne `ENABLE ROW LEVEL SECURITY` nicht bereitgestellt. Der Startvorgang benennt sie zusammen mit dem `ALTER TABLE … ENABLE ROW LEVEL SECURITY`, das sie schützt. Siehe [Backend only](/docs/getting-started/headless/).
 
-Jeder Request führt seine Anweisungen unter einer Datenbankrolle aus, für die Row-Level-Security gilt, innerhalb einer Transaktion, die die ID, Rollen und Claims des Aufrufers enthält. Dies ist es, was `rebase.uid()`, `rebase.roles()` und `rebase.jwt()` auslesen.
+Jeder Request führt seine Anweisungen unter einer Datenbankrolle aus, für die Row-Level-Security gilt, innerhalb einer Transaktion, die die ID, Rollen und Claims des Aufrufers enthält. Dies ist es, was `cora.uid()`, `cora.roles()` und `cora.jwt()` auslesen.
 
 ## Requests ohne Sitzung
 
-Ein Request ohne Token erreicht die Policies nur dann, wenn `AUTH_REQUIRE=false` gesetzt ist; andernfalls antwortet die API vorab mit 401. Er wird dann mit `rebase.uid()` gesetzt auf `'anonymous'` und ohne Rollen ausgeführt: `access: "public"`-Regeln gewähren Zugriff, `access: "authenticated"`- und Owner-Regeln hingegen nicht.
+Ein Request ohne Token erreicht die Policies nur dann, wenn `AUTH_REQUIRE=false` gesetzt ist; andernfalls antwortet die API vorab mit 401. Er wird dann mit `cora.uid()` gesetzt auf `'anonymous'` und ohne Rollen ausgeführt: `access: "public"`-Regeln gewähren Zugriff, `access: "authenticated"`- und Owner-Regeln hingegen nicht.
 
 Ein Kontaktformular nimmt Inserts von jedermann entgegen und wird nur von Admins gelesen:
 

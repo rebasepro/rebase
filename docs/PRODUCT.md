@@ -56,7 +56,7 @@ behind each. Anything below them is a feature, not a claim.
    admin panel that comes with them. There is no second data model.
 3. **The panel is a client, not a back door.** It is the same definition
    rendered for people: a React app reading the data through the same public
-   API, in the same `rebase_user` role, under the same row-level security.
+   API, in the same `cora_user` role, under the same row-level security.
    Whatever it can see, the customer's policies said so, and they can read them.
    Delete it and no API response moves. A competitor's studio is privileged;
    this panel has no more reach than the user holding it.

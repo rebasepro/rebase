@@ -357,37 +357,37 @@ SELECT
 
 ### PostgreSQL Policy Helper Functions
 
-To make writing Row-Level Security policies simple, Corabase creates helper functions under the `rebase` schema during database bootstrapping:
+To make writing Row-Level Security policies simple, Corabase creates helper functions under the `cora` schema during database bootstrapping:
 
-*   **`rebase.uid()`** — Returns the authenticated user's ID as `text`, or `NULL` if not set:
+*   **`cora.uid()`** — Returns the authenticated user's ID as `text`, or `NULL` if not set:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.uid() RETURNS text AS $$
         SELECT COALESCE(
             NULLIF(current_setting('app.uid', true), ''),
             NULLIF(current_setting('app.user_id', true), '')
         );
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.roles()`** — Returns the comma-separated roles string:
+*   **`cora.roles()`** — Returns the comma-separated roles string:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.roles() RETURNS text AS $$
         SELECT COALESCE(NULLIF(current_setting('app.user_roles', true), ''), '');
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.jwt()`** — Returns the full JWT payload as a `jsonb` object:
+*   **`cora.jwt()`** — Returns the full JWT payload as a `jsonb` object:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.jwt() RETURNS jsonb AS $$
+    CREATE OR REPLACE FUNCTION cora.jwt() RETURNS jsonb AS $$
         SELECT COALESCE(NULLIF(current_setting('app.jwt', true), ''), '{}')::jsonb;
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.is_anonymous()`** — Whether the caller is a guest, as `boolean` (`false` when not set), so a policy can say `NOT rebase.is_anonymous()`.
+*   **`cora.is_anonymous()`** — Whether the caller is a guest, as `boolean` (`false` when not set), so a policy can say `NOT cora.is_anonymous()`.
 
 You can use these helpers directly in your custom security rules or database migrations:
 ```sql
 CREATE POLICY owner_access ON posts
     FOR ALL
     TO public
-    USING (author_id = rebase.uid() OR string_to_array(rebase.roles(), ',') && ARRAY['admin']);
+    USING (author_id = cora.uid() OR string_to_array(cora.roles(), ',') && ARRAY['admin']);
 ```
 
 ## Asymmetric Tokens and JWKS
@@ -490,5 +490,5 @@ To prevent timing attacks, Corabase validates both the user-configured service k
 
 - **[Authentication](/docs/backend/authentication/)** — the configuration these routes come from
 - **[Custom auth adapters](/docs/backend/auth-adapters/)** — replacing the provider behind them
-- **[Security Rules (RLS)](/docs/collections/security-rules/)** — what a policy does with `rebase.uid()`
+- **[Security Rules (RLS)](/docs/collections/security-rules/)** — what a policy does with `cora.uid()`
 - **[Typed SDK Authentication](/docs/sdk/authentication/)** — calling these routes from the SDK

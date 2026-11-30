@@ -147,11 +147,11 @@ cora schema introspect
   every policy as it was. A table with row-level security on and no policy is
   written `rls: "admin-only"`
 - Reads every expression (a policy's `USING`, a CHECK, a column default) under
-  the `search_path` the server uses, `public`, so a function in the `rebase`
-  schema is written `rebase.roles()`
+  the `search_path` the server uses, `public`, so a function in the `cora`
+  schema is written `cora.roles()`
 - Turns a CHECK it can read (`total >= 0`) into the column's `.validate()`, and leaves the constraint itself in the database, where the push after it keeps it. Every CHECK is also listed under "Not carried over" with its SQL: a push into a *new* database creates the validation, not the constraint
 - Declares each plain index (columns only, btree, gin or brin, no predicate) in the table's `indexes`. An index on a foreign-key column alone is left to the relation, which creates one
-- With `--from supabase`, translates Supabase's conventions for a database you are leaving: a column default of `auth.uid()` becomes `.onCreateUser()` (the server writes the caller's id), a column holding a Supabase user id (that default, or a foreign key to `auth.users`) becomes `col.text().userId()`, as `rebase.users.id` and `rebase.uid()` are text, and a policy `TO authenticated` / `TO anon` loses the role (a Corabase database has neither) and requires a signed-in / signed-out caller instead; a policy only for `service_role` is dropped. Each change is noted at the top of the table's file. Without the flag these are left as they are (Corabase running on the same database beside Supabase still needs them), and the run says when it saw them
+- With `--from supabase`, translates Supabase's conventions for a database you are leaving: a column default of `auth.uid()` becomes `.onCreateUser()` (the server writes the caller's id), a column holding a Supabase user id (that default, or a foreign key to `auth.users`) becomes `col.text().userId()`, as `cora.users.id` and `cora.uid()` are text, and a policy `TO authenticated` / `TO anon` loses the role (a Corabase database has neither) and requires a signed-in / signed-out caller instead; a policy only for `service_role` is dropped. Each change is noted at the top of the table's file. Without the flag these are left as they are (Corabase running on the same database beside Supabase still needs them), and the run says when it saw them
 - Ends with what it did **not** carry over: functions, triggers, extensions, CHECKs, indexes `indexes` cannot spell, foreign keys over several columns or into another schema. The SQL that recreates each one Postgres can print is written to `backend/sql/_introspected-left-behind.sql`, a draft: review it, make it safe to run again, and rename it without the leading `_`, and `cora db push` and every deploy apply it whenever it changed
 - Reminds you that `DATABASE_URL` still names the database it read: in a migration that is the source, and a `db push` now would write into it
 - In a headless project, replaces the scaffold's `ai-instructions.md` ("the database is the schema") with the backend-only schema-in-code rules while the file is exactly as the scaffold wrote it; an edited one is left alone, and the command says which of its rules no longer hold
@@ -175,7 +175,7 @@ cora schema introspect
 | `--docker` | Read the compose database, starting it if needed |
 | `--from supabase` | Translate Supabase's conventions (`auth.uid()` defaults, `auth.users` foreign keys, `TO anon` / `TO authenticated`) for a Corabase database. Leave it off when Corabase runs on the same database beside Supabase |
 | `--data-inference` / `--no-data-inference` | Sample up to 100 rows per table to detect formats, constraints and panel settings, or read the structure only. Without either it asks, and without a terminal it reads the structure only |
-| `--users` | Also write `users.ts` for `rebase.users`, as a `defineAuthTable` that matches the table auth created: the file to add columns, roles and hooks to the users table. Without it, `rebase.users` is served as the users table as it is |
+| `--users` | Also write `users.ts` for `cora.users`, as a `defineAuthTable` that matches the table auth created: the file to add columns, roles and hooks to the users table. Without it, `cora.users` is served as the users table as it is |
 
 This is useful when adopting Corabase on an existing database — introspect
 first, then edit the generated tables. A table with row-level security off is
@@ -212,7 +212,7 @@ cora db push
   schema change and before any step that can fail, so a push that stops part-way leaves a new table
   denying every request rather than open to it
 - Applies the RLS policies your tables' `rls` compiles to, and **removes policies an earlier push superseded**
-- With `--prune-policies`, also drops the policies on declared tables that no table declares — the ones the dry run lists as "left in force", such as a database's own policies after a table moved to `rls: "admin-only"` — in the transaction that applies the declared ones. The dry run lists each under "Planned row-level security changes", and the push gates them like a dropped column (it asks on a terminal, and elsewhere needs `--allow-destructive`): dropping a policy changes who can read and write the rows, and a dropped `RESTRICTIVE` one widens access. A table `backend/schema` does not declare, and the `rebase` schema, are never touched
+- With `--prune-policies`, also drops the policies on declared tables that no table declares — the ones the dry run lists as "left in force", such as a database's own policies after a table moved to `rls: "admin-only"` — in the transaction that applies the declared ones. The dry run lists each under "Planned row-level security changes", and the push gates them like a dropped column (it asks on a terminal, and elsewhere needs `--allow-destructive`): dropping a policy changes who can read and write the rows, and a dropped `RESTRICTIVE` one widens access. A table `backend/schema` does not declare, and the `cora` schema, are never touched
 - Leaves every
   CHECK and EXCLUDE constraint on a declared table as it is. A table
   cannot declare either, so they are the database's own rules, written by hand
@@ -278,7 +278,7 @@ nothing. The directory carries its own `.gitignore` and is never committed.
 | `policies.sql` | The RLS policies your tables' `rls` compiles to |
 | `search.sql` | The full-text search functions and generated columns, for tables with a `search` block |
 | `vector.sql` | pgvector extensions and ANN indexes |
-| `triggers.sql` | `rebase.set_updated_at()` and the `BEFORE UPDATE` triggers behind `.onUpdateNow()` |
+| `triggers.sql` | `cora.set_updated_at()` and the `BEFORE UPDATE` triggers behind `.onUpdateNow()` |
 
 Atlas manages the first and nothing else, so `db push` and the boot-time schema
 ensure apply the other four themselves. A **migration-only** deployment — one
@@ -293,7 +293,7 @@ header. A file you wrote yourself stays, and so does `drizzle/migrations/`.
 :::note[Editing a security rule renames its policy]
 A rule without an explicit `name` compiles to `<table>_<op>_<hash>`, where the hash covers the rule's semantics — so *editing* a rule (rather than adding one) produces a policy under a new name and leaves the old one behind.
 
-That used to matter a great deal: Postgres ORs `PERMISSIVE` policies together, so a superseded `USING (rebase.uid() IS NOT NULL)` kept granting everything no matter how tight its replacement was. Tightening a rule had no effect, and push reported success.
+That used to matter a great deal: Postgres ORs `PERMISSIVE` policies together, so a superseded `USING (cora.uid() IS NOT NULL)` kept granting everything no matter how tight its replacement was. Tightening a rule had no effect, and push reported success.
 
 `db push` now reconciles this: it drops generated policies that no longer match any rule, and reports — without dropping — any custom-named policy your tables don't describe, since those are indistinguishable from SQL someone wrote deliberately.
 

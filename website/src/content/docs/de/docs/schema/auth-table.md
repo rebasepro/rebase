@@ -1,5 +1,5 @@
 ---
-sourceHash: d2adfbd45fa323c0
+sourceHash: c06ffab3347806f7
 title: Die Benutzertabelle
 sidebar_label: Benutzertabelle
 description: "defineAuthTable deklariert die Tabelle, in der die Authentifizierung Benutzer speichert: die Spalten, die Auth benötigt, eine Self-Read-Policy, Admin-exklusive Berechtigungsspalten und das Zugriffsmodell – Rollen, App-Scopes, persönliche Schlüssel und die Benutzer-Lifecycle-Hooks."
@@ -54,14 +54,14 @@ Regeln für andere Tabellen können wie gewohnt Spalten der Benutzertabelle refe
 
 Eine zu deklarieren ist optional. Die eingebaute Authentifizierung hat immer
 genau eine Benutzertabelle: Ohne `defineAuthTable` speichert Auth seine Benutzer
-in `rebase.users`, und der Server stellt diese Tabelle als Auth-Tabelle bereit.
+in `cora.users`, und der Server stellt diese Tabelle als Auth-Tabelle bereit.
 Benutzer sind dann im Admin eine Collection wie jede andere Tabelle, mit den
 Aktionen einer deklarierten Benutzertabelle, und nur Admins können sie lesen
 oder schreiben. Das gilt für ein Projekt, das seine Tabellen deklariert, ebenso
 wie für eines, dessen Tabellen aus der Datenbank gelesen werden.
 
 Hat das Projekt bereits eine Tabelle namens `users` (in einem beliebigen
-Schema), die nicht seine Auth-Tabelle ist, wird `rebase.users` nicht als Tabelle
+Schema), die nicht seine Auth-Tabelle ist, wird `cora.users` nicht als Tabelle
 bereitgestellt, und der Start meldet das. Die Anmeldung funktioniert weiterhin;
 deklarieren Sie die Benutzertabelle selbst unter einem anderen Slug, um Benutzer
 als Collection zu verwalten.
@@ -69,7 +69,7 @@ als Collection zu verwalten.
 Um Spalten, Rollen oder Hooks hinzuzufügen, deklarieren Sie sie: Beginnen Sie
 mit `backend/schema/users.ts` aus dem Scaffold oder führen Sie
 `cora schema introspect --users` gegen eine Datenbank aus, die bereits
-`rebase.users` hat. Beide entsprechen der Tabelle, die Auth anlegt (ein
+`cora.users` hat. Beide entsprechen der Tabelle, die Auth anlegt (ein
 `text`-Schlüssel und jede Auth-Spalte), daher ändert `db push` nichts daran, und
 eine Migration aus `db generate` legt sie mit `IF NOT EXISTS` an. Fügen Sie dann
 Ihre eigenen Spalten hinzu.

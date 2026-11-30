@@ -1,5 +1,5 @@
 ---
-sourceHash: 777f6db5a4ef761d
+sourceHash: 1acc08e7a78b0a87
 title: Apenas backend (headless)
 sidebar_label: Apenas backend
 description: Execute o Corabase como um Backend-as-a-Service headless sobre o seu próprio PostgreSQL — uma API REST, autenticação, armazenamento e tempo real, sem painel de administração e sem backend/schema.
@@ -68,19 +68,19 @@ Uma tabela é servida assim que o row-level security for habilitado nela. Sem ne
 
 ```sql
 ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;
--- rebase.uid() is text: the cast makes this work for a uuid or integer column too.
+-- cora.uid() is text: the cast makes this work for a uuid or integer column too.
 CREATE POLICY your_table_owner ON your_table
-    FOR ALL USING (user_id::text = rebase.uid());
+    FOR ALL USING (user_id::text = cora.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` e `rebase.jwt()` são instalados pelo Corabase e
+`cora.uid()`, `cora.roles()` e `cora.jwt()` são instalados pelo Corabase e
 leem a identidade da requisição autenticada. Consulte
 [Row-level security](/docs/collections/security-rules/) para o vocabulário de políticas,
 e [rls-check](/docs/rls-check/) para uma auditoria do que suas políticas realmente
 permitem.
 
 Uma tabela sem RLS é **ignorada**, deliberadamente: toda requisição autenticada
-é executada como `rebase_user`, portanto servir uma tabela que a segurança em nível de linha não protege
+é executada como `cora_user`, portanto servir uma tabela que a segurança em nível de linha não protege
 entregaria todas as linhas a qualquer chamador autenticado. Cada tabela ignorada é listada na inicialização juntamente com o SQL
 necessário para protegê-la.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 7ada8cdb619abbe2
+sourceHash: ca566b7435b4fa0a
 title: Push-Benachrichtigungen
 sidebar_label: Push-Benachrichtigungen
 description: Web Push an die Browser Ihrer Benutzer – Chrome, Firefox, Edge und Safari auf iPhone, iPad und Mac – gesendet aus Funktionen und Cron-Jobs mit rebase.push.
@@ -43,7 +43,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Dadurch wird die Tabelle `rebase.push_subscriptions` beim Systemstart erstellt und
+Dadurch wird die Tabelle `cora.push_subscriptions` beim Systemstart erstellt und
 die Routen unter `/api/push` bereitgestellt.
 
 ### Schlüssel
@@ -273,7 +273,7 @@ export default defineCron({
 ```
 
 Wenn ein Browser das Abonnement beendet oder dessen Push-Dienst es verwirft, wird sein Datensatz in
-`rebase.push_subscriptions` entfernt, und `sendToSubscriptions` überspringt eine ID, die
+`cora.push_subscriptions` entfernt, und `sendToSubscriptions` überspringt eine ID, die
 nicht mehr existiert. Ihr eigener Datensatz bleibt erhalten, bis Sie ihn löschen. Vergleichen Sie Ihre Daten beim
 Aufräumen mit `subscriptionsOf(userId)`.
 
@@ -314,12 +314,12 @@ await initializeCorabaseBackend({
 
 ## Die Tabelle
 
-`rebase.push_subscriptions` enthält eine Zeile pro Browser: `id` (ein Hash des
+`cora.push_subscriptions` enthält eine Zeile pro Browser: `id` (ein Hash des
 Endpunkts), `user_id`, `endpoint`, die Schlüssel `p256dh` und `auth` des Browsers, `lang`,
 `user_agent`, `created_at`, `updated_at` und `last_sent_at`.
 
 Der Server beschreibt diese Tabelle. Zeilenbasierte Sicherheit (Row-Level Security) beschränkt die Rollen von Anfragen auf das Lesen und
-Löschen ihrer eigenen Zeilen (`user_id = rebase.uid()`), sodass
+Löschen ihrer eigenen Zeilen (`user_id = cora.uid()`), sodass
 [als Aufrufer ausgeführtes SQL](/docs/backend/scripts/) nur die Browser dieses Benutzers sieht und
 keine anderen, und keine Datensätze einfügen kann.
 

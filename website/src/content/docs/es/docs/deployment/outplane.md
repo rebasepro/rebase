@@ -1,5 +1,5 @@
 ---
-sourceHash: 3bacc8fe7a8b868f
+sourceHash: a041a012efdd0459
 title: Desplegar Corabase en Out Plane
 description: Despliega un proyecto de cora init en Out Plane — una app creada a partir de tu repositorio, PostgreSQL administrado de Out Plane y subida de archivos en un bucket de Out Plane.
 sidebar_label: Out Plane
@@ -49,9 +49,9 @@ postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 
 ### El rol al que cambia Corabase
 
-Corabase aplica la seguridad a nivel de fila cambiando cada petición autenticada a un rol restringido, `rebase_user`. En el primer inicio, el runtime crea ese rol, otorga al rol de tu cadena de conexión el permiso para cambiar a él y comprueba que el cambio funciona antes de servir nada. No hay nada que ejecutar manualmente.
+Corabase aplica la seguridad a nivel de fila cambiando cada petición autenticada a un rol restringido, `cora_user`. En el primer inicio, el runtime crea ese rol, otorga al rol de tu cadena de conexión el permiso para cambiar a él y comprueba que el cambio funciona antes de servir nada. No hay nada que ejecutar manualmente.
 
-Si el primer inicio se detiene con un error `AppRoleSetupError` mencionando a `rebase_user`, el rol de tu cadena de conexión no tiene permiso para crear roles o para otorgarse el cambio a sí mismo. El error muestra el SQL que debes ejecutar en su lugar: ejecútalo una vez, como un rol en la base de datos que pueda crear roles, y luego vuelve a desplegar.
+Si el primer inicio se detiene con un error `AppRoleSetupError` mencionando a `cora_user`, el rol de tu cadena de conexión no tiene permiso para crear roles o para otorgarse el cambio a sí mismo. El error muestra el SQL que debes ejecutar en su lugar: ejecútalo una vez, como un rol en la base de datos que pueda crear roles, y luego vuelve a desplegar.
 
 Si tus tablas declaran una columna `col.vector()`, la base de datos necesita la extensión pgvector. La plantilla inicial no declara ninguna.
 

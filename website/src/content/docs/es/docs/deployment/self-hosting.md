@@ -1,5 +1,5 @@
 ---
-sourceHash: ca26ddbbd82e2354
+sourceHash: 951a0d0992f76699
 title: Autoalojamiento
 sidebar_label: Autoalojamiento
 description: Ejecuta Corabase en cualquier lugar con la imagen oficial del runtime y el bundle de tu proyecto — Docker Compose, Fly, Railway o un VPS estándar.
@@ -119,7 +119,7 @@ Con el aprovisionamiento desactivado, el runtime no crea ni altera nada: ninguna
 
 - **Faltan tablas de autenticación o una columna que la autenticación lee:** el arranque se rechaza y se lista cada una.
 - **El rol de solicitud puede acceder a una tabla del framework** como
-  `rebase.refresh_tokens` o `rebase.api_keys`: el arranque se rechaza y muestra la sentencia `REVOKE` que se debe ejecutar. Un arranque con aprovisionamiento revoca esos privilegios automáticamente. Con el aprovisionamiento desactivado, nada lo hace.
+  `cora.refresh_tokens` o `cora.api_keys`: el arranque se rechaza y muestra la sentencia `REVOKE` que se debe ejecutar. Un arranque con aprovisionamiento revoca esos privilegios automáticamente. Con el aprovisionamiento desactivado, nada lo hace.
 - **Falta una tabla opcional** (API keys, claves de idempotencia, bloqueos de cron, contadores de límite de tasa, presencia, historial de métricas): esa funcionalidad queda deshabilitada y el log indica qué tabla necesita.
 - **Una tabla declarada que la base de datos no protege** — seguridad a nivel de fila (RLS) deshabilitada, ninguna de las políticas que declara está presente, o falta una política restrictiva que declara: esa tabla no se servirá (si falta una política permisiva, sí se sirve, pero con una advertencia en el arranque que la menciona). Una solicitud a dicha tabla responderá `503 TABLE_WITHHELD`, y el log de arranque indicará el SQL que la protege (o `cora db push`). Las demás tablas sí se sirven y el arranque continúa. Las tablas intermedias de relaciones muchos a muchos se verifican de la misma manera: si la base de datos no protege una de ellas, se retienen las tablas cuyas relaciones la utilicen, y `TABLE_WITHHELD` nombrará la unión. Una tabla cuya relación `via` pase por una tabla retenida también será retenida, y el mensaje nombrará la relación. Esto también aplica con `CORABASE_MIGRATE_ON_BOOT=none` y durante una actualización del esquema en caliente. Una tabla cuyo acceso gestiona la propia aplicación puede especificar `rlsRequired: false` para servirse de todos modos ([cómo hacerlo](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)).
 

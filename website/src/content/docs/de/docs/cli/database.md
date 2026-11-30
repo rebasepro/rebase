@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a43a99519a0fec3
+sourceHash: f62d414fedb4230b
 title: Datenbank-Befehle
 sidebar_label: Datenbank-Befehle
 description: Die rebase db-Befehle – push, generate und migrate, Backups und Wiederherstellungen, Abrufen einer Kopie, der Connection-String, die verwaltete Entwicklungsdatenbank und Branches.
@@ -44,7 +44,7 @@ Das SQL, das eine Tabellendeklaration nicht ausdrücken kann (Funktionen, Trigge
 Grants), gehört nach `backend/sql/*.sql`. Der Push wendet diese Dateien
 in alphabetischer Reihenfolge an, nach den Tabellen und Views und vor den Policies, sodass eine Policy
 eine von einer Datei definierte Funktion aufrufen kann. Jede Datei wird nach Name und Hash in
-`rebase.sql_files` aufgezeichnet und nur dann erneut ausgeführt, wenn sie sich ändert, jeweils in einer eigenen Transaktion:
+`cora.sql_files` aufgezeichnet und nur dann erneut ausgeführt, wenn sie sich ändert, jeweils in einer eigenen Transaktion:
 Eine fehlschlagende Datei wird zurückgerollt und bricht den Push ab. Schreiben Sie Dateien so, dass sie
 sicher erneut ausgeführt werden können (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS` vor
 `CREATE TRIGGER`). Eine Datei, deren Name mit `_` beginnt, ist ein Entwurf und wird nicht
@@ -53,7 +53,7 @@ die angewendet werden würden.
 
 Ein Deploy wendet dieselben Dateien an: `cora build` übernimmt sie in das Bundle, und
 der Serverstart (Boot) führt jede neue oder geänderte Datei nach den Tabellen und Auth und
-vor den Policies aus, aufgezeichnet in derselben Tabelle `rebase.sql_files`. Die Transaktion jeder Datei
+vor den Policies aus, aufgezeichnet in derselben Tabelle `cora.sql_files`. Die Transaktion jeder Datei
 fordert zuerst ein Advisory Lock an, sodass mehrere gleichzeitig startende Instanzen oder ein Push
 während eines Deploys jede Datei nur einmal ausführen. Eine Datei darf bis zu 15 Minuten lang laufen. Eine Datei, die fehlschlägt, bricht den Boot ab und nennt den Dateinamen. `cora dev` wendet sie ebenfalls beim Boot an. Eine
 Anwendung, die ihr eigenes Backend baut, gibt das Verzeichnis über
@@ -175,7 +175,7 @@ Bei `pull` und bei jedem anderen Befehl liest ein Schalter, dem ein Wert überge
 und jeder andere Wert wird abgelehnt.
 
 `pg_dump` entfernt Berechtigungen, sodass die Kopie mit den RLS-Policies der Quelle,
-jedoch ohne die dahinterliegenden Grants eintreffen würde – jeder Lesevorgang als `rebase_user` würde
+jedoch ohne die dahinterliegenden Grants eintreffen würde – jeder Lesevorgang als `cora_user` würde
 mit `permission denied` fehlschlagen. Der Pull richtet die App-Rolle im Anschluss neu ein, wobei
 dieselbe Routine verwendet wird wie beim Boot und bei `cora db push`, sodass Corabase-interne Tabellen
 wie vorgesehen entzogen bleiben.
@@ -258,13 +258,13 @@ Die Anfragen dieser Datenbank von einer Postgres-Rolle zu einer anderen migriere
 cora db request-role migrate --to <role[,role]> [--dry-run] [--yes]
 ```
 
-Anfragen laufen als `rebase_user`, es sei denn, das Projekt benennt eine andere Rolle
+Anfragen laufen als `cora_user`, es sei denn, das Projekt benennt eine andere Rolle
 (`CORABASE_RLS_REQUEST_ROLE` oder `rls.requestRole`). Eine Rolle gehört zum gesamten
 Cluster; Projekte, die sich einen Cluster teilen, sollten daher jeweils eine eigene Rolle haben. Der erste
 Provisionierungs-Boot erfasst die Rolle in der Datenbank, und ein späterer Boot,
 der mit einer anderen Rolle konfiguriert ist, verweigert den Start, bis die Datenbank migriert wurde.
 
-Der Befehl migriert von der Rolle, die die Datenbank erfasst hat, oder von `rebase_user`. In
+Der Befehl migriert von der Rolle, die die Datenbank erfasst hat, oder von `cora_user`. In
 einer einzigen Transaktion erstellt er die neue Rolle, falls diese fehlt, erlaubt der Verbindung
 zu ihr zu wechseln, erteilt nur in dieser Datenbank jeden Grant neu, den die alte Rolle innehatte,
 biegt Policies um, die sie benennen, und zeichnet die neue Rolle auf. Die alte Rolle wird
@@ -276,6 +276,30 @@ damit sie ausgeführt werden können, sobald nichts mehr darauf angewiesen ist.
 Terminal fragt der Befehl zuerst nach; ohne Terminal verweigert er die Ausführung ohne `--yes`. Setzen Sie
 anschließend `CORABASE_RLS_REQUEST_ROLE` auf jedem Server, der die Datenbank verwendet, auf die neue Rolle.
 Siehe [Running on an existing or shared database](/docs/deployment/existing-database/).
+
+### `cora db schema-rename`
+
+Zieht eine Datenbank für sich allein vom Schema `rebase` (vor 0.40) nach `cora` um, oder zurück:
+
+```bash
+cora db schema-rename [--revert] [--yes]
+```
+
+Ein provisionierender Boot, `cora db push` und `cora db migrate` erledigen den Umzug
+bereits, wenn sie einer Datenbank zum ersten Mal begegnen; dies ist derselbe Umzug für
+ein Deployment, dessen Server nicht provisionieren (`CORABASE_PROVISION=false`). Er
+benennt das Schema in einer Transaktion um und legt das Kompatibilitätsschema `rebase`
+an; zuvor prüft er, ob `cora_user` existiert oder angelegt werden kann, und verweigert
+mit dem auszuführenden SQL, wenn nicht – bevor irgendetwas geändert wird. Auf einer
+Datenbank, die schon auf `cora` ist, bringt er nur das Kompatibilitätsschema auf Stand.
+
+`--revert` ist der Weg zurück, für ein Rollback auf 0.39: Er entfernt das
+Kompatibilitätsschema (verweigert und nennt es, wenn etwas Ihres davon abhängt),
+benennt `cora` in `rebase` um, senkt den Auth-Schema-Stempel auf 2 und stellt die
+Anfragerollen wieder her, die das vorherige Release aufgezeichnet hatte – in einer
+Transaktion. Stoppen Sie zuerst jeden 0.40-Server; einer, der danach startet, zieht die
+Datenbank wieder vorwärts. Auf einem Terminal fragt er zuerst; ohne Terminal verweigert
+er ohne `--yes`. Siehe [Upgrade von 0.39 auf 0.40](/docs/upgrading/0-39-to-0-40/).
 
 ### `cora db provision --print`
 
@@ -290,7 +314,7 @@ Für jede Request-Rolle gibt der Befehl die Anweisungen aus, die die Rolle erste
 Verbindungsrolle das Recht geben, zu ihr zu wechseln, und ihr unter der Standardeinstellung
 `grants: "schema"` Rechte für die Schemas `public` und `rebase` gewähren. Die Rollen entsprechen
 `CORABASE_RLS_REQUEST_ROLE`, wenn gesetzt, andernfalls denjenigen, die ein Boot in der Datenbank
-aufgezeichnet hat, andernfalls `rebase_user`. Die Erklärung ist als SQL-Kommentare verfasst, sodass
+aufgezeichnet hat, andernfalls `cora_user`. Die Erklärung ist als SQL-Kommentare verfasst, sodass
 die Ausgabe direkt ausgeführt werden kann. Der Befehl liest die Verbindungsrolle und führt nichts weiter aus.
 `--print` ist erforderlich. Kombinieren Sie dies mit `CORABASE_RLS_PROVISION_ROLE=never`, wenn Rollen
 durch einen DBA oder über Infrastructure as Code erstellt werden.
@@ -320,7 +344,7 @@ die ein bestimmtes Alter überschritten haben. Es fragt vor dem Löschen nach, e
 Ohne Terminal für Rückfragen (z. B. in CI) wird nichts entfernt, sondern zur Übergabe von
 `--yes` aufgefordert und mit Exit-Code 1 beendet.
 `list` und `info` lesen nur: Eine Datenbank, auf der kein Branch erstellt wurde, hat keinen, und
-sie erstellen dort auch kein `rebase`-Schema.
+sie erstellen dort auch kein `cora`-Schema.
 
 `diff` zeigt, was ein Branch gegenüber der Datenbank geändert hat, aus der er erstellt wurde:
 Hinzugefügte, gelöschte oder geänderte Tabellen, Spalten, Constraints, Indizes, Trigger, RLS-Policies, Enum-Typen,

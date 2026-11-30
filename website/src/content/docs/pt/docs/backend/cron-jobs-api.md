@@ -1,5 +1,5 @@
 ---
-sourceHash: e0bc4dcd3c45357e
+sourceHash: b631df6bbb6bcfe6
 title: "API de Cron Jobs"
 sidebar_label: "API de Cron Jobs"
 description: "Liste, dispare, pause e retome cron jobs pela REST API, ou com o `client.cron` do SDK tipado."
@@ -22,7 +22,7 @@ Consulte [Papéis e escopos](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/cron` | Lista todos os cron jobs registrados |
 | `GET` | `/api/admin/cron/:id` | Obtém o status de um job individual |
 | `POST` | `/api/admin/cron/:id/trigger` | Dispara um job manualmente — `409` enquanto ele já está em execução. `?async=1` responde `202` assim que a execução começou |
-| `GET` | `/api/admin/cron/:id/logs` | Obtém o histórico de execução (`?limit=N`), dos últimos 30 dias. `503` quando `rebase.cron_logs` não pode ser lida, em vez de um histórico vazio |
+| `GET` | `/api/admin/cron/:id/logs` | Obtém o histórico de execução (`?limit=N`), dos últimos 30 dias. `503` quando `cora.cron_logs` não pode ser lida, em vez de um histórico vazio |
 | `PUT` | `/api/admin/cron/:id` | Pausa ou retoma um job em todos os processos (`{ "enabled": false }`); `null` volta a seguir o código |
 
 ### Exemplo: Listar Todos os Jobs

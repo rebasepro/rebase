@@ -1,5 +1,5 @@
 ---
-sourceHash: b83d2e7f80cdf8e5
+sourceHash: 5b3f7fa3a37aefc9
 title: Consultando relações
 sidebar_label: Relações
 description: "Inclua entidades relacionadas em uma consulta e leia uma tabela filha por meio de seu pai com os acessadores de relação do SDK."
@@ -381,7 +381,7 @@ políticas ocultam não corresponde a um filtro e não contribui para um agregad
 
 Uma ressalva, apenas na direção **negativa**: "nenhuma linha relacionada corresponde" e "nenhuma
 linha relacionada *que este leitor possa ver* corresponde" são a mesma sentença. Uma tabela de destino
-com row-level security e sem nenhuma política de `SELECT` para `rebase_user` é opaca, portanto
+com row-level security e sem nenhuma política de `SELECT` para `cora_user` é opaca, portanto
 toda linha parece não correspondente e um filtro `!=` / `not-in` reporta em excesso. Nada
 vaza — as próprias políticas da tabela listada ainda decidem quais linhas sequer existem,
 e a direção positiva retorna nada corretamente. A correção é uma política de `SELECT` no destino. O Corabase deriva uma para um many-to-many declarado; um esquema manual precisa fornecê-la.

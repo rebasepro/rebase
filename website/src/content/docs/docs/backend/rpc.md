@@ -136,7 +136,7 @@ Values are spelled as `/api/data` spells them: a `timestamptz` in RFC 3339, a
 
 Each call opens a transaction as the caller, with the same identity the data
 API uses, so a `SECURITY INVOKER` function (the default) sees exactly the rows
-the caller's policies give them, and `rebase.uid()` inside it is the caller.
+the caller's policies give them, and `cora.uid()` inside it is the caller.
 An anonymous caller of a public RPC runs as the anonymous identity: a policy
 that requires a user hides every row from it. A `SECURITY DEFINER` function
 runs as the role that owns it, which is how a function hands an anonymous

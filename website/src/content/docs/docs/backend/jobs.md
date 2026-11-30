@@ -6,7 +6,7 @@ description: A durable, Postgres-backed job queue — work that survives a resta
 
 ## Overview
 
-A job is a row in `rebase.jobs`. It is claimed by exactly one worker, retried
+A job is a row in `cora.jobs`. It is claimed by exactly one worker, retried
 with a widening delay if its handler throws, and left in the table when it
 finally gives up so somebody can look at it.
 
@@ -116,7 +116,7 @@ be what you get by default.
 
 ```sql
 SELECT task, attempts, last_error, updated_at
-FROM rebase.jobs WHERE status = 'failed'
+FROM cora.jobs WHERE status = 'failed'
 ORDER BY updated_at DESC;
 ```
 
@@ -215,7 +215,7 @@ jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx
 ```
 
 Only the webhook's **id** is stored on the job, never the webhook itself — its
-signing secret would otherwise sit in `rebase.jobs` in cleartext for as long as
+signing secret would otherwise sit in `cora.jobs` in cleartext for as long as
 retention keeps the row, and a webhook edited between the enqueue and the
 delivery should go out as it is now. Passing `ctx` as the second argument makes
 each attempt send its own `X-Webhook-Attempt`; every attempt at one delivery sends

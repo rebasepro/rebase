@@ -1,5 +1,5 @@
 ---
-sourceHash: 3bacc8fe7a8b868f
+sourceHash: a041a012efdd0459
 title: Déployer Corabase sur Out Plane
 description: Déployez un projet cora init sur Out Plane — une application créée à partir de votre dépôt, le PostgreSQL managé d'Out Plane et le téléversement de fichiers dans un bucket Out Plane.
 sidebar_label: Out Plane
@@ -49,9 +49,9 @@ postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 
 ### Le rôle vers lequel Corabase bascule
 
-Corabase applique la sécurité au niveau des lignes (*row-level security*) en basculant chaque requête authentifiée vers un rôle restreint, `rebase_user`. Au premier démarrage, le runtime crée ce rôle, accorde au rôle de votre chaîne de connexion le droit de basculer vers lui, et vérifie que le basculement fonctionne avant de traiter la moindre requête. Il n'y a rien à exécuter manuellement.
+Corabase applique la sécurité au niveau des lignes (*row-level security*) en basculant chaque requête authentifiée vers un rôle restreint, `cora_user`. Au premier démarrage, le runtime crée ce rôle, accorde au rôle de votre chaîne de connexion le droit de basculer vers lui, et vérifie que le basculement fonctionne avant de traiter la moindre requête. Il n'y a rien à exécuter manuellement.
 
-Si le premier démarrage s'arrête avec une erreur `AppRoleSetupError` mentionnant `rebase_user`, cela signifie que le rôle de votre chaîne de connexion n'est pas autorisé à créer des rôles ou à s'accorder le basculement. L'erreur affiche le code SQL à exécuter à la place : exécutez-le une fois, avec un rôle de la base de données pouvant créer des rôles, puis redéployez.
+Si le premier démarrage s'arrête avec une erreur `AppRoleSetupError` mentionnant `cora_user`, cela signifie que le rôle de votre chaîne de connexion n'est pas autorisé à créer des rôles ou à s'accorder le basculement. L'erreur affiche le code SQL à exécuter à la place : exécutez-le une fois, avec un rôle de la base de données pouvant créer des rôles, puis redéployez.
 
 Si vos tables déclarent une colonne `col.vector()`, la base de données a besoin de l'extension pgvector. Le projet généré initialement n'en déclare aucune.
 

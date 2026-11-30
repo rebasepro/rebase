@@ -1,5 +1,5 @@
 ---
-sourceHash: e0bc4dcd3c45357e
+sourceHash: b631df6bbb6bcfe6
 title: "API dei Cron Job"
 sidebar_label: "API dei Cron Job"
 description: "Elenca, avvia, metti in pausa e riprendi i cron job tramite l'API REST, oppure con il client.cron dell'SDK tipizzato."
@@ -22,7 +22,7 @@ Vedi [Ruoli e scope](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/cron` | Elenca tutti i cron job registrati |
 | `GET` | `/api/admin/cron/:id` | Recupera lo stato di un singolo job |
 | `POST` | `/api/admin/cron/:id/trigger` | Avvia manualmente un job — `409` mentre è già in esecuzione. `?async=1` risponde `202` appena l'esecuzione è partita |
-| `GET` | `/api/admin/cron/:id/logs` | Ottieni la cronologia delle esecuzioni (`?limit=N`), degli ultimi 30 giorni. `503` quando `rebase.cron_logs` non può essere letto, anziché una cronologia vuota |
+| `GET` | `/api/admin/cron/:id/logs` | Ottieni la cronologia delle esecuzioni (`?limit=N`), degli ultimi 30 giorni. `503` quando `cora.cron_logs` non può essere letto, anziché una cronologia vuota |
 | `PUT` | `/api/admin/cron/:id` | Mette in pausa o riprende un job ovunque (`{ "enabled": false }`); `null` torna a seguire il codice |
 
 ### Esempio: Elencare tutti i job

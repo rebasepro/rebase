@@ -31,14 +31,14 @@ If the cluster requires TLS, add `?sslmode=no-verify` to the end: encrypted, wit
 
 #### Create the role Corabase switches to
 
-Corabase enforces row-level security by switching each signed-in request to a restricted role, `rebase_user`. `gen_user` has to be allowed to create that role and to switch into it.
+Corabase enforces row-level security by switching each signed-in request to a restricted role, `cora_user`. `gen_user` has to be allowed to create that role and to switch into it.
 
 1. On the cluster's **Users** tab, give `gen_user` the **CREATE ROLE** privilege. Hostman's smallest configuration (1 CPU, 1 GB RAM, 20 GB) does not allow adding users or databases. If it will not let you grant the privilege, choose the next configuration up.
 2. Connect once as `gen_user` with `psql`, before the first deploy, and run:
 
    ```sql
-   CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-   GRANT rebase_user TO gen_user WITH SET TRUE, INHERIT FALSE;
+   CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+   GRANT cora_user TO gen_user WITH SET TRUE, INHERIT FALSE;
    ```
 
    The database is on a private network, so run this from a cloud server in the same network, or turn on public access for the duration.

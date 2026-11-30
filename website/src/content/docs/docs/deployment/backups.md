@@ -80,7 +80,7 @@ Every backup writes a second file beside the dump:
 `rebase-<db>-<…>Z.globals.sql`, produced by
 `pg_dumpall --globals-only --no-role-passwords`. A per-database `pg_dump`
 cannot include cluster-wide roles, and the dump's grants and row-level-security
-policies name one — `rebase_user`. Restored into a new Postgres without it, the
+policies name one — `cora_user`. Restored into a new Postgres without it, the
 first `GRANT` to that role fails and the restore stops.
 
 Keep the two files together. The CLI uploads and restores them as a pair, a
@@ -91,7 +91,7 @@ specific `pg_dumpall` binary.
 
 ### What is in it
 
-All of the database, the `rebase` schema included. That schema holds every
+All of the database, the `cora` schema included. That schema holds every
 user account and the rest of auth, API keys, record history, the job queue,
 cron logs, and the functions your RLS policies and change-capture triggers
 call. A dump without it has no users, and cannot be restored into an empty
@@ -241,7 +241,7 @@ the restore replaces what the backup holds as one transaction. It drops each
 schema the backup creates whole (`rebase`, say), and each table the backup
 creates in a schema it does not (`public`), with `CASCADE`, then restores the
 dump in the same transaction. Before it asks, it names what that drops that the
-backup does not hold, such as `rebase.atlas_schema_revisions` from
+backup does not hold, such as `cora.atlas_schema_revisions` from
 `cora db migrate`, a function, type or sequence in a replaced schema, or a
 view or foreign key elsewhere that references one of the backup's tables. A restore that stops anywhere is rolled back, and it says
 the database holds what it held before. It runs the dump through `psql`, which
@@ -302,7 +302,7 @@ What it says about the job:
   job in Scheduled jobs, and resuming it there turns it back on.
 - A job the scheduler refused, for an invalid schedule, timezone or timeout,
   is reported with the reason. It never runs until its cron file is fixed.
-- When the run history in `rebase.cron_logs` cannot be read, the panel says
+- When the run history in `cora.cron_logs` cannot be read, the panel says
   so, rather than that the backup has not run yet.
 
 The list is read by the server process that answers `GET /api/admin/backups`,

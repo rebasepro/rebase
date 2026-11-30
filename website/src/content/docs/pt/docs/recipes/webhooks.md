@@ -1,5 +1,5 @@
 ---
-sourceHash: 56c8f728c98b7443
+sourceHash: 57ff72e5ef048f5c
 title: "Receita: Integração de Webhooks"
 sidebar_label: Webhooks
 description: Use table hooks para enviar webhooks para serviços externos quando os dados mudarem, sem manter a transação de escrita aberta.
@@ -20,7 +20,7 @@ Portanto: nunca use `await` em uma requisição HTTP de saída em um hook. Enfil
 
 O `WebhookDispatcher` é exportado de `@corabase/server`. `enqueueEntityChange` retorna imediatamente — o POST acontece assim que a escrita faz commit, nunca para uma que sofre rollback — e o dispatcher valida o destino, assina o payload, limita cada tentativa com um prazo (deadline) e tenta novamente em caso de falha.
 
-Forneça a ele a fila de jobs do backend e cada entrega se tornará uma linha em `rebase.jobs`: ela sobrevive a um deploy ou a uma falha (crash), é tentada novamente com backoff pelo worker da instância que a reivindicar, e um receptor fora do ar por um dia custa linhas, não memória. Ative a fila com `jobs: { enabled: true }` em `initializeCorabaseBackend`, e conecte o dispatcher assim que ele retornar:
+Forneça a ele a fila de jobs do backend e cada entrega se tornará uma linha em `cora.jobs`: ela sobrevive a um deploy ou a uma falha (crash), é tentada novamente com backoff pelo worker da instância que a reivindicar, e um receptor fora do ar por um dia custa linhas, não memória. Ative a fila com `jobs: { enabled: true }` em `initializeCorabaseBackend`, e conecte o dispatcher assim que ele retornar:
 
 ```typescript
 import {
@@ -72,7 +72,7 @@ export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
 }
 ```
 
-Apenas o id do webhook é armazenado no job, portanto seu segredo de assinatura nunca fica em `rebase.jobs`. Um destino recusado pelo dispatcher, ou um receptor que responde com redirecionamento, é enviado para a fila de mensagens mortas (dead-letter) após uma tentativa com o motivo; qualquer outro caso é tentado novamente como qualquer job. Consulte [Webhooks duráveis](/docs/backend/jobs#durable-webhooks).
+Apenas o id do webhook é armazenado no job, portanto seu segredo de assinatura nunca fica em `cora.jobs`. Um destino recusado pelo dispatcher, ou um receptor que responde com redirecionamento, é enviado para a fila de mensagens mortas (dead-letter) após uma tentativa com o motivo; qualquer outro caso é tentado novamente como qualquer job. Consulte [Webhooks duráveis](/docs/backend/jobs#durable-webhooks).
 
 `setTableHooks` **substitui** os hooks que a tabela `orders` declara. Se ela declarar algum, mantenha-os: passe `composeTableHooks(declared, { afterSave })`, com `composeTableHooks` de `@corabase/common` e `declared` sendo os próprios `hooks` da tabela (`orders.config.hooks`). Consulte [Combinando conjuntos de hooks](/docs/collections/callbacks/#combining-hook-sets).
 

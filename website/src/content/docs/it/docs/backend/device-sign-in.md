@@ -1,5 +1,5 @@
 ---
-sourceHash: 2cf0681cfd34b31b
+sourceHash: 0aa1643da63441ed
 title: Accesso da dispositivo
 sidebar_label: Accesso da dispositivo
 description: "Consenti a un terminale o a un altro dispositivo privo di browser di accedere tramite uno con browser: un codice breve, un link e l'approvazione di un utente autenticato. Il Device Authorization Grant di RFC 8628, come utilizzato da cora cloud login."
@@ -50,7 +50,7 @@ Cosa garantisce la sicurezza:
 
 - **L'approvazione richiede una sessione attiva** e il dispositivo ottiene quell'account. Mostra sulla pagina il codice, il nome del dispositivo e l'origine della richiesta, e consiglia di approvare solo un codice mostrato dal proprio dispositivo: l'attacco tipico contro questo flusso consiste in un malintenzionato che invia a qualcuno un link per approvare il dispositivo del malintenzionato stesso.
 - **Il secondo fattore viene mantenuto.** Un account con un fattore verificato può approvare solo da una sessione `aal2`, e la sessione del dispositivo eredita il livello della sessione che l'ha approvata.
-- **Dieci minuti, deciso una sola volta, rilasciato una sola volta.** Il codice del dispositivo viene memorizzato sotto forma di hash in `rebase.auth_device_logins`, inaccessibile al ruolo RLS.
+- **Dieci minuti, deciso una sola volta, rilasciato una sola volta.** Il codice del dispositivo viene memorizzato sotto forma di hash in `cora.auth_device_logins`, inaccessibile al ruolo RLS.
 - **Un'approvazione termina insieme alle sessioni dell'account.** Finché il dispositivo non la recupera, un'approvazione è una credenziale. La disconnessione da tutte le sessioni, una modifica o reimpostazione della password e la prima verifica di un indirizzo non verificato da parte del proprietario terminano ciascuna ogni sessione; un'approvazione effettuata prima di tali eventi non restituisce nulla al dispositivo (`invalid_grant`): dovrà ripartire da capo.
 - **Polling cadenzato.** Se un dispositivo effettua il polling più velocemente del proprio intervallo, riceve la risposta `slow_down` e il suo intervallo aumenta di cinque secondi.
 - Il polling restituisce sempre la sessione nel corpo della risposta, a prescindere da quanto impostato in `cookieAuth`: un dispositivo non possiede un cookie jar.

@@ -1,5 +1,5 @@
 ---
-sourceHash: 395b259dcf098704
+sourceHash: 239d88428649dd18
 title: Cronologia entità
 sidebar_label: Cronologia entità
 description: "Traccia ogni modifica apportata alle tue entità con un audit trail completo: chi ha modificato cosa, quando e l'entità completa prima e dopo."
@@ -65,7 +65,7 @@ Una vista non può tracciare la cronologia: non viene mai scritta.
 
 ## Come funziona
 
-1. Il backend crea automaticamente una tabella `rebase.entity_history`.
+1. Il backend crea automaticamente una tabella `cora.entity_history`.
 2. A ogni creazione, aggiornamento o eliminazione (create, update, delete), viene registrata una voce contenente:
    - L'ID dell'entità e lo slug della tabella (in `table_name`)
    - I valori dell'entità successivi alla modifica (`values`; per una delete, l'entità
@@ -141,7 +141,7 @@ La retention viene applicata in due punti:
 GET /api/data/:slug/:entityId/history
 ```
 
-Restituisce un elenco di voci della cronologia per un'entità specifica, ordinate a partire dalla più recente. Le voci registrate da un'unica transazione — una create e l'update successivo in un unico `_batch`, un revert e il relativo revert — vengono restituite nell'ordine in cui sono state scritte: il timestamp `updated_at` di ciascuna voce è successivo a quello della voce precedente della riga. Un database esistente riceve questo comportamento al successivo avvio di provisioning, o con un'esecuzione di `CORABASE_PROVISION_ONLY=true`, che sostituisce la funzione `rebase.record_history`; una distribuzione che non esegue mai il provisioning mantiene il vecchio ordinamento fino a quel momento. Le voci registrate prima di allora mantengono il loro ordine.
+Restituisce un elenco di voci della cronologia per un'entità specifica, ordinate a partire dalla più recente. Le voci registrate da un'unica transazione — una create e l'update successivo in un unico `_batch`, un revert e il relativo revert — vengono restituite nell'ordine in cui sono state scritte: il timestamp `updated_at` di ciascuna voce è successivo a quello della voce precedente della riga. Un database esistente riceve questo comportamento al successivo avvio di provisioning, o con un'esecuzione di `CORABASE_PROVISION_ONLY=true`, che sostituisce la funzione `cora.record_history`; una distribuzione che non esegue mai il provisioning mantiene il vecchio ordinamento fino a quel momento. Le voci registrate prima di allora mantengono il loro ordine.
 
 ```json
 {
@@ -222,7 +222,7 @@ entità. Prima di questo meccanismo, la cronologia di un'entità che non veniva 
 come tutte quelle eliminate — non veniva sottoposta ad alcun pruning. La scansione (sweep):
 
 - viene eseguita su un'istanza della flotta ogni ora, sui processi che gestiscono i
-  job pianificati (reclama la propria ora in `rebase.cron_claims`, come fa un'esecuzione cron),
+  job pianificati (reclama la propria ora in `cora.cron_claims`, come fa un'esecuzione cron),
   la prima volta all'avvio del backend;
 - elimina in batch da 5.000 voci, una query per batch, fino a quando un batch non restituisce
   meno voci del limite, ignorando le voci occupate da un'altra scansione — in questo modo una prima scansione

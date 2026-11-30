@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a43a99519a0fec3
+sourceHash: f62d414fedb4230b
 title: Commandes de base de données
 sidebar_label: Commandes de base de données
 description: Les commandes cora db — push, generate et migrate, sauvegardes et restaurations, extraction d'une copie, chaîne de connexion, base de données de développement gérée et branches.
@@ -27,9 +27,9 @@ cora db push
 
 Cette commande ne touche pas à ce que les déclarations de vos tables ne décrivent pas : les autres tables et vues, les index que vous avez écrits, ainsi que les contraintes CHECK et EXCLUDE sur une table déclarée, qu'une déclaration ne peut pas exprimer. Consultez [`cora db push`](/docs/cli/schema/#cora-db-push) pour connaître ce qu'elle applique et ce qu'elle ignore.
 
-Le code SQL qu'une déclaration de table ne peut pas formuler (fonctions, déclencheurs/triggers, contraintes CHECK, autorisations/grants) se place dans `backend/sql/*.sql`. Le push applique ces fichiers dans l'ordre alphabétique de leurs noms, après les tables et les vues et avant les stratégies (policies), de sorte qu'une stratégie puisse appeler une fonction définie par un fichier. Chaque fichier est consigné par son nom et son empreinte (hash) dans `rebase.sql_files` et n'est réexécuté que lorsqu'il change, dans sa propre transaction : un fichier qui échoue fait l'objet d'un rollback et interrompt le push. Écrivez des fichiers pouvant être réexécutés sans risque (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS` avant `CREATE TRIGGER`). Un fichier dont le nom commence par `_` est un brouillon et n'est pas appliqué. La suppression d'un fichier n'annule rien de ce qu'il a effectué. `--dry-run` liste les fichiers qui seraient appliqués.
+Le code SQL qu'une déclaration de table ne peut pas formuler (fonctions, déclencheurs/triggers, contraintes CHECK, autorisations/grants) se place dans `backend/sql/*.sql`. Le push applique ces fichiers dans l'ordre alphabétique de leurs noms, après les tables et les vues et avant les stratégies (policies), de sorte qu'une stratégie puisse appeler une fonction définie par un fichier. Chaque fichier est consigné par son nom et son empreinte (hash) dans `cora.sql_files` et n'est réexécuté que lorsqu'il change, dans sa propre transaction : un fichier qui échoue fait l'objet d'un rollback et interrompt le push. Écrivez des fichiers pouvant être réexécutés sans risque (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS` avant `CREATE TRIGGER`). Un fichier dont le nom commence par `_` est un brouillon et n'est pas appliqué. La suppression d'un fichier n'annule rien de ce qu'il a effectué. `--dry-run` liste les fichiers qui seraient appliqués.
 
-Un déploiement applique les mêmes fichiers : `cora build` les intègre dans le bundle, et le démarrage du serveur exécute chaque fichier nouveau ou modifié après les tables et l'authentification et avant les stratégies, le tout enregistré dans la même table `rebase.sql_files`. La transaction de chaque fichier acquiert d'abord un advisory lock, de sorte que plusieurs instances démarrant en même temps, ou un push pendant un déploiement, n'exécutent chaque fichier qu'une seule fois. Un fichier peut s'exécuter pendant 15 minutes au maximum. Un fichier en échec bloque le démarrage et son nom est indiqué. `cora dev` les applique également au démarrage. Une application qui construit son propre backend indique le répertoire avec `createPostgresAdapter({ sqlDir: "backend/sql" })`. Rien n'est appliqué avec `CORABASE_PROVISION=false` ou `CORABASE_MIGRATE_ON_BOOT=none`.
+Un déploiement applique les mêmes fichiers : `cora build` les intègre dans le bundle, et le démarrage du serveur exécute chaque fichier nouveau ou modifié après les tables et l'authentification et avant les stratégies, le tout enregistré dans la même table `cora.sql_files`. La transaction de chaque fichier acquiert d'abord un advisory lock, de sorte que plusieurs instances démarrant en même temps, ou un push pendant un déploiement, n'exécutent chaque fichier qu'une seule fois. Un fichier peut s'exécuter pendant 15 minutes au maximum. Un fichier en échec bloque le démarrage et son nom est indiqué. `cora dev` les applique également au démarrage. Une application qui construit son propre backend indique le répertoire avec `createPostgresAdapter({ sqlDir: "backend/sql" })`. Rien n'est appliqué avec `CORABASE_PROVISION=false` ou `CORABASE_MIGRATE_ON_BOOT=none`.
 
 :::caution
 `db push` modifie directement la base de données sans fichiers de migration. Utilisez `db generate` + `db migrate` pour la production.
@@ -98,7 +98,7 @@ Une colonne soumise à un index unique reçoit une valeur distincte par ligne, e
 Un indicateur non pris en charge par `pull` est rejeté avant toute lecture ou copie, en suggérant celui qui était probablement visé : `--anonymise` répond « did you mean --anonymize? » et sort avec le code 1.
 Sur `pull` comme sur toute autre commande, un commutateur auquel on attribue une valeur est interprété : `--anonymize=true` ou `=1` l'active, `--anonymize=false` ou `=0` le désactive, et toute autre valeur est rejetée.
 
-`pg_dump` omettant les privilèges, la copie arriverait avec les stratégies RLS de la source mais sans aucun des droits sous-jacents — chaque lecture en tant que `rebase_user` échouerait alors avec `permission denied`. Le pull reprovisionne ensuite le rôle applicatif en utilisant la même routine que le démarrage et `cora db push`, garantissant ainsi que les tables internes de Corabase restent révoquées comme il se doit.
+`pg_dump` omettant les privilèges, la copie arriverait avec les stratégies RLS de la source mais sans aucun des droits sous-jacents — chaque lecture en tant que `cora_user` échouerait alors avec `permission denied`. Le pull reprovisionne ensuite le rôle applicatif en utilisant la même routine que le démarrage et `cora db push`, garantissant ainsi que les tables internes de Corabase restent révoquées comme il se doit.
 
 La cible est systématiquement la base de données de développement locale de ce projet et ne peut pas être changée : `--database-url` est refusée plutôt qu'acceptée, empêchant ainsi tout « pull vers la production ». `--from` est la seule direction possible.
 
@@ -141,11 +141,35 @@ Migrez les requêtes de cette base de données d'un rôle Postgres à un autre :
 cora db request-role migrate --to <role[,role]> [--dry-run] [--yes]
 ```
 
-Les requêtes s'exécutent sous l'identité `rebase_user`, à moins que le projet ne spécifie un autre rôle (`CORABASE_RLS_REQUEST_ROLE` ou `rls.requestRole`). Un rôle appartenant à l'ensemble du cluster, les projets qui en partagent un doivent disposer chacun du leur. Le premier démarrage de provisionnement consigne le rôle dans la base de données, et un démarrage ultérieur configuré avec un autre rôle refusera de se lancer tant que la base n'aura pas été migrée.
+Les requêtes s'exécutent sous l'identité `cora_user`, à moins que le projet ne spécifie un autre rôle (`CORABASE_RLS_REQUEST_ROLE` ou `rls.requestRole`). Un rôle appartenant à l'ensemble du cluster, les projets qui en partagent un doivent disposer chacun du leur. Le premier démarrage de provisionnement consigne le rôle dans la base de données, et un démarrage ultérieur configuré avec un autre rôle refusera de se lancer tant que la base n'aura pas été migrée.
 
-La commande effectue la migration depuis le rôle consigné dans la base, ou depuis `rebase_user`. En une seule transaction, elle crée le nouveau rôle s'il est manquant, autorise la connexion à basculer vers lui, réattribue dans cette base de données uniquement chaque privilège détenu par l'ancien rôle, réoriente les stratégies qui le mentionnent et enregistre le nouveau rôle. L'ancien rôle demeure intact, car une autre base de données du cluster peut l'utiliser. Ensuite, la commande affiche les instructions `REVOKE` qui révoquent ici les privilèges de l'ancien rôle, à exécuter dès lors que plus rien n'en dépend.
+La commande effectue la migration depuis le rôle consigné dans la base, ou depuis `cora_user`. En une seule transaction, elle crée le nouveau rôle s'il est manquant, autorise la connexion à basculer vers lui, réattribue dans cette base de données uniquement chaque privilège détenu par l'ancien rôle, réoriente les stratégies qui le mentionnent et enregistre le nouveau rôle. L'ancien rôle demeure intact, car une autre base de données du cluster peut l'utiliser. Ensuite, la commande affiche les instructions `REVOKE` qui révoquent ici les privilèges de l'ancien rôle, à exécuter dès lors que plus rien n'en dépend.
 
 `--dry-run` affiche les instructions ainsi que les `REVOKE` sans rien modifier. Sur un terminal, une confirmation est demandée ; hors terminal, l'opération est refusée en l'absence de `--yes`. Définissez ensuite `CORABASE_RLS_REQUEST_ROLE` avec le nouveau rôle sur chaque serveur utilisant la base de données. Voir [Exécution sur une base de données existante ou partagée](/docs/deployment/existing-database/).
+
+### `cora db schema-rename`
+
+Déplace une base, à part, du schéma `rebase` (avant la 0.40) vers `cora`, ou l'inverse :
+
+```bash
+cora db schema-rename [--revert] [--yes]
+```
+
+Un démarrage qui provisionne, `cora db push` et `cora db migrate` effectuent déjà ce
+déplacement la première fois qu'ils rencontrent une base ; c'est le même déplacement pour un
+déploiement dont les serveurs ne provisionnent pas (`CORABASE_PROVISION=false`). Il renomme
+le schéma en une transaction et crée le schéma de compatibilité `rebase` ; il vérifie
+d'abord que `cora_user` existe ou peut être créé, et refuse en affichant le SQL à exécuter
+sinon, avant de modifier quoi que ce soit. Sur une base déjà en `cora`, il ne fait que
+mettre à jour le schéma de compatibilité.
+
+`--revert` est le chemin du retour, pour revenir à la 0.39 : il supprime le schéma de
+compatibilité (refusé, en les nommant, si quelque chose chez vous en dépend), renomme
+`cora` en `rebase`, ramène le tampon du schéma d'authentification à 2 et rétablit les rôles
+de requête que la version précédente avait enregistrés, en une transaction. Arrêtez d'abord
+tous les serveurs 0.40 : un serveur démarré ensuite redéplace la base vers l'avant. Sur un
+terminal, il demande d'abord ; sans terminal, il refuse sans `--yes`. Voir
+[Passer de la 0.39 à la 0.40](/docs/upgrading/0-39-to-0-40/).
 
 ### `cora db provision --print`
 
@@ -155,7 +179,7 @@ Affichez le SQL configurant le ou les rôles de requête pour cette base de donn
 cora db provision --print > request-role.sql
 ```
 
-Pour chaque rôle de requête, la commande affiche les instructions qui créent le rôle, autorisent le rôle de connexion à basculer vers celui-ci et, selon le réglage par défaut `grants: "schema"`, lui attribuent les schémas `public` et `rebase`. Les rôles correspondent à `CORABASE_RLS_REQUEST_ROLE` lorsqu'il est défini, sinon à ceux consignés en base lors d'un démarrage, sinon à `rebase_user`. Les explications sont rédigées sous forme de commentaires SQL, rendant la sortie directement exécutable telle quelle. Elle lit le rôle de connexion et n'exécute rien d'autre. `--print` est obligatoire. Associez cette option à `CORABASE_RLS_PROVISION_ROLE=never` lorsque les rôles sont créés par un DBA ou par du code d'infrastructure.
+Pour chaque rôle de requête, la commande affiche les instructions qui créent le rôle, autorisent le rôle de connexion à basculer vers celui-ci et, selon le réglage par défaut `grants: "schema"`, lui attribuent les schémas `public` et `rebase`. Les rôles correspondent à `CORABASE_RLS_REQUEST_ROLE` lorsqu'il est défini, sinon à ceux consignés en base lors d'un démarrage, sinon à `cora_user`. Les explications sont rédigées sous forme de commentaires SQL, rendant la sortie directement exécutable telle quelle. Elle lit le rôle de connexion et n'exécute rien d'autre. `--print` est obligatoire. Associez cette option à `CORABASE_RLS_PROVISION_ROLE=never` lorsque les rôles sont créés par un DBA ou par du code d'infrastructure.
 
 ### `cora db branch`
 
@@ -174,7 +198,7 @@ cora db branch prune [--older-than 14d] [--include-dev-diff]
 PostgreSQL refuse de copier ou de supprimer une base de données à laquelle un autre processus est connecté, cet « autre processus » étant généralement votre propre `cora dev`. `create` et `delete` indiquent ce qui maintient la base de données ouverte ; `--force` déconnecte ces sessions préalablement.
 
 Chaque branche constituant une copie complète sur le disque, il est nécessaire de faire du nettoyage. `prune` supprime trois éléments : une entrée dont la base de données a été supprimée en dehors de Corabase, une base de données de branche dont l'entrée n'a jamais été inscrite, et — uniquement avec `--older-than` — les branches dépassant l'ancienneté spécifiée. Elle demande confirmation avant toute suppression sauf si vous passez `--yes`. Sans terminal interactif pour demander confirmation, par exemple dans un environnement de CI, elle ne supprime rien, indique de renseigner `--yes` et quitte avec le code 1.
-`list` et `info` sont en lecture seule : une base de données sur laquelle aucune branche n'a été créée n'en contient aucune, et ces commandes n'y créent aucun schéma `rebase`.
+`list` et `info` sont en lecture seule : une base de données sur laquelle aucune branche n'a été créée n'en contient aucune, et ces commandes n'y créent aucun schéma `cora`.
 
 `diff` met en évidence ce qu'une branche a modifié par rapport à la base de données dont elle est issue : les tables, colonnes, contraintes, index, déclencheurs (triggers), stratégies RLS, types énumérés, vues et fonctions ajoutés, supprimés ou modifiés, ainsi que par table les lignes insérées, mises à jour et supprimées. Les lignes modifiées indépendamment par le parent depuis la séparation sont décomptées à part, et les lignes modifiées des deux côtés constituent des conflits. `--json` affiche l'intégralité du diff, jusqu'à concurrence de `--sample-limit` lignes par table (100 par défaut). Elle lit les deux bases sans en modifier aucune ; la fusion s'effectue dans Studio — voir [Examiner et fusionner une branche](/docs/backend/branching/#reviewing-and-merging-a-branch).
 

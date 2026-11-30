@@ -42,7 +42,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-That creates the `rebase.push_subscriptions` table at boot and mounts the
+That creates the `cora.push_subscriptions` table at boot and mounts the
 routes under `/api/push`.
 
 ### Keys
@@ -272,7 +272,7 @@ export default defineCron({
 ```
 
 When a browser unsubscribes or its push service drops it, its row in
-`rebase.push_subscriptions` goes, and `sendToSubscriptions` skips an id it no
+`cora.push_subscriptions` goes, and `sendToSubscriptions` skips an id it no
 longer has. Your own row stays until you remove it. Compare against
 `subscriptionsOf(userId)` when you tidy up.
 
@@ -313,12 +313,12 @@ await initializeCorabaseBackend({
 
 ## The table
 
-`rebase.push_subscriptions` has one row per browser: `id` (a hash of the
+`cora.push_subscriptions` has one row per browser: `id` (a hash of the
 endpoint), `user_id`, `endpoint`, the browser's `p256dh` and `auth` keys, `lang`,
 `user_agent`, `created_at`, `updated_at` and `last_sent_at`.
 
 The server writes it. Row-level security limits the request roles to reading and
-deleting their own rows (`user_id = rebase.uid()`), so
+deleting their own rows (`user_id = cora.uid()`), so
 [SQL run as the caller](/docs/backend/scripts/) sees that user's browsers and no
 one else's, and cannot insert.
 

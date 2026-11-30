@@ -1,5 +1,5 @@
 ---
-sourceHash: f5adf96d89fbe665
+sourceHash: 7be25acfdf63895b
 title: KI & Agenten
 sidebar_label: Übersicht
 description: Was Corabase für KI-Coding-Assistenten und autonome Agenten bereitstellt – ein MCP-Server, projektlokale Agent Skills, vorgefertigte Anweisungsdateien und das Berechtigungsmodell, das bestimmt, worauf ein Agent tatsächlich zugreifen kann.
@@ -40,7 +40,7 @@ Corabase versieht diese Zugangsdaten mit zwei unabhängigen Schranken:
    getrennt von `data:write` – und meist die Berechtigung, die man einem Agenten
    vorenthalten möchte, der ansonsten Einträge bearbeiten darf.
 2. **Row-Level Security (RLS).** API-Schlüssel umgehen RLS nicht. Ein Schlüssel verbindet sich
-   wie jeder andere Aufrufer über die Postgres-Rolle `rebase_user`, sodass deine
+   wie jeder andere Aufrufer über die Postgres-Rolle `cora_user`, sodass deine
    Richtlinien weiterhin bestimmen, welche Zeilen zurückgegeben werden.
 
 Beide müssen eine Anfrage erlauben. Keines von beiden ersetzt das andere, und die zweite

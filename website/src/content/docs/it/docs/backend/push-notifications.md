@@ -1,5 +1,5 @@
 ---
-sourceHash: 7ada8cdb619abbe2
+sourceHash: ca566b7435b4fa0a
 title: Notifiche push
 sidebar_label: Notifiche push
 description: Web Push per i browser dei tuoi utenti — Chrome, Firefox, Edge e Safari su iPhone, iPad e Mac — inviate da funzioni e cron job con rebase.push.
@@ -38,7 +38,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Questo crea la tabella `rebase.push_subscriptions` all'avvio e monta le route sotto `/api/push`.
+Questo crea la tabella `cora.push_subscriptions` all'avvio e monta le route sotto `/api/push`.
 
 ### Chiavi
 
@@ -232,7 +232,7 @@ export default defineCron({
 });
 ```
 
-Quando un browser annulla l'iscrizione o il suo servizio push la elimina, la riga corrispondente in `rebase.push_subscriptions` viene rimossa e `sendToSubscriptions` ignora gli id non più presenti. La tua riga personalizzata rimane finché non la rimuovi. Effettua un confronto con `subscriptionsOf(userId)` durante le operazioni di pulizia.
+Quando un browser annulla l'iscrizione o il suo servizio push la elimina, la riga corrispondente in `cora.push_subscriptions` viene rimossa e `sendToSubscriptions` ignora gli id non più presenti. La tua riga personalizzata rimane finché non la rimuovi. Effettua un confronto con `subscriptionsOf(userId)` durante le operazioni di pulizia.
 
 ## Route
 
@@ -260,9 +260,9 @@ await initializeCorabaseBackend({
 
 ## La tabella
 
-`rebase.push_subscriptions` contiene una riga per browser: `id` (un hash dell'endpoint), `user_id`, `endpoint`, le chiavi `p256dh` e `auth` del browser, `lang`, `user_agent`, `created_at`, `updated_at` e `last_sent_at`.
+`cora.push_subscriptions` contiene una riga per browser: `id` (un hash dell'endpoint), `user_id`, `endpoint`, le chiavi `p256dh` e `auth` del browser, `lang`, `user_agent`, `created_at`, `updated_at` e `last_sent_at`.
 
-Viene popolata dal server. La Row-level security limita i ruoli della richiesta alla sola lettura ed eliminazione delle proprie righe (`user_id = rebase.uid()`), quindi le [query SQL eseguite come chiamante](/docs/backend/scripts/) vedono solo i browser di quell'utente e di nessun altro, e non possono effettuare inserimenti.
+Viene popolata dal server. La Row-level security limita i ruoli della richiesta alla sola lettura ed eliminazione delle proprie righe (`user_id = cora.uid()`), quindi le [query SQL eseguite come chiamante](/docs/backend/scripts/) vedono solo i browser di quell'utente e di nessun altro, e non possono effettuare inserimenti.
 
 ## Invio tramite un servizio alternativo
 

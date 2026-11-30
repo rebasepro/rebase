@@ -1,5 +1,5 @@
 ---
-sourceHash: ae3d2ddd1ce1d8f4
+sourceHash: 93d0957de042e6d3
 title: Exécution sur une base de données existante ou partagée
 sidebar_label: Base de données existante ou partagée
 description: Exécutez Corabase sur une base de données PostgreSQL dont il n'est pas propriétaire — un cluster partagé avec d'autres applications, un second projet Corabase, Supabase ou une base de données verrouillée par un DBA — avec les paramètres rls, cora doctor --database et cora db request-role migrate.
@@ -8,27 +8,27 @@ description: Exécutez Corabase sur une base de données PostgreSQL dont il n'es
 ## Le problème
 
 Corabase exécute chaque requête authentifiée ou anonyme sous un rôle Postgres
-restreint unique, `rebase_user`, et laisse la sécurité au niveau des lignes
+restreint unique, `cora_user`, et laisse la sécurité au niveau des lignes
 (row-level security ou RLS) décider des lignes que cette requête peut voir. Le
 rôle de connexion est propriétaire des tables et contourne la RLS ; chaque
-requête bascule vers `rebase_user` au sein de sa transaction.
+requête bascule vers `cora_user` au sein de sa transaction.
 
 Cela fonctionne sur une base de données dont Corabase est le propriétaire
 exclusif : Corabase Cloud, la configuration Docker générée par `cora init`,
 la base de données de développement gérée. Cela repose sur deux hypothèses :
 
-1. Seul le serveur de ce projet peut devenir `rebase_user`.
-2. Seuls `rebase_user` et le propriétaire de la table touchent aux tables de Corabase.
+1. Seul le serveur de ce projet peut devenir `cora_user`.
+2. Seuls `cora_user` et le propriétaire de la table touchent aux tables de Corabase.
 
 Une base de données déjà exploitée par ailleurs enfreint souvent ces deux
 hypothèses :
 
 - **Les rôles appartiennent à l'ensemble du cluster, pas à une seule base de données.**
-  Deux projets Corabase sur un même cluster partagent le même `rebase_user`. Par
+  Deux projets Corabase sur un même cluster partagent le même `cora_user`. Par
   défaut, chaque rôle peut se connecter à chaque base de données, et n'importe
   qui peut définir les paramètres de session que lisent les politiques de
   Corabase ; ainsi, la connexion du projet A peut ouvrir la base de données du
-  projet B, basculer vers `rebase_user` et valider les politiques de B en tant
+  projet B, basculer vers `cora_user` et valider les politiques de B en tant
   qu'administrateur de B.
 - **Les privilèges (grants) couvrent des schémas entiers.** Par défaut, Corabase
   accorde au rôle de requête les privilèges `SELECT, INSERT, UPDATE, DELETE` sur
@@ -40,8 +40,8 @@ hypothèses :
   serveur, mais cela autorise également tout autre rôle détenant un droit sur la
   table, comme le rôle `anon` de Supabase via son API Data.
 - **Les politiques existantes basées sur les rôles ne s'appliquent jamais.** Une
-  politique écrite avec `TO authenticated` ne s'applique pas à `rebase_user`, car
-  `rebase_user` n'hérite pas des privilèges des autres rôles.
+  politique écrite avec `TO authenticated` ne s'applique pas à `cora_user`, car
+  `cora_user` n'hérite pas des privilèges des autres rôles.
 - **Certaines bases de données ne permettent pas du tout à l'application de créer des rôles.**
   Un administrateur de base de données (DBA) crée chaque rôle manuellement, ou
   les rôles sont gérés dans Terraform.
@@ -106,12 +106,12 @@ partagent un cluster.
 
 | Paramètre | Variable d'environnement | Valeur par défaut | Alternatives |
 |---|---|---|---|
-| `requestRole` | `CORABASE_RLS_REQUEST_ROLE` (un nom unique) | `"rebase_user"` | Tout nom de rôle. `{ anonymous, signedIn }` pour exécuter les appelants sans session sous un rôle et les appelants connectés sous un autre. Dans le code du driver, une fonction de l'identité de la requête. |
+| `requestRole` | `CORABASE_RLS_REQUEST_ROLE` (un nom unique) | `"cora_user"` | Tout nom de rôle. `{ anonymous, signedIn }` pour exécuter les appelants sans session sous un rôle et les appelants connectés sous un autre. Dans le code du driver, une fonction de l'identité de la requête. |
 | `requestRoles` | aucun | dérivé de `requestRole` | Chaque rôle qu'un `requestRole` sous forme de fonction peut renvoyer, afin que chacun puisse être provisionné, recevoir des privilèges et être vérifié. Obligatoire avec une fonction. |
 | `provisionRole` | `CORABASE_RLS_PROVISION_ROLE` | `"auto"` : crée le rôle s'il est manquant et accorde à cette connexion le droit de basculer vers lui | `"never"` : le rôle et l'appartenance relèvent de votre responsabilité. Le démarrage vérifie les deux et échoue en affichant le SQL à exécuter. |
 | `grants` | `CORABASE_RLS_GRANTS` | `"schema"` : chaque table et séquence dans les schémas desservis par Corabase sur lesquelles la connexion peut accorder des droits, plus les privilèges par défaut pour les tables créées ultérieurement | `"managed"` : uniquement les tables desservies par Corabase, et aucun privilège par défaut. `"none"` : Corabase n'accorde rien ; une table sur laquelle vous n'avez pas accordé de droits est refusée. |
 | `policyTarget` | `CORABASE_RLS_POLICY_TARGET` | `"public"` | `"requestRole"` : les politiques permissives s'appliquent uniquement au(x) rôle(s) de requête. Les politiques restrictives s'appliquent toujours à tout le monde. |
-| `adminPolicies` | `CORABASE_RLS_ADMIN_POLICIES` | `"adminRole"` : les politiques que seuls le contexte du serveur ou un administrateur peuvent valider (la base de référence, `roles: ["admin"]`) sont écrites `TO rebase_admin`, et les requêtes administrateur s'exécutent en tant que `<request role>_admin` | `"public"` : ces politiques sont `TO public` et les administrateurs s'exécutent sous le rôle de requête, comme avant l'existence de ce paramètre. |
+| `adminPolicies` | `CORABASE_RLS_ADMIN_POLICIES` | `"adminRole"` : les politiques que seuls le contexte du serveur ou un administrateur peuvent valider (la base de référence, `roles: ["admin"]`) sont écrites `TO cora_admin`, et les requêtes administrateur s'exécutent en tant que `<request role>_admin` | `"public"` : ces politiques sont `TO public` et les administrateurs s'exécutent sous le rôle de requête, comme avant l'existence de ce paramètre. |
 | `defaultPolicies` | `CORABASE_RLS_DEFAULT_POLICIES` | `true` | `false` : aucune table ne reçoit la base de référence serveur-ou-administrateur. La valeur `defaultPolicies: false` propre à une table reste prioritaire pour celle-ci. |
 | `required` | aucun | `true` : une table déclarée que la base de données ne protège pas (sécurité au niveau des lignes désactivée, politiques déclarées manquantes) n'est pas desservie lorsque le démarrage ne provisionne rien | `false` : dessert quand même les tables de cette base de données et les liste au démarrage. Pour un schéma appartenant à un autre outil et une application qui applique elle-même le contrôle d'accès ; voir « Un autre outil est propriétaire du schéma » ci-dessous. Le paramètre `rlsRequired` propre à une table reste prioritaire pour celle-ci. |
 | `inheritRoles` | aucun | `[]` | Rôles accordés au rôle de requête avec `WITH INHERIT TRUE`, afin que les politiques écrites `TO` avec ces rôles s'appliquent. Avec un rôle de requête `{ anonymous, signedIn }`, seul le rôle connecté les reçoit ; avec une fonction, le paramètre est refusé. PostgreSQL 16 et versions ultérieures ; refusé sur la version 15 et les versions antérieures. |
@@ -131,7 +131,7 @@ paramètre qui n'est pas à sa valeur par défaut. Un paramètre qui vous délè
 tâche, tel que `grants: "none"`, précise une fois de quelle tâche il s'agit.
 
 Le premier démarrage avec provisionnement enregistre le ou les rôles de requête
-dans `rebase.schema_meta`. Un démarrage ultérieur configuré avec un rôle
+dans `cora.schema_meta`. Un démarrage ultérieur configuré avec un rôle
 différent refusera de se lancer et indiquera la commande permettant de migrer la
 base de données, décrite ci-dessous. Sans cette vérification, l'ancien rôle
 conserverait ses privilèges tandis qu'un nouveau serait configuré à ses côtés.
@@ -147,7 +147,7 @@ propre rôle :
 CORABASE_RLS_REQUEST_ROLE=acme_prod_user
 ```
 
-Une base de données qui a déjà fonctionné sous `rebase_user` conserve cette
+Une base de données qui a déjà fonctionné sous `cora_user` conserve cette
 information ; commencez donc par la migrer :
 
 ```bash
@@ -300,41 +300,41 @@ SQL, de sorte que le fichier peut être exécuté tel quel. Elle lit le rôle de
 connexion depuis la base de données et n'exécute rien d'autre. Chaque instruction
 peut être réexécutée en toute sécurité.
 
-### Requêtes administrateur et `rebase_admin`
+### Requêtes administrateur et `cora_admin`
 
 Postgres combine les politiques permissives applicables à un rôle avec
 l'opérateur OR. Écrite avec `TO public`, la base de référence portée par chaque
-table (`rebase.uid() IS NULL OR` le rôle `admin`) s'appliquerait également aux
+table (`cora.uid() IS NULL OR` le rôle `admin`) s'appliquerait également aux
 utilisateurs connectés, et un OR dont l'autre branche est constante pour
 l'ensemble de l'instruction ne peut pas utiliser d'index : une liste ou un
 comptage restreint au propriétaire d'un utilisateur analyserait toute la table
 (table scan). Ainsi, les politiques que seuls le contexte du serveur ou un
-administrateur peuvent valider sont écrites `TO rebase_admin`, et n'apparaissent
+administrateur peuvent valider sont écrites `TO cora_admin`, et n'apparaissent
 jamais dans le plan d'exécution des requêtes d'un utilisateur.
 
 La table des utilisateurs fait exception. L'authentification la lit et l'écrit
 dans le contexte du serveur sous le propre rôle de la connexion, qui n'est pas
-basculé vers `rebase_admin` ; ses politiques restent donc `TO public` quel que
+basculé vers `cora_admin` ; ses politiques restent donc `TO public` quel que
 soit le paramètre : derrière un rôle de connexion qui n'est pas propriétaire de
 la table, l'inscription et la connexion fonctionnent tout de même.
 
-`rebase_admin` ne détient aucun privilège et ne peut pas se connecter. Un
+`cora_admin` ne détient aucun privilège et ne peut pas se connecter. Un
 appelant détenant le rôle `admin`, y compris `rebase.dataAsAdmin`, s'exécute sous
-`<request role>_admin` (`rebase_user_admin` par défaut), qui hérite du rôle de
-requête et de `rebase_admin`. Une connexion qui est elle-même soumise à la
-sécurité au niveau des lignes hérite de `rebase_admin` pour le contexte du
+`<request role>_admin` (`cora_user_admin` par défaut), qui hérite du rôle de
+requête et de `cora_admin`. Une connexion qui est elle-même soumise à la
+sécurité au niveau des lignes hérite de `cora_admin` pour le contexte du
 serveur. Le démarrage crée tout cela lorsque la connexion est autorisée à créer
 des rôles. Avec `provisionRole: "never"`, créez-les vous-même :
 
 ```sql
-CREATE ROLE rebase_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-CREATE ROLE rebase_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_user, rebase_admin TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
-GRANT rebase_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
+CREATE ROLE cora_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+CREATE ROLE cora_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_user, cora_admin TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+GRANT cora_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
 ```
 
-Sur PostgreSQL 15 et les versions antérieures, créez `rebase_user_admin` avec
-`INHERIT` et omettez les options `WITH`. Dans les cas où `rebase_admin` ne peut
+Sur PostgreSQL 15 et les versions antérieures, créez `cora_user_admin` avec
+`INHERIT` et omettez les options `WITH`. Dans les cas où `cora_admin` ne peut
 pas du tout être créé, le démarrage et `cora db push` écrivent ces politiques
 `TO public`, comme auparavant, et les administrateurs continuent de s'exécuter
 sous le rôle de requête. `cora doctor --database` indique la configuration
@@ -350,11 +350,11 @@ en tant que propriétaire utilisait l'index GIN. Cela concernait aussi bien
 `rebase.sqlAsAdmin`, `rebase.dataAsAdmin` que les utilisateurs administrateurs.
 
 Ainsi, le démarrage associe à chaque politique réservée aux administrateurs (que
-tout administrateur valide) une politique complémentaire `TO rebase_admin_request
+tout administrateur valide) une politique complémentaire `TO cora_admin_request
 USING (true)`, nommée `<policy>_ar_<hash>`. Pour une requête administrateur,
 Postgres réduit les politiques à `true` et planifie la requête comme il le ferait
 pour le propriétaire. Les politiques restrictives s'appliquent toujours. Seuls les
-rôles `<request role>_admin` peuvent détenir `rebase_admin_request`. À chaque
+rôles `<request role>_admin` peuvent détenir `cora_admin_request`. À chaque
 démarrage, Corabase vérifie quels rôles détiennent ses privilèges. Si un autre
 rôle soumis à la sécurité au niveau des lignes les détient, le démarrage n'écrit
 aucune politique complémentaire et supprime celles qu'il trouve. Les politiques
@@ -369,8 +369,8 @@ administrateurs, même lorsque le démarrage ne provisionne rien. Avec
 `provisionRole: "never"`, créez le rôle vous-même :
 
 ```sql
-CREATE ROLE rebase_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_admin_request TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
+CREATE ROLE cora_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_admin_request TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
 ```
 
 Avant de revenir à une version antérieure à celle qui a introduit les politiques
@@ -382,11 +382,11 @@ d'administration permet de faire en sorte qu'aucune politique complémentaire
 n'autorise qui que ce soit :
 
 ```sql
-REVOKE rebase_admin_request FROM rebase_user_admin;
+REVOKE cora_admin_request FROM cora_user_admin;
 ```
 
 Ou supprimez-les : chaque politique dont le nom se termine par `_ar_` suivi de
-huit caractères hexadécimaux, et dont le rôle est `rebase_admin_request`.
+huit caractères hexadécimaux, et dont le rôle est `cora_admin_request`.
 
 ### Un schéma `public` partagé
 
@@ -415,7 +415,7 @@ correspondent à ce qui est attendu ; vérifiez-les auprès de votre fournisseur
 | Fournisseur | Rôle de connexion habituel | Remarques |
 |---|---|---|
 | Supabase | `postgres` (pas superutilisateur, possède CREATEROLE) | Une base de données par projet. `anon`, `authenticated` et `authenticator` existent, avec des privilèges par défaut dans `public`. Voir la recette Supabase ci-dessus. |
-| Neon | le propriétaire du projet, membre de `neon_superuser` | Les rôles appartiennent à une branche, et chaque base de données d'une branche les partage. Deux bases de données Corabase dans un même projet Neon partagent `rebase_user`, définissez donc `requestRole` par base de données. |
+| Neon | le propriétaire du projet, membre de `neon_superuser` | Les rôles appartiennent à une branche, et chaque base de données d'une branche les partage. Deux bases de données Corabase dans un même projet Neon partagent `cora_user`, définissez donc `requestRole` par base de données. |
 | AWS RDS / Aurora | l'utilisateur principal (master user), membre de `rds_superuser` | Possède CREATEROLE mais n'est pas superutilisateur. Les instances sont souvent partagées entre applications. |
 | Google Cloud SQL | `postgres`, membre de `cloudsqlsuperuser` | Identique à RDS. |
 | Azure Flexible Server | l'utilisateur administrateur, membre de `azure_pg_admin` | Identique à RDS. |

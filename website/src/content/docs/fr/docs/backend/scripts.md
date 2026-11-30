@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac3aec46dc0404
+sourceHash: a7aff3a1ac96c087
 title: Scripts et la console
 sidebar_label: Scripts et la console
 description: Ouvrez les données d'un projet depuis un script, un test ou un REPL avec openCorabase, ou depuis le terminal avec cora console. Aucun serveur, aucune modification de schéma.
@@ -245,10 +245,10 @@ scaffold de blog, aucune règle ne le fait, et `authorId` sur un article
 correspond à l'identifiant d'une ligne d'auteur, pas à celui d'un utilisateur.
 
 Un utilisateur est représenté par `{ uid, roles?, isAnonymous?, claims? }` ;
-`claims` correspond à ce que `rebase.jwt()` lit dans une politique.
+`claims` correspond à ce que `cora.jwt()` lit dans une politique.
 
 `withAuth` s'exécute sous le rôle restreint créé au démarrage du serveur
-(`rebase_user`). Sur une base de données sur laquelle aucun serveur Corabase n'a
+(`cora_user`). Sur une base de données sur laquelle aucun serveur Corabase n'a
 jamais démarré, ce rôle n'existe pas, et les requêtes `withAuth` échouent avec
 l'erreur de rôle inconnu de Postgres plutôt que de s'exécuter sans filtrage.
 Exécutez d'abord `cora db push`, ou démarrez le serveur une fois.
@@ -298,7 +298,7 @@ enregistrées de la même façon.
 
 `openCorabase` ne crée aucune structure pour ces enregistrements. Si aucun backend
 avec historique n'a démarré sur la base de données, la table
-`rebase.entity_history` est absente. Une écriture sur une table avec historique
+`cora.entity_history` est absente. Une écriture sur une table avec historique
 est alors refusée avec l'erreur
 [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) avant
 même que l'un de ses hooks ne s'exécute, et le message précise ce qui manque.

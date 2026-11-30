@@ -1,5 +1,5 @@
 ---
-sourceHash: 395b259dcf098704
+sourceHash: 239d88428649dd18
 title: Entity-Historie
 sidebar_label: Entity-Historie
 description: Verfolgen Sie jede Änderung an Ihren Entitäten mit einem vollständigen Audit-Trail – wer was wann geändert hat, sowie die vollständige Vorher-/Nachher-Entität.
@@ -65,7 +65,7 @@ Ein View kann keine Historie nachverfolgen: er wird nie beschrieben.
 
 ## Wie es funktioniert
 
-1. Das Backend erstellt automatisch eine `rebase.entity_history`-Tabelle.
+1. Das Backend erstellt automatisch eine `cora.entity_history`-Tabelle.
 2. Bei jedem Erstellen, Aktualisieren oder Löschen wird ein Eintrag mit folgenden Angaben aufgezeichnet:
    - Entitäts-ID und dem Slug der Tabelle (in `table_name`)
    - Den Werten der Entität nach der Änderung (`values`; bei einem Löschvorgang die Entität, die gelöscht wurde)
@@ -114,7 +114,7 @@ Die Aufbewahrungsfrist wird an zwei Stellen durchgesetzt:
 GET /api/data/:slug/:entityId/history
 ```
 
-Gibt eine Liste von Historieeinträgen für eine bestimmte Entität zurück, sortiert nach den neuesten zuerst. Einträge, die von einer Transaktion aufgezeichnet werden – ein Erstellen und das darauffolgende Update in einem einzelnen `_batch`, ein Revert und dessen Revert – werden in der Reihenfolge zurückgegeben, in der sie geschrieben wurden: Das `updated_at` jedes Eintrags liegt zeitlich nach dem vorherigen Eintrag der Zeile. Eine bestehende Datenbank erhält dies mit ihrem nächsten Bereitstellungsstart (Provisioning Boot) oder einem Durchlauf mit `CORABASE_PROVISION_ONLY=true`, wodurch die Funktion `rebase.record_history` ersetzt wird; ein Deployment, das niemals bereitgestellt wird, behält bis dahin die alte Reihenfolge bei. Einträge, die davor aufgezeichnet wurden, behalten ihre Reihenfolge.
+Gibt eine Liste von Historieeinträgen für eine bestimmte Entität zurück, sortiert nach den neuesten zuerst. Einträge, die von einer Transaktion aufgezeichnet werden – ein Erstellen und das darauffolgende Update in einem einzelnen `_batch`, ein Revert und dessen Revert – werden in der Reihenfolge zurückgegeben, in der sie geschrieben wurden: Das `updated_at` jedes Eintrags liegt zeitlich nach dem vorherigen Eintrag der Zeile. Eine bestehende Datenbank erhält dies mit ihrem nächsten Bereitstellungsstart (Provisioning Boot) oder einem Durchlauf mit `CORABASE_PROVISION_ONLY=true`, wodurch die Funktion `cora.record_history` ersetzt wird; ein Deployment, das niemals bereitgestellt wird, behält bis dahin die alte Reihenfolge bei. Einträge, die davor aufgezeichnet wurden, behalten ihre Reihenfolge.
 
 ```json
 {
@@ -166,7 +166,7 @@ Ein Schreibvorgang über [`openCorabase` oder `cora console`](/docs/backend/scri
 
 Einmal pro Stunde löscht das Backend außerdem für jede Entität alle Einträge, die älter als der Aufbewahrungszeitraum sind. Zuvor wurde die Historie einer Entität, die nie wieder beschrieben wurde – darunter jede gelöschte Entität –, überhaupt nicht bereinigt. Der Bereinigungslauf:
 
-- läuft einmal pro Stunde auf einer Instanz der Flotte auf den Prozessen, die geplante Jobs ausführen (er beansprucht seine Stunde in `rebase.cron_claims`, genau wie ein Cron-Lauf), erstmals beim Start des Backends;
+- läuft einmal pro Stunde auf einer Instanz der Flotte auf den Prozessen, die geplante Jobs ausführen (er beansprucht seine Stunde in `cora.cron_claims`, genau wie ein Cron-Lauf), erstmals beim Start des Backends;
 - löscht in Batches von 5.000 Einträgen mit jeweils einem Statement, bis ein Batch kleiner ausfällt, und überspringt Einträge, die von einem anderen Bereinigungslauf gehalten werden – so besteht ein erster Durchlauf über einen großen Rückstand aus vielen kurzen Löschvorgängen statt einem langen;
 - liest einen Index auf `updated_at`, `idx_history_updated_at`. Auf einer vor Version 0.25 erstellten Datenbank wird dieser nach dem ersten Start im Hintergrund mit `CREATE INDEX CONCURRENTLY` aufgebaut, ohne Lese- oder Schreibvorgänge zu blockieren – etwa eine Sekunde pro 2 Millionen Einträge.
 

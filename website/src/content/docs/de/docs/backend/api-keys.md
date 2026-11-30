@@ -1,5 +1,5 @@
 ---
-sourceHash: b06e4616dc0fc486
+sourceHash: c7d31df73543796c
 title: API-Schlüssel
 sidebar_label: API-Schlüssel
 description: "Langlebige Schlüssel für Skripte, CI, Agenten und Integrationen: Service-Schlüssel und persönliche Schlüssel, die Scopes, die sie besitzen, wie sie mit Row-Level Security zusammenspielen und die Routen, die sie verwalten."
@@ -88,7 +88,7 @@ sie erlauben:
 2. **Row-Level Security**, geprüft von der Datenbank. Ein Schlüssel umgeht diese
    niemals. Ein Service-Schlüssel wird als `uid: "api-key:<id>"` mit der Rolle
    `service` ausgeführt, zuzüglich aller `roles`, die ihm zugewiesen wurden.
-   Owner-Regeln (`owner_id = rebase.uid()`) treffen niemals auf ihn zu.
+   Owner-Regeln (`owner_id = cora.uid()`) treffen niemals auf ihn zu.
 
 Ein Schlüssel mit `data:read` kann daher trotzdem leere Ergebnisse erhalten. Das ist
 die Funktionsweise von RLS und kein Fehler. Gewähren Sie der Rolle `service` Zugriff
@@ -100,7 +100,7 @@ Dies ist der Schritt, der einen korrekt berechtigten Schlüssel defekt erscheine
 Die RLS-Policy, die Corabase standardmäßig zu jeder Tabelle hinzufügt, kompiliert zu:
 
 ```sql
-(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))
+(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))
 ```
 
 Das ist der Server-Kontext oder ein Administrator. Ein Service-Schlüssel ohne die
@@ -115,7 +115,7 @@ rls: [
 ]
 ```
 
-Da `rebase.uid()` die ID des Schlüssels enthält, kann eine Regel Zeilen auch auf
+Da `cora.uid()` die ID des Schlüssels enthält, kann eine Regel Zeilen auch auf
 einen bestimmten Schlüssel beschränken:
 
 ```ts

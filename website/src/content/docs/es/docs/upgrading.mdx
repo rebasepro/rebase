@@ -1,5 +1,5 @@
 ---
-sourceHash: 135cb4d0cc7dc3b1
+sourceHash: 2a0eb24b2529753c
 slug: es/docs/upgrading
 title: Actualización
 description: Qué deja de funcionar al trasladar una aplicación existente a la versión actual y qué hacer en cada caso.
@@ -7,10 +7,11 @@ description: Qué deja de funcionar al trasladar una aplicación existente a la 
 
 # Actualizar una aplicación existente
 
-Catorce saltos, los más recientes primero. Comienza en el que esté justo por encima de la versión en la que te encuentras y avanza hacia abajo — o, si vienes de la 0.12, comienza desde abajo y avanza hacia arriba.
+Quince saltos, los más recientes primero. Comienza en el que esté justo por encima de la versión en la que te encuentras y avanza hacia abajo — o, si vienes de la 0.12, comienza desde abajo y avanza hacia arriba.
 
 | Estás en | Lee | Qué impacto tiene |
 |---|---|---|
+| **0.39** | [0.39 → 0.40](/docs/upgrading/0-39-to-0-40/) | La base de datos también es `cora`: el primer arranque que aprovisiona (o `cora db push`) renombra en el sitio el esquema `rebase` a `cora`, las funciones auxiliares son `cora.uid()` y compañía, y las solicitudes se ejecutan como `cora_user`. Los nombres antiguos siguen funcionando a través de un esquema de compatibilidad `rebase`, y la 0.39 se niega a arrancar sobre la base de datos ya mudada. Una conexión que no puede crear roles necesita que se cree `cora_user` antes. |
 | **0.32 – 0.38** | [0.38 → 0.39](/docs/upgrading/0-38-to-0-39/) | Rebase ahora es Corabase: los paquetes son `@corabase/*` y el comando es `cora`, así que ejecuta `pnpm dlx @corabase/cli upgrade` para mover las dependencias y reescribir los imports; los nombres antiguos siguen funcionando. Las políticas de administración de la tabla de usuarios se escriben `TO public`, y el siguiente arranque que aprovisione o `cora db push` las sustituye. De la 0.32 a la 0.38 no se declara ningún cambio incompatible propio. |
 | **0.31** | [el registro de cambios de 0.32.0](/docs/changelog/) | 0.32 no declara cambios incompatibles: actualiza todos los paquetes `@corabase`. Dos cosas que un script notará: un comando destructivo de CLI (`api-keys revoke`, `db branch delete`, `cloud env unset`, `cloud compute set`, …) solicita confirmación primero, y sin terminal o con `--json` se rechaza con `confirmation_required` hasta que pases `--yes`; además, `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback` y `rebase_cloud_provision` del servidor MCP local solo actúan con `confirm: true`. `REALTIME_CDC=auto` ahora lee el write-ahead log donde la base de datos lo permite; establece `REALTIME_CDC=trigger` para mantener la captura mediante triggers. |
 | **0.30** | [0.30 → 0.31](/docs/upgrading/0-30-to-0-31/) | Las tablas en `backend/schema` (`defineTable`) reemplazan a `config/collections`, y ya no existe el paquete config: ejecuta `cora migrate collections-to-tables`, lo que migra el proyecto y confirma que el SQL generado no ha cambiado. El panel de administración muestra las tablas que sirve el servidor, personalizadas desde `frontend/src/cms`; el SDK pasa a usar `data.table(slug)` y `tables: tablesDictionary`; los bundles tienen formato 3, así que vuelve a compilar antes de desplegar; MongoDB queda retirado. |
@@ -102,7 +103,7 @@ Después, independientemente del salto realizado:
 
 ## Revertir una versión
 
-Antes de revertir a una versión anterior a la que introdujo los companions de admin-request (consulta el [registro de cambios](/docs/changelog/)), déjalos inactivos. Un runtime anterior nunca elimina un companion, por lo que cualquier regla modificada tras el rollback seguiría permitiendo el acceso a todos los administradores para todas las filas. Ejecuta `REVOKE rebase_admin_request FROM rebase_user_admin;` una vez por cada rol de solicitud de admin, o elimina las políticas `_ar_`. En [Las lecturas de administración usan los índices del propietario](/docs/deployment/existing-database/#admin-reads-use-the-owners-indexes) se explican en detalle.
+Antes de revertir a una versión anterior a la que introdujo los companions de admin-request (consulta el [registro de cambios](/docs/changelog/)), déjalos inactivos. Un runtime anterior nunca elimina un companion, por lo que cualquier regla modificada tras el rollback seguiría permitiendo el acceso a todos los administradores para todas las filas. Ejecuta `REVOKE cora_admin_request FROM cora_user_admin;` una vez por cada rol de solicitud de admin, o elimina las políticas `_ar_`. En [Las lecturas de administración usan los índices del propietario](/docs/deployment/existing-database/#admin-reads-use-the-owners-indexes) se explican en detalle.
 
 ## Relacionado
 

@@ -133,7 +133,7 @@ distinguishes them:
 
   ```
   DB_PERMISSION_DENIED — Permission denied by the database: the role this request
-  runs as has no privilege on schema "rebase". That is a missing GRANT to that
+  runs as has no privilege on schema "cora". That is a missing GRANT to that
   role, not a row-level security policy.
   ```
 

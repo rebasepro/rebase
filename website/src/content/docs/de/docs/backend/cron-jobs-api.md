@@ -1,5 +1,5 @@
 ---
-sourceHash: e0bc4dcd3c45357e
+sourceHash: b631df6bbb6bcfe6
 title: "Cron-Jobs-API"
 sidebar_label: "Cron-Jobs-API"
 description: "Cron-Jobs über die REST-API oder mit dem client.cron des typisierten SDK auflisten, auslösen, pausieren und fortsetzen."
@@ -22,7 +22,7 @@ Siehe [Rollen und Scopes](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/cron` | Alle registrierten Cron-Jobs auflisten |
 | `GET` | `/api/admin/cron/:id` | Status eines einzelnen Jobs abrufen |
 | `POST` | `/api/admin/cron/:id/trigger` | Einen Job manuell auslösen — `409`, solange er bereits läuft. `?async=1` antwortet mit `202`, sobald der Lauf gestartet ist |
-| `GET` | `/api/admin/cron/:id/logs` | Ausführungsverlauf abrufen (`?limit=N`), die letzten 30 Tage davon. `503`, wenn `rebase.cron_logs` nicht gelesen werden kann, statt eines leeren Verlaufs |
+| `GET` | `/api/admin/cron/:id/logs` | Ausführungsverlauf abrufen (`?limit=N`), die letzten 30 Tage davon. `503`, wenn `cora.cron_logs` nicht gelesen werden kann, statt eines leeren Verlaufs |
 | `PUT` | `/api/admin/cron/:id` | Einen Job überall pausieren oder fortsetzen (`{ "enabled": false }`); `null` folgt wieder dem Code |
 
 ### Beispiel: Alle Jobs auflisten

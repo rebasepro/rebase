@@ -57,8 +57,8 @@ to `host` with the password `pa@ss`. Encoding them anyway is never wrong.
 | `--format <name>` | `text` (default), `json` (the same as `--json`) or `agent`: one JSON document for a coding agent, where every finding carries the failing table and policy, the SQL that fixes it and the equivalent Corabase `securityRules` |
 | `--html <path>` | Also write a self-contained HTML report there. One file, no network requests |
 | `--schema <name>` | Restrict the scan to a schema. Repeatable, or comma-separated |
-| `--role <name>` | Treat this role as one an untrusted caller arrives as, on top of `anon`, `authenticated`, `web_anon` and `rebase_user`. Repeatable, or comma-separated |
-| `--request-role <name>` | The role a Corabase app on this database runs requests as, in place of `rebase_user` (the `rls.requestRole` setting). Without it, the roles the database recorded in `rebase.schema_meta` are used, then `rebase_user`. Repeatable, or comma-separated |
+| `--role <name>` | Treat this role as one an untrusted caller arrives as, on top of `anon`, `authenticated`, `web_anon` and `cora_user`. Repeatable, or comma-separated |
+| `--request-role <name>` | The role a Corabase app on this database runs requests as, in place of `cora_user` (the `rls.requestRole` setting). Without it, the roles the database recorded in `cora.schema_meta` are used (with `rebase_user`, when 0.40 moved requests off it), then `cora_user` and `rebase_user`. Repeatable, or comma-separated |
 | `--fail-on <severity>` | Exit 1 at or above this severity. Default `high`; `none` never fails |
 | `--only <id>` | Run only these checks. Repeatable, or comma-separated |
 | `--skip <id>` | Skip these checks. Repeatable, or comma-separated |
@@ -237,7 +237,7 @@ of them therefore survives exactly until the next restart, and the finding comes
 it — after you watched it disappear.
 
 `rls-check` recognises those policies (a `<table>_<operation>_<hash>` name, or a call to
-`rebase.uid()` / `rebase.roles()` in the expression) and prescribes the rule instead of SQL.
+`cora.uid()` / `cora.roles()` in the expression) and prescribes the rule instead of SQL.
 When you see a fix that says so:
 
 1. find the table it names, under `backend/schema/`;
@@ -259,7 +259,7 @@ they find, and the report always states the reason.
 **Table exposed without row-level security.** Critical.
 
 The table has RLS disabled *and* grants `SELECT`/`INSERT`/`UPDATE`/`DELETE` to a role an
-untrusted caller can reach (`anon`, `PUBLIC`, `web_anon`, `rebase_user`). Postgres applies
+untrusted caller can reach (`anon`, `PUBLIC`, `web_anon`, `cora_user`). Postgres applies
 no per-row filter at all, so policies — if any exist — are never consulted.
 
 A foreign table with such a grant is reported too. Postgres cannot enable RLS on one, so the
@@ -294,7 +294,7 @@ That policy is reported as **info**, titled *latent*: nothing reaches the table 
 today, and one `GRANT` would make it a critical exposure with no change to the policy. Info is
 below every `--fail-on` except `info`, so it never fails a default run.
 
-When only the `WITH CHECK` of an `UPDATE` policy is constant — `USING (user_id = rebase.uid())
+When only the `WITH CHECK` of an `UPDATE` policy is constant — `USING (user_id = cora.uid())
 WITH CHECK (true)` — it is **high**: `USING` still decides which rows can be touched, and the
 check lets a touched row become anything, such as another user's. On a `FOR ALL` policy the
 same check also admits any `INSERT`, so that stays critical.
@@ -307,7 +307,7 @@ count: it leaves the permissive one open to everyone it misses.
 
 ```sql
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 ```
 
 On a Corabase database the fix is the table's rule rather than that statement — see
@@ -318,7 +318,7 @@ stock scaffold reports this check on `posts`, `authors` and `tags` by design.
 
 **Policy only checks that a caller id exists.** Severity depends on the platform.
 
-The expression is `rebase.uid() IS NOT NULL`-shaped (or `auth.uid()` on Supabase, and on a
+The expression is `cora.uid() IS NOT NULL`-shaped (or `auth.uid()` on Supabase, and on a
 Corabase database provisioned before 1.0): it separates signed-in from signed-out callers, but
 scopes no rows. Every signed-in user reaches every row the policy covers.
 
@@ -335,21 +335,21 @@ The severity is platform-dependent, and this distinction matters:
 - **On an unrecognised platform**, reported as **medium**, since whether it is a hole
   depends on whether your stack uses such a sentinel.
 
-A database counts as Corabase when it has the `rebase` schema. The `rebase_user` role
+A database counts as Corabase when it has the `cora` schema (`rebase` before 0.40, where a fix spells `rebase.uid()`). The `cora_user` role
 does not decide it, because roles belong to the whole server, and a server that hosts a
 Corabase app may hold other databases.
 
 ```sql
 -- Scope to the row's owner rather than to the existence of an id
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 
 -- Or, if "any signed-in user" really is the intent, reject the sentinel explicitly
---     USING (rebase.uid() IS NOT NULL AND rebase.uid() <> 'anonymous');
+--     USING (cora.uid() IS NOT NULL AND cora.uid() <> 'anonymous');
 ```
 
 The suggested SQL is printed with the caller-id function your database actually has:
-`rebase.uid()` on a Corabase database, `auth.uid()` on Supabase and PostgREST. Both
+`cora.uid()` on a Corabase database, `auth.uid()` on Supabase and PostgREST. Both
 spellings are recognised when reading policies, so a Corabase database mid-migration from
 the pre-1.0 `auth` schema is still checked.
 
@@ -357,14 +357,14 @@ the pre-1.0 `auth` schema is still checked.
 
 **Policy admits every signed-in caller to every row.** High; critical for the role-test form below.
 
-The corrected form of the check above — `rebase.uid() IS NOT NULL AND rebase.uid() <>
+The corrected form of the check above — `cora.uid() IS NOT NULL AND cora.uid() <>
 'anonymous'` — and the place people stop. It does exclude signed-out callers. What it does
 not do is scope any rows: what remains is *every registered account may read every row of
 this table*, which is a different sentence from the one it is usually meant to be. On a
 Corabase project this is a rule whose `condition` is `policy.authenticated()` and nothing
-else, which the database stores as `rebase.uid() <> ALL (ARRAY['anonymous', 'anon'])`.
+else, which the database stores as `cora.uid() <> ALL (ARRAY['anonymous', 'anon'])`.
 A rule whose condition is
-only `policy.registered()` is reported too: its extra `NOT rebase.is_anonymous()` keeps
+only `policy.registered()` is reported too: its extra `NOT cora.is_anonymous()` keeps
 guests out and scopes no rows either, so every account that is not a guest reads every
 row. With the default `--fail-on high`, a CI run that scans such a policy now fails.
 
@@ -384,11 +384,11 @@ one and not the other.
 ```sql
 -- Scope to the row
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 
 -- Or, where members of a shared group really may see each other's rows, say which group
 --     USING (EXISTS (SELECT 1 FROM memberships m
---                    WHERE m.org_id = your_table.org_id AND m.user_id = rebase.uid()));
+--                    WHERE m.org_id = your_table.org_id AND m.user_id = cora.uid()));
 ```
 
 If the table genuinely is readable by every account — a shared price list, a list of
@@ -450,10 +450,10 @@ A policy reaches an unauthenticated caller through `TO public`, through a role n
 `anon` or `web_anon`, or through a role that one of those is a member of: `TO app_writer`
 counts when `anon` inherits `app_writer`.
 
-On Corabase there is no `anon` role. Every request runs as `rebase_user`, including a
+On Corabase there is no `anon` role. Every request runs as `cora_user`, including a
 signed-out one when the API admits it (`AUTH_REQUIRE=false`, or `auth.requireAuth: false`)
 and every guest account from anonymous sign-in. The database cannot see that setting, so on
-Corabase a write that only `rebase_user` reaches is reported as heuristic. With the API gate on
+Corabase a write that only `cora_user` reaches is reported as heuristic. With the API gate on
 and guest sign-in off, only signed-in users reach the policy, and they can still write any
 row. Scope the table's write rule to the caller (an `ownerField`) or to `roles`.
 

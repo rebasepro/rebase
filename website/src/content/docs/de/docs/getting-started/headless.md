@@ -1,5 +1,5 @@
 ---
-sourceHash: 777f6db5a4ef761d
+sourceHash: 1acc08e7a78b0a87
 title: Nur Backend (Headless)
 sidebar_label: Nur Backend
 description: Betreiben Sie Corabase als headless Backend-as-a-Service über Ihrer eigenen PostgreSQL-Datenbank – eine REST-API, Authentifizierung, Storage und Echtzeit, ohne Admin-Panel und ohne backend/schema.
@@ -51,14 +51,14 @@ Eine Tabelle wird bereitgestellt, sobald Row-Level Security (RLS) für sie aktiv
 
 ```sql
 ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;
--- rebase.uid() is text: the cast makes this work for a uuid or integer column too.
+-- cora.uid() is text: the cast makes this work for a uuid or integer column too.
 CREATE POLICY your_table_owner ON your_table
-    FOR ALL USING (user_id::text = rebase.uid());
+    FOR ALL USING (user_id::text = cora.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` und `rebase.jwt()` werden von Corabase installiert und lesen die Identität der authentifizierten Anfrage aus. Siehe [Row-Level Security](/docs/collections/security-rules/) für das Policy-Vokabular und [rls-check](/docs/rls-check/) für ein Audit dessen, was Ihre Policies tatsächlich erlauben.
+`cora.uid()`, `cora.roles()` und `cora.jwt()` werden von Corabase installiert und lesen die Identität der authentifizierten Anfrage aus. Siehe [Row-Level Security](/docs/collections/security-rules/) für das Policy-Vokabular und [rls-check](/docs/rls-check/) für ein Audit dessen, was Ihre Policies tatsächlich erlauben.
 
-Eine Tabelle ohne RLS wird ganz bewusst **übersprungen**: Jede authentifizierte Anfrage wird als `rebase_user` ausgeführt, sodass die Bereitstellung einer Tabelle ohne Schutz durch Row-Level Security jede Zeile an jeden angemeldeten Aufrufer übergeben würde. Jede übersprungene Tabelle wird beim Booten zusammen mit dem SQL genannt, das sie schützen würde.
+Eine Tabelle ohne RLS wird ganz bewusst **übersprungen**: Jede authentifizierte Anfrage wird als `cora_user` ausgeführt, sodass die Bereitstellung einer Tabelle ohne Schutz durch Row-Level Security jede Zeile an jeden angemeldeten Aufrufer übergeben würde. Jede übersprungene Tabelle wird beim Booten zusammen mit dem SQL genannt, das sie schützen würde.
 
 Eine Verknüpfungstabelle (Join-Tabelle) wird ohnehin nicht bereitgestellt: Sie wird als Verknüpfung zwischen den beiden Tabellen interpretiert, die sie verbindet. Eine solche Tabelle mit deaktiviertem RLS wird beim Booten ebenfalls gemeldet.
 

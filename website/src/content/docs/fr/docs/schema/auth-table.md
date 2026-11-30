@@ -1,5 +1,5 @@
 ---
-sourceHash: d2adfbd45fa323c0
+sourceHash: c06ffab3347806f7
 title: La table des utilisateurs
 sidebar_label: Table des utilisateurs
 description: "defineAuthTable déclare la table dans laquelle l'authentification stocke les utilisateurs : les colonnes nécessaires à l'authentification, une stratégie d'auto-lecture, des colonnes de privilèges réservées aux administrateurs, ainsi que le modèle d'accès — rôles, scopes applicatifs, clés personnelles et hooks de cycle de vie des utilisateurs."
@@ -71,7 +71,7 @@ la table des utilisateurs elle-même peut également cibler chaque colonne d'aut
 
 En déclarer une est facultatif. L'authentification intégrée a toujours
 exactement une table d'utilisateurs : sans `defineAuthTable`, auth conserve ses
-utilisateurs dans `rebase.users`, et le serveur sert cette table comme table
+utilisateurs dans `cora.users`, et le serveur sert cette table comme table
 d'authentification. Les utilisateurs sont alors une collection dans
 l'administration comme n'importe quelle autre table, avec les actions d'une
 table d'utilisateurs déclarée, et seuls les administrateurs peuvent la lire ou
@@ -79,7 +79,7 @@ l'écrire. C'est vrai pour un projet qui déclare ses tables comme pour un proje
 dont les tables sont lues depuis la base de données.
 
 Si le projet a déjà une table nommée `users` (dans n'importe quel schéma) qui
-n'est pas sa table d'authentification, `rebase.users` n'est pas servie comme
+n'est pas sa table d'authentification, `cora.users` n'est pas servie comme
 table, et le démarrage le signale. La connexion fonctionne toujours ; déclarez
 vous-même la table d'utilisateurs, sous un autre slug, pour gérer les
 utilisateurs comme une collection.
@@ -87,7 +87,7 @@ utilisateurs comme une collection.
 Pour ajouter des colonnes, des rôles ou des hooks, déclarez-la : partez du
 `backend/schema/users.ts` du scaffold, ou exécutez
 `cora schema introspect --users` sur une base de données qui contient déjà
-`rebase.users`. Les deux correspondent à la table que crée auth (une clé `text`
+`cora.users`. Les deux correspondent à la table que crée auth (une clé `text`
 et toutes les colonnes d'auth), donc `db push` n'y change rien, et une migration
 issue de `db generate` la crée avec `IF NOT EXISTS`. Ajoutez ensuite vos propres
 colonnes.

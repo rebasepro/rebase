@@ -1,5 +1,5 @@
 ---
-sourceHash: 1ef123fb96a49bfd
+sourceHash: 887ac069cb53ba4c
 title: Deploy do Corabase na Hostman
 description: Faça o deploy de um projeto cora init na Hostman — App Platform com PostgreSQL Gerenciado e armazenamento S3, ou um servidor em nuvem com o arquivo Compose do seu próprio projeto.
 sidebar_label: Hostman
@@ -32,14 +32,14 @@ Se o cluster exigir TLS, adicione `?sslmode=no-verify` ao final: criptografado, 
 
 #### Crie a role para a qual o Corabase alterna
 
-O Corabase impõe segurança em nível de linha (row-level security) alternando cada requisição autenticada para uma role restrita, `rebase_user`. O `gen_user` precisa ter permissão para criar essa role e alternar para ela.
+O Corabase impõe segurança em nível de linha (row-level security) alternando cada requisição autenticada para uma role restrita, `cora_user`. O `gen_user` precisa ter permissão para criar essa role e alternar para ela.
 
 1. Na aba **Users** do cluster, conceda ao `gen_user` o privilégio **CREATE ROLE**. A menor configuração da Hostman (1 CPU, 1 GB de RAM, 20 GB) não permite adicionar usuários ou bancos de dados. Se ela não permitir que você conceda o privilégio, escolha a configuração seguinte.
 2. Conecte-se uma vez como `gen_user` com o `psql`, antes do primeiro deploy, e execute:
 
    ```sql
-   CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-   GRANT rebase_user TO gen_user WITH SET TRUE, INHERIT FALSE;
+   CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+   GRANT cora_user TO gen_user WITH SET TRUE, INHERIT FALSE;
    ```
 
    O banco de dados está em uma rede privada, portanto, execute isso a partir de um servidor em nuvem na mesma rede ou ative o acesso público durante a execução.

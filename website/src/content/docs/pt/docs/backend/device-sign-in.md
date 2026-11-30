@@ -1,5 +1,5 @@
 ---
-sourceHash: 2cf0681cfd34b31b
+sourceHash: 0aa1643da63441ed
 title: Login por dispositivo
 sidebar_label: Login por dispositivo
 description: "Permita que um terminal ou outro dispositivo sem navegador faça login por meio de um: um código curto, um link e uma aprovação por um usuário autenticado. A concessão de autorização de dispositivo da RFC 8628, como o cora cloud login a utiliza."
@@ -50,7 +50,7 @@ O que garante a segurança:
 
 - **A aprovação exige uma sessão ativa**, e o dispositivo obtém essa conta. Exiba o código, o nome do dispositivo e de onde a solicitação partiu na página, e instrua a aprovar apenas um código que o próprio dispositivo da pessoa estiver exibindo: o ataque a essa concessão consiste em um estranho enviar um link para alguém aprovar o dispositivo do invasor.
 - **O segundo fator é mantido.** Uma conta com um fator verificado só pode aprovar a partir de uma sessão `aal2`, e a sessão do dispositivo herda o nível da sessão que a aprovou.
-- **Dez minutos, decidido uma vez, entregue uma vez.** O código do dispositivo é armazenado com hash em `rebase.auth_device_logins`, restrito à role de RLS.
+- **Dez minutos, decidido uma vez, entregue uma vez.** O código do dispositivo é armazenado com hash em `cora.auth_device_logins`, restrito à role de RLS.
 - **Uma aprovação termina junto com as sessões da conta.** Até que o dispositivo a colete, uma aprovação funciona como uma credencial. Encerrar a sessão em todos os lugares, uma alteração ou redefinição de senha e a primeira comprovação do proprietário de um endereço não verificado encerram, cada um, todas as sessões, e uma aprovação feita antes disso não concede nada ao dispositivo (`invalid_grant`): ele recomeça.
 - **Polling compassado.** Um dispositivo que faz polling com frequência maior que o seu intervalo recebe a resposta `slow_down` e seu intervalo aumenta em cinco segundos.
 - O polling sempre responde com a sessão no corpo, independentemente do que o `cookieAuth` definir: um dispositivo não possui armazenamento de cookies (cookie jar).

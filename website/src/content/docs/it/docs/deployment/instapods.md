@@ -1,5 +1,5 @@
 ---
-sourceHash: 26efc7ee9a78e17b
+sourceHash: 71d8eebb5676ef51
 title: Deploy di Corabase su InstaPods
 description: Porta un nuovo progetto cora init su un URL HTTPS attivo su un singolo pod InstaPods — Node, PostgreSQL e caricamento file sulla stessa macchina, senza Docker.
 sidebar_label: InstaPods
@@ -50,17 +50,17 @@ Il secondo comando stampa le credenziali: host `localhost`, porta `5432`, utente
 postgresql://instapod:<password>@localhost:5432/instapod
 ```
 
-Quindi crea il ruolo con cui Corabase esegue le richieste autenticate. Corabase applica la row-level security passando per ogni richiesta a un ruolo con restrizioni, `rebase_user`, e l'utente `instapod` necessita dei permessi per potervi passare. Crealo una volta sola come superuser di Postgres, prima del primo deploy:
+Quindi crea il ruolo con cui Corabase esegue le richieste autenticate. Corabase applica la row-level security passando per ogni richiesta a un ruolo con restrizioni, `cora_user`, e l'utente `instapod` necessita dei permessi per potervi passare. Crealo una volta sola come superuser di Postgres, prima del primo deploy:
 
 ```bash
 instapods ssh my-app
-sudo -u postgres psql -d instapod -c "CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;" -c "GRANT rebase_user TO instapod;"
+sudo -u postgres psql -d instapod -c "CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;" -c "GRANT cora_user TO instapod;"
 exit
 ```
 
 Il runtime si occuperà del resto al primo avvio: i permessi (grant) e le policy sulle tue tabelle apparterranno a `instapod`, proprietario del proprio database.
 
-Esegui questa operazione anche se il runtime potrebbe creare il ruolo autonomamente. Su PostgreSQL 16 e versioni successive, un utente a cui è consentito creare ruoli ma che non è superuser riceve un'appartenenza al ruolo creato che non gli permette di assumerlo. L'avvio ha quindi successo, ma ogni richiesta autenticata fallisce con `DB_PERMISSION_DENIED`. Se si è già verificato, esegui `GRANT rebase_user TO instapod WITH SET TRUE;` nello stesso modo e riavvia l'app.
+Esegui questa operazione anche se il runtime potrebbe creare il ruolo autonomamente. Su PostgreSQL 16 e versioni successive, un utente a cui è consentito creare ruoli ma che non è superuser riceve un'appartenenza al ruolo creato che non gli permette di assumerlo. L'avvio ha quindi successo, ma ogni richiesta autenticata fallisce con `DB_PERMISSION_DENIED`. Se si è già verificato, esegui `GRANT cora_user TO instapod WITH SET TRUE;` nello stesso modo e riavvia l'app.
 
 ## 4. Configura l'ambiente
 
@@ -117,7 +117,7 @@ Apri l'URL del pod. Un unico processo gestisce il pannello di amministrazione su
 
 Il primo avvio crea tutte le tabelle necessarie, incluse le tue tabelle, insieme alle rispettive policy di row-level security. Non c'è alcuna migrazione da eseguire prima.
 
-Se il log indica `Failed to create the "rebase_user" role`, il passaggio alla fine di [Aggiungi PostgreSQL](#3-aggiungi-postgresql) è stato saltato: eseguilo, quindi lancia `instapods pods restart my-app`.
+Se il log indica `Failed to create the "cora_user" role`, il passaggio alla fine di [Aggiungi PostgreSQL](#3-aggiungi-postgresql) è stato saltato: eseguilo, quindi lancia `instapods pods restart my-app`.
 
 ## Archiviazione file
 

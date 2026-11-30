@@ -1,5 +1,5 @@
 ---
-sourceHash: b9ba80ed038acf91
+sourceHash: 512cb0934d141026
 title: Auth-Endpunkte und Tokens
 sidebar_label: Auth-Endpunkte
 description: Die Authentifizierungs-Routen, die das Corabase-Backend bereitstellt, ihre Antwortformate, Multi-Faktor-Authentifizierung, der Datenbankkontext für Policies, JWKS und Service-Keys.
@@ -355,37 +355,37 @@ SELECT
 
 ### PostgreSQL Policy-Hilfsfunktionen
 
-Um das Schreiben von Row-Level-Security-Policies zu vereinfachen, erstellt Corabase beim Bootstrapping der Datenbank Hilfsfunktionen im Schema `rebase`:
+Um das Schreiben von Row-Level-Security-Policies zu vereinfachen, erstellt Corabase beim Bootstrapping der Datenbank Hilfsfunktionen im Schema `cora`:
 
-*   **`rebase.uid()`** – Gibt die ID des authentifizierten Benutzers als `text` zurück oder `NULL`, falls nicht gesetzt:
+*   **`cora.uid()`** – Gibt die ID des authentifizierten Benutzers als `text` zurück oder `NULL`, falls nicht gesetzt:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.uid() RETURNS text AS $$
         SELECT COALESCE(
             NULLIF(current_setting('app.uid', true), ''),
             NULLIF(current_setting('app.user_id', true), '')
         );
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.roles()`** – Gibt den kommagetrennten Rollen-String zurück:
+*   **`cora.roles()`** – Gibt den kommagetrennten Rollen-String zurück:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.roles() RETURNS text AS $$
         SELECT COALESCE(NULLIF(current_setting('app.user_roles', true), ''), '');
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.jwt()`** – Gibt die vollständige JWT-Payload als `jsonb`-Objekt zurück:
+*   **`cora.jwt()`** – Gibt die vollständige JWT-Payload als `jsonb`-Objekt zurück:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.jwt() RETURNS jsonb AS $$
+    CREATE OR REPLACE FUNCTION cora.jwt() RETURNS jsonb AS $$
         SELECT COALESCE(NULLIF(current_setting('app.jwt', true), ''), '{}')::jsonb;
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.is_anonymous()`** – Gibt als `boolean` an, ob der Aufrufer ein Gast ist (`false`, wenn nicht gesetzt), sodass eine Policy `NOT rebase.is_anonymous()` verwenden kann.
+*   **`cora.is_anonymous()`** – Gibt als `boolean` an, ob der Aufrufer ein Gast ist (`false`, wenn nicht gesetzt), sodass eine Policy `NOT cora.is_anonymous()` verwenden kann.
 
 Sie können diese Hilfsfunktionen direkt in Ihren benutzerdefinierten Sicherheitsregeln oder Datenbankmigrationen verwenden:
 ```sql
 CREATE POLICY owner_access ON posts
     FOR ALL
     TO public
-    USING (author_id = rebase.uid() OR string_to_array(rebase.roles(), ',') && ARRAY['admin']);
+    USING (author_id = cora.uid() OR string_to_array(cora.roles(), ',') && ARRAY['admin']);
 ```
 
 ## Asymmetrische Tokens und JWKS
@@ -487,5 +487,5 @@ Um Timing-Angriffe zu verhindern, validiert Corabase sowohl den vom Benutzer kon
 
 - **[Authentifizierung](/docs/backend/authentication/)** – die Konfiguration, auf der diese Routen basieren
 - **[Eigene Auth-Adapter](/docs/backend/auth-adapters/)** – den dahinterliegenden Provider austauschen
-- **[Sicherheitsregeln (RLS)](/docs/collections/security-rules/)** – was eine Policy mit `rebase.uid()` macht
+- **[Sicherheitsregeln (RLS)](/docs/collections/security-rules/)** – was eine Policy mit `cora.uid()` macht
 - **[Typisierte SDK-Authentifizierung](/docs/sdk/authentication/)** – diese Routen über das SDK aufrufen

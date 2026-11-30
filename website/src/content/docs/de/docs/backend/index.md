@@ -1,5 +1,5 @@
 ---
-sourceHash: ea3a09283bce8690
+sourceHash: d4d40775371855a2
 title: Backend-Übersicht
 sidebar_label: Backend
 description: Das Corabase-Backend bietet einen vollständigen Server mit REST-API, Authentifizierung, Storage, WebSocket-Echtzeit und Entitätshistorie – alles initialisiert mit einem einzigen Funktionsaufruf.
@@ -215,7 +215,7 @@ interface CorabaseBackendConfig {
     // Scheduled tasks: values, or a directory of files (not both)
     crons?: Record<string, CronJobDefinition>; // { "nightly-report": defineCron(…) }
     cronsDir?: string;         // Auto-load cron jobs from a directory
-    cronPersistence?: boolean; // Write run logs to rebase.cron_logs (default: true)
+    cronPersistence?: boolean; // Write run logs to cora.cron_logs (default: true)
 
     // HTTP behaviour
     compression?: boolean;     // gzip/deflate for API responses (default: true)
@@ -237,7 +237,7 @@ Fünf davon werden leicht übersehen und verändern ein Verhalten, das man ander
 | `compression` | `true` | gzip/deflate bei API-Antworten, ausgehandelt über `Accept-Encoding`. Bereits komprimierte, gestreamte und `no-transform`-Bodies bleiben unberührt, ebenso wie Payloads unter 1 KB (gzip kostet dort mehr, als es spart); es kann daher sicher aktiviert bleiben – eine große JSON-Liste schrumpft typischerweise um das ~20-fache. Setzen Sie dies auf `false`, wenn nginx, Cloudflare oder ein anderer vorgeschalteter Proxy bereits komprimiert, um doppelten Aufwand zu vermeiden. Umgebung: `CORABASE_COMPRESSION`. |
 | `maxBodySize` | `10485760` (10MB) | Obergrenze für Request-Bodies auf API-Routen; `0` deaktiviert sie. Storage-Uploads verwenden das eigene `maxFileSize` (50MB) der Storage-Konfiguration, welches für diese Routen Vorrang hat. Umgebung: `CORABASE_MAX_BODY_SIZE`. |
 | `csrf` | deaktiviert | **Opt-in.** Eine BaaS-API wird von mobilen Apps, SPAs auf anderen Domains und CLI-Tools aufgerufen, von denen keines einen `Origin` sendet, den eine feste Liste akzeptieren würde – daher ist dies standardmäßig nicht aktiviert. Aktivieren Sie es mit den Origins, die Ihre Browser-Clients verwenden. Keine Umgebungsform vorhanden: Führen Sie ein Eject durch, um es zu konfigurieren. |
-| `cronPersistence` | `true` | Gibt an, ob Ausführungsprotokolle in `rebase.cron_logs` geschrieben werden. `false` lässt die Jobs weiterlaufen und behält den Verlauf nur im Arbeitsspeicher, wodurch das Studio-Panel diesen bei einem Neustart verliert. |
+| `cronPersistence` | `true` | Gibt an, ob Ausführungsprotokolle in `cora.cron_logs` geschrieben werden. `false` lässt die Jobs weiterlaufen und behält den Verlauf nur im Arbeitsspeicher, wodurch das Studio-Panel diesen bei einem Neustart verliert. |
 | `schemaEditor` | aktiviert außerhalb der Produktion, wenn `schemaDir` gesetzt ist | Aktiviert oder deaktiviert die Schema-Editor-Routen explizit. Der Editor schreibt die *Quelldateien* in `backend/schema` um und benötigt daher ein Verzeichnis, in das geschrieben werden kann – und ein kompiliertes Bundle hat keines, weshalb ein Deployment dies niemals enthält. |
 
 Der Rest von `CorabaseBackendConfig` ist entweder auf einer eigenen Seite dokumentiert (`auth`, `storage`, `jobs`, `hooks`, `liveSchema`, `rlsAudit`, `schemaTables`) oder als `@internal` markiert: `bootstrappers`, `provisioningDriverResult`, `provisionSchema`, `corsHandled`, `functionsSelection`, `functionsUpstream` und `runtimeVersion` werden von `bootFromBundle` aus der Umgebung befüllt, und eine manuelle Übergabe führt zu Konflikten mit der Runtime darüber, worum es sich bei diesem Prozess handelt.

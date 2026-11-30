@@ -48,9 +48,9 @@ postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 
 ### The role Corabase switches to
 
-Corabase enforces row-level security by switching each signed-in request to a restricted role, `rebase_user`. At first start the runtime creates that role, grants the role in your connection string the right to switch into it, and proves the switch works before it serves anything. There is nothing to run by hand.
+Corabase enforces row-level security by switching each signed-in request to a restricted role, `cora_user`. At first start the runtime creates that role, grants the role in your connection string the right to switch into it, and proves the switch works before it serves anything. There is nothing to run by hand.
 
-If the first start stops with an `AppRoleSetupError` naming `rebase_user`, the role in your connection string is not allowed to create roles or to grant itself the switch. The error prints the SQL to run instead: run it once, as a role on the database that may create roles, then redeploy.
+If the first start stops with an `AppRoleSetupError` naming `cora_user`, the role in your connection string is not allowed to create roles or to grant itself the switch. The error prints the SQL to run instead: run it once, as a role on the database that may create roles, then redeploy.
 
 If your tables declare a `col.vector()` column, the database needs the pgvector extension. The scaffold declares none.
 

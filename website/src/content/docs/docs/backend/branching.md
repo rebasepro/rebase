@@ -89,12 +89,12 @@ There is no way around this in PostgreSQL itself; `CREATE DATABASE ... TEMPLATE`
 
 ## Metadata Schema
 
-Branch configurations are stored in the default database under the `rebase.branches` table, which is provisioned during bootstrapping:
+Branch configurations are stored in the default database under the `cora.branches` table, which is provisioned during bootstrapping:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.branches (
+CREATE TABLE IF NOT EXISTS cora.branches (
     name         TEXT PRIMARY KEY,              -- Branch name as given (letters, digits, underscores, hyphens)
     db_name      TEXT NOT NULL UNIQUE,          -- Actual PostgreSQL database name (prefixed with 'rb_')
     parent_db    TEXT NOT NULL,                 -- Source database cloned from
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS rebase.branches (
 ```
 
 A server running on a branch keeps branches in the database the branch was
-copied from. The branch's own `rebase.branches` is only a snapshot, taken before
+copied from. The branch's own `cora.branches` is only a snapshot, taken before
 its row was written. So `cora dev` on a [switched](#cli-integration) checkout
 sets `CORABASE_BRANCH_PARENT_DATABASE` to the database `.env` names, and a server
 with that variable reads and writes the registry there, and copies new branches
@@ -175,7 +175,7 @@ const info = await admin.getBranchInfo("feature_oauth");
 
 ### Delete a Branch
 
-Drops the target database from the server and cleans up its record in the `rebase.branches` metadata table.
+Drops the target database from the server and cleans up its record in the `cora.branches` metadata table.
 
 ```typescript
 await admin.deleteBranch("feature_oauth");

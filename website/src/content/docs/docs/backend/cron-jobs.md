@@ -81,7 +81,7 @@ That's it. Corabase will:
 
 1. Scan the directory for `.ts` / `.js` files
 2. Register each default export as a cron job
-3. Auto-create the `rebase.cron_logs`, `rebase.cron_claims` and `rebase.cron_job_state` tables in PostgreSQL (if the driver supports SQL)
+3. Auto-create the `cora.cron_logs`, `cora.cron_claims` and `cora.cron_job_state` tables in PostgreSQL (if the driver supports SQL)
 4. Start the scheduler and seed counters from existing DB logs
 5. Mount admin REST routes at `/api/admin/cron`
 
@@ -246,11 +246,11 @@ query's filters yourself.
 :::caution[Admin-scoped is not RLS-bypassing]
 `dataAsAdmin` is scoped once, at boot, as `{ uid: "service", roles: ["admin"] }`.
 Every read and write still runs in a transaction that has done `SET LOCAL ROLE
-rebase_user` with `app.uid = 'service'`, and **your policies are evaluated** —
+cora_user` with `app.uid = 'service'`, and **your policies are evaluated** —
 against that identity. It clears the built-in default policies through their
 `rolesOverlap(['admin'])` arm, which is why the difference rarely shows. It
 shows when you write your own: `policy.serverContext()` compiles to
-`rebase.uid() IS NULL` and is therefore **false** here, so a table with
+`cora.uid() IS NULL` and is therefore **false** here, so a table with
 `defaultPolicies: false` whose only rule is `serverContext()` denies these
 writes and returns zero rows — HTTP 200, empty — for these reads.
 
@@ -331,7 +331,7 @@ The panel shows the same thing whichever process serves it. A job another
 process is running shows as running.
 On every process that has a store, the run count, the failure count and the last run are read from the database, where every process's runs are counted. A process's own counters hold only the runs it made: the `api` role beside a worker runs nothing, and of two replicas that both schedule, neither sees the slots the other one claimed. Only when the database cannot be read does the card fall back to this process's own counters, with a warning in the server log.
 
-The counts are all-time; the history is the last 30 days. Each run's row in `rebase.cron_logs` is deleted 30 days after it started, by an hourly sweep, while the run and failure counts keep counting it. A skipped run counts as a run, as it always has: it is a row of the history.
+The counts are all-time; the history is the last 30 days. Each run's row in `cora.cron_logs` is deleted 30 days after it started, by an hourly sweep, while the run and failure counts keep counting it. A skipped run counts as a run, as it always has: it is a row of the history.
 
 ## Schedule Validation & AST Parsing
 
@@ -375,12 +375,12 @@ runs beside a scheduled run are on [Cron across instances](/docs/backend/cron-ac
 
 ## Database Persistence Schema
 
-When database adapters supporting SQL (e.g. PostgreSQL) are active, Corabase provisions the `rebase.cron_logs` table:
+When database adapters supporting SQL (e.g. PostgreSQL) are active, Corabase provisions the `cora.cron_logs` table:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_logs (
+CREATE TABLE IF NOT EXISTS cora.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -393,13 +393,13 @@ CREATE TABLE IF NOT EXISTS rebase.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE rebase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON rebase.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON rebase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
+CREATE TABLE IF NOT EXISTS cora.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom
@@ -417,7 +417,7 @@ CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
 
 Each is created on boot if it is missing, so a database that predates one gains
 it on its next deploy. None of them is a declared table, and the end-user role
-`rebase_user` has no privilege on any of them: a writable `cron_job_state` would
+`cora_user` has no privilege on any of them: a writable `cron_job_state` would
 let a signed-in user pause a job for everyone, or hold its lease so that nothing
 runs it.
 

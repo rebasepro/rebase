@@ -1,5 +1,5 @@
 ---
-sourceHash: b06e4616dc0fc486
+sourceHash: c7d31df73543796c
 title: Chiavi API
 sidebar_label: Chiavi API
 description: "Chiavi a lunga durata per script, CI, agenti e integrazioni: chiavi di servizio e chiavi personali, gli scope che detengono, come si integrano con la row-level security e le route che le gestiscono."
@@ -71,7 +71,7 @@ La risposta include la chiave completa in chiaro (`rk_live_...`) **una sola volt
 Una richiesta effettuata con una chiave passa attraverso due verifiche, ed entrambe devono autorizzarla:
 
 1. **Gli scope della chiave**, verificati dalla route: `data:write:orders` consente alla chiave di scrivere su `orders` e nient'altro.
-2. **La row-level security**, verificata dal database. Una chiave non la bypassa mai. Una chiave di servizio viene eseguita come `uid: "api-key:<id>"` con il ruolo `service`, oltre a qualsiasi `roles` le sia stato assegnato. Le regole basate sul proprietario (`owner_id = rebase.uid()`) non corrispondono mai ad essa.
+2. **La row-level security**, verificata dal database. Una chiave non la bypassa mai. Una chiave di servizio viene eseguita come `uid: "api-key:<id>"` con il ruolo `service`, oltre a qualsiasi `roles` le sia stato assegnato. Le regole basate sul proprietario (`owner_id = cora.uid()`) non corrispondono mai ad essa.
 
 Quindi una chiave che possiede `data:read` può comunque ottenere risultati vuoti. Questo è il normale funzionamento di RLS, non un bug. Concedi il ruolo `service` nelle regole `rls` della tabella, oppure assegna alla chiave il ruolo `admin`.
 
@@ -80,7 +80,7 @@ Quindi una chiave che possiede `data:read` può comunque ottenere risultati vuot
 Questo è il passaggio che fa sembrare non funzionante una chiave con gli scope corretti. La policy RLS che Corabase aggiunge a ogni tabella per impostazione predefinita viene compilata in:
 
 ```sql
-(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))
+(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))
 ```
 
 Questo è il contesto del server o un amministratore. Una chiave di servizio senza il ruolo `admin` non soddisfa nessuno dei due rami. Su una tabella la cui regola `rls` è `"admin-only"`, la richiesta ha esito positivo con un risultato vuoto e nessun errore che ne spieghi il motivo. Concedi il ruolo in modo esplicito nella configurazione `rls` della tabella:
@@ -91,7 +91,7 @@ rls: [
 ]
 ```
 
-Poiché `rebase.uid()` contiene l'id della chiave, una regola può anche limitare l'ambito delle righe a una singola chiave:
+Poiché `cora.uid()` contiene l'id della chiave, una regola può anche limitare l'ambito delle righe a una singola chiave:
 
 ```ts
 rls: [

@@ -380,7 +380,7 @@ policies hide does not match a filter and does not contribute to an aggregate.
 
 One caveat, on the **negative** direction only: "no related row matches" and "no
 related row *this reader can see* matches" are the same sentence. A target table
-with row-level security and no `SELECT` policy for `rebase_user` is opaque, so
+with row-level security and no `SELECT` policy for `cora_user` is opaque, so
 every row looks unmatched and a `!=` / `not-in` filter over-reports. Nothing
 leaks — the listed table's own policies still decide which rows exist at all,
 and the positive direction correctly returns nothing. The fix is a `SELECT`

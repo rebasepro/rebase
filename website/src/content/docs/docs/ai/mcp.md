@@ -197,7 +197,7 @@ identity holds every [scope](/docs/backend/roles-and-scopes/), and it satisfies 
 every table that has not set `defaultPolicies: false`.
 
 So the honest answer to "does RLS still constrain it?" is: RLS *runs* — the
-driver does downgrade to the `rebase_user` role — and then a policy Corabase
+driver does downgrade to the `cora_user` role — and then a policy Corabase
 itself wrote grants that identity everything. Reading every row of every
 table is the **designed behaviour of the default configuration**, not a
 bypass.

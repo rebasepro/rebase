@@ -1,5 +1,5 @@
 ---
-sourceHash: 7ada8cdb619abbe2
+sourceHash: ca566b7435b4fa0a
 title: Notificações push
 sidebar_label: Notificações push
 description: Web Push para os navegadores dos seus usuários — Chrome, Firefox, Edge e Safari no iPhone, iPad e Mac — enviados a partir de funções e cron jobs com rebase.push.
@@ -38,7 +38,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Isso cria a tabela `rebase.push_subscriptions` na inicialização e monta as rotas sob `/api/push`.
+Isso cria a tabela `cora.push_subscriptions` na inicialização e monta as rotas sob `/api/push`.
 
 ### Chaves
 
@@ -232,7 +232,7 @@ export default defineCron({
 });
 ```
 
-Quando um navegador cancela a inscrição ou seu serviço de push o descarta, seu registro em `rebase.push_subscriptions` é removido, e o `sendToSubscriptions` ignora um ID que não existe mais. O seu próprio registro permanece até que você o remova. Compare com `subscriptionsOf(userId)` ao fazer a limpeza.
+Quando um navegador cancela a inscrição ou seu serviço de push o descarta, seu registro em `cora.push_subscriptions` é removido, e o `sendToSubscriptions` ignora um ID que não existe mais. O seu próprio registro permanece até que você o remova. Compare com `subscriptionsOf(userId)` ao fazer a limpeza.
 
 ## Rotas
 
@@ -260,9 +260,9 @@ await initializeCorabaseBackend({
 
 ## A tabela
 
-`rebase.push_subscriptions` possui uma linha por navegador: `id` (um hash do endpoint), `user_id`, `endpoint`, as chaves `p256dh` e `auth` do navegador, `lang`, `user_agent`, `created_at`, `updated_at` e `last_sent_at`.
+`cora.push_subscriptions` possui uma linha por navegador: `id` (um hash do endpoint), `user_id`, `endpoint`, as chaves `p256dh` e `auth` do navegador, `lang`, `user_agent`, `created_at`, `updated_at` e `last_sent_at`.
 
-O servidor a preenche. O recurso de Row-level security (RLS) limita os papéis de requisição à leitura e exclusão de suas próprias linhas (`user_id = rebase.uid()`), portanto, o [SQL executado como o chamador](/docs/backend/scripts/) enxerga os navegadores daquele usuário e de mais ninguém, não podendo realizar inserções.
+O servidor a preenche. O recurso de Row-level security (RLS) limita os papéis de requisição à leitura e exclusão de suas próprias linhas (`user_id = cora.uid()`), portanto, o [SQL executado como o chamador](/docs/backend/scripts/) enxerga os navegadores daquele usuário e de mais ninguém, não podendo realizar inserções.
 
 ## Enviando por outro mecanismo
 

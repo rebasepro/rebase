@@ -1,5 +1,5 @@
 ---
-sourceHash: 56c8f728c98b7443
+sourceHash: 57ff72e5ef048f5c
 title: "Recette : Intégration de webhooks"
 sidebar_label: Webhooks
 description: Utilisez les hooks de table pour envoyer des webhooks à des services externes lorsque les données changent, sans maintenir la transaction d'écriture ouverte.
@@ -20,7 +20,7 @@ Par conséquent : ne faites jamais de `await` sur une requête HTTP sortante dan
 
 `WebhookDispatcher` est exporté depuis `@corabase/server`. `enqueueEntityChange` retourne immédiatement — le POST a lieu une fois l'écriture validée (commit), jamais pour une écriture annulée (rollback) — et le dispatcher valide la destination, signe le payload, applique un délai limite à chaque tentative et réessaie en cas d'échec.
 
-Fournissez-lui la file d'attente de tâches (job queue) du backend et chaque distribution devient une ligne dans `rebase.jobs` : elle survit à un déploiement ou à un crash, elle est réessayée avec un backoff par le worker de l'instance qui la prend en charge, et un récepteur hors service pendant une journée coûte des lignes, pas de la mémoire. Activez la file d'attente avec `jobs: { enabled: true }` dans `initializeCorabaseBackend`, et connectez le dispatcher une fois celui-ci retourné :
+Fournissez-lui la file d'attente de tâches (job queue) du backend et chaque distribution devient une ligne dans `cora.jobs` : elle survit à un déploiement ou à un crash, elle est réessayée avec un backoff par le worker de l'instance qui la prend en charge, et un récepteur hors service pendant une journée coûte des lignes, pas de la mémoire. Activez la file d'attente avec `jobs: { enabled: true }` dans `initializeCorabaseBackend`, et connectez le dispatcher une fois celui-ci retourné :
 
 ```typescript
 import {
@@ -72,7 +72,7 @@ export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
 }
 ```
 
-Seul l'identifiant du webhook est stocké sur la tâche, ainsi son secret de signature ne se retrouve jamais dans `rebase.jobs`. Une destination refusée par le dispatcher, ou un récepteur qui répond par une redirection, est envoyé en rebut (dead-letter) après une seule tentative avec la raison ; tout le reste est réessayé comme n'importe quelle tâche. Consultez [Webhooks durables](/docs/backend/jobs#durable-webhooks).
+Seul l'identifiant du webhook est stocké sur la tâche, ainsi son secret de signature ne se retrouve jamais dans `cora.jobs`. Une destination refusée par le dispatcher, ou un récepteur qui répond par une redirection, est envoyé en rebut (dead-letter) après une seule tentative avec la raison ; tout le reste est réessayé comme n'importe quelle tâche. Consultez [Webhooks durables](/docs/backend/jobs#durable-webhooks).
 
 `setTableHooks` **remplace** les hooks déclarés par la table `orders`. Si elle en déclare déjà, conservez-les : passez `composeTableHooks(declared, { afterSave })`, avec `composeTableHooks` issu de `@corabase/common` et `declared` étant les propres `hooks` de la table (`orders.config.hooks`). Consultez [Combiner des ensembles de hooks](/docs/collections/callbacks/#combining-hook-sets).
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: b948f54118bcb6a0
+sourceHash: 2712627a25602ecb
 title: Indice degli endpoint
 sidebar_label: Indice degli endpoint
 description: Tutte le route HTTP montate da un backend Corabase — data, auth, storage, admin, meta — con il gate di ciascuna e la pagina di spiegazione.
@@ -161,9 +161,9 @@ Tutto ciò che si trova sotto `/api/admin` richiede uno scope del piano amminist
 | `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Pianifica l'allentamento di `NOT NULL` e l'eliminazione delle colonne non dichiarate indicate in `drop`, per [schema reconcile](/docs/cli/schema/#cora-schema-reconcile); non ne applica alcuna |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Applica un piano di riconciliazione, solo se il relativo `digest` corrisponde al valore `confirm` inviato |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Esegue nuovamente l'introspezione di PostgreSQL e ricarica REST, Realtime, OpenAPI, policy di storage, webhook, ruoli e job pianificati sul posto, senza riavvio |
-| `GET` | `/api/admin/db/tables` | `database:read` | Elenca le tabelle PostgreSQL dell'utente con colonne, indici, policy RLS e overlay `rebase.table_meta` |
+| `GET` | `/api/admin/db/tables` | `database:read` | Elenca le tabelle PostgreSQL dell'utente con colonne, indici, policy RLS e overlay `cora.table_meta` |
 | `POST` | `/api/admin/db/tables` | `database:write` | Crea una tabella PostgreSQL con policy RLS e metadati iniziali opzionali (`dryRun: true` visualizza l'anteprima dell'SQL), quindi ricarica a caldo |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Rinomina una tabella, attiva/disattiva Row Level Security (`rlsEnabled`) o aggiorna le impostazioni di overlay dell'API `rebase.table_meta` (`meta`: cambiano solo le chiavi inviate; `null`, `[]` o `{}` ne cancella una), quindi ricarica a caldo |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Rinomina una tabella, attiva/disattiva Row Level Security (`rlsEnabled`) o aggiorna le impostazioni di overlay dell'API `cora.table_meta` (`meta`: cambiano solo le chiavi inviate; `null`, `[]` o `{}` ne cancella una), quindi ricarica a caldo |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Elimina (drop) una tabella PostgreSQL (richiede `{ confirm: "<table>" }` a meno che non sia `dryRun: true`) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Aggiunge una colonna a una tabella PostgreSQL e ricarica a caldo |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Modifica una colonna (rinomina, tipo, ammissibilità di null, valore predefinito) e ricarica a caldo |
@@ -199,20 +199,20 @@ Tutto ciò che si trova sotto `/api/admin` richiede uno scope del piano amminist
 | `GET` | `/api/admin/db/catalog/extensions` | `database:read` | Estensioni offerte dal server e quali sono installate |
 | `POST` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Installa un'estensione (`CREATE EXTENSION`) |
 | `DELETE` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Rimuove un'estensione (`DROP EXTENSION`) |
-| `GET` | `/api/admin/storage/policies` | `database:read` | Elenca le policy di archiviazione dichiarative zero-code da `rebase.storage_policies` |
+| `GET` | `/api/admin/storage/policies` | `database:read` | Elenca le policy di archiviazione dichiarative zero-code da `cora.storage_policies` |
 | `POST` | `/api/admin/storage/policies` | `database:write` | Crea una policy di accesso allo storage dichiarativa |
 | `PATCH` | `/api/admin/storage/policies/:id` | `database:write` | Aggiorna una policy di accesso allo storage dichiarativa |
 | `DELETE` | `/api/admin/storage/policies/:id` | `database:write` | Elimina una policy di accesso allo storage dichiarativa |
-| `GET` | `/api/admin/webhooks` | `database:read` | Elenca i webhook di database zero-code da `rebase.webhooks` |
+| `GET` | `/api/admin/webhooks` | `database:read` | Elenca i webhook di database zero-code da `cora.webhooks` |
 | `POST` | `/api/admin/webhooks` | `database:write` | Crea un webhook di database |
 | `PATCH` | `/api/admin/webhooks/:id` | `database:write` | Aggiorna un webhook di database |
 | `DELETE` | `/api/admin/webhooks/:id` | `database:write` | Elimina un webhook di database |
 | `POST` | `/api/admin/webhooks/:id/test` | `database:write` | Invia una consegna di prova a un endpoint webhook configurato |
-| `GET` | `/api/admin/roles` | `users:read` | Elenca `admin`, i ruoli dichiarati nel codice e i ruoli creati a runtime in `rebase.roles`, con i relativi scope e la loro provenienza |
+| `GET` | `/api/admin/roles` | `users:read` | Elenca `admin`, i ruoli dichiarati nel codice e i ruoli creati a runtime in `cora.roles`, con i relativi scope e la loro provenienza |
 | `POST` | `/api/admin/roles` | `users:write` | Crea o aggiorna un ruolo generato a runtime. Rifiutato per un ruolo dichiarato nel codice, uno scope del piano dati o sconosciuto, o uno scope non posseduto dal chiamante |
 | `PUT` | `/api/admin/roles/:name` | `users:write` | Aggiorna un ruolo generato a runtime, secondo le stesse regole |
 | `DELETE` | `/api/admin/roles/:name` | `users:write` | Elimina un ruolo generato a runtime di cui il chiamante possiede tutti gli scope |
-| `GET` | `/api/admin/cron/jobs` | `cron:read` | Elenca i job pianificati SQL/HTTP zero-code da `rebase.cron_jobs` |
+| `GET` | `/api/admin/cron/jobs` | `cron:read` | Elenca i job pianificati SQL/HTTP zero-code da `cora.cron_jobs` |
 | `POST` | `/api/admin/cron/jobs` | `cron:write` | Crea un cron job pianificato SQL o HTTP zero-code. Un job SQL esegue la sua istruzione come connessione propria del server, quindi richiede anche `database:write` |
 | `PATCH` | `/api/admin/cron/jobs/:id` | `cron:write` | Aggiorna un cron job pianificato zero-code; un job SQL, o uno che diventa tale, richiede anche `database:write` |
 | `DELETE` | `/api/admin/cron/jobs/:id` | `cron:write` | Elimina un cron job pianificato zero-code |
@@ -223,7 +223,7 @@ Tutto ciò che si trova sotto `/api/admin` richiede uno scope del piano amminist
 | `GET` | `/api/admin/schema-editor/unmapped-tables` | `schema:read` | Tabelle presenti nel database ma non dichiarate in `backend/schema`: `{ tables: [{ schema, table, rlsEnabled, policies, unimportable? }] }` |
 | `GET` | `/api/admin/schema-editor/unmapped-tables/:schema/:table` | `schema:read` | Descrizione di una di esse: `{ table: { …, descriptor, rlsRaised?, notes } }`, per "Importa una tabella esistente". `404` se sconosciuta o già dichiarata, `400 SCHEMA_EDIT_REFUSED` se priva di chiave primaria |
 | `GET` | `/api/admin/ui-config` | session | Le preferenze UI dello spazio di lavoro per tabella, quelle del chiamante, e se il chiamante può scrivere quelle dello spazio di lavoro — vedi [Personalizzazione di una tabella](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences) |
-| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Unisce un delta `UiTablePreferences` nelle preferenze dello spazio di lavoro di una tabella (`replace` le sostituisce). Scritto in `frontend/src/cms/ui-config.json` dove il server ha i permessi di scrittura sul sorgente del progetto, altrimenti in `rebase.ui_preferences` |
+| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Unisce un delta `UiTablePreferences` nelle preferenze dello spazio di lavoro di una tabella (`replace` le sostituisce). Scritto in `frontend/src/cms/ui-config.json` dove il server ha i permessi di scrittura sul sorgente del progetto, altrimenti in `cora.ui_preferences` |
 | `DELETE` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Rimuove le preferenze dello spazio di lavoro per una tabella |
 | `PUT` | `/api/admin/ui-config/user/:slug` | session (un utente) | Le preferenze dell'utente chiamante per una tabella. Una chiave API non ne ha alcuna: `403 UI_PREFERENCES_NEED_A_PERSON` |
 | `DELETE` | `/api/admin/ui-config/user/:slug` | session (un utente) | Rimuove le preferenze dell'utente chiamante per una tabella |

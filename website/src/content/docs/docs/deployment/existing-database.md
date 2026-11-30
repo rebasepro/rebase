@@ -7,24 +7,24 @@ description: Run Corabase on a PostgreSQL database it does not own — a cluster
 ## The problem
 
 Corabase runs every signed-in and anonymous request as one restricted Postgres
-role, `rebase_user`, and lets row-level security decide which rows that request
+role, `cora_user`, and lets row-level security decide which rows that request
 sees. The connection role owns the tables and bypasses RLS; each request
-switches to `rebase_user` inside its transaction.
+switches to `cora_user` inside its transaction.
 
 That works on a database Corabase owns outright: Corabase Cloud, the Docker setup
 `cora init` scaffolds, the managed development database. It rests on two
 assumptions:
 
-1. Only this project's server can become `rebase_user`.
-2. Only `rebase_user` and the table owner touch Corabase's tables.
+1. Only this project's server can become `cora_user`.
+2. Only `cora_user` and the table owner touch Corabase's tables.
 
 A database someone already runs often breaks both:
 
 - **Roles belong to the whole cluster, not to one database.** Two Corabase
-  projects on one cluster share the same `rebase_user`. By default every role
+  projects on one cluster share the same `cora_user`. By default every role
   may connect to every database, and anyone can set the session settings
   Corabase's policies read, so project A's connection can open project B's
-  database, switch to `rebase_user` and pass B's policies as B's admin.
+  database, switch to `cora_user` and pass B's policies as B's admin.
 - **Grants cover whole schemas.** By default Corabase grants the request role
   `SELECT, INSERT, UPDATE, DELETE` on every table in `public` it may grant on,
   including tables another application owns.
@@ -34,7 +34,7 @@ A database someone already runs often breaks both:
   that holds a grant on the table, such as Supabase's `anon` through its Data
   API.
 - **Existing role-based policies never apply.** A policy written
-  `TO authenticated` does not apply to `rebase_user`, because `rebase_user` does
+  `TO authenticated` does not apply to `cora_user`, because `cora_user` does
   not inherit other roles' privileges.
 - **Some databases do not let the app create roles at all.** A DBA creates
   every role by hand, or roles are managed in Terraform.
@@ -92,12 +92,12 @@ code, such as the role name when staging and production share a cluster.
 
 | Setting | Environment variable | Default | Alternatives |
 |---|---|---|---|
-| `requestRole` | `CORABASE_RLS_REQUEST_ROLE` (a single name) | `"rebase_user"` | Any role name. `{ anonymous, signedIn }` to run callers with no session as one role and signed-in callers as another. In the driver's code, a function of the request's identity. |
+| `requestRole` | `CORABASE_RLS_REQUEST_ROLE` (a single name) | `"cora_user"` | Any role name. `{ anonymous, signedIn }` to run callers with no session as one role and signed-in callers as another. In the driver's code, a function of the request's identity. |
 | `requestRoles` | none | derived from `requestRole` | Every role a function-valued `requestRole` can return, so each can be provisioned, granted and checked. Required with a function. |
 | `provisionRole` | `CORABASE_RLS_PROVISION_ROLE` | `"auto"`: create the role if missing and grant this connection the right to switch to it | `"never"`: the role and the membership are yours. Boot checks both and fails with the SQL to run. |
 | `grants` | `CORABASE_RLS_GRANTS` | `"schema"`: every table and sequence in the schemas Corabase serves that the connection may grant on, plus default privileges for tables created later | `"managed"`: only the tables Corabase serves, and no default privileges. `"none"`: Corabase grants nothing; a table you have not granted is refused. |
 | `policyTarget` | `CORABASE_RLS_POLICY_TARGET` | `"public"` | `"requestRole"`: permissive policies apply only to the request role(s). Restrictive policies still apply to everyone. |
-| `adminPolicies` | `CORABASE_RLS_ADMIN_POLICIES` | `"adminRole"`: policies only the server context or an admin can pass (the baseline, `roles: ["admin"]`) are written `TO rebase_admin`, and admin requests run as `<request role>_admin` | `"public"`: those policies are `TO public` and admins run as the request role, as before this setting existed. |
+| `adminPolicies` | `CORABASE_RLS_ADMIN_POLICIES` | `"adminRole"`: policies only the server context or an admin can pass (the baseline, `roles: ["admin"]`) are written `TO cora_admin`, and admin requests run as `<request role>_admin` | `"public"`: those policies are `TO public` and admins run as the request role, as before this setting existed. |
 | `defaultPolicies` | `CORABASE_RLS_DEFAULT_POLICIES` | `true` | `false`: no table gets the server-or-admin baseline. A table's own `defaultPolicies: false` still decides for it. |
 | `required` | none | `true`: a declared table the database does not protect (row-level security off, its declared policies missing) is not served when the boot provisions nothing | `false`: serve this database's tables anyway, and name them at boot. For a schema another tool owns and an app that enforces access itself; see "Another tool owns the schema" below. A table's own `rlsRequired` decides for it. |
 | `inheritRoles` | none | `[]` | Roles granted to the request role `WITH INHERIT TRUE`, so policies written `TO` them apply. With an `{ anonymous, signedIn }` request role, only the signed-in one gets them; with a function, the setting is refused. PostgreSQL 16 and newer; refused on 15 and older. |
@@ -116,7 +116,7 @@ that is not at its default. A setting that hands a job to you, such as
 `grants: "none"`, says once which job that is.
 
 The first provisioning boot records the request role(s) in
-`rebase.schema_meta`. A later boot configured with a different role refuses to
+`cora.schema_meta`. A later boot configured with a different role refuses to
 start and names the command that moves the database, below. Without that
 check, the old role would keep its grants while a new one was set up beside
 it.
@@ -132,7 +132,7 @@ own:
 CORABASE_RLS_REQUEST_ROLE=acme_prod_user
 ```
 
-A database that has already run as `rebase_user` records that, so first move
+A database that has already run as `cora_user` records that, so first move
 it:
 
 ```bash
@@ -270,38 +270,38 @@ written as SQL comments, so the file can be run as it is. It reads the
 connection role from the database and runs nothing else. Every statement is
 safe to run again.
 
-### Admin requests and `rebase_admin`
+### Admin requests and `cora_admin`
 
 Postgres combines the permissive policies that apply to a role with OR. Written
-`TO public`, the baseline every table carries (`rebase.uid() IS NULL OR`
+`TO public`, the baseline every table carries (`cora.uid() IS NULL OR`
 the `admin` role) would apply to signed-in users too, and an OR whose other arm
 is constant for the whole statement cannot use an index: a user's owner-scoped
 list or count would scan the table. So policies that only the server context
-or an admin can pass are written `TO rebase_admin`, and never reach a user's
+or an admin can pass are written `TO cora_admin`, and never reach a user's
 query plan.
 
 The users table is the exception. Auth reads and writes it in the server
-context on the connection's own role, which is not switched to `rebase_admin`,
+context on the connection's own role, which is not switched to `cora_admin`,
 so its policies stay `TO public` whatever the setting: behind a connection role
 that does not own the table, sign-up and sign-in work all the same.
 
-`rebase_admin` holds no privileges and cannot log in. A caller holding the
+`cora_admin` holds no privileges and cannot log in. A caller holding the
 `admin` role, `rebase.dataAsAdmin` included, runs as `<request role>_admin`
-(`rebase_user_admin` by default), which inherits the request role and
-`rebase_admin`. A connection that is itself subject to row-level security
-inherits `rebase_admin` for the server context. Boot creates all of this when
+(`cora_user_admin` by default), which inherits the request role and
+`cora_admin`. A connection that is itself subject to row-level security
+inherits `cora_admin` for the server context. Boot creates all of this when
 the connection may create roles. Under `provisionRole: "never"`, create them
 yourself:
 
 ```sql
-CREATE ROLE rebase_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-CREATE ROLE rebase_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_user, rebase_admin TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
-GRANT rebase_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
+CREATE ROLE cora_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+CREATE ROLE cora_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_user, cora_admin TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+GRANT cora_user_admin TO <connection role> WITH SET TRUE, INHERIT FALSE;
 ```
 
-On PostgreSQL 15 and older, create `rebase_user_admin` with `INHERIT` and
-leave out the `WITH` options. Where `rebase_admin` cannot be created at all,
+On PostgreSQL 15 and older, create `cora_user_admin` with `INHERIT` and
+leave out the `WITH` options. Where `cora_admin` cannot be created at all,
 boot and `cora db push` write those policies `TO public`, as they were
 before, and admins keep running as the request role. `cora doctor --database`
 reports which of these you have.
@@ -315,10 +315,10 @@ table, where the same query as the owner used the GIN index. That covered
 `rebase.sqlAsAdmin`, `rebase.dataAsAdmin` and admin users alike.
 
 So boot gives each admin-only policy that every admin passes a companion
-`TO rebase_admin_request USING (true)`, named `<policy>_ar_<hash>`. For an
+`TO cora_admin_request USING (true)`, named `<policy>_ar_<hash>`. For an
 admin request, Postgres reduces the policies to `true` and plans the query as
 it would for the owner. Restrictive policies still apply. Only the
-`<request role>_admin` roles may hold `rebase_admin_request`. On every boot,
+`<request role>_admin` roles may hold `cora_admin_request`. On every boot,
 Corabase checks which roles hold its privileges. If any other role that is
 subject to row-level security holds them, boot writes no companions and drops
 any it finds. Companions need PostgreSQL 16 or later, because on 15 and older
@@ -330,8 +330,8 @@ therefore stops admitting every admin even where boot provisions nothing.
 Under `provisionRole: "never"`, create the role yourself:
 
 ```sql
-CREATE ROLE rebase_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-GRANT rebase_admin_request TO rebase_user_admin WITH INHERIT TRUE, SET FALSE;
+CREATE ROLE cora_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+GRANT cora_admin_request TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
 ```
 
 Before you roll back to a release older than the one that introduced
@@ -341,11 +341,11 @@ admitting every admin to every row. One statement per admin request role makes
 every companion admit nobody:
 
 ```sql
-REVOKE rebase_admin_request FROM rebase_user_admin;
+REVOKE cora_admin_request FROM cora_user_admin;
 ```
 
 Or drop them: every policy whose name ends in `_ar_` and eight hex digits, and
-whose role is `rebase_admin_request`.
+whose role is `cora_admin_request`.
 
 ### A shared `public` schema
 
@@ -372,7 +372,7 @@ we expect; check them with your provider.
 | Provider | Usual connection role | Notes |
 |---|---|---|
 | Supabase | `postgres` (not a superuser, has CREATEROLE) | One database per project. `anon`, `authenticated` and `authenticator` exist, with default privileges in `public`. See the Supabase recipe above. |
-| Neon | the project owner, a member of `neon_superuser` | Roles belong to a branch, and every database on a branch shares them. Two Corabase databases in one Neon project share `rebase_user`, so set `requestRole` per database. |
+| Neon | the project owner, a member of `neon_superuser` | Roles belong to a branch, and every database on a branch shares them. Two Corabase databases in one Neon project share `cora_user`, so set `requestRole` per database. |
 | AWS RDS / Aurora | the master user, a member of `rds_superuser` | Has CREATEROLE but is not a superuser. Instances are often shared between apps. |
 | Google Cloud SQL | `postgres`, a member of `cloudsqlsuperuser` | As RDS. |
 | Azure Flexible Server | the admin user, a member of `azure_pg_admin` | As RDS. |

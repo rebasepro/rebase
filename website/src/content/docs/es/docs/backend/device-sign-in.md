@@ -1,5 +1,5 @@
 ---
-sourceHash: 2cf0681cfd34b31b
+sourceHash: 0aa1643da63441ed
 title: Inicio de sesión de dispositivos
 sidebar_label: Inicio de sesión de dispositivos
 description: "Permite que una terminal u otro dispositivo sin navegador inicie sesión a través de uno: un código corto, un enlace y la aprobación de un usuario autenticado. La concesión de autorización de dispositivos de RFC 8628, tal como la usa cora cloud login."
@@ -63,7 +63,7 @@ Qué lo mantiene seguro:
   aprobar desde una sesión `aal2`, y la sesión del dispositivo tiene el nivel
   de la sesión que la aprobó.
 - **Diez minutos, decidido una vez, entregado una vez.** El código del dispositivo se almacena
-  hasheado, en `rebase.auth_device_logins`, cerrado al rol de RLS.
+  hasheado, en `cora.auth_device_logins`, cerrado al rol de RLS.
 - **Una aprobación finaliza junto con las sesiones de la cuenta.** Hasta que el dispositivo la
   recoge, una aprobación es una credencial. Cerrar sesión en todas partes, un cambio o
   restablecimiento de contraseña, y la primera verificación por parte del propietario de una dirección no verificada finalizan cada uno

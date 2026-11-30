@@ -1,5 +1,5 @@
 ---
-sourceHash: 8ad155c018c9a54b
+sourceHash: 48cde4e292111f85
 title: Realtime über mehrere Instanzen
 sidebar_label: Realtime über mehrere Instanzen
 description: "Wie Broadcast-Channels und Presence über mehr als einen Server-Prozess hinweg funktionieren: der LISTEN/NOTIFY-Bus, was jede Instanz besitzt und wie Sie Ihren eigenen Transport schreiben."
@@ -189,7 +189,7 @@ Ein Channel, der häufig große Nachrichten sendet, ist mit einer Retention-Rege
 
 ### Presence ist geteilter Status, nicht nur Fan-out
 
-`presence_state` muss die Frage „Wer befindet sich in diesem Channel?“ für den gesamten Cluster beantworten können, was über den speicherbasierten Status einzelner Instanzen nicht möglich ist. Wenn ein Bus aktiv ist, speichert Corabase die Liste der Mitglieder in `rebase.channel_presence` (wird automatisch erstellt) und beantwortet Roster-Anfragen daraus.
+`presence_state` muss die Frage „Wer befindet sich in diesem Channel?“ für den gesamten Cluster beantworten können, was über den speicherbasierten Status einzelner Instanzen nicht möglich ist. Wenn ein Bus aktiv ist, speichert Corabase die Liste der Mitglieder in `cora.channel_presence` (wird automatisch erstellt) und beantwortet Roster-Anfragen daraus.
 
 | Spalte        | Inhalt                                         |
 |---------------|------------------------------------------------|

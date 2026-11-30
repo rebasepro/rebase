@@ -1,5 +1,5 @@
 ---
-sourceHash: d2adfbd45fa323c0
+sourceHash: c06ffab3347806f7
 title: La tabla de usuarios
 sidebar_label: Tabla de usuarios
 description: "defineAuthTable declara la tabla en la que auth almacena los usuarios: las columnas que auth necesita, una política de autolectura, columnas de privilegios solo para administradores y el modelo de acceso: roles, scopes de la aplicación, claves personales y los hooks del ciclo de vida del usuario."
@@ -76,21 +76,21 @@ hacer referencia a cada columna de auth, esté declarada o no.
 
 Declarar una es opcional. La autenticación integrada siempre tiene exactamente
 una tabla de usuarios: sin `defineAuthTable`, auth guarda sus usuarios en
-`rebase.users` y el servidor sirve esa tabla como la tabla de auth. Los usuarios
+`cora.users` y el servidor sirve esa tabla como la tabla de auth. Los usuarios
 son entonces una colección en el panel de administración como cualquier otra
 tabla, con las acciones de una tabla de usuarios declarada, y solo los
 administradores pueden leerla o escribirla. Esto vale tanto para un proyecto que
 declara sus tablas como para uno cuyas tablas se leen de la base de datos.
 
 Si el proyecto ya tiene una tabla llamada `users` (en cualquier esquema) que no
-es su tabla de auth, `rebase.users` no se sirve como tabla, y el arranque lo
+es su tabla de auth, `cora.users` no se sirve como tabla, y el arranque lo
 indica. El inicio de sesión sigue funcionando; declara tú mismo la tabla de
 usuarios, con otro slug, para gestionar los usuarios como una colección.
 
 Para añadir columnas, roles o hooks, declárala: parte del
 `backend/schema/users.ts` del scaffold, o ejecuta
 `cora schema introspect --users` contra una base de datos que ya tenga
-`rebase.users`. Ambos coinciden con la tabla que crea auth (una clave `text` y
+`cora.users`. Ambos coinciden con la tabla que crea auth (una clave `text` y
 todas las columnas de auth), así que `db push` no cambia nada en ella, y una
 migración de `db generate` la crea con `IF NOT EXISTS`. Después, añade tus
 propias columnas.

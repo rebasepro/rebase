@@ -1,5 +1,5 @@
 ---
-sourceHash: b9ba80ed038acf91
+sourceHash: 512cb0934d141026
 title: Endpoint di autenticazione e token
 sidebar_label: Endpoint di autenticazione
 description: Le route di autenticazione montate dal backend Corabase, la struttura delle loro risposte, l'autenticazione a più fattori, il contesto del database visualizzato da una policy, JWKS e chiavi di servizio.
@@ -369,37 +369,37 @@ SELECT
 
 ### Funzioni helper per le policy PostgreSQL
 
-Per semplificare la scrittura delle policy di Row-Level Security, Corabase crea delle funzioni helper nello schema `rebase` durante il bootstrap del database:
+Per semplificare la scrittura delle policy di Row-Level Security, Corabase crea delle funzioni helper nello schema `cora` durante il bootstrap del database:
 
-*   **`rebase.uid()`** — Restituisce l'ID dell'utente autenticato come `text`, o `NULL` se non impostato:
+*   **`cora.uid()`** — Restituisce l'ID dell'utente autenticato come `text`, o `NULL` se non impostato:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.uid() RETURNS text AS $$
         SELECT COALESCE(
             NULLIF(current_setting('app.uid', true), ''),
             NULLIF(current_setting('app.user_id', true), '')
         );
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.roles()`** — Restituisce la stringa dei ruoli separati da virgole:
+*   **`cora.roles()`** — Restituisce la stringa dei ruoli separati da virgole:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.roles() RETURNS text AS $$
         SELECT COALESCE(NULLIF(current_setting('app.user_roles', true), ''), '');
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.jwt()`** — Restituisce l'intero payload del JWT come oggetto `jsonb`:
+*   **`cora.jwt()`** — Restituisce l'intero payload del JWT come oggetto `jsonb`:
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.jwt() RETURNS jsonb AS $$
+    CREATE OR REPLACE FUNCTION cora.jwt() RETURNS jsonb AS $$
         SELECT COALESCE(NULLIF(current_setting('app.jwt', true), ''), '{}')::jsonb;
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.is_anonymous()`** — Indica se il chiamante è un guest, come valore `boolean` (`false` se non impostato), consentendo a una policy di specificare `NOT rebase.is_anonymous()`.
+*   **`cora.is_anonymous()`** — Indica se il chiamante è un guest, come valore `boolean` (`false` se non impostato), consentendo a una policy di specificare `NOT cora.is_anonymous()`.
 
 Puoi utilizzare questi helper direttamente nelle tue regole di sicurezza personalizzate o nelle migrazioni del database:
 ```sql
 CREATE POLICY owner_access ON posts
     FOR ALL
     TO public
-    USING (author_id = rebase.uid() OR string_to_array(rebase.roles(), ',') && ARRAY['admin']);
+    USING (author_id = cora.uid() OR string_to_array(cora.roles(), ',') && ARRAY['admin']);
 ```
 
 ## Token asimmetrici e JWKS
@@ -503,5 +503,5 @@ Per prevenire attacchi di temporizzazione (timing attack), Corabase convalida si
 
 - **[Autenticazione](/docs/backend/authentication/)** — la configurazione da cui derivano queste route
 - **[Adapter di autenticazione personalizzati](/docs/backend/auth-adapters/)** — sostituzione del provider sottostante
-- **[Regole di sicurezza (RLS)](/docs/collections/security-rules/)** — cosa fa una policy con `rebase.uid()`
+- **[Regole di sicurezza (RLS)](/docs/collections/security-rules/)** — cosa fa una policy con `cora.uid()`
 - **[Autenticazione con l'SDK tipizzato](/docs/sdk/authentication/)** — chiamare queste route dall'SDK

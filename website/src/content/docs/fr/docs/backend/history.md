@@ -1,5 +1,5 @@
 ---
-sourceHash: 395b259dcf098704
+sourceHash: 239d88428649dd18
 title: Historique des entités
 sidebar_label: Historique des entités
 description: Suivez chaque modification apportée à vos entités avec une piste d'audit complète — qui a modifié quoi, quand, ainsi que l'entité complète avant/après.
@@ -65,7 +65,7 @@ Une vue ne peut pas suivre l'historique : elle n'est jamais écrite.
 
 ## Fonctionnement
 
-1. Le backend crée automatiquement une table `rebase.entity_history`.
+1. Le backend crée automatiquement une table `cora.entity_history`.
 2. À chaque création, mise à jour ou suppression, une entrée est enregistrée avec :
    - L'ID de l'entité et le slug de la table (dans `table_name`)
    - Les valeurs de l'entité après la modification (`values` ; pour une suppression, l'entité
@@ -141,7 +141,7 @@ La rétention est appliquée à deux endroits :
 GET /api/data/:slug/:entityId/history
 ```
 
-Renvoie une liste d'entrées d'historique pour une entité spécifique, triées de la plus récente à la plus ancienne. Les entrées enregistrées par une même transaction — une création et la mise à jour consécutive dans un même `_batch`, un rétablissement et son propre rétablissement — sont retournées dans l'ordre où elles ont été écrites : le `updated_at` de chaque entrée est postérieur à celui de l'entrée précédente de la ligne. Une base de données existante bénéficie de ce comportement lors de son prochain démarrage de provisionnement, ou lors d'une exécution de `CORABASE_PROVISION_ONLY=true`, qui remplace la fonction `rebase.record_history` ; un déploiement qui ne provisionne jamais conserve l'ancien ordre jusque-là. Les entrées enregistrées avant cela conservent leur ordre.
+Renvoie une liste d'entrées d'historique pour une entité spécifique, triées de la plus récente à la plus ancienne. Les entrées enregistrées par une même transaction — une création et la mise à jour consécutive dans un même `_batch`, un rétablissement et son propre rétablissement — sont retournées dans l'ordre où elles ont été écrites : le `updated_at` de chaque entrée est postérieur à celui de l'entrée précédente de la ligne. Une base de données existante bénéficie de ce comportement lors de son prochain démarrage de provisionnement, ou lors d'une exécution de `CORABASE_PROVISION_ONLY=true`, qui remplace la fonction `cora.record_history` ; un déploiement qui ne provisionne jamais conserve l'ancien ordre jusque-là. Les entrées enregistrées avant cela conservent leur ordre.
 
 ```json
 {
@@ -220,7 +220,7 @@ chaque entité. Auparavant, l'historique d'une entité qui n'était plus jamais 
 toutes celles qui étaient supprimées — n'était pas purgé du tout. Ce balayage :
 
 - s'exécute sur une seule instance de la flotte par heure, sur les processus qui exécutent
-  les tâches planifiées (il revendique son créneau horaire dans `rebase.cron_claims`, comme le
+  les tâches planifiées (il revendique son créneau horaire dans `cora.cron_claims`, comme le
   fait une exécution cron), d'abord au démarrage du backend ;
 - supprime par lots de 5 000 entrées, une instruction chacune, jusqu'à ce qu'un lot renvoie
   moins d'éléments, en ignorant les entrées verrouillées par un autre balayage — ainsi, un premier balayage

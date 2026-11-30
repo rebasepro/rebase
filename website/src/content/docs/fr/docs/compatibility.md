@@ -1,5 +1,5 @@
 ---
-sourceHash: 1f4a3d7dd1a48569
+sourceHash: d4a851799e2047c3
 slug: fr/docs/compatibility
 title: Compatibilité
 description: Ce que Corabase garantit d'une version à l'autre et ce qu'il ne garantit pas — les six contrats versionnés, la façon dont chacun échoue et ce qui peut encore changer dans une version mineure.
@@ -139,7 +139,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 1 | Plage `rebase` dans `corabase.json` | le projet de l'utilisateur | Le CLI lors du build | Le projet définit les runtimes qu'il accepte |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **Rétrocompatible** quand l'agencement le permet — le format 3 refuse les formats 1 et 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | même fichier | même fichier | **Correspondance exacte, dans les deux sens** |
-| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | au démarrage, contre `rebase.schema_meta` | **Ascendant uniquement** — un nouveau runtime migre les anciennes bases de données |
+| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | au démarrage, contre `cora.schema_meta` | **Ascendant uniquement** — un nouveau runtime migre les anciennes bases de données |
 | 5 | `manifest.schemaVersion` | émis par `cora build` | envoyé par le SDK via `x-rebase-schema` lorsqu'il est configuré | Informatif — identifie par rapport à quel schéma un client a été compilé |
 | 6 | Identifiants dérivés de base de données | `contracts/derived-names.txt` | `pnpm check:derived-names` | **Figé** — un nom émis par une version n'est jamais redérivé |
 
@@ -199,7 +199,7 @@ de chaque tenant est recompilé à partir des sources migrées.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (actuellement 2)
 
-Gravé dans `rebase.schema_meta` et comparé au démarrage. Un runtime **refuse de
+Gravé dans `cora.schema_meta` et comparé au démarrage. Un runtime **refuse de
 démarrer** sur une base de données migrée par une version plus récente du framework,
 plutôt que d'opérer sur une structure qu'il ne comprend pas — lors d'un déploiement
 progressif (rolling deploy), c'est la différence entre la moitié du parc qui renvoie
@@ -389,8 +389,10 @@ jamais été faite :
   comporte une note expliquant que sa liste d'exports est soigneusement organisée
   précisément pour éviter qu'un export interne ne devienne public par inadvertance.
 - Le schéma de base de données de *vos* tables. Il vous appartient ; Corabase ne
-  possède que le schéma `rebase` (et, sur une base provisionnée avant la 0.13,
-  l'ancien schéma `auth` jusqu'à ce que le démarrage le retire).
+  possède que le schéma `cora`, avec `rebase` à côté une fois qu'une base a quitté
+  ce nom (0.40) — le schéma de compatibilité qui garde les anciens noms — et, sur une
+  base provisionnée avant la 0.13, l'ancien schéma `auth` jusqu'à ce que le démarrage
+  le retire.
 
 ## Les barrières qui protègent ces contrats
 

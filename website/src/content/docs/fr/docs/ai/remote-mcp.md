@@ -1,5 +1,5 @@
 ---
-sourceHash: db8a7cbf22bda261
+sourceHash: 0c88506a66abb95e
 title: Le point de terminaison MCP distant
 sidebar_label: Point de terminaison MCP distant
 description: Servez MCP depuis un backend déployé sur /mcp, afin que les personnes utilisant votre application puissent connecter Claude ou Cursor en leur propre nom — OAuth avec écran de consentement, dix-sept outils sous trois scopes, chaque appel sous leur propre sécurité au niveau des lignes (RLS).
@@ -182,7 +182,7 @@ le voit, accompagné des instructions pour l'activer.
   les applications que l'appelant peut ouvrir, `open_app` en ouvre une comme le ferait `show_app`, et
   `delete_app` en supprime une. Voir une application ne donne pas accès à ses données : une application ouverte
   lit et écrit via les outils ci-dessus, sous l'identité de quiconque l'ouvre, sous
-  sa propre RLS. Les applications résident dans `rebase.saved_apps`, que le backend crée
+  sa propre RLS. Les applications résident dans `cora.saved_apps`, que le backend crée
   la première fois qu'un outil l'utilise et qu'il n'accorde à aucun utilisateur final.
   Le panneau d'administration ouvre les mêmes applications : ajoutez `savedAppsView` depuis
   `@corabase/cms` à vos `views`. Il exécute une application dans une iframe isolée

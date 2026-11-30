@@ -1,5 +1,5 @@
 ---
-sourceHash: c941bd9dc46ee05f
+sourceHash: 248bdaa35d935005
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable gibt an, wie sich die Collection einer Tabelle von dem unterscheidet, was das CMS ableitet: Labels, Icon, Ansichten, Kanban, Display-Slots, Formular-Layout, Aktionen und feldbezogene Optionen mit React-Komponenten, die als Wert importiert werden. Jede Option mit Typ und Auswirkung."
@@ -453,7 +453,7 @@ für Schicht zusammengesetzt:
    als `uiConfig`. Dies ist eine Datei im Frontend, die manuell (oder durch Ihren Agenten)
    bearbeitet wird, sodass sie gemeinsam geprüft und bereitgestellt wird.
 4. **Workspace-Einstellungen**: Was ein Administrator bei einem Deployment in der
-   Tabelle `rebase.ui_preferences` über
+   Tabelle `cora.ui_preferences` über
    [`/api/admin/ui-config`](/docs/backend/endpoints/) speichert. Das Schreiben erfordert
    `schema:write`.
 5. **Benutzer-Einstellungen**: Individuelle Spaltenbreiten, Ansichtswechsel und ausgeblendete

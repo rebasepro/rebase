@@ -1,5 +1,5 @@
 ---
-sourceHash: b948f54118bcb6a0
+sourceHash: 2712627a25602ecb
 title: Endpunkt-Index
 sidebar_label: Endpunkt-Index
 description: Jede HTTP-Route, die ein Corabase-Backend bereitstellt – Daten, Auth, Speicher, Admin, Meta – mit dem jeweiligen Gate und der Seite, die sie erklärt.
@@ -182,9 +182,9 @@ eine Tabelle beschränkter Schlüssel erreicht hiervon nichts. Siehe [Rollen und
 | `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Plant die Lockerung von `NOT NULL` und das Löschen der in `drop` genannten, nicht deklarierten Spalten für [schema reconcile](/docs/cli/schema/#cora-schema-reconcile); wendet niemals Änderungen an |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Wendet einen Reconcile-Plan nur an, wenn dessen `digest` mit dem gesendeten `confirm` übereinstimmt |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Introspektiert PostgreSQL erneut und lädt REST, Realtime, OpenAPI, Speicherrichtlinien, Webhooks, Rollen und geplante Jobs direkt ohne Neustart neu |
-| `GET` | `/api/admin/db/tables` | `database:read` | Listet Benutzer-PostgreSQL-Tabellen mit Spalten, Indizes, RLS-Policies und `rebase.table_meta`-Overlays auf |
+| `GET` | `/api/admin/db/tables` | `database:read` | Listet Benutzer-PostgreSQL-Tabellen mit Spalten, Indizes, RLS-Policies und `cora.table_meta`-Overlays auf |
 | `POST` | `/api/admin/db/tables` | `database:write` | Erstellt eine PostgreSQL-Tabelle mit optionalen anfänglichen RLS-Policies und Metadaten (`dryRun: true` liefert eine SQL-Vorschau), lädt anschließend live neu |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Benennt eine Tabelle um, schaltet Row Level Security um (`rlsEnabled`) oder aktualisiert `rebase.table_meta` API-Overlay-Einstellungen (`meta`: nur die gesendeten Schlüssel ändern sich; `null`, `[]` oder `{}` leert einen Wert), lädt anschließend live neu |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Benennt eine Tabelle um, schaltet Row Level Security um (`rlsEnabled`) oder aktualisiert `cora.table_meta` API-Overlay-Einstellungen (`meta`: nur die gesendeten Schlüssel ändern sich; `null`, `[]` oder `{}` leert einen Wert), lädt anschließend live neu |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Löscht eine PostgreSQL-Tabelle (erfordert `{ confirm: "<table>" }`, es sei denn, `dryRun: true` ist gesetzt) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Fügt einer PostgreSQL-Tabelle eine Spalte hinzu und lädt live neu |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Ändert eine Spalte (Umbenennung, Typ, Nullable-Status, Standardwert) und lädt live neu |
@@ -220,20 +220,20 @@ eine Tabelle beschränkter Schlüssel erreicht hiervon nichts. Siehe [Rollen und
 | `GET` | `/api/admin/db/catalog/extensions` | `database:read` | Erweiterungen, die der Server anbietet, und welche installiert sind |
 | `POST` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Installiert eine Erweiterung (`CREATE EXTENSION`) |
 | `DELETE` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Entfernt eine Erweiterung (`DROP EXTENSION`) |
-| `GET` | `/api/admin/storage/policies` | `database:read` | Listet deklarative Zero-Code-Speicherrichtlinien aus `rebase.storage_policies` auf |
+| `GET` | `/api/admin/storage/policies` | `database:read` | Listet deklarative Zero-Code-Speicherrichtlinien aus `cora.storage_policies` auf |
 | `POST` | `/api/admin/storage/policies` | `database:write` | Erstellt eine deklarative Speicherzugriffsrichtlinie |
 | `PATCH` | `/api/admin/storage/policies/:id` | `database:write` | Aktualisiert eine deklarative Speicherzugriffsrichtlinie |
 | `DELETE` | `/api/admin/storage/policies/:id` | `database:write` | Löscht eine deklarative Speicherzugriffsrichtlinie |
-| `GET` | `/api/admin/webhooks` | `database:read` | Listet Zero-Code-Datenbank-Webhooks aus `rebase.webhooks` auf |
+| `GET` | `/api/admin/webhooks` | `database:read` | Listet Zero-Code-Datenbank-Webhooks aus `cora.webhooks` auf |
 | `POST` | `/api/admin/webhooks` | `database:write` | Erstellt einen Datenbank-Webhook |
 | `PATCH` | `/api/admin/webhooks/:id` | `database:write` | Aktualisiert einen Datenbank-Webhook |
 | `DELETE` | `/api/admin/webhooks/:id` | `database:write` | Löscht einen Datenbank-Webhook |
 | `POST` | `/api/admin/webhooks/:id/test` | `database:write` | Sendet eine Live-Testzustellung an einen konfigurierten Webhook-Endpunkt |
-| `GET` | `/api/admin/roles` | `users:read` | Listet `admin`, die im Code deklarierten Rollen und die zur Laufzeit in `rebase.roles` erstellten Rollen auf, mit ihren Scopes und ihrer jeweiligen Herkunft |
+| `GET` | `/api/admin/roles` | `users:read` | Listet `admin`, die im Code deklarierten Rollen und die zur Laufzeit in `cora.roles` erstellten Rollen auf, mit ihren Scopes und ihrer jeweiligen Herkunft |
 | `POST` | `/api/admin/roles` | `users:write` | Erstellt oder aktualisiert eine zur Laufzeit erstellte Rolle. Abgelehnt für eine im Code deklarierte Rolle, einen Datenebenen- oder unbekannten Scope oder einen Scope, über den der Aufrufer nicht verfügt |
 | `PUT` | `/api/admin/roles/:name` | `users:write` | Aktualisiert eine zur Laufzeit erstellte Rolle unter denselben Regeln |
 | `DELETE` | `/api/admin/roles/:name` | `users:write` | Löscht eine zur Laufzeit erstellte Rolle, bei der der Aufrufer über jeden ihrer Scopes verfügt |
-| `GET` | `/api/admin/cron/jobs` | `cron:read` | Listet geplante Zero-Code-SQL/HTTP-Jobs aus `rebase.cron_jobs` auf |
+| `GET` | `/api/admin/cron/jobs` | `cron:read` | Listet geplante Zero-Code-SQL/HTTP-Jobs aus `cora.cron_jobs` auf |
 | `POST` | `/api/admin/cron/jobs` | `cron:write` | Erstellt einen geplanten Zero-Code-SQL- oder HTTP-Cron-Job. Ein SQL-Job führt seine Anweisung über die servereigene Verbindung aus und erfordert daher auch `database:write` |
 | `PATCH` | `/api/admin/cron/jobs/:id` | `cron:write` | Aktualisiert einen geplanten Zero-Code-Cron-Job; ein SQL-Job (oder ein Job, der zu einem wird) erfordert ebenfalls `database:write` |
 | `DELETE` | `/api/admin/cron/jobs/:id` | `cron:write` | Löscht einen geplanten Zero-Code-Cron-Job |
@@ -244,7 +244,7 @@ eine Tabelle beschränkter Schlüssel erreicht hiervon nichts. Siehe [Rollen und
 | `GET` | `/api/admin/schema-editor/unmapped-tables` | `schema:read` | Tabellen, die in der Datenbank vorhanden sind, aber in `backend/schema` nicht deklariert wurden: `{ tables: [{ schema, table, rlsEnabled, policies, unimportable? }] }` |
 | `GET` | `/api/admin/schema-editor/unmapped-tables/:schema/:table` | `schema:read` | Eine davon beschrieben: `{ table: { …, descriptor, rlsRaised?, notes } }`, für "Import an existing table". `404` bei unbekannt oder bereits deklariert, `400 SCHEMA_EDIT_REFUSED` ohne Primärschlüssel |
 | `GET` | `/api/admin/ui-config` | session | Die UI-Einstellungen des Workspaces pro Tabelle, die eigenen des Aufrufers und ob der Aufrufer die des Workspaces schreiben darf – siehe [Tabelle anpassen](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences) |
-| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Führt ein `UiTablePreferences`-Delta in die Workspace-Einstellungen einer Tabelle zusammen (`replace` ersetzt). Geschrieben nach `frontend/src/cms/ui-config.json`, sofern der Server den Quellcode des Projekts beschreiben darf, andernfalls nach `rebase.ui_preferences` |
+| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Führt ein `UiTablePreferences`-Delta in die Workspace-Einstellungen einer Tabelle zusammen (`replace` ersetzt). Geschrieben nach `frontend/src/cms/ui-config.json`, sofern der Server den Quellcode des Projekts beschreiben darf, andernfalls nach `cora.ui_preferences` |
 | `DELETE` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Workspace-Einstellungen einer Tabelle entfernen |
 | `PUT` | `/api/admin/ui-config/user/:slug` | session (eine Person) | Die eigenen Einstellungen des Aufrufers für eine Tabelle. Ein API-Schlüssel hat keine: `403 UI_PREFERENCES_NEED_A_PERSON` |
 | `DELETE` | `/api/admin/ui-config/user/:slug` | session (eine Person) | Die eigenen Einstellungen des Aufrufers für eine Tabelle entfernen |

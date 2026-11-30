@@ -1,5 +1,5 @@
 ---
-sourceHash: 0a43a99519a0fec3
+sourceHash: f62d414fedb4230b
 title: Comandos de Base de Datos
 sidebar_label: Comandos de Base de Datos
 description: Los comandos cora db — push, generate y migrate, copias de seguridad y restauraciones, obtención de copias, la cadena de conexión, la base de datos de desarrollo administrada y ramas.
@@ -44,7 +44,7 @@ El SQL que una declaración de tabla no puede expresar (funciones, disparadores,
 restricciones CHECK, permisos) se ubica en `backend/sql/*.sql`. El comando push aplica
 estos archivos por orden de nombre, después de las tablas y vistas y antes de las
 políticas, de modo que una política pueda llamar a una función que defina un archivo.
-Cada archivo se registra por nombre y hash en `rebase.sql_files` y se vuelve a ejecutar
+Cada archivo se registra por nombre y hash en `cora.sql_files` y se vuelve a ejecutar
 solo cuando cambia, dentro de su propia transacción: si un archivo falla, se revierte y
 detiene el push. Escriba archivos que sean seguros de volver a ejecutar (`CREATE OR REPLACE FUNCTION`,
 `DROP TRIGGER IF EXISTS` antes de `CREATE TRIGGER`). Un archivo cuyo nombre comience
@@ -53,7 +53,7 @@ haya hecho. `--dry-run` lista los archivos que aplicaría.
 
 Un despliegue aplica los mismos archivos: `cora build` los incluye en el bundle, y
 el arranque del servidor ejecuta cada archivo nuevo o modificado después de las tablas
-y la autenticación y antes de las políticas, registrado en el mismo `rebase.sql_files`.
+y la autenticación y antes de las políticas, registrado en el mismo `cora.sql_files`.
 La transacción de cada archivo adquiere primero un bloqueo consultivo (advisory lock),
 de modo que varias instancias que se inicien juntas, o un push durante un despliegue,
 ejecuten cada archivo una sola vez. Un archivo puede ejecutarse hasta por 15 minutos. Un
@@ -179,7 +179,7 @@ y cualquier otro valor se rechaza.
 
 `pg_dump` elimina los privilegios, por lo que la copia llegaría con las políticas RLS
 de origen y ninguna de las concesiones de permisos (grants) asociadas, provocando que
-cada lectura como `rebase_user` falle con `permission denied`. La extracción reprovisiona
+cada lectura como `cora_user` falle con `permission denied`. La extracción reprovisiona
 el rol de la aplicación posteriormente, utilizando la misma rutina que emplean el arranque
 y `cora db push`, manteniendo revocadas las tablas internas de Corabase como corresponde.
 
@@ -258,14 +258,14 @@ Migra las solicitudes de esta base de datos de un rol de Postgres a otro:
 cora db request-role migrate --to <role[,role]> [--dry-run] [--yes]
 ```
 
-Las solicitudes se ejecutan como `rebase_user` a menos que el proyecto especifique
+Las solicitudes se ejecutan como `cora_user` a menos que el proyecto especifique
 otro rol (`CORABASE_RLS_REQUEST_ROLE` o `rls.requestRole`). Un rol pertenece a todo el
 clúster, por lo que los proyectos que compartan uno deberían tener cada uno el suyo.
 El primer arranque de aprovisionamiento registra el rol en la base de datos, y un
 arranque posterior configurado con otro rol se negará a iniciar hasta que la base de
 datos sea migrada.
 
-El comando migra desde el rol registrado en la base de datos, o `rebase_user`. En una
+El comando migra desde el rol registrado en la base de datos, o `cora_user`. En una
 sola transacción, crea el nuevo rol si no existe, permite que la conexión cambie a él,
 vuelve a otorgar únicamente en esta base de datos cada permiso que poseía el rol anterior,
 redirige las políticas que lo nombran y registra el nuevo rol. El rol anterior se deja
@@ -277,6 +277,30 @@ de datos, las cuales se pueden ejecutar una vez que nada los necesite.
 solicita confirmación previa; sin terminal se rechaza si no se incluye `--yes`. Luego,
 configure `CORABASE_RLS_REQUEST_ROLE` con el nuevo rol en cada servidor que utilice la
 base de datos. Consulte [Running on an existing or shared database](/docs/deployment/existing-database/).
+
+### `cora db schema-rename`
+
+Muda una base de datos por sí sola del esquema `rebase` (anterior a la 0.40) a `cora`, o de vuelta:
+
+```bash
+cora db schema-rename [--revert] [--yes]
+```
+
+Un arranque que aprovisiona, `cora db push` y `cora db migrate` ya hacen la mudanza la
+primera vez que encuentran una base de datos; este es el mismo cambio para un despliegue
+cuyos servidores no aprovisionan (`CORABASE_PROVISION=false`). Renombra el esquema en una
+transacción y crea el esquema de compatibilidad `rebase`; antes comprueba que `cora_user`
+existe o puede crearse, y se niega imprimiendo el SQL que hay que ejecutar cuando no es así,
+antes de cambiar nada. En una base de datos que ya está en `cora` solo pone al día el
+esquema de compatibilidad.
+
+`--revert` es el camino de vuelta, para volver a la 0.39: elimina el esquema de
+compatibilidad (se niega, y los nombra, si algo tuyo depende de él), renombra `cora` a
+`rebase`, baja el sello del esquema de autenticación a 2 y restaura los roles de solicitud
+que registró la versión anterior, en una transacción. Detén antes todos los servidores
+0.40: uno que arranque después vuelve a mudar la base de datos hacia delante. En una
+terminal pregunta primero; sin terminal se niega sin `--yes`. Consulta
+[Actualizar de 0.39 a 0.40](/docs/upgrading/0-39-to-0-40/).
 
 ### `cora db provision --print`
 
@@ -291,7 +315,7 @@ Para cada rol de solicitud, imprime las sentencias que crean el rol, otorgan al 
 conexión el derecho de cambiar a él y, bajo la opción predeterminada `grants: "schema"`,
 le conceden acceso a los esquemas `public` y `rebase`. Los roles corresponden a
 `CORABASE_RLS_REQUEST_ROLE` cuando está configurado, o bien a los que un arranque registró
-en la base de datos, o en su defecto a `rebase_user`. La explicación está redactada como
+en la base de datos, o en su defecto a `cora_user`. La explicación está redactada como
 comentarios SQL, por lo que la salida puede ejecutarse directamente. Lee el rol de
 conexión y no ejecuta nada más. `--print` es obligatorio. Combínelo con
 `CORABASE_RLS_PROVISION_ROLE=never` cuando los roles sean creados por un DBA o mediante
@@ -323,7 +347,7 @@ superen la antigüedad especificada. Solicita confirmación antes de eliminar na
 que pase `--yes`. Sin una terminal para preguntar, como en entornos de CI, no elimina
 nada, indica que se pase `--yes` y finaliza con código 1.
 `list` e `info` son de solo lectura: una base de datos sobre la que no se creó ninguna
-rama no tendrá ninguna, y no crean ningún esquema `rebase` allí.
+rama no tendrá ninguna, y no crean ningún esquema `cora` allí.
 
 `diff` muestra qué cambió en una rama con respecto a la base de datos a partir de la
 cual se creó: tablas, columnas, restricciones, índices, disparadores, políticas RLS,

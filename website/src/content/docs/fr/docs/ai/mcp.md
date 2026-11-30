@@ -1,5 +1,5 @@
 ---
-sourceHash: 499e97eb2bc61008
+sourceHash: a64e0bc3cdc7affd
 title: Serveur MCP
 sidebar_label: Serveur MCP
 description: Connectez Claude Code, Cursor, Gemini CLI ou n'importe quel client MCP à un projet Corabase — les 53 outils exposés, l'identifiant avec lequel il s'authentifie et le filtre loopback qui sépare un agent de la production.
@@ -197,7 +197,7 @@ politiques `_default_admin_read` / `_default_admin_write` que Corabase injecte d
 table n'ayant pas défini `defaultPolicies: false`.
 
 Ainsi, la réponse honnête à la question « la RLS s'applique-t-elle toujours ? » est : la RLS *s'exécute* — le
-pilote rétrograde bien vers le rôle `rebase_user` — et ensuite une politique rédigée par Corabase
+pilote rétrograde bien vers le rôle `cora_user` — et ensuite une politique rédigée par Corabase
 lui-même accorde tous les droits à cette identité. La lecture de chaque ligne de chaque
 table est le **comportement prévu de la configuration par défaut**, et non un contournement.
 

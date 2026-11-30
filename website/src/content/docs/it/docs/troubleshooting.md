@@ -1,5 +1,5 @@
 ---
-sourceHash: ed843c0ca4dc54cb
+sourceHash: f05136abfa36c75f
 slug: it/docs/troubleshooting
 title: Risoluzione dei problemi
 description: Gli errori che impediscono a un backend Corabase di avviarsi o gestire le richieste — un database irraggiungibile, credenziali errate, un'estensione mancante, un rifiuto RLS, disallineamento dello schema, una porta occupata, una funzione che non si carica — e come si presenta ciascuno di essi.
@@ -138,7 +138,7 @@ li distingue:
 
   ```
   DB_PERMISSION_DENIED — Permission denied by the database: the role this request
-  runs as has no privilege on schema "rebase". That is a missing GRANT to that
+  runs as has no privilege on schema "cora". That is a missing GRANT to that
   role, not a row-level security policy.
   ```
 

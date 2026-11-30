@@ -1,5 +1,5 @@
 ---
-sourceHash: 106129a5a147351b
+sourceHash: 0110fd85872b3c7c
 slug: de/docs/rls-check
 title: rls-check
 description: Überprüfen Sie Row-Level Security auf jeder PostgreSQL-Datenbank – Supabase, Neon, RDS oder Ihrem eigenen Server. Schreibgeschützt, keine Registrierung, kein Corabase erforderlich.
@@ -58,8 +58,8 @@ Passworts auszugeben, lehnt `rls-check` die Zeichenfolge ab und meldet dies.
 | `--format <name>` | `text` (Standard), `json` (identisch mit `--json`) oder `agent`: ein einzelnes JSON-Dokument für einen Coding-Agenten, bei dem jeder Befund die fehlerhafte Tabelle und Policy, das behebende SQL sowie die entsprechenden Corabase-`securityRules` enthält |
 | `--html <path>` | Schreibt zusätzlich einen in sich geschlossenen HTML-Bericht an diesen Pfad. Eine einzelne Datei, keine Netzwerkanfragen |
 | `--schema <name>` | Beschränkt den Scan auf ein Schema. Wiederholbar oder kommagetrennt |
-| `--role <name>` | Behandelt diese Rolle als eine, unter der ein nicht vertrauenswürdiger Aufrufer ankommt, zusätzlich zu `anon`, `authenticated`, `web_anon` und `rebase_user`. Wiederholbar oder kommagetrennt |
-| `--request-role <name>` | Die Rolle, unter der eine Corabase-App auf dieser Datenbank Anfragen ausführt, anstelle von `rebase_user` (die Einstellung `rls.requestRole`). Ohne diese Angabe werden die Rollen verwendet, die die Datenbank in `rebase.schema_meta` aufgezeichnet hat, danach `rebase_user`. Wiederholbar oder kommagetrennt |
+| `--role <name>` | Behandelt diese Rolle als eine, unter der ein nicht vertrauenswürdiger Aufrufer ankommt, zusätzlich zu `anon`, `authenticated`, `web_anon` und `cora_user`. Wiederholbar oder kommagetrennt |
+| `--request-role <name>` | Die Rolle, unter der eine Corabase-App auf dieser Datenbank Anfragen ausführt, anstelle von `cora_user` (die Einstellung `rls.requestRole`). Ohne diese Angabe werden die Rollen verwendet, die die Datenbank in `cora.schema_meta` aufgezeichnet hat (mit `rebase_user`, wenn 0.40 die Anfragen davon wegbewegt hat), danach `cora_user` und `rebase_user`. Wiederholbar oder kommagetrennt |
 | `--fail-on <severity>` | Beendet mit Exit-Code 1 ab diesem Schweregrad oder höher. Standard ist `high`; `none` schlägt nie fehl |
 | `--only <id>` | Führt nur diese Prüfungen aus. Wiederholbar oder kommagetrennt |
 | `--skip <id>` | Überspringt diese Prüfungen. Wiederholbar oder kommagetrennt |
@@ -247,7 +247,7 @@ Ein `ALTER POLICY`, das auf eine dieser Policies angewendet wird, übersteht dah
 zum nächsten Neustart, und der Befund kehrt damit zurück – nachdem Sie zugesehen haben, wie er verschwand.
 
 `rls-check` erkennt diese Policies (anhand eines Namens wie `<table>_<operation>_<hash>` oder eines
-Aufrufs von `rebase.uid()` / `rebase.roles()` im Ausdruck) und empfiehlt die Regel anstelle von SQL.
+Aufrufs von `cora.uid()` / `cora.roles()` im Ausdruck) und empfiehlt die Regel anstelle von SQL.
 Wenn Sie einen Fix sehen, der dies angibt:
 
 1. Suchen Sie die genannte Tabelle unter `backend/schema/`;
@@ -270,7 +270,7 @@ basierend auf ihren Funden selbst an, und der Bericht gibt immer den Grund an.
 **Tabelle ohne Row-Level Security exponiert.** Kritisch.
 
 Die Tabelle hat RLS deaktiviert *und* gewährt `SELECT`/`INSERT`/`UPDATE`/`DELETE` für eine Rolle, die
-ein nicht vertrauenswürdiger Aufrufer erreichen kann (`anon`, `PUBLIC`, `web_anon`, `rebase_user`).
+ein nicht vertrauenswürdiger Aufrufer erreichen kann (`anon`, `PUBLIC`, `web_anon`, `cora_user`).
 Postgres wendet keinerlei zeilenweisen Filter an, sodass Policies – falls vorhanden – niemals
 konsultiert werden.
 
@@ -308,7 +308,7 @@ Ein `USING (true) TO anon` auf einer Tabelle, auf der `anon` über keinerlei Rec
 `GRANT` würde daraus eine kritische Exposition machen, ohne dass die Policy geändert wird. Info liegt unter
 jedem `--fail-on`-Wert außer `info`, sodass ein Standarddurchlauf dadurch nie fehlschlägt.
 
-Wenn nur das `WITH CHECK` einer `UPDATE`-Policy konstant ist – `USING (user_id = rebase.uid())
+Wenn nur das `WITH CHECK` einer `UPDATE`-Policy konstant ist – `USING (user_id = cora.uid())
 WITH CHECK (true)` –, wird dies als **hoch** eingestuft: `USING` bestimmt weiterhin, welche Zeilen
 verändert werden dürfen, aber die Prüfung erlaubt es, dass eine veränderte Zeile jeden beliebigen Zustand
 annimmt, wie etwa den eines anderen Benutzers. Bei einer `FOR ALL`-Policy lässt dieselbe Prüfung auch
@@ -323,7 +323,7 @@ nicht abdeckt.
 
 ```sql
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 ```
 
 Auf einer Corabase-Datenbank ist der Fix die Regel der Tabelle anstelle dieses Statements – siehe
@@ -334,7 +334,7 @@ Standard-Scaffold meldet diese Prüfung für `posts`, `authors` und `tags` stand
 
 **Policy prüft nur, ob eine Aufrufer-ID vorhanden ist.** Schweregrad hängt von der Plattform ab.
 
-Der Ausdruck hat die Form `rebase.uid() IS NOT NULL` (oder `auth.uid()` auf Supabase und auf einer vor
+Der Ausdruck hat die Form `cora.uid() IS NOT NULL` (oder `auth.uid()` auf Supabase und auf einer vor
 Version 1.0 bereitgestellten Corabase-Datenbank): Er trennt angemeldete von nicht angemeldeten Aufrufern,
 grenzt jedoch keine Zeilen ein. Jeder angemeldete Benutzer erreicht jede Zeile, die die Policy abdeckt.
 
@@ -352,21 +352,21 @@ Der Schweregrad ist plattformabhängig, und diese Unterscheidung ist wichtig:
 - **Auf einer nicht erkannten Plattform** wird dies als **mittel** gemeldet, da die Frage, ob es sich
   um eine Lücke handelt, davon abhängt, ob Ihr Stack einen solchen Sentinel verwendet.
 
-Eine Datenbank gilt als Corabase-Datenbank, wenn sie das `rebase`-Schema besitzt. Die Rolle `rebase_user`
+Eine Datenbank gilt als Corabase-Datenbank, wenn sie das `cora`-Schema besitzt, oder vor 0.40 das `rebase`-Schema – ein Fix schreibt dann `rebase.uid()`. Die Rolle `cora_user`
 entscheidet dies nicht, da Rollen dem gesamten Server gehören und ein Server, der eine Corabase-App hostet,
 auch andere Datenbanken enthalten kann.
 
 ```sql
 -- Scope to the row's owner rather than to the existence of an id
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 
 -- Or, if "any signed-in user" really is the intent, reject the sentinel explicitly
---     USING (rebase.uid() IS NOT NULL AND rebase.uid() <> 'anonymous');
+--     USING (cora.uid() IS NOT NULL AND cora.uid() <> 'anonymous');
 ```
 
 Das vorgeschlagene SQL wird mit der Funktion für die Aufrufer-ID ausgegeben, die Ihre Datenbank tatsächlich
-besitzt: `rebase.uid()` auf einer Corabase-Datenbank, `auth.uid()` auf Supabase und PostgREST. Beide Schreibweisen
+besitzt: `cora.uid()` auf einer Corabase-Datenbank, `auth.uid()` auf Supabase und PostgREST. Beide Schreibweisen
 werden beim Lesen von Policies erkannt, sodass eine Corabase-Datenbank, die sich mitten in der Migration vom
 Vor-1.0-Schema `auth` befindet, weiterhin überprüft wird.
 
@@ -374,14 +374,14 @@ Vor-1.0-Schema `auth` befindet, weiterhin überprüft wird.
 
 **Policy gewährt jedem angemeldeten Aufrufer Zugriff auf jede Zeile.** Hoch; kritisch für die unten beschriebene Form der Rollenprüfung.
 
-Die korrigierte Form der obigen Prüfung – `rebase.uid() IS NOT NULL AND rebase.uid() <>
+Die korrigierte Form der obigen Prüfung – `cora.uid() IS NOT NULL AND cora.uid() <>
 'anonymous'` – und die Stelle, an der Entwickler oft stehenbleiben. Sie schließt nicht angemeldete Aufrufer
 tatsächlich aus. Was sie jedoch nicht tut, ist, Zeilen einzugrenzen: Übrig bleibt *jedes registrierte Konto
 darf jede Zeile dieser Tabelle lesen*, was eine andere Aussage ist als die, die normalerweise beabsichtigt
 war. In einem Corabase-Projekt ist dies eine Regel, deren `condition` aus `policy.authenticated()` und nichts
-anderem besteht, was die Datenbank als `rebase.uid() <> ALL (ARRAY['anonymous', 'anon'])` speichert.
+anderem besteht, was die Datenbank als `cora.uid() <> ALL (ARRAY['anonymous', 'anon'])` speichert.
 Eine Regel, deren Bedingung lediglich `policy.registered()` lautet, wird ebenfalls gemeldet: Ihr zusätzliches
-`NOT rebase.is_anonymous()` hält Gäste fern und grenzt ebenfalls keine Zeilen ein, sodass jedes Konto, das
+`NOT cora.is_anonymous()` hält Gäste fern und grenzt ebenfalls keine Zeilen ein, sodass jedes Konto, das
 kein Gast ist, jede Zeile liest. Mit dem Standardwert `--fail-on high` schlägt ein CI-Lauf, der eine solche
 Policy scannt, nun fehl.
 
@@ -399,11 +399,11 @@ Schweregrad unterscheiden und Sie berechtigterweise die eine Meldung unterdrück
 ```sql
 -- Scope to the row
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 
 -- Or, where members of a shared group really may see each other's rows, say which group
 --     USING (EXISTS (SELECT 1 FROM memberships m
---                    WHERE m.org_id = your_table.org_id AND m.user_id = rebase.uid()));
+--                    WHERE m.org_id = your_table.org_id AND m.user_id = cora.uid()));
 ```
 
 Wenn die Tabelle tatsächlich für jedes Konto lesbar sein soll – eine gemeinsame Preisliste, eine Liste
@@ -468,10 +468,10 @@ Eine Policy erreicht einen nicht authentifizierten Aufrufer über `TO public`, �
 `anon` oder `web_anon` oder über eine Rolle, deren Mitglied eine dieser Rollen ist: `TO app_writer`
 zählt, wenn `anon` die Rolle `app_writer` erbt.
 
-Auf Corabase gibt es keine `anon`-Rolle. Jede Anfrage wird als `rebase_user` ausgeführt, einschließlich
+Auf Corabase gibt es keine `anon`-Rolle. Jede Anfrage wird als `cora_user` ausgeführt, einschließlich
 einer nicht angemeldeten Anfrage, wenn die API dies zulässt (`AUTH_REQUIRE=false` oder `auth.requireAuth: false`),
 und jedes Gastkonto aus einer anonymen Anmeldung. Die Datenbank kann diese Einstellung nicht sehen, daher
-wird auf Corabase ein Schreibvorgang, den nur `rebase_user` erreicht, als heuristisch gemeldet. Wenn das API-Gate
+wird auf Corabase ein Schreibvorgang, den nur `cora_user` erreicht, als heuristisch gemeldet. Wenn das API-Gate
 aktiviert und die Gast-Anmeldung deaktiviert ist, erreichen nur angemeldete Benutzer die Policy – und diese
 können weiterhin jede beliebige Zeile schreiben. Grenzen Sie die Schreibregel der Tabelle auf den Aufrufer
 (ein `ownerField`) oder auf `roles` ein.

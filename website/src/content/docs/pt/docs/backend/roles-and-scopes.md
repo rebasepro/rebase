@@ -1,5 +1,5 @@
 ---
-sourceHash: 2d7f7c072cde01bb
+sourceHash: d12e94b49d94daa9
 title: Papéis e escopos
 sidebar_label: Papéis e escopos
 description: "O que um chamador pode fazer: o plano de dados que cada pessoa detém, o plano de administração concedido por papéis, os escopos que um aplicativo declara para si mesmo e como cada credencial os carrega."
@@ -146,7 +146,7 @@ const { roles } = await client.admin.listRoles();
 ## Papéis criados em tempo de execução
 
 Além dos papéis declarados no código, um projeto com a autenticação integrada
-pode manter papéis no seu banco de dados, em `rebase.roles`: criados na ferramenta
+pode manter papéis no seu banco de dados, em `cora.roles`: criados na ferramenta
 Roles do Studio ou com `POST /api/admin/roles`. Cada um é um nome com os escopos
 que concede, e um deles pode ser o papel que todo novo cadastro recebe.
 

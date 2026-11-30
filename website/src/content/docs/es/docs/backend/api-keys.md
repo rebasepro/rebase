@@ -1,5 +1,5 @@
 ---
-sourceHash: b06e4616dc0fc486
+sourceHash: c7d31df73543796c
 title: Claves de API
 sidebar_label: Claves de API
 description: "Claves de larga duración para scripts, CI, agentes e integraciones: claves de servicio y claves personales, los scopes que poseen, cómo se combinan con la seguridad a nivel de fila y las rutas que las gestionan."
@@ -71,7 +71,7 @@ La respuesta incluye la clave completa en texto plano (`rk_live_...`) **exactame
 Una petición realizada con una clave pasa por dos comprobaciones, y ambas deben permitirla:
 
 1. **Los scopes de la clave**, comprobados por la ruta: `data:write:orders` permite a la clave escribir en `orders` y en ningún otro lugar.
-2. **Seguridad a nivel de fila (RLS)**, comprobada por la base de datos. Una clave nunca la elude. Una clave de servicio se ejecuta como `uid: "api-key:<id>"` con el rol `service`, más cualquier rol (`roles`) que se le haya otorgado. Las reglas de tipo propietario (`owner_id = rebase.uid()`) nunca coincidirán con ella.
+2. **Seguridad a nivel de fila (RLS)**, comprobada por la base de datos. Una clave nunca la elude. Una clave de servicio se ejecuta como `uid: "api-key:<id>"` con el rol `service`, más cualquier rol (`roles`) que se le haya otorgado. Las reglas de tipo propietario (`owner_id = cora.uid()`) nunca coincidirán con ella.
 
 Por lo tanto, una clave que posea `data:read` aún puede recibir resultados vacíos. Es el funcionamiento normal de RLS, no un error. Conceda el rol `service` en las reglas de `rls` de la tabla, o asigne a la clave el rol `admin`.
 
@@ -80,7 +80,7 @@ Por lo tanto, una clave que posea `data:read` aún puede recibir resultados vac�
 Este es el paso que hace parecer que una clave con los scopes correctos no funciona. La política de RLS que Corabase agrega a cada tabla por defecto compila a:
 
 ```sql
-(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))
+(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))
 ```
 
 Ese es el contexto del servidor, o un administrador. Una clave de servicio sin el rol `admin` no coincide con ninguna de las dos ramas. En una tabla cuyo `rls` sea `"admin-only"`, la petición tiene éxito con un resultado vacío y sin ningún error que explique la causa. Conceda el rol explícitamente en el `rls` de la tabla:
@@ -91,7 +91,7 @@ rls: [
 ]
 ```
 
-Dado que `rebase.uid()` contiene el id de la clave, una regla también puede limitar el alcance de las filas a una clave específica:
+Dado que `cora.uid()` contiene el id de la clave, una regla también puede limitar el alcance de las filas a una clave específica:
 
 ```ts
 rls: [

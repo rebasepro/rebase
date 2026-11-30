@@ -1,5 +1,5 @@
 ---
-sourceHash: d2adfbd45fa323c0
+sourceHash: c06ffab3347806f7
 title: A tabela de usuários
 sidebar_label: Tabela de usuários
 description: "O defineAuthTable declara a tabela na qual a autenticação armazena os usuários: as colunas de que a autenticação precisa, uma política de auto-leitura, colunas de privilégio exclusivas para admin e o modelo de acesso — roles, escopos da aplicação, chaves pessoais e os hooks do ciclo de vida do usuário."
@@ -71,21 +71,21 @@ própria tabela de usuários também pode referenciar todas as colunas de autent
 
 Declarar uma é opcional. A autenticação integrada sempre tem exatamente uma
 tabela de usuários: sem `defineAuthTable`, a autenticação mantém seus usuários
-em `rebase.users` e o servidor serve essa tabela como a tabela de autenticação.
+em `cora.users` e o servidor serve essa tabela como a tabela de autenticação.
 Os usuários passam a ser uma coleção no admin como qualquer outra tabela, com
 as ações de uma tabela de usuários declarada, e só administradores podem lê-la
 ou gravá-la. Isso vale tanto para um projeto que declara suas tabelas quanto
 para um cujas tabelas são lidas do banco de dados.
 
 Se o projeto já tiver uma tabela chamada `users` (em qualquer schema) que não
-seja sua tabela de autenticação, `rebase.users` não é servida como tabela, e a
+seja sua tabela de autenticação, `cora.users` não é servida como tabela, e a
 inicialização avisa. O login continua funcionando; declare você mesmo a tabela
 de usuários, com outro slug, para gerenciar os usuários como uma coleção.
 
 Para adicionar colunas, papéis ou hooks, declare-a: parta do
 `backend/schema/users.ts` do scaffold ou execute
 `cora schema introspect --users` em um banco de dados que já tenha
-`rebase.users`. Ambos correspondem à tabela que a autenticação cria (uma chave
+`cora.users`. Ambos correspondem à tabela que a autenticação cria (uma chave
 `text` e todas as colunas de autenticação), então `db push` não altera nada
 nela, e uma migração de `db generate` a cria com `IF NOT EXISTS`. Depois,
 adicione suas próprias colunas.

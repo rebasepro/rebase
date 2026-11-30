@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f633841b1cf97ee
+sourceHash: b12aef88923f5e74
 title: Tarefas Cron
 sidebar_label: Tarefas Cron
 description: Agende tarefas recorrentes em segundo plano com o sistema de cron jobs integrado do Corabase. Defina tarefas como arquivos TypeScript, monitore-as no Studio e gerencie-as por meio da API REST.
@@ -82,7 +82,7 @@ const instance = await initializeCorabaseBackend({
 
 1. Escanear o diretório em busca de arquivos `.ts` / `.js`
 2. Registrar cada exportação padrão como uma tarefa cron
-3. Criar automaticamente as tabelas `rebase.cron_logs`, `rebase.cron_claims` e `rebase.cron_job_state` no PostgreSQL (se o driver suportar SQL)
+3. Criar automaticamente as tabelas `cora.cron_logs`, `cora.cron_claims` e `cora.cron_job_state` no PostgreSQL (se o driver suportar SQL)
 4. Iniciar o agendador e preencher os contadores a partir dos logs existentes no banco de dados
 5. Montar as rotas REST de administração em `/api/admin/cron`
 
@@ -247,11 +247,11 @@ dos filtros de cada consulta você mesmo.
 :::caution[Escopo de administrador não significa ignorar o RLS]
 `dataAsAdmin` recebe escopo uma vez, na inicialização, como `{ uid: "service", roles: ["admin"] }`.
 Cada leitura e gravação ainda é executada em uma transação que executou `SET LOCAL ROLE
-rebase_user` com `app.uid = 'service'`, e **suas políticas são avaliadas** —
+cora_user` com `app.uid = 'service'`, e **suas políticas são avaliadas** —
 contra essa identidade. Ela passa pelas políticas padrão integradas por meio do
 braço `rolesOverlap(['admin'])`, motivo pelo qual a diferença raramente aparece. Ela
 aparece quando você escreve as suas próprias: `policy.serverContext()` compila para
-`rebase.uid() IS NULL` e, portanto, é **falso** aqui, de modo que uma tabela com
+`cora.uid() IS NULL` e, portanto, é **falso** aqui, de modo que uma tabela com
 `defaultPolicies: false` cuja única regra seja `serverContext()` negará essas
 gravações e retornará zero linhas — HTTP 200, vazio — para essas leituras.
 
@@ -332,7 +332,7 @@ O painel exibe a mesma informação independentemente de qual processo a esteja 
 processo está executando aparece como em execução.
 Em todo processo que possui um store, a contagem de execuções, a contagem de falhas e a última execução são lidas do banco de dados, onde as execuções de cada processo são contabilizadas. Os contadores próprios de um processo mantêm apenas as execuções que ele próprio realizou: a role `api` ao lado de um worker não executa nada, e de duas réplicas que agendam, nenhuma vê os slots que a outra reivindicou. Apenas quando o banco de dados não puder ser lido o card recorre aos contadores locais deste processo, emitindo um aviso no log do servidor.
 
-As contagens são históricas (de todos os tempos); o histórico refere-se aos últimos 30 dias. A linha de cada execução em `rebase.cron_logs` é excluída 30 dias após o seu início por uma varredura horária, enquanto as contagens de execução e de falhas continuam computando-a. Uma execução ignorada conta como uma execução, como sempre aconteceu: é uma linha do histórico.
+As contagens são históricas (de todos os tempos); o histórico refere-se aos últimos 30 dias. A linha de cada execução em `cora.cron_logs` é excluída 30 dias após o seu início por uma varredura horária, enquanto as contagens de execução e de falhas continuam computando-a. Uma execução ignorada conta como uma execução, como sempre aconteceu: é uma linha do histórico.
 
 ## Validação de Agendamento e Análise AST
 
@@ -376,12 +376,12 @@ roda ao lado de uma execução agendada estão em [Cron em várias instâncias](
 
 ## Esquema de Persistência no Banco de Dados
 
-Quando adaptadores de banco de dados que suportam SQL (por exemplo, PostgreSQL) estão ativos, o Corabase provisiona a tabela `rebase.cron_logs`:
+Quando adaptadores de banco de dados que suportam SQL (por exemplo, PostgreSQL) estão ativos, o Corabase provisiona a tabela `cora.cron_logs`:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_logs (
+CREATE TABLE IF NOT EXISTS cora.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -394,13 +394,13 @@ CREATE TABLE IF NOT EXISTS rebase.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE rebase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON rebase.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON rebase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
+CREATE TABLE IF NOT EXISTS cora.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom
@@ -418,7 +418,7 @@ CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
 
 Cada uma é criada na inicialização se estiver ausente, de modo que um banco de dados anterior à sua existência a
 receba no próximo deploy. Nenhuma delas é uma tabela declarada, e o papel de usuário final
-`rebase_user` não tem privilégios em nenhuma delas: um `cron_job_state` com permissão de escrita
+`cora_user` não tem privilégios em nenhuma delas: um `cron_job_state` com permissão de escrita
 permitiria que um usuário autenticado pausasse uma tarefa para todos, ou segurasse seu lease para que nada
 a executasse.
 

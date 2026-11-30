@@ -1,5 +1,5 @@
 ---
-sourceHash: bac0fe46735b1676
+sourceHash: c34b3529f5f5ad4d
 title: SQL-Funktionen als RPC
 sidebar_label: SQL-Funktionen (RPC)
 description: "Stellen Sie eine Postgres-Funktion unter POST /api/rpc/<name> mit defineRpc bereit: pro Funktion deklariert, Argumente validiert, Ausführung als Aufrufer unter Row-Level Security, öffentliche Funktionen ratenbegrenzt."
@@ -137,7 +137,7 @@ Werte werden so formatiert, wie `/api/data` sie formatiert: ein `timestamptz` in
 
 Jeder Aufruf öffnet eine Transaktion als der Aufrufer mit derselben Identität, die auch die
 Data-API verwendet. Eine `SECURITY INVOKER`-Funktion (Standard) sieht daher genau die Zeilen,
-die die Policies des Aufrufers freigeben, und `rebase.uid()` innerhalb der Funktion entspricht dem Aufrufer.
+die die Policies des Aufrufers freigeben, und `cora.uid()` innerhalb der Funktion entspricht dem Aufrufer.
 Ein anonymer Aufrufer einer öffentlichen RPC wird unter der anonymen Identität ausgeführt: Eine Policy,
 die einen Benutzer voraussetzt, blendet jede Zeile vor ihm aus. Eine `SECURITY DEFINER`-Funktion
 wird als die Rolle ausgeführt, der sie gehört. So kann eine Funktion einem anonymen

@@ -1,5 +1,5 @@
 ---
-sourceHash: b83d2e7f80cdf8e5
+sourceHash: 5b3f7fa3a37aefc9
 title: Consultar relaciones
 sidebar_label: Relaciones
 description: "Incluye entidades relacionadas en una consulta y lee una tabla secundaria a través de su principal con los accesores de relaciones del SDK."
@@ -380,7 +380,7 @@ políticas ocultan no coincide con un filtro y no contribuye a un agregado.
 
 Una advertencia, únicamente en la dirección **negativa**: "ninguna fila relacionada coincide" y "ninguna
 fila relacionada *que este lector pueda ver* coincide" son la misma sentencia. Una tabla de destino
-con seguridad a nivel de fila y sin una política `SELECT` para `rebase_user` es opaca, por
+con seguridad a nivel de fila y sin una política `SELECT` para `cora_user` es opaca, por
 lo que todas las filas parecen no coincidentes y un filtro `!=` / `not-in` reporta de más. No se
 filtra nada: las propias políticas de la tabla listada siguen decidiendo qué filas existen en absoluto,
 y la dirección positiva no devuelve nada correctamente. La solución es una política `SELECT`

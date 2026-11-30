@@ -1,5 +1,5 @@
 ---
-sourceHash: b83d2e7f80cdf8e5
+sourceHash: 5b3f7fa3a37aefc9
 title: Interroger les relations
 sidebar_label: Relations
 description: "Inclure des entités liées dans une requête et lire une table enfant via son parent grâce aux accesseurs de relations du SDK."
@@ -308,7 +308,7 @@ La pagination par curseur fonctionne avec cela. Il n'y a pas d'agrégat stocké 
 
 Les deux se compilent en une sous-requête exécutée avec les droits du lecteur, ainsi une ligne liée masquée par vos stratégies ne correspondra à aucun filtre et ne contribuera à aucun agrégat.
 
-Un avertissement toutefois, sur la direction **négative** uniquement : « aucune ligne liée ne correspond » et « aucune ligne liée *que ce lecteur peut voir* ne correspond » sont équivalents. Une table cible avec sécurité au niveau des lignes et sans stratégie `SELECT` pour `rebase_user` est opaque, ainsi chaque ligne semble sans correspondance et un filtre `!=` / `not-in` renverra trop de résultats. Rien ne fuite — les propres stratégies de la table listée déterminent toujours quelles lignes existent, et la direction positive ne renvoie correctement rien. La solution consiste à ajouter une stratégie `SELECT` sur la table cible. Corabase en déduit une automatiquement pour un many-to-many déclaré ; un schéma écrit manuellement doit la fournir.
+Un avertissement toutefois, sur la direction **négative** uniquement : « aucune ligne liée ne correspond » et « aucune ligne liée *que ce lecteur peut voir* ne correspond » sont équivalents. Une table cible avec sécurité au niveau des lignes et sans stratégie `SELECT` pour `cora_user` est opaque, ainsi chaque ligne semble sans correspondance et un filtre `!=` / `not-in` renverra trop de résultats. Rien ne fuite — les propres stratégies de la table listée déterminent toujours quelles lignes existent, et la direction positive ne renvoie correctement rien. La solution consiste à ajouter une stratégie `SELECT` sur la table cible. Corabase en déduit une automatiquement pour un many-to-many déclaré ; un schéma écrit manuellement doit la fournir.
 
 ### Prise en charge par le moteur
 

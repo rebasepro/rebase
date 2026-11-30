@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f633841b1cf97ee
+sourceHash: b12aef88923f5e74
 title: Cron Job
 sidebar_label: Cron Job
 description: Pianifica attività ricorrenti in background con il sistema di cron job integrato di Corabase. Definisci i job come file TypeScript, monitorali in Studio e gestiscili tramite l'API REST.
@@ -80,7 +80,7 @@ Tutto qui. Corabase si occuperà di:
 
 1. Scansionare la directory alla ricerca di file `.ts` / `.js`
 2. Registrare ogni esportazione di default come cron job
-3. Creare automaticamente le tabelle `rebase.cron_logs`, `rebase.cron_claims` e `rebase.cron_job_state` in PostgreSQL (se il driver supporta SQL)
+3. Creare automaticamente le tabelle `cora.cron_logs`, `cora.cron_claims` e `cora.cron_job_state` in PostgreSQL (se il driver supporta SQL)
 4. Avviare lo scheduler e inizializzare i contatori a partire dai log esistenti nel DB
 5. Registrare le route REST di amministrazione su `/api/admin/cron`
 
@@ -230,7 +230,7 @@ Era un secondo nome per `ctx.rebase` e il suo tipo riesponeva `client.data` — 
 `ctx.rebase.dataAsAdmin` è il data plane con ambito di amministrazione. Un cron job non ha un utente associato alla richiesta, quindi qui non è disponibile alcuna alternativa con ambito utente: imposta manualmente i filtri di ogni query.
 
 :::caution[L'ambito admin non bypassa le RLS]
-`dataAsAdmin` viene configurato una volta sola, all'avvio, come `{ uid: "service", roles: ["admin"] }`. Ogni lettura e scrittura viene comunque eseguita in una transazione con `SET LOCAL ROLE rebase_user` e `app.uid = 'service'`, e **le tue policy vengono valutate** rispetto a tale identità. Soddisfa le policy predefinite integrate tramite il ramo `rolesOverlap(['admin'])`, motivo per cui la differenza si nota raramente. Emerge invece quando scrivi policy personalizzate: `policy.serverContext()` compila in `rebase.uid() IS NULL` ed è quindi **false** in questo caso; pertanto, una tabella con `defaultPolicies: false` la cui unica regola è `serverContext()` negherà queste scritture e restituirà zero righe — HTTP 200, vuoto — per queste letture.
+`dataAsAdmin` viene configurato una volta sola, all'avvio, come `{ uid: "service", roles: ["admin"] }`. Ogni lettura e scrittura viene comunque eseguita in una transazione con `SET LOCAL ROLE cora_user` e `app.uid = 'service'`, e **le tue policy vengono valutate** rispetto a tale identità. Soddisfa le policy predefinite integrate tramite il ramo `rolesOverlap(['admin'])`, motivo per cui la differenza si nota raramente. Emerge invece quando scrivi policy personalizzate: `policy.serverContext()` compila in `cora.uid() IS NULL` ed è quindi **false** in questo caso; pertanto, una tabella con `defaultPolicies: false` la cui unica regola è `serverContext()` negherà queste scritture e restituirà zero righe — HTTP 200, vuoto — per queste letture.
 
 `rebase.sql()` *è* un bypass incondizionato: connessione come owner, nessuna policy.
 :::
@@ -308,7 +308,7 @@ La dashboard si aggiorna automaticamente ogni 15 secondi.
 Il pannello mostra le stesse informazioni indipendentemente da quale processo risponde alla richiesta. Un job in esecuzione su un altro processo viene mostrato come in esecuzione.
 Su ogni processo dotato di uno store, il conteggio delle esecuzioni, il conteggio dei fallimenti e l'ultima esecuzione vengono letti dal database, in cui sono conteggiate le esecuzioni di tutti i processi. I contatori locali di un processo tengono traccia solo delle esecuzioni effettuate da esso stesso: il ruolo `api` accanto a un worker non esegue nulla e, tra due repliche che eseguono entrambe lo scheduling, nessuna delle due vede gli slot rivendicati dall'altra. Solo quando il database non può essere letto la scheda ripiega sui contatori locali di questo processo, emettendo un avviso nel log del server.
 
-I conteggi sono complessivi (all-time); la cronologia copre gli ultimi 30 giorni. La riga di ogni esecuzione in `rebase.cron_logs` viene eliminata 30 giorni dopo il suo avvio tramite una pulizia oraria, mentre i conteggi delle esecuzioni e dei fallimenti continuano a includerla. Un'esecuzione saltata conta come un'esecuzione, come sempre avvenuto: costituisce una riga della cronologia.
+I conteggi sono complessivi (all-time); la cronologia copre gli ultimi 30 giorni. La riga di ogni esecuzione in `cora.cron_logs` viene eliminata 30 giorni dopo il suo avvio tramite una pulizia oraria, mentre i conteggi delle esecuzioni e dei fallimenti continuano a includerla. Un'esecuzione saltata conta come un'esecuzione, come sempre avvenuto: costituisce una riga della cronologia.
 
 ## Validazione della pianificazione e parsing dell'AST
 
@@ -349,12 +349,12 @@ Ogni processo con lo scheduler attivo arma gli stessi timer; il database stabili
 
 ## Schema di persistenza nel database
 
-Quando sono attivi gli adapter di database che supportano SQL (ad es. PostgreSQL), Corabase effettua il provisioning della tabella `rebase.cron_logs`:
+Quando sono attivi gli adapter di database che supportano SQL (ad es. PostgreSQL), Corabase effettua il provisioning della tabella `cora.cron_logs`:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_logs (
+CREATE TABLE IF NOT EXISTS cora.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -367,13 +367,13 @@ CREATE TABLE IF NOT EXISTS rebase.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE rebase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON rebase.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON rebase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
+CREATE TABLE IF NOT EXISTS cora.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom
@@ -389,7 +389,7 @@ CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
 );
 ```
 
-Ciascuna di esse viene creata all'avvio se assente, quindi un database precedente ne acquisirà la struttura al deploy successivo. Nessuna di esse è una tabella dichiarata e il ruolo utente finale `rebase_user` non ha alcun privilegio su di esse: una tabella `cron_job_state` accessibile in scrittura consentirebbe a un utente autenticato di sospendere un job per tutti, oppure di occuparne il lease impedendo a chiunque di eseguirlo.
+Ciascuna di esse viene creata all'avvio se assente, quindi un database precedente ne acquisirà la struttura al deploy successivo. Nessuna di esse è una tabella dichiarata e il ruolo utente finale `cora_user` non ha alcun privilegio su di esse: una tabella `cron_job_state` accessibile in scrittura consentirebbe a un utente autenticato di sospendere un job per tutti, oppure di occuparne il lease impedendo a chiunque di eseguirlo.
 
 La riga dell'esecuzione e il relativo conteggio vengono scritti in un'unica istruzione: l'inserimento in `cron_logs` e un upsert dei contatori del job su `cron_job_state`. L'elenco legge una sola riga di `cron_job_state` per job, indipendentemente dalla lunghezza della cronologia, così come fa lo scheduler quando inizializza `totalRuns` e `totalFailures` all'avvio. Le scritture dei log non bloccano l'esecuzione; se una scrittura fallisce, lo scheduler registra l'errore e prosegue, mantenendo comunque l'esecuzione nel ring buffer in memoria.
 

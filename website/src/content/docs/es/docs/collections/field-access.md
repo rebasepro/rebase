@@ -1,5 +1,5 @@
 ---
-sourceHash: d15af5cc592e52e0
+sourceHash: ff6ca85d0759282a
 title: Acceso a campos
 sidebar_label: Acceso a campos
 description: "Permisos de lectura y escritura por columna según el rol con .access(), columnas que nunca salen del servidor con .private() y columnas que los clientes no pueden escribir con .readOnly(). Un emisor de llamada al que las políticas de fila le permiten el paso sigue sin recibir una columna que sus roles no pueden leer."
@@ -47,7 +47,7 @@ esa diferencia es la base de toda la funcionalidad.
 | `[]` | Nadie, a través de la API, con ningún privilegio — ni `admin`, ni la clave de servicio, ni una lectura en proceso. |
 | `["hr"]` | Un emisor de llamada que tenga `hr`, **o** `admin`, **o** código de servidor de confianza sin una solicitud detrás. |
 
-Los roles son roles de aplicación de Corabase: los mismos que devuelve `rebase.roles()`
+Los roles son roles de aplicación de Corabase: los mismos que devuelve `cora.roles()`
 dentro de una política y contra los cuales compila `policy.rolesOverlap`. Provienen del
 contexto de la llamada: `user.roles` en la solicitud autenticada.
 

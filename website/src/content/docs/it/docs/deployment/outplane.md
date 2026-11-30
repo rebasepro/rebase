@@ -1,5 +1,5 @@
 ---
-sourceHash: 3bacc8fe7a8b868f
+sourceHash: a041a012efdd0459
 title: Deploy di Corabase su Out Plane
 description: Distribuisci un progetto cora init su Out Plane — un'app compilata dal tuo repository, il PostgreSQL gestito di Out Plane e il caricamento di file in un bucket Out Plane.
 sidebar_label: Out Plane
@@ -49,9 +49,9 @@ postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 
 ### Il ruolo a cui Corabase passa
 
-Corabase applica la row-level security passando ciascuna richiesta autenticata a un ruolo con restrizioni, `rebase_user`. Al primo avvio, il runtime crea tale ruolo, assegna al ruolo indicato nella stringa di connessione il permesso di passare a esso e verifica che il passaggio funzioni prima di gestire qualsiasi richiesta. Non è necessario eseguire nulla manualmente.
+Corabase applica la row-level security passando ciascuna richiesta autenticata a un ruolo con restrizioni, `cora_user`. Al primo avvio, il runtime crea tale ruolo, assegna al ruolo indicato nella stringa di connessione il permesso di passare a esso e verifica che il passaggio funzioni prima di gestire qualsiasi richiesta. Non è necessario eseguire nulla manualmente.
 
-Se il primo avvio si interrompe con un errore `AppRoleSetupError` che menziona `rebase_user`, il ruolo specificato nella stringa di connessione non ha i permessi per creare ruoli o per assegnarsi il cambio di ruolo. L'errore mostrerà l'istruzione SQL da eseguire: eseguila una volta sola con un ruolo del database autorizzato a creare ruoli, quindi effettua nuovamente il deploy.
+Se il primo avvio si interrompe con un errore `AppRoleSetupError` che menziona `cora_user`, il ruolo specificato nella stringa di connessione non ha i permessi per creare ruoli o per assegnarsi il cambio di ruolo. L'errore mostrerà l'istruzione SQL da eseguire: eseguila una volta sola con un ruolo del database autorizzato a creare ruoli, quindi effettua nuovamente il deploy.
 
 Se le tue tabelle dichiarano una colonna `col.vector()`, il database richiede l'estensione pgvector. Lo scaffold iniziale non ne dichiara alcuna.
 

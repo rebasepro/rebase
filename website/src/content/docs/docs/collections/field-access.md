@@ -46,7 +46,7 @@ the difference is the whole feature.
 | `[]` | Nobody, through the API, at any privilege — not `admin`, not the service key, not an in-process read. |
 | `["hr"]` | A caller holding `hr`, **or** `admin`, **or** trusted server code with no request behind it. |
 
-Roles are Corabase application roles — the same ones `rebase.roles()` returns
+Roles are Corabase application roles — the same ones `cora.roles()` returns
 inside a policy and `policy.rolesOverlap` compiles against. They come from the
 call context: `user.roles` on the authenticated request.
 

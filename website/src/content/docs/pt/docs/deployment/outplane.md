@@ -1,5 +1,5 @@
 ---
-sourceHash: 3bacc8fe7a8b868f
+sourceHash: a041a012efdd0459
 title: Implantando o Corabase no Out Plane
 description: Faça o deploy de um projeto cora init no Out Plane — um app compilado a partir do seu repositório, PostgreSQL gerenciado do Out Plane e uploads de arquivos em um bucket do Out Plane.
 sidebar_label: Out Plane
@@ -49,9 +49,9 @@ postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 
 ### A role para a qual o Corabase alterna
 
-O Corabase impõe segurança em nível de linha (row-level security) alternando cada requisição autenticada para uma role restrita, `rebase_user`. Na primeira inicialização, o runtime cria essa role, concede à role especificada na sua string de conexão a permissão para alternar para ela e valida se a alternância funciona antes de atender a qualquer requisição. Não há nada a ser executado manualmente.
+O Corabase impõe segurança em nível de linha (row-level security) alternando cada requisição autenticada para uma role restrita, `cora_user`. Na primeira inicialização, o runtime cria essa role, concede à role especificada na sua string de conexão a permissão para alternar para ela e valida se a alternância funciona antes de atender a qualquer requisição. Não há nada a ser executado manualmente.
 
-Se a primeira inicialização falhar com um `AppRoleSetupError` mencionando `rebase_user`, a role da sua string de conexão não tem permissão para criar roles ou para conceder a si mesma essa alternância. O erro exibirá o SQL que deve ser executado: execute-o uma vez, usando uma role no banco de dados que possa criar roles, e depois faça o deploy novamente.
+Se a primeira inicialização falhar com um `AppRoleSetupError` mencionando `cora_user`, a role da sua string de conexão não tem permissão para criar roles ou para conceder a si mesma essa alternância. O erro exibirá o SQL que deve ser executado: execute-o uma vez, usando uma role no banco de dados que possa criar roles, e depois faça o deploy novamente.
 
 Se as suas tabelas declararem uma coluna `col.vector()`, o banco de dados precisará da extensão pgvector. O scaffold não declara nenhuma.
 

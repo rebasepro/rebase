@@ -1,5 +1,5 @@
 ---
-sourceHash: f5adf96d89fbe665
+sourceHash: 7be25acfdf63895b
 title: AI e agenti
 sidebar_label: Panoramica
 description: Cosa offre Corabase per assistenti di codifica AI e agenti autonomi — un server MCP, skill per agenti locali al progetto, file di istruzioni con scaffolding e il modello di credenziali che stabilisce a cosa un agente può effettivamente accedere.
@@ -40,7 +40,7 @@ Corabase fornisce a queste credenziali due livelli di controllo indipendenti:
    separato da `data:write`, ed è solitamente quello che si desidera negare
    a un agente a cui è altrimenti consentito modificare.
 2. **Row-Level Security.** Le chiavi API non scavalcano l'RLS. Una chiave si connette con il
-   ruolo Postgres `rebase_user` come qualsiasi altro chiamante, quindi le tue policy
+   ruolo Postgres `cora_user` come qualsiasi altro chiamante, quindi le tue policy
    continuano a decidere quali righe vengono restituite.
 
 Entrambi devono autorizzare la richiesta. Nessuno dei due sostituisce l'altro, e il secondo

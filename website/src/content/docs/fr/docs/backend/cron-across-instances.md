@@ -1,5 +1,5 @@
 ---
-sourceHash: 44c749eaf00a27f9
+sourceHash: e80ba805c4d3cf3f
 title: Cron sur plusieurs instances
 sidebar_label: Cron sur plusieurs instances
 description: "Comment les tâches cron se comportent avec plusieurs processus serveur : une exécution par créneau, un créneau manqué lors d'un redémarrage, une mise en pause respectée par chaque réplica et des exécutions qui ne se chevauchent jamais."
@@ -11,7 +11,7 @@ chaque réplica par défaut, ou seulement le worker sur un
 arme les mêmes minuteurs, et c'est la base de données qui les empêche d'entrer en
 conflit — une réservation par `(job, slot)`, afin qu'un créneau ne s'exécute qu'une seule fois ;
 un rattrapage pour un créneau manqué suite à un redémarrage ; et une ligne par tâche dans
-`rebase.cron_job_state`, contenant la mise en pause que chaque réplica lit et le bail (lease)
+`cora.cron_job_state`, contenant la mise en pause que chaque réplica lit et le bail (lease)
 détenu par une exécution pendant son déroulement.
 
 Les tables sont listées sous
@@ -58,7 +58,7 @@ Une exécution rattrapée est une entrée normale dans `cron_logs` (`manual` est
 ## Mettre en pause une tâche sur l'ensemble des processus
 
 Une mise en pause est enregistrée
-dans `rebase.cron_job_state`, et non dans la mémoire du processus qui l'a traitée, de sorte
+dans `cora.cron_job_state`, et non dans la mémoire du processus qui l'a traitée, de sorte
 qu'elle se propage à chaque réplica — et, sur un [déploiement fractionné](/docs/deployment/split-processes/),
 au worker, lorsque la requête a été traitée par un processus `api` qui n'exécute aucun minuteur.
 Elle survit également aux redémarrages et aux redéploiements : une tâche mise en pause dans Studio reste en pause.
@@ -103,7 +103,7 @@ Pour garantir la stabilité lors de l'exécution d'opérations gourmandes en res
 - **Chevauchements planifiés (Scheduled Overlaps)** : Si le déclenchement planifié d'une tâche a lieu alors que l'exécution précédente est toujours en cours, le planificateur ignore ce déclenchement et planifie immédiatement la prochaine exécution candidate.
 - **Collisions de déclenchements manuels (Manual Trigger Collisions)** : Si un opérateur déclenche manuellement une tâche en cours d'exécution via Corabase Studio ou l'API REST, la requête renvoie `409` avec le code `CRON_JOB_ALREADY_EXECUTING`, protégeant ainsi le worker actif. `details.log` correspond à l'entrée d'omission (skip) décrite ci-dessous.
 
-Dans les deux cas, une ligne est écrite dans `rebase.cron_logs`, de sorte que l'omission figure
+Dans les deux cas, une ligne est écrite dans `cora.cron_logs`, de sorte que l'omission figure
 dans l'historique d'exécution plutôt que seulement dans les logs du processus :
 
 ```json
@@ -121,7 +121,7 @@ de planification, et c'est un schéma que vous ne pouvez observer que si les omi
 
 Le verrou fonctionne
 entre les différents processus, et pas seulement au sein d'un seul. Chaque exécution — planifiée, manuelle
-ou de rattrapage — prend un **bail d'exécution (run lease)** dans `rebase.cron_job_state` avant que son
+ou de rattrapage — prend un **bail d'exécution (run lease)** dans `cora.cron_job_state` avant que son
 gestionnaire (handler) ne démarre, et le libère à la fin de l'exécution. Ainsi, un déclenchement manuel provenant
 du processus `api` alors que le worker exécute la tâche renvoie `409`, et un créneau arrivant à échéance pendant
 qu'une exécution manuelle détient le bail sur un autre processus est ignoré. La ligne de log de l'omission indique

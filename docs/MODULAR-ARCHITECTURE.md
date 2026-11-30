@@ -72,7 +72,7 @@ schema other than `public`.
 ### Which introspected tables get served
 
 **Only the ones the database protects.** Every authenticated request runs as the
-`rebase_user` role, which is granted `SELECT/INSERT/UPDATE/DELETE` on the schema so
+`cora_user` role, which is granted `SELECT/INSERT/UPDATE/DELETE` on the schema so
 that RLS — not the grant — decides who sees what. A table with RLS *disabled* has no
 authorization model at all, so serving it would hand every row to every logged-in
 user. Introspection never runs `db push`, so nothing here enables RLS on your behalf.
@@ -82,7 +82,7 @@ skipped, and named at boot with the SQL to protect it:
 
 ```sql
 ALTER TABLE "public"."secrets" ENABLE ROW LEVEL SECURITY;
-CREATE POLICY secrets_owner ON secrets FOR ALL TO public USING (owner_id = rebase.uid());
+CREATE POLICY secrets_owner ON secrets FOR ALL TO public USING (owner_id = cora.uid());
 ```
 
 Two escape hatches, both explicit:
@@ -94,7 +94,7 @@ Two escape hatches, both explicit:
   boot rather than left to look like missing data.
 
 A join table is not served either way. One with RLS off is named at boot and left
-out of the schema relations are built from. `rebase_user` keeps its grants on it: a
+out of the schema relations are built from. `cora_user` keeps its grants on it: a
 policy that reads a join table runs as the caller, so taking them back would break
 every read that policy guards.
 
@@ -102,7 +102,7 @@ The tables are read once, at boot. If RLS is disabled on a served table later, i
 stays served until the next boot excludes it. The scheduled RLS audit reports it
 sooner, and is off by default.
 
-Internal tables are never introspected: the `rebase` and `auth` schemas sit outside
+Internal tables are never introspected: the `cora`, `rebase` and `auth` schemas sit outside
 `introspectionSchema` (default `public`), and `rebase_*` / `drizzle_*` names are
 filtered out.
 
@@ -141,7 +141,7 @@ all by registering `Register.tables`.
 ```
 backend/schema (rls) → compiled policies → policies.sql → db push / boot → pg_policies
                                                                               ↓
-                                  every request: SET LOCAL ROLE rebase_user → RLS decides
+                                  every request: SET LOCAL ROLE cora_user → RLS decides
 ```
 
 `rls` is a **source for policy generation**, not a runtime check. That is why

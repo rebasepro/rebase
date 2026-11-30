@@ -1,5 +1,5 @@
 ---
-sourceHash: e142586f05f865ec
+sourceHash: 97fa1cd78b50cd31
 title: Realtime & WebSocket
 sidebar_label: Realtime
 description: Sincronizzazione dei dati in tempo reale, canali di broadcast e tracciamento della presenza tramite WebSocket.
@@ -315,12 +315,12 @@ Un canale viene creato da chiunque ne specifichi il nome. Se un client potesse s
 
 ### Archiviazione
 
-I canali con conservazione utilizzano due tabelle nello schema `rebase`, create automaticamente all'avvio quando è configurata almeno una regola:
+I canali con conservazione utilizzano due tabelle nello schema `cora`, create automaticamente all'avvio quando è configurata almeno una regola:
 
 | Tabella                   | Contenuto                                                      |
 |---------------------------|-----------------------------------------------------------------|
-| `rebase.channel_messages` | I messaggi conservati, indicizzati da `(channel, seq)`          |
-| `rebase.channel_cursors`  | La sequenza più alta emessa per ciascun canale                  |
+| `cora.channel_messages` | I messaggi conservati, indicizzati da `(channel, seq)`          |
+| `cora.channel_cursors`  | La sequenza più alta emessa per ciascun canale                  |
 
 L'eliminazione dei vecchi messaggi (pruning) avviene man mano che arrivano nuovi messaggi, con una frequenza limitata (throttled) per canale, in modo che il costo dipenda dal tempo trascorso anziché dal volume di scrittura. Vengono rimosse solo le righe da `channel_messages`; i cursori vengono mantenuti a tempo indeterminato (costituiscono una singola piccola riga per canale), poiché azzerare la sequenza di un canale altererebbe il significato del punto di ripristino salvato dal client.
 

@@ -17,7 +17,7 @@ Off unless you turn it on. See [Enabling it](#enabling-it).
 
 Every database call in `mcp/mcp-tools.ts` goes through
 `scopeDataDriver(driver, { uid, roles })` before it touches anything, so the
-connection runs as `rebase_user` with `app.uid` set to the caller. There is no
+connection runs as `cora_user` with `app.uid` set to the caller. There is no
 path in the tool surface that can read a row the caller could not read through
 the application itself.
 
@@ -214,7 +214,7 @@ the reads are read-only, `create_row` adds, `update_row` and
 with the same arguments and the token, runs it. The token is bound to the
 account, the OAuth client, the tool, a hash of the canonical arguments and
 this endpoint, lives five minutes, and is spent once in
-`rebase.mcp_confirmations`, so two replicas racing a token run one call. The
+`cora.mcp_confirmations`, so two replicas racing a token run one call. The
 data tools do not use it.
 
 ## The consent screen
@@ -266,7 +266,7 @@ There is no built-in UI for this. It is an API for the application to render.
 
 ## The tables
 
-Four, in the `rebase` schema, all revoked from `rebase_user`:
+Four, in the `cora` schema, all revoked from `cora_user`:
 
 | Table | Holds |
 |---|---|
@@ -330,7 +330,7 @@ real request.
 The RLS suite proves the sentence this whole feature is sold on. It builds real
 tables with real policies, drives the actual tools through their actual `run()`,
 and calls the same `applyAuthContext` the data path uses — including the switch
-to the restricted `rebase_user` role. That last part is not incidental: PGlite
+to the restricted `cora_user` role. That last part is not incidental: PGlite
 connects as a superuser, **superusers bypass RLS**, and the first version of
 that file passed every read test while returning every row. Bypassing the
 scoping makes 11 of its 14 tests fail.

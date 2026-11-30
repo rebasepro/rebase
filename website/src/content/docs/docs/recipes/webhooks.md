@@ -25,7 +25,7 @@ immediately — the POST happens once the write commits, never for one that roll
 dispatcher validates the destination, signs the payload, bounds every attempt with a deadline and
 retries failures.
 
-Give it the backend's job queue and each delivery becomes a row in `rebase.jobs`: it survives a
+Give it the backend's job queue and each delivery becomes a row in `cora.jobs`: it survives a
 deploy or a crash, it is retried with backoff by whichever instance's worker claims it, and a
 receiver that is down for a day costs rows, not memory. Turn the queue on with
 `jobs: { enabled: true }` in `initializeCorabaseBackend`, and wire the dispatcher once it has
@@ -81,7 +81,7 @@ export function sendOrderWebhooks(backend: CorabaseBackendInstance): void {
 }
 ```
 
-Only the webhook's id is stored on the job, so its signing secret never sits in `rebase.jobs`. A
+Only the webhook's id is stored on the job, so its signing secret never sits in `cora.jobs`. A
 destination the dispatcher refuses, or a receiver that answers with a redirect, is dead-lettered
 after one attempt with the reason; anything else is retried like any job. See
 [Durable webhooks](/docs/backend/jobs#durable-webhooks).

@@ -1,5 +1,5 @@
 ---
-sourceHash: 777f6db5a4ef761d
+sourceHash: 1acc08e7a78b0a87
 title: Backend uniquement (headless)
 sidebar_label: Backend uniquement
 description: Exécutez Corabase en tant que Backend-as-a-Service headless sur votre propre base PostgreSQL — une API REST, l'authentification, le stockage et le temps réel, sans panneau d'administration ni backend/schema.
@@ -71,19 +71,19 @@ ligne, et un avertissement s'affiche au démarrage ; une policy permet d'y donne
 
 ```sql
 ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;
--- rebase.uid() is text: the cast makes this work for a uuid or integer column too.
+-- cora.uid() is text: the cast makes this work for a uuid or integer column too.
 CREATE POLICY your_table_owner ON your_table
-    FOR ALL USING (user_id::text = rebase.uid());
+    FOR ALL USING (user_id::text = cora.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` et `rebase.jwt()` sont installés par Corabase et
+`cora.uid()`, `cora.roles()` et `cora.jwt()` sont installés par Corabase et
 lisent l'identité de la requête authentifiée. Consultez
 [Row-level security](/docs/collections/security-rules/) pour le vocabulaire des
 policies, et [rls-check](/docs/rls-check/) pour un audit de ce que vos policies
 autorisent réellement.
 
 Une table sans RLS est **ignorée**, délibérément : chaque requête authentifiée
-s'exécute en tant que `rebase_user`, ainsi exposer une table qui n'est pas
+s'exécute en tant que `cora_user`, ainsi exposer une table qui n'est pas
 protégée par la sécurité au niveau des lignes livrerait chaque ligne à chaque
 appelant connecté. Chaque table ignorée est listée au démarrage avec le SQL
 permettant de la sécuriser.

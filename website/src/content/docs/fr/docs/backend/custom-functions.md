@@ -1,5 +1,5 @@
 ---
-sourceHash: 2895d389ea561ade
+sourceHash: 818ff6cb062af6ee
 title: Fonctions personnalisées
 sidebar_label: Fonctions personnalisées
 description: Ajoutez des points de terminaison d'API Hono personnalisés aux côtés de vos routes CRUD Corabase. Détectés automatiquement à partir d'un répertoire, avec un accès complet à l'instance backend.
@@ -350,11 +350,11 @@ export default defineFunction((app, { rebase }) => {
 
 #### Ce qu'est précisément `dataAsAdmin`
 
-`rebase.dataAsAdmin` est **délimité au rôle admin, il ne contourne pas RLS**. Le pilote est délimité une seule fois, au démarrage, avec `withAuth({ uid: "service", roles: ["admin"] })`, de sorte que chaque lecture et écriture s'exécute au sein d'une transaction qui a basculé sur le rôle restreint `rebase_user` avec `app.uid = 'service'`. Vos politiques sont évaluées — par rapport à cette identité.
+`rebase.dataAsAdmin` est **délimité au rôle admin, il ne contourne pas RLS**. Le pilote est délimité une seule fois, au démarrage, avec `withAuth({ uid: "service", roles: ["admin"] })`, de sorte que chaque lecture et écriture s'exécute au sein d'une transaction qui a basculé sur le rôle restreint `cora_user` avec `app.uid = 'service'`. Vos politiques sont évaluées — par rapport à cette identité.
 
 Pour la plupart des projets, la distinction n'apparaît jamais, car les politiques par défaut injectées par Corabase sur chaque table acceptent `serverContext() OR rolesOverlap(['admin'])`, et l'identité de service valide la seconde condition. Cela devient visible dès que vous écrivez vos propres politiques :
 
-- **`policy.serverContext()` est faux pour lui.** Ce helper se compile en `rebase.uid() IS NULL`, et l'`uid` de cet accesseur est `'service'`. Une table configurée avec `defaultPolicies: false` dont la seule règle d'écriture est `serverContext()` refusera une écriture via `dataAsAdmin` avec l'erreur Postgres `42501`, et une lecture sur cette table renverra **zéro ligne avec un statut HTTP 200** — le cas silencieux. Écrivez `rolesOverlap(["admin"])` (ou ajoutez-le en parallèle) lorsque vous voulez signifier "mon backend".
+- **`policy.serverContext()` est faux pour lui.** Ce helper se compile en `cora.uid() IS NULL`, et l'`uid` de cet accesseur est `'service'`. Une table configurée avec `defaultPolicies: false` dont la seule règle d'écriture est `serverContext()` refusera une écriture via `dataAsAdmin` avec l'erreur Postgres `42501`, et une lecture sur cette table renverra **zéro ligne avec un statut HTTP 200** — le cas silencieux. Écrivez `rolesOverlap(["admin"])` (ou ajoutez-le en parallèle) lorsque vous voulez signifier "mon backend".
 - **Sa portée équivaut à celle d'un utilisateur `admin`.** Attribuer le rôle `admin` à un utilisateur applicatif lui donne accès exactement aux mêmes lignes que celles vues par cet accesseur. Il ne s'agit pas d'un canal privé.
 
 ### 3. `getSql(c)` — SQL en tant qu'appelant
@@ -377,11 +377,11 @@ export default defineFunction((app) => {
 ```
 Les valeurs sont celles de Postgres, avec deux exceptions formatées comme `/api/data` les formate : un `timestamptz` est au format RFC 3339 en UTC (`2026-11-18T10:52:23.500Z`), et un `bigint` est un nombre lorsqu'il rentre dans un entier sûr (au-delà de 2^53, il reste sous forme de chiffres dans une chaîne). Un `numeric` est une chaîne, de sorte qu'aucun chiffre n'est perdu ; convertissez-le dans la requête (`total::float8`) si c'est un nombre que vous souhaitez.
 
-L'instruction s'exécute dans la transaction propre à l'appelant, avec le rôle restreint `rebase_user` sous son identité — la transaction que le pilote délimité à l'utilisateur ouvre — de sorte que les règles `rls` de vos tables déterminent chaque ligne, exactement comme pour le SDK. Une requête demandant toutes les lignes obtiendra celles de l'appelant.
+L'instruction s'exécute dans la transaction propre à l'appelant, avec le rôle restreint `cora_user` sous son identité — la transaction que le pilote délimité à l'utilisateur ouvre — de sorte que les règles `rls` de vos tables déterminent chaque ligne, exactement comme pour le SDK. Une requête demandant toutes les lignes obtiendra celles de l'appelant.
 
 - **En lecture seule par défaut.** Passez `{ write: true }` pour insérer, mettre à jour ou supprimer ; les politiques d'insertion et de mise à jour s'appliquent toujours.
 - **Le texte de la requête vous appartient ; les valeurs vont dans `params`** (`$1`, `$2`, …). L'identité de l'appelant réside dans les paramètres de transaction, que le SQL peut modifier ; une instruction susceptible de le faire — `SET`, `RESET`, `set_config`, `pg_settings`, `DO`, ou plusieurs instructions réunies — est rejetée avec l'erreur `400 SQL_NOT_ALLOWED` avant même son exécution. Interpoler les entrées utilisateur dans le texte est précisément ce qui testerait cette garde ; ne le faites pas.
-- **Ce qui est partagé avec le SDK.** Les politiques, ainsi que trois règles que Postgres applique pour les deux : une [vue matérialisée](/docs/collections/views/#materialized-views) ne sert ses lignes qu'à ses `roles`, une ligne d'une table déclarant `tenant` ne peut être déplacée vers un autre tenant que par un appelant disposant de `bypassRoles` (`TENANT_IMMUTABLE`), et les fonctions internes du serveur (`rebase.record_history`, `rebase.enqueue_job`) sont refusées. Une colonne que l'appelant n'a pas le droit de lire — `.private()`, ou un `.access({ read })` qui lui manque — est omise des lignes, tout comme l'API l'omet, lorsqu'il s'agit d'une référence directe à la colonne (`SELECT *`, `password_hash AS h`) ; une valeur *calculée* à partir d'elle (`md5(password_hash)`) n'est pas reconnue, ne calculez donc rien à partir de celle-ci.
+- **Ce qui est partagé avec le SDK.** Les politiques, ainsi que trois règles que Postgres applique pour les deux : une [vue matérialisée](/docs/collections/views/#materialized-views) ne sert ses lignes qu'à ses `roles`, une ligne d'une table déclarant `tenant` ne peut être déplacée vers un autre tenant que par un appelant disposant de `bypassRoles` (`TENANT_IMMUTABLE`), et les fonctions internes du serveur (`cora.record_history`, `cora.enqueue_job`) sont refusées. Une colonne que l'appelant n'a pas le droit de lire — `.private()`, ou un `.access({ read })` qui lui manque — est omise des lignes, tout comme l'API l'omet, lorsqu'il s'agit d'une référence directe à la colonne (`SELECT *`, `password_hash AS h`) ; une valeur *calculée* à partir d'elle (`md5(password_hash)`) n'est pas reconnue, ne calculez donc rien à partir de celle-ci.
 - **Ce qui n'est pas partagé.** `beforeQuery` et `afterRead`, la validation, les hooks de sauvegarde et l'historique résident dans Node et ne s'exécutent pas.
 
 Depuis un script, [`openCorabase`](/docs/backend/embedding-postgres-driver/) vous offre la même possibilité : `(await rebase.withAuth(user)).sql(…)`.

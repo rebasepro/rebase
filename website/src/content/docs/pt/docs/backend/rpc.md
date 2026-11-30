@@ -1,5 +1,5 @@
 ---
-sourceHash: bac0fe46735b1676
+sourceHash: c34b3529f5f5ad4d
 title: Funções SQL como RPC
 sidebar_label: Funções SQL (RPC)
 description: "Exponha uma função Postgres em POST /api/rpc/<name> com defineRpc: declarada por função, argumentos validados, executada como o chamador sob row-level security, e as públicas com rate limit."
@@ -137,7 +137,7 @@ Os valores são formatados da mesma forma que em `/api/data`: um `timestamptz` e
 
 Cada chamada abre uma transação como o chamador, com a mesma identidade que a API
 de dados usa, de modo que uma função `SECURITY INVOKER` (o padrão) visualiza exatamente as
-linhas que as políticas do chamador concedem a ele, e `rebase.uid()` dentro dela é o chamador.
+linhas que as políticas do chamador concedem a ele, e `cora.uid()` dentro dela é o chamador.
 Um chamador anônimo de uma RPC pública executa como a identidade anônima: uma política que
 exige um usuário oculta todas as linhas dele. Uma função `SECURITY DEFINER` é executada como
 a role proprietária, que é como uma função entrega a um chamador anônimo uma linha por meio de

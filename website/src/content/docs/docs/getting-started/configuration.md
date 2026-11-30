@@ -240,11 +240,11 @@ image. A project that has ejected owns these decisions in its own code instead.
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `CORABASE_RLS_AUDIT` | `true` runs the scheduled [row-level-security audit](/docs/rls-check#running-it-on-a-schedule), which reports tables that are served without policies. The project must declare `@corabase/rls-check` among its dependencies: the runtime ships no copy, and without the package the boot refuses, naming it. `false` keeps the scan off this process. | — |
-| `CORABASE_RLS_REQUEST_ROLE` | The Postgres role signed-in and anonymous requests run as. Give each project on a shared cluster its own. A database records the role it runs as, and a boot configured for another refuses to start until `cora db request-role migrate` moves it. See [Running on an existing or shared database](/docs/deployment/existing-database/). | `rebase_user` |
+| `CORABASE_RLS_REQUEST_ROLE` | The Postgres role signed-in and anonymous requests run as. Give each project on a shared cluster its own. A database records the role it runs as, and a boot configured for another refuses to start until `cora db request-role migrate` moves it. See [Running on an existing or shared database](/docs/deployment/existing-database/). | `cora_user` |
 | `CORABASE_RLS_PROVISION_ROLE` | `auto` creates the request role and lets the connection switch to it; `never` leaves both to you and only checks them. | `auto` |
 | `CORABASE_RLS_GRANTS` | What Corabase grants the request role: `schema` (every table in the schemas it serves, plus default privileges), `managed` (only the tables it serves) or `none`. | `schema` |
 | `CORABASE_RLS_POLICY_TARGET` | `requestRole` narrows Corabase's permissive policies to the request role(s), so other roles reading the same tables get nothing from them. | `public` |
-| `CORABASE_RLS_ADMIN_POLICIES` | `public` writes the policies only the server context or an admin can pass `TO public`, and runs admins as the request role. By default they are `TO rebase_admin`, so signed-in users' owner-scoped reads can use the owner index. See [Admin requests and `rebase_admin`](/docs/deployment/existing-database/#admin-requests-and-rebase_admin). | `adminRole` |
+| `CORABASE_RLS_ADMIN_POLICIES` | `public` writes the policies only the server context or an admin can pass `TO public`, and runs admins as the request role. By default they are `TO cora_admin`, so signed-in users' owner-scoped reads can use the owner index. See [Admin requests and `cora_admin`](/docs/deployment/existing-database/#admin-requests-and-cora_admin). | `adminRole` |
 | `CORABASE_RLS_DEFAULT_POLICIES` | `false` drops the server-or-admin baseline policy from every table. | `true` |
 | `CORABASE_RLS_IDENTITY` | `supabase` also sets `request.jwt.claims` and `request.jwt.claim.*`, so policies written with `auth.uid()` see the caller. | `rebase` |
 | `CORABASE_RLS_SHARED_ROLE` | What a boot does when another login can switch into the request role: `warn`, `refuse` or `ignore`. | `warn` |
@@ -254,7 +254,7 @@ image. A project that has ejected owns these decisions in its own code instead.
 | `CORABASE_STUDIO_DIR` | Directory containing the prebuilt admin panel served at `/_studio`. Defaults to `/studio` in the container image. | `/studio` |
 | `CORABASE_HISTORY` | Record [entity change history](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | gzip/brotli responses. | `true` |
-| `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `rebase.push_subscriptions` table and `rebase.push`. | `false` |
+| `CORABASE_PUSH` | `true` turns on [push notifications](/docs/backend/push-notifications/): the `/api/push` routes, the `cora.push_subscriptions` table and `rebase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | The VAPID key pair push messages are signed with. Outside production a pair is generated and kept in `.rebase-dev-secrets.json` when unset; in production push stays off without them. | — |
 | `CORABASE_VAPID_SUBJECT` | A `mailto:` address or `https://` URL the push services can contact. Defaults to the origin of an `https` `CORABASE_PUBLIC_URL`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Maximum request body, **in bytes** (`10485760`, not `10MB` — a value that is not a number refuses to boot rather than silently removing the limit). `0` turns the limit off. | `10485760` (10 MiB) |

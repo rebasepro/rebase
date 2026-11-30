@@ -320,7 +320,7 @@ SELECT
     set_config('role', 'cora_user', true)          -- = SET LOCAL ROLE, in the same statement
 ```
 
-PostgreSQL RLS policies use `cora.uid()`, `cora.roles()`, `cora.is_anonymous()` and `cora.jwt()` to read these session variables and enforce row-level access control. `app.uid` is the canonical variable; write new policies against the functions, never against `app.user_id`. (The pre-1.0 `auth.*` spellings are rewritten on compile and still work, but the backend names the tables still carrying them at boot — write `rebase.*`.)
+PostgreSQL RLS policies use `cora.uid()`, `cora.roles()`, `cora.is_anonymous()` and `cora.jwt()` to read these session variables and enforce row-level access control. `app.uid` is the canonical variable; write new policies against the functions, never against `app.user_id`. (Older spellings — `rebase.*` before 0.40, `auth.*` before 1.0 — are rewritten on compile and still work, but the backend names the tables still carrying them at boot: write `cora.*`. A database moved to 0.40 keeps a `rebase` compatibility schema of wrappers, so hand-written SQL that calls `rebase.uid()` keeps working; do not create objects in it.)
 
 > **IMPORTANT:** This layer is where authorization actually happens; the others narrow the request on the way to it. A table with RLS disabled is not served at all.
 

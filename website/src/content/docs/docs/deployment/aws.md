@@ -16,10 +16,10 @@ Nothing on this page is AWS-specific about your project. A Corabase deployment i
 2. Click **Create database** and select **Standard create**.
 3. Choose the **PostgreSQL** engine.
 4. Under Templates, choose **Production** or **Free tier/Dev** depending on your load.
-5. Create a Master Username (e.g., `rebase_admin`) and securely generate a Master Password.
+5. Create a Master Username (e.g., `corabase_owner` — not `cora_admin` or `cora_user`, which are roles Corabase creates) and securely generate a Master Password.
 6. Under Connectivity, ensure the database is placed within a **VPC** that your future App Runner instance can securely access (or make it publicly accessible if strictly controlling ingress IP ranges).
 7. Once provisioned, note the **Endpoint address** and assemble your URI:
-   `postgresql://rebase_admin:YOUR_PASSWORD@YOUR_ENDPOINT:5432/postgres`
+   `postgresql://corabase_owner:YOUR_PASSWORD@YOUR_ENDPOINT:5432/postgres`
 
 If your tables declare a `col.vector()` column, the instance needs the `pgvector` extension — RDS ships it, but it has to be enabled: `CREATE EXTENSION vector;` against the database, once.
 

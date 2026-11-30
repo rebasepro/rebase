@@ -1,5 +1,5 @@
 ---
-sourceHash: d15af5cc592e52e0
+sourceHash: ff6ca85d0759282a
 title: Accesso ai campi
 sidebar_label: Accesso ai campi
 description: "Permessi di lettura e scrittura per colonna in base al ruolo con .access(), colonne che non lasciano mai il server con .private() e colonne che i client non possono scrivere con .readOnly(). Un chiamante autorizzato dalle policy della riga non riceve comunque una colonna che i suoi ruoli non possono leggere."
@@ -41,7 +41,7 @@ La regola precedente non impone alcun filtro di riga su `select`, quindi ogni ch
 | `[]` | Nessuno, tramite l'API, a qualsiasi livello di privilegio — né `admin`, né la chiave di servizio, né una lettura in-process. |
 | `["hr"]` | Un chiamante con ruolo `hr`, **oppure** `admin`, **oppure** codice server fidato senza alcuna richiesta sottostante. |
 
-I ruoli sono ruoli applicativi di Corabase — gli stessi che `rebase.roles()` restituisce all'interno di una policy e su cui `policy.rolesOverlap` esegue la compilazione. Provengono dal contesto di chiamata: `user.roles` sulla richiesta autenticata.
+I ruoli sono ruoli applicativi di Corabase — gli stessi che `cora.roles()` restituisce all'interno di una policy e su cui `policy.rolesOverlap` esegue la compilazione. Provengono dal contesto di chiamata: `user.roles` sulla richiesta autenticata.
 
 ### Perché `admin` passa sempre
 

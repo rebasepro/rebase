@@ -1,5 +1,5 @@
 ---
-sourceHash: 7ada8cdb619abbe2
+sourceHash: ca566b7435b4fa0a
 title: Notificaciones push
 sidebar_label: Notificaciones push
 description: Web Push para los navegadores de tus usuarios — Chrome, Firefox, Edge y Safari en iPhone, iPad y Mac — enviado desde funciones y tareas cron con rebase.push.
@@ -43,7 +43,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Esto crea la tabla `rebase.push_subscriptions` al arrancar y monta las
+Esto crea la tabla `cora.push_subscriptions` al arrancar y monta las
 rutas bajo `/api/push`.
 
 ### Claves
@@ -273,7 +273,7 @@ export default defineCron({
 ```
 
 Cuando un navegador cancela la suscripción o su servicio push la descarta, su fila en
-`rebase.push_subscriptions` se elimina, y `sendToSubscriptions` omite cualquier id que
+`cora.push_subscriptions` se elimina, y `sendToSubscriptions` omite cualquier id que
 ya no exista. Tu propia fila permanece hasta que la elimines. Compáralo con
 `subscriptionsOf(userId)` cuando hagas limpieza.
 
@@ -314,12 +314,12 @@ await initializeCorabaseBackend({
 
 ## La tabla
 
-`rebase.push_subscriptions` tiene una fila por navegador: `id` (un hash del
+`cora.push_subscriptions` tiene una fila por navegador: `id` (un hash del
 endpoint), `user_id`, `endpoint`, las claves `p256dh` y `auth` del navegador, `lang`,
 `user_agent`, `created_at`, `updated_at` y `last_sent_at`.
 
 El servidor escribe en ella. La seguridad a nivel de fila (RLS) limita a los roles de la petición para leer y
-eliminar únicamente sus propias filas (`user_id = rebase.uid()`), por lo que el
+eliminar únicamente sus propias filas (`user_id = cora.uid()`), por lo que el
 [SQL ejecutado como el emisor](/docs/backend/scripts/) ve los navegadores de ese usuario y los de nadie
 más, y no puede insertar.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 4735b7eab01b19b1
+sourceHash: 963cf75c23a553fc
 title: Autenticação
 sidebar_label: Autenticação
 description: Configure a autenticação JWT, provedores OAuth, e-mail SMTP, proteção contra bots e a tabela de usuários no backend do Corabase.
@@ -344,19 +344,19 @@ O cadastro envia um link de verificação por e-mail para a nova conta, e acess�
 
 ## Tabelas criadas automaticamente
 
-Na primeira inicialização, o Corabase provisiona automaticamente o schema `rebase` e as seguintes tabelas no banco de dados:
+Na primeira inicialização, o Corabase provisiona automaticamente o schema `cora` e as seguintes tabelas no banco de dados:
 
-- **`rebase.users`** — Contas de usuário com e-mail, hash de senha, metadados e uma coluna `roles` text[] (as roles são armazenadas como arrays de texto inline para otimizar consultas e evitar joins).
-- **`rebase.user_identities`** — As identidades OAuth vinculadas a cada conta, uma linha por identidade de provedor.
-- **`rebase.refresh_tokens`** — Sessões de longa duração contendo refresh tokens com hash, user agents e endereços IP. Inclui um índice exclusivo em `token_hash`. Um login equivale a um `session_id`, compartilhado por todos os tokens rotacionados a partir dele; não há restrição por dispositivo, portanto dois navegadores no mesmo endereço IP são duas sessões. Cada token de uma sessão também carrega seu nível de garantia (`aal`) e como o login foi realizado (`method`, reportado por `providerId`).
-- **`rebase.password_reset_tokens`** — Tokens expiráveis de uso único para fluxos de recuperação de senha.
-- **`rebase.magic_link_tokens`** — Tokens expiráveis de uso único para login via magic link.
-- **`rebase.mfa_factors`** — Métodos de autenticação multifator cadastrados (ex.: segredos TOTP criptografados com AES-256).
-- **`rebase.mfa_challenges`** — Logs de verificação rastreando tentativas ativas de verificação de MFA.
-- **`rebase.recovery_codes`** — Códigos de backup/recuperação de multifator com hash.
-- **`rebase.app_config`** — Armazenamento chave-valor para configurações do sistema.
+- **`cora.users`** — Contas de usuário com e-mail, hash de senha, metadados e uma coluna `roles` text[] (as roles são armazenadas como arrays de texto inline para otimizar consultas e evitar joins).
+- **`cora.user_identities`** — As identidades OAuth vinculadas a cada conta, uma linha por identidade de provedor.
+- **`cora.refresh_tokens`** — Sessões de longa duração contendo refresh tokens com hash, user agents e endereços IP. Inclui um índice exclusivo em `token_hash`. Um login equivale a um `session_id`, compartilhado por todos os tokens rotacionados a partir dele; não há restrição por dispositivo, portanto dois navegadores no mesmo endereço IP são duas sessões. Cada token de uma sessão também carrega seu nível de garantia (`aal`) e como o login foi realizado (`method`, reportado por `providerId`).
+- **`cora.password_reset_tokens`** — Tokens expiráveis de uso único para fluxos de recuperação de senha.
+- **`cora.magic_link_tokens`** — Tokens expiráveis de uso único para login via magic link.
+- **`cora.mfa_factors`** — Métodos de autenticação multifator cadastrados (ex.: segredos TOTP criptografados com AES-256).
+- **`cora.mfa_challenges`** — Logs de verificação rastreando tentativas ativas de verificação de MFA.
+- **`cora.recovery_codes`** — Códigos de backup/recuperação de multifator com hash.
+- **`cora.app_config`** — Armazenamento chave-valor para configurações do sistema.
 
-Tokens que expiram — links de redefinição, magic links e códigos de e-mail, refresh tokens, desafios MFA — são excluídos uma vez por hora após expirarem. A limpeza (sweep) é executada nos processos que detêm os temporizadores (todas as roles, exceto `functions`, em uma implantação dividida, a menos que `CORABASE_CRON_SCHEDULER=false` os remova da `api`) e em uma única instância do cluster: cada hora é reivindicada em `rebase.cron_claims` sob o ID de tarefa `rebase:auth:expired-tokens`, assim como um slot de cron. Com `cronPersistence: false`, não há tabela de reivindicações (claims), e todas essas instâncias executam a limpeza. Um token expirado é recusado quando apresentado, independentemente de a limpeza ter sido executada ou não; a limpeza serve apenas para evitar o crescimento das tabelas.
+Tokens que expiram — links de redefinição, magic links e códigos de e-mail, refresh tokens, desafios MFA — são excluídos uma vez por hora após expirarem. A limpeza (sweep) é executada nos processos que detêm os temporizadores (todas as roles, exceto `functions`, em uma implantação dividida, a menos que `CORABASE_CRON_SCHEDULER=false` os remova da `api`) e em uma única instância do cluster: cada hora é reivindicada em `cora.cron_claims` sob o ID de tarefa `rebase:auth:expired-tokens`, assim como um slot de cron. Com `cronPersistence: false`, não há tabela de reivindicações (claims), e todas essas instâncias executam a limpeza. Um token expirado é recusado quando apresentado, independentemente de a limpeza ter sido executada ou não; a limpeza serve apenas para evitar o crescimento das tabelas.
 
 ## Inicialização do primeiro usuário (Bootstrap)
 

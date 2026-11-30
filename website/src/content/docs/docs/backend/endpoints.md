@@ -181,9 +181,9 @@ a table reaches none of this. See [Roles and scopes](/docs/backend/roles-and-sco
 | `POST` | `/api/admin/schema/reconcile/plan` | `schema:read` | Plans relaxing `NOT NULL` and dropping the undeclared columns named in `drop`, for [schema reconcile](/docs/cli/schema/#cora-schema-reconcile); never applies one |
 | `POST` | `/api/admin/schema/reconcile/apply` | `schema:write` | Applies a reconcile plan, only if its `digest` is the `confirm` sent |
 | `POST` | `/api/admin/schema/reload` | `schema:write` | Re-introspects PostgreSQL and reloads REST, Realtime, OpenAPI, storage policies, webhooks, roles, and scheduled jobs in place without a restart |
-| `GET` | `/api/admin/db/tables` | `database:read` | Lists user PostgreSQL tables with columns, indexes, RLS policies, and `rebase.table_meta` overlays |
+| `GET` | `/api/admin/db/tables` | `database:read` | Lists user PostgreSQL tables with columns, indexes, RLS policies, and `cora.table_meta` overlays |
 | `POST` | `/api/admin/db/tables` | `database:write` | Creates a PostgreSQL table with optional initial RLS policies and metadata (`dryRun: true` previews SQL), then reloads live |
-| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renames a table, toggles Row Level Security (`rlsEnabled`), or updates `rebase.table_meta` API overlay settings (`meta`: only the keys sent change; `null`, `[]` or `{}` clears one), then reloads live |
+| `PATCH` | `/api/admin/db/tables/:table` | `database:write` | Renames a table, toggles Row Level Security (`rlsEnabled`), or updates `cora.table_meta` API overlay settings (`meta`: only the keys sent change; `null`, `[]` or `{}` clears one), then reloads live |
 | `DELETE` | `/api/admin/db/tables/:table` | `database:write` | Drops a PostgreSQL table (requires `{ confirm: "<table>" }` unless `dryRun: true`) |
 | `POST` | `/api/admin/db/tables/:table/columns` | `database:write` | Adds a column to a PostgreSQL table and reloads live |
 | `PATCH` | `/api/admin/db/tables/:table/columns/:column` | `database:write` | Alters a column (rename, type, nullability, default) and reloads live |
@@ -219,20 +219,20 @@ a table reaches none of this. See [Roles and scopes](/docs/backend/roles-and-sco
 | `GET` | `/api/admin/db/catalog/extensions` | `database:read` | Extensions the server offers, and which are installed |
 | `POST` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Installs an extension (`CREATE EXTENSION`) |
 | `DELETE` | `/api/admin/db/catalog/extensions/:name` | `database:write` | Removes an extension (`DROP EXTENSION`) |
-| `GET` | `/api/admin/storage/policies` | `database:read` | Lists declarative zero-code storage policies from `rebase.storage_policies` |
+| `GET` | `/api/admin/storage/policies` | `database:read` | Lists declarative zero-code storage policies from `cora.storage_policies` |
 | `POST` | `/api/admin/storage/policies` | `database:write` | Creates a declarative storage access policy |
 | `PATCH` | `/api/admin/storage/policies/:id` | `database:write` | Updates a declarative storage access policy |
 | `DELETE` | `/api/admin/storage/policies/:id` | `database:write` | Deletes a declarative storage access policy |
-| `GET` | `/api/admin/webhooks` | `database:read` | Lists zero-code database webhooks from `rebase.webhooks` |
+| `GET` | `/api/admin/webhooks` | `database:read` | Lists zero-code database webhooks from `cora.webhooks` |
 | `POST` | `/api/admin/webhooks` | `database:write` | Creates a database webhook |
 | `PATCH` | `/api/admin/webhooks/:id` | `database:write` | Updates a database webhook |
 | `DELETE` | `/api/admin/webhooks/:id` | `database:write` | Deletes a database webhook |
 | `POST` | `/api/admin/webhooks/:id/test` | `database:write` | Sends a live test delivery to a configured webhook endpoint |
-| `GET` | `/api/admin/roles` | `users:read` | Lists `admin`, the roles declared in code and the roles made at runtime in `rebase.roles`, with their scopes and where each came from |
+| `GET` | `/api/admin/roles` | `users:read` | Lists `admin`, the roles declared in code and the roles made at runtime in `cora.roles`, with their scopes and where each came from |
 | `POST` | `/api/admin/roles` | `users:write` | Creates or updates a role made at runtime. Refused for a role declared in code, a data-plane or unknown scope, or a scope the caller does not hold |
 | `PUT` | `/api/admin/roles/:name` | `users:write` | Updates a role made at runtime, under the same rules |
 | `DELETE` | `/api/admin/roles/:name` | `users:write` | Deletes a role made at runtime the caller holds every scope of |
-| `GET` | `/api/admin/cron/jobs` | `cron:read` | Lists zero-code scheduled SQL/HTTP jobs from `rebase.cron_jobs` |
+| `GET` | `/api/admin/cron/jobs` | `cron:read` | Lists zero-code scheduled SQL/HTTP jobs from `cora.cron_jobs` |
 | `POST` | `/api/admin/cron/jobs` | `cron:write` | Creates a zero-code scheduled SQL or HTTP cron job. A SQL job runs its statement as the server's own connection, so it also takes `database:write` |
 | `PATCH` | `/api/admin/cron/jobs/:id` | `cron:write` | Updates a zero-code scheduled cron job; a SQL job, or one becoming one, also takes `database:write` |
 | `DELETE` | `/api/admin/cron/jobs/:id` | `cron:write` | Deletes a zero-code scheduled cron job |
@@ -243,7 +243,7 @@ a table reaches none of this. See [Roles and scopes](/docs/backend/roles-and-sco
 | `GET` | `/api/admin/schema-editor/unmapped-tables` | `schema:read` | Tables the database has and `backend/schema` does not declare: `{ tables: [{ schema, table, rlsEnabled, policies, unimportable? }] }` |
 | `GET` | `/api/admin/schema-editor/unmapped-tables/:schema/:table` | `schema:read` | One of them described: `{ table: { …, descriptor, rlsRaised?, notes } }`, for "Import an existing table". `404` when unknown or already declared, `400 SCHEMA_EDIT_REFUSED` without a primary key |
 | `GET` | `/api/admin/ui-config` | session | The workspace's UI preferences per table, the caller's own, and whether the caller may write the workspace's — see [Customizing a table](/docs/frontend/customize-table/#customizations-ui-configjson-and-preferences) |
-| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Merge a `UiTablePreferences` delta into one table's workspace preferences (`replace` replaces). Written to `frontend/src/cms/ui-config.json` where the server may write the project's source, else to `rebase.ui_preferences` |
+| `PUT` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Merge a `UiTablePreferences` delta into one table's workspace preferences (`replace` replaces). Written to `frontend/src/cms/ui-config.json` where the server may write the project's source, else to `cora.ui_preferences` |
 | `DELETE` | `/api/admin/ui-config/workspace/:slug` | `schema:write` | Remove one table's workspace preferences |
 | `PUT` | `/api/admin/ui-config/user/:slug` | session (a person) | The caller's own preferences for one table. An API key has none: `403 UI_PREFERENCES_NEED_A_PERSON` |
 | `DELETE` | `/api/admin/ui-config/user/:slug` | session (a person) | Remove the caller's own preferences for one table |

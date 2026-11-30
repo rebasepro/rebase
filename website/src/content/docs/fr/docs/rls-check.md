@@ -1,5 +1,5 @@
 ---
-sourceHash: 106129a5a147351b
+sourceHash: 0110fd85872b3c7c
 slug: fr/docs/rls-check
 title: rls-check
 description: Auditez la sécurité au niveau des lignes (RLS) sur n'importe quelle base PostgreSQL — Supabase, Neon, RDS ou votre propre serveur. En lecture seule, sans inscription, sans Corabase requis.
@@ -58,8 +58,8 @@ de mot de passe, `rls-check` rejette la chaîne et le signale.
 | `--format <name>` | `text` (par défaut), `json` (identique à `--json`) ou `agent` : un document JSON unique pour un agent de codage, où chaque constatation contient la table et la politique défaillantes, le SQL qui la corrige et les `securityRules` Corabase équivalentes |
 | `--html <path>` | Génère également un rapport HTML autonome à cet emplacement. Un seul fichier, aucune requête réseau |
 | `--schema <name>` | Limite l'analyse à un schéma. Répétable ou séparé par des virgules |
-| `--role <name>` | Considère ce rôle comme un rôle avec lequel arrive un appelant non approuvé, en plus de `anon`, `authenticated`, `web_anon` et `rebase_user`. Répétable ou séparé par des virgules |
-| `--request-role <name>` | Le rôle sous lequel une application Corabase exécute les requêtes sur cette base, à la place de `rebase_user` (le paramètre `rls.requestRole`). Sans cette option, les rôles enregistrés dans `rebase.schema_meta` sont utilisés, puis `rebase_user`. Répétable ou séparé par des virgules |
+| `--role <name>` | Considère ce rôle comme un rôle avec lequel arrive un appelant non approuvé, en plus de `anon`, `authenticated`, `web_anon` et `cora_user`. Répétable ou séparé par des virgules |
+| `--request-role <name>` | Le rôle sous lequel une application Corabase exécute les requêtes sur cette base, à la place de `cora_user` (le paramètre `rls.requestRole`). Sans cette option, les rôles enregistrés dans `cora.schema_meta` sont utilisés (avec `rebase_user`, quand la 0.40 en a éloigné les requêtes), puis `cora_user` et `rebase_user`. Répétable ou séparé par des virgules |
 | `--fail-on <severity>` | Renvoie le code de sortie 1 à partir de cette sévérité. Valeur par défaut : `high` ; `none` n'échoue jamais |
 | `--only <id>` | Exécute uniquement ces vérifications. Répétable ou séparé par des virgules |
 | `--skip <id>` | Ignore ces vérifications. Répétable ou séparé par des virgules |
@@ -236,7 +236,7 @@ sur l'une d'entre elles ne survit donc que jusqu'au prochain redémarrage, et l'
 aussitôt — après que vous l'avez vue disparaître.
 
 `rls-check` reconnaît ces politiques (un nom sous la forme `<table>_<operation>_<hash>`, ou un appel à
-`rebase.uid()` / `rebase.roles()` dans l'expression) et préconise de modifier la règle plutôt que d'exécuter du SQL.
+`cora.uid()` / `cora.roles()` dans l'expression) et préconise de modifier la règle plutôt que d'exécuter du SQL.
 Lorsque vous voyez un correctif l'indiquant :
 
 1. trouvez la table mentionnée, sous `backend/schema/` ;
@@ -258,7 +258,7 @@ leurs découvertes, et le rapport en explique systématiquement la raison.
 **Table exposée sans sécurité au niveau des lignes.** Critique.
 
 La table a la RLS désactivée *et* accorde `SELECT`/`INSERT`/`UPDATE`/`DELETE` à un rôle qu'un
-appelant non approuvé peut utiliser (`anon`, `PUBLIC`, `web_anon`, `rebase_user`). Postgres n'applique
+appelant non approuvé peut utiliser (`anon`, `PUBLIC`, `web_anon`, `cora_user`). Postgres n'applique
 aucun filtre ligne par ligne, les politiques — si tant est qu'il en existe — ne sont donc jamais consultées.
 
 Une table étrangère (foreign table) disposant d'un tel privilège est également signalée. Postgres ne pouvant activer la RLS sur ce type d'objet,
@@ -293,7 +293,7 @@ Cette politique est classée en **info**, sous le statut *latent* : rien n'attei
 aujourd'hui, mais un simple `GRANT` la transformerait en une exposition critique sans modifier la politique. Le niveau Info se situe
 en dessous de tous les seuils `--fail-on` excepté `info`, il ne fait donc jamais échouer une exécution par défaut.
 
-Lorsque seul le `WITH CHECK` d'une politique `UPDATE` est constant — `USING (user_id = rebase.uid())
+Lorsque seul le `WITH CHECK` d'une politique `UPDATE` est constant — `USING (user_id = cora.uid())
 WITH CHECK (true)` — la sévérité est **high** : `USING` continue de déterminer les lignes modifiables, mais la
 vérification permet à une ligne modifiée de prendre n'importe quelle valeur, par exemple l'associer à un autre utilisateur. Sur une politique `FOR ALL`,
 cette même condition autorise également n'importe quel `INSERT`, la sévérité reste donc critique.
@@ -306,7 +306,7 @@ compte : elle laisserait la politique permissive ouverte à tous ceux qu'elle ne
 
 ```sql
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 ```
 
 Sur une base de données Corabase, le correctif se fait au niveau de la règle de la table plutôt que via cette instruction — voir
@@ -317,7 +317,7 @@ projet tout juste initialisé remonte délibérément cette alerte sur `posts`, 
 
 **La politique vérifie seulement l'existence d'un identifiant d'appelant.** La sévérité dépend de la plateforme.
 
-L'expression a la forme `rebase.uid() IS NOT NULL` (ou `auth.uid()` sur Supabase, ainsi que sur une
+L'expression a la forme `cora.uid() IS NOT NULL` (ou `auth.uid()` sur Supabase, ainsi que sur une
 base Corabase déployée avant la version 1.0) : elle sépare les appelants authentifiés de ceux qui ne le sont pas, mais
 ne filtre aucune ligne. Chaque utilisateur connecté a accès à l'ensemble des lignes couvertes par la politique.
 
@@ -334,21 +334,21 @@ La sévérité varie selon la plateforme, et cette distinction est essentielle :
 - **Sur une plateforme non reconnue**, classé en **medium**, la présence d'une brèche dépendant du fait
   que votre infrastructure utilise ou non une telle sentinelle.
 
-Une base est considérée comme Corabase lorsqu'elle comporte le schéma `rebase`. Le rôle `rebase_user`
+Une base est considérée comme Corabase lorsqu'elle comporte le schéma `cora`, ou `rebase` avant la 0.40 — un correctif écrit alors `rebase.uid()`. Le rôle `cora_user`
 ne suffit pas à trancher, car les rôles sont transversaux au serveur, et un serveur hébergeant une
 application Corabase peut contenir d'autres bases de données.
 
 ```sql
 -- Restreindre au propriétaire de la ligne plutôt qu'à la simple existence d'un identifiant
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 
 -- Ou, si l'objectif est réellement d'autoriser "tout utilisateur connecté", rejeter explicitement la sentinelle
---     USING (rebase.uid() IS NOT NULL AND rebase.uid() <> 'anonymous');
+--     USING (cora.uid() IS NOT NULL AND cora.uid() <> 'anonymous');
 ```
 
 Le SQL suggéré est généré avec la fonction d'identifiant propre à votre base :
-`rebase.uid()` sur une base Corabase, `auth.uid()` sur Supabase et PostgREST. Les deux
+`cora.uid()` sur une base Corabase, `auth.uid()` sur Supabase et PostgREST. Les deux
 syntaxes sont reconnues lors de l'analyse des politiques, ce qui permet de continuer à vérifier une base Corabase en cours de migration depuis
 le schéma `auth` antérieur à la 1.0.
 
@@ -356,14 +356,14 @@ le schéma `auth` antérieur à la 1.0.
 
 **La politique accorde à chaque appelant connecté l'accès à toutes les lignes.** High ; critique pour la vérification par rôle ci-dessous.
 
-Il s'agit de la version corrigée du test précédent — `rebase.uid() IS NOT NULL AND rebase.uid() <>
+Il s'agit de la version corrigée du test précédent — `cora.uid() IS NOT NULL AND cora.uid() <>
 'anonymous'` — et l'endroit où la plupart des gens s'arrêtent. Elle exclut bel et bien les appelants anonymes. En revanche,
 elle ne restreint aucune ligne : la règle se résume à *tout compte enregistré peut lire l'intégralité des lignes
 de cette table*, ce qui traduit rarement l'intention originelle. Sur un
 projet Corabase, cela correspond à une règle dont la `condition` est `policy.authenticated()` sans rien d'autre,
-ce que la base stocke sous la forme `rebase.uid() <> ALL (ARRAY['anonymous', 'anon'])`.
+ce que la base stocke sous la forme `cora.uid() <> ALL (ARRAY['anonymous', 'anon'])`.
 Une règle ayant pour seule condition `policy.registered()` est également signalée : son exclusion
-`NOT rebase.is_anonymous()` écarte les invités mais ne filtre toujours aucune ligne ; chaque compte qui n'est pas un invité
+`NOT cora.is_anonymous()` écarte les invités mais ne filtre toujours aucune ligne ; chaque compte qui n'est pas un invité
 accède donc à toutes les lignes. Avec le seuil par défaut `--fail-on high`, un pipeline CI analysant une telle politique échouera.
 
 Une politique dont l'expression teste uniquement le rôle de l'appelant — `auth.role() = 'authenticated'`,
@@ -381,11 +381,11 @@ l'un sans masquer l'autre.
 ```sql
 -- Restreindre à la ligne concernée
 ALTER POLICY "your_policy" ON "public"."your_table"
-    USING (user_id = rebase.uid());
+    USING (user_id = cora.uid());
 
 -- Ou, si les membres d'un groupe partagé peuvent réellement voir les lignes des autres, expliciter le groupe
 --     USING (EXISTS (SELECT 1 FROM memberships m
---                    WHERE m.org_id = your_table.org_id AND m.user_id = rebase.uid()));
+--                    WHERE m.org_id = your_table.org_id AND m.user_id = cora.uid()));
 ```
 
 Si la table a réellement vocation à être lue par n'importe quel compte — un barème public, une liste
@@ -447,10 +447,10 @@ Une politique est accessible à un appelant non authentifié via `TO public`, vi
 `anon` ou `web_anon`, ou via un rôle dont l'un d'eux est membre : `TO app_writer`
 est pris en compte dès lors que `anon` hérite de `app_writer`.
 
-Sur Corabase, il n'existe pas de rôle `anon`. Chaque requête s'exécute en tant que `rebase_user`, y compris
+Sur Corabase, il n'existe pas de rôle `anon`. Chaque requête s'exécute en tant que `cora_user`, y compris
 les requêtes anonymes lorsque l'API les autorise (`AUTH_REQUIRE=false`, ou `auth.requireAuth: false`)
 et chaque compte invité issu d'une connexion anonyme. La base de données ne pouvant pas déduire ce paramètre, un accès
-en écriture accessible uniquement à `rebase_user` est signalé comme heuristique sur Corabase. Lorsque la restriction API est active
+en écriture accessible uniquement à `cora_user` est signalé comme heuristique sur Corabase. Lorsque la restriction API est active
 et l'accès invité désactivé, seuls les utilisateurs connectés atteignent la politique, et ils peuvent toujours écrire
 n'importe quelle ligne. Restreignez la règle d'écriture de la table à l'appelant (un `ownerField`) ou aux `roles`.
 

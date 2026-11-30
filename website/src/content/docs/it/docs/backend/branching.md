@@ -1,5 +1,5 @@
 ---
-sourceHash: 88cfa24bf7617a47
+sourceHash: 608b65a643affb80
 title: Database Branching
 sidebar_label: Branching
 description: Crea branch di database isolati per sviluppo, staging e test utilizzando CREATE DATABASE ... TEMPLATE di PostgreSQL — copie istantanee e ad alta fedeltà con zero tempi di inattività.
@@ -73,12 +73,12 @@ Non c'è modo di aggirare questo comportamento all'interno di PostgreSQL; `CREAT
 
 ## Schema dei metadati
 
-Le configurazioni dei branch sono memorizzate nel database predefinito nella tabella `rebase.branches`, sottoposta a provisioning durante il bootstrapping:
+Le configurazioni dei branch sono memorizzate nel database predefinito nella tabella `cora.branches`, sottoposta a provisioning durante il bootstrapping:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.branches (
+CREATE TABLE IF NOT EXISTS cora.branches (
     name         TEXT PRIMARY KEY,              -- Branch name as given (letters, digits, underscores, hyphens)
     db_name      TEXT NOT NULL UNIQUE,          -- Actual PostgreSQL database name (prefixed with 'rb_')
     parent_db    TEXT NOT NULL,                 -- Source database cloned from
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS rebase.branches (
 );
 ```
 
-Un server in esecuzione su un branch mantiene i branch nel database da cui il branch è stato copiato. La tabella `rebase.branches` propria del branch è solo uno snapshot, scattato prima che la sua riga venisse scritta. Di conseguenza, `cora dev` su un checkout con [switch](#integrazione-cli) imposta `CORABASE_BRANCH_PARENT_DATABASE` sul database specificato nel `.env`, e un server con tale variabile legge e scrive il registro in quella posizione, copiando da esso i nuovi branch per impostazione predefinita. Il pannello Branches di Studio su un branch elenca i branch del database principale, compreso quello corrente, e un branch creato lì è visibile in `cora db branch list`.
+Un server in esecuzione su un branch mantiene i branch nel database da cui il branch è stato copiato. La tabella `cora.branches` propria del branch è solo uno snapshot, scattato prima che la sua riga venisse scritta. Di conseguenza, `cora dev` su un checkout con [switch](#integrazione-cli) imposta `CORABASE_BRANCH_PARENT_DATABASE` sul database specificato nel `.env`, e un server con tale variabile legge e scrive il registro in quella posizione, copiando da esso i nuovi branch per impostazione predefinita. Il pannello Branches di Studio su un branch elenca i branch del database principale, compreso quello corrente, e un branch creato lì è visibile in `cora db branch list`.
 
 ---
 
@@ -148,7 +148,7 @@ const info = await admin.getBranchInfo("feature_oauth");
 
 ### Eliminare un branch
 
-Rimuove (DROP) il database di destinazione dal server e ripulisce il relativo record nella tabella dei metadati `rebase.branches`.
+Rimuove (DROP) il database di destinazione dal server e ripulisce il relativo record nella tabella dei metadati `cora.branches`.
 
 ```typescript
 await admin.deleteBranch("feature_oauth");

@@ -1,5 +1,5 @@
 ---
-sourceHash: b9ba80ed038acf91
+sourceHash: 512cb0934d141026
 title: Points de terminaison d'authentification et jetons
 sidebar_label: Points de terminaison d'authentification
 description: Les routes d'authentification montées par le backend Corabase, la structure de leurs réponses, l'authentification multifacteur, le contexte de base de données vu par une stratégie, JWKS et clés de service.
@@ -358,37 +358,37 @@ SELECT
 
 ### Fonctions d'assistance pour les stratégies PostgreSQL
 
-Afin de simplifier l'écriture des stratégies de sécurité au niveau des lignes, Corabase crée des fonctions d'assistance au sein du schéma `rebase` lors de l'initialisation de la base de données :
+Afin de simplifier l'écriture des stratégies de sécurité au niveau des lignes, Corabase crée des fonctions d'assistance au sein du schéma `cora` lors de l'initialisation de la base de données :
 
-*   **`rebase.uid()`** — Renvoie l'identifiant de l'utilisateur authentifié sous forme de `text`, ou `NULL` s'il n'est pas défini :
+*   **`cora.uid()`** — Renvoie l'identifiant de l'utilisateur authentifié sous forme de `text`, ou `NULL` s'il n'est pas défini :
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.uid() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.uid() RETURNS text AS $$
         SELECT COALESCE(
             NULLIF(current_setting('app.uid', true), ''),
             NULLIF(current_setting('app.user_id', true), '')
         );
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.roles()`** — Renvoie la chaîne des rôles séparés par des virgules :
+*   **`cora.roles()`** — Renvoie la chaîne des rôles séparés par des virgules :
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.roles() RETURNS text AS $$
+    CREATE OR REPLACE FUNCTION cora.roles() RETURNS text AS $$
         SELECT COALESCE(NULLIF(current_setting('app.user_roles', true), ''), '');
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.jwt()`** — Renvoie l'intégralité de la charge utile (payload) du JWT sous la forme d'un objet `jsonb` :
+*   **`cora.jwt()`** — Renvoie l'intégralité de la charge utile (payload) du JWT sous la forme d'un objet `jsonb` :
     ```sql
-    CREATE OR REPLACE FUNCTION rebase.jwt() RETURNS jsonb AS $$
+    CREATE OR REPLACE FUNCTION cora.jwt() RETURNS jsonb AS $$
         SELECT COALESCE(NULLIF(current_setting('app.jwt', true), ''), '{}')::jsonb;
     $$ LANGUAGE sql STABLE;
     ```
-*   **`rebase.is_anonymous()`** — Indique si l'appelant est un invité, sous forme de `boolean` (`false` lorsqu'il n'est pas défini), afin qu'une stratégie puisse spécifier `NOT rebase.is_anonymous()`.
+*   **`cora.is_anonymous()`** — Indique si l'appelant est un invité, sous forme de `boolean` (`false` lorsqu'il n'est pas défini), afin qu'une stratégie puisse spécifier `NOT cora.is_anonymous()`.
 
 Vous pouvez utiliser ces fonctions d'assistance directement dans vos règles de sécurité personnalisées ou vos migrations de base de données :
 ```sql
 CREATE POLICY owner_access ON posts
     FOR ALL
     TO public
-    USING (author_id = rebase.uid() OR string_to_array(rebase.roles(), ',') && ARRAY['admin']);
+    USING (author_id = cora.uid() OR string_to_array(cora.roles(), ',') && ARRAY['admin']);
 ```
 
 ## Jetons asymétriques et JWKS
@@ -491,5 +491,5 @@ Afin d'empêcher les attaques temporelles (timing attacks), Corabase valide la c
 
 - **[Authentification](/docs/backend/authentication/)** — la configuration dont sont issues ces routes
 - **[Adaptateurs d'authentification personnalisés](/docs/backend/auth-adapters/)** — remplacer le fournisseur sous-jacent
-- **[Règles de sécurité (RLS)](/docs/collections/security-rules/)** — ce qu'une stratégie réalise avec `rebase.uid()`
+- **[Règles de sécurité (RLS)](/docs/collections/security-rules/)** — ce qu'une stratégie réalise avec `cora.uid()`
 - **[Authentification avec le SDK typé](/docs/sdk/authentication/)** — appeler ces routes depuis le SDK

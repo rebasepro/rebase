@@ -1,5 +1,5 @@
 ---
-sourceHash: 499e97eb2bc61008
+sourceHash: a64e0bc3cdc7affd
 title: MCP-Server
 sidebar_label: MCP-Server
 description: Verbinden Sie Claude Code, Cursor, die Gemini-CLI oder einen beliebigen MCP-Client mit einem Corabase-Projekt – die 53 bereitgestellten Tools, die Zugangsdaten für die Authentifizierung und das Loopback-Gate, das zwischen einem Agenten und der Produktionsumgebung steht.
@@ -208,7 +208,7 @@ Tabelle injiziert, für die nicht `defaultPolicies: false` festgelegt ist.
 
 Die ehrliche Antwort auf die Frage „Wird er immer noch durch RLS eingeschränkt?“
 lautet daher: RLS *wird ausgeführt* – der Treiber wechselt zwar zur Rolle
-`rebase_user` –, aber eine von Corabase selbst verfasste Policy gewährt dieser
+`cora_user` –, aber eine von Corabase selbst verfasste Policy gewährt dieser
 Identität vollen Zugriff auf alles. Das Lesen jeder Zeile jeder Tabelle ist das
 **beabsichtigte Verhalten der Standardkonfiguration**, kein Bypass.
 

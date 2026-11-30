@@ -129,7 +129,7 @@ becomes a policy that silently ignores half of what was written.
 | Access with a check | `{ access: "authenticated", check: { state: "open" } }` | the access test alone | the check, gated by the access test |
 | Structured | `{ condition: policy.rolesOverlap(["moderator"]) }` | the condition | `check`, else the condition |
 | Raw SQL | `{ using: "{published_at} > now() - interval '30 days'" }` | the SQL | `withCheck`, else `using` |
-| Raw check only | `{ operation: "insert", withCheck: "{owner_id} = rebase.uid()" }` | no rows | the SQL |
+| Raw check only | `{ operation: "insert", withCheck: "{owner_id} = cora.uid()" }` | no rows | the SQL |
 | Roles only | `{ operation: "delete", roles: ["admin"] }` | every row, for the roles | the same |
 
 Every form also takes the shared keys:
@@ -144,7 +144,7 @@ Every form also takes the shared keys:
 | `pgRoles` | `["public"]` | Native Postgres roles: the `TO` clause of `CREATE POLICY`. Not the same as `roles`. |
 
 `roles` are Corabase application roles, stored in the users table's `roles`
-column and read inside a policy through `rebase.roles()`. They are not Postgres
+column and read inside a policy through `cora.roles()`. They are not Postgres
 roles: names like `anon` or `authenticated` belong to `pgRoles`, and in `roles`
 they produce a condition no user meets. Almost every project wants `roles`.
 
@@ -171,7 +171,7 @@ export const notes = defineTable("notes", {
 });
 ```
 
-This generates `USING ((owner_id)::text = (SELECT rebase.uid()))`.
+This generates `USING ((owner_id)::text = (SELECT cora.uid()))`.
 `ownerField` names a column key, a SQL column, or a `belongsTo` relation (its
 foreign-key column). It compares the column with the caller's id; it does not
 fill it. `.onCreateUser()` makes the server write the caller's id on create,
@@ -279,7 +279,7 @@ correlated `EXISTS` subquery.
 | `policy.rolesContain(roles)` | the caller holds **all** of these roles |
 | `policy.authenticated()` | a signed-in caller |
 | `policy.registered()` | a signed-in caller with an account, not a guest |
-| `policy.serverContext()` | `rebase.uid() IS NULL`; see the caution below |
+| `policy.serverContext()` | `cora.uid() IS NULL`; see the caution below |
 | `policy.existsIn({ table, where })` | a correlated `EXISTS` over another table; one with no `table` is refused when the schema compiles |
 | `policy.raw(sql)` | the SQL, inserted as written |
 
@@ -288,7 +288,7 @@ correlated `EXISTS` subquery.
 | `policy.field(name)` | a column of the row being checked, or inside `existsIn` of the other table |
 | `policy.outerField(name)` | inside `existsIn`, a column of the row being checked |
 | `policy.literal(value)` | a string, number, boolean or `null` |
-| `policy.authUid()` | `rebase.uid()` |
+| `policy.authUid()` | `cora.uid()` |
 | `policy.authRoles()` | the caller's roles as an array |
 | `policy.authClaim(name)` | a custom claim on the session token, cast to the type of the column it is compared with |
 
@@ -298,8 +298,8 @@ treats them as unknown and reflects what the server reports.
 ### Raw SQL
 
 `using` and `withCheck` take SQL. `{column}` resolves to the table's column, and
-the caller is available as `rebase.uid()`, `rebase.roles()` (comma-separated
-roles) and `rebase.jwt()` (the token's claims as `jsonb`):
+the caller is available as `cora.uid()`, `cora.roles()` (comma-separated
+roles) and `cora.jwt()` (the token's claims as `jsonb`):
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
@@ -313,12 +313,17 @@ export const tasks = defineTable("tasks", {
     rls: [
         {
             operation: "select",
-            using: "EXISTS (SELECT 1 FROM org_members m WHERE m.org_id = {org_id} AND m.user_id = rebase.uid())",
+            using: "EXISTS (SELECT 1 FROM org_members m WHERE m.org_id = {org_id} AND m.user_id = cora.uid())",
         },
         { operation: "update", mode: "restrictive", using: "{is_locked} = false", withCheck: "{is_locked} = false" },
     ],
 });
 ```
+
+Before 0.40 these lived in the `rebase` schema, and `rebase.uid()` and its siblings still
+work: raw SQL in a rule is rewritten to `cora.*` when it compiles, and a database moved
+to 0.40 keeps `rebase` as a compatibility schema of wrappers, for SQL written outside your
+tables. See [Upgrading 0.39 → 0.40](/docs/upgrading/0-39-to-0-40/).
 
 Raw SQL is enforced by Postgres alone: the CMS cannot evaluate it. Prefer a
 shorthand or a structured condition wherever one can say the same thing.
@@ -327,14 +332,14 @@ shorthand or a structured condition wherever one can say the same thing.
 
 Every part of a rule that does not read the row — the caller's id, a roles
 check, a claim, `serverContext()` — compiles inside a scalar subquery. An owner
-rule becomes `(user_id)::text = (SELECT rebase.uid())`. Postgres computes such a
+rule becomes `(user_id)::text = (SELECT cora.uid())`. Postgres computes such a
 subquery once per statement rather than once per row, and plans as though the
 check passes half the table rather than 1.5% of it, which keeps deep pages of a
 large table on their index. Who may read or write what is unchanged, with one exception below.
 
 Raw SQL gets the same treatment when Corabase can read its structure
-(`owner_id = rebase.uid()` does). Anything else is inserted as written, so wrap
-the calls yourself: `(SELECT rebase.uid())`.
+(`owner_id = cora.uid()` does). Anything else is inserted as written, so wrap
+the calls yourself: `(SELECT cora.uid())`.
 
 Because every table's policies now contain a subquery, a rule must not read its
 own table, and two tables' rules must not read each other: Postgres refuses to
@@ -349,7 +354,7 @@ expand, create it with your own SQL, and call it from the rule:
 
 ## `authenticated()` and `registered()`
 
-A request with no session at all is given a sentinel id, so `rebase.uid()` is
+A request with no session at all is given a sentinel id, so `cora.uid()` is
 never `NULL` on a request, and `policy.authenticated()` (like
 `access: "authenticated"`) excludes it.
 
@@ -362,7 +367,7 @@ an organization, spending money — and `authenticated()` where a guest is welco
 a cart before checkout, a draft before signup.
 
 :::caution[`serverContext()` is not satisfied by `dataAsAdmin`]
-It compiles to `rebase.uid() IS NULL`, true only for the built-in flows that run
+It compiles to `cora.uid() IS NULL`, true only for the built-in flows that run
 with no user (sign-up, migrations). `rebase.dataAsAdmin` runs as
 `uid: "service"` with the `admin` role, so it is **false** there. A table with
 `defaultPolicies: false` whose only rule is `serverContext()` refuses those
@@ -399,13 +404,13 @@ A table cannot become reachable by accident:
 
 Each request runs its statements under a database role that row-level
 security applies to, inside a transaction that carries the caller's id, roles
-and claims. That is what `rebase.uid()`, `rebase.roles()` and `rebase.jwt()`
+and claims. That is what `cora.uid()`, `cora.roles()` and `cora.jwt()`
 read.
 
 ## Requests without a session
 
 A request with no token reaches the policies only when `AUTH_REQUIRE=false`;
-otherwise the API answers 401 first. It then runs with `rebase.uid()` set to
+otherwise the API answers 401 first. It then runs with `cora.uid()` set to
 `'anonymous'` and no roles: `access: "public"` rules admit it,
 `access: "authenticated"` and owner rules do not.
 

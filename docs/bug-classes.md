@@ -1859,7 +1859,7 @@ grep -rn 'c.get("driver")' packages/server/src   # the ones that do
 ```
 
 then read the routers those files *don't* appear in. The gap is the finding.
-Note that "it revokes the table from `rebase_user`" is evidence the author knew
+Note that "it revokes the table from `cora_user`" is evidence the author knew
 the data was sensitive — it is not evidence the HTTP path is closed.
 
 **Found:** `GET /api/data/:slug/:id/history` returned `values` and
@@ -2090,7 +2090,7 @@ themselves:
 - `user`, `current_user`, `session_user`, `current_date` are **valid bare
   expressions**. The policy compiles, applies, and is logged as applied, while
   comparing against the connected role or the wall clock. Under RLS every request
-  runs as the same `rebase_user`, so the clause is a constant: it denies
+  runs as the same `cora_user`, so the clause is a constant: it denies
   everyone, and its negation admits everyone.
 
 That third row is the reason a name position in SQL is not a milder version of a
@@ -2158,7 +2158,7 @@ channel rule, not a row policy"*, and *"who may replay a channel is decided by
 the channel rules the server evaluates before it reads"* — and
 `sdk/realtime.md` told users *"the server still authorizes every frame."*
 Three assertions, one gate that was never written. The revokes are real
-(`REVOKE ALL ON "rebase"."channel_presence" FROM rebase_user`, issued from
+(`REVOKE ALL ON "cora"."channel_presence" FROM cora_user`, issued from
 ensure-tables rather than a migration), which is the whole point: the hardening
 left those tables **less** defended than the ones it exempted them from. Any
 socket could read the presence roster of any channel it could name, and broadcast
@@ -2831,7 +2831,7 @@ backend, a copy of the error instead of the error, and the delivery slot
 skipped.
 
 The Postgres first fetch is gated by `test/e2e/listener-first-fetch-e2e.test.ts`.
-It runs against a real Postgres as a superuser with `rebase_user` provisioned,
+It runs against a real Postgres as a superuser with `cora_user` provisioned,
 which is the posture where the base connection bypasses RLS. It has ten cases:
 scope for a collection, a row and a guest; a base-driver listener whose first
 rows match its re-fetch; a first fetch held open in `afterRead` while a newer
@@ -2865,7 +2865,7 @@ socket on a real HTTP server, with adapter and JWT sign-in and an
 unauthenticated socket. It also covers in-process listeners and the scoped
 driver calls REST makes, over a collection whose only rule is
 `policy.registered()`. `packages/server-postgres/test/e2e/socket-guest-identity-e2e.test.ts`
-runs a real Postgres as a superuser with `rebase_user`, JWT and adapter
+runs a real Postgres as a superuser with `cora_user`, JWT and adapter
 sign-in, and a guests-only table for the socket with no session. Against the
 unfixed code, 14 of the Mongo file's 18 cases failed: every guest and
 anonymous case, plus one account case whose row a guest had just deleted. 7 of
@@ -2930,7 +2930,7 @@ REST door answers it *structurally* — it mounts a route per registered slug an
 404s the rest (`createUnmatchedRoute`), and a nested path cannot underscore-
 collapse onto a two-segment auth-table name — so nothing about REST had to be
 fixed. Postgres does not have the hole because the database is the backstop the
-Mongo driver lacks: an unregistered table name is queried under `rebase_user`,
+Mongo driver lacks: an unregistered table name is queried under `cora_user`,
 and RLS on the auth tables refuses. Mongo has no such floor, which is why the
 socket has to be the one — the same reasoning `securityRuleFilter.ts` already
 gives for enforcing rules in-process at all. The fix is one `assertRegisteredPath`
@@ -2955,7 +2955,7 @@ in-process because those only ever pass a resolved collection.
 | Mongo socket `subscribe_collection` / `subscribe_one` | **BUG** — a subscription is a read that re-runs on every write; leaked the same rows. Fixed (refused with the subscription id). |
 | REST single, nested, `_batch` on Mongo | clean — routes mount per registered slug; unknown top-level 404s, and a nested path cannot collapse onto a 2-segment table name. |
 | in-process SDK / functions on Mongo | clean — trusted server code, and it only ever addresses registered collections; the registry is filled with all of them at boot. |
-| Postgres socket, same frames | clean — an unregistered table is queried as `rebase_user`; RLS on the auth tables refuses. The database is the backstop Mongo lacks. |
+| Postgres socket, same frames | clean — an unregistered table is queried as `cora_user`; RLS on the auth tables refuses. The database is the backstop Mongo lacks. |
 | `authorize(undefined)` / `MATCH_ALL` fail-open itself | **OPEN by construction, now unreachable** — left as-is because a resolved collection with no `securityRules` is a legitimate "allow", and every door now resolves the collection or refuses before the driver sees it. |
 
 Gate: `packages/server-mongo/test/websocket-unregistered-path-e2e.test.ts` seeds
@@ -3680,7 +3680,7 @@ deleted, grep its name across configs, not only across imports.
 
 ## 62. A side effect written on its own connection while its write is still open
 
-`rebase.jobs`, `rebase.entity_history` and webhook deliveries were all written
+`cora.jobs`, `cora.entity_history` and webhook deliveries were all written
 *while* a write's transaction was open and awaited inside it — and all of them on
 a different connection. The job store was built on the default driver and ran
 `executeSql` on its pool; `HistoryService` was constructed once, on the pool, and
@@ -4201,7 +4201,7 @@ is silent (that is class 57): the command exits 1 and says why. What nobody
 asked is what the database looks like at the moment it stops.
 
 The instance: `cora db push` ran Atlas — which commits a new table with RLS
-off, while `rebase_user` already holds DML on it through the schema's default
+off, while `cora_user` already holds DML on it through the schema's default
 privileges — then the vector, search and trigger DDL, then the policies, which
 were what switched RLS on. A refused search step left a new `secrets` table
 readable and writable by every authenticated request, with no policy, until a

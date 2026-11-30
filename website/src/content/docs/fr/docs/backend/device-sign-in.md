@@ -1,5 +1,5 @@
 ---
-sourceHash: 2cf0681cfd34b31b
+sourceHash: 0aa1643da63441ed
 title: Connexion d'appareil
 sidebar_label: Connexion d'appareil
 description: "Permettez à un terminal ou à un autre appareil sans navigateur de se connecter via un navigateur : un code court, un lien et une approbation par un utilisateur connecté. Le flux d'autorisation d'appareil de la RFC 8628, tel qu'utilisé par cora cloud login."
@@ -65,7 +65,7 @@ Ce qui garantit la sécurité :
   ne peut approuver qu'à partir d'une session `aal2`, et la session de l'appareil
   hérite du niveau de la session qui l'a approuvée.
 - **Dix minutes, décidé une seule fois, délivré une seule fois.** Le code de
-  l'appareil est stocké sous forme de hachage, dans `rebase.auth_device_logins`,
+  l'appareil est stocké sous forme de hachage, dans `cora.auth_device_logins`,
   inaccessible pour le rôle RLS.
 - **Une approbation prend fin avec les sessions du compte.** Tant que l'appareil
   ne l'a pas récupérée, une approbation agit comme un identifiant d'accès. Une

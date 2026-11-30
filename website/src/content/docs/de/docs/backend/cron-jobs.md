@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f633841b1cf97ee
+sourceHash: b12aef88923f5e74
 title: Cron-Jobs
 sidebar_label: Cron-Jobs
 description: Planen Sie wiederkehrende Hintergrundaufgaben mit dem integrierten Cron-Job-System von Corabase. Definieren Sie Jobs als TypeScript-Dateien, überwachen Sie sie in Studio und verwalten Sie sie über die REST-API.
@@ -80,7 +80,7 @@ Das ist alles. Corabase wird:
 
 1. Das Verzeichnis nach `.ts`- / `.js`-Dateien durchsuchen
 2. Jeden Default-Export als Cron-Job registrieren
-3. Die Tabellen `rebase.cron_logs`, `rebase.cron_claims` und `rebase.cron_job_state` in PostgreSQL automatisch erstellen (falls der Treiber SQL unterstützt)
+3. Die Tabellen `cora.cron_logs`, `cora.cron_claims` und `cora.cron_job_state` in PostgreSQL automatisch erstellen (falls der Treiber SQL unterstützt)
 4. Den Scheduler starten und die Zähler aus vorhandenen DB-Protokollen initialisieren
 5. Admin-REST-Routen unter `/api/admin/cron` einhängen
 
@@ -230,7 +230,7 @@ Es war ein zweiter Name für `ctx.rebase`, und sein Typ legte `client.data` erne
 `ctx.rebase.dataAsAdmin` ist die Datenebene mit Admin-Berechtigung. Ein Cron-Job hat keinen Benutzer pro Anfrage, daher gibt es hier keine benutzerbezogene Alternative – schränken Sie die Filter jeder Abfrage selbst ein.
 
 :::caution[Admin-Scope umgeht kein RLS]
-`dataAsAdmin` wird einmalig beim Start als `{ uid: "service", roles: ["admin"] }` festgelegt. Jeder Lese- und Schreibvorgang wird weiterhin in einer Transaktion ausgeführt, die `SET LOCAL ROLE rebase_user` mit `app.uid = 'service'` ausgeführt hat, und **Ihre Richtlinien werden evaluiert** – gegen diese Identität. Es passiert die integrierten Standardrichtlinien über deren `rolesOverlap(['admin'])`-Zweig, weshalb der Unterschied selten auffällt. Er zeigt sich, wenn Sie eigene Richtlinien schreiben: `policy.serverContext()` wird zu `rebase.uid() IS NULL` kompiliert und ist hier daher **false**. Eine Tabelle mit `defaultPolicies: false`, deren einzige Regel `serverContext()` ist, verweigert diese Schreibvorgänge und gibt für diese Lesevorgänge null Zeilen zurück – HTTP 200, leer.
+`dataAsAdmin` wird einmalig beim Start als `{ uid: "service", roles: ["admin"] }` festgelegt. Jeder Lese- und Schreibvorgang wird weiterhin in einer Transaktion ausgeführt, die `SET LOCAL ROLE cora_user` mit `app.uid = 'service'` ausgeführt hat, und **Ihre Richtlinien werden evaluiert** – gegen diese Identität. Es passiert die integrierten Standardrichtlinien über deren `rolesOverlap(['admin'])`-Zweig, weshalb der Unterschied selten auffällt. Er zeigt sich, wenn Sie eigene Richtlinien schreiben: `policy.serverContext()` wird zu `cora.uid() IS NULL` kompiliert und ist hier daher **false**. Eine Tabelle mit `defaultPolicies: false`, deren einzige Regel `serverContext()` ist, verweigert diese Schreibvorgänge und gibt für diese Lesevorgänge null Zeilen zurück – HTTP 200, leer.
 
 `rebase.sql()` *ist* eine bedingungslose Umgehung: Owner-Verbindung, keine Richtlinien.
 :::
@@ -308,7 +308,7 @@ Das Dashboard aktualisiert sich automatisch alle 15 Sekunden.
 Das Panel zeigt dasselbe an, unabhängig davon, welcher Prozess die Anfrage bedient. Ein Job, den ein anderer Prozess ausführt, wird als laufend angezeigt.
 Auf jedem Prozess, der über einen Store verfügt, werden die Anzahl der Durchläufe, die Anzahl der Fehler und der letzte Durchlauf aus der Datenbank gelesen, in der die Durchläufe jedes Prozesses gezählt werden. Die prozessinternen Zähler enthalten nur die von ihm selbst ausgeführten Durchläufe: Die `api`-Rolle neben einem Worker führt nichts aus, und von zwei Replikaten, die beide planen, sieht keines die vom anderen beanspruchten Slots. Nur wenn die Datenbank nicht gelesen werden kann, greift die Karte auf die prozessinternen Zähler dieses Prozesses zurück, begleitet von einer Warnung im Serverprotokoll.
 
-Die Zähler gelten für die gesamte Zeit (All-Time); der Verlauf umfasst die letzten 30 Tage. Der Eintrag jedes Durchlaufs in `rebase.cron_logs` wird 30 Tage nach seinem Start durch einen stündlichen Bereinigungsvorgang gelöscht, während die Gesamtzahlen für Durchläufe und Fehler ihn weiterhin mitzählen. Ein übersprungener Durchlauf zählt wie bisher als Durchlauf: Er bildet eine Zeile im Verlauf.
+Die Zähler gelten für die gesamte Zeit (All-Time); der Verlauf umfasst die letzten 30 Tage. Der Eintrag jedes Durchlaufs in `cora.cron_logs` wird 30 Tage nach seinem Start durch einen stündlichen Bereinigungsvorgang gelöscht, während die Gesamtzahlen für Durchläufe und Fehler ihn weiterhin mitzählen. Ein übersprungener Durchlauf zählt wie bisher als Durchlauf: Er bildet eine Zeile im Verlauf.
 
 ## Zeitplan-Validierung & AST-Parsing
 
@@ -349,12 +349,12 @@ Jeder Prozess, dessen Scheduler aktiviert ist, schärft dieselben Timer; die Dat
 
 ## Schema der Datenbankpersistenz
 
-Wenn Datenbankadapter aktiv sind, die SQL unterstützen (z. B. PostgreSQL), richtet Corabase die Tabelle `rebase.cron_logs` ein:
+Wenn Datenbankadapter aktiv sind, die SQL unterstützen (z. B. PostgreSQL), richtet Corabase die Tabelle `cora.cron_logs` ein:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_logs (
+CREATE TABLE IF NOT EXISTS cora.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -367,13 +367,13 @@ CREATE TABLE IF NOT EXISTS rebase.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE rebase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON rebase.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON rebase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
+CREATE TABLE IF NOT EXISTS cora.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom
@@ -389,7 +389,7 @@ CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
 );
 ```
 
-Jede Tabelle wird beim Booten erstellt, falls sie fehlt, sodass eine Datenbank aus der Zeit vor deren Einführung sie beim nächsten Deployment erhält. Keine von ihnen ist eine deklarierte Tabelle, und die Endbenutzerrolle `rebase_user` hat keinerlei Rechte auf eine von ihnen: Eine beschreibbare `cron_job_state`-Tabelle würde es einem angemeldeten Benutzer ermöglichen, einen Job für alle zu pausieren oder dessen Lease zu halten, sodass nichts ihn ausführt.
+Jede Tabelle wird beim Booten erstellt, falls sie fehlt, sodass eine Datenbank aus der Zeit vor deren Einführung sie beim nächsten Deployment erhält. Keine von ihnen ist eine deklarierte Tabelle, und die Endbenutzerrolle `cora_user` hat keinerlei Rechte auf eine von ihnen: Eine beschreibbare `cron_job_state`-Tabelle würde es einem angemeldeten Benutzer ermöglichen, einen Job für alle zu pausieren oder dessen Lease zu halten, sodass nichts ihn ausführt.
 
 Die Zeile eines Durchlaufs und seine Zählung werden in einem einzigen Statement geschrieben: das Einfügen in `cron_logs` und ein Upsert der Zähler des Jobs in `cron_job_state`. Eine Auflistung liest eine `cron_job_state`-Zeile pro Job, unabhängig von der Länge des Verlaufs, und ebenso verfährt der Scheduler, wenn er `totalRuns` und `totalFailures` beim Start initialisiert. Protokollschreibvorgänge verzögern den Durchlauf nicht; schlägt einer fehl, protokolliert der Scheduler den Fehler und fährt fort, wobei der Durchlauf weiterhin im In-Memory-Ringpuffer verbleibt.
 

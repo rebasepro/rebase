@@ -1,5 +1,5 @@
 ---
-sourceHash: 1f4a3d7dd1a48569
+sourceHash: d4a851799e2047c3
 slug: pt/docs/compatibility
 title: Compatibilidade
 description: O que o Corabase promete entre versões e o que não promete — os seis contratos versionados, como cada um falha e o que ainda pode mudar em uma versão minor.
@@ -135,7 +135,7 @@ grep -n "AUTH_SCHEMA_VERSION =" packages/server-postgres/src/auth/schema-version
 | 1 | intervalo de `rebase` em `corabase.json` | o projeto do usuário | CLI no momento da compilação (build) | o projeto declara quais runtimes ele aceita |
 | 2 | `BUNDLE_FORMAT_VERSION` | `packages/types/src/types/project_manifest.ts` | `packages/server/src/boot/bundle.ts` | **compatível com versões anteriores** onde o layout permitir — o formato 3 recusa os formatos 1 e 2 |
 | 3 | `RUNTIME_CONTRACT_VERSION` | mesmo arquivo | mesmo arquivo | **correspondência exata, em ambas as direções** |
-| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | no boot, contra `rebase.schema_meta` | **somente para a frente (forward only)** — um novo runtime migra bancos de dados antigos |
+| 4 | `AUTH_SCHEMA_VERSION` | `packages/server-postgres/src/auth/schema-version.ts` | no boot, contra `cora.schema_meta` | **somente para a frente (forward only)** — um novo runtime migra bancos de dados antigos |
 | 5 | `manifest.schemaVersion` | emitido por `cora build` | enviado pelo SDK como `x-rebase-schema` quando configurado | consultivo — identifica contra qual schema um cliente foi compilado |
 | 6 | Identificadores derivados do banco de dados | `contracts/derived-names.txt` | `pnpm check:derived-names` | **congelado** — um nome que uma versão emitiu nunca é rederivado |
 
@@ -194,7 +194,7 @@ tenant é recompilado a partir do código-fonte migrado.
 
 ### 4 — `AUTH_SCHEMA_VERSION` (atualmente 2)
 
-Gravado em `rebase.schema_meta` e comparado no boot. Um runtime **recusa-se a
+Gravado em `cora.schema_meta` e comparado no boot. Um runtime **recusa-se a
 iniciar** em um banco de dados migrado por uma versão mais recente do framework, em
 vez de operar sobre uma estrutura que ele não compreende — durante um rolling
 deployment, essa é a diferença entre metade da frota apresentar erros e metade da
@@ -382,8 +382,10 @@ Dito claramente, para que ninguém deduza uma promessa que nunca foi feita:
   explicando que sua lista de exportações é cuidadosamente selecionada justamente
   para que uma exportação interna não se torne pública por acidente.
 - O schema de banco de dados das *suas* tabelas. Isso pertence a você; o Corabase é
-  proprietário apenas do schema `rebase` (e, em um banco de dados provisionado
-  antes da 0.13, do antigo schema `auth` até que o boot o desative).
+  proprietário apenas do schema `cora`, com `rebase` ao lado depois que um banco
+  de dados se muda desse nome (0.40) — o schema de compatibilidade que guarda os
+  nomes antigos — e, em um banco de dados provisionado antes da 0.13, do antigo
+  schema `auth` até que o boot o desative.
 
 ## Os gates que garantem isso
 

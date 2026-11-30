@@ -1,5 +1,5 @@
 ---
-sourceHash: ed843c0ca4dc54cb
+sourceHash: f05136abfa36c75f
 slug: de/docs/troubleshooting
 title: Fehlerbehebung
 description: Fehler, die das Starten oder Ausliefern eines Corabase-Backends verhindern – eine nicht erreichbare Datenbank, falsche Anmeldedaten, eine fehlende Erweiterung, RLS-Verweigerung, Schema-Drift, ein belegter Port, eine nicht ladbare Funktion – und wie die einzelnen Fehler aussehen.
@@ -92,7 +92,7 @@ SQLSTATE `42501`. Darunter fallen zwei verschiedene Probleme, die durch die Meld
 
   ```
   DB_PERMISSION_DENIED — Permission denied by the database: the role this request
-  runs as has no privilege on schema "rebase". That is a missing GRANT to that
+  runs as has no privilege on schema "cora". That is a missing GRANT to that
   role, not a row-level security policy.
   ```
 

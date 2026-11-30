@@ -1,5 +1,5 @@
 ---
-sourceHash: 7b65d709d66ef7eb
+sourceHash: ee681a81e71e9eb7
 title: Segurança a nível de linha
 sidebar_label: Segurança a nível de linha
 description: "Cada tabela declara sua postura de rls — admin-only, inherit ou uma lista de regras — e o Corabase a compila em políticas de row-level security do Postgres. Formatos de regra, condições abreviadas, defaultRls e o que falha em modo fechado."
@@ -133,7 +133,7 @@ que ignora silenciosamente metade do que foi escrito.
 | Acesso com verificação | `{ access: "authenticated", check: { state: "open" } }` | apenas o teste de acesso | a verificação (`check`), filtrada pelo teste de acesso |
 | Estruturado | `{ condition: policy.rolesOverlap(["moderator"]) }` | a condição | `check`, caso contrário a condição |
 | SQL puro (Raw SQL) | `{ using: "{published_at} > now() - interval '30 days'" }` | o SQL | `withCheck`, caso contrário `using` |
-| Apenas verificação bruta | `{ operation: "insert", withCheck: "{owner_id} = rebase.uid()" }` | nenhuma linha | o SQL |
+| Apenas verificação bruta | `{ operation: "insert", withCheck: "{owner_id} = cora.uid()" }` | nenhuma linha | o SQL |
 | Apenas papéis (Roles) | `{ operation: "delete", roles: ["admin"] }` | todas as linhas, para os papéis | o mesmo |
 
 Todos os formatos também aceitam as chaves compartilhadas:
@@ -148,7 +148,7 @@ Todos os formatos também aceitam as chaves compartilhadas:
 | `pgRoles` | `["public"]` | Papéis nativos do Postgres: a cláusula `TO` de `CREATE POLICY`. Diferente de `roles`. |
 
 `roles` são papéis de aplicação do Corabase, armazenados na coluna `roles` da tabela
-de usuários e lidos dentro de uma política por meio de `rebase.roles()`. Eles não
+de usuários e lidos dentro de uma política por meio de `cora.roles()`. Eles não
 são papéis do Postgres: nomes como `anon` ou `authenticated` pertencem a `pgRoles`,
 e em `roles` produzem uma condição que nenhum usuário atende. Quase todos os projetos
 precisam de `roles`.
@@ -176,7 +176,7 @@ export const notes = defineTable("notes", {
 });
 ```
 
-Isso gera `USING ((owner_id)::text = (SELECT rebase.uid()))`.
+Isso gera `USING ((owner_id)::text = (SELECT cora.uid()))`.
 `ownerField` especifica uma chave de coluna, uma coluna SQL ou uma relação
 `belongsTo` (sua coluna de chave estrangeira). Ele compara a coluna com o id do
 chamador; ele não a preenche. `.onCreateUser()` faz com que o servidor grave o id
@@ -287,7 +287,7 @@ em uma subconsulta `EXISTS` correlacionada.
 | `policy.rolesContain(roles)` | o chamador possui **todos** esses papéis |
 | `policy.authenticated()` | um chamador autenticado |
 | `policy.registered()` | um chamador autenticado com conta, não um convidado |
-| `policy.serverContext()` | `rebase.uid() IS NULL`; veja o aviso abaixo |
+| `policy.serverContext()` | `cora.uid() IS NULL`; veja o aviso abaixo |
 | `policy.existsIn({ table, where })` | um `EXISTS` correlacionado sobre outra tabela; se não houver `table`, é recusado na compilação do schema |
 | `policy.raw(sql)` | o SQL, inserido exatamente como escrito |
 
@@ -296,7 +296,7 @@ em uma subconsulta `EXISTS` correlacionada.
 | `policy.field(name)` | uma coluna da linha sendo verificada ou, dentro de `existsIn`, da outra tabela |
 | `policy.outerField(name)` | dentro de `existsIn`, uma coluna da linha sendo verificada |
 | `policy.literal(value)` | uma string, número, booleano ou `null` |
-| `policy.authUid()` | `rebase.uid()` |
+| `policy.authUid()` | `cora.uid()` |
 | `policy.authRoles()` | os papéis do chamador como um array |
 | `policy.authClaim(name)` | uma claim personalizada no token de sessão, convertida para o tipo da coluna com a qual é comparada |
 
@@ -306,8 +306,8 @@ o CMS os trata como desconhecidos e reflete o que o servidor reportar.
 ### Raw SQL
 
 `using` e `withCheck` aceitam SQL. `{column}` faz referência à coluna da tabela,
-e o chamador fica acessível como `rebase.uid()`, `rebase.roles()` (papéis separados
-por vírgula) e `rebase.jwt()` (as claims do token como `jsonb`):
+e o chamador fica acessível como `cora.uid()`, `cora.roles()` (papéis separados
+por vírgula) e `cora.jwt()` (as claims do token como `jsonb`):
 
 ```ts
 import { defineTable, col } from "@corabase/server/schema";
@@ -321,12 +321,18 @@ export const tasks = defineTable("tasks", {
     rls: [
         {
             operation: "select",
-            using: "EXISTS (SELECT 1 FROM org_members m WHERE m.org_id = {org_id} AND m.user_id = rebase.uid())",
+            using: "EXISTS (SELECT 1 FROM org_members m WHERE m.org_id = {org_id} AND m.user_id = cora.uid())",
         },
         { operation: "update", mode: "restrictive", using: "{is_locked} = false", withCheck: "{is_locked} = false" },
     ],
 });
 ```
+
+Antes da 0.40 essas funções viviam no schema `rebase`, e `rebase.uid()` e as demais
+continuam funcionando: o SQL direto de uma regra é reescrito para `cora.*` na compilação, e
+um banco de dados movido para a 0.40 mantém `rebase` como schema de compatibilidade com
+wrappers, para o SQL escrito fora das suas tabelas. Veja
+[Atualizar da 0.39 para a 0.40](/docs/upgrading/0-39-to-0-40/).
 
 O SQL puro é aplicado exclusivamente pelo Postgres: o CMS não tem como avaliá-lo.
 Prefira uma condição abreviada ou estruturada sempre que for possível expressar a
@@ -336,21 +342,21 @@ mesma regra.
 
 Qualquer parte de uma regra que não leia a linha — o id do chamador, uma checagem
 de papéis, uma claim, `serverContext()` — compila dentro de uma subconsulta escalar.
-Uma regra de proprietário (owner) se torna `(user_id)::text = (SELECT rebase.uid())`.
+Uma regra de proprietário (owner) se torna `(user_id)::text = (SELECT cora.uid())`.
 O Postgres computa essa subconsulta uma única vez por instrução em vez de uma vez por
 linha, planejando a execução como se a checagem passasse por metade da tabela em vez de
 1,5% dela, mantendo paginações profundas de tabelas grandes nos índices adequados. Quem
 pode ler ou gravar o quê permanece inalterado, com uma exceção descrita abaixo.
 
 O SQL puro recebe o mesmo tratamento quando o Corabase consegue interpretar sua estrutura
-(como em `owner_id = rebase.uid()`). Qualquer outra expressão é inserida exatamente como
-escrita; portanto, envolva as chamadas manualmente: `(SELECT rebase.uid())`.
+(como em `owner_id = cora.uid()`). Qualquer outra expressão é inserida exatamente como
+escrita; portanto, envolva as chamadas manualmente: `(SELECT cora.uid())`.
 
 Como as políticas de cada tabela agora contêm uma subconsulta, uma regra não deve ler a própria tabela, e as regras de duas tabelas não devem ler uma à outra: o Postgres se recusa a expandir uma política cuja subconsulta leva de volta a uma tabela que ele já está expandindo. Uma regra de `team_members` com `EXISTS (SELECT 1 FROM team_members …)` falha então em toda instrução que protege com `infinite recursion detected in policy for relation "team_members"` (42P17), tanto para usuários autenticados quanto para a chave de serviço e `dataAsAdmin`. O `cora verify` aponta cada regra assim como um erro. Mova a leitura para uma função `SECURITY DEFINER` com `SET search_path = ''`, que o Postgres não expande, crie-a com seu próprio SQL e chame-a a partir da regra: `using: "public.is_team_manager({team_id})"`.
 
 ## `authenticated()` e `registered()`
 
-Uma requisição sem nenhuma sessão recebe um ID sentinela; assim, `rebase.uid()` nunca
+Uma requisição sem nenhuma sessão recebe um ID sentinela; assim, `cora.uid()` nunca
 é `NULL` em uma requisição, e `policy.authenticated()` (assim como
 `access: "authenticated"`) a exclui.
 
@@ -363,7 +369,7 @@ em uma organização, efetuar pagamentos — e use `authenticated()` onde convid
 bem-vindos: um carrinho antes do checkout, um rascunho antes do cadastro.
 
 :::caution[`serverContext()` não é satisfeito por `dataAsAdmin`]
-Ele é compilado para `rebase.uid() IS NULL`, verdadeiro apenas para os fluxos
+Ele é compilado para `cora.uid() IS NULL`, verdadeiro apenas para os fluxos
 nativos executados sem usuário (cadastro, migrações). `rebase.dataAsAdmin` executa
 como `uid: "service"` com o papel `admin`, logo ele é **falso** nesse caso. Uma tabela
 com `defaultPolicies: false` cuja única regra seja `serverContext()` recusará essas
@@ -402,13 +408,13 @@ Uma tabela não pode ficar acessível por acidente:
 
 Cada requisição executa suas instruções sob um papel de banco de dados ao qual a
 segurança a nível de linha se aplica, dentro de uma transação que transporta o id, os
-papéis e as claims do chamador. É isso que `rebase.uid()`, `rebase.roles()` e
-`rebase.jwt()` leem.
+papéis e as claims do chamador. É isso que `cora.uid()`, `cora.roles()` e
+`cora.jwt()` leem.
 
 ## Requisições sem sessão
 
 Uma requisição sem token atinge as políticas apenas se `AUTH_REQUIRE=false`; caso
-contrário, a API responde 401 imediatamente. Ela então é executada com `rebase.uid()`
+contrário, a API responde 401 imediatamente. Ela então é executada com `cora.uid()`
 definido como `'anonymous'` e sem papéis: regras `access: "public"` a admitem,
 enquanto regras `access: "authenticated"` e de proprietário a rejeitam.
 

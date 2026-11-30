@@ -1,5 +1,5 @@
 ---
-sourceHash: dccdab21acd86789
+sourceHash: 487e2624ad9d371b
 title: Backup e ripristino
 sidebar_label: Backup
 description: Esegui, pianifica, elenca e ripristina i backup del database con pg_dump — cosa contiene un backup, il file dei ruoli associato e l'unico elemento non coperto, ovvero i file caricati.
@@ -81,7 +81,7 @@ Ogni backup genera un secondo file accanto al dump:
 `rebase-<db>-<…>Z.globals.sql`, prodotto da
 `pg_dumpall --globals-only --no-role-passwords`. Un'esecuzione di `pg_dump` specifica per database
 non può includere i ruoli a livello di cluster, e i permessi (grants) e le policy di row-level security
-del dump ne menzionano uno: `rebase_user`. Se ripristinato in un nuovo Postgres privo di questo ruolo,
+del dump ne menzionano uno: `cora_user`. Se ripristinato in un nuovo Postgres privo di questo ruolo,
 il primo comando `GRANT` verso tale ruolo fallirà e il ripristino si bloccherà.
 
 Conserva i due file insieme. La CLI li carica e li ripristina in coppia, un
@@ -92,7 +92,7 @@ binario specifico di `pg_dumpall`.
 
 ### Cosa contiene
 
-Tutto il database, compreso lo schema `rebase`. Tale schema contiene ogni
+Tutto il database, compreso lo schema `cora`. Tale schema contiene ogni
 account utente e il resto dell'autenticazione, le chiavi API, la cronologia dei record, la coda dei job,
 i log dei cron e le funzioni richiamate dalle policy RLS e dai trigger di change-capture.
 Un dump privo di questo schema non contiene utenti e non può essere ripristinato affatto in un
@@ -242,7 +242,7 @@ il ripristino sostituisce ciò che è contenuto nel backup all'interno di una si
 ciascuno schema creato integralmente dal backup (ad esempio `rebase`), e ogni tabella creata dal backup
 in uno schema non gestito interamente (come `public`), per poi ripristinare il
 dump nella stessa transazione. Prima di chiedere conferma, segnala tutto ciò che verrà eliminato e che non
-è contenuto nel backup, come ad esempio `rebase.atlas_schema_revisions` generato da
+è contenuto nel backup, come ad esempio `cora.atlas_schema_revisions` generato da
 `cora db migrate`, una funzione, un tipo o una sequenza in uno schema sostituito, oppure una
 vista o foreign key altrove che fa riferimento a una delle tabelle del backup. Un ripristino che si interrompe in qualsiasi momento viene annullato con un rollback, lasciando
 il database esattamente nello stato in cui si trovava in precedenza. Il dump viene eseguito tramite `psql`,
@@ -303,7 +303,7 @@ Cosa viene indicato a proposito del job:
   il job in Processi pianificati, e la sua ripresa da tale schermata lo riattiva.
 - Un job rifiutato dallo scheduler per pianificazione, fuso orario o timeout non valido
   viene riportato con la relativa motivazione. Non verrà mai eseguito finché il rispettivo file cron non sarà corretto.
-- Quando la cronologia delle esecuzioni in `rebase.cron_logs` non è accessibile, il pannello lo segnala
+- Quando la cronologia delle esecuzioni in `cora.cron_logs` non è accessibile, il pannello lo segnala
   chiaramente, anziché indicare che il backup non è ancora stato eseguito.
 
 L'elenco viene letto dal processo del server che risponde a `GET /api/admin/backups`,

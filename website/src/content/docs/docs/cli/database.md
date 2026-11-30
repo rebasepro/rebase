@@ -43,7 +43,7 @@ The SQL a table declaration cannot say (functions, triggers, CHECK
 constraints, grants) goes in `backend/sql/*.sql`. The push applies those files
 in name order, after the tables and views and before the policies, so a policy
 may call a function a file defines. Each file is recorded by name and hash in
-`rebase.sql_files` and runs again only when it changes, in its own transaction:
+`cora.sql_files` and runs again only when it changes, in its own transaction:
 a file that fails is rolled back and stops the push. Write files that are safe
 to run again (`CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS` before
 `CREATE TRIGGER`). A file whose name starts with `_` is a draft and is not
@@ -52,7 +52,7 @@ would apply.
 
 A deploy applies the same files: `cora build` carries them in the bundle, and
 the server's boot runs each new or changed one after the tables and auth and
-before the policies, recorded in the same `rebase.sql_files`. Each file's
+before the policies, recorded in the same `cora.sql_files`. Each file's
 transaction takes one advisory lock first, so several instances starting
 together, or a push during a deploy, run each file once. A file may run for
 15 minutes. A file that fails stops the boot and names the file. `cora dev` applies them at boot too. An
@@ -175,7 +175,7 @@ On `pull` and on every other command, a switch given a value reads it:
 and any other value is refused.
 
 `pg_dump` strips privileges, so the copy would arrive with the source's RLS
-policies and none of the grants behind them — every read as `rebase_user` failing
+policies and none of the grants behind them — every read as `cora_user` failing
 with `permission denied`. The pull re-provisions the app role afterwards, using
 the same routine boot and `cora db push` use, so Corabase's internal tables stay
 revoked as they should be.
@@ -258,13 +258,13 @@ Move this database's requests from one Postgres role to another:
 cora db request-role migrate --to <role[,role]> [--dry-run] [--yes]
 ```
 
-Requests run as `rebase_user` unless the project names another role
+Requests run as `cora_user` unless the project names another role
 (`CORABASE_RLS_REQUEST_ROLE`, or `rls.requestRole`). A role belongs to the whole
 cluster, so projects that share one should each have their own. The first
 provisioning boot records the role in the database, and a later boot
 configured with another role refuses to start until the database is moved.
 
-The command moves from the role the database recorded, or `rebase_user`. In
+The command moves from the role the database recorded, or `cora_user`. In
 one transaction it creates the new role if it is missing, lets the connection
 switch to it, re-issues in this database only every grant the old role holds,
 re-points policies that name it, and records the new role. The old role is
@@ -277,6 +277,30 @@ terminal it asks first; with no terminal it refuses without `--yes`. Then set
 `CORABASE_RLS_REQUEST_ROLE` to the new role on every server that uses the
 database. See [Running on an existing or shared database](/docs/deployment/existing-database/).
 
+### `cora db schema-rename`
+
+Move a database from the pre-0.40 `rebase` schema to `cora` on its own, or back:
+
+```bash
+cora db schema-rename [--revert] [--yes]
+```
+
+A provisioning boot, `cora db push` and `cora db migrate` already make the move the
+first time they meet a database; this is the same move for a deployment whose
+servers do not provision (`CORABASE_PROVISION=false`). It renames the schema in
+one transaction and builds the `rebase` compatibility schema; it first checks that
+`cora_user` exists or can be created, and refuses with the SQL to run when it
+cannot, before changing anything. On a database already on `cora` it only brings
+the compatibility schema up to date.
+
+`--revert` is the way back, for a rollback to 0.39: it drops the compatibility
+schema (refused, naming them, if anything of yours depends on it), renames `cora`
+to `rebase`, lowers the auth schema stamp to 2 and puts back the request roles the
+previous release recorded, in one transaction. Stop every 0.40 server first — one
+started afterwards moves the database forward again. On a terminal it asks first;
+with no terminal it refuses without `--yes`. See
+[Upgrading 0.39 → 0.40](/docs/upgrading/0-39-to-0-40/).
+
 ### `cora db provision --print`
 
 Print the SQL that sets up the request role(s) for this database, for a
@@ -288,9 +312,9 @@ cora db provision --print > request-role.sql
 
 For each request role it prints the statements that create the role, give the
 connection role the right to switch to it, and, under the default
-`grants: "schema"`, grant it the `public` and `rebase` schemas. The roles are
+`grants: "schema"`, grant it the `public` and `cora` schemas. The roles are
 `CORABASE_RLS_REQUEST_ROLE` when it is set, else the ones a boot recorded in the
-database, else `rebase_user`. The explanation is written as SQL comments, so
+database, else `cora_user`. The explanation is written as SQL comments, so
 the output runs as it is. It reads the connection role and runs nothing else.
 `--print` is required. Pair it with `CORABASE_RLS_PROVISION_ROLE=never` when roles
 are created by a DBA or by infrastructure code.
@@ -320,7 +344,7 @@ past an age you name. It asks before removing anything unless you pass `--yes`.
 With no terminal to ask on, such as in CI, it removes nothing, says to
 pass `--yes`, and exits 1.
 `list` and `info` only read: a database no branch was made on has none, and
-they create no `rebase` schema there.
+they create no `cora` schema there.
 
 `diff` shows what a branch changed against the database it was made from:
 tables, columns, constraints, indexes, triggers, RLS policies, enum types,

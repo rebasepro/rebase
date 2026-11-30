@@ -1,5 +1,5 @@
 ---
-sourceHash: 44c749eaf00a27f9
+sourceHash: e80ba805c4d3cf3f
 title: Cron über Instanzen hinweg
 sidebar_label: Cron über Instanzen hinweg
 description: "Wie sich Cron-Jobs bei mehr als einem Serverprozess verhalten: ein Durchlauf pro Slot, Wiederherstellung von durch Neustarts verpassten Slots, Pause-Status für alle Replikate und sich niemals überschneidende Durchläufe."
@@ -10,7 +10,7 @@ standardmäßig in jedem Replikat oder nur im Worker bei einem
 [Split Deployment](/docs/deployment/split-processes/). Jeder dieser Prozesse
 stellt dieselben Timer scharf, und die Datenbank verhindert, dass sie sich
 gegenseitig in die Quere kommen – ein Claim (Anspruch) pro `(job, slot)`, sodass ein Slot nur einmal ausgeführt wird; ein Catch-up (Nachholen) für einen Slot, den ein
-Neustart ausgelassen hat; und eine Zeile pro Job in `rebase.cron_job_state`, welche den
+Neustart ausgelassen hat; und eine Zeile pro Job in `cora.cron_job_state`, welche den
 Pause-Status speichert, den jedes Replikat liest, sowie den Lease, den ein Durchlauf während der Ausführung hält.
 
 Die Tabellen sind unter
@@ -56,7 +56,7 @@ Ein nachgeholter Durchlauf ist ein normaler Eintrag in `cron_logs` (`manual` ist
 
 ## Einen Job über alle Prozesse hinweg pausieren
 
-Eine Pause wird in `rebase.cron_job_state` gespeichert,
+Eine Pause wird in `cora.cron_job_state` gespeichert,
 nicht im Speicher des Prozesses, der die Anfrage verarbeitet hat. Sie erreicht somit
 jedes Replikat – und bei einem [Split Deployment](/docs/deployment/split-processes/)
 auch den Worker, wenn die Anfrage von einem `api`-Prozess bedient wurde, auf dem keine Timer laufen.
@@ -102,7 +102,7 @@ Um die Stabilität bei der Ausführung ressourcenintensiver Vorgänge zu gewähr
 - **Geplante Überschneidungen (Scheduled Overlaps)**: Wenn der geplante Tick eines Jobs ausgelöst wird, während die vorherige Ausführung noch läuft, überspringt der Scheduler den Tick und plant sofort den nächsten Kandidatendurchlauf.
 - **Kollisionen bei manueller Auslösung (Manual Trigger Collisions)**: Wenn ein Operator einen laufenden Job manuell über Corabase Studio oder die REST-API auslöst, antwortet die Anfrage mit `409` und dem Code `CRON_JOB_ALREADY_EXECUTING`, was den aktiven Worker schützt. `details.log` entspricht dem unten beschriebenen Skip-Eintrag.
 
-In beiden Fällen wird eine Zeile in `rebase.cron_logs` geschrieben, sodass das Überspringen
+In beiden Fällen wird eine Zeile in `cora.cron_logs` geschrieben, sodass das Überspringen
 in der Ausführungshistorie und nicht nur im Prozessprotokoll auftaucht:
 
 ```json
@@ -120,7 +120,7 @@ und das ist ein Muster, das man nur erkennen kann, wenn die Überspringungen pro
 
 Die Sperre gilt
 über Prozesse hinweg, nicht nur innerhalb eines einzelnen. Jeder Durchlauf – ob geplant, manuell oder ein
-Catch-up – bezieht vor dem Start seines Handlers einen **Run-Lease** in `rebase.cron_job_state`
+Catch-up – bezieht vor dem Start seines Handlers einen **Run-Lease** in `cora.cron_job_state`
 und gibt ihn frei, sobald der Durchlauf endet. Daher antwortet ein manueller Auslöser aus dem `api`-Prozess,
 während der Worker den Job ausführt, mit `409`, und ein Slot, der fällig wird,
 während ein manueller Durchlauf den Lease auf einem anderen Prozess hält, wird übersprungen. Die Protokollzeile des

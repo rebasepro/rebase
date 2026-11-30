@@ -67,19 +67,19 @@ is served and returns no rows, and boot warns about it; a policy opens it:
 
 ```sql
 ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;
--- rebase.uid() is text: the cast makes this work for a uuid or integer column too.
+-- cora.uid() is text: the cast makes this work for a uuid or integer column too.
 CREATE POLICY your_table_owner ON your_table
-    FOR ALL USING (user_id::text = rebase.uid());
+    FOR ALL USING (user_id::text = cora.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` and `rebase.jwt()` are installed by Corabase and
+`cora.uid()`, `cora.roles()` and `cora.jwt()` are installed by Corabase and
 read the identity of the authenticated request. See
 [Row-level security](/docs/collections/security-rules/) for the policy vocabulary,
 and [rls-check](/docs/rls-check/) for an audit of what your policies actually
 allow.
 
 A table without RLS is **skipped**, deliberately: every authenticated request
-runs as `rebase_user`, so serving a table that row-level security does not guard
+runs as `cora_user`, so serving a table that row-level security does not guard
 would hand every row to every signed-in caller. Each skipped table is named at boot along with the SQL
 that would protect it.
 

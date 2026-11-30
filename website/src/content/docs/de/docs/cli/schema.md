@@ -1,5 +1,5 @@
 ---
-sourceHash: b9716c305ce4f1e8
+sourceHash: 3033f785f4aa84fe
 title: Schema-Generierung
 sidebar_label: Schema-Generierung
 description: Generieren Sie Drizzle-ORM-Schemas aus den Tabellen in backend/schema, erstellen Sie SQL-Migrationen, introspektieren Sie eine bestehende Datenbank in defineTable-Dateien und halten Sie Ihre Datenbank mit der Corabase-CLI synchron.
@@ -147,10 +147,10 @@ cora schema introspect
   und ohne Policy wird als `rls: "admin-only"` geschrieben
 - Liest jeden Ausdruck (das `USING` einer Policy, ein CHECK, ein Spalten-Default) unter
   dem vom Server verwendeten `search_path`, `public`, sodass eine Funktion im Schema
-  `rebase` als `rebase.roles()` geschrieben wird
+  `cora` als `cora.roles()` geschrieben wird
 - Wandelt ein lesbares CHECK (`total >= 0`) in das `.validate()` der Spalte um und belässt das Constraint selbst in der Datenbank, wo der nachfolgende Push es beibehält. Jedes CHECK wird außerdem unter "Not carried over" mit seinem SQL aufgeführt: Ein Push in eine *neue* Datenbank erstellt die Validierung, nicht das Constraint
 - Deklariert jeden einfachen Index (nur Spalten, btree, gin oder brin, kein Prädikat) in den `indexes` der Tabelle. Ein Index nur auf einer Fremdschlüsselspalte wird der Relation überlassen, die einen erstellt
-- Mit `--from supabase` übersetzt es die Konventionen von Supabase für eine Datenbank, von der Sie migrieren: Ein Spaltenstandardwert von `auth.uid()` wird zu `.onCreateUser()` (der Server schreibt die ID des Aufrufers), eine Spalte, die eine Supabase-Benutzer-ID enthält (dieser Standardwert oder ein Fremdschlüssel auf `auth.users`), wird zu `col.text().userId()`, da `rebase.users.id` und `rebase.uid()` Text sind, und eine Policy `TO authenticated` / `TO anon` verliert die Rolle (eine Corabase-Datenbank hat keines von beidem) und erfordert stattdessen einen angemeldeten / abgemeldeten Aufrufer; eine Policy nur für `service_role` wird verworfen. Jede Änderung wird oben in der Tabellendatei vermerkt. Ohne das Flag bleiben diese unverändert (Corabase, das auf derselben Datenbank neben Supabase läuft, benötigt sie weiterhin), und der Durchlauf gibt an, wann er sie gefunden hat
+- Mit `--from supabase` übersetzt es die Konventionen von Supabase für eine Datenbank, von der Sie migrieren: Ein Spaltenstandardwert von `auth.uid()` wird zu `.onCreateUser()` (der Server schreibt die ID des Aufrufers), eine Spalte, die eine Supabase-Benutzer-ID enthält (dieser Standardwert oder ein Fremdschlüssel auf `auth.users`), wird zu `col.text().userId()`, da `cora.users.id` und `cora.uid()` Text sind, und eine Policy `TO authenticated` / `TO anon` verliert die Rolle (eine Corabase-Datenbank hat keines von beidem) und erfordert stattdessen einen angemeldeten / abgemeldeten Aufrufer; eine Policy nur für `service_role` wird verworfen. Jede Änderung wird oben in der Tabellendatei vermerkt. Ohne das Flag bleiben diese unverändert (Corabase, das auf derselben Datenbank neben Supabase läuft, benötigt sie weiterhin), und der Durchlauf gibt an, wann er sie gefunden hat
 - Endet mit dem, was **nicht** übernommen wurde: Funktionen, Trigger, Extensions, CHECKs, Indizes, die `indexes` nicht ausdrücken kann, Fremdschlüssel über mehrere Spalten oder in ein anderes Schema. Das SQL zur Wiederherstellung jedes Elements, das Postgres ausgeben kann, wird in `backend/sql/_introspected-left-behind.sql` geschrieben, ein Entwurf: Prüfen Sie ihn, machen Sie ihn wiederholbar ausführbar und benennen Sie ihn ohne das führende `_` um; `cora db push` und jedes Deploy wenden ihn an, wann immer er sich geändert hat
 - Erinnert Sie daran, dass `DATABASE_URL` weiterhin die gelesene Datenbank benennt: Bei einer Migration ist das die Quelle, und ein `db push` würde jetzt hineinschreiben
 - Ersetzt in einem Headless-Projekt die `ai-instructions.md` des Scaffolds ("the database is the schema") durch die Backend-only-Schema-in-Code-Regeln, sofern die Datei exakt so vorliegt, wie das Scaffold sie geschrieben hat; eine bearbeitete Datei bleibt unangetastet, und der Befehl gibt an, welche ihrer Regeln nicht mehr gelten
@@ -169,7 +169,7 @@ cora schema introspect
 | `--docker` | Die Compose-Datenbank lesen und bei Bedarf starten |
 | `--from supabase` | Supabase-Konventionen (`auth.uid()`-Defaults, `auth.users`-Fremdschlüssel, `TO anon` / `TO authenticated`) für eine Corabase-Datenbank übersetzen. Weglassen, wenn Corabase auf derselben Datenbank neben Supabase läuft |
 | `--data-inference` / `--no-data-inference` | Bis zu 100 Zeilen pro Tabelle stichprobenartig untersuchen, um Formate, Constraints und Panel-Einstellungen zu erkennen, oder nur die Struktur lesen. Ohne Angabe erfolgt eine Abfrage, und ohne Terminal wird nur die Struktur gelesen |
-| `--users` | Zusätzlich `users.ts` für `rebase.users` als `defineAuthTable` schreiben, das der von Auth erstellten Tabelle entspricht: die Datei, mit der Sie der Benutzertabelle Spalten, Rollen und Hooks hinzufügen. Ohne dieses Flag wird `rebase.users` unverändert als Benutzertabelle bereitgestellt |
+| `--users` | Zusätzlich `users.ts` für `cora.users` als `defineAuthTable` schreiben, das der von Auth erstellten Tabelle entspricht: die Datei, mit der Sie der Benutzertabelle Spalten, Rollen und Hooks hinzufügen. Ohne dieses Flag wird `cora.users` unverändert als Benutzertabelle bereitgestellt |
 
 Dies ist nützlich bei der Einführung von Corabase auf einer bestehenden Datenbank — führen Sie zuerst Introspect aus und bearbeiten Sie dann die generierten Tabellen. Eine Tabelle mit deaktivierter Row-Level-Security wird wie jede andere geschrieben, mit ihrem `rls`; der Push schaltet RLS ein, und der Probelauf weist darauf hin. Ein Backend, das ganz ohne `backend/schema` läuft, bedient die Datenbank stattdessen direkt — siehe [Backend only](/docs/getting-started/headless/). Sie wechseln von Supabase? Siehe [Migrating from Supabase](/docs/recipes/migrate-from-supabase/).
 
@@ -200,7 +200,7 @@ cora db push
   Schemaänderung und vor jedem Schritt, der fehlschlagen kann, sodass ein unvollständiger Push eine neue Tabelle
   hinterlässt, die jede Anfrage verweigert, anstatt für alle offen zu sein
 - Wendet die RLS-Policies an, zu denen das `rls` Ihrer Tabellen kompiliert wird, und **entfernt Policies, die ein früherer Push abgelöst hat**
-- Mit `--prune-policies` werden in der Transaktion, die die deklarierten Policies anwendet, auch die Policies auf deklarierten Tabellen gelöscht, die von keiner Tabelle deklariert werden — jene, die der Dry-Run als "in Kraft belassen" auflistet, wie z. B. datenbankeigene Policies, nachdem eine Tabelle auf `rls: "admin-only"` umgestellt wurde. Der Dry-Run listet jede davon unter "Planned row-level security changes" auf, und der Push sichert sie wie eine gelöschte Spalte ab (er fragt auf einem Terminal nach und erfordert andernfalls `--allow-destructive`): Das Löschen einer Policy ändert, wer die Zeilen lesen und schreiben kann, und eine gelöschte `RESTRICTIVE`-Policy erweitert den Zugriff. Eine Tabelle, die `backend/schema` nicht deklariert, sowie das `rebase`-Schema werden niemals angetastet
+- Mit `--prune-policies` werden in der Transaktion, die die deklarierten Policies anwendet, auch die Policies auf deklarierten Tabellen gelöscht, die von keiner Tabelle deklariert werden — jene, die der Dry-Run als "in Kraft belassen" auflistet, wie z. B. datenbankeigene Policies, nachdem eine Tabelle auf `rls: "admin-only"` umgestellt wurde. Der Dry-Run listet jede davon unter "Planned row-level security changes" auf, und der Push sichert sie wie eine gelöschte Spalte ab (er fragt auf einem Terminal nach und erfordert andernfalls `--allow-destructive`): Das Löschen einer Policy ändert, wer die Zeilen lesen und schreiben kann, und eine gelöschte `RESTRICTIVE`-Policy erweitert den Zugriff. Eine Tabelle, die `backend/schema` nicht deklariert, sowie das `cora`-Schema werden niemals angetastet
 - Belässt jedes CHECK- und EXCLUDE-Constraint auf einer deklarierten Tabelle so, wie es ist. Eine Tabelle
   kann keines von beidem deklarieren, es handelt sich also um eigene Regeln der Datenbank, die manuell
   geschrieben oder von einer Datenbank übernommen wurden, die `schema introspect` übernommen hat; um ein Constraint
@@ -257,7 +257,7 @@ enthält eine eigene `.gitignore` und wird niemals committet.
 | `policies.sql` | Die RLS-Policies, zu denen das `rls` Ihrer Tabellen kompiliert |
 | `search.sql` | Die Volltextsuchfunktionen und generierten Spalten für Tabellen mit einem `search`-Block |
 | `vector.sql` | pgvector-Erweiterungen und ANN-Indizes |
-| `triggers.sql` | `rebase.set_updated_at()` und die `BEFORE UPDATE`-Trigger hinter `.onUpdateNow()` |
+| `triggers.sql` | `cora.set_updated_at()` und die `BEFORE UPDATE`-Trigger hinter `.onUpdateNow()` |
 
 Atlas verwaltet die erste Datei und sonst nichts; `db push` und das Schema-Ensure beim Booten
 wenden die anderen vier daher selbst an. Ein **Migration-only**-Deployment — eines,
@@ -272,7 +272,7 @@ beginnen. Eine selbst geschriebene Datei bleibt erhalten, ebenso wie `drizzle/mi
 :::note[Das Bearbeiten einer Sicherheitsregel benennt ihre Policy um]
 Eine Regel ohne expliziten `name` wird zu `<table>_<op>_<hash>` kompiliert, wobei der Hash die Semantik der Regel abbildet — das *Bearbeiten* einer Regel (im Gegensatz zum Hinzufügen einer neuen) erzeugt daher eine Policy unter einem neuen Namen und lässt die alte zurück.
 
-Das war früher von großer Bedeutung: Postgres verknüpft `PERMISSIVE`-Policies per ODER (OR). Ein abgelöstes `USING (rebase.uid() IS NOT NULL)` gewährte somit weiterhin vollen Zugriff, ganz gleich, wie restriktiv der Ersatz war. Das Verschärfen einer Regel hatte keine Auswirkung, und Push meldete Erfolg.
+Das war früher von großer Bedeutung: Postgres verknüpft `PERMISSIVE`-Policies per ODER (OR). Ein abgelöstes `USING (cora.uid() IS NOT NULL)` gewährte somit weiterhin vollen Zugriff, ganz gleich, wie restriktiv der Ersatz war. Das Verschärfen einer Regel hatte keine Auswirkung, und Push meldete Erfolg.
 
 `db push` bereinigt dies nun: Es löscht generierte Policies, die keiner Regel mehr entsprechen, und meldet — ohne sie zu löschen — jede benutzerdefiniert benannte Policy, die Ihre Tabellen nicht beschreiben, da diese nicht von bewusst geschriebenem SQL zu unterscheiden sind.
 

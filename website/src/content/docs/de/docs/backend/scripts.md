@@ -1,5 +1,5 @@
 ---
-sourceHash: 30ac3aec46dc0404
+sourceHash: a7aff3a1ac96c087
 title: Skripte und die Konsole
 sidebar_label: Skripte und die Konsole
 description: Öffnen Sie die Daten eines Projekts aus einem Skript, einem Test oder einer REPL mit openCorabase oder aus dem Terminal mit cora console. Kein Server, keine Schemaänderungen.
@@ -166,9 +166,9 @@ DATABASE_URL="$(pnpm exec cora db url)" pnpm exec tsx scripts/ada-check.ts
 
 Eine Regel, die Zeilen nach dem Eigentümer filtert, wird auf dieselbe Weise überprüft: Vergleichen Sie das Eigentümerfeld jeder Zeile mit der übergebenen `uid`. Im Blog-Gerüst tut dies keine Regel, und `authorId` bei einem Beitrag ist die ID einer Autorenzeile, nicht die eines Benutzers.
 
-Ein Benutzer ist `{ uid, roles?, isAnonymous?, claims? }`; `claims` ist das, was `rebase.jwt()` in einer Richtlinie liest.
+Ein Benutzer ist `{ uid, roles?, isAnonymous?, claims? }`; `claims` ist das, was `cora.jwt()` in einer Richtlinie liest.
 
-`withAuth` wird unter der eingeschränkten Rolle ausgeführt, die beim Serverstart erstellt wird (`rebase_user`). Bei einer Datenbank, auf der noch kein Corabase-Server gestartet wurde, existiert diese Rolle nicht, und `withAuth`-Anfragen schlagen mit dem Postgres-Fehler für unbekannte Rollen fehl, anstatt ungefiltert ausgeführt zu werden. Führen Sie zuvor `cora db push` aus oder starten Sie den Server einmalig.
+`withAuth` wird unter der eingeschränkten Rolle ausgeführt, die beim Serverstart erstellt wird (`cora_user`). Bei einer Datenbank, auf der noch kein Corabase-Server gestartet wurde, existiert diese Rolle nicht, und `withAuth`-Anfragen schlagen mit dem Postgres-Fehler für unbekannte Rollen fehl, anstatt ungefiltert ausgeführt zu werden. Führen Sie zuvor `cora db push` aus oder starten Sie den Server einmalig.
 
 ### In einem Test
 
@@ -204,7 +204,7 @@ Dasselbe funktioniert auch unter Vitest oder Jest.
 
 Ein Schreibvorgang in eine Tabelle mit [`history: true`](/docs/backend/history/) zeichnet ihren Eintrag genauso auf wie ein Server-Schreibvorgang. Der Eintrag wird in der Transaktion der Zeile selbst geschrieben, sodass ein Schreibvorgang, der zurückgerollt wird, keinen Eintrag hinterlässt. Er wird unter der Identität aufgezeichnet, unter der der Schreibvorgang ausgeführt wurde: `service` für `dataAsAdmin`, die `uid` des Benutzers unter `withAuth`. Schreibvorgänge aus `cora console` werden auf dieselbe Weise aufgezeichnet.
 
-`openCorabase` erstellt keine Strukturen für die Aufzeichnung. Wenn auf der Datenbank noch kein Backend mit aktivierter Historie gestartet wurde, fehlt die Tabelle `rebase.entity_history`. Ein Schreibvorgang in eine Tabelle mit Historie wird dann mit [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) abgelehnt, noch bevor einer ihrer Hooks ausgeführt wird, und die Fehlermeldung nennt die fehlende Komponente. Lesevorgänge funktionieren wie gewohnt. Starten Sie das Backend einmalig mit aktivierter Historie (was `cora dev` tut), und die Schreibvorgänge werden ausgeführt.
+`openCorabase` erstellt keine Strukturen für die Aufzeichnung. Wenn auf der Datenbank noch kein Backend mit aktivierter Historie gestartet wurde, fehlt die Tabelle `cora.entity_history`. Ein Schreibvorgang in eine Tabelle mit Historie wird dann mit [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) abgelehnt, noch bevor einer ihrer Hooks ausgeführt wird, und die Fehlermeldung nennt die fehlende Komponente. Lesevorgänge funktionieren wie gewohnt. Starten Sie das Backend einmalig mit aktivierter Historie (was `cora dev` tut), und die Schreibvorgänge werden ausgeführt.
 
 Einträge werden aufgezeichnet, aber nie bereinigt. Die Aufbewahrungsdauer (Retention) ist eine Servereinstellung, auf die ein Skript keinen Zugriff hat. Der Server bereinigt sie wie gewohnt: beim nächsten Schreiben der Entität sowie beim stündlichen Bereinigungslauf.
 

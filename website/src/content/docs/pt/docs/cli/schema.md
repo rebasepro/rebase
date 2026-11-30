@@ -1,5 +1,5 @@
 ---
-sourceHash: b9716c305ce4f1e8
+sourceHash: 3033f785f4aa84fe
 title: Geração de Schema
 sidebar_label: Geração de Schema
 description: Gere schemas Drizzle ORM a partir das tabelas em backend/schema, crie migrações SQL, faça introspecção de um banco de dados existente em arquivos defineTable e mantenha seu banco de dados sincronizado com a Corabase CLI.
@@ -146,11 +146,11 @@ cora schema introspect
   recria cada política como ela era originalmente. Uma tabela com RLS ativado e nenhuma política
   é definida como `rls: "admin-only"`
 - Lê todas as expressões (o `USING` de uma política, uma restrição CHECK, o padrão de uma coluna) sob
-  o `search_path` usado pelo servidor, `public`, portanto uma função no schema `rebase`
-  é escrita como `rebase.roles()`
+  o `search_path` usado pelo servidor, `public`, portanto uma função no schema `cora`
+  é escrita como `cora.roles()`
 - Converte uma restrição CHECK legível (`total >= 0`) no `.validate()` da coluna, mantendo a restrição original no banco de dados, onde o próximo push a preserva. Cada CHECK também é listado na seção "Not carried over" com seu respectivo SQL: um push em um banco de dados *novo* criará a validação, não a restrição
 - Declara cada índice simples (apenas colunas, btree, gin ou brin, sem predicado) no array `indexes` da tabela. Um índice exclusivo em uma coluna de chave estrangeira é delegado à relação, que o cria automaticamente
-- Com `--from supabase`, converte as convenções do Supabase para um banco que você está migrando: o padrão de coluna `auth.uid()` torna-se `.onCreateUser()` (o servidor grava o ID de quem chamou), uma coluna que armazena um ID de usuário Supabase (aquele padrão ou uma chave estrangeira para `auth.users`) torna-se `col.text().userId()`, já que `rebase.users.id` e `rebase.uid()` são do tipo text, e uma política `TO authenticated` / `TO anon` perde o papel (um banco Corabase não tem nenhum dos dois) e passa a exigir um chamador autenticado/anônimo; políticas exclusivas para `service_role` são descartadas. Cada alteração é comentada no topo do arquivo da tabela. Sem a flag, esses itens são mantidos como estão (caso o Corabase opere no mesmo banco paralelamente ao Supabase), e a execução avisa quando os encontra
+- Com `--from supabase`, converte as convenções do Supabase para um banco que você está migrando: o padrão de coluna `auth.uid()` torna-se `.onCreateUser()` (o servidor grava o ID de quem chamou), uma coluna que armazena um ID de usuário Supabase (aquele padrão ou uma chave estrangeira para `auth.users`) torna-se `col.text().userId()`, já que `cora.users.id` e `cora.uid()` são do tipo text, e uma política `TO authenticated` / `TO anon` perde o papel (um banco Corabase não tem nenhum dos dois) e passa a exigir um chamador autenticado/anônimo; políticas exclusivas para `service_role` são descartadas. Cada alteração é comentada no topo do arquivo da tabela. Sem a flag, esses itens são mantidos como estão (caso o Corabase opere no mesmo banco paralelamente ao Supabase), e a execução avisa quando os encontra
 - Conclui listando o que **não** foi importado: funções, triggers, extensões, CHECKs, índices que a propriedade `indexes` não consegue expressar, chaves estrangeiras compostas por várias colunas ou que apontam para outro schema. O SQL que recria cada elemento que o Postgres consegue exibir é gravado em `backend/sql/_introspected-left-behind.sql` como rascunho: revise-o, garanta que seja seguro para reexecuções e renomeie-o removendo o `_` inicial para que o `cora db push` e cada deploy o executem sempre que houver alterações
 - Lembra que `DATABASE_URL` ainda aponta para o banco lido: em uma migração essa seria a origem, e um `db push` imediato gravaria diretamente nele
 - Em projetos headless, substitui o arquivo `ai-instructions.md` gerado pelo scaffold ("o banco de dados é o schema") pelas regras de schema-in-code apenas do backend, desde que o arquivo permaneça exatamente como gerado; caso tenha sido editado, ele não é modificado e o comando informa quais regras não são mais válidas
@@ -173,7 +173,7 @@ cora schema introspect
 | `--docker` | Lê o banco de dados do compose, iniciando-o se necessário |
 | `--from supabase` | Converte convenções do Supabase (padrões `auth.uid()`, chaves estrangeiras para `auth.users`, `TO anon` / `TO authenticated`) para um banco Corabase. Omita se o Corabase for operar no mesmo banco paralelamente ao Supabase |
 | `--data-inference` / `--no-data-inference` | Amostra até 100 linhas por tabela para inferir formatos, restrições e ajustes de painel, ou lê somente a estrutura. Sem a flag, o comando pergunta interativamente; fora de um terminal, lê somente a estrutura |
-| `--users` | Grava também `users.ts` para `rebase.users`, como um `defineAuthTable` correspondente à tabela criada pela autenticação: o arquivo para adicionar colunas, papéis e hooks à tabela de usuários. Sem isso, `rebase.users` é servida como a tabela de usuários tal como está |
+| `--users` | Grava também `users.ts` para `cora.users`, como um `defineAuthTable` correspondente à tabela criada pela autenticação: o arquivo para adicionar colunas, papéis e hooks à tabela de usuários. Sem isso, `cora.users` é servida como a tabela de usuários tal como está |
 
 Isso é útil ao adotar o Corabase em um banco de dados existente — faça a introspecção
 primeiro e depois ajuste as tabelas geradas. Tabelas sem RLS são
@@ -210,7 +210,7 @@ cora db push
   alteração de schema e antes de passos passíveis de falha. Dessa forma, caso o push seja interrompido na metade, novas tabelas
   bloquearão todas as requisições em vez de ficarem totalmente expostas
 - Aplica as políticas de RLS resultantes da compilação do `rls` das suas tabelas e **remove políticas substituídas por pushes anteriores**
-- Com `--prune-policies`, também remove políticas em tabelas declaradas que nenhuma tabela mais define — aquelas que a simulação lista como "mantidas em vigor", como políticas nativas remanescentes após a tabela mudar para `rls: "admin-only"` — na mesma transação que aplica as políticas declaradas. A simulação lista cada uma em "Planned row-level security changes", e o push impõe o mesmo controle que adota para colunas removidas (solicita confirmação no terminal e exige `--allow-destructive` fora dele): remover políticas afeta as permissões de leitura e escrita, e remover uma política `RESTRICTIVE` amplia o acesso. Tabelas não declaradas em `backend/schema` e o schema `rebase` nunca são afetados
+- Com `--prune-policies`, também remove políticas em tabelas declaradas que nenhuma tabela mais define — aquelas que a simulação lista como "mantidas em vigor", como políticas nativas remanescentes após a tabela mudar para `rls: "admin-only"` — na mesma transação que aplica as políticas declaradas. A simulação lista cada uma em "Planned row-level security changes", e o push impõe o mesmo controle que adota para colunas removidas (solicita confirmação no terminal e exige `--allow-destructive` fora dele): remover políticas afeta as permissões de leitura e escrita, e remover uma política `RESTRICTIVE` amplia o acesso. Tabelas não declaradas em `backend/schema` e o schema `cora` nunca são afetados
 - Mantém inalteradas
   todas as restrições CHECK e EXCLUDE em tabelas declaradas. Nenhuma tabela
   pode declarar essas restrições diretamente no código, portanto são consideradas regras próprias do banco, criadas manualmente
@@ -275,7 +275,7 @@ possui seu próprio `.gitignore` e nunca deve ser commitado.
 | `policies.sql` | Políticas de RLS geradas a partir da compilação do `rls` das suas tabelas |
 | `search.sql` | Funções de busca textual (full-text search) e colunas geradas para tabelas com bloco `search` |
 | `vector.sql` | Extensões pgvector e índices ANN |
-| `triggers.sql` | `rebase.set_updated_at()` e os gatilhos `BEFORE UPDATE` que viabilizam `.onUpdateNow()` |
+| `triggers.sql` | `cora.set_updated_at()` e os gatilhos `BEFORE UPDATE` que viabilizam `.onUpdateNow()` |
 
 O Atlas gerencia apenas o primeiro arquivo; o `db push` e a rotina de schema
 ensure na inicialização aplicam os outros quatro por conta própria. Implantações **baseadas exclusivamente em migrações** — que
@@ -290,7 +290,7 @@ do gerador. Arquivos criados manualmente são preservados, assim como o diretór
 :::note[Editar uma regra de segurança renomeia sua política]
 Uma regra sem uma propriedade `name` explícita compila para `<table>_<op>_<hash>`, onde o hash encapsula a semântica da regra — portanto, *editar* uma regra (em vez de apenas criar uma nova) gera uma política com novo nome e mantém a anterior intacta.
 
-Antigamente isso era problemático: o Postgres avalia políticas `PERMISSIVE` usando operadores OR lógicos; assim, um antigo `USING (rebase.uid() IS NOT NULL)` continuava permitindo amplo acesso, por mais restritiva que fosse a nova política que o substituiu. O endurecimento da regra não surtia efeito prático, e o push reportava sucesso.
+Antigamente isso era problemático: o Postgres avalia políticas `PERMISSIVE` usando operadores OR lógicos; assim, um antigo `USING (cora.uid() IS NOT NULL)` continuava permitindo amplo acesso, por mais restritiva que fosse a nova política que o substituiu. O endurecimento da regra não surtia efeito prático, e o push reportava sucesso.
 
 O `db push` agora soluciona esse problema: remove políticas geradas que não correspondam mais a nenhuma regra e aponta — sem remover — políticas com nomes personalizados não descritas nas tabelas, visto que estas não podem ser distinguidas de SQLs intencionalmente criados por humanos.
 

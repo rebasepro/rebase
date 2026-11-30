@@ -1,5 +1,5 @@
 ---
-sourceHash: b06e4616dc0fc486
+sourceHash: c7d31df73543796c
 title: Chaves de API
 sidebar_label: Chaves de API
 description: "Chaves de longa duração para scripts, CI, agentes e integrações: chaves de serviço e chaves pessoais, os escopos que elas possuem, como elas se compõem com a segurança em nível de linha (RLS) e as rotas que as gerenciam."
@@ -86,7 +86,7 @@ Uma requisição feita com uma chave passa por duas verificações, e ambas deve
 2. **Segurança em nível de linha (RLS)**, verificada pelo banco de dados. Uma
    chave nunca a ignora. Uma chave de serviço é executada como
    `uid: "api-key:<id>"` com o papel `service`, além de quaisquer `roles`
-   atribuídas a ela. Regras no estilo de proprietário (`owner_id = rebase.uid()`)
+   atribuídas a ela. Regras no estilo de proprietário (`owner_id = cora.uid()`)
    nunca corresponderão a ela.
 
 Portanto, uma chave que possui `data:read` ainda pode obter resultados vazios.
@@ -100,7 +100,7 @@ funcionando. A política de RLS que o Corabase adiciona a cada tabela por padrã
 compilada para:
 
 ```sql
-(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))
+(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))
 ```
 
 Esse é o contexto do servidor ou um administrador. Uma chave de serviço sem o
@@ -115,7 +115,7 @@ rls: [
 ]
 ```
 
-Como `rebase.uid()` contém o ID da chave, uma regra também pode delimitar o escopo
+Como `cora.uid()` contém o ID da chave, uma regra também pode delimitar o escopo
 das linhas para uma chave específica:
 
 ```ts

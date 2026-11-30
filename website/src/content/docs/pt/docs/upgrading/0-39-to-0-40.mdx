@@ -1,0 +1,125 @@
+---
+sourceHash: 086f60fc4e717511
+slug: pt/docs/upgrading/0-39-to-0-40
+title: Atualizando da 0.39 para a 0.40
+sidebar_label: 0.39 → 0.40
+description: A mudança incompatível que a 0.40 traz para um aplicativo na 0.39 — o lado do banco de dados também é cora, então o schema rebase vira cora no lugar, as funções auxiliares são cora.uid() e companhia, e as requisições rodam como cora_user, com os nomes antigos continuando a funcionar.
+---
+
+# Atualizando da 0.39 → 0.40
+
+Esta é a entrada `### Breaking` que a 0.40 traz para um aplicativo na 0.39.
+
+---
+
+## 144. O schema, as funções auxiliares de RLS e as roles são `cora`
+
+**Quem é afetado:** todo projeto com banco de dados. A 0.39 renomeou os pacotes e o comando;
+a 0.40 renomeia o que vive no seu banco de dados.
+
+**O que mudou:**
+
+| Antes | A partir da 0.40 |
+|---|---|
+| o schema `rebase` (`rebase.users`, `rebase.api_keys`, …) | o schema `cora` (`cora.users`, `cora.api_keys`, …) |
+| `rebase.uid()`, `rebase.roles()`, `rebase.jwt()`, `rebase.is_anonymous()` | `cora.uid()`, `cora.roles()`, `cora.jwt()`, `cora.is_anonymous()` |
+| as requisições rodam como `rebase_user` | as requisições rodam como `cora_user` |
+| `rebase_admin`, `rebase_admin_request`, `rebase_user_admin` | `cora_admin`, `cora_admin_request`, `cora_user_admin` |
+
+**O que acontece no primeiro boot:** o primeiro processo que provisiona — um boot com o
+provisionamento ligado, `cora db push` ou `cora db migrate` — muda o banco de dados de lugar,
+numa única transação:
+
+1. `ALTER SCHEMA rebase RENAME TO cora`. Cada tabela, índice, trigger e função se muda com o seu
+   OID. O Postgres guarda uma política, uma view, um default de coluna e um trigger pelos OIDs
+   do que eles referenciam, então cada política acompanha: uma compilada como
+   `rebase.uid() IS NULL` passa a ser lida como `cora.uid() IS NULL`. Nenhuma política é
+   renomeada — o nome de uma política é um hash da sua regra, não do schema para o qual a regra
+   compila.
+2. Um novo schema `rebase`, o **schema de compatibilidade**, com os nomes antigos: um wrapper
+   para cada função de `cora` (`rebase.uid()` é `SELECT cora.uid()`), uma cópia de cada função
+   de trigger e uma view sobre cada tabela que se mudou.
+3. O selo do schema de autenticação passa para 3.
+
+O mesmo boot então passa as requisições de `rebase_user` para `cora_user`: copia cada permissão
+que `rebase_user` tem neste banco e acrescenta `cora_user` ao lado dela em toda política que a
+nomeia. `rebase_user` mantém as suas permissões.
+
+**O sintoma que você veria:** uma linha de log dizendo que o schema se mudou e outra dizendo que
+as requisições agora rodam como `cora_user`. Seu aplicativo continua funcionando. Se a role da
+conexão não puder criar `cora_user`, o boot se recusa — **antes** de renomear qualquer coisa — e
+imprime o SQL abaixo.
+
+**O que fazer:**
+
+- **A maioria dos projetos: nada.** Uma conexão que pode criar roles (o banco gerado pelo
+  scaffold, um superusuário, uma role com `CREATEROLE`) recebe as novas roles no primeiro boot.
+  No Corabase Cloud, o plano de controle as cria antes de o seu projeto receber o runtime 0.40.
+- **Um banco auto-hospedado cuja role de conexão não pode criar roles:** peça a um administrador
+  que execute isto primeiro (troque `your_app_role` pela role da sua string de conexão) e depois
+  faça o deploy:
+
+  ```sql
+  DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_user') THEN CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT; END IF; END $$;
+  GRANT cora_user TO your_app_role WITH SET TRUE, INHERIT FALSE;
+  DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_admin') THEN CREATE ROLE cora_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT; END IF; END $$;
+  GRANT cora_admin TO your_app_role WITH INHERIT TRUE, SET FALSE;
+  DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_user_admin') THEN CREATE ROLE cora_user_admin NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT; END IF; END $$;
+  DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cora_admin_request') THEN CREATE ROLE cora_admin_request NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT; END IF; END $$;
+  GRANT cora_user_admin TO your_app_role WITH SET TRUE, INHERIT FALSE;
+  GRANT cora_user TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+  GRANT cora_admin TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+  GRANT cora_admin_request TO cora_user_admin WITH INHERIT TRUE, SET FALSE;
+  -- Bridges, so processes of 0.39 and earlier still pass the new admin policies:
+  DO $$ BEGIN IF to_regrole('rebase_admin') IS NOT NULL THEN GRANT cora_admin TO rebase_admin WITH INHERIT TRUE, SET FALSE; END IF; END $$;
+  DO $$ BEGIN IF to_regrole('rebase_admin_request') IS NOT NULL THEN GRANT cora_admin_request TO rebase_admin_request WITH INHERIT TRUE, SET FALSE; END IF; END $$;
+  ```
+
+  As opções `WITH SET` / `WITH INHERIT` são sintaxe do PostgreSQL 16; antes da 16 escreva
+  `GRANT cora_user TO your_app_role;` e deixe de fora as roles de administração. Ou mantenha a
+  role de requisição antiga por enquanto: `CORABASE_RLS_REQUEST_ROLE=rebase_user`.
+- **Com `CORABASE_PROVISION=false`:** o processo recusa um banco que ainda precisa se mudar.
+  Execute uma vez `cora db push` (ou `cora db schema-rename`) contra ele.
+- **No seu código, quando for conveniente:** `schema: "rebase"` numa tabela — a tabela de
+  usuários de todo scaffold — é lido como `cora`, e o SQL direto de uma regra que chama
+  `rebase.uid()` e companhia é reescrito na compilação, com um aviso que nomeia a regra. Troque
+  por `schema: "cora"` e `cora.uid()`. A política de uma regra sem nome é recriada com um nome
+  novo quando o seu SQL muda; uma regra com `name` o mantém. O SQL em `backend/sql`, suas
+  próprias funções e suas migrações continuam funcionando pelo schema de compatibilidade.
+
+### Deploys graduais
+
+Processos da 0.39 que ainda atendem enquanto a 0.40 assume continuam funcionando. Eles nomeiam
+`rebase.users` e as outras tabelas, que agora são views sobre `cora`; trocam para
+`rebase_user`, que ainda tem as suas permissões; e, a partir do PostgreSQL 16, as requisições de
+administração deles passam pelas novas políticas, porque `rebase_admin` e `rebase_admin_request`
+herdam de `cora_admin` e `cora_admin_request`. O que a 0.39 não consegue é **iniciar**: ela lê o
+selo de autenticação por `rebase.schema_meta`, encontra 3 e se recusa antes de criar qualquer
+coisa.
+
+As roles pertencem ao servidor inteiro, então nada apaga nem altera as roles `rebase_*`: uma
+preview, ou outro banco no mesmo servidor, pode ainda rodar a 0.39.
+
+### Voltando atrás
+
+Primeiro traga o banco de volta com a 0.40 e depois faça o deploy da 0.39:
+
+```bash
+cora db schema-rename --revert
+```
+
+Ele remove o schema de compatibilidade objeto por objeto com `RESTRICT` — qualquer coisa sua que
+dependa de um dos seus wrappers o interrompe, e o erro a nomeia —, renomeia `cora` de volta para
+`rebase`, baixa o selo de autenticação para 2 e restaura as roles de requisição que a 0.39 havia
+registrado. Uma única transação: uma recusa não muda nada. A 0.39 então recompila as suas
+políticas no boot.
+
+### Quando o schema de compatibilidade vai embora
+
+Numa versão posterior, quando não restar nenhum deploy da 0.39 ou anterior. Essa versão dirá isso
+no changelog; até lá, o schema `rebase` é do Corabase e pode ser deixado como está. Um backup o
+inclui: `cora db backup --exclude-schema` se recusa a deixar de fora `cora` ou `rebase`.
+
+Veja [Segurança em nível de linha](/docs/collections/security-rules/) para as funções auxiliares,
+[`cora db`](/docs/cli/database/) para os comandos e [o changelog](/docs/changelog/)
+para a entrada completa.

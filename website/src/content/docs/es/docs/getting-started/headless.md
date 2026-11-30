@@ -1,5 +1,5 @@
 ---
-sourceHash: 777f6db5a4ef761d
+sourceHash: 1acc08e7a78b0a87
 title: Solo backend (headless)
 sidebar_label: Solo backend
 description: Ejecuta Corabase como un Backend-as-a-Service headless sobre tu propio PostgreSQL — una API REST, autenticación, almacenamiento y tiempo real, sin panel de administración ni backend/schema.
@@ -68,19 +68,19 @@ se sirve pero no devuelve ninguna fila, y el arranque advierte sobre ello; una p
 
 ```sql
 ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;
--- rebase.uid() is text: the cast makes this work for a uuid or integer column too.
+-- cora.uid() is text: the cast makes this work for a uuid or integer column too.
 CREATE POLICY your_table_owner ON your_table
-    FOR ALL USING (user_id::text = rebase.uid());
+    FOR ALL USING (user_id::text = cora.uid());
 ```
 
-`rebase.uid()`, `rebase.roles()` y `rebase.jwt()` son instaladas por Corabase y
+`cora.uid()`, `cora.roles()` y `cora.jwt()` son instaladas por Corabase y
 leen la identidad de la solicitud autenticada. Consulta
 [Seguridad a nivel de fila](/docs/collections/security-rules/) para conocer el vocabulario de las políticas,
 y [rls-check](/docs/rls-check/) para obtener una auditoría de lo que realmente
 permiten tus políticas.
 
 Una tabla sin RLS se **omite** deliberadamente: cada solicitud autenticada
-se ejecuta como `rebase_user`, por lo que servir una tabla que no esté protegida por la seguridad a nivel de fila
+se ejecuta como `cora_user`, por lo que servir una tabla que no esté protegida por la seguridad a nivel de fila
 entregaría cada fila a cualquier usuario que haya iniciado sesión. Cada tabla omitida se indica en el arranque junto con el SQL
 necesario para protegerla.
 

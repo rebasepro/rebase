@@ -1,5 +1,5 @@
 ---
-sourceHash: b83d2e7f80cdf8e5
+sourceHash: 5b3f7fa3a37aefc9
 title: Interrogare le relazioni
 sidebar_label: Relazioni
 description: "Includi entità correlate in una query e leggi una tabella figlia tramite il genitore con gli accessor di relazione dell'SDK."
@@ -381,7 +381,7 @@ tue policy non soddisfa un filtro e non contribuisce a un'aggregazione.
 
 Un'avvertenza, valida solo per la direzione **negativa**: "nessuna riga correlata corrisponde" e "nessuna
 riga correlata *visibile a questo lettore* corrisponde" sono la stessa frase. Una tabella di destinazione
-con row-level security e nessuna policy `SELECT` per `rebase_user` è opaca, quindi
+con row-level security e nessuna policy `SELECT` per `cora_user` è opaca, quindi
 ogni riga appare non corrispondente e un filtro `!=` / `not-in` sovrastima i risultati. Nessun dato
 viene divulgato — le policy della tabella elencata decidono comunque quali righe esistono,
 e la direzione positiva restituisce correttamente nulla. La soluzione consiste nell'aggiungere una policy `SELECT`

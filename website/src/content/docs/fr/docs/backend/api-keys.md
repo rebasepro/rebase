@@ -1,5 +1,5 @@
 ---
-sourceHash: b06e4616dc0fc486
+sourceHash: c7d31df73543796c
 title: Clés API
 sidebar_label: Clés API
 description: "Clés longue durée pour les scripts, la CI, les agents et les intégrations : clés de service et clés personnelles, leurs scopes, leur composition avec la sécurité au niveau des lignes (RLS), et les routes qui les gèrent."
@@ -71,7 +71,7 @@ La réponse inclut la clé complète en clair (`rk_live_...`) **une seule et uni
 Une requête effectuée avec une clé passe par deux vérifications, et les deux doivent l'autoriser :
 
 1. **Les scopes de la clé**, vérifiés par la route : `data:write:orders` permet à la clé d'écrire dans `orders` et rien d'autre.
-2. **La sécurité au niveau des lignes (RLS)**, vérifiée par la base de données. Une clé ne la contourne jamais. Une clé de service s'exécute en tant que `uid: "api-key:<id>"` avec le rôle `service`, plus tous les `roles` qui lui ont été attribués. Les règles de type propriétaire (`owner_id = rebase.uid()`) ne lui correspondent jamais.
+2. **La sécurité au niveau des lignes (RLS)**, vérifiée par la base de données. Une clé ne la contourne jamais. Une clé de service s'exécute en tant que `uid: "api-key:<id>"` avec le rôle `service`, plus tous les `roles` qui lui ont été attribués. Les règles de type propriétaire (`owner_id = cora.uid()`) ne lui correspondent jamais.
 
 Ainsi, une clé détenant `data:read` peut quand même obtenir des résultats vides. C'est le fonctionnement normal de RLS, et non un bug. Accordez le rôle `service` dans les règles `rls` de la table, ou attribuez à la clé le rôle `admin`.
 
@@ -80,7 +80,7 @@ Ainsi, une clé détenant `data:read` peut quand même obtenir des résultats vi
 C'est l'étape qui donne l'impression qu'une clé correctement configurée avec des scopes ne fonctionne pas. La stratégie RLS que Corabase ajoute par défaut à chaque table compile vers :
 
 ```sql
-(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))
+(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))
 ```
 
 Il s'agit du contexte serveur, ou d'un administrateur. Une clé de service sans rôle `admin` ne correspond à aucune de ces deux branches. Sur une table dont le `rls` est `"admin-only"`, la requête réussit avec un résultat vide et sans erreur pour en expliquer la raison. Accordez le rôle explicitement, dans le `rls` de la table :
@@ -91,7 +91,7 @@ rls: [
 ]
 ```
 
-Comme `rebase.uid()` contient l'identifiant de la clé, une règle peut également restreindre les lignes à une clé spécifique :
+Comme `cora.uid()` contient l'identifiant de la clé, une règle peut également restreindre les lignes à une clé spécifique :
 
 ```ts
 rls: [

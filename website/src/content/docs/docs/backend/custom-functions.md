@@ -357,11 +357,11 @@ export default defineFunction((app, { rebase }) => {
 
 #### What `dataAsAdmin` is, precisely
 
-`rebase.dataAsAdmin` is **admin-scoped, not RLS-bypassing**. The driver is scoped once, at boot, with `withAuth({ uid: "service", roles: ["admin"] })`, so every read and write runs inside a transaction that has switched to the restricted `rebase_user` role with `app.uid = 'service'`. Your policies are evaluated — against that identity.
+`rebase.dataAsAdmin` is **admin-scoped, not RLS-bypassing**. The driver is scoped once, at boot, with `withAuth({ uid: "service", roles: ["admin"] })`, so every read and write runs inside a transaction that has switched to the restricted `cora_user` role with `app.uid = 'service'`. Your policies are evaluated — against that identity.
 
 For most projects the distinction never surfaces, because the default policies Corabase injects onto every table admit `serverContext() OR rolesOverlap(['admin'])`, and the service identity clears the second arm. It surfaces the moment you write your own policies:
 
-- **`policy.serverContext()` is false for it.** That helper compiles to `rebase.uid() IS NULL`, and this accessor's `uid` is `'service'`. A table with `defaultPolicies: false` whose only write rule is `serverContext()` will refuse a `dataAsAdmin` write with Postgres error `42501`, and a read against such a table returns **zero rows with HTTP 200** — the silent direction. Write `rolesOverlap(["admin"])` (or add it alongside) when you mean "my backend".
+- **`policy.serverContext()` is false for it.** That helper compiles to `cora.uid() IS NULL`, and this accessor's `uid` is `'service'`. A table with `defaultPolicies: false` whose only write rule is `serverContext()` will refuse a `dataAsAdmin` write with Postgres error `42501`, and a read against such a table returns **zero rows with HTTP 200** — the silent direction. Write `rolesOverlap(["admin"])` (or add it alongside) when you mean "my backend".
 - **Its reach equals an `admin` user's reach.** Granting the `admin` role to an application user grants them exactly the rows this accessor sees. It is not a private channel.
 
 ### 3. `getSql(c)` — SQL as the caller
@@ -384,11 +384,11 @@ export default defineFunction((app) => {
 ```
 The values are Postgres's, with two spelled as `/api/data` spells them: a `timestamptz` is RFC 3339 in UTC (`2026-11-18T10:52:23.500Z`), and a `bigint` is a number when it fits a safe integer (past 2^53 it stays the digits, as a string). A `numeric` is a string, so no digit is lost; cast it in the query (`total::float8`) when a number is what you want.
 
-The statement runs in the caller's own transaction, as the restricted `rebase_user` role with their identity — the transaction the user-scoped driver opens — so your tables' `rls` rules decide every row, exactly as they do for the SDK. A query that asks for every row gets the caller's.
+The statement runs in the caller's own transaction, as the restricted `cora_user` role with their identity — the transaction the user-scoped driver opens — so your tables' `rls` rules decide every row, exactly as they do for the SDK. A query that asks for every row gets the caller's.
 
 - **Read-only by default.** Pass `{ write: true }` to insert, update or delete; the insert and update policies still apply.
 - **The query text is yours; values go in `params`** (`$1`, `$2`, …). The caller's identity lives in transaction settings, which SQL can change, so a statement that could — `SET`, `RESET`, `set_config`, `pg_settings`, `DO`, more than one statement — is refused with `400 SQL_NOT_ALLOWED` before it runs. Interpolating user input into the text is how that guard would be tested; don't.
-- **What it shares with the SDK.** The policies, and three rules Postgres holds for both: a [materialized view](/docs/collections/views/#materialized-views) serves its rows only to its `roles`, a row of a table declaring `tenant` cannot be moved to another tenant except by a `bypassRoles` caller (`TENANT_IMMUTABLE`), and the server's own functions (`rebase.record_history`, `rebase.enqueue_job`) are refused. A column the caller may not read — `.private()`, or an `.access({ read })` they lack — is dropped from the rows, as the API drops it, when it is a plain reference to the column (`SELECT *`, `password_hash AS h`); a value *computed* from one (`md5(password_hash)`) is not recognised, so don't compute from it.
+- **What it shares with the SDK.** The policies, and three rules Postgres holds for both: a [materialized view](/docs/collections/views/#materialized-views) serves its rows only to its `roles`, a row of a table declaring `tenant` cannot be moved to another tenant except by a `bypassRoles` caller (`TENANT_IMMUTABLE`), and the server's own functions (`cora.record_history`, `cora.enqueue_job`) are refused. A column the caller may not read — `.private()`, or an `.access({ read })` they lack — is dropped from the rows, as the API drops it, when it is a plain reference to the column (`SELECT *`, `password_hash AS h`); a value *computed* from one (`md5(password_hash)`) is not recognised, so don't compute from it.
 - **What it does not share.** `beforeQuery` and `afterRead`, validation, save hooks and history live in Node and do not run.
 
 From a script, [`openCorabase`](/docs/backend/embedding-postgres-driver/) gives you the same: `(await rebase.withAuth(user)).sql(…)`.

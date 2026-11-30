@@ -1,5 +1,5 @@
 ---
-sourceHash: 499e97eb2bc61008
+sourceHash: a64e0bc3cdc7affd
 title: MCP Server
 sidebar_label: MCP Server
 description: "Connetti Claude Code, Cursor, Gemini CLI o qualsiasi client MCP a un progetto Corabase: i 53 tool che espone, le credenziali con cui si autentica e il loopback gate posto tra un agente e la produzione."
@@ -197,7 +197,7 @@ policy `_default_admin_read` / `_default_admin_write` che Corabase inserisce in
 ogni tabella che non ha impostato `defaultPolicies: false`.
 
 Quindi la risposta sincera a "l'RLS impone ancora dei vincoli?" è: l'RLS *viene eseguito* — il
-driver effettua il downgrade al ruolo `rebase_user` — e poi una policy scritta
+driver effettua il downgrade al ruolo `cora_user` — e poi una policy scritta
 da Corabase stesso concede a tale identità l'accesso a tutto. La lettura di ogni riga di ogni
 tabella è il **comportamento previsto per progettazione nella configurazione predefinita**, non un
 bypass.

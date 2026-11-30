@@ -1,5 +1,5 @@
 ---
-sourceHash: 281f3aa9a222b30c
+sourceHash: c58c7b0fe66341bf
 title: Job in background
 sidebar_label: Job in background
 description: "Una coda di job persistente basata su Postgres: lavoro che sopravvive a un riavvio, ritentato con backoff, con i fallimenti conservati anziché scartati."
@@ -7,7 +7,7 @@ description: "Una coda di job persistente basata su Postgres: lavoro che sopravv
 
 ## Panoramica
 
-Un job è una riga in `rebase.jobs`. Viene preso in carico da esattamente un worker, ritentato con un ritardo progressivo se il suo handler lancia un'eccezione, e lasciato nella tabella quando i tentativi si esauriscono definitivamente, consentendo a qualcuno di esaminarlo.
+Un job è una riga in `cora.jobs`. Viene preso in carico da esattamente un worker, ritentato con un ritardo progressivo se il suo handler lancia un'eccezione, e lasciato nella tabella quando i tentativi si esauriscono definitivamente, consentendo a qualcuno di esaminarlo.
 
 Non c'è nulla da installare e nulla da eseguire insieme a Postgres. Un job accodato all'interno di una transazione che esegue un rollback non viene mai effettivamente accodato.
 
@@ -78,7 +78,7 @@ Un handler fallisce lanciando un'eccezione. Non esiste `return false` — un boo
 
 ```sql
 SELECT task, attempts, last_error, updated_at
-FROM rebase.jobs WHERE status = 'failed'
+FROM cora.jobs WHERE status = 'failed'
 ORDER BY updated_at DESC;
 ```
 
@@ -145,7 +145,7 @@ dispatcher.setWebhooks(myWebhooks);
 jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx.payload as never, ctx));
 ```
 
-Sul job viene memorizzato solo l'**id** del webhook, mai il webhook stesso — altrimenti il suo segreto di firma rimarrebbe in chiaro in `rebase.jobs` per tutta la durata del periodo di retention della riga, mentre un webhook modificato tra l'accodamento e la consegna deve essere inoltrato con lo stato attuale. Passare `ctx` come secondo argomento fa sì che ogni tentativo invii il proprio header `X-Webhook-Attempt`; ogni tentativo relativo a una determinata consegna invia lo stesso `X-Webhook-Delivery`, consentendo al destinatario di deduplicare i tentativi ripetuti.
+Sul job viene memorizzato solo l'**id** del webhook, mai il webhook stesso — altrimenti il suo segreto di firma rimarrebbe in chiaro in `cora.jobs` per tutta la durata del periodo di retention della riga, mentre un webhook modificato tra l'accodamento e la consegna deve essere inoltrato con lo stato attuale. Passare `ctx` come secondo argomento fa sì che ogni tentativo invii il proprio header `X-Webhook-Attempt`; ogni tentativo relativo a una determinata consegna invia lo stesso `X-Webhook-Delivery`, consentendo al destinatario di deduplicare i tentativi ripetuti.
 
 Una consegna che il dispatcher rifiuta di inviare (una destinazione di loopback, link-local, privata o non-`http(s)`), o una a cui il destinatario risponde con un redirect, fallisce nello stesso modo a ogni tentativo. Viene inviata in dead-letter dopo un solo tentativo, con la motivazione memorizzata in `last_error`. Qualsiasi altro fallimento viene ritentato normalmente come qualsiasi job.
 

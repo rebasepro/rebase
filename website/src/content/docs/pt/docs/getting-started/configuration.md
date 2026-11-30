@@ -1,5 +1,5 @@
 ---
-sourceHash: 4f4649f646fab235
+sourceHash: 4989a7acfe924443
 title: Ambiente & Configuração
 sidebar_label: Configuração
 description: Todas as variáveis de ambiente e opções de configuração para projetos Corabase.
@@ -241,11 +241,11 @@ Um projeto que passou por eject gerencia essas decisões diretamente em seu pró
 | Variável | Descrição | Padrão |
 |----------|-----------|--------|
 | `CORABASE_RLS_AUDIT` | `true` executa a auditoria agendada de [row-level security](/docs/rls-check#running-it-on-a-schedule), que relata tabelas servidas sem políticas associadas. O projeto deve declarar `@corabase/rls-check` entre suas dependências: o runtime não inclui uma cópia e, sem o pacote, o boot recusa a inicialização apontando o pacote faltante. `false` desativa a verificação neste processo. | — |
-| `CORABASE_RLS_REQUEST_ROLE` | O papel (role) do Postgres com o qual requisições autenticadas e anônimas são executadas. Defina um específico para cada projeto em um cluster compartilhado. O banco de dados registra o papel utilizado, e uma inicialização configurada para outro papel recusa-se a iniciar até que `cora db request-role migrate` faça a migração. Consulte [Executando em um banco de dados existente ou compartilhado](/docs/deployment/existing-database/). | `rebase_user` |
+| `CORABASE_RLS_REQUEST_ROLE` | O papel (role) do Postgres com o qual requisições autenticadas e anônimas são executadas. Defina um específico para cada projeto em um cluster compartilhado. O banco de dados registra o papel utilizado, e uma inicialização configurada para outro papel recusa-se a iniciar até que `cora db request-role migrate` faça a migração. Consulte [Executando em um banco de dados existente ou compartilhado](/docs/deployment/existing-database/). | `cora_user` |
 | `CORABASE_RLS_PROVISION_ROLE` | `auto` cria o papel de requisição e permite a alternância de conexão para ele; `never` deixa a criação e permissão a seu encargo, realizando apenas a checagem. | `auto` |
 | `CORABASE_RLS_GRANTS` | O que o Corabase concede ao papel de requisição: `schema` (todas as tabelas nos esquemas servidos, além de privilégios padrão), `managed` (apenas as tabelas servidas por ele) ou `none`. | `schema` |
 | `CORABASE_RLS_POLICY_TARGET` | `requestRole` restringe as políticas permissivas do Corabase ao(s) papel(is) de requisição, evitando que outros papéis que leem as mesmas tabelas obtenham acesso através delas. | `public` |
-| `CORABASE_RLS_ADMIN_POLICIES` | `public` escreve as políticas que apenas o contexto do servidor ou um administrador podem satisfazer `TO public`, e executa administradores sob o papel de requisição. Por padrão são definidas `TO rebase_admin`, permitindo que leituras com escopo de proprietário feitas por usuários autenticados aproveitem o índice de proprietário. Consulte [Requisições de administração e `rebase_admin`](/docs/deployment/existing-database/#admin-requests-and-rebase_admin). | `adminRole` |
+| `CORABASE_RLS_ADMIN_POLICIES` | `public` escreve as políticas que apenas o contexto do servidor ou um administrador podem satisfazer `TO public`, e executa administradores sob o papel de requisição. Por padrão são definidas `TO cora_admin`, permitindo que leituras com escopo de proprietário feitas por usuários autenticados aproveitem o índice de proprietário. Consulte [Requisições de administração e `cora_admin`](/docs/deployment/existing-database/#admin-requests-and-cora_admin). | `adminRole` |
 | `CORABASE_RLS_DEFAULT_POLICIES` | `false` remove a política padrão de baseline do servidor-ou-administrador de todas as tabelas. | `true` |
 | `CORABASE_RLS_IDENTITY` | `supabase` também define `request.jwt.claims` e `request.jwt.claim.*`, de modo que políticas escritas com `auth.uid()` consigam identificar o chamador. | `rebase` |
 | `CORABASE_RLS_SHARED_ROLE` | Comportamento da inicialização quando outro usuário do banco puder alternar para o papel de requisição: `warn`, `refuse` ou `ignore`. | `warn` |
@@ -255,7 +255,7 @@ Um projeto que passou por eject gerencia essas decisões diretamente em seu pró
 | `CORABASE_STUDIO_DIR` | Diretório contendo o painel de administração pré-compilado servido em `/_studio`. O padrão é `/studio` na imagem de container. | `/studio` |
 | `CORABASE_HISTORY` | Registra o [histórico de alterações de entidades](/docs/backend/history). | `true` |
 | `CORABASE_COMPRESSION` | Ativa a compactação gzip/brotli nas respostas. | `true` |
-| `CORABASE_PUSH` | `true` ativa o envio de [notificações push](/docs/backend/push-notifications/): as rotas `/api/push`, a tabela `rebase.push_subscriptions` e `rebase.push`. | `false` |
+| `CORABASE_PUSH` | `true` ativa o envio de [notificações push](/docs/backend/push-notifications/): as rotas `/api/push`, a tabela `cora.push_subscriptions` e `rebase.push`. | `false` |
 | `CORABASE_VAPID_PUBLIC_KEY`, `CORABASE_VAPID_PRIVATE_KEY` | Par de chaves VAPID com as quais mensagens push são assinadas. Fora de produção, um par é gerado e mantido em `.rebase-dev-secrets.json` caso não informado; em produção, o push permanece desativado sem elas. | — |
 | `CORABASE_VAPID_SUBJECT` | Um endereço `mailto:` ou URL `https://` para contato pelos serviços de push. O padrão é a origem de uma `CORABASE_PUBLIC_URL` sob `https`. | — |
 | `CORABASE_MAX_BODY_SIZE` | Tamanho máximo do corpo da requisição, **em bytes** (`10485760`, não `10MB` — um valor que não seja um número recusa o boot em vez de desativar o limite silenciosamente). `0` remove o limite. | `10485760` (10 MiB) |

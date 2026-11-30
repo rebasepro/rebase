@@ -1,5 +1,5 @@
 ---
-sourceHash: 3bacc8fe7a8b868f
+sourceHash: a041a012efdd0459
 title: Corabase auf Out Plane deployen
 description: Deployen Sie ein rebase init-Projekt auf Out Plane – eine aus Ihrem Repository erstellte App, verwaltetes PostgreSQL von Out Plane und Datei-Uploads in einem Out Plane-Bucket.
 sidebar_label: Out Plane
@@ -49,9 +49,9 @@ postgresql://<user>:<password>@<host>:5432/<database>?sslmode=no-verify
 
 ### Die Rolle, zu der Corabase wechselt
 
-Corabase erzwingt Row-Level Security, indem jede authentifizierte Anfrage zu einer eingeschränkten Rolle, `rebase_user`, gewechselt wird. Beim ersten Start erstellt die Runtime diese Rolle, gewährt der Rolle in Ihrer Verbindungszeichenfolge das Recht, zu ihr zu wechseln, und überprüft vor der Bereitstellung von Anfragen, ob der Wechsel funktioniert. Sie müssen nichts manuell ausführen.
+Corabase erzwingt Row-Level Security, indem jede authentifizierte Anfrage zu einer eingeschränkten Rolle, `cora_user`, gewechselt wird. Beim ersten Start erstellt die Runtime diese Rolle, gewährt der Rolle in Ihrer Verbindungszeichenfolge das Recht, zu ihr zu wechseln, und überprüft vor der Bereitstellung von Anfragen, ob der Wechsel funktioniert. Sie müssen nichts manuell ausführen.
 
-Wenn der erste Start mit einem `AppRoleSetupError` abbricht, der `rebase_user` nennt, ist es der Rolle in Ihrer Verbindungszeichenfolge nicht gestattet, Rollen zu erstellen oder sich selbst das Recht zum Wechseln zu gewähren. Der Fehler gibt das stattdessen auszuführende SQL aus: Führen Sie es einmal als Rolle auf der Datenbank aus, die Rollen erstellen darf, und deployen Sie dann erneut.
+Wenn der erste Start mit einem `AppRoleSetupError` abbricht, der `cora_user` nennt, ist es der Rolle in Ihrer Verbindungszeichenfolge nicht gestattet, Rollen zu erstellen oder sich selbst das Recht zum Wechseln zu gewähren. Der Fehler gibt das stattdessen auszuführende SQL aus: Führen Sie es einmal als Rolle auf der Datenbank aus, die Rollen erstellen darf, und deployen Sie dann erneut.
 
 Wenn Ihre Tabellen eine `col.vector()`-Spalte deklarieren, benötigt die Datenbank die pgvector-Erweiterung. Das Scaffold deklariert keine.
 

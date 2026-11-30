@@ -39,7 +39,7 @@ Corabase gives that credential two independent gates:
    separate from `data:write`, which is usually the one you want to withhold
    from an agent that is otherwise allowed to edit.
 2. **Row-Level Security.** API keys do not bypass RLS. A key connects as the
-   `rebase_user` Postgres role like any other caller, so your policies still
+   `cora_user` Postgres role like any other caller, so your policies still
    decide which rows come back.
 
 Both must allow a request. Neither is a substitute for the other, and the second

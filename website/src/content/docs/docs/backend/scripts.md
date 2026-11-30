@@ -229,9 +229,9 @@ owner field with the `uid` you passed. On the blog scaffold no rule does, and
 `authorId` on a post is the id of an author row, not of a user.
 
 A user is `{ uid, roles?, isAnonymous?, claims? }`; `claims` are what
-`rebase.jwt()` reads in a policy.
+`cora.jwt()` reads in a policy.
 
-`withAuth` runs as the restricted role a server boot creates (`rebase_user`).
+`withAuth` runs as the restricted role a server boot creates (`cora_user`).
 Against a database no Corabase server has booted on, that role does not exist, and
 `withAuth` requests fail with Postgres' unknown-role error rather than run
 unfiltered. Run `cora db push`, or boot the server once, first.
@@ -277,7 +277,7 @@ identity the write ran as: `service` for `dataAsAdmin`, the user's `uid` under
 `withAuth`. Writes from `cora console` are recorded the same way.
 
 `openCorabase` creates nothing to record into. If no backend with history has
-booted on the database, the `rebase.entity_history` table is missing. A write to
+booted on the database, the `cora.entity_history` table is missing. A write to
 a table with history is then refused with
 [`HISTORY_UNAVAILABLE`](/docs/backend/errors/#data-queries-and-writes) before
 any of its hooks run, and the message names what is missing. Reads work as

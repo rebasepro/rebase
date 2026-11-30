@@ -1,5 +1,5 @@
 ---
-sourceHash: d15af5cc592e52e0
+sourceHash: ff6ca85d0759282a
 title: Acesso a campos
 sidebar_label: Acesso a campos
 description: "Permissões de leitura e gravação por coluna por função com .access(), colunas que nunca saem do servidor com .private() e colunas que clientes não podem gravar com .readOnly(). Um chamador liberado pelas políticas da linha ainda assim não recebe uma coluna que suas funções não possam ler."
@@ -47,7 +47,7 @@ essa diferença é a essência do recurso.
 | `[]` | Ninguém, via API, sob qualquer privilégio — nem `admin`, nem a chave de serviço, nem uma leitura em processo. |
 | `["hr"]` | Um chamador com `hr`, **ou** `admin`, **ou** código de servidor confiável sem uma requisição por trás. |
 
-As funções são funções de aplicação do Corabase — as mesmas que `rebase.roles()` retorna
+As funções são funções de aplicação do Corabase — as mesmas que `cora.roles()` retorna
 dentro de uma política e com as quais `policy.rolesOverlap` é compilado. Elas vêm do
 contexto da chamada: `user.roles` na requisição autenticada.
 

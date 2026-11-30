@@ -1,5 +1,5 @@
 ---
-sourceHash: 6c9d15a9315baeb5
+sourceHash: e464e5dbfac764d7
 title: L'API context.data
 sidebar_label: API context.data
 description: Lisez et écrivez dans d'autres tables depuis un hook de table avec context.data — ses méthodes, les privilèges avec lesquels il s'exécute, la sémantique des transactions et la connexion maintenue par un hook.
@@ -100,7 +100,7 @@ afterSave: async ({ context }) => {
     // such as an audit trail they must not be able to read or edit. Note this
     // is an admin's reach, not a bypass: a table whose only rule is
     // `policy.serverContext()` stays closed to it, since that compiles to
-    // `rebase.uid() IS NULL` and this accessor's uid is `service`.
+    // `cora.uid() IS NULL` and this accessor's uid is `service`.
     // `dataAsAdmin` is always there server-side; its type allows for the
     // browser SDK, which has none — hence the `!`.
     await context.client.dataAsAdmin!.audit_logs.create({ action: "approved" });

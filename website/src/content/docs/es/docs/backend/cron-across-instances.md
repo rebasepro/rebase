@@ -1,5 +1,5 @@
 ---
-sourceHash: 44c749eaf00a27f9
+sourceHash: e80ba805c4d3cf3f
 title: Cron en múltiples instancias
 sidebar_label: Cron en múltiples instancias
 description: "Cómo se comportan los cron jobs con más de un proceso de servidor: una ejecución por slot, un slot que un reinicio perdió, una pausa que cada réplica respeta y ejecuciones que nunca se superponen."
@@ -10,7 +10,7 @@ cada réplica por defecto, o solo el worker en un
 [despliegue dividido](/docs/deployment/split-processes/). Cada uno de esos procesos
 activa los mismos temporizadores, y la base de datos es lo que evita que interfieran entre
 sí: un claim por `(job, slot)`, para que un slot se ejecute una sola vez; un catch-up para un slot que
-un reinicio descartó; y una fila por job en `rebase.cron_job_state`, que contiene la
+un reinicio descartó; y una fila por job en `cora.cron_job_state`, que contiene la
 pausa que lee cada réplica y el lease que una ejecución retiene mientras se ejecuta.
 
 Las tablas se enumeran en
@@ -57,7 +57,7 @@ Una ejecución recuperada es una entrada normal en `cron_logs` (`manual` es `fal
 ## Pausar un job en todos los procesos
 
 Una pausa se almacena
-en `rebase.cron_job_state`, no en la memoria del proceso que la atendió, por lo que
+en `cora.cron_job_state`, no en la memoria del proceso que la atendió, por lo que
 llega a cada réplica y, en un [despliegue dividido](/docs/deployment/split-processes/),
 al worker, cuando la solicitud fue atendida por un proceso `api` que no ejecuta temporizadores.
 También sobrevive a reinicios y redespliegues: un job pausado en Studio permanece pausado.
@@ -102,7 +102,7 @@ Para garantizar la estabilidad al ejecutar operaciones que consumen muchos recur
 - **Superposiciones programadas**: si el tick programado de un job se dispara mientras la ejecución anterior todavía está en curso, el programador omite el tick y programa inmediatamente la siguiente ejecución candidata.
 - **Colisiones de activación manual**: si un operador activa manualmente un job en ejecución a través de Corabase Studio o la API REST, la solicitud responde `409` con el código `CRON_JOB_ALREADY_EXECUTING`, protegiendo al worker activo. `details.log` es la entrada de omisión descrita a continuación.
 
-En cualquiera de los casos, se escribe una fila en `rebase.cron_logs`, por lo que la omisión queda en el
+En cualquiera de los casos, se escribe una fila en `cora.cron_logs`, por lo que la omisión queda en el
 historial de ejecuciones en lugar de solo en el registro del proceso:
 
 ```json
@@ -120,7 +120,7 @@ y ese es un patrón que solo se puede ver si las omisiones quedan registradas.
 
 El bloqueo se mantiene
 entre procesos, no solo dentro de uno. Cada ejecución —programada, manual o
-catch-up— toma un **lease de ejecución** en `rebase.cron_job_state` antes de que su handler
+catch-up— toma un **lease de ejecución** en `cora.cron_job_state` antes de que su handler
 se inicie, y lo libera cuando finaliza la ejecución. De este modo, una activación manual desde el proceso
 `api` mientras el worker está ejecutando el job responderá `409`, y un slot que vence
 mientras una ejecución manual retiene el lease en otro proceso se omite. La línea de registro

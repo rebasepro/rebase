@@ -1,5 +1,5 @@
 ---
-sourceHash: e0bc4dcd3c45357e
+sourceHash: b631df6bbb6bcfe6
 title: "API de Cron Jobs"
 sidebar_label: "API de Cron Jobs"
 ---
@@ -22,7 +22,7 @@ Consulta [Roles y alcances](/docs/backend/roles-and-scopes/).
 | `GET` | `/api/admin/cron` | Listar todos los cron jobs registrados |
 | `GET` | `/api/admin/cron/:id` | Obtener el estado de una tarea individual |
 | `POST` | `/api/admin/cron/:id/trigger` | Activar manualmente una tarea — `409` mientras ya se está ejecutando. `?async=1` responde `202` en cuanto la ejecución ha empezado |
-| `GET` | `/api/admin/cron/:id/logs` | Obtener el historial de ejecución (`?limit=N`), de los últimos 30 días. `503` cuando no se puede leer `rebase.cron_logs`, en lugar de un historial vacío |
+| `GET` | `/api/admin/cron/:id/logs` | Obtener el historial de ejecución (`?limit=N`), de los últimos 30 días. `503` cuando no se puede leer `cora.cron_logs`, en lugar de un historial vacío |
 | `PUT` | `/api/admin/cron/:id` | Pausar o reanudar una tarea en todos los procesos (`{ "enabled": false }`); `null` vuelve a seguir el código |
 
 ### Ejemplo: Listar todas las tareas

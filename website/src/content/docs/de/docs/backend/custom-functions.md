@@ -1,5 +1,5 @@
 ---
-sourceHash: 2895d389ea561ade
+sourceHash: 818ff6cb062af6ee
 title: Custom Functions
 sidebar_label: Custom Functions
 description: Fügen Sie benutzerdefinierte Hono-API-Endpunkte neben Ihren Corabase-CRUD-Routen hinzu. Automatisch aus einem Verzeichnis erkannt, mit vollem Zugriff auf die Backend-Instanz.
@@ -350,11 +350,11 @@ export default defineFunction((app, { rebase }) => {
 
 #### Was `dataAsAdmin` genau ist
 
-`rebase.dataAsAdmin` ist **auf Admin-Ebene beschränkt, umgeht jedoch nicht RLS**. Der Driver wird einmalig beim Booten mit `withAuth({ uid: "service", roles: ["admin"] })` konfiguriert, sodass jeder Lese- und Schreibvorgang innerhalb einer Transaktion ausgeführt wird, die zur eingeschränkten Rolle `rebase_user` mit `app.uid = 'service'` gewechselt hat. Ihre Richtlinien werden ausgewertet – und zwar gegen diese Identität.
+`rebase.dataAsAdmin` ist **auf Admin-Ebene beschränkt, umgeht jedoch nicht RLS**. Der Driver wird einmalig beim Booten mit `withAuth({ uid: "service", roles: ["admin"] })` konfiguriert, sodass jeder Lese- und Schreibvorgang innerhalb einer Transaktion ausgeführt wird, die zur eingeschränkten Rolle `cora_user` mit `app.uid = 'service'` gewechselt hat. Ihre Richtlinien werden ausgewertet – und zwar gegen diese Identität.
 
 Bei den meisten Projekten fällt dieser Unterschied nie auf, da die Standardrichtlinien, die Corabase in jede Tabelle einfügt, `serverContext() OR rolesOverlap(['admin'])` zulassen und die Service-Identität den zweiten Zweig erfüllt. Er wird jedoch in dem Moment relevant, in dem Sie eigene Richtlinien schreiben:
 
-- **`policy.serverContext()` ist dafür false.** Dieser Helper kompiliert zu `rebase.uid() IS NULL`, und die `uid` dieses Accessors lautet `'service'`. Eine Tabelle mit `defaultPolicies: false`, deren einzige Schreibregel `serverContext()` ist, verweigert einen `dataAsAdmin`-Schreibvorgang mit dem Postgres-Fehler `42501`, und ein Lesevorgang auf einer solchen Tabelle gibt **null Zeilen mit HTTP 200** zurück – die stumme Richtung. Schreiben Sie `rolesOverlap(["admin"])` (oder fügen Sie es hinzu), wenn Sie „mein Backend“ meinen.
+- **`policy.serverContext()` ist dafür false.** Dieser Helper kompiliert zu `cora.uid() IS NULL`, und die `uid` dieses Accessors lautet `'service'`. Eine Tabelle mit `defaultPolicies: false`, deren einzige Schreibregel `serverContext()` ist, verweigert einen `dataAsAdmin`-Schreibvorgang mit dem Postgres-Fehler `42501`, und ein Lesevorgang auf einer solchen Tabelle gibt **null Zeilen mit HTTP 200** zurück – die stumme Richtung. Schreiben Sie `rolesOverlap(["admin"])` (oder fügen Sie es hinzu), wenn Sie „mein Backend“ meinen.
 - **Die Reichweite entspricht der Reichweite eines `admin`-Benutzers.** Wenn einem Anwendungsbenutzer die Rolle `admin` gewährt wird, erhält er Zugriff auf genau dieselben Zeilen, die dieser Accessor sieht. Es handelt sich nicht um einen privaten Kanal.
 
 ### 3. `getSql(c)` – SQL als Aufrufer
@@ -377,11 +377,11 @@ export default defineFunction((app) => {
 ```
 Die Werte entsprechen denen von Postgres, wobei zwei so formatiert sind wie unter `/api/data`: Ein `timestamptz` ist RFC 3339 in UTC (`2026-11-18T10:52:23.500Z`), und ein `bigint` ist eine Zahl, wenn es in ein Safe Integer passt (über 2^53 bleibt es als String von Ziffern erhalten). Ein `numeric` ist ein String, sodass keine Nachkommastellen verloren gehen; casten Sie ihn in der Abfrage (`total::float8`), wenn Sie eine Zahl benötigen.
 
-Die Anweisung wird in der eigenen Transaktion des Aufrufers als eingeschränkte Rolle `rebase_user` mit dessen Identität ausgeführt – dieselbe Transaktion, die der benutzerspezifische Driver öffnet –, sodass die `rls`-Regeln Ihrer Tabellen über jede Zeile entscheiden, genau wie beim SDK. Eine Abfrage, die alle Zeilen anfordert, erhält nur die des Aufrufers.
+Die Anweisung wird in der eigenen Transaktion des Aufrufers als eingeschränkte Rolle `cora_user` mit dessen Identität ausgeführt – dieselbe Transaktion, die der benutzerspezifische Driver öffnet –, sodass die `rls`-Regeln Ihrer Tabellen über jede Zeile entscheiden, genau wie beim SDK. Eine Abfrage, die alle Zeilen anfordert, erhält nur die des Aufrufers.
 
 - **Standardmäßig schreibgeschützt.** Übergeben Sie `{ write: true }`, um Datensätze einzufügen, zu aktualisieren oder zu löschen; die Richtlinien für Insert und Update gelten weiterhin.
 - **Der Abfragetext gehört Ihnen; Werte gehören in `params`** (`$1`, `$2`, …). Die Identität des Aufrufers befindet sich in Transaktionseinstellungen, die durch SQL geändert werden könnten. Daher wird eine Anweisung, die dies tun könnte – `SET`, `RESET`, `set_config`, `pg_settings`, `DO`, mehr als ein Statement –, bereits vor der Ausführung mit `400 SQL_NOT_ALLOWED` abgewiesen. Das Interpolieren von Benutzereingaben in den Abfragetext würde diesen Schutzmechanismus auf die Probe stellen; tun Sie dies nicht.
-- **Was es mit dem SDK teilt.** Die Richtlinien sowie drei Regeln, die Postgres für beide anwendet: Eine [Materialized View](/docs/collections/views/#materialized-views) liefert ihre Zeilen nur an ihre berechtigten `roles` aus; eine Zeile einer Tabelle, die `tenant` deklariert, kann nicht zu einem anderen Mandanten verschoben werden, außer durch einen Aufrufer mit `bypassRoles` (`TENANT_IMMUTABLE`); und servereigene Funktionen (`rebase.record_history`, `rebase.enqueue_job`) werden verweigert. Eine Spalte, die der Aufrufer nicht lesen darf – `.private()` oder ein `.access({ read })`, das ihm fehlt –, wird aus den Zeilen entfernt, so wie die API sie entfernt, sofern es sich um eine direkte Referenz auf die Spalte handelt (`SELECT *`, `password_hash AS h`); ein daraus *berechneter* Wert (`md5(password_hash)`) wird nicht erkannt, berechnen Sie also nichts daraus.
+- **Was es mit dem SDK teilt.** Die Richtlinien sowie drei Regeln, die Postgres für beide anwendet: Eine [Materialized View](/docs/collections/views/#materialized-views) liefert ihre Zeilen nur an ihre berechtigten `roles` aus; eine Zeile einer Tabelle, die `tenant` deklariert, kann nicht zu einem anderen Mandanten verschoben werden, außer durch einen Aufrufer mit `bypassRoles` (`TENANT_IMMUTABLE`); und servereigene Funktionen (`cora.record_history`, `cora.enqueue_job`) werden verweigert. Eine Spalte, die der Aufrufer nicht lesen darf – `.private()` oder ein `.access({ read })`, das ihm fehlt –, wird aus den Zeilen entfernt, so wie die API sie entfernt, sofern es sich um eine direkte Referenz auf die Spalte handelt (`SELECT *`, `password_hash AS h`); ein daraus *berechneter* Wert (`md5(password_hash)`) wird nicht erkannt, berechnen Sie also nichts daraus.
 - **Was es nicht teilt.** `beforeQuery` und `afterRead`, Validierung, Save-Hooks und Historie befinden sich in Node und werden nicht ausgeführt.
 
 Aus einem Skript heraus bietet [`openCorabase`](/docs/backend/embedding-postgres-driver/) dasselbe: `(await rebase.withAuth(user)).sql(…)`.

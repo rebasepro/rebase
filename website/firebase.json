@@ -110,6 +110,26 @@
         "type": 301
       },
       {
+        "source": "/docs/upgrading/0-40",
+        "destination": "/docs/upgrading/0-39-to-0-40/",
+        "type": 301
+      },
+      {
+        "source": "/docs/upgrading/0-40/",
+        "destination": "/docs/upgrading/0-39-to-0-40/",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/upgrading/0-40",
+        "destination": "/:lang/docs/upgrading/0-39-to-0-40/",
+        "type": 301
+      },
+      {
+        "source": "/:lang(es|de|fr|it|pt)/docs/upgrading/0-40/",
+        "destination": "/:lang/docs/upgrading/0-39-to-0-40/",
+        "type": 301
+      },
+      {
         "source": "/docs/upgrading/0-21-to-next",
         "destination": "/docs/upgrading/0-21-to-0-23/",
         "type": 301

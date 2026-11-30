@@ -1,5 +1,5 @@
 ---
-sourceHash: c941bd9dc46ee05f
+sourceHash: 248bdaa35d935005
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable establece cómo la colección de una tabla difiere de lo que el CMS deriva: etiquetas, icono, vistas, kanban, ranuras de visualización, diseño de formularios, acciones y opciones por campo con componentes de React importados por valor. Cada opción, con su tipo y efecto."
@@ -445,7 +445,7 @@ sobre la anterior:
    pasada como `uiConfig`. Es un archivo en el frontend, editado manualmente (o por
    tu agente), por lo que se revisa y despliega con él.
 4. **Preferencias del espacio de trabajo**: lo que un administrador guarda en un despliegue, en la
-   tabla `rebase.ui_preferences` a través de
+   tabla `cora.ui_preferences` a través de
    [`/api/admin/ui-config`](/docs/backend/endpoints/). Escribirlas requiere
    `schema:write`.
 5. **Preferencias del usuario**: los anchos de columna propios de una persona, cambios de vista y

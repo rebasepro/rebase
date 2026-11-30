@@ -1,5 +1,5 @@
 ---
-sourceHash: 1ef123fb96a49bfd
+sourceHash: 887ac069cb53ba4c
 title: Corabase auf Hostman bereitstellen
 description: Ein rebase init-Projekt auf Hostman bereitstellen – App Platform mit Managed PostgreSQL und S3-Speicher oder ein Cloud-Server mit der projekteigenen Compose-Datei.
 sidebar_label: Hostman
@@ -32,14 +32,14 @@ Falls der Cluster TLS erfordert, fügen Sie am Ende `?sslmode=no-verify` an: ver
 
 #### Rolle erstellen, zu der Corabase wechselt
 
-Corabase setzt Row-Level Security durch, indem es bei jeder angemeldeten Anfrage zu einer eingeschränkten Rolle, `rebase_user`, wechselt. `gen_user` muss die Berechtigung haben, diese Rolle zu erstellen und zu ihr zu wechseln.
+Corabase setzt Row-Level Security durch, indem es bei jeder angemeldeten Anfrage zu einer eingeschränkten Rolle, `cora_user`, wechselt. `gen_user` muss die Berechtigung haben, diese Rolle zu erstellen und zu ihr zu wechseln.
 
 1. Weisen Sie `gen_user` auf dem Reiter **Users** des Clusters das **CREATE ROLE**-Privileg zu. Hostmans kleinste Konfiguration (1 CPU, 1 GB RAM, 20 GB) erlaubt das Hinzufügen von Benutzern oder Datenbanken nicht. Wenn das Zuweisen des Privilegs nicht möglich ist, wählen Sie die nächsthöhere Konfiguration.
 2. Verbinden Sie sich vor dem ersten Deployment einmalig als `gen_user` mittels `psql` und führen Sie Folgendes aus:
 
    ```sql
-   CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
-   GRANT rebase_user TO gen_user WITH SET TRUE, INHERIT FALSE;
+   CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;
+   GRANT cora_user TO gen_user WITH SET TRUE, INHERIT FALSE;
    ```
 
    Die Datenbank befindet sich in einem privaten Netzwerk; führen Sie dies also von einem Cloud-Server im selben Netzwerk aus oder aktivieren Sie für diesen Zeitraum den öffentlichen Zugriff.

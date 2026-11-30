@@ -1,5 +1,5 @@
 ---
-sourceHash: ca26ddbbd82e2354
+sourceHash: 951a0d0992f76699
 title: Auto-hébergement
 sidebar_label: Auto-hébergement
 description: Exécutez Corabase n'importe où avec l'image runtime officielle et le bundle de votre projet — Docker Compose, Fly, Railway ou un simple VPS.
@@ -118,7 +118,7 @@ Exécutez-le depuis un checkout local ou un job CI, pointé vers la base de donn
 Lorsque le provisionnement est désactivé, le runtime ne crée et ne modifie rien : aucune table, colonne, index, fonction, déclencheur (trigger), stratégie (policy), rôle ou privilège (grant). Cela vaut au démarrage et par la suite, y compris pour les tables qu'un processus servant du trafic crée normalement lors de leur première utilisation (clés d'idempotence, revendications de cron, compteurs de limitation de débit partagés). Il se contente de lire ce qui est présent :
 
 - **Tables d'authentification, ou colonne lue par l'authentification, manquantes :** le démarrage est refusé et chacune est listée.
-- **Le rôle de requête peut accéder à une table du framework** telle que `rebase.refresh_tokens` ou `rebase.api_keys` : le démarrage est refusé et affiche la commande `REVOKE` à exécuter. Un démarrage avec provisionnement révoque ces privilèges de lui-même. Avec le provisionnement désactivé, rien ne le fait.
+- **Le rôle de requête peut accéder à une table du framework** telle que `cora.refresh_tokens` ou `cora.api_keys` : le démarrage est refusé et affiche la commande `REVOKE` à exécuter. Un démarrage avec provisionnement révoque ces privilèges de lui-même. Avec le provisionnement désactivé, rien ne le fait.
 - **Table optionnelle manquante** (clés d'API, clés d'idempotence, revendications cron, compteurs de rate-limit, présence, historique des métriques) : cette fonctionnalité est désactivée et les logs indiquent la table requise.
 - **Table déclarée non protégée par la base de données** — sécurité au niveau des lignes (RLS) désactivée, aucune des stratégies déclarées n'est présente, ou stratégie restrictive déclarée manquante : cette table n'est pas servie (si une stratégie permissive manque, la table est servie avec un avertissement au démarrage la mentionnant). Une requête la ciblant répond `503 TABLE_WITHHELD`, et les logs de démarrage indiquent le SQL qui la protège (ou suggèrent `cora db push`). Les autres tables sont servies et le démarrage continue. Une table de jonction many-to-many est vérifiée de la même manière : si la base de données ne la protège pas, les tables dont les relations l'utilisent sont retenues, et `TABLE_WITHHELD` nomme la jonction. Une table dont la relation `via` transite par une table retenue est également retenue, et le message indique la relation. Cela s'applique également avec `CORABASE_MIGRATE_ON_BOOT=none`, ainsi que lors d'un rafraîchissement de schéma à chaud. Une table dont l'accès est géré directement par l'application spécifie `rlsRequired: false` pour être servie malgré tout ([comment faire](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)).
 

@@ -82,7 +82,7 @@ A request made with a key passes two checks, and both must allow it:
    write `orders` and nothing else.
 2. **Row-level security**, checked by the database. A key never bypasses it. A
    service key runs as `uid: "api-key:<id>"` with the role `service`, plus any
-   `roles` it was given. Owner-style rules (`owner_id = rebase.uid()`) never
+   `roles` it was given. Owner-style rules (`owner_id = cora.uid()`) never
    match it.
 
 So a key holding `data:read` can still get empty results. That is RLS working,
@@ -95,7 +95,7 @@ This is the step that makes a correctly scoped key look broken. The RLS policy
 Corabase adds to every table by default compiles to:
 
 ```sql
-(SELECT (rebase.uid() IS NULL) OR (string_to_array(rebase.roles(), ',') && ARRAY['admin']))
+(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))
 ```
 
 That is the server context, or an admin. A service key with no `admin` role
@@ -109,7 +109,7 @@ rls: [
 ]
 ```
 
-Because `rebase.uid()` carries the key's id, a rule can also scope rows to one
+Because `cora.uid()` carries the key's id, a rule can also scope rows to one
 key:
 
 ```ts

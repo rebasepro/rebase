@@ -1,5 +1,5 @@
 ---
-sourceHash: 281f3aa9a222b30c
+sourceHash: c58c7b0fe66341bf
 title: Hintergrund-Jobs
 sidebar_label: Hintergrund-Jobs
 description: Eine dauerhafte, Postgres-gestützte Job-Queue – Arbeit, die einen Neustart übersteht, mit Backoff wiederholt wird und bei Fehlschlägen erhalten bleibt, anstatt verworfen zu werden.
@@ -7,7 +7,7 @@ description: Eine dauerhafte, Postgres-gestützte Job-Queue – Arbeit, die eine
 
 ## Übersicht
 
-Ein Job ist eine Zeile in `rebase.jobs`. Er wird von genau einem Worker beansprucht, mit einer zunehmenden Verzögerung wiederholt, wenn sein Handler einen Fehler wirft, und verbleibt in der Tabelle, wenn er endgültig aufgibt, damit jemand ihn untersuchen kann.
+Ein Job ist eine Zeile in `cora.jobs`. Er wird von genau einem Worker beansprucht, mit einer zunehmenden Verzögerung wiederholt, wenn sein Handler einen Fehler wirft, und verbleibt in der Tabelle, wenn er endgültig aufgibt, damit jemand ihn untersuchen kann.
 
 Es muss nichts installiert und nichts neben Postgres ausgeführt werden. Ein Job, der innerhalb einer Transaktion eingereiht wird, die zurückgerollt wird, wurde nie eingereiht.
 
@@ -78,7 +78,7 @@ Ein Handler schlägt fehl, indem er einen Fehler wirft (`throw`). Es gibt kein `
 
 ```sql
 SELECT task, attempts, last_error, updated_at
-FROM rebase.jobs WHERE status = 'failed'
+FROM cora.jobs WHERE status = 'failed'
 ORDER BY updated_at DESC;
 ```
 
@@ -144,7 +144,7 @@ dispatcher.setWebhooks(myWebhooks);
 jobQueue?.register(WEBHOOK_DELIVERY_TASK, ctx => dispatcher.deliverQueuedJob(ctx.payload as never, ctx));
 ```
 
-Nur die **ID** des Webhooks wird im Job gespeichert, niemals der Webhook selbst – dessen Signierungsgeheimnis (Signing Secret) würde sonst so lange im Klartext in `rebase.jobs` verbleiben, wie die Retention die Zeile aufbewahrt; zudem sollte ein Webhook, der zwischen dem Einreihen und der Zustellung bearbeitet wurde, mit dem aktuellen Stand gesendet werden. Die Übergabe von `ctx` als zweites Argument sorgt dafür, dass jeder Versuch sein eigenes `X-Webhook-Attempt` sendet; jeder Versuch einer bestimmten Zustellung sendet dasselbe `X-Webhook-Delivery`, sodass ein Empfänger die Wiederholungsversuche deduplizieren kann.
+Nur die **ID** des Webhooks wird im Job gespeichert, niemals der Webhook selbst – dessen Signierungsgeheimnis (Signing Secret) würde sonst so lange im Klartext in `cora.jobs` verbleiben, wie die Retention die Zeile aufbewahrt; zudem sollte ein Webhook, der zwischen dem Einreihen und der Zustellung bearbeitet wurde, mit dem aktuellen Stand gesendet werden. Die Übergabe von `ctx` als zweites Argument sorgt dafür, dass jeder Versuch sein eigenes `X-Webhook-Attempt` sendet; jeder Versuch einer bestimmten Zustellung sendet dasselbe `X-Webhook-Delivery`, sodass ein Empfänger die Wiederholungsversuche deduplizieren kann.
 
 Eine Zustellung, die der Dispatcher verweigert (ein Loopback-, Link-Local-, privates oder Nicht-`http(s)`-Ziel), oder eine, die der Empfänger mit einem Redirect beantwortet, schlägt jedes Mal auf die gleiche Weise fehl. Sie wird nach einem Versuch als Dead-Letter markiert, mit der Begründung in `last_error`. Jeder andere Fehlschlag wird wie jeder andere Job wiederholt.
 

@@ -8,7 +8,7 @@ The control plane's half lives in `saas` and is specified in
 
 ## Why
 
-A cron job's run history is persisted to the app's own `rebase.cron_logs`
+A cron job's run history is persisted to the app's own `cora.cron_logs`
 table and served by `GET /api/admin/cron/:id/logs` behind the admin gate. That
 gate accepts three credentials: an admin user of the app, an `rk_` key, or the
 service key. A project owner signed in with `cora cloud login` is a user of

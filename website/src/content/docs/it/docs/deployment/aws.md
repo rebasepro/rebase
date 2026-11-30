@@ -1,5 +1,5 @@
 ---
-sourceHash: 06c2405e789d984c
+sourceHash: fdfa2d42abc932c3
 title: Distribuzione di Corabase su AWS
 description: Distribuisci la tua istanza Corabase in modo sicuro su Amazon Web Services utilizzando RDS e AWS App Runner con una forte attenzione all'Europa.
 sidebar_label: AWS
@@ -17,10 +17,10 @@ Nulla in questa pagina è specifico di AWS per quanto riguarda il tuo progetto. 
 2. Fai clic su **Create database** e seleziona **Standard create**.
 3. Scegli il motore **PostgreSQL**.
 4. In Templates, scegli **Production** o **Free tier/Dev** a seconda del tuo carico di lavoro.
-5. Crea un Master Username (ad es. `rebase_admin`) e genera una Master Password sicura.
+5. Crea un Master Username (ad es. `corabase_owner`; non `cora_admin` né `cora_user`, che sono ruoli creati da Corabase) e genera una Master Password sicura.
 6. In Connectivity, assicurati che il database sia collocato all'interno di un **VPC** a cui la tua futura istanza di App Runner possa accedere in modo sicuro (oppure rendilo accessibile pubblicamente se controlli rigorosamente gli intervalli IP in ingresso).
 7. Una volta eseguito il provisioning, annota l'**Endpoint address** e componi il tuo URI:
-   `postgresql://rebase_admin:YOUR_PASSWORD@YOUR_ENDPOINT:5432/postgres`
+   `postgresql://corabase_owner:YOUR_PASSWORD@YOUR_ENDPOINT:5432/postgres`
 
 Se le tue tabelle dichiarano una colonna `col.vector()`, l'istanza richiede l'estensione `pgvector` — RDS la include, ma deve essere abilitata: `CREATE EXTENSION vector;` sul database, una sola volta.
 

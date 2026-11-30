@@ -10,6 +10,10 @@ Corabase implements RLS by scoping the DataDriver via `withAuth()` before each r
    - `cora.uid()` — the user's ID
    - `cora.jwt()` — the JWT claims
    - `cora.roles()` — the user's role IDs
+
+   Before 0.40 these were `rebase.uid()` and friends. A database moved to 0.40 keeps a
+   `rebase` compatibility schema whose wrappers call the `cora` functions, so old SQL
+   still works — but write `cora.*`, and requests run as `cora_user`, not `rebase_user`.
 4. All subsequent queries in that request use the scoped driver with RLS policies applied.
 
 ### Fail-Closed Security

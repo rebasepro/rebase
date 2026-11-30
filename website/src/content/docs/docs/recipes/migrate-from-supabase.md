@@ -33,13 +33,13 @@ cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 |---|---|
 | `owner_id uuid default auth.uid()` | `col.text().onCreateUser().userId()`: the server writes the caller's id |
 | `owner_id uuid references auth.users(id)` | `col.text().userId()`, and the foreign key listed under "Not carried over" |
-| `auth.uid()` in a policy | `rebase.uid()` |
+| `auth.uid()` in a policy | `cora.uid()` |
 | `TO authenticated` / `TO anon` | the role is dropped and the rule requires a signed-in / signed-out caller |
 | a policy only `TO service_role` | dropped: server code runs in the server's own context |
 | plain indexes | the table's `indexes` |
 
-User-id columns become `text` because `rebase.users.id` and `rebase.uid()` are
-text: a `uuid` column compared with `rebase.uid()` in a policy fails.
+User-id columns become `text` because `cora.users.id` and `cora.uid()` are
+text: a `uuid` column compared with `cora.uid()` in a policy fails.
 
 The run ends with a list of what it did **not** carry over (functions,
 triggers, extensions, CHECK constraints, other indexes, composite foreign keys)
@@ -59,7 +59,7 @@ cora db push
 ## 3. Apply the SQL objects
 
 Edit `backend/sql/_introspected-left-behind.sql` the way the tables were
-edited: `auth.uid()` → `rebase.uid()`, `auth.users` → `rebase.users`, no
+edited: `auth.uid()` → `cora.uid()`, `auth.users` → `cora.users`, no
 `GRANT … TO anon, authenticated`. Functions that called `pg_net` are better as a
 [custom function](/docs/backend/custom-functions/). Make every statement safe to
 run again (`DROP TRIGGER IF EXISTS` before each `CREATE TRIGGER`), then rename
@@ -72,7 +72,7 @@ cora db push
 
 `cora db push` applies every `.sql` file in `backend/sql` in name order, after
 the tables and before the policies, and records each by hash in
-`rebase.sql_files`, so a file runs again only when it changes. A deploy applies
+`cora.sql_files`, so a file runs again only when it changes. A deploy applies
 them the same way (step 8).
 
 A function the browser called with `supabase.rpc('fn')` is declared with

@@ -6,11 +6,12 @@ description: What breaks when you move an existing app to the current release, a
 
 # Upgrading an existing app
 
-Fourteen hops, newest first. Start at the one above the version you are on and work
+Fifteen hops, newest first. Start at the one above the version you are on and work
 downwards — or, if you are coming from 0.12, start at the bottom and work up.
 
 | You are on | Read | What it does to you |
 |---|---|---|
+| **0.39** | [0.39 → 0.40](/docs/upgrading/0-39-to-0-40/) | The database side is `cora` too: the first provisioning boot (or `cora db push`) renames the `rebase` schema to `cora` in place, the helpers are `cora.uid()` and friends, and requests run as `cora_user`. The old names keep working through a `rebase` compatibility schema, and 0.39 refuses to boot on the moved database. A connection that cannot create roles needs `cora_user` created first. |
 | **0.32 – 0.38** | [0.38 → 0.39](/docs/upgrading/0-38-to-0-39/) | Rebase is now Corabase: the packages are `@corabase/*` and the command is `cora`, so run `pnpm dlx @corabase/cli upgrade` to move the dependencies and rewrite the imports; the old names keep working. The users table's admin policies are written `TO public`, and the next provisioning boot or `cora db push` swaps them. 0.32 to 0.38 declare no breaking change of their own. |
 | **0.31** | [the 0.32.0 changelog](/docs/changelog/) | 0.32 declares no breaking change: bump every `@corabase` package. Two things a script notices: a destructive CLI command (`api-keys revoke`, `db branch delete`, `cloud env unset`, `cloud compute set`, …) asks first, and with no terminal or under `--json` it refuses with `confirmation_required` until you pass `--yes`; and the local MCP server's `rebase_cloud_deploy`, `rebase_cloud_env_set`, `rebase_cloud_rollback` and `rebase_cloud_provision` act only with `confirm: true`. `REALTIME_CDC=auto` now reads the write-ahead log where the database allows it; set `REALTIME_CDC=trigger` to keep trigger capture. |
 | **0.30** | [0.30 → 0.31](/docs/upgrading/0-30-to-0-31/) | Tables in `backend/schema` (`defineTable`) replace `config/collections`, and there is no config package: run `cora migrate collections-to-tables`, which moves the project and proves the generated SQL unchanged. The admin panel renders the tables the server serves, customized from `frontend/src/cms`; the SDK says `data.table(slug)` and `tables: tablesDictionary`; bundles are format 3, so rebuild before deploying; MongoDB is retired. |
@@ -110,7 +111,7 @@ packages nor the type system will tell you: the change lives in the database, an
 
 ## Rolling back a release
 
-Before you roll back to a release older than the one that introduced admin-request companions (see the [changelog](/docs/changelog/)), make them inert. An older runtime never drops a companion, so a rule you change after the rollback would keep admitting every admin to every row. Run `REVOKE rebase_admin_request FROM rebase_user_admin;` once per admin request role, or drop the `_ar_` policies. [Admin reads use the owner's indexes](/docs/deployment/existing-database/#admin-reads-use-the-owners-indexes) explains them.
+Before you roll back to a release older than the one that introduced admin-request companions (see the [changelog](/docs/changelog/)), make them inert. An older runtime never drops a companion, so a rule you change after the rollback would keep admitting every admin to every row. Run `REVOKE cora_admin_request FROM cora_user_admin;` once per admin request role, or drop the `_ar_` policies. [Admin reads use the owner's indexes](/docs/deployment/existing-database/#admin-reads-use-the-owners-indexes) explains them.
 
 ## Related
 

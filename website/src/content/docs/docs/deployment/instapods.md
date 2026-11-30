@@ -49,17 +49,17 @@ The second command prints the credentials: host `localhost`, port `5432`, user a
 postgresql://instapod:<password>@localhost:5432/instapod
 ```
 
-Then create the role Corabase runs signed-in requests as. Corabase enforces row-level security by switching each request to a restricted role, `rebase_user`, and the `instapod` user needs permission to switch into it. Create it once as the Postgres superuser, before the first deploy:
+Then create the role Corabase runs signed-in requests as. Corabase enforces row-level security by switching each request to a restricted role, `cora_user`, and the `instapod` user needs permission to switch into it. Create it once as the Postgres superuser, before the first deploy:
 
 ```bash
 instapods ssh my-app
-sudo -u postgres psql -d instapod -c "CREATE ROLE rebase_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;" -c "GRANT rebase_user TO instapod;"
+sudo -u postgres psql -d instapod -c "CREATE ROLE cora_user NOLOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT;" -c "GRANT cora_user TO instapod;"
 exit
 ```
 
 The runtime does the rest at first start: the grants and policies on your tables belong to `instapod`, which owns its database.
 
-Do this even if the runtime could create the role itself. A user that is allowed to create roles but is not a superuser gets, on PostgreSQL 16 and newer, a membership in the role it created that does not let it switch into it. Boot then succeeds, and every signed-in request fails with `DB_PERMISSION_DENIED`. If that has already happened, run `GRANT rebase_user TO instapod WITH SET TRUE;` the same way and restart the app.
+Do this even if the runtime could create the role itself. A user that is allowed to create roles but is not a superuser gets, on PostgreSQL 16 and newer, a membership in the role it created that does not let it switch into it. Boot then succeeds, and every signed-in request fails with `DB_PERMISSION_DENIED`. If that has already happened, run `GRANT cora_user TO instapod WITH SET TRUE;` the same way and restart the app.
 
 ## 4. Set the environment
 
@@ -116,7 +116,7 @@ Open the pod's URL. One process serves the admin panel at `/` and the API at `/a
 
 The first start creates every table it needs, your tables included, along with their row-level security policies. There is no migration to run first.
 
-If the log says `Failed to create the "rebase_user" role`, the step at the end of [Add PostgreSQL](#3-add-postgresql) was skipped: run it, then `instapods pods restart my-app`.
+If the log says `Failed to create the "cora_user" role`, the step at the end of [Add PostgreSQL](#3-add-postgresql) was skipped: run it, then `instapods pods restart my-app`.
 
 ## File storage
 

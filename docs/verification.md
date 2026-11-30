@@ -39,12 +39,12 @@ Six defects were found by writing the properties below, in code that already had
 passing example suites. Four were on paths that write to a database.
 
 **A raw `using:` clause could compile to an unconditional grant.** `sqlToPolicy`
-tested for a `rebase.uid()` call with an unanchored regex, so an operand that
+tested for a `cora.uid()` call with an unanchored regex, so an operand that
 merely *contained* one was replaced wholesale by the call — discarding whatever
-surrounded it, including a leading `NOT (`. `NOT (rebase.uid() = rebase.uid())`
-parsed as `rebase.uid() = rebase.uid()`: a deny became an unconditional allow.
+surrounded it, including a leading `NOT (`. `NOT (cora.uid() = cora.uid())`
+parsed as `cora.uid() = cora.uid()`: a deny became an unconditional allow.
 The realistic spelling is a defensive hand-written rule with a uid call on both
-sides, `COALESCE(rebase.uid(), '') = COALESCE(owner_id, rebase.uid())`, which
+sides, `COALESCE(cora.uid(), '') = COALESCE(owner_id, cora.uid())`, which
 collapsed to the same tautology. This is not confined to the admin UI —
 `securityRuleToConditions` feeds a rule's raw `using:` through this parser and
 the Postgres generators compile the result, so the tautology was written into
@@ -152,7 +152,7 @@ question — does anything hand one function's domain to the other?
 
 The pattern worth noticing: every one is a case a reasonable person would not
 have put in a fixture. Nobody writes `O'Brien` into a policy test by accident,
-and nobody writes `NOT (rebase.uid() = rebase.uid())` at all — but the generator
+and nobody writes `NOT (cora.uid() = cora.uid())` at all — but the generator
 does, because it does not know which inputs are interesting.
 
 ## What is verified now
@@ -269,7 +269,7 @@ team you belong to" to "documents, if you belong to any team". It compiles, it
 runs, it returns rows.
 
 So the policy is installed as a real `CREATE POLICY`, read back as each user
-through `rebase_user`, and compared with a reference computed in JavaScript from
+through `cora_user`, and compared with a reference computed in JavaScript from
 the same fixture. The suite also installs the collapsed version on purpose and
 shows it behaving differently — otherwise the assertions would pass equally
 against a compiler that had regressed some other way into denying rows, and the

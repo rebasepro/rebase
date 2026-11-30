@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ad66554e31ae57e
+sourceHash: 61ed75ddc58be04e
 title: "Guida: Migrazione da Supabase"
 sidebar_label: Migrazione da Supabase
 description: "Sposta un progetto Supabase su Corabase: effettua l'introspezione dello schema, applica gli oggetti SQL che non sono tabelle, copia i dati mantenendo gli ID utente, porta le edge function ed effettua il deployment, tutto da CLI."
@@ -34,13 +34,13 @@ cora schema introspect --database-url "$SUPABASE_DB_URL" --from supabase
 |---|---|
 | `owner_id uuid default auth.uid()` | `col.text().onCreateUser().userId()`: il server scrive l'ID del chiamante |
 | `owner_id uuid references auth.users(id)` | `col.text().userId()`, e la chiave esterna elencata sotto "Not carried over" |
-| `auth.uid()` in a policy | `rebase.uid()` |
+| `auth.uid()` in a policy | `cora.uid()` |
 | `TO authenticated` / `TO anon` | il ruolo viene rimosso e la regola richiede un chiamante autenticato / non autenticato |
 | a policy only `TO service_role` | rimossa: il codice lato server viene eseguito nel contesto del server stesso |
 | plain indexes | gli `indexes` della tabella |
 
-Le colonne degli ID utente diventano `text` perché `rebase.users.id` e `rebase.uid()` sono
-di tipo text: il confronto tra una colonna `uuid` e `rebase.uid()` in una policy fallirebbe.
+Le colonne degli ID utente diventano `text` perché `cora.users.id` e `cora.uid()` sono
+di tipo text: il confronto tra una colonna `uuid` e `cora.uid()` in una policy fallirebbe.
 
 L'esecuzione termina con un elenco di ciò che **non** è stato trasferito (funzioni,
 trigger, estensioni, vincoli CHECK, altri indici, chiavi esterne composite)
@@ -60,7 +60,7 @@ cora db push
 ## 3. Applica gli oggetti SQL
 
 Modifica `backend/sql/_introspected-left-behind.sql` nello stesso modo in cui sono state
-modificate le tabelle: `auth.uid()` → `rebase.uid()`, `auth.users` → `rebase.users`, niente
+modificate le tabelle: `auth.uid()` → `cora.uid()`, `auth.users` → `cora.users`, niente
 `GRANT … TO anon, authenticated`. Le funzioni che chiamavano `pg_net` sono più indicate come
 [custom function](/docs/backend/custom-functions/). Rendi ogni istruzione sicura da
 eseguire nuovamente (`DROP TRIGGER IF EXISTS` prima di ciascun `CREATE TRIGGER`), quindi rinomina
@@ -73,7 +73,7 @@ cora db push
 
 `cora db push` applica tutti i file `.sql` in `backend/sql` in ordine alfabetico, dopo
 le tabelle e prima delle policy, e ne registra ciascuno tramite hash in
-`rebase.sql_files`, così che un file venga eseguito nuovamente solo se modificato. Un deploy li
+`cora.sql_files`, così che un file venga eseguito nuovamente solo se modificato. Un deploy li
 applica allo stesso modo (passaggio 8).
 
 Una funzione che il browser richiamava con `supabase.rpc('fn')` viene dichiarata con

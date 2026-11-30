@@ -1,5 +1,5 @@
 ---
-sourceHash: 395b259dcf098704
+sourceHash: 239d88428649dd18
 title: Historial de entidades
 sidebar_label: Historial de entidades
 description: Rastrea cada cambio en tus entidades con un registro de auditoría completo — quién cambió qué, cuándo y la entidad completa antes y después.
@@ -65,7 +65,7 @@ Una vista no puede rastrear el historial: nunca se escribe.
 
 ## Cómo funciona
 
-1. El backend crea una tabla `rebase.entity_history` automáticamente.
+1. El backend crea una tabla `cora.entity_history` automáticamente.
 2. En cada creación, actualización o eliminación, se registra una entrada con:
    - ID de la entidad y el slug de la tabla (en `table_name`)
    - Los valores de la entidad después del cambio (`values`; para una eliminación, la entidad
@@ -141,7 +141,7 @@ La retención se aplica en dos lugares:
 GET /api/data/:slug/:entityId/history
 ```
 
-Devuelve una lista de entradas de historial para una entidad específica, ordenadas por la más reciente primero. Las entradas que registra una transacción — una creación y la actualización posterior en un solo `_batch`, una reversión y su respectiva reversión — se devuelven en el orden en que se escribieron: el `updated_at` de cada entrada es posterior a la entrada previa de la fila. Una base de datos existente obtiene esto con su próximo arranque de aprovisionamiento, o con una ejecución con `CORABASE_PROVISION_ONLY=true`, lo que reemplaza la función `rebase.record_history`; un despliegue que nunca se aprovisiona mantiene el orden anterior hasta entonces. Las entradas registradas antes de eso conservan su orden.
+Devuelve una lista de entradas de historial para una entidad específica, ordenadas por la más reciente primero. Las entradas que registra una transacción — una creación y la actualización posterior en un solo `_batch`, una reversión y su respectiva reversión — se devuelven en el orden en que se escribieron: el `updated_at` de cada entrada es posterior a la entrada previa de la fila. Una base de datos existente obtiene esto con su próximo arranque de aprovisionamiento, o con una ejecución con `CORABASE_PROVISION_ONLY=true`, lo que reemplaza la función `cora.record_history`; un despliegue que nunca se aprovisiona mantiene el orden anterior hasta entonces. Las entradas registradas antes de eso conservan su orden.
 
 ```json
 {
@@ -222,7 +222,7 @@ entidad. Antes de esto, el historial de una entidad que nunca más se volvía a 
 todas las eliminadas — no se purgaba en absoluto. El barrido:
 
 - se ejecuta en una instancia del clúster por hora, en los procesos que ejecutan las
-  tareas programadas (reclama su hora en `rebase.cron_claims`, como lo hace una ejecución de cron),
+  tareas programadas (reclama su hora en `cora.cron_claims`, como lo hace una ejecución de cron),
   inicialmente cuando el backend se inicia;
 - elimina en lotes de 5.000 entradas, una sentencia para cada uno, hasta que un lote devuelva
   menos elementos, omitiendo las entradas que otro barrido mantiene bloqueadas — por lo que un primer barrido sobre un

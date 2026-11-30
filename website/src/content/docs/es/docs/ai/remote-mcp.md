@@ -1,5 +1,5 @@
 ---
-sourceHash: db8a7cbf22bda261
+sourceHash: 0c88506a66abb95e
 title: El endpoint remoto de MCP
 sidebar_label: Endpoint remoto de MCP
 description: Sirve MCP desde un backend desplegado en /mcp, para que las personas que usan tu app puedan conectar Claude o Cursor como ellas mismas — OAuth con pantalla de consentimiento, diecisiete herramientas bajo tres alcances, cada llamada bajo su propia seguridad a nivel de fila.
@@ -181,7 +181,7 @@ lo ve, con instrucciones sobre cómo activarlo.
   las apps que el llamador puede abrir, `open_app` abre una como lo haría `show_app`, y
   `delete_app` la elimina. Ver una app no significa acceder a sus datos: una app
   abierta lee y escribe a través de las herramientas anteriores, como quienquiera que la abra, bajo
-  su RLS. Las apps residen en `rebase.saved_apps`, que el backend crea
+  su RLS. Las apps residen en `cora.saved_apps`, que el backend crea
   la primera vez que una herramienta lo utiliza y no se concede a ningún usuario final.
   El panel de administración abre las mismas apps: añade `savedAppsView` de
   `@corabase/cms` a tus `views`. Ejecuta una app en un iframe aislado (sandboxed)

@@ -1,5 +1,5 @@
 ---
-sourceHash: 88cfa24bf7617a47
+sourceHash: 608b65a643affb80
 title: Branching de base de données
 sidebar_label: Branching
 description: Créez des branches de base de données isolées pour le développement, le staging et les tests à l'aide de CREATE DATABASE ... TEMPLATE de PostgreSQL — des copies instantanées et fidèles à 100 % sans interruption de service.
@@ -89,12 +89,12 @@ Il n'existe aucun moyen de contourner cela dans PostgreSQL lui-même ; `CREATE D
 
 ## Schéma des métadonnées
 
-Les configurations de branche sont stockées dans la base de données par défaut sous la table `rebase.branches`, qui est provisionnée lors de l'initialisation (bootstrapping) :
+Les configurations de branche sont stockées dans la base de données par défaut sous la table `cora.branches`, qui est provisionnée lors de l'initialisation (bootstrapping) :
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.branches (
+CREATE TABLE IF NOT EXISTS cora.branches (
     name         TEXT PRIMARY KEY,              -- Branch name as given (letters, digits, underscores, hyphens)
     db_name      TEXT NOT NULL UNIQUE,          -- Actual PostgreSQL database name (prefixed with 'rb_')
     parent_db    TEXT NOT NULL,                 -- Source database cloned from
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS rebase.branches (
 ```
 
 Un serveur fonctionnant sur une branche conserve les branches dans la base de données à partir de laquelle la branche a été
-copiée. La table `rebase.branches` propre à la branche n'est qu'un instantané (snapshot), pris avant
+copiée. La table `cora.branches` propre à la branche n'est qu'un instantané (snapshot), pris avant
 que sa ligne ne soit écrite. Ainsi, `cora dev` sur un checkout [basculé](#intégration-cli)
 définit `CORABASE_BRANCH_PARENT_DATABASE` sur la base de données désignée par `.env`, et un serveur
 avec cette variable lit et écrit le registre à cet endroit, et copie par défaut les nouvelles branches
@@ -175,7 +175,7 @@ const info = await admin.getBranchInfo("feature_oauth");
 
 ### Supprimer une branche
 
-Supprime la base de données cible du serveur et nettoie son enregistrement dans la table de métadonnées `rebase.branches`.
+Supprime la base de données cible du serveur et nettoie son enregistrement dans la table de métadonnées `cora.branches`.
 
 ```typescript
 await admin.deleteBranch("feature_oauth");

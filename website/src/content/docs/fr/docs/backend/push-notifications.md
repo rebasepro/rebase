@@ -1,5 +1,5 @@
 ---
-sourceHash: 7ada8cdb619abbe2
+sourceHash: ca566b7435b4fa0a
 title: Notifications push
 sidebar_label: Notifications push
 description: Web Push vers les navigateurs de vos utilisateurs — Chrome, Firefox, Edge et Safari sur iPhone, iPad et Mac — envoyé depuis des fonctions et des tâches cron avec rebase.push.
@@ -38,7 +38,7 @@ await initializeCorabaseBackend({
 });
 ```
 
-Cela crée la table `rebase.push_subscriptions` au démarrage et monte les routes sous `/api/push`.
+Cela crée la table `cora.push_subscriptions` au démarrage et monte les routes sous `/api/push`.
 
 ### Clés
 
@@ -232,7 +232,7 @@ export default defineCron({
 });
 ```
 
-Lorsqu'un navigateur se désabonne ou que son service de push le supprime, sa ligne dans `rebase.push_subscriptions` disparaît, et `sendToSubscriptions` ignore un identifiant qu'il ne possède plus. Votre propre ligne persiste jusqu'à ce que vous la supprimiez. Comparez avec `subscriptionsOf(userId)` lors de vos opérations de nettoyage.
+Lorsqu'un navigateur se désabonne ou que son service de push le supprime, sa ligne dans `cora.push_subscriptions` disparaît, et `sendToSubscriptions` ignore un identifiant qu'il ne possède plus. Votre propre ligne persiste jusqu'à ce que vous la supprimiez. Comparez avec `subscriptionsOf(userId)` lors de vos opérations de nettoyage.
 
 ## Routes
 
@@ -260,9 +260,9 @@ await initializeCorabaseBackend({
 
 ## La table
 
-`rebase.push_subscriptions` comporte une ligne par navigateur : `id` (un hash de l'endpoint), `user_id`, `endpoint`, les clés `p256dh` et `auth` du navigateur, `lang`, `user_agent`, `created_at`, `updated_at` et `last_sent_at`.
+`cora.push_subscriptions` comporte une ligne par navigateur : `id` (un hash de l'endpoint), `user_id`, `endpoint`, les clés `p256dh` et `auth` du navigateur, `lang`, `user_agent`, `created_at`, `updated_at` et `last_sent_at`.
 
-Le serveur l'alimente. La sécurité au niveau des lignes (Row-Level Security ou RLS) limite les rôles de requête à la lecture et à la suppression de leurs propres lignes (`user_id = rebase.uid()`), ainsi [le SQL exécuté en tant qu'appelant](/docs/backend/scripts/) voit les navigateurs de cet utilisateur et ceux de personne d'autre, et ne peut rien insérer.
+Le serveur l'alimente. La sécurité au niveau des lignes (Row-Level Security ou RLS) limite les rôles de requête à la lecture et à la suppression de leurs propres lignes (`user_id = cora.uid()`), ainsi [le SQL exécuté en tant qu'appelant](/docs/backend/scripts/) voit les navigateurs de cet utilisateur et ceux de personne d'autre, et ne peut rien insérer.
 
 ## Envoi via un autre service
 

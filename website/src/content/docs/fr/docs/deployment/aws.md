@@ -1,5 +1,5 @@
 ---
-sourceHash: 06c2405e789d984c
+sourceHash: fdfa2d42abc932c3
 title: Déployer Corabase sur AWS
 description: Déployez votre instance Corabase en toute sécurité sur Amazon Web Services à l'aide de RDS et AWS App Runner, avec une forte orientation européenne.
 sidebar_label: AWS
@@ -17,10 +17,10 @@ Rien sur cette page n'est spécifique à AWS concernant votre projet. Un déploi
 2. Cliquez sur **Create database** et sélectionnez **Standard create**.
 3. Choisissez le moteur **PostgreSQL**.
 4. Sous Templates, choisissez **Production** ou **Free tier/Dev** selon votre charge.
-5. Créez un Master Username (par ex., `rebase_admin`) et générez un Master Password sécurisé.
+5. Créez un Master Username (par ex., `corabase_owner` ; pas `cora_admin` ni `cora_user`, qui sont des rôles que Corabase crée) et générez un Master Password sécurisé.
 6. Sous Connectivity, assurez-vous que la base de données est placée dans un **VPC** auquel votre future instance App Runner pourra accéder en toute sécurité (ou rendez-la accessible publiquement si vous contrôlez strictement les plages d'adresses IP entrantes).
 7. Une fois provisionnée, notez l'**Endpoint address** et assemblez votre URI :
-   `postgresql://rebase_admin:YOUR_PASSWORD@YOUR_ENDPOINT:5432/postgres`
+   `postgresql://corabase_owner:YOUR_PASSWORD@YOUR_ENDPOINT:5432/postgres`
 
 Si vos tables déclarent une colonne `col.vector()`, l'instance nécessite l'extension `pgvector` — RDS la fournit, mais elle doit être activée : exécutez `CREATE EXTENSION vector;` une seule fois sur la base de données.
 

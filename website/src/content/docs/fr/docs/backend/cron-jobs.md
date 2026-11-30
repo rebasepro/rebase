@@ -1,5 +1,5 @@
 ---
-sourceHash: 9f633841b1cf97ee
+sourceHash: b12aef88923f5e74
 title: Tâches Cron
 sidebar_label: Tâches Cron
 description: Planifiez des tâches d'arrière-plan récurrentes avec le système de tâches cron intégré de Corabase. Définissez des tâches sous forme de fichiers TypeScript, surveillez-les dans Studio et gérez-les via l'API REST.
@@ -80,7 +80,7 @@ C'est tout. Corabase va :
 
 1. Scanner le répertoire à la recherche de fichiers `.ts` / `.js`
 2. Enregistrer chaque export par défaut comme une tâche cron
-3. Créer automatiquement les tables `rebase.cron_logs`, `rebase.cron_claims` et `rebase.cron_job_state` dans PostgreSQL (si le pilote prend en charge SQL)
+3. Créer automatiquement les tables `cora.cron_logs`, `cora.cron_claims` et `cora.cron_job_state` dans PostgreSQL (si le pilote prend en charge SQL)
 4. Démarrer le planificateur et initialiser les compteurs à partir des logs existants en base de données
 5. Monter les routes REST d'administration sur `/api/admin/cron`
 
@@ -230,7 +230,7 @@ Il s'agissait d'un second nom pour `ctx.rebase`, et son type réexposait `client
 `ctx.rebase.dataAsAdmin` est le plan de données sous privilèges administrateur. Un cron n'a pas d'utilisateur par requête, il n'y a donc pas d'alternative délimitée à l'utilisateur ici — délimitez vous-même les filtres de chaque requête.
 
 :::caution[La portée admin ne contourne pas le RLS]
-`dataAsAdmin` est délimité une seule fois, au démarrage, sous la forme `{ uid: "service", roles: ["admin"] }`. Chaque lecture et écriture s'exécute toujours dans une transaction qui a exécuté `SET LOCAL ROLE rebase_user` avec `app.uid = 'service'`, et **vos politiques sont évaluées** — par rapport à cette identité. Cela valide les politiques par défaut intégrées grâce à leur branche `rolesOverlap(['admin'])`, raison pour laquelle la différence est rarement visible. Elle apparaît lorsque vous écrivez vos propres politiques : `policy.serverContext()` se compile en `rebase.uid() IS NULL` et est donc **faux** ici, de sorte qu'une table avec `defaultPolicies: false` dont la seule règle est `serverContext()` refusera ces écritures et renverra zéro ligne — HTTP 200, vide — pour ces lectures.
+`dataAsAdmin` est délimité une seule fois, au démarrage, sous la forme `{ uid: "service", roles: ["admin"] }`. Chaque lecture et écriture s'exécute toujours dans une transaction qui a exécuté `SET LOCAL ROLE cora_user` avec `app.uid = 'service'`, et **vos politiques sont évaluées** — par rapport à cette identité. Cela valide les politiques par défaut intégrées grâce à leur branche `rolesOverlap(['admin'])`, raison pour laquelle la différence est rarement visible. Elle apparaît lorsque vous écrivez vos propres politiques : `policy.serverContext()` se compile en `cora.uid() IS NULL` et est donc **faux** ici, de sorte qu'une table avec `defaultPolicies: false` dont la seule règle est `serverContext()` refusera ces écritures et renverra zéro ligne — HTTP 200, vide — pour ces lectures.
 
 `rebase.sql()` *est* un contournement inconditionnel : connexion propriétaire, aucune politique.
 :::
@@ -308,7 +308,7 @@ Le tableau de bord s'actualise automatiquement toutes les 15 secondes.
 Le panneau affiche la même chose quel que soit le processus qui le sert. Une tâche qu'un autre processus est en train d'exécuter apparaît comme en cours d'exécution.
 Sur chaque processus disposant d'un store, le nombre d'exécutions, le nombre d'échecs et la dernière exécution sont lus depuis la base de données, où les exécutions de tous les processus sont comptabilisées. Les compteurs propres à un processus ne contiennent que les exécutions qu'il a lui-même effectuées : le rôle `api` aux côtés d'un worker n'exécute rien, et entre deux réplicas qui planifient tous les deux, aucun ne voit les créneaux réservés par l'autre. Ce n'est que lorsque la base de données ne peut pas être lue que la carte se rabat sur les compteurs propres à ce processus, avec un avertissement dans le log du serveur.
 
-Les compteurs sont cumulés depuis le début ; l'historique couvre les 30 derniers jours. La ligne de chaque exécution dans `rebase.cron_logs` est supprimée 30 jours après son démarrage lors d'un nettoyage horaire, tandis que les compteurs d'exécutions et d'échecs continuent de la prendre en compte. Une exécution ignorée compte comme une exécution, comme cela a toujours été le cas : c'est une ligne de l'historique.
+Les compteurs sont cumulés depuis le début ; l'historique couvre les 30 derniers jours. La ligne de chaque exécution dans `cora.cron_logs` est supprimée 30 jours après son démarrage lors d'un nettoyage horaire, tandis que les compteurs d'exécutions et d'échecs continuent de la prendre en compte. Une exécution ignorée compte comme une exécution, comme cela a toujours été le cas : c'est une ligne de l'historique.
 
 ## Validation de la planification et analyse AST
 
@@ -349,12 +349,12 @@ Chaque processus dont le planificateur est activé arme les mêmes timers ; la b
 
 ## Schéma de persistance en base de données
 
-Lorsque des adaptateurs de base de données prenant en charge SQL (par ex. PostgreSQL) sont actifs, Corabase provisionne la table `rebase.cron_logs` :
+Lorsque des adaptateurs de base de données prenant en charge SQL (par ex. PostgreSQL) sont actifs, Corabase provisionne la table `cora.cron_logs` :
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS rebase;
+CREATE SCHEMA IF NOT EXISTS cora;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_logs (
+CREATE TABLE IF NOT EXISTS cora.cron_logs (
     id           TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
     job_id       TEXT NOT NULL,
     started_at   TIMESTAMPTZ NOT NULL,
@@ -367,13 +367,13 @@ CREATE TABLE IF NOT EXISTS rebase.cron_logs (
     manual       BOOLEAN NOT NULL DEFAULT false        -- True if triggered from Studio/REST
 );
 
-ALTER TABLE rebase.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
+ALTER TABLE cora.cron_logs ADD COLUMN IF NOT EXISTS counted BOOLEAN;  -- the run is in the counters below
 
-CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON rebase.cron_logs(job_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON rebase.cron_logs(started_at);
-CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON rebase.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
+CREATE INDEX IF NOT EXISTS idx_cron_logs_job ON cora.cron_logs(job_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_started ON cora.cron_logs(started_at);
+CREATE INDEX IF NOT EXISTS idx_cron_logs_uncounted ON cora.cron_logs(job_id, started_at DESC) WHERE counted IS NULL;
 
-CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
+CREATE TABLE IF NOT EXISTS cora.cron_job_state (
     job_id            TEXT PRIMARY KEY,
     enabled           BOOLEAN,       -- NULL: follow the job's own `enabled`
     updated_at        TIMESTAMPTZ,   -- when `enabled` was last set, and by whom
@@ -389,7 +389,7 @@ CREATE TABLE IF NOT EXISTS rebase.cron_job_state (
 );
 ```
 
-Chacune est créée au démarrage si elle est absente, de sorte qu'une base de données antérieure à l'une d'elles en bénéficie lors de son prochain déploiement. Aucune d'entre elles n'est une table déclarée, et le rôle d'utilisateur final `rebase_user` n'a aucun privilège sur aucune d'elles : une table `cron_job_state` accessible en écriture permettrait à un utilisateur connecté de mettre en pause une tâche pour tout le monde, ou de conserver son bail pour que rien ne puisse l'exécuter.
+Chacune est créée au démarrage si elle est absente, de sorte qu'une base de données antérieure à l'une d'elles en bénéficie lors de son prochain déploiement. Aucune d'entre elles n'est une table déclarée, et le rôle d'utilisateur final `cora_user` n'a aucun privilège sur aucune d'elles : une table `cron_job_state` accessible en écriture permettrait à un utilisateur connecté de mettre en pause une tâche pour tout le monde, ou de conserver son bail pour que rien ne puisse l'exécuter.
 
 La ligne d'une exécution et son décompte sont écrits en une seule instruction : l'insertion dans `cron_logs` et un upsert des compteurs de la tâche sur `cron_job_state`. Un listing lit une ligne de `cron_job_state` par tâche, quelle que soit la taille de l'historique, tout comme le planificateur lorsqu'il initialise `totalRuns` et `totalFailures` au démarrage. Les écritures de logs ne retardent pas l'exécution ; si l'une d'elles échoue, le planificateur consigne l'erreur et poursuit son travail, l'exécution restant toujours dans la mémoire tampon circulaire en mémoire.
 

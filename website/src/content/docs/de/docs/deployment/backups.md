@@ -1,5 +1,5 @@
 ---
-sourceHash: dccdab21acd86789
+sourceHash: 487e2624ad9d371b
 title: Backups und Wiederherstellung
 sidebar_label: Backups
 description: "Erstellen, planen, auflisten und wiederherstellen von Datenbank-Backups mit pg_dump – was ein Backup enthält, die begleitende Rollendatei und das Einzige, was nicht abgedeckt ist: Ihre hochgeladenen Dateien."
@@ -82,7 +82,7 @@ Jedes Backup schreibt eine zweite Datei neben den Dump:
 `rebase-<db>-<…>Z.globals.sql`, erzeugt durch
 `pg_dumpall --globals-only --no-role-passwords`. Ein datenbankspezifisches `pg_dump`
 kann keine clusterweiten Rollen enthalten, und die Berechtigungen (Grants) und Row-Level-Security-Richtlinien
-des Dumps benennen eine solche – `rebase_user`. Wird dies in ein neues Postgres ohne diese Rolle
+des Dumps benennen eine solche – `cora_user`. Wird dies in ein neues Postgres ohne diese Rolle
 wiederhergestellt, schlägt das erste `GRANT` an diese Rolle fehl und die Wiederherstellung bricht ab.
 
 Behalten Sie die beiden Dateien zusammen. Das CLI lädt sie als Paar hoch und stellt sie wieder her, ein
@@ -93,7 +93,7 @@ bestimmte `pg_dumpall`-Binärdatei.
 
 ### Was enthalten ist
 
-Die gesamte Datenbank, einschließlich des `rebase`-Schemas. Dieses Schema enthält alle
+Die gesamte Datenbank, einschließlich des `cora`-Schemas. Dieses Schema enthält alle
 Benutzerkonten und die übrige Authentifizierung, API-Schlüssel, den Datensatzverlauf, die Job-Warteschlange,
 Cron-Logs und die Funktionen, die von Ihren RLS-Richtlinien und Change-Capture-Triggern
 aufgerufen werden. Ein Dump ohne dieses Schema enthält keine Benutzer und kann überhaupt nicht in eine leere
@@ -243,7 +243,7 @@ ersetzt die Wiederherstellung die im Backup enthaltenen Objekte in einer einzige
 vom Backup erstellte Schema vollständig (z. B. `rebase`) sowie jede vom Backup erstellte
 Tabelle in einem fremden Schema (`public`) mit `CASCADE` und stellt den Dump dann
 in derselben Transaktion wieder her. Vor der Bestätigungsabfrage wird aufgelistet, was gelöscht wird, das nicht im
-Backup enthalten ist – wie etwa `rebase.atlas_schema_revisions` aus
+Backup enthalten ist – wie etwa `cora.atlas_schema_revisions` aus
 `cora db migrate`, Funktionen, Typen oder Sequenzen in einem ersetzten Schema oder
 Views bzw. Fremdschlüssel an anderer Stelle, die auf eine der Tabellen des Backups verweisen. Eine Wiederherstellung, die an irgendeiner Stelle abbricht, wird zurückgerollt, und es wird
 bestätigt, dass die Datenbank ihren vorherigen Zustand behält. Der Dump wird über `psql` ausgeführt, das
@@ -304,7 +304,7 @@ Was über den Job angezeigt wird:
   Job in Geplante Jobs pausiert hat; eine Fortsetzung dort schaltet ihn wieder ein.
 - Ein Job, den der Scheduler aufgrund eines ungültigen Zeitplans, einer ungültigen Zeitzone oder eines Timeouts
   abgelehnt hat, wird mit dem entsprechenden Grund ausgewiesen. Er wird erst ausgeführt, wenn seine Cron-Datei korrigiert wurde.
-- Wenn der Ausführungsverlauf in `rebase.cron_logs` nicht gelesen werden kann, weist das Panel
+- Wenn der Ausführungsverlauf in `cora.cron_logs` nicht gelesen werden kann, weist das Panel
   darauf hin, anstatt anzuzeigen, dass das Backup noch nicht ausgeführt wurde.
 
 Die Liste wird von dem Serverprozess gelesen, der `GET /api/admin/backups` beantwortet,

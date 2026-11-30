@@ -186,7 +186,7 @@ does, with how to turn it on.
   the apps the caller may open, `open_app` opens one as `show_app` would, and
   `delete_app` removes one. Seeing an app is not reaching its data: an opened
   app reads and writes through the tools above, as whoever opens it, under
-  their RLS. The apps live in `rebase.saved_apps`, which the backend creates
+  their RLS. The apps live in `cora.saved_apps`, which the backend creates
   the first time a tool uses it and grants to no end user.
   The admin panel opens the same apps: add `savedAppsView` from
   `@corabase/cms` to your `views`. It runs an app in an iframe sandboxed
