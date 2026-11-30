@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ae2a242ddb74b52
+sourceHash: 7224016dafb03802
 title: Seguridad a nivel de fila
 sidebar_label: Seguridad a nivel de fila
 description: "Cada tabla declara su postura de rls — admin-only, inherit o una lista de reglas — y Corabase la compila en políticas de seguridad a nivel de fila de Postgres. Formas de reglas, condiciones abreviadas, defaultRls y qué falla de forma cerrada."
@@ -41,17 +41,24 @@ al compilador sin una postura utilizable es rechazada. Consulta
 versión cubre `defaultSecurityRules` y `disableDefaultPolicies`.
 :::
 
-## Las tres posturas
+## Las posturas
 
 | `rls` | Significado |
 |---|---|
 | `"admin-only"` | Seguridad a nivel de fila activada y solo las políticas base de administrador: el rol `admin` y el propio código del servidor acceden a las filas. Cualquier otro llamador no obtiene filas y sus escrituras son rechazadas. |
+| `"external"` | Postgres aplica la seguridad a nivel de fila con políticas gestionadas fuera de Corabase: migraciones SQL, Supabase, Terraform, un DBA. Corabase no escribe DDL de RLS ni de políticas para la tabla y nunca poda sus políticas; el inicio y `rebase doctor` siguen comprobando que RLS está activado en ella. |
+| `"unmanaged"` | Sin seguridad a nivel de fila en Postgres: la aplicación controla el acceso con inicio de sesión, roles, scopes y hooks. Corabase no escribe DDL de RLS ni de políticas, sirve la tabla y la menciona una vez al iniciar. Se rechaza en la tabla de usuarios y con `rlsRequired: true`. |
 | `"inherit"` | El `defaultRls` exportado desde `backend/schema/index.ts`. Se rechaza cuando no hay ninguno. |
 | una lista de reglas | Las políticas a generar, una o más. Se rechaza `[]`: escribe `"admin-only"` para bloquear una tabla solo a administradores. |
 
 `"admin-only"` es la postura con la que comenzar una tabla cuando aún no has decidido
 quién debería verla. Nada queda expuesto hasta que escribas las reglas que lo
 expongan.
+
+`"external"` y `"unmanaged"` no generan políticas, así que una tabla que indique
+cualquiera de las dos no puede definir también `tenant` (el aislamiento por tenant es una política que
+genera Corabase) ni `defaultPolicies: true`. [Otra herramienta es propietaria del esquema](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)
+explica cuándo usar cada una.
 
 ### `defaultRls`
 
@@ -368,7 +375,7 @@ Una tabla no puede volverse accesible por accidente:
 
 - **En el editor**, `rls` es obligatorio y `[]` no es un valor válido.
 - **Al cargar el módulo**, `defineTable` lanza un error si `rls` falta, está vacío
-  o no es una de las tres posturas, por lo que JavaScript y las conversiones de tipo (*casts*) también se detectan.
+  o no es una de las posturas, por lo que JavaScript y las conversiones de tipo (*casts*) también se detectan.
 - **Al compilar el esquema** — `rebase db generate`, `rebase db push`,
   `rebase doctor` y el inicio del servidor — el esquema se rechaza si se usa `"inherit"`
   sin un `defaultRls`, `"admin-only"` con `defaultPolicies: false`, y una

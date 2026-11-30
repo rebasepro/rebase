@@ -1,5 +1,5 @@
 ---
-sourceHash: 45b2459dff0e5ec4
+sourceHash: 2ac70bad7d1ec5b5
 title: Modification de schéma en direct
 description: Créez et modifiez des tables sur un backend en cours d'exécution — la modification est écrite dans backend/schema, d'abord commitée dans votre dépôt, puis appliquée.
 ---
@@ -41,7 +41,7 @@ de modifications, chacune désignant sa table par son slug. Le type est `TablePa
 | `renameColumn` `{ key, to, column }` | renomme la clé, en conservant la colonne SQL |
 | `removeColumn` `{ key }`, `moveColumn` `{ key, before? }` | supprime ou réordonne une colonne |
 | `addRelation`, `changeRelation` `{ name, relation }`, `removeRelation` `{ name }` | une entrée `rel.*` ; le `target` de la relation est un slug |
-| `setRls` `{ rls }` | la posture : `"admin-only"`, `"inherit"` ou une liste de règles |
+| `setRls` `{ rls }` | la posture : `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"` ou une liste de règles |
 | `addRule` `{ rule, index? }`, `replaceRule` `{ index, rule }`, `removeRule` `{ index }` | une règle de la liste |
 | `setOption` `{ option, value }` | `description`, `tenant`, `softDelete`, `history`, `search`, `indexes`, `strictWrites`, `defaultPolicies` ou `metadata` ; `null` la supprime |
 

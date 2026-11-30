@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ae2a242ddb74b52
+sourceHash: 7224016dafb03802
 title: Row-level security
 sidebar_label: Row-level security
 description: "Ogni tabella dichiara la propria postura rls — admin-only, inherit o un elenco di regole — e Corabase la compila in policy di row-level security di Postgres. Formati delle regole, condizioni sintetiche, defaultRls e cosa fallisce in sicurezza."
@@ -33,15 +33,19 @@ export const posts = defineTable("posts", {
 `rls` sostituisce `securityRules` ed è obbligatorio. Una regola scritta per `securityRules` è una voce valida di `rls` così com'è. La guida all'aggiornamento per questa release tratta `defaultSecurityRules` e `disableDefaultPolicies`.
 :::
 
-## Le tre posture
+## Le posture
 
 | `rls` | Significato |
 |---|---|
 | `"admin-only"` | Row-level security attiva e solo le policy di baseline per l'admin: il ruolo `admin` e il codice interno del server possono accedere alle righe. Tutti gli altri chiamanti non ottengono alcuna riga e le loro scritture vengono rifiutate. |
+| `"external"` | Postgres applica la row-level security con policy gestite al di fuori di Corabase: migrazioni SQL, Supabase, Terraform, un DBA. Corabase non scrive alcun DDL di RLS o di policy per la tabella e non elimina mai le sue policy; l'avvio e `rebase doctor` verificano comunque che la RLS sia abilitata su di essa. |
+| `"unmanaged"` | Nessuna row-level security in Postgres: è l'app ad applicare i controlli di accesso con login, ruoli, scope e hook. Corabase non scrive alcun DDL di RLS o di policy, serve la tabella e la segnala una volta all'avvio. Rifiutato sulla tabella degli utenti e con `rlsRequired: true`. |
 | `"inherit"` | Il `defaultRls` esportato da `backend/schema/index.ts`. Rifiutato se non è presente. |
 | un elenco di regole | Le policy da generare, una o più. `[]` viene rifiutato: specifica `"admin-only"` per riservare una tabella solo agli admin. |
 
 `"admin-only"` è la postura con cui iniziare per una tabella quando non hai ancora deciso chi debba vederla. Nulla viene esposto finché non scrivi le regole per esporlo.
+
+`"external"` e `"unmanaged"` non generano policy, quindi una tabella che specifica una delle due non può impostare anche `tenant` (l'isolamento dei tenant è una policy generata da Corabase) né `defaultPolicies: true`. [Un altro strumento è proprietario dello schema](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access) spiega quando usare ciascuna.
 
 ### `defaultRls`
 
@@ -276,7 +280,7 @@ Le regole permissive (impostazione predefinita) sono valutate in OR: una riga è
 Una tabella non può diventare accessibile per errore:
 
 - **Nell'editor**, `rls` è obbligatorio e `[]` non è un valore valido.
-- **Al caricamento del modulo**, `defineTable` genera un'eccezione se `rls` è mancante, vuoto o diverso da una delle tre posture, intercettando così anche problematiche in JavaScript e nei cast.
+- **Al caricamento del modulo**, `defineTable` genera un'eccezione se `rls` è mancante, vuoto o diverso da una delle posture, intercettando così anche problematiche in JavaScript e nei cast.
 - **Alla compilazione dello schema** — `rebase db generate`, `rebase db push`, `rebase doctor` e all'avvio del server — lo schema viene rifiutato in caso di `"inherit"` senza un `defaultRls`, `"admin-only"` con `defaultPolicies: false`, o una regola che fa riferimento a una colonna non presente nella tabella (in `ownerField`, in una chiave shorthand o in `policy.field()`). Un errore di battitura in una regola finirebbe altrimenti per raggiungere `CREATE POLICY` e fallire in quel punto, su una tabella con row-level security già abilitata, lasciandola inaccessibile a chiunque.
 - **Senza uno schema**, quando il backend legge le tabelle dal database, una tabella priva di `ENABLE ROW LEVEL SECURITY` non viene servita. All'avvio ne viene indicato il nome, insieme all'istruzione `ALTER TABLE … ENABLE ROW LEVEL SECURITY` necessaria a proteggerla. Consulta [Solo backend](/docs/getting-started/headless/).
 

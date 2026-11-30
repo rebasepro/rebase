@@ -1,5 +1,5 @@
 ---
-sourceHash: 45b2459dff0e5ec4
+sourceHash: 2ac70bad7d1ec5b5
 title: Modifica live dello schema
 description: Crea e modifica tabelle su un backend in esecuzione — la modifica viene scritta in backend/schema, prima salvata con commit nel repository, poi applicata.
 ---
@@ -41,7 +41,7 @@ proveniente da `@rebasepro/types`.
 | `renameColumn` `{ key, to, column }` | rinomina la chiave, mantenendo la colonna SQL |
 | `removeColumn` `{ key }`, `moveColumn` `{ key, before? }` | rimuove o riordina una colonna |
 | `addRelation`, `changeRelation` `{ name, relation }`, `removeRelation` `{ name }` | una voce `rel.*`; il `target` della relazione è uno slug |
-| `setRls` `{ rls }` | la postura: `"admin-only"`, `"inherit"` o un elenco di regole |
+| `setRls` `{ rls }` | la postura: `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"` o un elenco di regole |
 | `addRule` `{ rule, index? }`, `replaceRule` `{ index, rule }`, `removeRule` `{ index }` | una regola dell'elenco |
 | `setOption` `{ option, value }` | `description`, `tenant`, `softDelete`, `history`, `search`, `indexes`, `strictWrites`, `defaultPolicies` o `metadata`; `null` lo rimuove |
 

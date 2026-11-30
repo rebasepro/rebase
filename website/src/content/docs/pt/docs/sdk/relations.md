@@ -1,5 +1,5 @@
 ---
-sourceHash: 61ebfc32eadc2236
+sourceHash: 7a2bb4cc0eb69f17
 title: Consultando relações
 sidebar_label: Relações
 description: "Inclua entidades relacionadas em uma consulta e leia uma tabela filha por meio de seu pai com os acessadores de relação do SDK."
@@ -320,6 +320,15 @@ preenchida" — ambos verdadeiros para um candidato com duas candidaturas, uma d
 Um nome de relação que não existe, ou uma coluna que o destino não possui, resulta em um
 400 informando as colunas reais do destino. Nunca é uma condição descartada: descartar
 uma chave de filtro *ampliaria* a leitura para todas as linhas.
+
+As regras de coluna do destino se aplicam ao caminho como se aplicariam a uma leitura do
+próprio destino: uma coluna `.private()` do destino é tratada como uma coluna que ele não
+possui (400 `UNKNOWN_FILTER_FIELD`), e uma coluna que os papéis do chamador não podem
+ler (`access.read`) resulta em 400 `FIELD_NOT_READABLE`. Caso contrário, um filtro como
+`"author.ssn": ["like", "123%"]` revelaria a coluna um palpite de cada vez. O
+mesmo vale para uma ordenação por agregado sobre a coluna, pelo socket de realtime, e
+para o filtro de `updateWhere` / `deleteWhere`. Código de servidor sem um chamador no
+escopo filtra por essas colunas como antes.
 
 ### Ordenar por um agregado sobre uma relação
 

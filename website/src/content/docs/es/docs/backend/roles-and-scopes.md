@@ -1,5 +1,5 @@
 ---
-sourceHash: 776c8068db7e477b
+sourceHash: 9ea449365d522286
 title: Roles y scopes
 sidebar_label: Roles y scopes
 description: "Lo que un solicitante puede hacer: el plano de datos que cada persona posee, el plano de administración que otorgan los roles, los scopes que una aplicación declara para sí misma y cómo los porta cada credencial."
@@ -147,7 +147,7 @@ const { roles } = await client.admin.listRoles();
 
 Además de los roles declarados en el código, un proyecto con la autenticación
 integrada puede guardar roles en su base de datos, en `rebase.roles`: creados en
-Users & roles del Studio o con `POST /api/admin/roles`. Cada uno es un nombre
+la herramienta Roles del Studio o con `POST /api/admin/roles`. Cada uno es un nombre
 con los scopes que concede, y uno puede ser el rol que recibe cada nuevo
 registro.
 

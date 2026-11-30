@@ -1,5 +1,5 @@
 ---
-sourceHash: 776c8068db7e477b
+sourceHash: 9ea449365d522286
 title: Ruoli e scope
 sidebar_label: Ruoli e scope
 description: "Cosa può fare un chiamante: il data plane posseduto da ogni persona, l'admin plane concesso dai ruoli, gli scope che un'app dichiara per se stessa e come ogni credenziale li trasporta."
@@ -146,8 +146,8 @@ const { roles } = await client.admin.listRoles();
 ## Ruoli creati a runtime
 
 Accanto ai ruoli dichiarati nel codice, un progetto con l'autenticazione
-integrata può tenere ruoli nel suo database, in `rebase.roles`: creati nella
-sezione Users & roles dello Studio o con `POST /api/admin/roles`. Ognuno è un
+integrata può tenere ruoli nel suo database, in `rebase.roles`: creati nello
+strumento Roles dello Studio o con `POST /api/admin/roles`. Ognuno è un
 nome con gli scope che concede, e uno può essere il ruolo che ricevono tutti i
 nuovi iscritti.
 

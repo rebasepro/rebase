@@ -1,5 +1,5 @@
 ---
-sourceHash: 93a59ca2be100841
+sourceHash: 2d2745243ca9d649
 title: Temas e Marca
 sidebar_label: Temas e Marca
 description: Aplique a sua marca no admin — cores, fontes, cantos, superfícies, modo claro e escuro, logotipo e tela de login — substituindo alguns tokens de CSS, sem precisar reescrever componentes.
@@ -49,6 +49,29 @@ O `--color-on-primary` (novo na versão 0.34; antes dele, botões preenchidos se
 ```
 
 `--color-secondary` e `--color-on-secondary` funcionam da mesma forma. O admin quase não usa a cor secundária — ela está disponível para a sua própria interface.
+
+### A partir de três valores: a prop `theme`
+
+Em vez disso, o `<Rebase>` pode derivar a cor da marca, a escala de neutros, as superfícies e as linhas finas a partir de até três valores, sem nenhuma folha de estilo:
+
+```tsx
+<Rebase
+    client={client}
+    authController={authController}
+    theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
+>
+    <RebaseAuth/>
+    <RebaseShell title="My App"/>
+</Rebase>
+```
+
+| Chave | O que define |
+|---|---|
+| `accent` | A cor da marca, como uma string hexadecimal. `#0070F4` quando omitida. |
+| `background` | Uma cor base cujo matiz e luminosidade tingem a escala de neutros e as superfícies. Opcional. |
+| `contrast` | `"normal"` (o padrão) ou `"high"`, para linhas finas e degraus de texto mais fortes. |
+
+Cada valor é calculado em OKLCH e mantido dentro do sRGB, e o `--color-on-primary` é escolhido para ser legível sobre a cor de destaque. O resultado é um elemento `<style data-rebase-theme>` com os tokens claros e escuros, adicionado ao head do documento enquanto o `<Rebase>` estiver montado. `deriveRebaseTheme` e `buildThemeStyleSheet`, de `@rebasepro/ui`, fornecem os mesmos tokens e a mesma folha de estilo fora do `<Rebase>`.
 
 ## Fontes
 

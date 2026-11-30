@@ -1,5 +1,5 @@
 ---
-sourceHash: afe3986ede62abca
+sourceHash: 78ee353c05b95d09
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable definisce come la collection di una tabella si differenzia da ciò che il CMS ricava: etichette, icona, viste, kanban, display slot, layout del form, azioni e opzioni per campo con componenti React importati per valore. Tutte le opzioni, con relativo tipo ed effetto."
@@ -295,6 +295,7 @@ ciascuna opzione insieme al widget che modifica.
 | `description` | `string` | Testo di aiuto sotto il campo. |
 | `hidden` | `boolean` | Escluso dalle viste tabella, elenco e schede, e dal record: sia dal form che dalla vista in lettura. Viene comunque letto e scritto tramite API. |
 | `hiddenInForm` | `boolean` | Escluso dal record (dal form e dalla vista in lettura). Sempre presente nelle viste. |
+| `secondary` | `boolean` | Spostato in un gruppo comprimibile "More properties", chiuso, alla fine del form, a meno che una sezione del form non lo collochi altrove. Il gruppo si apre da solo quando uno dei suoi campi ha un errore di validazione. |
 | `disabled` | `boolean \| { disabledMessage?, clearOnDisabled? }` | Il controllo è disabilitato (in grigio). `disabledMessage` ne indica il motivo accanto; `clearOnDisabled` cancella il valore quando il campo diventa disabilitato. |
 | `readOnly` | `boolean` | Il valore viene visualizzato come testo, senza alcun controllo interattivo. |
 | `Field` | `Component` | Sostituisce il controllo del form. Il componente stesso. Vedi [Campi personalizzati](/docs/frontend/custom-fields/). |

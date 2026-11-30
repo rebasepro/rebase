@@ -1,5 +1,5 @@
 ---
-sourceHash: 45b2459dff0e5ec4
+sourceHash: 2ac70bad7d1ec5b5
 title: Live-Schema-Bearbeitung
 description: Erstellen und Ändern von Tabellen auf einem laufenden Backend – die Änderung wird in backend/schema geschrieben, zuerst in Ihr Repository committet und anschließend angewendet.
 ---
@@ -41,7 +41,7 @@ von Änderungen, die jeweils ihre Tabelle über den Slug benennen. Der Typ ist `
 | `renameColumn` `{ key, to, column }` | benennt den Schlüssel um, behält die SQL-Spalte bei |
 | `removeColumn` `{ key }`, `moveColumn` `{ key, before? }` | entfernt eine Spalte oder ändert ihre Reihenfolge |
 | `addRelation`, `changeRelation` `{ name, relation }`, `removeRelation` `{ name }` | ein `rel.*`-Eintrag; das `target` der Relation ist ein Slug |
-| `setRls` `{ rls }` | die Haltung: `"admin-only"`, `"inherit"` oder eine Liste von Regeln |
+| `setRls` `{ rls }` | die Haltung: `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"` oder eine Liste von Regeln |
 | `addRule` `{ rule, index? }`, `replaceRule` `{ index, rule }`, `removeRule` `{ index }` | eine Regel aus der Liste |
 | `setOption` `{ option, value }` | `description`, `tenant`, `softDelete`, `history`, `search`, `indexes`, `strictWrites`, `defaultPolicies` oder `metadata`; `null` entfernt die Option |
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ae2a242ddb74b52
+sourceHash: 7224016dafb03802
 title: Row-Level-Security
 sidebar_label: Row-Level-Security
 description: "Jede Tabelle deklariert ihre RLS-Grundhaltung – admin-only, inherit oder eine Liste von Regeln – und Corabase kompiliert sie zu Postgres-Row-Level-Security-Policies. Regelformen, Kurzschreibweisen für Bedingungen, defaultRls und was fail-closed ist."
@@ -33,15 +33,19 @@ export const posts = defineTable("posts", {
 `rls` ersetzt `securityRules` und ist erforderlich. Eine für `securityRules` geschriebene Regel ist unverändert ein gültiger Eintrag für `rls`. Der Upgrade-Leitfaden für dieses Release behandelt `defaultSecurityRules` und `disableDefaultPolicies`.
 :::
 
-## Die drei Grundhaltungen
+## Die Grundhaltungen
 
 | `rls` | Bedeutung |
 |---|---|
 | `"admin-only"` | Row-Level-Security aktiviert und nur die Admin-Baseline-Policies: Die `admin`-Rolle und der eigene Code des Servers erreichen Zeilen. Jeder andere Aufrufer erhält keine Zeilen, und Schreibzugriffe werden abgewiesen. |
+| `"external"` | Postgres setzt Row-Level-Security mit Policies durch, die außerhalb von Corabase verwaltet werden: SQL-Migrationen, Supabase, Terraform, ein DBA. Corabase schreibt für die Tabelle kein RLS- oder Policy-DDL und entfernt nie ihre Policies; Systemstart und `rebase doctor` prüfen dennoch, dass RLS auf ihr aktiviert ist. |
+| `"unmanaged"` | Keine Row-Level-Security in Postgres: Die App setzt den Zugriff mit Anmeldung, Rollen, Scopes und Hooks durch. Corabase schreibt kein RLS- oder Policy-DDL, stellt die Tabelle bereit und nennt sie einmal beim Systemstart. Wird bei der Users-Tabelle und mit `rlsRequired: true` abgelehnt. |
 | `"inherit"` | Das aus `backend/schema/index.ts` exportierte `defaultRls`. Wird abgelehnt, wenn keines vorhanden ist. |
 | eine Liste von Regeln | Die zu generierenden Policies, eine oder mehrere. `[]` wird abgelehnt: Verwenden Sie `"admin-only"`, um eine Tabelle auf Admins zu beschränken. |
 
 `"admin-only"` ist die Grundhaltung, mit der eine Tabelle gestartet werden sollte, wenn Sie noch nicht entschieden haben, wer darauf zugreifen darf. Nichts wird freigegeben, bis Sie die Regeln schreiben, die den Zugriff erlauben.
+
+`"external"` und `"unmanaged"` generieren keine Policies, daher kann eine Tabelle mit einer dieser beiden Grundhaltungen weder `tenant` setzen (die Mandantenisolation ist eine Policy, die Corabase generiert) noch `defaultPolicies: true`. [Ein anderes Tool besitzt das Schema](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access) zeigt, wann welche passt.
 
 ### `defaultRls`
 
@@ -276,7 +280,7 @@ Permissive Regeln (Standard) werden mit ODER verknüpft: Eine Zeile wird erreich
 Eine Tabelle kann nicht versehentlich erreichbar werden:
 
 - **Im Editor:** `rls` ist erforderlich und `[]` ist kein gültiger Wert.
-- **Beim Laden des Moduls:** `defineTable` wirft einen Fehler, wenn `rls` fehlt, leer ist oder nicht einer der drei Grundhaltungen entspricht, sodass auch JavaScript-Fehler und Casts abgefangen werden.
+- **Beim Laden des Moduls:** `defineTable` wirft einen Fehler, wenn `rls` fehlt, leer ist oder keiner der Grundhaltungen entspricht, sodass auch JavaScript-Fehler und Casts abgefangen werden.
 - **Beim Kompilieren des Schemas** – `rebase db generate`, `rebase db push`, `rebase doctor` und beim Serverstart – wird das Schema abgelehnt bei `"inherit"` ohne `defaultRls`, bei `"admin-only"` mit `defaultPolicies: false` sowie bei einer Regel, die eine Spalte benennt, die die Tabelle nicht besitzt (in `ownerField`, einem Schlüssel der Kurzschreibweise oder einem `policy.field()`). Ein Tippfehler in einer Regel würde andernfalls `CREATE POLICY` erreichen und dort fehlschlagen – bei einer Tabelle, deren Row-Level-Security bereits aktiviert ist, wodurch sie für jeden gesperrt bliebe.
 - **Ohne ein Schema**, wenn das Backend die Tabellen aus der Datenbank liest, wird eine Tabelle ohne `ENABLE ROW LEVEL SECURITY` nicht bereitgestellt. Der Startvorgang benennt sie zusammen mit dem `ALTER TABLE … ENABLE ROW LEVEL SECURITY`, das sie schützt. Siehe [Backend only](/docs/getting-started/headless/).
 

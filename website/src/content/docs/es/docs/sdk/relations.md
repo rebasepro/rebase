@@ -1,5 +1,5 @@
 ---
-sourceHash: 61ebfc32eadc2236
+sourceHash: 7a2bb4cc0eb69f17
 title: Consultar relaciones
 sidebar_label: Relaciones
 description: "Incluye entidades relacionadas en una consulta y lee una tabla secundaria a través de su principal con los accesores de relaciones del SDK."
@@ -319,6 +319,15 @@ establecida"; ambas son ciertas para un candidato con dos solicitudes, una de ca
 Un nombre de relación que no existe, o una columna que el destino no tiene, produce un error
 400 que enumera las columnas reales del destino. Nunca es una condición omitida: omitir
 una clave de filtro *ampliaría* la lectura a todas las filas.
+
+Las reglas de columnas del destino se aplican a la ruta igual que a una lectura del
+propio destino: una columna `.private()` del destino se responde como una que no
+tiene (400 `UNKNOWN_FILTER_FIELD`), y una columna que los roles del llamador no pueden
+leer (`access.read`) da un 400 `FIELD_NOT_READABLE`. De lo contrario, un filtro como
+`"author.ssn": ["like", "123%"]` revelaría la columna una suposición tras otra. Lo
+mismo vale para un orden por agregado sobre la columna, a través del socket en tiempo real, y
+para el filtro de `updateWhere` / `deleteWhere`. El código de servidor sin un llamador en
+contexto filtra por esas columnas como antes.
 
 ### Ordenar por un agregado sobre una relación
 

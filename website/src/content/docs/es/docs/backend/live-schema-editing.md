@@ -1,5 +1,5 @@
 ---
-sourceHash: 45b2459dff0e5ec4
+sourceHash: 2ac70bad7d1ec5b5
 title: Edición de esquemas en vivo
 description: "Cree y modifique tablas en un backend en ejecución: la edición se escribe en backend/schema, se confirma primero en su repositorio y luego se aplica."
 ---
@@ -41,7 +41,7 @@ de ediciones, cada una identificando su tabla por slug. El tipo es `TablePatch`,
 | `renameColumn` `{ key, to, column }` | renombra la clave, conservando la columna SQL |
 | `removeColumn` `{ key }`, `moveColumn` `{ key, before? }` | elimina o reordena una columna |
 | `addRelation`, `changeRelation` `{ name, relation }`, `removeRelation` `{ name }` | una entrada `rel.*`; el `target` de la relación es un slug |
-| `setRls` `{ rls }` | la postura: `"admin-only"`, `"inherit"` o una lista de reglas |
+| `setRls` `{ rls }` | la postura: `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"` o una lista de reglas |
 | `addRule` `{ rule, index? }`, `replaceRule` `{ index, rule }`, `removeRule` `{ index }` | una regla de la lista |
 | `setOption` `{ option, value }` | `description`, `tenant`, `softDelete`, `history`, `search`, `indexes`, `strictWrites`, `defaultPolicies` o `metadata`; `null` la elimina |
 

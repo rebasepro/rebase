@@ -1,5 +1,5 @@
 ---
-sourceHash: a76d8213b1ba989b
+sourceHash: 82a980153b52c78c
 title: Consultar datos
 sidebar_label: Consultar datos
 description: Operaciones CRUD, constructor de consultas fluido, operadores de filtrado, ordenación, selección de columnas y agregaciones con el SDK tipado de Corabase.
@@ -159,6 +159,10 @@ La columna de alias corresponde a la sintaxis **de red** (wire format), utilizad
 Los cuatro operadores de array funcionan en columnas de array nativas (`text[]`, `integer[]`, …) y en arrays JSONB, y un índice GIN en la columna da soporte a todos ellos. Para listar los elementos distintos de una columna de array, agrupa una agregación mediante `unnest(<field>)` (consulta [Agregaciones](/docs/sdk/aggregates-and-search/#grouping-by-an-expression)).
 
 Los cuatro operadores de patrones coinciden con texto. Un campo `enum` se compara por su valor, por lo que `{ status: ["like", "draft%"] }` funciona en un estado almacenado como un enum de Postgres. En un número, una fecha o cualquier otro campo que no sea texto, se rechazan con un error 400 `INVALID_FILTER_OPERATOR`.
+
+### Un valor que es `undefined`
+
+Una condición cuyo valor es `undefined`, como `{ ownerId: ["!=", uid] }` con `uid` sin definir, se rechaza con `INVALID_FILTER` antes de enviar ninguna solicitud. Esto se aplica a `where`, a cada hoja de un grupo `logical` y al `where` y al `logical` de un `include` a cualquier profundidad, en listados, conteos, agregaciones, `updateWhere` / `deleteWhere` y las llamadas `listen`. Enviada tal cual, la condición ampliaría la consulta: `!= undefined` se lee como "distinto de la palabra undefined", y todas las filas coinciden. Para omitir una condición, deja fuera su clave; para coincidir con NULL de SQL, compara con `null` o usa `is-null`. El servidor rechaza del mismo modo una condición sin valor, con un error 400 `INVALID_FILTER_VALUE`.
 
 ### Ignorar mayúsculas y minúsculas: `lower(field)`
 

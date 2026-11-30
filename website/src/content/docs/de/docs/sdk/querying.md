@@ -1,5 +1,5 @@
 ---
-sourceHash: a76d8213b1ba989b
+sourceHash: 82a980153b52c78c
 title: Daten abfragen
 sidebar_label: Daten abfragen
 description: CRUD-Operationen, Fluent Query Builder, Filteroperatoren, Sortierung, Spaltenauswahl und Aggregate mit dem typisierten Corabase SDK.
@@ -158,6 +158,10 @@ Die Alias-Spalte zeigt die **Wire-Format**-Schreibweise, die in REST-Query-Strin
 Die vier Array-Operatoren funktionieren sowohl auf nativen Array-Spalten (`text[]`, `integer[]`, …) als auch auf JSONB-Arrays, und ein GIN-Index auf der Spalte unterstützt sie alle. Um die eindeutigen Elemente einer Array-Spalte aufzulisten, gruppieren Sie ein Aggregat nach `unnest(<field>)` (siehe [Aggregate](/docs/sdk/aggregates-and-search/#grouping-by-an-expression)).
 
 Die vier Muster-Operatoren vergleichen Text. Ein `enum`-Feld wird anhand seines Wertes abgeglichen, sodass `{ status: ["like", "draft%"] }` auch für einen Status funktioniert, der als Postgres-Enum gespeichert ist. Bei Zahlen, Datumsangaben oder anderen Nicht-Text-Feldern werden sie mit einem 400 `INVALID_FILTER_OPERATOR` abgelehnt.
+
+### Ein Wert, der `undefined` ist
+
+Eine Bedingung, deren Wert `undefined` ist, etwa `{ ownerId: ["!=", uid] }` mit nicht gesetztem `uid`, wird mit `INVALID_FILTER` abgelehnt, bevor eine Anfrage gesendet wird. Das gilt für `where`, jedes Blatt einer `logical`-Gruppe sowie `where` und `logical` eines `include` in beliebiger Tiefe, in Auflistungen, Zählungen, Aggregaten, `updateWhere` / `deleteWhere` und den `listen`-Aufrufen. Unverändert gesendet, würde die Bedingung die Abfrage ausweiten: `!= undefined` liest sich als „nicht das Wort undefined“, und jede Zeile stimmt überein. Um eine Bedingung auszulassen, lassen Sie ihren Schlüssel weg; um SQL-NULL abzugleichen, vergleichen Sie mit `null` oder verwenden Sie `is-null`. Der Server lehnt eine Bedingung ohne Wert auf dieselbe Weise ab, mit einem 400 `INVALID_FILTER_VALUE`.
 
 ### Groß-/Kleinschreibung ignorieren: `lower(field)`
 

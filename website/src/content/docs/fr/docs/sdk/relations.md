@@ -1,5 +1,5 @@
 ---
-sourceHash: 61ebfc32eadc2236
+sourceHash: 7a2bb4cc0eb69f17
 title: Interroger les relations
 sidebar_label: Relations
 description: "Inclure des entités liées dans une requête et lire une table enfant via son parent grâce aux accesseurs de relations du SDK."
@@ -266,6 +266,8 @@ C'est l'interprétation souhaitée, et la seule qui permet à `==` et `!=` de pa
 `is-null` et `is-not-null` ne forment délibérément **pas** une paire complémentaire ici. Ils signifient « possède une ligne liée dont la colonne n'est pas définie » et « en possède une où elle est définie » — les deux étant vrais pour un candidat ayant deux candidatures, une de chaque type.
 
 Un nom de relation qui n'existe pas, ou une colonne que la cible ne possède pas, renvoie une 400 indiquant les vraies colonnes de la cible. Il ne s'agit jamais d'une condition ignorée : ignorer une clé de filtre *élargirait* la lecture à chaque ligne.
+
+Les règles de colonnes de la cible s'appliquent au chemin comme elles s'appliqueraient à une lecture de la cible elle-même : une colonne `.private()` de la cible est traitée comme une colonne qu'elle ne possède pas (400 `UNKNOWN_FILTER_FIELD`), et une colonne que les rôles de l'appelant ne peuvent pas lire (`access.read`) renvoie une 400 `FIELD_NOT_READABLE`. Sinon, un filtre comme `"author.ssn": ["like", "123%"]` révélerait la colonne une supposition à la fois. Il en va de même pour un tri par agrégat sur la colonne, sur le socket realtime, et pour le filtre de `updateWhere` / `deleteWhere`. Le code serveur sans appelant dans son contexte filtre sur ces colonnes comme auparavant.
 
 ### Trier par un agrégat sur une relation
 

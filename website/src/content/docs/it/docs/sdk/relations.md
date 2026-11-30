@@ -1,5 +1,5 @@
 ---
-sourceHash: 61ebfc32eadc2236
+sourceHash: 7a2bb4cc0eb69f17
 title: Interrogare le relazioni
 sidebar_label: Relazioni
 description: "Includi entità correlate in una query e leggi una tabella figlia tramite il genitore con gli accessor di relazione dell'SDK."
@@ -320,6 +320,15 @@ impostata" — entrambe vere per un candidato con due candidature, una per tipo.
 Un nome di relazione inesistente, o una colonna non presente nella destinazione, genera un
 400 che elenca le colonne reali della destinazione. Non si tratta mai di una condizione ignorata: ignorare
 una chiave di filtro *allargherebbe* la lettura a ogni riga.
+
+Le regole sulle colonne della destinazione si applicano al percorso come si applicherebbero a una lettura
+della destinazione stessa: una colonna `.private()` della destinazione viene trattata come una colonna che
+non esiste (400 `UNKNOWN_FILTER_FIELD`), e una colonna che i ruoli del chiamante non possono
+leggere (`access.read`) restituisce 400 `FIELD_NOT_READABLE`. Altrimenti un filtro come
+`"author.ssn": ["like", "123%"]` rivelerebbe la colonna un tentativo alla volta. Lo
+stesso vale per un ordinamento per aggregazione sulla colonna, sul socket realtime e
+per il filtro di `updateWhere` / `deleteWhere`. Il codice server senza un chiamante nel
+contesto filtra su queste colonne come prima.
 
 ### Ordinare in base a un'aggregazione su una relazione
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 2ae2a242ddb74b52
+sourceHash: 7224016dafb03802
 title: Sécurité au niveau des lignes
 sidebar_label: Sécurité au niveau des lignes
 description: "Chaque table déclare sa posture rls — admin-only, inherit ou une liste de règles — et Corabase la compile en politiques de sécurité au niveau des lignes Postgres. Formes de règles, conditions raccourcies, defaultRls et verrouillage par défaut."
@@ -43,17 +43,25 @@ niveau pour cette version couvre `defaultSecurityRules` et
 `disableDefaultPolicies`.
 :::
 
-## Les trois postures
+## Les postures
 
 | `rls` | Signification |
 |---|---|
 | `"admin-only"` | Sécurité au niveau des lignes activée, et uniquement les politiques de référence pour l'administrateur : le rôle `admin` et le propre code du serveur accèdent aux lignes. Tous les autres appelants n'obtiennent aucune ligne, et leurs écritures sont refusées. |
+| `"external"` | Postgres applique la sécurité au niveau des lignes avec des politiques gérées en dehors de Corabase : migrations SQL, Supabase, Terraform, un DBA. Corabase n'écrit aucun DDL de RLS ni de politique pour la table et n'élague jamais ses politiques ; le démarrage et `rebase doctor` vérifient tout de même que la RLS y est activée. |
+| `"unmanaged"` | Aucune sécurité au niveau des lignes dans Postgres : l'application contrôle l'accès par la connexion, les rôles, les scopes et les hooks. Corabase n'écrit aucun DDL de RLS ni de politique, sert la table et la signale une fois au démarrage. Refusé sur la table des utilisateurs et avec `rlsRequired: true`. |
 | `"inherit"` | Le `defaultRls` exporté depuis `backend/schema/index.ts`. Refusé lorsqu'il n'y en a aucun. |
 | une liste de règles | Les politiques à générer, une ou plusieurs. `[]` est refusé : écrivez `"admin-only"` pour verrouiller une table aux administrateurs. |
 
 `"admin-only"` est la posture recommandée pour démarrer une table lorsque vous
 n'avez pas encore décidé qui doit y avoir accès. Rien n'est exposé tant que vous
 n'écrivez pas les règles qui l'exposent.
+
+`"external"` et `"unmanaged"` ne génèrent aucune politique : une table qui
+indique l'une ou l'autre ne peut donc pas définir aussi `tenant` (l'isolation
+par tenant est une politique générée par Corabase) ni `defaultPolicies: true`.
+[Un autre outil est propriétaire du schéma](/docs/deployment/existing-database/#another-tool-owns-the-schema-and-the-app-enforces-access)
+indique quand utiliser chacune.
 
 ### `defaultRls`
 
@@ -400,7 +408,7 @@ Une table ne peut pas devenir accessible par accident :
 - **Dans l'éditeur**, `rls` est obligatoire et `[]` n'est pas une valeur
   valide.
 - **Au chargement du module**, `defineTable` lève une exception lorsque `rls`
-  est manquant, vide ou ne correspond pas à l'une des trois postures, ce qui
+  est manquant, vide ou ne correspond pas à l'une des postures, ce qui
   permet de détecter également les erreurs en JavaScript et les transtypages.
 - **Lors de la compilation du schéma** — `rebase db generate`,
   `rebase db push`, `rebase doctor` et au démarrage du serveur — le schéma est

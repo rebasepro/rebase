@@ -1,5 +1,5 @@
 ---
-sourceHash: 776c8068db7e477b
+sourceHash: 9ea449365d522286
 title: Rollen und Scopes
 sidebar_label: Rollen und Scopes
 description: "Was ein Aufrufer tun darf: die Datenebene, die jede Person besitzt, die Admin-Ebene, die durch Rollen gewährt wird, die Scopes, die eine App für sich selbst deklariert, und wie jedes Credential sie trägt."
@@ -156,7 +156,7 @@ const { roles } = await client.admin.listRoles();
 
 Neben den im Code deklarierten Rollen kann ein Projekt mit eingebauter
 Authentifizierung Rollen in seiner Datenbank halten, in `rebase.roles`: erstellt
-im Studio unter Users & roles oder mit `POST /api/admin/roles`. Jede ist ein
+im Roles-Tool des Studios oder mit `POST /api/admin/roles`. Jede ist ein
 Name mit den Scopes, die sie gewährt, und eine kann die Rolle sein, die jede
 neue Registrierung erhält.
 

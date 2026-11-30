@@ -1,5 +1,5 @@
 ---
-sourceHash: afe3986ede62abca
+sourceHash: 78ee353c05b95d09
 title: customizeTable
 sidebar_label: customizeTable
 description: "customizeTable gibt an, wie sich die Collection einer Tabelle von dem unterscheidet, was das CMS ableitet: Labels, Icon, Ansichten, Kanban, Display-Slots, Formular-Layout, Aktionen und feldbezogene Optionen mit React-Komponenten, die als Wert importiert werden. Jede Option mit Typ und Auswirkung."
@@ -294,6 +294,7 @@ zusammen mit dem entsprechenden Widget.
 | `description` | `string` | Hilfetext unterhalb des Feldes. |
 | `hidden` | `boolean` | Aus Tabellen-, Listen- und Kartenansichten sowie vom Datensatz (Formular und Leseansicht) ausgeschlossen. Über die API weiterhin les- und schreibbar. |
 | `hiddenInForm` | `boolean` | Vom Datensatz ausgeschlossen (Formular und Leseansicht). In den Ansichten weiterhin vorhanden. |
+| `secondary` | `boolean` | Wird in eine eingeklappte Gruppe „More properties“ am Ende des Formulars verschoben, sofern kein Formularabschnitt das Feld platziert. Die Gruppe öffnet sich von selbst, wenn eines ihrer Felder einen Validierungsfehler hat. |
 | `disabled` | `boolean \| { disabledMessage?, clearOnDisabled? }` | Das Bedienelement wird ausgegraut. `disabledMessage` nennt die Begründung daneben; `clearOnDisabled` leert den Wert bei Deaktivierung. |
 | `readOnly` | `boolean` | Der Wert wird als Text ohne Bedienelement gerendert. |
 | `Field` | `Component` | Ersetzt das Formular-Bedienelement. Die Komponente selbst. Siehe [Benutzerdefinierte Felder](/docs/frontend/custom-fields/). |

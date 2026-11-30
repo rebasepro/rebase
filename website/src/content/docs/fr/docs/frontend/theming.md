@@ -1,5 +1,5 @@
 ---
-sourceHash: 93a59ca2be100841
+sourceHash: 2d2745243ca9d649
 title: Thèmes et image de marque
 sidebar_label: Thèmes et image de marque
 description: Appliquez votre image de marque à l'interface d'administration — couleur, polices, arrondis, surfaces, modes clair et sombre, logo et écran de connexion — en surchargeant simplement quelques tokens CSS, sans réécrire de composants.
@@ -49,6 +49,29 @@ Tout ce qui utilise « primary » s'adapte en conséquence : boutons pleins, lie
 ```
 
 `--color-secondary` et `--color-on-secondary` fonctionnent de la même manière. L'interface d'administration utilise très peu la couleur secondaire — elle est mise à disposition pour votre propre interface.
+
+### À partir de trois valeurs : la prop `theme`
+
+`<Rebase>` peut aussi dériver la couleur de marque, la gamme de neutres, les surfaces et les filets à partir de trois valeurs au plus, sans feuille de style :
+
+```tsx
+<Rebase
+    client={client}
+    authController={authController}
+    theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
+>
+    <RebaseAuth/>
+    <RebaseShell title="My App"/>
+</Rebase>
+```
+
+| Clé | Ce qu'elle définit |
+|---|---|
+| `accent` | La couleur de marque, sous forme de chaîne hexadécimale. `#0070F4` si elle est omise. |
+| `background` | Une couleur de base dont la teinte et la luminosité colorent la gamme de neutres et les surfaces. Facultatif. |
+| `contrast` | `"normal"` (par défaut) ou `"high"`, pour des filets et des paliers de texte plus marqués. |
+
+Chaque valeur est calculée en OKLCH et maintenue dans sRGB, et `--color-on-primary` est choisi pour être lisible sur l'accent. Le résultat est un élément `<style data-rebase-theme>` contenant les tokens clairs et sombres, ajouté à l'en-tête du document tant que `<Rebase>` est monté. `deriveRebaseTheme` et `buildThemeStyleSheet` de `@rebasepro/ui` vous donnent les mêmes tokens et la même feuille de style en dehors de `<Rebase>`.
 
 ## Polices
 

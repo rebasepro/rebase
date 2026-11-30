@@ -1,5 +1,5 @@
 ---
-sourceHash: a76d8213b1ba989b
+sourceHash: 82a980153b52c78c
 title: Consultando Dados
 sidebar_label: Consultando Dados
 description: Operações CRUD, construtor de consultas fluente, operadores de filtro, ordenação, seleção de colunas e agregações com o SDK tipado do Corabase.
@@ -169,6 +169,18 @@ Os quatro operadores de padrão realizam correspondência em texto. Um campo
 funciona em um status armazenado como um enum do Postgres. Em um número, data ou
 qualquer outro campo que não seja texto, eles são rejeitados com um 400
 `INVALID_FILTER_OPERATOR`.
+
+### Um valor `undefined`
+
+Uma condição cujo valor é `undefined`, como `{ ownerId: ["!=", uid] }` com
+`uid` não definido, é recusada com `INVALID_FILTER` antes que qualquer requisição seja
+enviada. Isso vale para `where`, para cada folha de um grupo `logical` e para o `where` e o
+`logical` de um `include` em qualquer profundidade, em listagens, contagens, agregações,
+`updateWhere` / `deleteWhere` e nas chamadas `listen`. Enviada como está, a condição
+ampliaria a consulta: `!= undefined` é lido como "diferente da palavra undefined", e
+todas as linhas correspondem. Para ignorar uma condição, omita sua chave; para corresponder
+a NULL do SQL, compare com `null` ou use `is-null`. O servidor recusa da mesma forma uma
+condição sem valor, com um 400 `INVALID_FILTER_VALUE`.
 
 ### Ignorando maiúsculas e minúsculas: `lower(field)`
 

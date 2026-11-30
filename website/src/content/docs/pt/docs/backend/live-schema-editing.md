@@ -1,5 +1,5 @@
 ---
-sourceHash: 45b2459dff0e5ec4
+sourceHash: 2ac70bad7d1ec5b5
 title: Edição de esquema em tempo real
 description: Crie e altere tabelas em um backend em execução — a edição é gravada em backend/schema, commitada no seu repositório primeiro e depois aplicada.
 ---
@@ -41,7 +41,7 @@ de edições, cada uma identificando sua tabela pelo slug. O tipo é `TablePatch
 | `renameColumn` `{ key, to, column }` | renomeia a chave, mantendo a coluna SQL |
 | `removeColumn` `{ key }`, `moveColumn` `{ key, before? }` | remove ou reordena uma coluna |
 | `addRelation`, `changeRelation` `{ name, relation }`, `removeRelation` `{ name }` | uma entrada `rel.*`; o `target` da relação é um slug |
-| `setRls` `{ rls }` | a postura: `"admin-only"`, `"inherit"` ou uma lista de regras |
+| `setRls` `{ rls }` | a postura: `"admin-only"`, `"external"`, `"unmanaged"`, `"inherit"` ou uma lista de regras |
 | `addRule` `{ rule, index? }`, `replaceRule` `{ index, rule }`, `removeRule` `{ index }` | uma regra da lista |
 | `setOption` `{ option, value }` | `description`, `tenant`, `softDelete`, `history`, `search`, `indexes`, `strictWrites`, `defaultPolicies` ou `metadata`; `null` remove a opção |
 

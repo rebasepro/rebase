@@ -1,5 +1,5 @@
 ---
-sourceHash: a76d8213b1ba989b
+sourceHash: 82a980153b52c78c
 title: Interroger les données
 sidebar_label: Interroger les données
 description: Opérations CRUD, query builder fluide, opérateurs de filtrage, tri, sélection de colonnes et agrégats avec le SDK typé Corabase.
@@ -158,6 +158,10 @@ La colonne alias correspond à la notation **réseau** (wire), utilisée dans le
 Les quatre opérateurs de tableau fonctionnent sur les colonnes de tableau natives (`text[]`, `integer[]`, …) et sur les tableaux JSONB, et un index GIN sur la colonne les prend tous en charge. Pour lister les éléments distincts d'une colonne de tableau, groupez un agrégat par `unnest(<field>)` (voir [Agrégats](/docs/sdk/aggregates-and-search/#grouping-by-an-expression)).
 
 Les quatre opérateurs de motif comparent du texte. Un champ `enum` est comparé par sa valeur, donc `{ status: ["like", "draft%"] }` fonctionne sur un statut stocké sous forme d'enum Postgres. Sur un nombre, une date ou tout autre champ qui n'est pas du texte, ils sont rejetés avec une erreur 400 `INVALID_FILTER_OPERATOR`.
+
+### Une valeur `undefined`
+
+Une condition dont la valeur est `undefined`, comme `{ ownerId: ["!=", uid] }` avec `uid` non défini, est rejetée avec `INVALID_FILTER` avant l'envoi de toute requête. Cela vaut pour `where`, chaque feuille d'un groupe `logical`, ainsi que le `where` et le `logical` d'un `include` à n'importe quelle profondeur, dans les listes, les comptages, les agrégats, `updateWhere` / `deleteWhere` et les appels `listen`. Envoyée telle quelle, la condition élargirait la requête : `!= undefined` se lit comme « différent du mot undefined », et toutes les lignes correspondent. Pour ignorer une condition, omettez sa clé ; pour correspondre au NULL SQL, comparez avec `null` ou utilisez `is-null`. Le serveur rejette de la même manière une condition sans valeur, avec une erreur 400 `INVALID_FILTER_VALUE`.
 
 ### Ignorer la casse : `lower(field)`
 

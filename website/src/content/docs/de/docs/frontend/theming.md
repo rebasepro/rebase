@@ -1,5 +1,5 @@
 ---
-sourceHash: 93a59ca2be100841
+sourceHash: 2d2745243ca9d649
 title: Theming & Branding
 sidebar_label: Theming & Branding
 description: Verleihen Sie dem Admin-Bereich Ihre Markenidentität – Farben, Schriftarten, Ecken, Oberflächen, Hell- und Dunkelmodus, Logo und Anmeldebildschirm –, indem Sie eine Handvoll CSS-Tokens überschreiben, anstatt Komponenten neu zu schreiben.
@@ -49,6 +49,29 @@ Alles, was „primary“ verwendet, ändert sich entsprechend: ausgefüllte Butt
 ```
 
 `--color-secondary` und `--color-on-secondary` funktionieren auf dieselbe Weise. Der Admin-Bereich nutzt die Sekundärfarbe kaum – sie ist für Ihre eigene Benutzeroberfläche gedacht.
+
+### Aus drei Werten: die `theme`-Prop
+
+`<Rebase>` kann die Markenfarbe, die neutrale Farbskala, die Oberflächen und die Haarlinien stattdessen aus bis zu drei Werten ableiten, ganz ohne Stylesheet:
+
+```tsx
+<Rebase
+    client={client}
+    authController={authController}
+    theme={{ accent: "#16a34a", background: "#f7f7f5", contrast: "normal" }}
+>
+    <RebaseAuth/>
+    <RebaseShell title="My App"/>
+</Rebase>
+```
+
+| Schlüssel | Was er festlegt |
+|---|---|
+| `accent` | Die Markenfarbe als Hex-String. `#0070F4`, wenn weggelassen. |
+| `background` | Eine Grundfarbe, deren Farbton und Helligkeit die neutrale Farbskala und die Oberflächen tönen. Optional. |
+| `contrast` | `"normal"` (der Standard) oder `"high"`, für kräftigere Haarlinien und Textabstufungen. |
+
+Jeder Wert wird in OKLCH berechnet und innerhalb von sRGB gehalten, und `--color-on-primary` wird so gewählt, dass es auf der Akzentfarbe lesbar ist. Das Ergebnis ist ein `<style data-rebase-theme>`-Element mit den hellen und dunklen Tokens, das dem Head des Dokuments hinzugefügt wird, solange `<Rebase>` eingehängt ist. `deriveRebaseTheme` und `buildThemeStyleSheet` aus `@rebasepro/ui` liefern Ihnen dieselben Tokens und dasselbe Stylesheet außerhalb von `<Rebase>`.
 
 ## Schriftarten
 

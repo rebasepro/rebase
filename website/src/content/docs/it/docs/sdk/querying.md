@@ -1,5 +1,5 @@
 ---
-sourceHash: a76d8213b1ba989b
+sourceHash: 82a980153b52c78c
 title: Interrogazione dei dati
 sidebar_label: Interrogazione dei dati
 description: Operazioni CRUD, fluent query builder, operatori di filtro, ordinamento, selezione delle colonne e aggregazioni con l'SDK tipizzato di Corabase.
@@ -168,6 +168,18 @@ I quattro operatori di pattern confrontano testo. Un campo `enum` viene confront
 quindi `{ status: ["like", "draft%"] }` funziona su uno stato memorizzato come enum di Postgres.
 Su numeri, date o qualsiasi altro campo che non sia testo, vengono rifiutati con un errore
 400 `INVALID_FILTER_OPERATOR`.
+
+### Un valore `undefined`
+
+Una condizione il cui valore è `undefined`, come `{ ownerId: ["!=", uid] }` con
+`uid` non impostato, viene rifiutata con `INVALID_FILTER` prima che venga inviata qualsiasi richiesta. Ciò
+vale per `where`, per ogni foglia di un gruppo `logical` e per `where` e
+`logical` di un `include` a qualsiasi profondità, in elenchi, conteggi, aggregazioni,
+`updateWhere` / `deleteWhere` e nelle chiamate `listen`. Inviata così com'è, la condizione
+allargherebbe la query: `!= undefined` si legge come "diverso dalla parola undefined", e
+ogni riga corrisponde. Per saltare una condizione, ometti la sua chiave; per trovare il NULL di SQL,
+confronta con `null` o usa `is-null`. Il server rifiuta allo stesso modo una condizione senza
+valore, con un 400 `INVALID_FILTER_VALUE`.
 
 ### Ignorare maiuscole e minuscole: `lower(field)`
 

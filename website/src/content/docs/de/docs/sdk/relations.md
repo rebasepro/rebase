@@ -1,5 +1,5 @@
 ---
-sourceHash: 61ebfc32eadc2236
+sourceHash: 7a2bb4cc0eb69f17
 title: Relationen abfragen
 sidebar_label: Relationen
 description: "Verknüpfte Entitäten in eine Abfrage einbeziehen und eine untergeordnete Tabelle über deren übergeordnete Tabelle mit den Relations-Accessoren des SDKs lesen."
@@ -266,6 +266,8 @@ Das ist die gewünschte Interpretation und die einzige, durch die `==` und `!=` 
 `is-null` und `is-not-null` sind hier bewusst **kein** komplementäres Paar. Sie bedeuten „hat eine verknüpfte Zeile, deren Spalte nicht gesetzt ist“ und „hat eine, bei der sie gesetzt ist“ – beides trifft auf einen Kandidaten mit zwei Bewerbungen zu, wenn jeweils eine davon zutrifft.
 
 Ein Relationsname, der nicht existiert, oder eine Spalte, die das Ziel nicht hat, führt zu einem 400-Fehler, der die tatsächlichen Spalten des Ziels benennt. Es handelt sich niemals um eine verworfene Bedingung: Das Verwerfen eines Filterschlüssels würde den Lesevorgang auf alle Zeilen *ausweiten*.
+
+Die Spaltenregeln des Ziels gelten für den Pfad so, wie sie für einen Lesezugriff auf das Ziel selbst gelten würden: Eine `.private()`-Spalte des Ziels wird so beantwortet, als hätte das Ziel sie nicht (400 `UNKNOWN_FILTER_FIELD`), und eine Spalte, die die Rollen des Aufrufers nicht lesen dürfen (`access.read`), ergibt 400 `FIELD_NOT_READABLE`. Andernfalls würde ein Filter wie `"author.ssn": ["like", "123%"]` die Spalte Rate für Rate preisgeben. Dasselbe gilt für eine Aggregat-Sortierung über die Spalte, über den Realtime-Socket und für den Filter von `updateWhere` / `deleteWhere`. Server-Code ohne Aufrufer im Kontext filtert wie bisher auf solchen Spalten.
 
 ### Nach einem Aggregat über eine Relation sortieren
 
