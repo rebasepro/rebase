@@ -93,9 +93,11 @@ describe("internal table access", () => {
             // every store revokes on its own tables without being told which.
             const sql = revokeInternalTableSql("cora", "refresh_tokens");
 
-            expect(sql).toContain(`WHERE key = 'request_roles'`);
+            expect(sql).toContain(`WHERE key IN ('request_roles', 'legacy_request_roles')`);
             expect(sql).toContain(`to_regclass('"cora"."schema_meta"') IS NOT NULL`);
-            expect(sql).toContain(`COALESCE(request_roles, ARRAY['${CORABASE_USER_ROLE}'])`);
+            // Nothing recorded: the default and the pre-0.40 default, which a
+            // moved database leaves holding its grants.
+            expect(sql).toContain(`COALESCE(request_roles, ARRAY['${CORABASE_USER_ROLE}', 'rebase_user'])`);
         });
 
         it("guards on the role existing, so an unprivileged install is a no-op", () => {
@@ -144,23 +146,23 @@ describe("internal table access", () => {
 
     describe("revokeInternalTableAccess", () => {
 
-        it("withholds the auth user table in `rebase` when nothing guards it, and nowhere else", async () => {
+        it("withholds the auth user table in `cora` when nothing guards it, and nowhere else", async () => {
             // Registered, the users collection has RLS, and the revoke skips it.
             // Unregistered, RLS was off and caller SQL read every password hash.
-            expect(withheldTablesIn("rebase")).toContain(AUTH_USERS_TABLE.table);
+            expect(withheldTablesIn("cora")).toContain(AUTH_USERS_TABLE.table);
             expect(withheldTablesIn("public")).not.toContain("users");
             expect(CORABASE_INTERNAL_TABLES).not.toContain("users");
             const executed: string[] = [];
-            await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "rebase");
+            await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "cora");
             expect(executed.some(sql => sql.includes('to_regclass(\'"cora"."users"\') IS NULL'))).toBe(true);
         });
 
         it("issues one statement per internal table", async () => {
             const executed: string[] = [];
 
-            await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "rebase");
+            await revokeInternalTableAccess(async (sql) => { executed.push(sql); }, "cora");
 
-            expect(executed).toHaveLength(withheldTablesIn("rebase").length);
+            expect(executed).toHaveLength(withheldTablesIn("cora").length);
             for (const table of CORABASE_INTERNAL_TABLES) {
                 expect(executed.some((sql) => sql.includes(`"cora"."${table}"`))).toBe(true);
             }
@@ -175,7 +177,7 @@ describe("internal table access", () => {
                 async (sql) => {
                     if (sql.includes("refresh_tokens")) throw new Error("permission denied");
                 },
-                "rebase",
+                "cora",
                 { onError: (table) => seen.push(table) }
             );
 
@@ -190,12 +192,12 @@ describe("internal table access", () => {
                     executed.push(sql);
                     if (sql.includes("user_identities")) throw new Error("not the owner");
                 },
-                "rebase",
+                "cora",
                 { onError: () => undefined }
             );
 
             // A connection that does not own one table must not strand the rest.
-            expect(executed).toHaveLength(withheldTablesIn("rebase").length);
+            expect(executed).toHaveLength(withheldTablesIn("cora").length);
         });
 
         it("honours an explicit table list", async () => {
@@ -203,7 +205,7 @@ describe("internal table access", () => {
 
             await revokeInternalTableAccess(
                 async (sql) => { executed.push(sql); },
-                "rebase",
+                "cora",
                 { tables: ["api_keys"] }
             );
 

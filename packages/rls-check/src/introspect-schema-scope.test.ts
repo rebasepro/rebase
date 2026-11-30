@@ -23,8 +23,9 @@ const diagnostics = (): IntrospectDiagnostics => ({
 });
 
 describe("default schema scope", () => {
-    it("scans the rebase schema", () => {
-        const kept = selectSchemas(["public", "cora", "drizzle"], undefined, diagnostics());
+    it("scans the cora schema, and the rebase one it was called before 0.40", () => {
+        const kept = selectSchemas(["public", "cora", "rebase", "drizzle"], undefined, diagnostics());
+        expect(kept).toContain("cora");
         expect(kept).toContain("rebase");
     });
 
@@ -46,7 +47,7 @@ describe("default schema scope", () => {
         const d = diagnostics();
         const kept = selectSchemas(["public", "cora", "storage"], ["storage"], d);
         expect(kept).toEqual(["storage"]);
-        expect(d.excludedSchemas.map(e => e.schema).sort()).toEqual(["public", "cora"]);
+        expect(d.excludedSchemas.map(e => e.schema).sort()).toEqual(["cora", "public"]);
     });
 });
 

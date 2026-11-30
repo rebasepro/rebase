@@ -220,7 +220,7 @@ describe("Error Handler (Hono)", () => {
         // answered every history write this way, and the message sent people
         // to their RLS policies.
         it.each([
-            ["permission denied for schema cora", "schema", "rebase"],
+            ["permission denied for schema cora", "schema", "cora"],
             ["permission denied for table orders", "table", "orders"],
             ["permission denied for function record_history", "function", "record_history"]
         ])("says a 42501 '%s' is a missing grant, not a policy", async (message, kind, name) => {

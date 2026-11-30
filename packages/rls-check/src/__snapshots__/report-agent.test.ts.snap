@@ -41,7 +41,7 @@ exports[`renderAgentReport > is the whole document, and stable 1`] = `
         "placeholders": [],
         "rebase": {
           "applicable": true,
-          "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = rebase.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
+          "note": "Corabase enables row-level security on every table it declares and compiles each rule into a policy at boot and on \`cora db push\`; \`ownerField\` compiles to \`<column>::text = cora.uid()\`, so a row is visible and writable only to the user whose id it holds. Declare the table with defineTable in backend/schema/, or add the rule to the definition that maps it. https://corabase.dev/docs/collections/security-rules",
           "rls": "[
     { operation: "all", ownerField: "user_id" }
 ]",

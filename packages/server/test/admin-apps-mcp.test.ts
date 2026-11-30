@@ -78,7 +78,7 @@ function withSavedApp() {
     stub.driver.admin = {
         async executeSql(sql: string, options?: { params?: unknown[] }) {
             const params = options?.params ?? [];
-            if (/FROM rebase\.saved_apps WHERE id = \$3/.test(sql) && params[0] === "u1" && params[2] === APP_ID) {
+            if (/FROM cora\.saved_apps WHERE id = \$3/.test(sql) && params[0] === "u1" && params[2] === APP_ID) {
                 return [{
                     id: APP_ID, title: "Pipeline", code: "export default () => null;", collections: ["candidates"],
                     visibility: "personal", roles: [], owner_id: "u1",

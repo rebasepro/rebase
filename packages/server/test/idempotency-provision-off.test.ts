@@ -38,7 +38,7 @@ describe("idempotency keys on a backend that provisions nothing", () => {
         expect(await store.claim("k-1", "u-1", "fp")).toEqual({ status: "claimed" });
 
         expect(sent.filter(sql => SCHEMA_CHANGE.test(sql))).toEqual([]);
-        expect(sent.some(sql => /^\s*INSERT INTO "rebase"\."idempotency_keys"/.test(sql))).toBe(true);
+        expect(sent.some(sql => /^\s*INSERT INTO "cora"\."idempotency_keys"/.test(sql))).toBe(true);
     });
 
     it("without the table, lets the write through unkeyed — and says why once, not per request", async () => {
@@ -62,6 +62,6 @@ describe("idempotency keys on a backend that provisions nothing", () => {
 
         await store.claim("k-1", "u-1", "fp");
 
-        expect(sent.some(sql => /CREATE TABLE IF NOT EXISTS "rebase"\."idempotency_keys"/.test(sql))).toBe(true);
+        expect(sent.some(sql => /CREATE TABLE IF NOT EXISTS "cora"\."idempotency_keys"/.test(sql))).toBe(true);
     });
 });

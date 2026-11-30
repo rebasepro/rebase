@@ -22,7 +22,7 @@ type Row = Record<string, unknown>;
 function tableMetaAdmin(rows: Map<string, Row>): SQLAdmin {
     return {
         executeSql: async (sql: string, options?: { params?: unknown[] }) => {
-            const insert = /INSERT INTO "rebase"\."table_meta" \(([^)]*)\)/.exec(sql);
+            const insert = /INSERT INTO "cora"\."table_meta" \(([^)]*)\)/.exec(sql);
             if (!insert) return [];
             const columns = insert[1].split(",").map(c => c.trim()).filter(c => c !== "updated_at");
             const params = options?.params ?? [];

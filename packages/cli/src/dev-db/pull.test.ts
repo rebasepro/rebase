@@ -202,8 +202,8 @@ describe("anonymizeStatements", () => {
 
     it("rewrites the users table's names, and leaves a tag's name alone", () => {
         const statements = anonymizeStatements([
-            column({ schema: "rebase", table: "users", column: "display_name" }),
-            column({ schema: "rebase", table: "users", column: "name" }),
+            column({ schema: "cora", table: "users", column: "display_name" }),
+            column({ schema: "cora", table: "users", column: "name" }),
             column({ table: "tags", column: "name" })
         ]);
 
@@ -600,10 +600,10 @@ describe("encodingRefusal", () => {
  * exit 1, and "pull again", which failed the same way.
  */
 describe("schemasToClear", () => {
-    const present = [{ schema: "public" }, { schema: "rebase" }, { schema: "scratch" }, { schema: "pg_toast" }, { schema: "information_schema" }];
+    const present = [{ schema: "public" }, { schema: "cora" }, { schema: "scratch" }, { schema: "pg_toast" }, { schema: "information_schema" }];
 
     it("clears every schema of the local database for a whole-database pull", () => {
-        expect(schemasToClear(present, [])).toEqual(["public", "cora", "scratch"]);
+        expect(schemasToClear(present, [])).toEqual(["cora", "public", "scratch"]);
     });
 
     it("clears only the schemas a --schema pull copies", () => {
@@ -613,7 +613,7 @@ describe("schemasToClear", () => {
 
 describe("clearStatements", () => {
     it("drops each schema with what is in it, quoted", () => {
-        expect(clearStatements(["rebase", "odd\"name"])).toEqual([
+        expect(clearStatements(["cora", "odd\"name"])).toEqual([
             'DROP SCHEMA IF EXISTS "cora" CASCADE',
             'DROP SCHEMA IF EXISTS "odd""name" CASCADE'
         ]);
@@ -663,8 +663,8 @@ describe("provisionableSchemas", () => {
      * leads`. These fix which schemas that repair covers.
      */
     it("keeps the schemas a Corabase project actually uses", () => {
-        expect(provisionableSchemas([{ schema: "public" }, { schema: "rebase" }]))
-            .toEqual(["public", "cora"]);
+        expect(provisionableSchemas([{ schema: "public" }, { schema: "cora" }]))
+            .toEqual(["cora", "public"]);
     });
 
     it("keeps a schema the source has and this project never declared", () => {
@@ -692,8 +692,8 @@ describe("provisionableSchemas", () => {
     });
 
     it("de-duplicates and sorts, so the reported count is the real one", () => {
-        expect(provisionableSchemas([{ schema: "rebase" }, { schema: "public" }, { schema: "rebase" }]))
-            .toEqual(["public", "cora"]);
+        expect(provisionableSchemas([{ schema: "cora" }, { schema: "public" }, { schema: "cora" }]))
+            .toEqual(["cora", "public"]);
     });
 
     it("survives a database with nothing but catalogs", () => {

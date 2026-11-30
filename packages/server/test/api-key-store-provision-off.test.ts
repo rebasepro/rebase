@@ -40,7 +40,7 @@ describe("the API key table on a backend that provisions nothing", () => {
 
         expect(sent.filter(sql => SCHEMA_CHANGE.test(sql))).toEqual([]);
         const said = errors.mock.calls.map(call => String(call[0]));
-        expect(said.some(line => /rebase\.api_keys is out of date/.test(line))).toBe(true);
+        expect(said.some(line => /cora\.api_keys is out of date/.test(line))).toBe(true);
     });
 
     it("says nothing when the table is current", async () => {

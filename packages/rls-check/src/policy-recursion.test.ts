@@ -10,7 +10,7 @@ function policy(
     clauses: { using?: string; withCheck?: string; roles?: string[]; schema?: string }
 ): RecursionPolicy {
     return {
-        schema: clauses.schema ?? "rebase",
+        schema: clauses.schema ?? "cora",
         table,
         name,
         command,
@@ -49,7 +49,7 @@ describe("readSubLinks", () => {
         expect(readSubLinks(
             "EXISTS (SELECT 1 FROM cora.team_members tm JOIN teams AS t ON t.id::text = tm.team_id, \"Projects\" p WHERE true)"
         ).reads).toEqual([
-            { schema: "rebase", name: "team_members" },
+            { schema: "cora", name: "team_members" },
             { schema: null, name: "teams" },
             { schema: null, name: "Projects" }
         ]);
@@ -76,7 +76,7 @@ describe("readSubLinks", () => {
 
     it("leaves out a CTE's name, and keeps the table its body reads", () => {
         expect(readSubLinks("EXISTS (WITH mine AS (SELECT team_id FROM cora.team_members) SELECT 1 FROM mine)").reads)
-            .toEqual([{ schema: "rebase", name: "team_members" }]);
+            .toEqual([{ schema: "cora", name: "team_members" }]);
     });
 
     it("finds no sub-select in a function call — the body is planned when it runs", () => {
@@ -91,12 +91,12 @@ describe("findPolicyRecursion", () => {
             policy("team_members", "team_members_update", "UPDATE", { using: IS_MANAGER, withCheck: IS_MANAGER })
         ], { contexts: CONTEXTS });
         expect(found).toEqual([{
-            schema: "rebase",
+            schema: "cora",
             table: "team_members",
             policy: "team_members_update",
             command: "UPDATE",
-            reads: { schema: "rebase", table: "team_members" },
-            path: [{ schema: "rebase", table: "team_members", policy: "team_members_update" }],
+            reads: { schema: "cora", table: "team_members" },
+            path: [{ schema: "cora", table: "team_members", policy: "team_members_update" }],
             contexts: ["cora_user", "cora_user_admin"],
             confidence: "certain",
             caveats: []

@@ -101,7 +101,7 @@ describe("where the boot starts it", () => {
         admin: {
             executeSql: async (sql: string) => {
                 statements.push(sql.replace(/\s+/g, " ").trim());
-                return /INSERT INTO rebase\.cron_claims/.test(sql) ? [{ job_id: EXPIRED_TOKEN_SWEEP_JOB_ID }] : [];
+                return /INSERT INTO cora\.cron_claims/.test(sql) ? [{ job_id: EXPIRED_TOKEN_SWEEP_JOB_ID }] : [];
             }
         }
     });

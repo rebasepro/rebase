@@ -38,7 +38,7 @@ type Row = Record<string, unknown>;
 function cronJobsAdmin(rows: Row[]): SQLAdmin {
     return {
         executeSql: async (sql: string, options?: { params?: unknown[] }) => {
-            if (/INSERT INTO "rebase"\."cron_jobs"/.test(sql)) {
+            if (/INSERT INTO "cora"\."cron_jobs"/.test(sql)) {
                 const [id, name, schedule, timezone, kind, config, enabled] = options?.params ?? [];
                 const row: Row = {
                     id, name, schedule, timezone, kind,
@@ -50,7 +50,7 @@ function cronJobsAdmin(rows: Row[]): SQLAdmin {
                 rows.push(row);
                 return [row];
             }
-            if (/FROM "rebase"\."cron_jobs"/.test(sql)) return rows;
+            if (/FROM "cora"\."cron_jobs"/.test(sql)) return rows;
             return [];
         }
     };

@@ -43,7 +43,7 @@ describe("the zero-code catalog and the request role", () => {
         await ensureBaasCatalogTables(admin);
 
         const created = statements
-            .map(s => /CREATE TABLE IF NOT EXISTS "rebase"\."([a-z_]+)"/.exec(s)?.[1])
+            .map(s => /CREATE TABLE IF NOT EXISTS "cora"\."([a-z_]+)"/.exec(s)?.[1])
             .filter((name): name is string => name !== undefined);
         expect(created.sort()).toEqual([...CATALOG].sort());
     });

@@ -21,9 +21,9 @@ describe("resolveRequestRoles", () => {
         expect(resolveRequestRoles([], "acme_prod_user")).toEqual(["acme_prod_user"]);
     });
 
-    it("falls back to cora_user", () => {
-        expect(resolveRequestRoles(undefined, null)).toEqual(["cora_user"]);
-        expect(resolveRequestRoles(undefined, " ")).toEqual(["cora_user"]);
+    it("falls back to cora_user and the pre-0.40 default rebase_user", () => {
+        expect(resolveRequestRoles(undefined, null)).toEqual(["cora_user", "rebase_user"]);
+        expect(resolveRequestRoles(undefined, " ")).toEqual(["cora_user", "rebase_user"]);
     });
 });
 

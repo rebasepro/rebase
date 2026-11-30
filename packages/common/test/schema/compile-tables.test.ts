@@ -95,7 +95,8 @@ const byName = (name: string): TableDescriptor => {
 describe("compileTables — names", () => {
     it("derives table, slug and schema exactly as the pipeline does", () => {
         const [u, t, p] = compileAll();
-        expect([u.name, u.slug, u.table, u.schema]).toEqual(["users", "users", "users", "rebase"]);
+        // Declared `schema: "rebase"`, the framework schema's pre-0.40 name: read as `cora`.
+        expect([u.name, u.slug, u.table, u.schema]).toEqual(["users", "users", "users", "cora"]);
         expect([t.name, t.slug, t.table, t.schema]).toEqual(["tags", "tags", "tags", "public"]);
         expect([p.name, p.slug, p.table, p.schema]).toEqual(["posts", "posts", "posts", "public"]);
     });

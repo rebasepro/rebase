@@ -23,7 +23,7 @@ import { sha256Hex } from "../../utils/portable-crypto";
  * anonymous request shares one principal, so honouring a key there would hand
  * one visitor's stored response to the next one who sent the same string.
  */
-const TABLE = "\"rebase\".\"idempotency_keys\"";
+const TABLE = "\"cora\".\"idempotency_keys\"";
 
 /**
  * How long a replay is recognised. Long enough to cover an offline stretch and

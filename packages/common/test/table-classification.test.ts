@@ -12,25 +12,32 @@ describe("table-classification", () => {
         });
 
         it("decides the `cora` schema by NAME, because the tenant lives there too", () => {
-            // Corabase creates a tenant's collection tables in `rebase`, beside
+            // Corabase creates a tenant's collection tables in `cora`, beside
             // its own plumbing. Claiming the schema wholesale — which this used
             // to do — filed every customer table as a platform internal, and
             // the Policies screen showed a customer everything except their own
             // data, dimmed under a lock icon next to `refresh_tokens`.
-            expect(classifyTable("refresh_tokens", "rebase")).toBe("rebase-internal");
-            expect(classifyTable("mfa_factors", "rebase")).toBe("rebase-internal");
-            expect(classifyTable("schema_meta", "rebase")).toBe("rebase-internal");
+            expect(classifyTable("refresh_tokens", "cora")).toBe("rebase-internal");
+            expect(classifyTable("mfa_factors", "cora")).toBe("rebase-internal");
+            expect(classifyTable("schema_meta", "cora")).toBe("rebase-internal");
 
-            expect(classifyTable("documents", "rebase")).toBe("user");
-            expect(classifyTable("teams", "rebase")).toBe("user");
-            expect(classifyTable("budget_files", "rebase")).toBe("user");
+            expect(classifyTable("documents", "cora")).toBe("user");
+            expect(classifyTable("teams", "cora")).toBe("user");
+            expect(classifyTable("budget_files", "cora")).toBe("user");
         });
 
-        it("treats `users` in the rebase schema as the customer's", () => {
+        it("treats `users` in the cora schema as the customer's", () => {
             // It is Corabase's auth table AND the customer's users collection —
             // the same rows they write policies against. Listing it as internal
             // would hide the one table almost every policy references.
-            expect(classifyTable("users", "rebase")).toBe("user");
+            expect(classifyTable("users", "cora")).toBe("user");
+        });
+
+        it("classifies the whole `rebase` compatibility schema as internal", () => {
+            // From 0.40 `rebase` holds only views and wrappers over `cora`:
+            // listing them would show every table twice.
+            expect(classifyTable("users", "rebase")).toBe("rebase-internal");
+            expect(classifyTable("documents", "rebase")).toBe("rebase-internal");
         });
 
         it("should classify tables with internal prefixes as rebase-internal", () => {

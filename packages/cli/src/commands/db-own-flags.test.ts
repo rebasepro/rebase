@@ -236,7 +236,7 @@ describe("cora db pull refuses a flag it does not take", () => {
 
     it("still takes every flag it documents, in both spellings", async () => {
         await dbCommand("pull", argv(
-            "pull", `--from=${PROD}`, "--schema", "public", "--schema=rebase", "--anonymize", "-y"
+            "pull", `--from=${PROD}`, "--schema", "public", "--schema=cora", "--anonymize", "-y"
         ));
 
         expect(state.dumped).toHaveLength(1);

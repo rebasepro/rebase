@@ -3,7 +3,7 @@
 import { type AnyPgColumn, boolean, index, integer, jsonb, pgEnum, pgPolicy, pgSchema, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 import { relations as drizzleRelations, sql } from 'drizzle-orm';
 
-export const rebaseSchema = pgSchema("rebase");
+export const coraSchema = pgSchema("cora");
 
 export const postsStatus = pgEnum("posts_status", ["draft", "review", "published"]);
 
@@ -72,7 +72,7 @@ export const tags = pgTable("tags", {
     pgPolicy("tags_default_admin_write_delete", { as: "permissive", for: "delete", to: ["cora_admin"], using: sql`(SELECT (cora.uid() IS NULL) OR (string_to_array(cora.roles(), ',') && ARRAY['admin']))` }),
 ])).enableRLS();
 
-export const users = rebaseSchema.table("users", {
+export const users = coraSchema.table("users", {
     email: text("email").notNull(),
     displayName: text("display_name"),
     photoURL: text("photo_url"),
